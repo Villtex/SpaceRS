@@ -263,3 +263,8 @@ gebaut wird; korrigierbar.
   umgerechnet. Planeten-Dimensionen bekommen eine Weltgrenze passend zum Umfang.
 - **Starflight:** nur die Physik-Mathematik (Starrkörper, Trägheit, Integration) als Vorbild, nicht Renderer oder
   Kontraption-Code.
+- **Werft im Detail (Teil 1, 03.12.2026):** Platz i liegt bei x = 27.000.000 + i·512, z = 27.000.000; ein Schiff reicht
+  höchstens 120 Blöcke waagerecht um seinen Anker (Mitte der Ausdehnung), Werft-y = Welt-y beim Zusammensetzen.
+  Schiffs-ID = Platznummer je Dimension. Werft-Chunks hält ein NeoForge-`TicketController` (tickend, gespeichert).
+  Gierwinkel positiv = im Uhrzeigersinn von oben (wie Vanilla-`Rotation` und Entity-Gierwinkel). Zerlegen rundet auf
+  Vierteldrehungen und bricht ab, wenn ein Ziel belegt oder außerhalb der Welt ist.

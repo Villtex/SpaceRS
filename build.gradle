@@ -54,6 +54,7 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.joml:joml:1.10.9' // same version Minecraft ships
 }
 
 tasks.named('test', Test) {

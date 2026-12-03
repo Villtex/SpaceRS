@@ -1,3 +1,11 @@
 {
-  "spacers.name": "SpaceRS"
+  "spacers.name": "SpaceRS",
+  "commands.spacers.ship.info": "Ship %s: position %s, yaw %s°, spin %s°/tick, shipyard anchor %s",
+  "commands.spacers.ship.disassembled": "Ship %s disassembled",
+  "commands.spacers.ship.none": "No ships in this dimension",
+  "commands.spacers.ship.no_block": "There is no block there that could become a ship",
+  "commands.spacers.ship.too_many": "More than %s connected blocks",
+  "commands.spacers.ship.too_large": "The ship is wider than %s blocks",
+  "commands.spacers.ship.blocked": "Blocked at %s %s %s",
+  "commands.spacers.ship.unknown": "No ship with id %s in this dimension"
 }

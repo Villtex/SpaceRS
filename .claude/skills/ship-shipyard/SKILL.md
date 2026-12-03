@@ -1,0 +1,57 @@
+---
+name: ship-shipyard
+description: Beim Arbeiten an Schiffen von SpaceRS benutzen – Werft (Plätze, Anker, Lage), Umrechnung Werft ⇄ Welt (Pose), Zusammensetzen/Zerlegen von Blöcken mit Block-Entities, Werft-Chunks laden (TicketController), Schiffsdaten speichern (SavedData), Befehle /spacers ship. Greift in Teil 2 (Darstellung), 3 (Klicks), 4 (Mitfahren), 5 (Physik), 8 (Dimensionswechsel).
+---
+
+# Werft und Schiffe (Stand Teil 1)
+
+## Wo was liegt (`src/main/java/de/spacers/ship/`)
+
+| Datei | Inhalt |
+|---|---|
+| `Pose` | Lage: Ankerposition (Blockmitte, Welt) + Gierwinkel in Grad; `toWorld(local)`, `toLocal(world)`, `quarterTurns()`. Reines Java + JOML, JUnit in `src/test/java/de/spacers/ship/PoseTest.java` |
+| `Ship` | Record: `plot` (= ID), `anchor` (Werft-Block), `min`/`max` (Werft), `pose`, `spin` (°/Tick); `local(yardPos)` = Offset zum Anker; `CODEC` |
+| `ShipyardData` | SavedData je Dimension (`level.getDataStorage()` ist je Dimension), `get(level)`, `put`, `remove`, `freePlot`, `tickSpin` |
+| `Shipyard` | `assemble(level, start)`, `disassemble(level, ship)`, Werft-Konstanten, `TICKETS` |
+| `ShipCommands` | `/spacers ship` mit `assemble <pos>`, `disassemble <id>`, `move <id> <x y z>`, `rotate <id> <yaw>`, `spin <id> <°/tick>`, `list` |
+
+## Festlegungen
+
+- Werft je Dimension bei x = z = 27.000.000, Platz i bei x + i·512; Schiff ≤ 120 Blöcke vom Anker (241 breit),
+  ≤ 20.000 Blöcke. Werft-y = Welt-y beim Zusammensetzen.
+- Gierwinkel positiv = im Uhrzeigersinn von oben (Osten → Süden), wie `Rotation.CLOCKWISE_90` und Entity-yRot.
+  In JOML: `rotateY(-toRadians(yaw))`. `Rotation.values()[quarterTurns()]` dreht Blockzustände.
+- Welt-Block eines Werft-Blocks: `BlockPos.containing(pose.toWorld(ship.local(yard)))`.
+
+## 26.3-API (javap-geprüft)
+
+- Blöcke ohne Nebenwirkungen umsetzen: `level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS)`
+  (816 = KNOWN_SHAPE | SUPPRESS_DROPS | SKIP_BLOCK_ENTITY_SIDEEFFECTS | SKIP_ON_PLACE). Ohne
+  `UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS` wirft das Entfernen einer Kiste ihren Inhalt aus (`preRemoveSideEffects`).
+- Block-Entity kopieren: `tag = be.saveWithFullMetadata(level.registryAccess())`, nach `setBlock` am Ziel
+  `level.setBlockEntity(BlockEntity.loadStatic(to, state, tag, registryAccess))` (kann `null` liefern).
+- Chunks halten: NeoForge `new TicketController(id)` im Mod-Bus-Event `RegisterTicketControllersEvent` registrieren,
+  `forceChunk(level, ownerBlockPos, cx, cz, add, ticking=true)`. Wird von NeoForge gespeichert, übersteht Neustart.
+- SavedData: `new SavedDataType<>(Identifier, Supplier, Codec)`, `level.getDataStorage().computeIfAbsent(TYPE)`.
+- Befehle: `Commands.literal(..).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))`.
+- JUnit sieht keine Minecraft-Klassen, nur JOML (`testImplementation 'org.joml:joml:1.10.9'`): reine Mathematik in
+  Klassen ohne MC-Importe halten.
+- Ziel außerhalb der Welt (y über Bauhöhe, |x| > 30 Mio.) liest sich als Luft, `setBlock` setzt dort aber nichts:
+  vorher `level.isInWorldBounds(pos)` prüfen, sonst gehen Blöcke verloren.
+
+## Prüfen per RCON (Floß aus Teil 1)
+
+```
+forceload add 96 96 112 112
+fill 100 0 100 104 0 104 minecraft:oak_planks
+setblock 101 1 101 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+setblock 103 1 103 minecraft:furnace[facing=north]{Items:[{Slot:0b,id:"minecraft:iron_ore",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+spacers ship assemble 102 0 102          # Anker = Mitte (102 0 102) → Werft 27000000 0 27000000
+data get block 27000001 1 27000001 Items # Ofen in der Werft
+spacers ship move 0 200.5 5.5 200.5
+spacers ship rotate 0 90
+spacers ship disassemble 0               # lokal (x,z) → (-z,x) bei 90°
+```
+Blöcke an Zielen, die niemand forceloaded, sind nach dem Befehl wieder entladen („That position is not loaded“): zum
+Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Boden einer Flachwelt muss mit „More than
+20000 connected blocks“ abbrechen, ohne etwas zu ändern.

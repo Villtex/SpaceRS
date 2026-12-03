@@ -3,8 +3,9 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 0 (Gerüst und Werkzeuge) erledigt: Der Mod baut, lädt auf Server und Client, hat aber noch keine Inhalte.
-Als Nächstes Teil 1 (Werft und Schiffsdaten).
+**Stand:** Teil 1 (Werft und Schiffsdaten) erledigt: Schiffe werden per Befehl (`/spacers ship …`) in eine Werft
+kopiert, ticken dort weiter, haben eine Lage und lassen sich wieder zerlegen; noch nicht sichtbar. Als Nächstes Teil 2
+(Darstellung und Übertragung).
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -30,6 +31,9 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 ## Aufbau
 
 - `src/main/java/de/spacers/SpaceRS.java` – Hauptklasse (Mod-ID `spacers`); `src/test/java` – JUnit für reine Rechnungen
+- `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
+  Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`)
+- `graphify-out/` – Wissensgraph des Codes (`graphify query "<frage>"`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `.mcp.json` – MCP-Server `minecraft-dev` (Minecraft-Quellcode dekompilieren und durchsuchen)
@@ -49,3 +53,4 @@ Projekt-Skills (`.claude/skills/`):
 | `headless-client` | Testclient im Container ohne Bildschirm, Screenshots, Eingaben mit xdotool |
 | `server-tests-263` | Testserver per RCON, GameTests |
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
+| `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |

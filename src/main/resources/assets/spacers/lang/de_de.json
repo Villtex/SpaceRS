@@ -1,3 +1,11 @@
 {
-  "spacers.name": "SpaceRS"
+  "spacers.name": "SpaceRS",
+  "commands.spacers.ship.info": "Schiff %s: Position %s, Gierwinkel %s°, Drehung %s°/Tick, Werft-Anker %s",
+  "commands.spacers.ship.disassembled": "Schiff %s zerlegt",
+  "commands.spacers.ship.none": "Keine Schiffe in dieser Dimension",
+  "commands.spacers.ship.no_block": "Dort ist kein Block, der ein Schiff werden kann",
+  "commands.spacers.ship.too_many": "Mehr als %s zusammenhängende Blöcke",
+  "commands.spacers.ship.too_large": "Das Schiff ist breiter als %s Blöcke",
+  "commands.spacers.ship.blocked": "Blockiert bei %s %s %s",
+  "commands.spacers.ship.unknown": "Kein Schiff mit der Nummer %s in dieser Dimension"
 }

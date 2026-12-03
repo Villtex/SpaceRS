@@ -1,0 +1,133 @@
+package de.spacers.ship;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.joml.Vector3d;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+
+import de.spacers.SpaceRS;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.world.chunk.TicketController;
+
+/** Moves blocks between the world and the shipyard, and keeps shipyard chunks loaded and ticking. */
+public final class Shipyard {
+    /** Shipyard of every dimension: plot i is centred at (YARD + i * PLOT_SPACING, y, YARD). */
+    static final int YARD = 27_000_000;
+    static final int PLOT_SPACING = 512;
+    /** A ship must fit within this many blocks of its anchor horizontally (plot = 256 x 256 incl. margin). */
+    static final int MAX_REACH = 120;
+    static final int MAX_BLOCKS = 20_000;
+    /** No neighbour/shape updates, no drops, no block entity side effects (chest contents stay), no onPlace. */
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+
+    public static final TicketController TICKETS = new TicketController(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"));
+
+    private static final SimpleCommandExceptionType NO_BLOCK = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.no_block"));
+    private static final SimpleCommandExceptionType TOO_MANY = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.too_many", MAX_BLOCKS));
+    private static final SimpleCommandExceptionType TOO_LARGE = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.too_large", 2 * MAX_REACH + 1));
+    private static final Dynamic3CommandExceptionType BLOCKED = new Dynamic3CommandExceptionType(
+            (x, y, z) -> Component.translatable("commands.spacers.ship.blocked", x, y, z));
+    static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(id -> Component.translatable("commands.spacers.ship.unknown", id));
+
+    private Shipyard() {}
+
+    private static boolean collectable(ServerLevel level, BlockPos pos, BlockState state) {
+        return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && state.getDestroySpeed(level, pos) >= 0;
+    }
+
+    /** Collects the blocks face-connected to {@code start}, copies them into a free plot and removes them from the world. */
+    public static Ship assemble(ServerLevel level, BlockPos start) throws CommandSyntaxException {
+        if (!collectable(level, start, level.getBlockState(start))) throw NO_BLOCK.create();
+        Set<BlockPos> blocks = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        blocks.add(start.immutable());
+        queue.add(start.immutable());
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.poll();
+            for (Direction d : Direction.values()) {
+                BlockPos n = pos.relative(d);
+                if (blocks.contains(n) || !collectable(level, n, level.getBlockState(n))) continue;
+                if (blocks.size() >= MAX_BLOCKS) throw TOO_MANY.create();
+                blocks.add(n);
+                queue.add(n);
+            }
+        }
+
+        BlockPos min = start, max = start;
+        for (BlockPos p : blocks) {
+            min = BlockPos.min(min, p);
+            max = BlockPos.max(max, p);
+        }
+        BlockPos center = new BlockPos((min.getX() + max.getX()) >> 1, (min.getY() + max.getY()) >> 1, (min.getZ() + max.getZ()) >> 1);
+        if (max.getX() - center.getX() > MAX_REACH || center.getX() - min.getX() > MAX_REACH
+                || max.getZ() - center.getZ() > MAX_REACH || center.getZ() - min.getZ() > MAX_REACH) throw TOO_LARGE.create();
+
+        ShipyardData data = ShipyardData.get(level);
+        int plot = data.freePlot();
+        BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);
+        BlockPos offset = anchor.subtract(center);
+        Ship ship = new Ship(plot, anchor, min.offset(offset), max.offset(offset),
+                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0);
+        forceChunks(level, ship, true);
+
+        for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);
+        for (BlockPos p : blocks) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        data.put(ship);
+        return ship;
+    }
+
+    /** Puts the ship's blocks back into the world at its pose, yaw rounded to quarter turns. */
+    public static void disassemble(ServerLevel level, Ship ship) throws CommandSyntaxException {
+        int turns = ship.pose().quarterTurns();
+        Pose pose = new Pose(ship.pose().x(), ship.pose().y(), ship.pose().z(), turns * 90f);
+        List<BlockPos[]> moves = new ArrayList<>();
+        for (BlockPos yard : BlockPos.betweenClosed(ship.min(), ship.max())) {
+            if (level.getBlockState(yard).isAir()) continue;
+            Vector3d w = pose.toWorld(ship.local(yard));
+            BlockPos world = BlockPos.containing(w.x, w.y, w.z);
+            // outside the world reads as air but setBlock would drop the block
+            if (!level.isInWorldBounds(world) || !level.getBlockState(world).canBeReplaced()) throw BLOCKED.create(world.getX(), world.getY(), world.getZ());
+            moves.add(new BlockPos[] {yard.immutable(), world});
+        }
+        Rotation rotation = Rotation.values()[turns];
+        for (BlockPos[] m : moves) copy(level, m[0], m[1], rotation);
+        for (BlockPos[] m : moves) level.setBlock(m[0], Blocks.AIR.defaultBlockState(), FLAGS);
+        forceChunks(level, ship, false);
+        ShipyardData.get(level).remove(ship.plot());
+    }
+
+    private static void copy(ServerLevel level, BlockPos from, BlockPos to, Rotation rotation) {
+        BlockState state = level.getBlockState(from).rotate(rotation);
+        BlockEntity be = level.getBlockEntity(from);
+        CompoundTag tag = be == null ? null : be.saveWithFullMetadata(level.registryAccess());
+        level.setBlock(to, state, FLAGS);
+        if (tag == null) return;
+        BlockEntity copy = BlockEntity.loadStatic(to, state, tag, level.registryAccess());
+        if (copy != null) level.setBlockEntity(copy);
+    }
+
+    private static void forceChunks(ServerLevel level, Ship ship, boolean add) {
+        for (int cx = ship.min().getX() >> 4; cx <= ship.max().getX() >> 4; cx++)
+            for (int cz = ship.min().getZ() >> 4; cz <= ship.max().getZ() >> 4; cz++)
+                TICKETS.forceChunk(level, ship.anchor(), cx, cz, add, true);
+    }
+}

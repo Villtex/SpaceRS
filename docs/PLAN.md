@@ -191,7 +191,7 @@ Entwurf 7. Wird beim Start in Unterteile zerlegt.
 |---|---|
 | Planung | erledigt: Recherche, Entwurf (freigegeben), Werkzeuge, dieser Plan (03.12.2026) |
 | 0 Gerüst und Werkzeuge | erledigt (03.12.2026): Build grün (JUnit läuft), `runServer` bis „Done“ (3,2 s), `runClient` bis zum Titelbild ([Screenshot](bilder/teil0-titel.png)); Skills, Agent, `rcon.py`, `.mcp.json` übernommen. graphify-Hooks und Berechtigungen in `.claude/settings.json`; Lizenz erlaubt Modpacks |
-| 1 Werft und Schiffsdaten | offen |
+| 1 Werft und Schiffsdaten | erledigt (03.12.2026): `/spacers ship` (assemble, disassemble, move, rotate, spin, list); per RCON geprüft: Floß (25 Planken, Kiste, Ofen, Treppe, Fackel) zusammengesetzt ohne herausfallende Items, Ofen schmilzt in der Werft weiter (auch nach Neustart), Schiff und Kisteninhalt nach Neustart da, Drehung läuft über den Neustart weiter, Zerlegen bei Gierwinkel 93° setzt alles um 90° gedreht an die neue Lage; Abbruch bei > 20.000 Blöcken (Gelände) und bei Zielen außerhalb der Welt ohne Änderung. `Pose` mit JUnit. Detailplan `docs/superpowers/plans/2026-12-03-teil1-werft.md`; Lücken in `docs/TODO.md` |
 | 2 Darstellung und Übertragung | offen |
 | 3 Klicks und Bauen | offen |
 | 4 Mitfahren, Kollision, Machbarkeit | offen |
