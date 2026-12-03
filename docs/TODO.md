@@ -15,3 +15,18 @@ Nach Thema; erledigte Punkte löschen.
   (Teil 8) neu überlegen.
 - Flood-Fill nimmt alles Zusammenhängende außer Luft, Flüssigkeiten und Unzerstörbarem: ein Floß auf dem Boden
   zieht Gelände mit (bricht bei 20.000 Blöcken ab). Später Bauregel (z. B. Rumpf-Block, Werkzeug) überlegen.
+
+## Darstellung und Übertragung (Teil 2)
+
+- Sodium-Prüfung steht aus (Entwurf 10, #8): `sodium-neoforge-0.9.4-beta.2+mc26.3.jar` von Modrinth in
+  `run/client/mods`, Floß-Szene aus Skill `ship-render-263`.
+- Kein Sichtbarkeits-Culling der Schiffe (Frustum, Entfernung): jedes Schiff mit geladenen Werft-Chunks wird gezeichnet.
+- Flüssigkeiten auf dem Schiff werden nicht gezeichnet (nur Blockmodelle); Licht kommt nur aus der Werft (kein Licht
+  der Umgebung aufs Schiff, Entwurf 12).
+- Mesh wird bei jeder Änderung für das ganze Schiff neu gebaut (Floß 3–6 ms); bei großen Schiffen je Abschnitt bauen.
+- Lage-Payload nutzt den NBT-Codec von `Ship` und geht jeden Tick an alle Spieler der Dimension, solange sich ein
+  Schiff bewegt; bei vielen Schiffen auf Nähe beschränken und kompakter kodieren.
+- Die Werft liegt in der Overworld innerhalb der Vanilla-Weltgrenze (27 Mio.): Ein Spieler, der dorthin teleportiert,
+  sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
+- Entities in der Werft (Items, Mobs auf dem Schiff) werden nicht in Schiffslage gezeichnet (Teil 4).
+- Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler).

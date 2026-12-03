@@ -3,9 +3,10 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 1 (Werft und Schiffsdaten) erledigt: Schiffe werden per Befehl (`/spacers ship …`) in eine Werft
-kopiert, ticken dort weiter, haben eine Lage und lassen sich wieder zerlegen; noch nicht sichtbar. Als Nächstes Teil 2
-(Darstellung und Übertragung).
+**Stand:** Teil 2 (Darstellung und Übertragung) erledigt bis auf die Sodium-Prüfung: Schiffe werden per Befehl
+(`/spacers ship …`) in eine Werft kopiert, ticken dort weiter und werden an ihrer Lage gedreht und bewegt gezeichnet
+(Blöcke, Kiste, Ofen; [Bild](docs/bilder/teil2-floss-30grad.png)). Als Nächstes Teil 3 (Klicks und Bauen auf dem
+Schiff).
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -32,7 +33,9 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 
 - `src/main/java/de/spacers/SpaceRS.java` – Hauptklasse (Mod-ID `spacers`); `src/test/java` – JUnit für reine Rechnungen
 - `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
-  Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`)
+  Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`)
+- `src/main/java/de/spacers/client/` – Client: Schiffe des Levels (`ClientShips`), Schiffs-Renderer (`ShipRenderer`)
+- `src/main/java/de/spacers/mixin/` – Mixins (Werft-Chunks senden und ablegen), Konfiguration `spacers.mixins.json`
 - `graphify-out/` – Wissensgraph des Codes (`graphify query "<frage>"`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
@@ -54,3 +57,4 @@ Projekt-Skills (`.claude/skills/`):
 | `server-tests-263` | Testserver per RCON, GameTests |
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
+| `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities) |

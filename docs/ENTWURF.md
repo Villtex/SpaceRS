@@ -268,3 +268,11 @@ gebaut wird; korrigierbar.
   Schiffs-ID = Platznummer je Dimension. Werft-Chunks hält ein NeoForge-`TicketController` (tickend, gespeichert).
   Gierwinkel positiv = im Uhrzeigersinn von oben (wie Vanilla-`Rotation` und Entity-Gierwinkel). Zerlegen rundet auf
   Vierteldrehungen und bricht ab, wenn ein Ziel belegt oder außerhalb der Welt ist.
+- **Schiffs-Renderer (03.12.2026, Teil 2):** Das Mesh wird auf der CPU gehalten (fertig beleuchtete `BakedQuad`s je
+  Ebene) und jedes Bild über die Submit-Pipeline (`submitCustomGeometry` mit den Moving-Block-Render-Typen)
+  abgegeben, statt eigener GPU-Puffer mit eigener Terrain-Pipeline. Grund: kein Eingriff in den Terrain-Renderer, den
+  Sodium ersetzt; Kosten für ~1.000 Blöcke ≈ 0,3 ms je Bild. Eigene GPU-Puffer erst, wenn große Schiffe (20.000
+  Blöcke) es messbar brauchen.
+- **Übertragung (03.12.2026, Teil 2):** Werft-Chunks sind echte Chunks im Client-Level (eigene Ablage im
+  `ClientChunkCache`), damit Block-Entities, Licht und spätere Klicks (Teil 3) normal funktionieren. Die Lage geht
+  jeden Tick an alle Spieler der Dimension, solange sich ein Schiff bewegt.

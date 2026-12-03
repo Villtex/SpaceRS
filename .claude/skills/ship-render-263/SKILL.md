@@ -1,0 +1,64 @@
+---
+name: ship-render-263
+description: Beim Arbeiten an Darstellung und Übertragung der Schiffe von SpaceRS benutzen – Lage-Sync (ShipsPayload), Werft-Chunks an Spieler nahe am Schiff (ChunkMap-Mixin, eigene Chunk-Ablage im ClientChunkCache), Schiffs-Renderer (Mesh aus Werft-Blöcken über die Submit-Pipeline, Block-Entity-Renderer in Schiffslage), Mesh neu bauen bei Block-/Lichtänderung. Greift in Teil 3 (Klicks), 4 (Mitfahren), 7 (Neigen/Rollen), 8 (Dimensionswechsel), 15 (Sodium/Iris/DH).
+---
+
+# Schiffe darstellen und übertragen (Stand Teil 2)
+
+## Wo was liegt
+
+| Datei | Inhalt |
+|---|---|
+| `ship/ShipsPayload` | alle Schiffe der Dimension (Codec von `Ship`), Server → Client |
+| `ship/ShipSync` | je Server-Tick: `tickSpin`, Payload bei Änderung (`ShipyardData.changed`), Werft-Chunks je Spieler nachführen; `onJoin` bei Login/Dimensionswechsel/Respawn |
+| `mixin/ChunkMapMixin` | `isChunkTracked` für Werft-Chunks = „von `ShipSync` geschickt“ → Block-Updates, Block-Events, BE-Daten erreichen die Spieler nahe am Schiff |
+| `mixin/ClientChunkCacheMixin` | Werft-Chunks in eigener Map statt im Ring um die Sichtmitte (`replaceWithPacketData`, `getChunk`, `drop`) |
+| `mixin/LevelExtractorMixin` | `setSectionDirty(IIIZ)` in der Werft → `ClientShips.markDirty` statt Vanilla-Abschnitt |
+| `client/ClientShips` | Schiffe des Client-Levels, Lage der letzten zwei Ticks (`pose(partialTick)`), `dirty` |
+| `client/ShipRenderer` | Mesh bauen, je Frame Quads + Block-Entities in Schiffslage abgeben |
+
+Werft-Bereich: `Shipyard.isYardChunk(cx, cz)` (x ab Werft − 1 Platz, z ± 8 Chunks).
+
+## Server: Chunks an Spieler nahe am Schiff
+
+- Vanilla schickt nur Chunks im `ChunkTrackingView` um den Spieler. Selbst schicken:
+  `player.connection.chunkSender.markChunkPendingToSend(levelChunk)` (Chunk aus `level.getChunkSource().getChunkNow`),
+  abmelden `chunkSender.dropChunk(player, chunkPos)` (schickt `ClientboundForgetLevelChunkPacket`).
+- Ohne den `isChunkTracked`-Mixin kämen Block-Änderungen nicht an (`ChunkMap.getPlayers(pos, false)` fragt ihn).
+- Reichweite: Server-Sichtweite · 16 + Schiffsradius um die Lage. Pro Spieler `WeakHashMap<ServerPlayer, LongSet>`.
+- Werft-Chunks sind forceloaded (Teil 1), also sofort sendbar. Der Sender schickt nach Nähe zum Spieler sortiert:
+  Werft-Chunks kommen bei vielen offenen Chunks zuletzt.
+
+## Client: Chunks ablegen
+
+- `ClientChunkCache.Storage` nimmt nur Chunks im Radius um die Sichtmitte („Ignoring chunk since it's not in the view
+  range“). Der Mixin legt Werft-Chunks in eine `ConcurrentHashMap<Long, LevelChunk>`, ruft `level.onChunkLoaded`;
+  `drop` ruft `level.unload(chunk)`. Licht kommt mit dem Paket und läuft über `getChunk` → Mixin.
+- Vanilla zeichnet sie nie (nicht im `ViewArea`), `ClientLevel.getBlockState/getBlockEntity` funktionieren normal.
+- `getChunk`-Ziel braucht die volle Signatur:
+  `getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/LevelChunk;`.
+
+## Renderer (Submit-Pipeline, Sodium-neutral)
+
+- Mesh: `new ModelBlockRenderer(ao, cull=true, mc.getBlockColors()).tesselateBlock(output, x, y, z, clientLevel,
+  yardPos, state, mc.getModelManager().getBlockStateModelSet().get(state), state.getSeed(pos))` – mit dem Client-Level
+  als `BlockAndTintGetter` gibt es Flächen-Culling, AO, Licht und Biomfarben aus der Werft. `output` bekommt
+  `(x, y, z, BakedQuad, QuadInstance)`; die `QuadInstance` wird wiederverwendet → kopieren (4 Farben, 4 Licht, Overlay).
+  Ebene `quad.materialInfo().layer()`, Blätter ggf. `ModelBlockRenderer.forceOpaque(cutoutLeaves, state)` → SOLID.
+  Nur `RenderShape.MODEL` tesselieren (Kisten sind `INVISIBLE`, zeichnet ihr BE-Renderer).
+- Zeichnen: `ExtractLevelRenderStateEvent` (Mesh bauen, BE-States, Lage) → `SubmitCustomGeometryEvent`:
+  PoseStack kamerarelativ, `translate(lage − kamera)`, `rotateDegrees(Axis.YP, -yaw)` (= `Pose.toWorld`), dann je
+  Ebene `collector.submitCustomGeometry(ps, RenderTypes.solid/cutout/translucentMovingBlock(), (pose, vc) -> …)`, je Quad
+  `at.pose().set(pose.pose()).translate(x, y, z); vc.putBakedQuad(at, quad, instance)`.
+- Block-Entities: `dispatcher = mc.levelRenderer.blockEntityRenderDispatcher()`; `tryExtractRenderState(be, pt, null,
+  renderer.shouldRenderOffScreen())` prüft den Abstand zur Kamera → vorher `dispatcher.prepare(kamera in Werft-Koordinaten)`,
+  danach `prepare(kamera)`. Im Submit `translate(blockPos − anker − 0.5)` in Schiffslage, `dispatcher.submit(state, ps,
+  collector, levelState.cameraRenderState)`.
+- Messung (Floß 30×30, 2.700 Quads, llvmpipe): Mesh 3–6 ms (einmalig je Änderung), je Bild ≈ 0,3 ms Quads + 0,04 ms
+  Extract.
+
+## Prüfen
+
+Szene wie in `ship-shipyard` (Floß bei y −50 in der Flachwelt, `assemble`, `move`, `rotate`, `spin`), Client per
+`headless-client` (Server-Whitelist aus: `whitelist off`), Spieler `gamemode spectator Dev`, `tp Dev 104.5 -32 78 0 35`.
+Blockänderung: `setblock <werft-pos> …` → Mesh wird neu gebaut. Weg und zurück: `tp Dev 3000 -40 3000`, zurück.
