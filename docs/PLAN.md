@@ -10,8 +10,8 @@ und das hier eingetragen. Meilensteine (M0–M8) wie im Entwurf, Abschnitt 9.
 
 - Im Repo liegt nur Doku. Gerüst, Skills, Agent und Werkzeuge kommen in Teil 0 aus SQ-Nuclear-263 (gleiche
   26.3-Versionen, `docs/WERKZEUGE.md`).
-- Entschieden: Entwurf, Abschnitt 10. Festlegungen des Umsetzers: Abschnitt 12. Drei Fragen an den Nutzer stehen dort
-  noch offen (Schiffsgröße, Sodium ab wann, Pause beim Dimensionswechsel); sie werden vor Teil 1 beantwortet.
+- Entwurf am 03.12.2026 freigegeben. Entschieden: Entwurf, Abschnitt 10 (darunter Schiffsgröße bis ~20.000 Blöcke,
+  Sodium ab Teil 2, kurze Pause beim Dimensionswechsel erlaubt). Festlegungen des Umsetzers: Abschnitt 12.
 - Größte Risiken (Entwurf, Abschnitt 8) werden zuerst angegangen: Darstellung und Chunk-Übertragung (Teil 2),
   Klicks auf dem Schiff (Teil 3), Mitfahren ohne Zittern (Teil 4), Dimensionswechsel (Teil 8), Chunk-Last im All
   (Teil 9).
@@ -25,7 +25,7 @@ und das hier eingetragen. Meilensteine (M0–M8) wie im Entwurf, Abschnitt 9.
 | JEI | 31.24.0.132 | optional, Teil 12 |
 | Jade | 26.3.5 | optional, Teil 12 |
 | CC:Tweaked | 1.122.0 | optional, Teil 14 (Schiffscomputer) |
-| Sodium | mc26.3-0.9.4-beta.2 | nur als Testmod (ab wann: offene Frage, Entwurf 12) |
+| Sodium | mc26.3-0.9.4-beta.2 | nur als Testmod, ab Teil 2 mitprüfen (Entwurf 10, #8) |
 | Iris, Distant Horizons (3.3.4-26.3) | prüfen | nur als Testmod, Teil 15 |
 
 Verfügbarkeit neu prüfen: Modrinth-API `project/<slug>/version?loaders=["neoforge"]&game_versions=["26.3"]`.
@@ -90,7 +90,7 @@ Entwurf 5 (Vereinfachung 1), Risiken 1 und 4.
 - Eigener Schiffs-Renderer: Mesh aus den Werft-Blöcken (neu bauen nur bei Blockänderung), mit der Lage zeichnen
   (Submit-Pipeline 26.3); Block-Entity-Renderer mit der Lage aufrufen; Werft-Chunks im normalen Weltrenderer
   ausblenden.
-- Mit Sodium prüfen, falls so entschieden (Entwurf 12).
+- Mit Sodium prüfen: läuft und sieht richtig aus (Entwurf 10, #8).
 - **Fertig:** Screenshots: Floß (~1.000 Blöcke) an seiner Weltposition, gedreht, dreht sich per `spin` flüssig; Kiste
   und Ofen sichtbar; Bildzeit des Renderers gemessen und eingetragen.
 
@@ -189,7 +189,7 @@ Entwurf 7. Wird beim Start in Unterteile zerlegt.
 
 | Teil | Stand |
 |---|---|
-| Planung | erledigt: Recherche, Entwurf, Werkzeuge, dieser Plan (03.12.2026) |
+| Planung | erledigt: Recherche, Entwurf (freigegeben), Werkzeuge, dieser Plan (03.12.2026) |
 | 0 Gerüst und Werkzeuge | offen |
 | 1 Werft und Schiffsdaten | offen |
 | 2 Darstellung und Übertragung | offen |

@@ -3,7 +3,7 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Planung abgeschlossen, Arbeitsplan steht. Noch kein Code; als Nächstes Teil 0 (Gerüst und Werkzeuge).
+**Stand:** Planung abgeschlossen, Entwurf freigegeben, Arbeitsplan steht. Noch kein Code; als Nächstes Teil 0 (Gerüst und Werkzeuge).
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen

@@ -1,6 +1,6 @@
 # SpaceRS – Entwurf
 
-Stand: 03.12.2026 · Status: **Entwurf zur Freigabe** (Entscheidungen in Abschnitt 10, Festlegungen in Abschnitt 12,
+Stand: 03.12.2026 · Status: **freigegeben** (03.12.2026) (Entscheidungen in Abschnitt 10, Festlegungen in Abschnitt 12,
 Arbeitsplan in [`PLAN.md`](PLAN.md))
 Recherche mit Quellen: [`RECHERCHE.md`](RECHERCHE.md) · Werkzeuge, Skills, Plugins: [`WERKZEUGE.md`](WERKZEUGE.md)
 
@@ -229,9 +229,9 @@ Navigationscomputer mit Kursanzeige/Autopilot, Sprungantrieb im Endgame, Telesko
 | 4 | Mod-ID / Paket / Lizenz | `spacers` / `de.spacers` / All Rights Reserved (Standard, vom Nutzer nicht beanstandet) |
 | 5 | Zielgruppe | auch große Modpacks mit Sodium und Distant Horizons |
 | 6 | Sprache | Doku Deutsch; Code und Spieltexte Englisch + deutsche Übersetzung |
-| 7 | Schiffsgröße | **offen** – Vorschlag: typisch bis ~5.000 Blöcke, Obergrenze ~20.000 je Schiff, ~10 Schiffe gleichzeitig aktiv je Server |
-| 8 | Sodium | **offen** – Vorschlag: ab Teil 2 mitprüfen („läuft und sieht richtig aus“); Iris-Shader und DH-LODs erst in M8 |
-| 9 | Pause beim Dimensionswechsel | **offen** – Vorschlag: kurze Pause (≈ 1 s) hinter dem Wiedereintritts-Effekt ist in Ordnung; völlig nahtlos ist kein Ziel |
+| 7 | Schiffsgröße | Typisch bis ~5.000 Blöcke, Obergrenze ~20.000 je Schiff, ~10 Schiffe gleichzeitig aktiv je Server |
+| 8 | Sodium | Ab Teil 2 mitprüfen („läuft und sieht richtig aus“); Iris-Shader und DH-LODs erst in M8 |
+| 9 | Pause beim Dimensionswechsel | Kurze Pause (≈ 1 s) hinter dem Wiedereintritts-Effekt ist in Ordnung; völlig nahtlos ist kein Ziel |
 
 ## 11. Dem Umsetzer überlassen
 
