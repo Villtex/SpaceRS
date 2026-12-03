@@ -190,7 +190,7 @@ Entwurf 7. Wird beim Start in Unterteile zerlegt.
 | Teil | Stand |
 |---|---|
 | Planung | erledigt: Recherche, Entwurf (freigegeben), Werkzeuge, dieser Plan (03.12.2026) |
-| 0 Gerüst und Werkzeuge | erledigt (03.12.2026): Build grün (JUnit läuft), `runServer` bis „Done“ (3,2 s), `runClient` bis zum Titelbild ([Screenshot](bilder/teil0-titel.png)); Skills, Agent, `rcon.py`, `.mcp.json` übernommen. Offen: graphify-Hooks und Berechtigungen in `.claude/settings.json` (siehe `TODO.md`) |
+| 0 Gerüst und Werkzeuge | erledigt (03.12.2026): Build grün (JUnit läuft), `runServer` bis „Done“ (3,2 s), `runClient` bis zum Titelbild ([Screenshot](bilder/teil0-titel.png)); Skills, Agent, `rcon.py`, `.mcp.json` übernommen. graphify-Hooks und Berechtigungen in `.claude/settings.json`; Lizenz erlaubt Modpacks |
 | 1 Werft und Schiffsdaten | offen |
 | 2 Darstellung und Übertragung | offen |
 | 3 Klicks und Bauen | offen |

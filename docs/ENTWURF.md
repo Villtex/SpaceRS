@@ -194,7 +194,7 @@ Navigationscomputer mit Kursanzeige/Autopilot, Sprungantrieb im Endgame, Telesko
 | Optional (gibt es für 26.3) | JEI, Jade, CC:Tweaked (Schiffscomputer/Autopilot in Lua), Sodium (Kompatibilitätstest), Distant Horizons |
 | Mixins | nötig für B; alle in einem Paket, jeder mit kurzem Kommentar, wofür |
 | Mod-ID / Paket | `spacers` / `de.spacers` |
-| Lizenz | All Rights Reserved (später änderbar); übernommener MIT-Code mit Lizenzhinweis in `NOTICE.md` |
+| Lizenz | All Rights Reserved, Modpacks erlaubt (Nutzer, 03.12.2026; später änderbar); übernommener MIT-Code mit Lizenzhinweis in `NOTICE.md` |
 | Sprache | Doku Deutsch; Code, Kommentare, Spieltexte Englisch, dazu `de_de`-Übersetzung |
 
 **Größte technische Risiken bei B** (in M1/M2 zuerst angehen)
