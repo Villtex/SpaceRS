@@ -52,6 +52,6 @@ kein Port.
 
 ## 4. Umgebung für die Umsetzung
 
-Die Cloud-Umgebung „Default“ (diese Sitzung) erreicht **maven.neoforged.net, Modrinth und CurseForge nicht** – Gradle
-kann hier nicht bauen. Die Umgebung **„HeroMC“** hat unbeschränktes Netz und ein Setup-Skript: Umsetzungs-Sitzungen
-für SpaceRS dort starten (oder eine eigene Umgebung „SpaceRS“ anlegen, falls das HeroMC-Setup-Skript nicht passt).
+Seit 03.12.2026 erreicht auch die Umgebung „Default“ maven.neoforged.net, Modrinth (API und Maven), Mojang, Gradle,
+Foojay und maven.blamejared.com (geprüft). CurseForge-Webseiten antworten mit 403 (Bot-Schutz), das stört den Build
+nicht. Alternativ bleibt die Umgebung „HeroMC“ (unbeschränktes Netz).

@@ -18,6 +18,11 @@ Websuche, GitHub-Quellen (README, Lizenz, Code) und Mod-Seiten-Auszügen. Versio
 | GeckoLib | ja | 5.5.7 |
 | JEI, Jade, CC:Tweaked, TerraBlender, Sodium, Distant Horizons | ja | siehe SQ-Nuclear-263 / HeroMC `gradle.properties` |
 
+Gegengeprüft per Modrinth-API (03.12.2026, Loader NeoForge, Version 26.3): **keine** Version von Sable,
+Valkyrien Skies, Create, Create Aeronautics, Veil, Pehkui. Vorhanden: GeckoLib 5.5.7, JEI 31.24.0.132, Jade 26.3.5,
+CC:Tweaked 1.122.0, TerraBlender 26.3.0.0.9, Sodium mc26.3-0.9.4-beta.2, Distant Horizons 3.3.4-26.3, Nerospace
+1.6.0. Neueste NeoForge: 26.3.0.119.
+
 → Es gibt auf 26.3 keinen Mod mit frei gebauten, fliegenden Blockschiffen. Wir brauchen ein eigenes Schiffssystem.
 
 ## Schiffe aus Blöcken (Technik-Vorbilder)
