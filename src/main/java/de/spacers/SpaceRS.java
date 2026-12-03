@@ -5,16 +5,20 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import de.spacers.ship.ShipCommands;
+import de.spacers.ship.ShipSync;
 import de.spacers.ship.Shipyard;
-import de.spacers.ship.ShipyardData;
+import de.spacers.ship.ShipsPayload;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 @Mod(SpaceRS.MODID)
 public class SpaceRS {
@@ -23,9 +27,13 @@ public class SpaceRS {
 
     public SpaceRS(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener((RegisterTicketControllersEvent e) -> e.register(Shipyard.TICKETS));
+        modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ShipCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
-            if (e.getLevel() instanceof ServerLevel level) ShipyardData.get(level).tickSpin();
+            if (e.getLevel() instanceof ServerLevel level) ShipSync.tick(level);
         });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));
     }
 }

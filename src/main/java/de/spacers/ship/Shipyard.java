@@ -39,6 +39,9 @@ public final class Shipyard {
     /** No neighbour/shape updates, no drops, no block entity side effects (chest contents stay), no onPlace. */
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
 
+    /** First shipyard chunk x; the yard spans chunk z = YARD/16 +- 8 (plots are 256 wide). */
+    private static final int YARD_CHUNK_X = (YARD - PLOT_SPACING) >> 4;
+
     public static final TicketController TICKETS = new TicketController(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"));
 
     private static final SimpleCommandExceptionType NO_BLOCK = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.no_block"));
@@ -49,6 +52,11 @@ public final class Shipyard {
     static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(id -> Component.translatable("commands.spacers.ship.unknown", id));
 
     private Shipyard() {}
+
+    /** Chunks in this area belong to ships; they are sent to players near the ship, not near the yard. */
+    public static boolean isYardChunk(int cx, int cz) {
+        return cx >= YARD_CHUNK_X && Math.abs(cz - (YARD >> 4)) <= 8;
+    }
 
     private static boolean collectable(ServerLevel level, BlockPos pos, BlockState state) {
         return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && state.getDestroySpeed(level, pos) >= 0;

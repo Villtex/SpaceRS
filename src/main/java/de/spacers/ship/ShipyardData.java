@@ -19,6 +19,8 @@ public class ShipyardData extends SavedData {
             new SavedDataType<>(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"), ShipyardData::new, CODEC);
 
     final Map<Integer, Ship> ships = new TreeMap<>();
+    /** Ships changed since the last sync to clients. */
+    boolean changed;
 
     private ShipyardData() {}
 
@@ -40,11 +42,13 @@ public class ShipyardData extends SavedData {
 
     public void put(Ship ship) {
         ships.put(ship.plot(), ship);
+        changed = true;
         setDirty();
     }
 
     public void remove(int id) {
         ships.remove(id);
+        changed = true;
         setDirty();
     }
 
@@ -60,6 +64,7 @@ public class ShipyardData extends SavedData {
             if (s.spin() == 0) continue;
             Pose p = s.pose();
             e.setValue(s.withPose(new Pose(p.x(), p.y(), p.z(), (p.yaw() + s.spin()) % 360f)));
+            changed = true;
             setDirty();
         }
     }
