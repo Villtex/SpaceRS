@@ -1,0 +1,208 @@
+# Plan: SpaceRS
+
+Ziel: der Mod aus [`ENTWURF.md`](ENTWURF.md) – Schiffe aus echten Blöcken (Schiffswerft, Ansatz B), mit denen man ohne
+Menü vom Boden ins All und zu den Himmelskörpern unseres Sonnensystems fliegt. Minecraft 26.3, NeoForge.
+
+Ein Teil ist so geschnitten, dass er in eine Session passt. Wird ein Teil zu groß, wird er beim Start in a/b geteilt
+und das hier eingetragen. Meilensteine (M0–M8) wie im Entwurf, Abschnitt 9.
+
+## Ausgangslage (Stand 03.12.2026)
+
+- Im Repo liegt nur Doku. Gerüst, Skills, Agent und Werkzeuge kommen in Teil 0 aus SQ-Nuclear-263 (gleiche
+  26.3-Versionen, `docs/WERKZEUGE.md`).
+- Entschieden: Entwurf, Abschnitt 10. Festlegungen des Umsetzers: Abschnitt 12. Drei Fragen an den Nutzer stehen dort
+  noch offen (Schiffsgröße, Sodium ab wann, Pause beim Dimensionswechsel); sie werden vor Teil 1 beantwortet.
+- Größte Risiken (Entwurf, Abschnitt 8) werden zuerst angegangen: Darstellung und Chunk-Übertragung (Teil 2),
+  Klicks auf dem Schiff (Teil 3), Mitfahren ohne Zittern (Teil 4), Dimensionswechsel (Teil 8), Chunk-Last im All
+  (Teil 9).
+
+### Abhängigkeiten
+
+| Mod | 26.3 | Rolle |
+|---|---|---|
+| NeoForge | 26.3.0.119 (oder neuer) | Loader |
+| GeckoLib | 5.5.7 (Paket `com.geckolib`) | Pflicht; eingebunden in dem Teil, der es zuerst braucht (spätestens Teil 11, Anzug) |
+| JEI | 31.24.0.132 | optional, Teil 12 |
+| Jade | 26.3.5 | optional, Teil 12 |
+| CC:Tweaked | 1.122.0 | optional, Teil 14 (Schiffscomputer) |
+| Sodium | mc26.3-0.9.4-beta.2 | nur als Testmod (ab wann: offene Frage, Entwurf 12) |
+| Iris, Distant Horizons (3.3.4-26.3) | prüfen | nur als Testmod, Teil 15 |
+
+Verfügbarkeit neu prüfen: Modrinth-API `project/<slug>/version?loaders=["neoforge"]&game_versions=["26.3"]`.
+
+## Regeln für jeden Teil
+
+1. Zu Beginn: `git fetch origin && git switch -C main origin/main`.
+2. Diesen Abschnitt und den Abschnitt des Teils lesen, dazu die genannten Stellen im Entwurf. Hat der Teil mehr als eine
+   Handvoll Schritte, zuerst einen kurzen Detailplan mit dem Skill `superpowers:writing-plans` schreiben.
+3. Skills je nach Thema (`client-render-263`, `render-api-263`, `menu-gui-263`, `transfer-capabilities-263`,
+   `geckolib-entities-263`, `data-263`, `server-tests-263`, `headless-client`); jede unklare 26.3-Signatur mit
+   `api-263-lookup` nachschlagen, nicht raten.
+4. Nur das Thema des Teils anfassen. Was auffällt, aber nicht dazugehört, kommt nach `docs/TODO.md`.
+5. Einfachste Lösung, die das Kriterium des Teils erfüllt (Ponytail). Zahlen als Konstanten; Konfigurationswerte erst,
+   wenn ein Teil sie wirklich braucht.
+6. Prüfen: reine Rechnungen (Lage-Umrechnung, Physik, Koordinaten-Abbildung) mit JUnit; Server-Verhalten mit GameTests
+   oder RCON (`server-tests-263`); Darstellung mit Screenshots vom Testclient (`headless-client`). „Fertig“ heißt: das
+   Kriterium des Teils ist im laufenden Spiel gezeigt, nicht nur kompiliert.
+7. Zwischenstände committen, sobald sie bauen (`CI=true ./gradlew build`), mit „work in progress“ im Titel.
+8. Planeten: kein Inhalt für einen Himmelskörper ohne freigegebenen Steckbrief (`docs/planeten/<name>.md`). Ein Teil,
+   der einen Planeten baut, beginnt mit dem Steckbrief und wartet auf die Freigabe des Nutzers.
+9. Zeigt sich, dass etwas anders gebaut werden muss als im Entwurf: Ändert es, was gebaut wird → Nutzer fragen;
+   sonst selbst festlegen und im Entwurf, Abschnitt 12, mit Datum eintragen.
+10. Am Ende: Status hier beim Teil und in `README.md` eintragen (was geht, Messwerte, was offen ist), `/ponytail-review`
+    über die Änderungen des Teils, Skill-Prüfung (Pflicht: Was hat lange gedauert oder wird ein späterer Teil wieder
+    brauchen? In einen vorhandenen Skill eintragen oder einen neuen anlegen und im Abschlussbericht nennen),
+    `graphify update .`, committen, pushen.
+
+## Teil 0 – Gerüst und Werkzeuge (M0)
+
+- Gradle-Gerüst aus SQ-Nuclear-263 ohne Port-Teile (kein `wip`, kein `-Pwip`, keine Original-Quelle, keine optionalen
+  Abhängigkeiten): `build.gradle`, `settings.gradle`, `gradle.properties` (`mod_id=spacers`, `mod_group_id=de.spacers`,
+  NeoForge 26.3.0.119, Lizenz All Rights Reserved), Gradle-Wrapper, `neoforge.mods.toml`-Vorlage, Hauptklasse
+  `de.spacers.SpaceRS`, `en_us`/`de_de`. JUnit für reine Rechnungen einrichten.
+- `LICENSE` (All Rights Reserved), `NOTICE.md`, `docs/TODO.md`, `.gitignore`.
+- Aus SQ übernehmen und auf SpaceRS anpassen (Port-Bezüge entfernen, Beispiele auf SpaceRS umschreiben): Skills
+  `api-263-lookup`, `client-render-263`, `render-api-263`, `geckolib-entities-263`, `menu-gui-263`,
+  `transfer-capabilities-263`, `data-263`, `headless-client`, `server-tests-263`, `graphify`; Agent `log-reader`;
+  `tools/rcon.py`; `.mcp.json` (minecraft-dev-mcp); graphify-Hooks und Berechtigungen in `.claude/settings.json`
+  (mit dem Ponytail-Eintrag zusammenführen); `.graphifyignore`.
+- **Fertig:** `CI=true ./gradlew build` grün, `runServer` bis „Done“, `runClient` im Container bis zum Titelbild
+  (Screenshot), README mit „Bauen und Starten“ und „Aufbau“ (Skills aufgelistet).
+
+## Teil 1 – Werft und Schiffsdaten (M1, Server)
+
+Entwurf 5 (Entscheidung B), 12 (Werft-Lage).
+- Werftbereich je Dimension mit festen Plätzen je Schiff. Schiffsliste als gespeicherte Weltdaten: Platz, Ausdehnung,
+  Lage (Position + Gierwinkel), Drehgeschwindigkeit.
+- Lage-Umrechnung Werft ⇄ Welt als kleine Klasse mit JUnit-Tests.
+- `/spacers ship assemble <pos>`: zusammenhängende Blöcke ab einem Startblock (mit Obergrenze) samt Block-Entities in
+  die Werft kopieren und aus der Welt entfernen; `/spacers ship disassemble` setzt sie an der aktuellen Lage zurück.
+- Werft-Chunks bleiben geladen und ticken, solange das Schiff existiert.
+- `/spacers ship move|rotate|spin` setzen Lage und Drehung (noch keine Physik).
+- **Fertig:** per RCON zusammensetzen; ein Ofen in der Werft brennt weiter; nach Serverneustart sind Schiff und
+  Kisteninhalt da; Zerlegen stellt die Blöcke wieder her (GameTest oder RCON-Prüfung).
+
+## Teil 2 – Darstellung und Übertragung (M1, Client)
+
+Entwurf 5 (Vereinfachung 1), Risiken 1 und 4.
+- Lage-Sync an die Clients (Payload); Werft-Chunks an Spieler **in der Nähe des Schiffs** senden, nicht nach Nähe
+  zur Werft.
+- Eigener Schiffs-Renderer: Mesh aus den Werft-Blöcken (neu bauen nur bei Blockänderung), mit der Lage zeichnen
+  (Submit-Pipeline 26.3); Block-Entity-Renderer mit der Lage aufrufen; Werft-Chunks im normalen Weltrenderer
+  ausblenden.
+- Mit Sodium prüfen, falls so entschieden (Entwurf 12).
+- **Fertig:** Screenshots: Floß (~1.000 Blöcke) an seiner Weltposition, gedreht, dreht sich per `spin` flüssig; Kiste
+  und Ofen sichtbar; Bildzeit des Renderers gemessen und eingetragen.
+
+## Teil 3 – Klicks und Bauen auf dem Schiff (M1)
+
+Risiko 2.
+- Client: Blickstrahl gegen Schiffe in Schiffskoordinaten, Umrandung, Abbauen, Setzen, Benutzen.
+- Server: Reichweitenprüfungen und `stillValid` von Menüs mit Schiffslage; Sounds und Partikel an der Weltposition.
+- **Fertig:** am drehenden Floß Blöcke setzen und abbauen, Kiste öffnen und befüllen; ein zweiter Spieler sieht es
+  (zweiter Client oder FakePlayer).
+
+## Teil 4 – Mitfahren, Kollision, Machbarkeitsentscheidung (M1)
+
+Risiko 3.
+- Kollision von Spielern und Mobs mit Schiffsblöcken, Mitbewegen und Mitdrehen auf dem Schiff, Bewegungsprüfung des
+  Servers („moved wrongly“), Position auf dem Schiff beim Aus- und Einloggen.
+- **Fertig = M1-Kriterien** (Entwurf 12): stehen, mitfahren, bauen, Kiste, Mehrspieler – mit Messwerten.
+- **Danach Machbarkeitsentscheidung mit dem Nutzer** (B weiter oder Rückfall auf A), bevor Teil 5 beginnt.
+
+## Teil 5 – Physik (M2)
+
+Entwurf 5 (Vereinfachungen 2 und 3, Flugmodell).
+- Starrkörper: Masse und Schwerpunkt aus einer Dichtetabelle der Blöcke, Trägheitstensor, Kräfte an Positionen,
+  Schwerkraft; Gieren plus optische Neigung. Rechnungen mit JUnit.
+- Kollision Schiff gegen Gelände (Voxel); das Schiff liegt ruhig auf dem Boden.
+- **Fertig:** ein losgelassenes Schiff fällt, landet und bleibt liegen, ohne durch den Boden zu rutschen.
+
+## Teil 6 – Steuerung (M2)
+
+- Blöcke Steuerstand, Triebwerk, Tank (Treibstoff als Flüssigkeit, Transfer-API); am Steuerstand sitzen, Eingaben als
+  Payload, Schub; Flugassistent (an/aus); einfaches HUD (Geschwindigkeit, Höhe, Treibstoff, Schub/Gewicht).
+  Harte Regeln 1 und 2. Platzhalter-Texturen, Rezepte kommen in Teil 12.
+- **Fertig (M2):** in der Overworld starten, fliegen, landen; leerer Tank = kein Schub; Speichern/Laden mitten im Flug.
+
+## Teil 7 – Sechs Freiheitsgrade (M3)
+
+- Volle Drehung (Quaternion) in Physik, Darstellung, Klicks und Mitfahren; Steuerung um alle Achsen; Flugassistent
+  für alle Achsen.
+- **Fertig:** Rollen und Nicken mit Passagieren ohne Zittern; Bauen auf einem gekippten Schiff.
+
+## Teil 8 – Weltraumgrenze und Systemraum (M3)
+
+Entwurf 6.1, 6.2, 6.4, 6.5; Risiko 5.
+- Systemraum-Dimension (leerer Generator, leere Chunks nicht speichern); Datapack-Format für Himmelskörper (6.7),
+  zunächst mit Sonne und Erde.
+- Weltraumgrenze (Overworld y ≈ 1000), Wechsel mit Schiff (Werftinhalt in die Werft der Zieldimension umziehen) und
+  Passagieren, Ziel-Chunks vorladen, Übergang hinter einem Effekt; Rückweg in die Erd-Atmosphäre → Overworld an der
+  passenden x/z-Stelle (Abbildung: Entwurf 12).
+- **Fertig:** Overworld → All → zurück ohne Menü; Passagiere und Kisteninhalt bleiben erhalten.
+
+## Teil 9 – Sonnensystem sichtbar, Reisen (M3)
+
+Entwurf 6.3, 6.5; Risiko 6.
+- Sonne, Planeten und Monde als Kugeln (Platzhalter-Texturen, Maßstab nach Entwurf 6.3), Umläufe, Sternenhimmel;
+  Himmel der Overworld oberhalb der Bauhöhe wird dunkel.
+- Reiseantrieb und Geschwindigkeitsgrenzen nach Messung der Chunk-Last (TPS, geladene Chunks).
+- **Fertig (M3):** jeder Körper ist sichtbar und anfliegbar; Messwerte im Status.
+
+## Teil 10 – Mond (M4)
+
+Entwurf 6.6. **Beginnt mit dem Steckbrief `docs/planeten/mond.md` und wartet auf Freigabe.**
+- Mond-Dimension nach Steckbrief: Gelände, Schwerkraft (Attribut `gravity` und Schiffsphysik), Himmel, Wiedereintritt,
+  Landung am Zielpunkt.
+- **Fertig (M4):** Overworld → Mond → Overworld.
+
+## Teil 11 – Überleben (M5)
+
+Entwurf 7. Wird beim Start voraussichtlich geteilt (11a Sauerstoff/Anzug, 11b Temperatur/Hitzeschild).
+- Sauerstoff (Spielerdaten), Raumanzug (GeckoLib einbinden), Luft in geschlossenen Räumen an Bord oder auf Stationen,
+  Temperatur, Hitzeschild beim Wiedereintritt (harte Regel 3).
+- **Fertig (M5):** auf dem Mond ohne Anzug tödlich, mit Anzug oder Station machbar.
+
+## Teil 12 – Fortschritt (M6)
+
+Entwurf 7. Wird beim Start in Unterteile zerlegt.
+- Rohstoffe und Erze (nur auf freigegebenen Himmelskörpern), Rezepte und Fortschritt, Treibstoffkette, Energie;
+  JEI und Jade optional.
+- **Fertig:** vom Neustart bis zum Mondflug ohne Befehle spielbar.
+
+## Teil 13 – Weitere Himmelskörper (M6, wiederholt)
+
+- Je Himmelskörper ein eigener Teil (13a, 13b …) in einer mit dem Nutzer abgesprochenen Reihenfolge; jeder beginnt
+  mit seinem Steckbrief. Asteroidengürtel als eigener Teil.
+- **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
+
+## Teil 14 – Optionales (M7)
+
+- Navigationscomputer, Autopilot, Sprungantrieb, CC:Tweaked-Anbindung – Auswahl und Reihenfolge mit dem Nutzer.
+
+## Teil 15 – Feinschliff, Kompatibilität, Release (M8)
+
+- Modelle, Texturen, Sounds, Balance; Prüfung mit Sodium, Iris und Distant Horizons; Release-Jar mit `LICENSE` und
+  `NOTICE.md`, `CHANGELOG.md`, Spieler-Teil im README (Englisch).
+
+## Status
+
+| Teil | Stand |
+|---|---|
+| Planung | erledigt: Recherche, Entwurf, Werkzeuge, dieser Plan (03.12.2026) |
+| 0 Gerüst und Werkzeuge | offen |
+| 1 Werft und Schiffsdaten | offen |
+| 2 Darstellung und Übertragung | offen |
+| 3 Klicks und Bauen | offen |
+| 4 Mitfahren, Kollision, Machbarkeit | offen |
+| 5 Physik | offen |
+| 6 Steuerung | offen |
+| 7 Sechs Freiheitsgrade | offen |
+| 8 Weltraumgrenze, Systemraum | offen |
+| 9 Sonnensystem, Reisen | offen |
+| 10 Mond | offen (Steckbrief fehlt) |
+| 11 Überleben | offen |
+| 12 Fortschritt | offen |
+| 13 Weitere Himmelskörper | offen (Steckbriefe fehlen) |
+| 14 Optionales | offen |
+| 15 Feinschliff, Release | offen |

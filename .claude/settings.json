@@ -1,0 +1,28 @@
+{
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "claude plugin list 2>/dev/null | grep -q 'ponytail@ponytail' || claude plugin install ponytail --marketplace DietrichGebert/ponytail -s project >/dev/null 2>&1 || true",
+            "timeout": 120,
+            "statusMessage": "Checking ponytail plugin..."
+          }
+        ]
+      }
+    ]
+  }
+}

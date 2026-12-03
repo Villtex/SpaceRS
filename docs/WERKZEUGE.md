@@ -37,6 +37,10 @@ kein Port.
 - **Plugin „Minecraft Modding“** (Anthropic-Verzeichnis) – ist in dieser Umgebung aktiv: 26.x-Versionstabelle
   (Java 25, Pack-Formate 26.3: Ressourcen 97 / Daten 121), javap-Methode, Validierungsreihenfolge, typische Abstürze.
 - **Context7** (verbunden): NeoForge-Doku `/neoforged/documentation`, GeckoLib 5 `/websites/wiki_geckolib_geckolib5`.
+- **Plugin „Ponytail“** (DietrichGebert/ponytail, MIT, v5.3.3) – „lazy senior dev“: einfachste Lösung, YAGNI,
+  Standardbibliothek zuerst. Projektweit aktiviert in `.claude/settings.json` (`extraKnownMarketplaces` +
+  `enabledPlugins`), dazu ein SessionStart-Hook, der es in frischen Containern nachinstalliert. Hooks brauchen `node`
+  (in der Cloud-Umgebung vorhanden). Befehle: `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`.
 - **Plugin „Meta Discipline Physics“** (Anthropic-Verzeichnis, nicht installiert) – Skills zu klassischer Mechanik;
   höchstens hilfreich für Starrkörper-/Bahn-Mathematik. Optional.
 
