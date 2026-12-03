@@ -1,0 +1,100 @@
+---
+name: server-tests-263
+description: Verhalten ohne Spieler am Testserver (./gradlew runServer) prüfen – RCON-Befehle mit tools/rcon.py, Rezepte über Crafter, Schiffe, Triebwerke und Maschinen in forceloaded Chunks ticken lassen, Block-Entity-Daten lesen, temporärer FakePlayer-Befehl für Rechtsklick und Menüs, GameTests, Release-Jar auf frischem Server. Greift beim Schritt „Prüfen“ jedes Teils, wenn kein Client da ist.
+---
+
+# Verhalten ohne Spieler prüfen (26.3)
+
+Server: `./gradlew runServer`. `run/server/server.properties` (nicht in Git) braucht:
+```
+enable-rcon=true
+rcon.password=dev
+rcon.port=25575
+online-mode=false
+pause-when-empty-seconds=-1
+```
+und `run/server/eula.txt` mit `eula=true`. Befehle: `python3 tools/rcon.py '<befehl>' ['<befehl>' …]`, beenden mit
+`python3 tools/rcon.py stop`. Fertig, wenn im Log `Done (` steht. Log nicht selbst lesen:
+`grep -E "ERROR|Exception" run/server/logs/latest.log | head` oder Subagent `log-reader`.
+
+Server im Hintergrund starten (`run_in_background`), dann warten bis `Done (` – kein `sleep` im Vordergrund.
+
+## Ticken ohne Spieler
+
+- Block-Entities, Entities und Zufallsticks laufen nur in geladenen Chunks: zuerst `forceload add <x1> <z1> <x2> <z2>`.
+- Aufbauten per `setblock`/`fill`, Schiffe und mehrteilige Aufbauten am besten aus einer Struktur-Datei (`place template spacers:<id> x y z`,
+  Dateien unter `data/spacers/structure`).
+- Zustand lesen: `data get block x y z` (Energie, Treibstofftank, Fortschritt), `data get entity @e[type=…,limit=1]`.
+- Zeit vorspulen: `tick sprint <ticks>` (läuft so schnell wie möglich), `tick freeze`/`tick step <n>` für genaue Schritte.
+- Schaden ohne Spieler: `/damage <ziel> <n> <typ> by <angreifer>`.
+- Explosionen/Abstürze: in einer frischen Testwelt weit weg vom Spawn; vorher `save-all`, danach Blöcke zählen
+  (`execute if blocks …` oder `fill … replace` mit Rückgabezahl).
+
+## Rezepte über einen Crafter
+
+```
+setblock 0 64 0 minecraft:crafter[orientation=up_east]
+data merge block 0 64 0 {Items:[{Slot:0b,id:"…",count:1},…]}   # Slots 0–8 zeilenweise
+setblock 0 63 0 minecraft:redstone_block                         # Puls → Ergebnis fällt oben heraus
+data get entity @e[type=item,sort=nearest,limit=1,x=0,y=65,z=0] Item
+```
+Vor jedem Test `kill @e[type=item]`. Maschinen-Rezepte: Eingang per `data merge block` füllen, ticken, Ausgang lesen.
+
+## Temporärer Testbefehl mit FakePlayer
+
+Für Rechtsklick, Menüs, Rechte (Schiffsbesitzer/Teams): einen Befehl (`RegisterCommandsEvent`) mit
+`FakePlayerFactory.get(level, profile)` anlegen und **nie committen** (vor dem Commit `git diff` prüfen).
+- Der FakePlayer tickt nicht: Item-Logik direkt aufrufen (`item.use`, `useOn`), Attribute ggf. von Hand setzen.
+- Ein FakePlayer öffnet keine Menüs (`openMenu` liefert leer): Menü selbst erzeugen und `clickMenuButton(player, id)`.
+- Zufallsverteilungen mit 10.000 Wiederholungen im Befehl auszählen und mit dem erwarteten Wert vergleichen.
+
+## GameTests
+
+```
+./gradlew runGameTestServer                                   # alle Tests; Bericht run/gametest/report.xml
+./gradlew runGameTestServer -Ptests='spacers:shiptests.*'     # Auswahl, Platzhalter; einzelne Tests in Sekunden
+L=<scratchpad>/gt.log; … > $L 2>&1; grep -E "GAME TESTS COMPLETE|required tests failed" $L
+grep -A60 "required tests failed" $L | grep "   - " | sed 's/.*   - spacers://'   # Liste der Fehlschläge
+```
+Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) – nur
+`GAME TESTS COMPLETE|required tests|crashed|Crash report saved`.
+
+- **Statische Felder mit `ItemStack`** in Testklassen scheitern beim Registrieren („Components not bound yet“): Klassen
+  ohne Initialisierung laden (`Class.forName(n, false, cl)`) oder die Stapel erst im Test bauen.
+- **Koordinaten**: in 26.3 relativ zur Vorlage selbst; ältere Versionen rechneten eine Ebene darunter (Tutorials
+  beachten). Eine Boden-Vorlage entsprechend anheben.
+- **Fehlschläge einzeln gegenprüfen**: einzeln grün, im vollen Lauf rot = Nachbarn/Reihenfolge (eine Welt für alle).
+- Ein fehlschlagender Test zeigt oft einen echten Fehler im Hauptcode (Optional-/ResourceKey-Vergleiche, nie laufende
+  `onRemove`-Teile, verlorene Item-Komponenten). Vor dem Anpassen eines Tests erst den Hauptcode prüfen; Anpassungen
+  nur an der Form, nie an der Erwartung.
+
+## Stolperfallen
+
+- Vor `runServer` mit `pgrep -af "net.neoforged"` prüfen, ob noch ein Server (z. B. eines abgebrochenen Agents) läuft;
+  beenden mit `python3 tools/rcon.py stop`. `./gradlew --stop` beendet laufende Server und Clients mit.
+- Neue Welt: `rm -rf run/server/world` (nur bei gestopptem Server).
+- `loot spawn … mine` prüft `requiresCorrectToolForDrops` nicht.
+- Der Crafter wirft Rest-Items als eigene Item-Entities aus: `execute as @e[type=item] run data get entity @s Item`.
+- Rezepte mit `c:`-Tags, die evtl. niemand füllt, brauchen eine `neoforge:not`/`tag_empty`-Bedingung, sonst bricht
+  das Laden der Registries den Start ab.
+- Nicht registrierte Netzwerk-Pakete fallen am Server ohne Spieler nicht auf – im Client prüfen.
+
+## Release-Jar auf frischem Server (vor Releases, nach NeoForge-Updates)
+
+`runServer` lädt die Klassenordner, nicht das Jar. Vor einem Release das Jar selbst prüfen (dauert ~1 min):
+
+```bash
+S=<scratchpad>/srv; mkdir -p $S/mods && cd $S
+NEO=$(grep ^neo_version /home/user/SpaceRS/gradle.properties | cut -d= -f2)
+curl -sSfLo installer.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar
+export PATH=$HOME/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin:$PATH   # JDK 25, von Gradle geladen
+java -jar installer.jar --install-server .
+cp /home/user/SpaceRS/build/libs/*.jar mods/
+cp ~/.gradle/caches/modules-2/files-2.1/maven.modrinth/geckolib/*/*/geckolib-*.jar mods/
+echo eula=true > eula.txt; printf 'online-mode=false\n' > server.properties
+(sleep 240; echo stop) | timeout 400 ./run.sh nogui > run.out 2>&1
+grep -n "Done (\|ERROR\|Exception" logs/latest.log      # Mod-Liste: grep spacers logs/latest.log
+```
+
+Neueste NeoForge-Version: `curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml |
+grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-Zweig, nicht 26.3).

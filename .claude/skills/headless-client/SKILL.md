@@ -1,0 +1,85 @@
+---
+name: headless-client
+description: Den Testclient (./gradlew runClient) im Cloud-Container ohne Bildschirm starten, z. B. um Darstellungsfehler (Renderer, GUIs, GeckoLib-Modelle, HUD, Schiffsdarstellung) auf Screenshots anzusehen oder Netzwerk-Pakete mit Spieler zu prüfen. Nur nutzen, wenn eine Client-Prüfung wirklich nötig ist; oft reicht der Code.
+---
+
+# Testclient ohne Bildschirm
+
+Nur wenn der Code die Frage nicht klärt: Start dauert mehrere Minuten, der Software-Renderer (llvmpipe) ist langsam.
+
+## Was nicht geht
+
+- Reines `Xvfb`: NeoForges frühes Fenster und Minecraft (SDL3) scheitern mit „Couldn't find matching GLX visual“
+  (Minecraft will einen sRGB-Framebuffer, das Xvfb-GLX von Ubuntu 24.04 hat keinen). Vulkan gibt es nicht.
+
+## Rezept
+
+```bash
+apt-get update && apt-get install -y xdotool mesa-utils libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 imagemagick
+Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset &
+# frühes Fenster aus (scheitert unter Xvfb); run/ ist nicht in Git
+sed -i 's/earlyWindowControl = true/earlyWindowControl = false/' run/client/config/fml.toml
+DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runClient > <scratchpad>/client.log 2>&1 &
+```
+- `SDL_VIDEO_FORCE_EGL=1` ist der entscheidende Teil: über EGL liefert Mesa sRGB. Ohne `libegl1` (braucht vorher
+  `apt-get update`) kommt `Failed to create backend OpenGL`.
+- Ohne vorherigen Start `run/client/config/fml.toml` einfach mit `earlyWindowControl = false` anlegen (FML ergänzt den Rest).
+- `run/client/config/fml.toml` gibt es erst nach dem ersten Start: einmal starten, beenden, dann ändern.
+- Bereit, wenn `Created: ... atlas`-Zeilen im Log stehen und kein `Failed to create backend`. Log nicht ganz lesen.
+- Screenshot: `DISPLAY=:99 import -window root <scratchpad>/shot.png`, dann mit Read ansehen.
+  Ausschnitt vergrößern: `convert shot.png -crop BxH+X+Y -scale 250% zoom.png`.
+- Eingaben: `xdotool` (`mousemove`, `click 1`, `type`, `key`) auf `DISPLAY=:99`.
+- Beenden: `pkill -f net.neoforged; pkill Xvfb`. Nur den Client: Java-Prozess mit Arbeitsverzeichnis `run/client`
+  killen (`for p in $(pgrep java); do [ "$(readlink /proc/$p/cwd)" = "$PWD/run/client" ] && kill $p; done`).
+
+## Im Spiel
+
+- Das Fenster ist 854×480 im 1280×720-Bild (Spielbild bei +213+120). Erster Start: „Continue“ bei etwa 638,567.
+- Einzelspieler: Singleplayer (≈637,323) → Game Mode zweimal = Creative → Create New World (≈480,567); ~90 s.
+- Befehle: `xdotool key slash; xdotool type --delay 15 "<cmd>"; xdotool key Return`. Ergebnisse als `[CHAT]` im Log.
+- Auf einen Block schauen: `tp @s x y z <yaw> <pitch>` (die Maus dreht die Kamera nicht), Rechtsklick `xdotool click 3`.
+- **Rechtsklick kommt erst nach einem vorangegangenen `click 1` an** (Fokus). Im Kreativmodus baut `click 1` den Block
+  im Fadenkreuz ab: stattdessen `key Escape`, dann „Back to Game“ (≈638,275) anklicken.
+- Szene stabil halten: `gamerule doDaylightCycle false`, `time set noon`; Mobs mit `{NoAI:1b,NoGravity:1b}`.
+- Ziehen in einer GUI: `mousedown 1`, mehrere `mousemove`, `mouseup 1`.
+- Ein vorübergehendes `LOGGER.info` im Screen-Code zeigt, was ankommt (nie committen).
+
+## Dem Testserver beitreten (Szene per RCON bauen)
+
+- Server starten (Skill `server-tests-263`, `online-mode=false`), `rcon whitelist off`.
+- In `build.gradle` beim `client`-Run vorübergehend
+  `programArguments.addAll('--quickPlayMultiplayer', 'localhost', '--username', 'Dev')`, nach dem Test
+  `git checkout build.gradle`.
+- Größeres Fenster und lesbare GUIs: zusätzlich `'--width', '1280', '--height', '720'` (füllt das Xvfb-Bild, Screenshot
+  ohne Zuschnitt). In `run/client/options.txt` (nach dem ersten Start, Client beendet): `guiScale:2` (bei 3 sind große
+  GUIs wie die Schiffskonsole höher als 720 px), `tutorialStep:none` (sonst verdeckt der Bewegungs-Toast die rechte Seite).
+  `xdotool windowsize` im laufenden Spiel hilft nicht (Bild wird nicht neu skaliert). Fenster mit
+  `xdotool windowmove $(xdotool search --name Minecraft | head -1) 0 0` nach oben links.
+- Gamerules heißen in 26.3 anders: `advance_time`, `spawn_mobs`, `advance_weather` (nicht `doDaylightCycle` …).
+- Schweben ohne Fliegen: Barriere unter den Spieler (`fill … minecraft:barrier replace air`), dann `tp`. Nicht
+  `levitation` (steigt endlos).
+- Blick und Reichweite: Rechtsklick trifft nur bis ~5 Blöcke; bei mehrteiligen Geräten öffnet nur der **Controller**
+  (z. B. `spacers:ship_controller`) die GUI, Hüllenblöcke geben `PASS`. Controller finden: `data get block x y z id` in
+  einer kleinen Schleife über die Umgebung.
+- Eine offene GUI fängt Tasten: Zifferntasten tauschen Slots, Tippen landet im JEI-Suchfeld. Vor `tp`/Rechtsklick
+  `key Escape` – aber ein Escape zu viel öffnet das Spielmenü („Back to Game“ ≈ 640,215 bei 1280×720/Skala 2).
+- Szene per RCON bauen, Spieler mit `tp Dev x y z <yaw> <pitch>` ausrichten. Animierte Dinge (GeckoLib, Triebwerksflamme, Schiffsbewegung)
+  mit einer Bildserie statt einem Einzelbild prüfen.
+- Bei schwarzem Bild: `run/client/crash-reports/` ansehen (Subagent `log-reader`); ein Absturz in einem Bildschirm beendet den Client.
+
+## Erprobte Szenarien
+
+- RCON: `execute if block …` liefert keine Ausgabe; Blöcke suchen mit `data get block x y z id` (letzte Zeile der
+  Antwort ist leer: `tail -2`). Befehle, die einen Spieler brauchen: `execute as Dev at Dev run <befehl>`.
+- **Schiff in Bewegung**: Schiff per RCON aus Blöcken bauen (Controller `spacers:ship_controller`, Triebwerke),
+  Spieler daneben mit `tp Dev x y z <yaw> <pitch>` ausrichten, Schub auslösen und eine Bildserie aufnehmen
+  (alle ~0,5 s `import`), statt eines Einzelbilds.
+- **Items mit Komponenten**: `item replace entity Dev hotbar.2 with spacers:<item>[<komponente>=<wert>]`; Items mit
+  Ladung (Akku, Sauerstoffflasche) müssen *gefüllt* sein, sonst bleibt die Anzeige leer. Rechtsklick (Himmel ansehen,
+  vorher `click 1`) löst die Item-Aktion aus.
+- **Aufbauten per Rechtsklick**: der erste Rechtsklick auf freien Boden baut sofort; ein zweiter meldet ggf. „in the way“
+  (das eigene Bauwerk). Wo der Controller liegt: `data get block … id` rund um die Klickstelle.
+- **Rechte**: `data merge block <controller> {owner:[I;1,2,3,4]}` + `deop Dev` testet die Nutzungsrechte; danach
+  `op Dev` nicht vergessen.
+- Item-Modelle mit Zustand (Anzeigen, Zeiger): Hotbar-Feld ausschneiden (`-crop 60x40+455+675 -scale 400%`) bei
+  mehreren `tp … <yaw>`-Richtungen und nebeneinander legen (`convert a.png b.png +append`).

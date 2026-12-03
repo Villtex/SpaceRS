@@ -3,7 +3,8 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Planung abgeschlossen, Entwurf freigegeben, Arbeitsplan steht. Noch kein Code; als Nächstes Teil 0 (Gerüst und Werkzeuge).
+**Stand:** Teil 0 (Gerüst und Werkzeuge) erledigt: Der Mod baut, lädt auf Server und Client, hat aber noch keine Inhalte.
+Als Nächstes Teil 1 (Werft und Schiffsdaten).
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -14,3 +15,37 @@ ins All und zu anderen Planeten fliegen.
 
 Claude-Plugin **Ponytail** (einfachste Lösung, keine ungefragten Abstraktionen) ist in `.claude/settings.json`
 für dieses Repo aktiviert und wird bei Bedarf beim Sessionstart nachinstalliert.
+
+## Bauen und Starten
+
+Java 25 lädt Gradle selbst (Foojay). Minecraft 26.3, NeoForge 26.3.0.119.
+
+```bash
+CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
+./gradlew runServer            # Testserver in run/server (eula.txt mit eula=true anlegen)
+./gradlew runClient            # Testclient in run/client; im Container ohne Bildschirm: Skill headless-client
+./gradlew runGameTestServer    # GameTests (Namespace spacers), Bericht run/gametest/report.xml
+```
+
+## Aufbau
+
+- `src/main/java/de/spacers/SpaceRS.java` – Hauptklasse (Mod-ID `spacers`); `src/test/java` – JUnit für reine Rechnungen
+- `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
+- `tools/rcon.py` – Befehle an einen laufenden Testserver senden
+- `.mcp.json` – MCP-Server `minecraft-dev` (Minecraft-Quellcode dekompilieren und durchsuchen)
+- `.claude/agents/log-reader.md` – Subagent (Haiku), der große Logs filtert
+
+Projekt-Skills (`.claude/skills/`):
+
+| Skill | Wofür |
+|---|---|
+| `api-263-lookup` | 26.3-Signaturen mit javap nachschlagen, Umbenennungen gegenüber älteren Versionen |
+| `client-render-263` | Client-Code: Renderer, Bildschirme, HUD, Tasten |
+| `render-api-263` | Render-API von 26.3: Submit-Pipeline, Render-States, eigene Pipelines |
+| `geckolib-entities-263` | GeckoLib 5.5.x und Entities |
+| `menu-gui-263` | Menüs, Payloads Client↔Server, ModConfigSpec, Attachments |
+| `transfer-capabilities-263` | Energie, Flüssigkeiten, Items über die NeoForge-Transfer-API |
+| `data-263` | JSON-Formate von 26.3 (Rezepte, Beute, Modelle, Weltgenerierung), Serverstart als Datentest |
+| `headless-client` | Testclient im Container ohne Bildschirm, Screenshots, Eingaben mit xdotool |
+| `server-tests-263` | Testserver per RCON, GameTests |
+| `graphify` | Wissensgraph des Codes (`graphify-out/`) |

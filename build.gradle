@@ -1,0 +1,93 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-neoforge-${minecraft_version}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+neoForge {
+    version = neo_version
+
+    if (file('src/main/resources/META-INF/accesstransformer.cfg').exists()) {
+        accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            // JUnit-style report; -Ptests=spacers:<class>.* selects tests (wildcards allowed)
+            programArguments.addAll('--report', file('run/gametest/report.xml').absolutePath)
+            if (project.hasProperty('tests')) programArguments.addAll('--tests', project.property('tests').toString())
+        }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+}
+
+dependencies {
+    // JUnit for pure math (attitude conversion, physics, coordinate mapping) - no Minecraft classes needed
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+// neoforge.mods.toml from src/main/templates with the values of gradle.properties
+def metadata = [
+        mod_id           : mod_id,
+        mod_name         : mod_name,
+        mod_version      : mod_version,
+        mod_authors      : mod_authors,
+        mod_license      : mod_license,
+        mod_description  : mod_description,
+        minecraft_version: minecraft_version,
+        neo_version      : neo_version,
+        mod_mixins       : file("src/main/resources/${mod_id}.mixins.json").exists() ? "\n[[mixins]]\nconfig=\"${mod_id}.mixins.json\"\n" : '',
+        mod_ats          : file('src/main/resources/META-INF/accesstransformer.cfg').exists() ? '\n[[accessTransformers]]\nfile="META-INF/accesstransformer.cfg"\n' : '',
+]
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties(metadata)
+    expand(metadata)
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask generateModMetadata
+
+tasks.named('jar', Jar).configure {
+    from('LICENSE') { rename { "LICENSE_${mod_id}" } }
+    from('NOTICE.md') { rename { "NOTICE_${mod_id}.md" } }
+    manifest.attributes([
+            'Implementation-Title'  : mod_name,
+            'Implementation-Version': mod_version,
+            'Implementation-Vendor' : mod_authors,
+    ])
+}

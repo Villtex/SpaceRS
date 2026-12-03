@@ -1,0 +1,102 @@
+---
+name: geckolib-entities-263
+description: Beim Schreiben von GeckoLib-Code (GeckoLib 5.5.x für 26.3, Pflicht-Abhängigkeit von SpaceRS) und von Entities (Drohnen, Geschosse, Mobs) für 26.3 benutzen – Paketnamen com.geckolib, Klassen, Render-States in GeoBlockRenderer/GeoEntityRenderer (Triebwerke, Schiffsmodelle), Geo-Rüstung (Raumanzug), Entity-Registrierung, Attribute, Synch-Daten, Speichern mit ValueInput/ValueOutput.
+---
+
+# GeckoLib 5 und Entities in 26.3
+
+## GeckoLib 5 (geprüft mit 5.5.7, Modrinth-Version `2s1O42FX`)
+
+**Das Paket heißt `com.geckolib`** (GeckoLib 4 in Tutorials/älteren Mods: `software.bernie.geckolib`). Wichtige Klassen:
+
+| In 26.3 | Tutorials/ältere Mods (GeckoLib 4) |
+|---|---|
+| `com.geckolib.animatable.GeoBlockEntity` | `software.bernie.geckolib.animatable.GeoBlockEntity` |
+| `com.geckolib.animatable.instance.AnimatableInstanceCache` | `…animatable.instance.AnimatableInstanceCache` |
+| `com.geckolib.animatable.manager.AnimatableManager` | `…animation.AnimatableManager` |
+| `com.geckolib.animation.state.AnimationTest` | `…animation.AnimationState` (Handler-Argument) |
+| `com.geckolib.animation.*` (gleich) | `…animation.AnimationController`, `RawAnimation` |
+| `com.geckolib.cache.model.*` | `…cache.object.BakedGeoModel`, `GeoBone`, `GeoQuad`, `GeoVertex` |
+| `com.geckolib.cache.model.cuboid.GeoCube` | `…cache.object.GeoCube` |
+| `com.geckolib.renderer.base.GeoRenderer` | `…renderer.GeoRenderer` |
+| `com.geckolib.renderer.layer.GeoRenderLayer` (Typparameter `<T, O, R>`) | `…renderer.layer.GeoRenderLayer` |
+| `com.geckolib.util.*` | `…util.GeckoLibUtil`, `RenderUtil` |
+
+Was nicht passt, zeigt javac.
+Signaturen: `javap -cp $(find /root/.gradle -name 'geckolib-2s1O42FX.jar'):$J com.geckolib.<Klasse>`.
+Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „GeckoLib 5“ (über den Subagent `web-fetch`).
+
+### Renderer arbeiten mit Render-States
+
+- `GeoBlockRenderer<T extends BlockEntity & GeoAnimatable, R extends BlockEntityRenderState>` und
+  `GeoEntityRenderer<T extends Entity & GeoAnimatable, R extends EntityRenderState>`: Konstruktor
+  `(context, GeoModel<T>)` oder `(context, type)` mit Standardpfaden.
+- Was der Renderer aus der Block-Entity braucht (Schub, Drehzahl, Glühen), wird beim Extract in den State
+  geschrieben (`captureDefaultRenderState(T, Void, R, partialTick)` überschreiben bzw. Render-Data am State), nicht
+  während des Zeichnens aus der BE gelesen.
+- Zeichnen läuft über die Submit-Pipeline: `preRenderPass(RenderPassInfo<R>, SubmitNodeCollector)`; eigene Ebenen
+  (Glüh-Ebenen) als `GeoRenderLayer` über `withRenderLayer(...)`.
+- Eigene Quads/Würfel (Glüh-Würfel, vorgebackene Blöcke): Würfel liegen unter `cache.model.cuboid`; Vertex-Ausgabe über
+  `submitCustomGeometry` (Skill `client-render-263`).
+- Items/Rüstung mit Geo-Modell: `GeoItem` + `GeoRenderProvider` (`getGeoItemRenderer`, `getGeoArmorRenderer(stack, slot)`).
+- **Asset-Pfade** (im Client gefunden – kompiliert und GameTests laufen trotzdem, nur alles unsichtbar):
+  GeckoLib 5 lädt nur `assets/<ns>/geckolib/models/*.geo.json` und `assets/<ns>/geckolib/animations/*.animation.json`.
+  Die Bezeichner sind **nackt**: `getModelResource`/`getAnimationResource` → `<ns>:<name>` (ohne `geo/`, `.geo.json`,
+  `animations/`, `.animation.json`). Falsch → Log voller `Superfluous prefix or suffix` / `Unable to find model`.
+  Eigenes Lesen der Dateien (Ressourcen/Klassenpfad) liest aus diesem Ordner. Pfade nur klein.
+
+### GeoBlockRenderer in der Praxis (javap-geprüft)
+
+- Render-State: `class State extends BlockEntityRenderState implements GeoRenderState {}` – die Interface-Injection
+  wirkt im Compile-Classpath nicht; alle Methoden sind default, zur Laufzeit liefert sie das Mixin. Licht: `state.lightCoords`.
+- `GeoModel`: `getModelResource(GeoRenderState)`, `getTextureResource(GeoRenderState)`,
+  `addAdditionalStateData(T, Object, GeoRenderState)`; eigene Daten über `DataTicket.create(id, Class)`.
+- Renderer: `getBlockStateDirection(T)`, `shouldRenderOffScreen()`/`getViewDistance()` ohne Argument,
+  Ebenen `GeoRenderLayer<T, Void, R>#submitRenderTask`.
+- `CuboidGeoBone` ist final, `renderCube`/`renderRecursively` gibt es nicht mehr: eingreifen über
+  `submitRenderTasks(RenderPassInfo, OrderedSubmitNodeCollector, RenderType)` mit `info.renderPosed(..)`; gefiltert
+  zeichnen = Bones selbst durchgehen.
+- Eigene Bone-Bewegungen im Extract vorbereiten, in `adjustModelBonesForRender` anwenden. `BoneSnapshot`-Drehungen
+  werden zur Grunddrehung **addiert** (GeckoLib 4 `setRotX` setzte sie, Tutorials nutzen das noch) → `v - bone.baseRotX()`; Translation wie 4
+  (`-X`); `setHidden(h)` → `skipRender(h).skipChildrenRender(h)`.
+- `ClientUtil.getCurrentTick()` (GeckoLib 4: `RenderUtil.getCurrentTick()`).
+- Modelle ohne Renderer lesen (z. B. Vorschau im Bauplan): `GeckoLibResources.getBakedModels().cache()` (Schlüssel ggf.
+  `GeckoLibResources.stripPrefixAndSuffix(id)`), `isMissingno()`; Bone: `name()`, `children()`, `pivotX()`,
+  `baseRotX()` (keine Ausgangs-Schnappschüsse/Skalierung mehr), Würfel nur an `CuboidGeoBone.cubes`,
+  `GeoVertex.posX()/texU()`.
+
+### Animationen
+
+`registerControllers(AnimatableManager.ControllerRegistrar)` und `getAnimatableInstanceCache()` (mit
+`GeckoLibUtil.createInstanceCache(this)`) bleiben; Controller `new AnimationController<>("name", transitionTicks,
+test -> …)`, Rückgabe `PlayState`. Vorgefertigt: `com.geckolib.constant.DefaultAnimations`.
+
+## Entities (Drohnen, Mobs, Geschosse)
+
+- `DeferredRegister.createEntities(MODID)`, `ENTITIES.registerEntityType(name, Klasse::new, MobCategory, b -> b.sized(w, h))`.
+- Attribute: `EntityAttributeCreationEvent` → `event.put(TYPE.get(), Klasse.createAttributes().build())`.
+- Synch-Daten: `defineSynchedData(SynchedEntityData.Builder)`; Speichern `addAdditionalSaveData(ValueOutput)` /
+  `readAdditionalSaveData(ValueInput)`.
+- Schaden: `hurtServer(ServerLevel, DamageSource, float)` überschreiben; `hurt` ist final/void.
+- Nie `move()` auf dem Client (Absturz „Attempted to move entity on a logical side not permitted“).
+- `registerGoals` läuft im `Mob`-Konstruktor vor den eigenen Feldern – Ziele, die Felder brauchen, im eigenen
+  Konstruktor nach `super(...)` anlegen.
+- Zähmbare Tiere: `TamableAnimal`, Besitzer als `EntityReference<LivingEntity>`.
+- Spawn-Eier: `new Item.Properties().spawnEgg(TYPE.get())`, Item-Modell selbst anlegen.
+- Mehrteilige Entities: NeoForge `PartEntity`.
+- Geschosse: `Projectile`/`ThrowableItemProjectile`, `getDefaultItem()`; Treffer `onHitEntity` nur am Server werten.
+- In 26.3 anders als in Tutorials/älteren Mods (geprüft mit javap):
+  `protected void tick()` in Entity/Mob/Goal → `public`; `spawnAtLocation(stack)` → `(ServerLevel, stack)`;
+  `type.create(level)` → `create(level, EntitySpawnReason.X)` (`MobSpawnType` → `EntitySpawnReason`,
+  `SPAWN_EGG` → `SPAWN_ITEM_USE`); `moveTo(x,y,z,yr,xr)` → `snapTo`; `setInvulnerable` → `setPermanentlyInvulnerable`;
+  `player.drop(s, b)` → `drop(s, b, Prediction.SERVER_ONLY)`; `getArmorSlots()` → `getItemBySlot` über
+  `EquipmentSlot.Type.HUMANOID_ARMOR`; `inv.offhand` → `getItem(Inventory.SLOT_OFFHAND)`;
+  `getCooldowns().addCooldown(item, t)` → `(stack, t)`; `state.blocksMotion()` weg (früher: nicht Spinnennetz/
+  Bambussetzling und `isSolid()`); `HoeItem` weg → `ItemTags.HOES`; `ItemEntity`-„Owner“ → `getTarget()`;
+  Tier-Klänge `CAT_PURR`/`WOLF_PANT` … liegen in 26.3 in den Sound-Varianten `CAT_SOUNDS`/`WOLF_SOUNDS` („classic“).
+- Renderer: Skill `client-render-263` (EntityRenderer mit State) bzw. GeckoLib oben.
+
+## Prüfen
+
+- `/summon spacers:<id> x y z`, `data get entity @e[type=spacers:<id>,limit=1]` (Skill `server-tests-263`).
+- Animationen und Glüh-Ebenen nur im Client (Skill `headless-client`), Szene per RCON bauen und Screenshot.

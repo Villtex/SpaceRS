@@ -1,0 +1,10 @@
+# graphify covers the code only (CLAUDE.md, "graphify"): src/
+docs/
+tools/
+gradle/
+.claude/
+src/main/resources/
+src/main/templates/
+*.md
+*.json
+*.png

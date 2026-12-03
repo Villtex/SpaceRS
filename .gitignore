@@ -1,0 +1,16 @@
+# Gradle / IDE
+.gradle/
+/build/
+run/
+runs/
+out/
+*.iml
+.idea/
+.vscode/
+bin/
+build.log
+
+graphify-out/cache/
+graphify-out/.graphify_*
+__pycache__/
+.claude/worktrees/
