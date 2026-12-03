@@ -1,6 +1,6 @@
 # SpaceRS – grober Entwurf
 
-Stand: 03.12.2026 · Status: **Entwurf, Grundansatz noch nicht entschieden** (siehe Abschnitt 5 und 10)
+Stand: 03.12.2026 · Status: **Entwurf. Grundansatz entschieden: B (Schiffswerft)**, weitere Fragen offen (Abschnitt 10)
 Recherche mit Quellen: [`RECHERCHE.md`](RECHERCHE.md) · Werkzeuge, Skills, Plugins: [`WERKZEUGE.md`](WERKZEUGE.md)
 
 ## 1. Idee
@@ -90,9 +90,9 @@ das Schiff gerade ist; Darstellung, Klicks, Kollision und Physik rechnen zwische
 Für 26.3 nicht vorhanden. VS2 gibt es nur inoffiziell bis 26.2 (LGPL-3.0). Sable gibt es nur für 1.21.1 und steht unter
 der **PolyForm Shield**-Lizenz mit Konkurrenzverbot – ein eigener Schiffsmod darf von dort keinen Code übernehmen.
 
-### Vorschlag (noch nicht entschieden)
+### Entscheidung (03.12.2026): B
 
-**B, in Stufen, mit drei Vereinfachungen für den Anfang:**
+**B, in Stufen, mit drei Vereinfachungen für den Anfang** (Vereinfachungen sind Vorschlag):
 
 1. **Eigener Schiffs-Renderer:** Das Schiff wird von uns selbst zu einem Mesh gebaut und mit seiner Lage gezeichnet
    (neu gebaut nur bei Blockänderungen), statt den Vanilla-Chunk-Renderer zu verbiegen. Weniger Konflikte mit Sodium.
@@ -197,7 +197,7 @@ Terrain per Datapack (Noise-Einstellungen, Biome), TerraBlender gibt es für 26.
 
 ## 10. Offene Fragen
 
-1. **Ansatz A oder B** (oder erst der Spike M1, dann entscheiden)? – ändert alles Weitere.
+1. ~~Ansatz A oder B?~~ → **B** (03.12.2026). Der Spike M1 bleibt als Machbarkeitsbeweis vorne im Plan.
 2. **Realismus:** arcadig (Schub, Schwerkraft, Trägheit) oder eher Starflight/KSP (Delta-v, Treibstoffrechnung,
    Schub-zu-Gewicht als harte Hürde)?
 3. **Welten:** echtes Sonnensystem (Mond, Mars, …), erfundene Planeten, oder beides?
