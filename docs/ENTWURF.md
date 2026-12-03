@@ -31,7 +31,8 @@ bringen.
 - Planeten und Sternsysteme datengetrieben (Datapacks), damit Modpacks eigene Welten ergänzen können.
 
 **Nicht-Ziele (vorerst)**
-- Echte Bahnmechanik wie KSP (Umlaufbahnen, Hohmann-Transfers). Flug ist newtonsch-arcadig (siehe Frage 10.2).
+- Echte Bahnmechanik wie KSP (Umlaufbahnen, Hohmann-Transfers) und Delta-v-Planung. Flug ist arcadig mit echter
+  Trägheit (entschieden, Frage 10.2).
 - Create-Kompatibilität – erst, wenn Create für 26.x erscheint.
 - Fabric/Forge. Nur NeoForge.
 
@@ -198,8 +199,9 @@ Terrain per Datapack (Noise-Einstellungen, Biome), TerraBlender gibt es für 26.
 ## 10. Offene Fragen
 
 1. ~~Ansatz A oder B?~~ → **B** (03.12.2026). Der Spike M1 bleibt als Machbarkeitsbeweis vorne im Plan.
-2. **Realismus:** arcadig (Schub, Schwerkraft, Trägheit) oder eher Starflight/KSP (Delta-v, Treibstoffrechnung,
-   Schub-zu-Gewicht als harte Hürde)?
+2. ~~Realismus?~~ → **Arcade mit echter Trägheit** (03.12.2026): Schub, Schwerkraft, Trägheit, Luftwiderstand echt;
+   Flugassistent dämpft das Schiff. Drei harte Regeln: Schub > Gewicht zum Abheben, Treibstoff begrenzt die Reichweite,
+   dichte Atmosphären brauchen einen Hitzeschild. Delta-v höchstens als Info im HUD.
 3. **Welten:** echtes Sonnensystem (Mond, Mars, …), erfundene Planeten, oder beides?
 4. **Mod-ID und Paket** (`spacers` / `de.spacers`?), **Lizenz** (MIT, All Rights Reserved, …)?
 5. **Zielgruppe:** eigene Welt/kleiner Server oder großes Modpack (wie bei HighCraft)? Bestimmt das Leistungsbudget.
