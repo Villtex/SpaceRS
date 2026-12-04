@@ -3,7 +3,11 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 10 (Mond, M4) erledigt: Der Mond ist landbar – eigene Dimension mit Hochland, Mare und Kratern aus
+**Stand:** Teil 11a (Sauerstoff, M5) erledigt: Im Vakuum (Mond, Systemraum) erstickt man; ein Raumanzug
+(GeckoLib-Rüstung, 10 min Sauerstoff, Anzeige neben der Hotbar) oder ein dichter Raum mit Sauerstofferzeuger – auf dem
+Boden oder an Bord – hält einen am Leben ([Bild](docs/bilder/teil11a-anzug-raum.png)). Alle Texturen jetzt 32×32.
+Offen: Teil 11b (Temperatur, Hitzeschild).
+Teil 10 (Mond, M4): Der Mond ist landbar – eigene Dimension mit Hochland, Mare und Kratern aus
 Regolith, Mondgestein und Mare-Basalt, Schwerkraft 1,62 m/s² für Schiffe, für Lebewesen ein Sechstel (Sprung 2 Blöcke),
 schwarzer Himmel mit der Erde ([Bilder](docs/bilder/teil10-mond.png)); geflogen Overworld → Mond → Overworld mit Pilot.
 Teil 9: Im Systemraum kreisen Sonne, acht Planeten und neun
@@ -77,4 +81,5 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Sitz; Chunk-Last messen |
 | `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
 | `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Zeitleiste und Himmel, Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
+| `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Prüfen per RCON |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

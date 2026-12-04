@@ -1,0 +1,53 @@
+---
+name: life-support
+description: Beim Arbeiten an Lebenserhaltung von SpaceRS benutzen – Atmen im Vakuum (LivingBreatheEvent, Luftvorrat), atembare Körper (`breathable`, Luftdichte), Raumanzug (GeckoLib-Rüstung, Sauerstoff-Komponente, HUD), dichte Räume mit Sauerstofferzeuger (Flood-Fill, auch auf Schiffen in der Werft), Prüfen per RCON mit Schweinen. Greift in Teil 11b (Temperatur, Hitzeschild), 12 (Erzeuger-Eingang, Rezepte, Sauerstoffflaschen), 12b (Dungeon braucht Anzug), 13 (neue Planeten mit/ohne Luft).
+---
+
+# Lebenserhaltung (Teil 11a)
+
+Code: `src/main/java/de/spacers/life/` – `Air` (Atmen), `SpaceSuitItem` (Anzug), `OxygenGenerator*` (Räume).
+Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/plans/2026-12-04-teil11a-sauerstoff.md`.
+
+## Atmen
+
+- Hook: NeoForge `LivingBreatheEvent` (jedes Lebewesen, jeder Tick, nur Server). `canBreathe() == false` heißt: Augen
+  unter Wasser – dann nichts tun, Vanilla regelt das. Sonst bei Vakuum `setCanBreathe(false)` +
+  `setConsumeAirAmount(3)`; Ertrinkungsschaden und Blasen-HUD kommen von Vanilla (`CommonHooks.onLivingBreathe`).
+- `Air.breathable(level, pos)`: Körper der Dimension (`CelestialBody.of`) mit `breathable: true` und
+  `body.thickness(level, y) >= 0.5`; ohne Körper atembar, außer Systemraum; sonst dichter Raum.
+- Neuer Planet mit Atemluft: `"breathable": true` in `data/spacers/spacers/celestial_body/<id>.json` (Standard false).
+- Ausgenommen: `canBreatheUnderwater()` (Untote, Fische), Spieler mit `getAbilities().invulnerable`.
+
+## Raumanzug
+
+- Vier `SpaceSuitItem`s (`Content.SPACE_HELMET … SPACE_BOOTS`), `Item.Properties.humanoidArmor(MATERIAL, ArmorType)`.
+  Nur der Brustteil hat die Komponente `Content.OXYGEN` (Sekunden, `persistent` + `networkSynchronized`, damit Balken
+  und HUD im Client stimmen). Änderung nur einmal je Sekunde, sonst wird der Stapel jeden Tick neu geschickt.
+- GeckoLib-Rüstung: Skill `geckolib-entities-263` („Geo-Rüstung“). Ein Modell für alle vier Teile:
+  `assets/spacers/geckolib/models/armor/space_suit.geo.json`, Textur `textures/armor/space_suit.png` (128×128 bei
+  `texture_width` 64 = doppelte Auflösung), gezeichnet von `tools/textures.py` (`suit_armor`, Box-UV-Raster wie Vanilla).
+- HUD: `ShipHud.renderOxygen` rechts neben der Hotbar (Ebene über `EFFECTS`).
+
+## Dichte Räume
+
+- `OxygenGeneratorBlockEntity.room(level, start)`: Breitensuche von den sechs Seiten durch alles, was nicht
+  `isCollisionShapeFullBlock` ist; > 2.000 Blöcke oder ungeladener Chunk (auch außerhalb der Bauhöhe) = undicht (leer).
+  Neu jede Sekunde, sofort bei neuer BE (zusammengesetztes/umgezogenes Schiff). Blockzustand `sealed` = LED.
+- Abfrage `inSealedRoom(level, worldPos)`: alle geladenen Erzeuger (statische Menge, `onLoad`/`setRemoved`/
+  `onChunkUnloaded`); liegt der Erzeuger in der Werft (`Shipyard.shipAt`), wird die Weltposition mit
+  `ship.toYard(ship.pose(), pos)` umgerechnet. Damit gilt derselbe Code für Bodenstationen und Schiffe.
+
+## Prüfen (RCON, Skill `server-tests-263`)
+
+```
+execute in spacers:moon run forceload add -16 -16 48 16
+execute in spacers:moon run fill 0 200 0 6 205 6 minecraft:glass outline   # NICHT hollow: leert das Innere
+execute in spacers:moon run setblock 3 201 3 spacers:oxygen_generator
+execute in spacers:moon run summon pig 1.5 201 1.5 {Tags:[room],PersistenceRequired:1b,NoAI:1b}
+item replace entity @e[tag=suit] armor.chest with spacers:space_suit[spacers:oxygen=2]   # fast leerer Anzug
+data get entity @e[tag=room,limit=1] Air          # 300 = atmet; negativ = erstickt
+execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[sealed=true]
+```
+- `item replace` in einer Bash-Schleife: Ausgaben prüfen, ein stiller Fehler sieht aus wie „Anzug schützt nicht“.
+- Raum als Schiff: `spacers ship assemble <ecke>`; Erzeuger liegt dann in der Werft (Anker in `ship list`).
+- Im Client: Helm ab per `item replace entity Dev armor.head with minecraft:air`, Blasen und Schaden sehen.

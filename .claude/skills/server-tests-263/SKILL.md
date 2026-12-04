@@ -29,6 +29,7 @@ Server im Hintergrund starten (`run_in_background`), dann warten bis `Done (` �
   `tick sprint` kehrt sofort zurück: Befehle in derselben RCON-Sitzung danach sehen noch den alten Stand – erst in
   einem zweiten `rcon.py`-Aufruf lesen (oder `tick step`).
 - Spawn-Chunks bleiben in 26.3 ohne Spieler nicht geladen: auch für Befehle am Ursprung erst `forceload add 0 0`.
+- `fill … hollow` leert das Innere (Luft)! Für eine Hülle um etwas Vorhandenes `fill … outline`.
 - Schaden ohne Spieler: `/damage <ziel> <n> <typ> by <angreifer>`.
 - Explosionen/Abstürze: in einer frischen Testwelt weit weg vom Spawn; vorher `save-all`, danach Blöcke zählen
   (`execute if blocks …` oder `fill … replace` mit Rückgabezahl).

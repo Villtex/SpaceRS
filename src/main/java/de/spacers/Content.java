@@ -1,14 +1,21 @@
 package de.spacers;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
+import de.spacers.life.OxygenGeneratorBlock;
+import de.spacers.life.OxygenGeneratorBlockEntity;
+import de.spacers.life.SpaceSuitItem;
 import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
 import de.spacers.world.CraterDensity;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +52,7 @@ public final class Content {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
 
     private static BlockBehaviour.Properties metal() {
@@ -63,6 +71,21 @@ public final class Content {
     public static final DeferredBlock<Block> MARE_BASALT = BLOCKS.registerSimpleBlock("mare_basalt",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY));
 
+    // life support (docs/superpowers/plans/2026-12-04-teil11a-sauerstoff.md)
+    /** Oxygen in a space suit, seconds. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> OXYGEN = COMPONENTS.registerComponentType("oxygen",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredBlock<OxygenGeneratorBlock> OXYGEN_GENERATOR = BLOCKS.registerBlock("oxygen_generator", OxygenGeneratorBlock::new, Content::metal);
+    public static final DeferredItem<SpaceSuitItem> SPACE_HELMET = suit("space_helmet", ArmorType.HELMET);
+    public static final DeferredItem<SpaceSuitItem> SPACE_SUIT = ITEMS.registerItem("space_suit",
+            p -> new SpaceSuitItem(p.humanoidArmor(SpaceSuitItem.MATERIAL, ArmorType.CHESTPLATE).component(OXYGEN.get(), SpaceSuitItem.CAPACITY)));
+    public static final DeferredItem<SpaceSuitItem> SPACE_LEGGINGS = suit("space_leggings", ArmorType.LEGGINGS);
+    public static final DeferredItem<SpaceSuitItem> SPACE_BOOTS = suit("space_boots", ArmorType.BOOTS);
+
+    private static DeferredItem<SpaceSuitItem> suit(String name, ArmorType type) {
+        return ITEMS.registerItem(name, p -> new SpaceSuitItem(p.humanoidArmor(SpaceSuitItem.MATERIAL, type)));
+    }
+
     public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
             () -> new FluidType(FluidType.Properties.create().density(800).viscosity(1200).isWaterLike(true)));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FUEL = FLUIDS.register("fuel", () -> new BaseFlowingFluid.Source(fuelProperties()));
@@ -79,10 +102,14 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(REGOLITH);
         ITEMS.registerSimpleBlockItem(MOON_STONE);
         ITEMS.registerSimpleBlockItem(MARE_BASALT);
+        ITEMS.registerSimpleBlockItem(OXYGEN_GENERATOR);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
             () -> new BlockEntityType<>(FuelTankBlockEntity::new, FUEL_TANK.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR_BE = BLOCK_ENTITIES.register("oxygen_generator",
+            () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
@@ -111,6 +138,7 @@ public final class Content {
         BLOCK_ENTITIES.register(modBus);
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
+        COMPONENTS.register(modBus);
         TABS.register(modBus);
         modBus.addListener((RegisterCapabilitiesEvent e) ->
                 e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank));

@@ -91,8 +91,7 @@ public final class ShipPhysics {
     static double drag(Level level, double y) {
         CelestialBody body = CelestialBody.of(level);
         if (body == null) return 1;
-        double thin = body.spaceBoundary().map(top -> Math.clamp((top - y) / Math.max(1, top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);
-        return 1 - (1 - DRAG) * body.airDensity() * thin;
+        return 1 - (1 - DRAG) * body.airDensity() * body.thickness(level, y);
     }
 
     static double density(BlockState state) {

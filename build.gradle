@@ -49,7 +49,19 @@ neoForge {
     }
 }
 
+repositories {
+    // GeckoLib
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
 dependencies {
+    implementation "maven.modrinth:geckolib:${geckolib_modrinth}"
+
     // JUnit for pure math (attitude conversion, physics, coordinate mapping) - no Minecraft classes needed
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -71,6 +83,7 @@ def metadata = [
         mod_description  : mod_description,
         minecraft_version: minecraft_version,
         neo_version      : neo_version,
+        geckolib_version : geckolib_version,
         mod_mixins       : file("src/main/resources/${mod_id}.mixins.json").exists() ? "\n[[mixins]]\nconfig=\"${mod_id}.mixins.json\"\n" : '',
         mod_ats          : file('src/main/resources/META-INF/accesstransformer.cfg').exists() ? '\n[[accessTransformers]]\nfile="META-INF/accesstransformer.cfg"\n' : '',
 ]

@@ -65,6 +65,22 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
   `baseRotX()` (keine Ausgangs-Schnappschüsse/Skalierung mehr), Würfel nur an `CuboidGeoBone.cubes`,
   `GeoVertex.posX()/texU()`.
 
+### Geo-Rüstung (geprüft mit 5.5.7, Raumanzug in Teil 11a)
+
+- Item: `extends Item implements GeoItem`, Properties `p.humanoidArmor(ArmorMaterial, ArmorType)`; `ArmorMaterial` ist
+  ein Record `(durability, Map<ArmorType,Integer> defense, enchantValue, Holder<SoundEvent>, toughness, knockbackRes,
+  TagKey<Item> repair, ResourceKey.create(EquipmentAssets.ROOT_ID, id))` – ein Equipment-Asset-JSON braucht es nicht.
+- Renderer: `createGeoRenderer(Consumer<GeoRenderProvider>)` überschreiben (aus `SingletonGeoAnimatable`), darin
+  `getGeoArmorRenderer(stack, slot)` mit einem einmal angelegten `new GeoArmorRenderer<>(model)`. Ohne Client-Klassen-
+  Probleme am Server (anonyme Klasse wird nur im Client geladen). `new GeoArmorRenderer<>(item)` nimmt die Item-ID;
+  für ein Modell aller Teile: `new DefaultedGeoModel<>(id) { protected String subtype() { return "armor"; } }`.
+- Pfade: `geckolib/models/armor/<id>.geo.json`, `textures/armor/<id>.png`. **Keine leere Animationsdatei**
+  (`"animations": {}` → „No animation definitions found“); ohne Controller geht es ganz ohne Datei.
+- Bone-Namen (javap `getBoneNameForSegment`): `armorHead`, `armorBody`, `armorLeftArm`, `armorRightArm`,
+  `armorLeftLeg`, `armorRightLeg`, `armorLeftBoot`, `armorRightBoot`. Pivots wie Bedrock-Humanoid (Kopf/Körper
+  `[0,24,0]`, rechter Arm `[-5,22,0]`, rechtes Bein `[-1.9,12,0]`); Würfel mit `inflate` über den Körper legen.
+  Vorlage: `assets/spacers/geckolib/models/armor/space_suit.geo.json`.
+
 ### Animationen
 
 `registerControllers(AnimatableManager.ControllerRegistrar)` und `getAnimatableInstanceCache()` (mit

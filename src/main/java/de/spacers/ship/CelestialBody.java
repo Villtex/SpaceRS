@@ -24,11 +24,12 @@ import net.minecraft.world.level.Level;
  * {@code dimension} is landable: ships fly into that dimension through the atmosphere sphere and back out above
  * {@code space_boundary}; its surface x/z maps onto the sphere with {@code circumference} ({@link SphereMap}).
  * {@code gravity} (m/s^2) and {@code air_density} (1 = Earth) act on ships in that dimension; living beings there fall
- * with {@code gravity} too and jump {@code jump_height} blocks high (vanilla jump without it).
+ * with {@code gravity} too and jump {@code jump_height} blocks high (vanilla jump without it). Living beings can breathe
+ * its air if it is {@code breathable} and at least half as thick as on the ground ({@link #thickness}).
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
         double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
-        double period, double phase, int color, double ring, Optional<Double> jumpHeight) {
+        double period, double phase, int color, double ring, Optional<Double> jumpHeight, boolean breathable) {
     public static final ResourceKey<Registry<CelestialBody>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "celestial_body"));
 
@@ -46,7 +47,8 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             Codec.DOUBLE.optionalFieldOf("phase", 0.0).forGetter(CelestialBody::phase),
             ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(CelestialBody::color),
             Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(CelestialBody::ring),
-            Codec.DOUBLE.optionalFieldOf("jump_height").forGetter(CelestialBody::jumpHeight)
+            Codec.DOUBLE.optionalFieldOf("jump_height").forGetter(CelestialBody::jumpHeight),
+            Codec.BOOL.optionalFieldOf("breathable", false).forGetter(CelestialBody::breathable)
     ).apply(i, CelestialBody::new));
 
     /** The system space dimension (docs/ENTWURF.md 6.1). */
@@ -59,6 +61,11 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
     /** The body whose surface dimension {@code level} is; {@code null} for system space and other dimensions. */
     public static @Nullable CelestialBody of(Level level) {
         return all(level).stream().filter(b -> b.dimension.equals(Optional.of(level.dimension()))).findFirst().orElse(null);
+    }
+
+    /** How thick the air is at height y, 1 up to build height, thinning to 0 at the space boundary. */
+    public double thickness(Level level, double y) {
+        return spaceBoundary.map(top -> Math.clamp((top - y) / Math.max(1, top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);
     }
 
     /** Centre in system space at {@code time} (game ticks, partial ticks allowed). */

@@ -8,7 +8,11 @@ description: Beim Zeichnen von Texturen (Blöcke, Items, Flüssigkeiten) und bei
 Gilt für alle Texturen und GUIs von SpaceRS. Vorlage: `villtex/sq-nuclear-263` (lesend mit `add_repo`), Texturen
 `src/main/resources/assets/*/textures/block/*_sqc*.png`, GUI `machine/client/TermKit.java` (Zweig `modern`).
 
-## Texturen (16×16, flach, kaum Rauschen)
+## Texturen (32×32, flach, kaum Rauschen)
+
+**Nutzerwunsch 04.12.2026: alle Texturen 32×32** (doppelte Vanilla-Auflösung; Fließtextur 64×64; Modell-UVs bleiben
+0–16). Rüstung: Textur doppelt (128×128) bei `texture_width` 64 im Geo-Modell, Box-UV in 64er-Einheiten, gezeichnet ×2.
+Koordinaten in `tools/textures.py` im 32er-Raster (`S = 32`); `panel()` hat Kante, Fuge und Nieten an den Ecken.
 
 Generator: `python3 tools/textures.py` (Pillow), schreibt nach `src/main/resources/assets/spacers/textures/`.
 Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit `rect`/`px`.
@@ -22,6 +26,7 @@ Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit
 | LEDs / Anzeigen | grün `43e88d`, blau `7bd4ff`, bernstein `e8a33d`, rot `e05a5a` |
 | Warnstreifen / Akzent | orange `d77942` |
 | Treibstoff | `d9a23a` (hell `f0c45e`, dunkel `a8741f`) |
+| Raumanzug | Stoff `e4e7ec` (hell `f6f7f9`, Schatten `b9bec7`, Naht `9aa1ac`), Visier gold `d9a441` |
 
 - Rahmen: 1 px helle Kante oben/links, 1 px dunkel unten/rechts, innen eine dunkle Linie oben/links (`panel()`).
 - Funktion zeigen statt Muster: Düse (Ring + glühende Mitte), Lüftungsschlitze, Sichtfenster mit Füllstand, LEDs.

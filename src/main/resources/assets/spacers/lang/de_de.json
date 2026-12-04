@@ -39,5 +39,11 @@
   "block.spacers.moon_stone": "Mondgestein",
   "block.spacers.mare_basalt": "Mare-Basalt",
   "biome.spacers.mare": "Mare",
-  "biome.spacers.highlands": "Hochland"
+  "biome.spacers.highlands": "Hochland",
+  "block.spacers.oxygen_generator": "Sauerstofferzeuger",
+  "item.spacers.space_helmet": "Raumhelm",
+  "item.spacers.space_suit": "Raumanzug",
+  "item.spacers.space_leggings": "Raumanzug-Hose",
+  "item.spacers.space_boots": "Raumstiefel",
+  "hud.spacers.suit_open": "OFFEN"
 }

@@ -2,6 +2,7 @@
   "values": [
     "spacers:cockpit",
     "spacers:engine",
-    "spacers:fuel_tank"
+    "spacers:fuel_tank",
+    "spacers:oxygen_generator"
   ]
 }

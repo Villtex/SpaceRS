@@ -361,3 +361,15 @@ gebaut wird; korrigierbar.
   Tick (Ruhe: ≈ 3.445 Chunks, ≈ 3 ms), Pilot und Mitfahrer bleiben auf dem Schiff. Dafür erkennt die Sprung-Erkennung
   (Teleport statt Mitfahren) Sprünge nach der Schiffsgeschwindigkeit (2 + 3 × Drift Blöcke), und Spieler nahe einem
   Schiff mit > 1 Block/Tick sind von Vanillas Bewegungsprüfung („moved too quickly“) ausgenommen.
+- **Texturen 32×32 (Nutzer, 04.12.2026):** Alle Block-, Item- und Flüssigkeitstexturen in doppelter Vanilla-Auflösung
+  (32×32, Fließtextur 64×64); Modell-UVs bleiben 0–16. Rüstungstexturen doppelt (128×128 bei `texture_width` 64 im
+  Geo-Modell).
+- **Sauerstoff (04.12.2026, Teil 11a):** Teil 11 geteilt in 11a (Sauerstoff, Anzug, Luft in Räumen) und 11b
+  (Temperatur, Hitzeschild). Atembar: Körper mit `breathable` (Datapack, Erde) bei mindestens halber Luftdichte
+  (Overworld bis y ≈ 660), Dimensionen ohne Körper; Systemraum und Mond nicht. Im Vakuum verliert ein Lebewesen 3 Luft
+  je Tick (Vanilla-Luftvorrat, 5 s) und ertrinkt dann wie unter Wasser (NeoForge `LivingBreatheEvent`); ausgenommen
+  Wasseratmer und Kreativ/Zuschauer. Raumanzug = Helm, Anzug, Hose, Stiefel (GeckoLib-Rüstung), schützt nur vollständig;
+  der Anzug trägt 600 s Sauerstoff (Komponente `spacers:oxygen`), −1 je Sekunde im Vakuum, +10 je Sekunde in Luft
+  (auch in einem dichten Raum). Sauerstofferzeuger füllt jede Sekunde den Raum an seinen Seiten (alles außer vollen
+  Kollisionsblöcken, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; vorerst ohne Eingang (Teil 12). Auf
+  Schiffen liegt der Raum in der Werft, Positionen werden umgerechnet – Station = Raum auf dem Boden oder an Bord.

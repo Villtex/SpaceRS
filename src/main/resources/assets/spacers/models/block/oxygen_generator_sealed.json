@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "spacers:block/oxygen_generator_top_sealed",
+    "side": "spacers:block/oxygen_generator_side"
+  }
+}

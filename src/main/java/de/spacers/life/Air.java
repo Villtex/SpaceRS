@@ -1,0 +1,54 @@
+package de.spacers.life;
+
+import de.spacers.Content;
+import de.spacers.ship.CelestialBody;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+
+/**
+ * Breathing (docs/ENTWURF.md 7): in vacuum living beings lose their air supply and drown, unless they wear a full
+ * {@link SpaceSuitItem} with oxygen left or stand in a sealed room of an {@link OxygenGeneratorBlockEntity}.
+ */
+public final class Air {
+    /** Air supply lost per tick in vacuum (vanilla under water: 1): the 300 of a full supply last 5 s. */
+    static final int VACUUM_LOSS = 3;
+    /** The suit's oxygen changes once a second, so its stack is not resent to the client every tick. */
+    static final int SECOND = 20;
+
+    private Air() {}
+
+    /** Whether living beings can breathe at {@code pos}. Dimensions without a body (Nether, End, other mods) have air. */
+    public static boolean breathable(ServerLevel level, Vec3 pos) {
+        CelestialBody body = CelestialBody.of(level);
+        boolean open = body == null ? level.dimension() != CelestialBody.SYSTEM
+                : body.breathable() && body.thickness(level, pos.y) >= 0.5;
+        return open || OxygenGeneratorBlockEntity.inSealedRoom(level, pos);
+    }
+
+    public static void onBreathe(LivingBreatheEvent e) {
+        LivingEntity living = e.getEntity();
+        // canBreathe false = eyes under water: vanilla handles that
+        if (!(living.level() instanceof ServerLevel level) || !e.canBreathe() || living.canBreatheUnderwater()
+                || living instanceof Player p && p.getAbilities().invulnerable) return;
+        boolean air = breathable(level, living.getEyePosition());
+        ItemStack tank = living.getItemBySlot(EquipmentSlot.CHEST);
+        int oxygen = tank.getOrDefault(Content.OXYGEN.get(), -1);
+        boolean second = (level.getGameTime() + living.getId()) % SECOND == 0;
+        if (air) {
+            if (second && oxygen >= 0 && oxygen < SpaceSuitItem.CAPACITY)
+                tank.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, oxygen + SpaceSuitItem.REFILL));
+            return;
+        }
+        if (oxygen > 0 && SpaceSuitItem.isWornFully(living)) {
+            if (second) tank.set(Content.OXYGEN.get(), oxygen - 1);
+            return;
+        }
+        e.setCanBreathe(false);
+        e.setConsumeAirAmount(VACUUM_LOSS);
+    }
+}

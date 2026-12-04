@@ -1,0 +1,91 @@
+package de.spacers.life;
+
+import java.util.ArrayDeque;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import de.spacers.Content;
+import de.spacers.ship.Ship;
+import de.spacers.ship.Shipyard;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The room of an oxygen generator: everything reachable from its sides through blocks that are not full collision
+ * blocks, found again every second. Bigger than {@link #MAX_ROOM} or reaching unloaded chunks = it leaks, no air.
+ * On a ship the room lies in the shipyard; positions in the world are turned into the shipyard to test them.
+ */
+public class OxygenGeneratorBlockEntity extends BlockEntity {
+    static final int MAX_ROOM = 2000;
+    /** Generators of all server levels whose chunks are loaded. */
+    private static final Set<OxygenGeneratorBlockEntity> LOADED = ConcurrentHashMap.newKeySet();
+
+    private LongOpenHashSet room = new LongOpenHashSet();
+    /** Not filled yet: fill at once, so a room carried along (ship assembled or moved) has no gap without air. */
+    private boolean fresh = true;
+
+    public OxygenGeneratorBlockEntity(BlockPos pos, BlockState state) {
+        super(Content.OXYGEN_GENERATOR_BE.get(), pos, state);
+    }
+
+    @Override
+    public void onLoad() {
+        if (level instanceof ServerLevel) LOADED.add(this);
+    }
+
+    @Override
+    public void setRemoved() {
+        LOADED.remove(this);
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        LOADED.remove(this);
+    }
+
+    static void tick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity be) {
+        if (!be.fresh && (level.getGameTime() + pos.hashCode()) % Air.SECOND != 0) return;
+        be.fresh = false;
+        be.room = room(level, pos);
+        boolean sealed = !be.room.isEmpty();
+        if (state.getValue(OxygenGeneratorBlock.SEALED) != sealed) level.setBlock(pos, state.setValue(OxygenGeneratorBlock.SEALED, sealed), 3);
+    }
+
+    /** The sealed room around {@code start}; empty if it leaks. */
+    static LongOpenHashSet room(Level level, BlockPos start) {
+        LongOpenHashSet seen = new LongOpenHashSet();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        open.add(start);
+        while (!open.isEmpty()) {
+            BlockPos p = open.poll();
+            for (Direction d : Direction.values()) {
+                BlockPos q = p.relative(d);
+                if (q.equals(start) || seen.contains(q.asLong())) continue;
+                if (!level.isLoaded(q)) return new LongOpenHashSet();
+                if (level.getBlockState(q).isCollisionShapeFullBlock(level, q)) continue;
+                seen.add(q.asLong());
+                if (seen.size() > MAX_ROOM) return new LongOpenHashSet();
+                open.add(q);
+            }
+        }
+        return seen;
+    }
+
+    /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */
+    static boolean inSealedRoom(ServerLevel level, Vec3 pos) {
+        for (OxygenGeneratorBlockEntity be : LOADED) {
+            if (be.level != level || be.room.isEmpty()) continue;
+            Ship ship = Shipyard.shipAt(level, be.worldPosition.getX() + 0.5, be.worldPosition.getZ() + 0.5);
+            Vec3 p = ship == null ? pos : ship.toYard(ship.pose(), pos);
+            if (be.room.contains(BlockPos.containing(p).asLong())) return true;
+        }
+        return false;
+    }
+}

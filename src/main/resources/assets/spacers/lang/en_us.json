@@ -39,5 +39,11 @@
   "block.spacers.moon_stone": "Moon Stone",
   "block.spacers.mare_basalt": "Mare Basalt",
   "biome.spacers.mare": "Mare",
-  "biome.spacers.highlands": "Highlands"
+  "biome.spacers.highlands": "Highlands",
+  "block.spacers.oxygen_generator": "Oxygen Generator",
+  "item.spacers.space_helmet": "Space Helmet",
+  "item.spacers.space_suit": "Space Suit",
+  "item.spacers.space_leggings": "Space Suit Leggings",
+  "item.spacers.space_boots": "Space Boots",
+  "hud.spacers.suit_open": "OPEN"
 }

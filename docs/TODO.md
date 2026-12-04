@@ -183,3 +183,16 @@ Nach Thema; erledigte Punkte löschen.
   von weit weg sieht, steht dort still in der Luft (wie Vanilla-Mobs). Vorher fuhren Schiffe in solche Chunks und ließen
   Sitz und Mitfahrer zurück.
 
+## Sauerstoff und Anzug (Teil 11a)
+
+- Tod im Vakuum zählt als Ertrinken („drowned“); eigener Schadenstyp mit Meldung („erstickte im Vakuum“) später.
+- Sauerstofferzeuger braucht nichts (Energie/Wasser mit Teil 12) und hat kein Rezept; Anzug ebenso (Teil 12).
+- Dicht = volle Kollisionsblöcke: geschlossene Türen, Falltüren, Halbstufen und Scheiben lassen Luft durch.
+  Luftschleusen erst mit dicht schließenden Türen.
+- Der Raum wird jede Sekunde neu gesucht (≤ 2.000 Blöcke je Erzeuger); viele Erzeuger in großen Basen kosten mehr –
+  dann nur bei Blockänderungen neu suchen. Zwei Erzeuger im selben Raum rechnen doppelt.
+- Ein Raum, der nach einem Leck noch Luft „hat“, verliert sie sofort (kein langsames Entweichen, kein Sog).
+- Die Anzeige zeigt den Sauerstoff, sobald der Anzug getragen wird, auch auf der Erde.
+- Anzug hat keine Animation (keine Datei; GeckoLib lehnt leere Animationsdateien ab) und kein Equipment-Asset.
+- Overworld über y ≈ 660 ist nicht atembar (halbe Luftdichte); Mobs auf hohen Schiffen ersticken dort.
+- Raumsuche des Sauerstofferzeugers nur von Hand geprüft; GameTest (Glaskasten dicht/undicht) fehlt.

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "spacers:block/oxygen_generator_leaking"
+    },
+    "sealed=true": {
+      "model": "spacers:block/oxygen_generator_sealed"
+    }
+  }
+}

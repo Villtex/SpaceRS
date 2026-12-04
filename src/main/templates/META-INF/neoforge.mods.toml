@@ -22,4 +22,10 @@ type="required"
 versionRange="[${minecraft_version}]"
 ordering="NONE"
 side="BOTH"
+[[dependencies.${mod_id}]]
+modId="geckolib"
+type="required"
+versionRange="[${geckolib_version},)"
+ordering="NONE"
+side="BOTH"
 ${mod_mixins}${mod_ats}

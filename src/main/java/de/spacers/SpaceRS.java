@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import de.spacers.life.Air;
 import de.spacers.ship.AssistPayload;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.SteerPayload;
@@ -54,6 +55,7 @@ public class SpaceRS {
             ShipSync.onJoin((ServerPlayer) e.getEntity());
         });
         NeoForge.EVENT_BUS.addListener(LowGravity::onJoin);
+        NeoForge.EVENT_BUS.addListener(Air::onBreathe);
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
             if (e.getLevel() instanceof ServerLevel level) Space.border(level);
         });

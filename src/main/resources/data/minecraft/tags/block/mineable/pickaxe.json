@@ -4,6 +4,7 @@
     "spacers:engine",
     "spacers:fuel_tank",
     "spacers:moon_stone",
-    "spacers:mare_basalt"
+    "spacers:mare_basalt",
+    "spacers:oxygen_generator"
   ]
 }

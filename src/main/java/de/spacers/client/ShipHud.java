@@ -2,7 +2,9 @@ package de.spacers.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.life.SpaceSuitItem;
 import de.spacers.ship.AssistPayload;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
@@ -17,6 +19,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -120,6 +123,26 @@ public final class ShipHud {
                 o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
         g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);
+    }
+
+    /** Oxygen of the worn space suit, right of the hotbar: bar and time left, or that the suit is not complete. */
+    static void renderOxygen(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        Integer oxygen = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
+        if (oxygen == null) return;
+        Font font = mc.font;
+        int w = 92, x = g.guiWidth() / 2 + 91 + 6, y = g.guiHeight() - 17; // right of the hotbar
+        g.fill(x, y, x + w, y + 13, EDGE);
+        g.fill(x + 1, y + 1, x + w - 1, y + 12, BG);
+        g.text(font, "O₂", x + 4, y + 3, MUTED, false);
+        float f = (float) oxygen / SpaceSuitItem.CAPACITY;
+        g.fill(x + 18, y + 3, x + 50, y + 10, TRACK);
+        g.fill(x + 18, y + 3, x + 18 + Mth.ceil(32 * f), y + 10, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
+        boolean full = SpaceSuitItem.isWornFully(mc.player);
+        String value = full ? String.format("%d:%02d", oxygen / 60, oxygen % 60)
+                : Component.translatable("hud.spacers.suit_open").getString();
+        g.text(font, value, x + w - 4 - font.width(value), y + 3, full ? TEXT : AMBER, false);
     }
 
     private static void row(GuiGraphicsExtractor g, Font font, int x, int y, String label, String value, int color) {
