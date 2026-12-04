@@ -25,7 +25,9 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
   und HUD im Client stimmen). Änderung nur einmal je Sekunde, sonst wird der Stapel jeden Tick neu geschickt.
 - GeckoLib-Rüstung: Skill `geckolib-entities-263` („Geo-Rüstung“). Ein Modell für alle vier Teile:
   `assets/spacers/geckolib/models/armor/space_suit.geo.json`, Textur `textures/armor/space_suit.png` (128×128 bei
-  `texture_width` 64 = doppelte Auflösung), gezeichnet von `tools/textures.py` (`suit_armor`, Box-UV-Raster wie Vanilla).
+  `texture_width` 64 = doppelte Auflösung). **Modell und Textur erzeugt `tools/textures.py` aus einer Teileliste
+  (`SUIT_BONES`: Würfel je Bone mit UV-Feld)** – neue Teile dort eintragen, nie das JSON von Hand ändern; UV-Felder
+  dürfen sich nicht überlappen (Box-UV-Feld = 2·(Tiefe+Breite) × (Tiefe+Höhe) im 64er-Raster).
 - HUD: `ShipHud.renderOxygen` rechts neben der Hotbar (Ebene über `EFFECTS`).
 
 ## Dichte Räume

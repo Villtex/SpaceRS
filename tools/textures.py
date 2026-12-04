@@ -200,49 +200,195 @@ def suit_icons():
     b.save("item/space_boots")
 
 
+# Space suit model: bone -> cubes (origin, size, uv in 64-grid, inflate, mirror). Model and texture are written from
+# this one list, so the UV areas always match. Bone names and pivots: GeckoLib armour (skill geckolib-entities-263).
+SUIT_BONES = {
+    "armorHead": ([0, 24, 0], [
+        ("helmet", [-4, 24, -4], [8, 8, 8], [0, 0], 1.0),
+        ("visor", [-3, 26, -5.4], [6, 4, 1], [16, 32], 0.0),
+        ("lamp", [-5.8, 28, -2], [1, 2, 2], [32, 32], 0.0),
+        ("antenna", [4, 32, 1.5], [1, 3, 1], [40, 32], -0.25),
+    ]),
+    "armorBody": ([0, 24, 0], [
+        ("torso", [-4, 12, -2], [8, 12, 4], [16, 16], 0.6),
+        ("pack", [-3.5, 13, 2.6], [7, 9, 3], [32, 0], 0.0),
+        ("bottle", [-3, 22, 3.1], [2, 3, 2], [44, 32], 0.0),
+        ("bottle", [1, 22, 3.1], [2, 3, 2], [44, 32], 0.0),
+        ("panel", [-2.5, 17, -3.4], [5, 3, 1], [52, 32], 0.0),
+        ("pouch", [1.5, 12.5, -3.2], [2, 2, 1], [20, 48], 0.0),
+        ("pouch", [-3.5, 12.5, -3.2], [2, 2, 1], [20, 48], 0.0),
+    ]),
+    "armorRightArm": ([-5, 22, 0], [
+        ("arm", [-8, 12, -2], [4, 12, 4], [40, 16], 0.55),
+        ("shoulder", [-8.75, 23, -2.5], [5, 2, 5], [0, 40], 0.0),
+        ("glove", [-8, 12, -2], [4, 3, 4], [20, 40], 0.8),
+    ]),
+    "armorLeftArm": ([5, 22, 0], [
+        ("arm", [4, 12, -2], [4, 12, 4], [40, 16], 0.55),
+        ("shoulder", [3.75, 23, -2.5], [5, 2, 5], [0, 40], 0.0),
+        ("glove", [4, 12, -2], [4, 3, 4], [20, 40], 0.8),
+    ]),
+    "armorRightLeg": ([-1.9, 12, 0], [
+        ("leg", [-3.9, 0, -2], [4, 12, 4], [0, 16], 0.45),
+        ("knee", [-3.4, 4, -2.9], [3, 3, 1], [36, 40], 0.0),
+    ]),
+    "armorLeftLeg": ([1.9, 12, 0], [
+        ("leg", [-0.1, 0, -2], [4, 12, 4], [0, 16], 0.45),
+        ("knee", [0.4, 4, -2.9], [3, 3, 1], [36, 40], 0.0),
+    ]),
+    "armorRightBoot": ([-1.9, 12, 0], [
+        ("boot", [-3.9, 0, -2], [4, 4, 4], [0, 32], 0.75),
+        ("sole", [-3.9, 0, -2], [4, 1, 4], [0, 48], 0.95),
+    ]),
+    "armorLeftBoot": ([1.9, 12, 0], [
+        ("boot", [-0.1, 0, -2], [4, 4, 4], [0, 32], 0.75),
+        ("sole", [-0.1, 0, -2], [4, 1, 4], [0, 48], 0.95),
+    ]),
+}
+STAR = "f6f7f9"
+
+
 def suit_armor():
-    """Texture of the GeckoLib suit model, box-UV layout on a 64x64 grid drawn at 2x (128x128)."""
+    """GeckoLib suit: model geckolib/models/armor/space_suit.geo.json and its texture, box UV on a 64x64 grid drawn at
+    2x (128x128)."""
+    import json
+    bones = []
+    for name, (pivot, cubes) in SUIT_BONES.items():
+        bone = {"name": name, "pivot": pivot, "cubes": [{"origin": o, "size": sz, "uv": uv, "inflate": inf}
+                                                       for _, o, sz, uv, inf in cubes]}
+        if "Left" in name:
+            bone["mirror"] = True
+        bones.append(bone)
+    geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+        "identifier": "geometry.space_suit", "texture_width": 64, "texture_height": 64, "visible_bounds_width": 3,
+        "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.5, 0]}, "bones": bones}]}
+    model = OUT.parent / "geckolib/models/armor/space_suit.geo.json"
+    model.parent.mkdir(parents=True, exist_ok=True)
+    model.write_text(json.dumps(geo, indent=2) + "\n")
+
     t = Tex(128, 128, fill=None)
+    k = 2
 
-    def box(u, v, w, h, d, base=SUIT, seam=SUIT_SEAM):
-        """Box-UV block of a w*h*d cube at (u, v) in 64-grid units, filled at 2x with shading per face."""
-        k = 2
-        top, bottom = (u + d, v, u + d + w, v + d), (u + d + w, v, u + d + 2 * w, v + d)
-        faces = {"right": (u, v + d, u + d, v + d + h), "front": (u + d, v + d, u + d + w, v + d + h),
-                 "left": (u + d + w, v + d, u + 2 * d + w, v + d + h), "back": (u + 2 * d + w, v + d, u + 2 * d + 2 * w, v + d + h)}
-        for (x0, y0, x1, y1), c in ((top, SUIT_HI), (bottom, SUIT_LO)):
-            t.rect(x0 * k, y0 * k, x1 * k - 1, y1 * k - 1, c)
-        for name, (x0, y0, x1, y1) in faces.items():
-            t.rect(x0 * k, y0 * k, x1 * k - 1, y1 * k - 1, base if name in ("front", "back") else SUIT_LO if name == "left" else SUIT)
-            t.rect(x0 * k, y0 * k, x1 * k - 1, y0 * k, SUIT_HI).rect(x0 * k, y1 * k - 1, x1 * k - 1, y1 * k - 1, seam)
-        return faces
+    def faces(uv, size):
+        """Pixel rectangles (x0, y0, x1, y1 inclusive) of the six faces of a box-UV cube."""
+        (u, v), (w, h, d) = uv, size
+        r = lambda a, b, c, e: (a * k, b * k, c * k - 1, e * k - 1)
+        return {"top": r(u + d, v, u + d + w, v + d), "bottom": r(u + d + w, v, u + d + 2 * w, v + d),
+                "right": r(u, v + d, u + d, v + d + h), "front": r(u + d, v + d, u + d + w, v + d + h),
+                "left": r(u + d + w, v + d, u + 2 * d + w, v + d + h), "back": r(u + 2 * d + w, v + d, u + 2 * d + 2 * w, v + d + h)}
 
-    head = box(0, 0, 8, 8, 8)  # helmet
-    x0, y0, x1, y1 = (c * 2 for c in head["front"])
-    t.rect(x0 + 2, y0 + 4, x1 - 3, y1 - 5, VISOR).rect(x0 + 2, y0 + 4, x1 - 3, y0 + 5, VISOR_HI)
-    t.rect(x0 + 2, y1 - 6, x1 - 3, y1 - 5, VISOR_LO).rect(x0 + 3, y0 + 7, x0 + 5, y0 + 8, "fff3c8")
+    def paint(uv, size, base, hi, lo, seam=None):
+        """Flat shading: light top, dark bottom and left, light edge on top of each side face, seam at its foot."""
+        f = faces(uv, size)
+        for name, (x0, y0, x1, y1) in f.items():
+            t.rect(x0, y0, x1, y1, hi if name == "top" else lo if name in ("bottom", "left") else base)
+            if name not in ("top", "bottom"):
+                t.rect(x0, y0, x1, y0, hi)
+                if seam:
+                    t.rect(x0, y1, x1, y1, seam)
+        return f
+
+    def sides(f):
+        return [f[n] for n in ("right", "front", "left", "back")]
+
+    # helmet: shell with a rim round the visor opening, side ports, back vent
+    f = paint([0, 0], [8, 8, 8], SUIT, SUIT_HI, SUIT_LO, SUIT_SEAM)
+    x0, y0, x1, y1 = f["front"]
+    t.frame(x0 + 1, y0 + 3, x1 - 1, y1 - 3, SUIT_SEAM).rect(x0 + 2, y0 + 4, x1 - 2, y1 - 4, DEEP)
+    t.rect(x0 + 1, y1 - 2, x1 - 1, y1 - 1, SUIT_SEAM)  # neck ring
     for side in ("right", "left"):
-        a0, b0, a1, b1 = (c * 2 for c in head[side])
-        t.rect(a0 + 4, b0 + 6, a1 - 5, b1 - 6, SUIT_SEAM).rect(a0 + 6, b0 + 8, a1 - 7, b1 - 8, FACE)
-    body = box(16, 16, 8, 12, 4)  # torso
-    x0, y0, x1, y1 = (c * 2 for c in body["front"])
-    t.rect(x0 + 4, y0 + 4, x1 - 5, y0 + 11, FACE).frame(x0 + 4, y0 + 4, x1 - 5, y0 + 11, EDGE)
-    t.px(x0 + 6, y0 + 6, GREEN).px(x0 + 8, y0 + 6, BLUE).px(x0 + 10, y0 + 6, AMBER).rect(x0 + 6, y0 + 9, x1 - 7, y0 + 9, RECESS)
-    t.rect(x0, y1 - 6, x1 - 1, y1 - 5, SUIT_SEAM)  # belt
-    for name in ("right", "front", "left", "back"):
-        a = box(40, 16, 4, 12, 4)[name]  # arms (both use this block)
-        t.rect(a[0] * 2, a[3] * 2 - 7, a[2] * 2 - 1, a[3] * 2 - 4, SUIT_SEAM)  # glove cuff
-    for name in ("right", "front", "left", "back"):
-        a = box(0, 16, 4, 12, 4)[name]  # legs
-        t.rect(a[0] * 2, a[1] * 2 + 11, a[2] * 2 - 1, a[1] * 2 + 12, SUIT_SEAM)  # knee
-    boot = box(0, 32, 4, 4, 4)
-    for name in ("right", "front", "left", "back"):
-        a = boot[name]
-        t.rect(a[0] * 2, a[3] * 2 - 3, a[2] * 2 - 1, a[3] * 2 - 1, EDGE)  # sole
-    tank = box(32, 0, 6, 8, 3, base=FACE, seam=EDGE)  # oxygen pack on the back
-    x0, y0, x1, y1 = (c * 2 for c in tank["back"])
-    t.rect(x0 + 2, y0 + 2, x1 - 3, y1 - 3, FACE2).rect(x0 + 2, y0 + 2, x1 - 3, y0 + 2, HI)
-    t.rect(x0 + 4, y0 + 4, x0 + 5, y1 - 5, BLUE).rect(x1 - 6, y0 + 4, x1 - 5, y0 + 5, GREEN)
+        a0, b0, a1, b1 = f[side]
+        t.rect(a0 + 5, b0 + 5, a1 - 5, b1 - 6, SUIT_SEAM).rect(a0 + 6, b0 + 6, a1 - 6, b1 - 7, FACE).px(a0 + 7, b0 + 7, BLUE)
+    a0, b0, a1, b1 = f["back"]
+    for y in range(b0 + 5, b1 - 4, 2):
+        t.rect(a0 + 5, y, a1 - 5, y, SUIT_SEAM)
+    # visor: gold, reflection streaks
+    f = paint([16, 32], [6, 4, 1], VISOR, VISOR_HI, VISOR_LO)
+    x0, y0, x1, y1 = f["front"]
+    t.rect(x0, y0, x1, y1, VISOR).rect(x0, y0, x1, y0, VISOR_HI).rect(x0, y1, x1, y1, VISOR_LO)
+    t.rect(x0 + 1, y0 + 2, x0 + 3, y0 + 2, "fff3c8").rect(x0 + 1, y0 + 3, x0 + 2, y0 + 3, "fff3c8").px(x0 + 5, y0 + 2, "fff3c8")
+    # lamp and antenna
+    f = paint([32, 32], [1, 2, 2], FACE, HI, EDGE)
+    for x0, y0, x1, y1 in sides(f):
+        t.rect(x0, y0, x1, y1, FACE)
+    x0, y0, x1, y1 = f["front"]
+    t.rect(x0, y0, x1, y1, "fffbe0")
+    f = paint([40, 32], [1, 3, 1], SUIT_SEAM, SUIT_HI, EDGE)
+    t.rect(f["top"][0], f["top"][1], f["top"][2], f["top"][3], RED)
+    for x0, y0, x1, y1 in sides(f):
+        t.rect(x0, y0, x1, y0 + 1, RED)
+
+    # torso: zip, chest stripe, name tape, belt, back seams
+    f = paint([16, 16], [8, 12, 4], SUIT, SUIT_HI, SUIT_LO, SUIT_SEAM)
+    x0, y0, x1, y1 = f["front"]
+    cx = (x0 + x1) // 2
+    t.rect(cx, y0 + 2, cx, y1 - 6, SUIT_SEAM)
+    for y in range(y0 + 3, y1 - 6, 2):
+        t.px(cx + 1, y, SUIT_LO)
+    t.rect(x0, y0 + 3, x1, y0 + 4, BLUE).rect(x0 + 2, y0 + 6, x0 + 5, y0 + 7, SUIT_SEAM)  # stripe, name tape
+    t.rect(x0, y1 - 6, x1, y1 - 4, EDGE).rect(cx - 1, y1 - 6, cx + 1, y1 - 4, HI)  # belt + buckle
+    for name in ("right", "left", "back"):
+        a0, b0, a1, b1 = f[name]
+        t.rect(a0, b1 - 6, a1, b1 - 4, EDGE)
+    a0, b0, a1, b1 = f["back"]
+    t.rect(a0 + 3, b0 + 2, a0 + 3, b1 - 8, SUIT_SEAM).rect(a1 - 3, b0 + 2, a1 - 3, b1 - 8, SUIT_SEAM)
+    # pack: plate with gauges, vents and a warning stripe
+    f = paint([32, 0], [7, 9, 3], FACE, HI, EDGE, EDGE)
+    x0, y0, x1, y1 = f["back"]
+    t.rect(x0 + 2, y0 + 2, x1 - 2, y0 + 7, RECESS)
+    for gx, c in ((x0 + 3, GREEN), (x0 + 7, BLUE)):
+        t.rect(gx, y0 + 3, gx + 2, y0 + 5, DEEP).px(gx + 1, y0 + 4, c).px(gx + 2, y0 + 3, c)
+    t.rect(x1 - 4, y0 + 3, x1 - 3, y0 + 4, AMBER)
+    for y in range(y0 + 9, y1 - 4, 2):
+        t.rect(x0 + 3, y, x1 - 3, y, RECESS)
+    for x in range(x0 + 1, x1):
+        t.px(x, y1 - 2, ORANGE if (x // 2) % 2 == 0 else DEEP)
+    # oxygen bottles: blue-grey with a band
+    f = paint([44, 32], [2, 3, 2], "8fa7c0", "b4c7da", "6d8299")
+    for x0, y0, x1, y1 in sides(f):
+        t.rect(x0, y0 + 2, x1, y0 + 2, SUIT)
+    t.rect(f["top"][0] + 1, f["top"][1] + 1, f["top"][2] - 1, f["top"][3] - 1, EDGE)
+    # chest control panel: LEDs and buttons
+    f = paint([52, 32], [5, 3, 1], FACE, HI, EDGE)
+    x0, y0, x1, y1 = f["front"]
+    t.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, RECESS)
+    t.px(x0 + 2, y0 + 2, GREEN).px(x0 + 4, y0 + 2, BLUE).px(x0 + 6, y0 + 2, AMBER).rect(x1 - 3, y0 + 2, x1 - 2, y1 - 2, RED)
+    # pouches
+    f = paint([20, 48], [2, 2, 1], SUIT_LO, SUIT, SUIT_SEAM)
+    x0, y0, x1, y1 = f["front"]
+    t.rect(x0, y0, x1, y0 + 1, SUIT_SEAM).px((x0 + x1) // 2, y0 + 2, EDGE)
+
+    # arms: seams, mission band with patch, elbow fold
+    f = paint([40, 16], [4, 12, 4], SUIT, SUIT_HI, SUIT_LO, SUIT_SEAM)
+    for x0, y0, x1, y1 in sides(f):
+        t.rect(x0, y0 + 5, x1, y0 + 6, BLUE).rect(x0, y0 + 13, x1, y0 + 13, SUIT_SEAM)
+    x0, y0, x1, y1 = f["right"]  # outer side: patch
+    t.rect(x0 + 2, y0 + 8, x1 - 2, y0 + 11, BLUE).px(x0 + 4, y0 + 9, STAR).px(x0 + 3, y0 + 10, STAR).px(x0 + 5, y0 + 10, STAR)
+    f = paint([0, 40], [5, 2, 5], SUIT, SUIT_HI, SUIT_LO, BLUE)  # shoulder pads with blue rim
+    f = paint([20, 40], [4, 3, 4], "7d8794", "9aa3ae", "5d6671", EDGE)  # gloves
+    for x0, y0, x1, y1 in sides(f):
+        t.rect(x0, y0, x1, y0 + 1, SUIT_SEAM)
+        for x in range(x0 + 1, x1, 2):
+            t.px(x, y1 - 2, "5d6671")
+
+    # legs: side seam, thigh pocket, knee pads
+    f = paint([0, 16], [4, 12, 4], SUIT, SUIT_HI, SUIT_LO, SUIT_SEAM)
+    for name in ("right", "left"):
+        x0, y0, x1, y1 = f[name]
+        t.rect((x0 + x1) // 2, y0, (x0 + x1) // 2, y1, SUIT_SEAM)
+    x0, y0, x1, y1 = f["front"]
+    t.rect(x0 + 1, y0 + 3, x1 - 2, y0 + 7, SUIT_LO).rect(x0 + 1, y0 + 3, x1 - 2, y0 + 3, SUIT_SEAM)
+    f = paint([36, 40], [3, 3, 1], SUIT_SEAM, SUIT_LO, EDGE)
+    x0, y0, x1, y1 = f["front"]
+    t.rect(x0 + 1, y0 + 2, x1 - 1, y1 - 2, "8a919c")
+    # boots and soles
+    f = paint([0, 32], [4, 4, 4], SUIT, SUIT_HI, SUIT_LO, SUIT_SEAM)
+    for x0, y0, x1, y1 in sides(f):
+        t.rect(x0, y0 + 2, x1, y0 + 2, BLUE)
+    f = paint([0, 48], [4, 1, 4], EDGE, FACE, DEEP)
+    x0, y0, x1, y1 = f["bottom"]
+    for y in range(y0, y1 + 1, 2):
+        t.rect(x0, y, x1, y, DEEP)
     t.save("armor/space_suit")
 
 
