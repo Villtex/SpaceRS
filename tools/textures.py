@@ -633,7 +633,52 @@ def _icosahedron():
 
 _OCTA = [tuple(v / 3 ** 0.5 for v in (x, y, z)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
 CORE_PLATE = ("2b2b31", "4a4b52", "1b1b1f")
-MOBS["core"] = _poly(_icosahedron(), 28, 19.7, 18, 3, 18, CORE_PLATE)
+CORE_LAYER = ("3a3b43", "5a5c66", "26262b")
+PURPLE, PURPLE_HI, PURPLE_LO = "a24bff", "dcb2ff", "6a1fc0"
+
+
+def _turn(n):
+    """Bone rotation (degrees) that turns local +y onto the unit vector n (see _poly)."""
+    import math
+    nx, ny, nz = n
+    return [round(math.degrees(math.acos(max(-1, min(1, ny)))), 3), round(math.degrees(math.atan2(nx, nz)), 3), 0]
+
+
+def _core():
+    """The boss (Teil 12b, user's wish 04.12.2026: bigger, more 3D, more detail, purple heart): an icosahedron of
+    stepped plates (base with glowing joints, raised slab, glowing rune stud), selenite spikes at the 12 vertices, a
+    purple heart of two crossed cubes with a bright centre, and two tilted rings of glowing beads (the orbits)."""
+    import math
+    c, d = 40, 33  # centre height and inradius (pixels): about 5.5 blocks across, 7.5 with the rings
+    bones = {"body": ([0, c, 0], None, []),
+             "heart": ([0, c, 0], "body", [
+                 ([-12, c - 12, -12], [24, 24, 24], (PURPLE, PURPLE_HI, PURPLE_LO), "core_heart"),
+                 ([-12, c - 12, -12], [24, 24, 24], (PURPLE, PURPLE_HI, PURPLE_LO), "core_heart", [45, 45, 0]),
+                 ([-6, c - 6, -6], [12, 12, 12], (PURPLE_HI, "ffffff", PURPLE), "core_heart_hi", [0, 45, 45])])}
+    for i, n in enumerate(_icosahedron()):
+        bones[f"f{i}"] = ([0, c, 0], "body", [], _turn(n))
+        bones[f"p{i}"] = ([0, c, 0], f"f{i}", [
+            ([-13, c + d - 4, -13], [26, 4, 26], CORE_PLATE, "core_base"),
+            ([-10, c + d, -10], [20, 3, 20], CORE_LAYER, "core_layer"),
+            ([-4, c + d + 3, -4], [8, 2, 8], (GLOW, GLOW_HI, GLOW), "core_knob")])
+    phi = (1 + 5 ** 0.5) / 2
+    verts = [(0, a, b * phi) for a in (-1, 1) for b in (-1, 1)]
+    verts = [p for v in verts for p in (v, (v[1], v[2], v[0]), (v[2], v[0], v[1]))]
+    for i, v in enumerate(verts):
+        n = tuple(q / math.sqrt(sum(x * x for x in v)) for q in v)
+        bones[f"v{i}"] = ([0, c, 0], "body", [], _turn(n))
+        bones[f"s{i}"] = ([0, c, 0], f"v{i}", [
+            ([-3, c + 34, -3], [6, 10, 6], (SEL, SEL_HI, SEL_LO), "core_spike"),
+            ([-1.5, c + 44, -1.5], [3, 6, 3], (SEL, SEL_HI, SEL_LO), "core_spike")])
+    for ring, tilt, r, beads in (("ring_a", [24, 0, 12], 58, 24), ("ring_b", [-38, 0, 64], 52, 20)):
+        bones[ring] = ([0, c, 0], None, [], tilt)
+        bones[ring + "_spin"] = ([0, c, 0], ring, [
+            ([r * math.cos(2 * math.pi * k / beads) - 2, c - 2, r * math.sin(2 * math.pi * k / beads) - 2], [4, 4, 4],
+             (GLOW, GLOW_HI, GLOW), "core_bead") for k in range(beads)])
+    return bones
+
+
+MOBS["core"] = _core()
 MOBS["satellite"] = _poly(_OCTA, 7, 3.3, 5, 1.5, 4, CORE_PLATE)
 
 # animations: name -> bone -> channel -> {time: [x, y, z]} (degrees / pixels)
@@ -671,10 +716,17 @@ MOB_ANIMS = {
                             "arm_l": {"rotation": {"0.0": [-60, 0, 0], "0.5": [-70, 0, 0], "1.0": [-60, 0, 0]}}}),
     },
 }
+_turns = lambda bone, n, length, axis=1: {bone: {"rotation": {f"{t:.1f}": [360 * n * t / length if a == axis else 0 for a in range(3)]
+                                                             for t in (0, length / 4, length / 2, 3 * length / 4, length)}}}
 MOB_ANIMS["core"] = {
-    "spin": (16.0, {"body": {"rotation": {"0.0": [0, 0, 0], "8.0": [20, 180, 10], "16.0": [0, 360, 0]}}}),
-    "closed": (1.0, {f"p{i}": {"position": {"0.0": [0, 0, 0]}} for i in range(20)}),
-    "open": (2.0, {f"p{i}": {"position": {"0.0": [0, 4, 0], "1.0": [0, 5, 0], "2.0": [0, 4, 0]}} for i in range(20)}),
+    "spin": (16.0, {"body": {"rotation": {"0.0": [0, 0, 0], "4.0": [12, 90, 6], "8.0": [20, 180, 10], "12.0": [12, 270, 6], "16.0": [0, 360, 0]}},
+                    **_turns("heart", -3, 16.0), **_turns("ring_a_spin", 2, 16.0), **_turns("ring_b_spin", -3, 16.0)}),
+    "closed": (1.0, {**{f"p{i}": {"position": {"0.0": [0, 0, 0]}} for i in range(20)},
+                     **{f"s{i}": {"position": {"0.0": [0, 0, 0]}} for i in range(12)},
+                     "heart": {"scale": {"0.0": [1, 1, 1]}}}),
+    "open": (2.0, {**{f"p{i}": {"position": {"0.0": [0, 9, 0], "1.0": [0, 11, 0], "2.0": [0, 9, 0]}} for i in range(20)},
+                   **{f"s{i}": {"position": {"0.0": [0, 13, 0], "1.0": [0, 15, 0], "2.0": [0, 13, 0]}} for i in range(12)},
+                   "heart": {"scale": {"0.0": [1.2, 1.2, 1.2], "1.0": [1.45, 1.45, 1.45], "2.0": [1.2, 1.2, 1.2]}}}),
 }
 MOB_ANIMS["satellite"] = {"spin": (2.0, {"body": {"rotation": {"0.0": [0, 0, 0], "1.0": [45, 180, 0], "2.0": [0, 360, 0]}}})}
 
@@ -688,7 +740,7 @@ def mobs():
     for name, bones in MOBS.items():
         cubes_all = [(bone, cube) for bone, (_, _, cubes, *_) in bones.items() for cube in cubes]
         # the core's plates all share one UV rectangle; every other cube gets its own
-        same = lambda c: ("plate", tuple(c[1])) if c[3] == "core_plate" else id(c)
+        same = lambda c: (c[3], tuple(c[1])) if c[3] and c[3].startswith("core_") else id(c)
         grid = 128 if len(cubes_all) > 12 or any(2 * (math.ceil(c[1][0]) + math.ceil(c[1][2])) > 64 for _, c in cubes_all) else 64
         # shelf packing of the box-UV rectangles (w = 2(d+w), h = d+h), tallest first
         u = v = row = 0
@@ -723,8 +775,8 @@ def mobs():
                 b["parent"] = parent
             geo_bones.append(b)
         geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
-            "identifier": f"geometry.{name}", "texture_width": grid, "texture_height": height, "visible_bounds_width": 4,
-            "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.5, 0]}, "bones": geo_bones}]}
+            "identifier": f"geometry.{name}", "texture_width": grid, "texture_height": height, "visible_bounds_width": 4 if name != "core" else 9,
+            "visible_bounds_height": 4 if name != "core" else 9, "visible_bounds_offset": [0, 1.5 if name != "core" else 2.5, 0]}, "bones": geo_bones}]}
         model = OUT.parent / f"geckolib/models/entity/{name}.geo.json"
         model.parent.mkdir(parents=True, exist_ok=True)
         model.write_text(json.dumps(geo, indent=2) + "\n")
@@ -841,8 +893,8 @@ def mobs():
                 x0, y0, x1, y1 = f["front"]
                 for ex in (x0 + 3, x1 - 5):
                     t.rect(ex, y0 + 6, ex + 2, y0 + 7, GLOW).px(ex + 1, y0 + 6, GLOW_HI)
-            elif detail in ("facets", "crystal"):
-                paint = glow if detail == "crystal" else t.px
+            elif detail in ("facets", "crystal", "core_spike"):
+                paint = glow if detail in ("crystal", "core_spike") else t.px
                 for x0, y0, x1, y1 in sides + [f["top"]]:
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
@@ -858,6 +910,35 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             glow(x, y, GLOW_HI if (x + y) % 4 == 0 else GLOW)
+            elif detail == "core_base":
+                x0, y0, x1, y1 = f["top"]  # dark slab, radial seams; its edges are the glowing joints
+                bevel(x0, y0, x1, y1)
+                for i in range(x0 + 3, x1 - 2, 6):
+                    t.rect(i, y0 + 1, i, y0 + 4, "121215").rect(i, y1 - 4, i, y1 - 1, "121215")
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, GLOW_HI if (x + y) % 4 == 0 else GLOW)
+            elif detail == "core_layer":
+                x0, y0, x1, y1 = f["top"]  # raised armour slab with rivets and an inner groove
+                bevel(x0, y0, x1, y1)
+                t.rect(x0 + 4, y0 + 4, x1 - 4, y0 + 4, lo).rect(x0 + 4, y1 - 4, x1 - 4, y1 - 4, lo)
+                t.rect(x0 + 4, y0 + 4, x0 + 4, y1 - 4, lo).rect(x1 - 4, y0 + 4, x1 - 4, y1 - 4, lo)
+                for x, y in ((x0 + 2, y0 + 2), (x1 - 2, y0 + 2), (x0 + 2, y1 - 2), (x1 - 2, y1 - 2)):
+                    t.px(x, y, hi).px(x + 1, y + 1, "1d1d22")
+                for x0, y0, x1, y1 in sides:
+                    t.rect(x0, y0, x1, y0, hi).rect(x0, y1, x1, y1, lo)
+            elif detail in ("core_knob", "core_bead"):
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, GLOW_HI if (x + y) % 3 == 0 else GLOW)
+            elif detail in ("core_heart", "core_heart_hi"):
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            v_ = (x * 7 + y * 3) % 11
+                            glow(x, y, "ffffff" if v_ == 0 else hi if v_ < 4 else base if (x + y) % 3 else lo)
             elif detail == "heart":
                 for x0, y0, x1, y1 in f.values():
                     for y in range(y0, y1 + 1):

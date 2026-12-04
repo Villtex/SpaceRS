@@ -11,6 +11,7 @@ import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.geckolib.animatable.GeoAnimatable;
 import de.spacers.mob.DungeonMob;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -49,9 +50,10 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
             e.registerEntityRenderer(Content.SHARD.get(), ThrownItemRenderer::new);
             e.registerEntityRenderer(Content.REGOLITH_MITE.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.REGOLITH_MITE.get()));
-            e.registerEntityRenderer(Content.BASALT_GUARDIAN.get(), ctx -> glowing(ctx, Content.BASALT_GUARDIAN.get()));
-            e.registerEntityRenderer(Content.CORE.get(), ctx -> glowing(ctx, Content.CORE.get()));
-            e.registerEntityRenderer(Content.SATELLITE.get(), ctx -> glowing(ctx, Content.SATELLITE.get()));
+            e.registerEntityRenderer(Content.BASALT_GUARDIAN.get(), ctx -> glowing(ctx, Content.BASALT_GUARDIAN.get(), false));
+            // the core and its satellites light themselves, so their plates show shape in the dark dome
+            e.registerEntityRenderer(Content.CORE.get(), ctx -> glowing(ctx, Content.CORE.get(), true));
+            e.registerEntityRenderer(Content.SATELLITE.get(), ctx -> glowing(ctx, Content.SATELLITE.get(), true));
             // the wisp glows, the wraith is half see-through dust
             e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
                 @Override
@@ -99,10 +101,18 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
     }
 
-    /** GeckoLib mob whose glow mask (textures/entity/<id>_glowmask.png) is drawn full bright: guardian, core, satellite. */
+    /**
+     * GeckoLib mob whose glow mask (textures/entity/<id>_glowmask.png) is drawn full bright: guardian, core, satellite.
+     * Self-lit ones get block light 15 everywhere (like the blaze).
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static <T extends Entity & GeoAnimatable> GeoEntityRenderer<T, EntityRenderState> glowing(EntityRendererProvider.Context ctx, EntityType<T> type) {
-        var r = new GeoEntityRenderer<T, EntityRenderState>(ctx, type);
+    private static <T extends Entity & GeoAnimatable> GeoEntityRenderer<T, EntityRenderState> glowing(EntityRendererProvider.Context ctx, EntityType<T> type, boolean lit) {
+        var r = new GeoEntityRenderer<T, EntityRenderState>(ctx, type) {
+            @Override
+            protected int getBlockLightLevel(T entity, BlockPos pos) {
+                return lit ? 15 : super.getBlockLightLevel(entity, pos);
+            }
+        };
         // raw: GeckoLib's mixin makes every render state a GeoRenderState at runtime, the compile classpath does not see it
         return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
     }

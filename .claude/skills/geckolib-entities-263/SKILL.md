@@ -112,6 +112,11 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
   atan2(nx, nz), 0]` (Grad) um die Mitte, die Platte als Würfel auf der lokalen +y-Achse im Kind-Knochen `p<i>`.
   „Öffnen“ = Animation `position [0, d, 0]` am Kind – schiebt entlang der Flächennormale, egal wie GeckoLib die
   Vorzeichen der Drehung deutet (die Normalenmengen sind symmetrisch). `tools/textures.py` `_poly()`.
+- Selbstleuchtend (ganze Entity hell wie die Lohe, Platten mit Schattierung auch im Dunkeln): im `GeoEntityRenderer`
+  `getBlockLightLevel(T, BlockPos)` → 15. Nur Teile leuchten: Glowmask (oben).
+- Mehr Tiefe: je Fläche gestufte Würfel (Grundplatte, erhöhte Platte, Knopf) im selben Kind-Knochen; Stacheln an den
+  Ecken mit derselben Drehung; Ringe = geneigter Knochen mit Kind, dessen y-Drehung animiert wird. Gleiche Würfel teilen
+  in `tools/textures.py` ein UV-Rechteck (Details `core_*`). Nach Modelländerung im Client `F3+T` statt Neustart.
 - Zwei Controller auf getrennten Knochen (Drehen am Körper, Öffnen an den Platten) laufen unabhängig.
 - Kinder einer Entity finden ohne Liste: Kind speichert die UUID (`UUIDUtil.CODEC`), Eltern zählen per
   `getEntitiesOfClass(..., s -> uuid.equals(s.core))`, Kind holt die Eltern mit `level.getEntity(UUID)` und

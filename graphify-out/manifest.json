@@ -1,7 +1,7 @@
 {
   "build.gradle": {
-    "mtime": 1796426203.3996124,
-    "seen": 1796426346.8073745,
+    "mtime": 1796426675.7316294,
+    "seen": 1796426704.81869,
     "ast_hash": "76669e28e1b1e90479682fbe3254f7e6",
     "semantic_hash": ""
   },
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SpaceRSClient.java": {
-    "mtime": 1796425367.1201656,
-    "seen": 1796426346.8073926,
-    "ast_hash": "9471b6f5b7783080ed71e6e8109a369a",
+    "mtime": 1796426499.5064585,
+    "seen": 1796426704.8187213,
+    "ast_hash": "bd27acc69aac6213dc2cb39d58a0535d",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/ChunkMapMixin.java": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/Content.java": {
-    "mtime": 1796425289.2520905,
-    "seen": 1796426346.807386,
-    "ast_hash": "a1485b494cf2500054f63349eb00a5f8",
+    "mtime": 1796426499.5057738,
+    "seen": 1796426704.81871,
+    "ast_hash": "2d4add28747d7e2f669eda7197670364",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/ShipHud.java": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/Core.java": {
-    "mtime": 1796426286.9058042,
-    "seen": 1796426346.8074226,
-    "ast_hash": "68be20742766bd6107a866e8a14bbd0f",
+    "mtime": 1796426499.5061083,
+    "seen": 1796426704.8187666,
+    "ast_hash": "6a7b07fb222b8bee8f18438f1d87787b",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/CoreSummonerBlock.java": {

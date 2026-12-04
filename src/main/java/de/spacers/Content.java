@@ -219,7 +219,7 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wisp>> SELENITE_WISP = mob("selenite_wisp", DungeonMob.Wisp::new, 0.6f, 0.9f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wraith>> DUST_WRAITH = mob("dust_wraith", DungeonMob.Wraith::new, 0.6f, 1.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
-            id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(3.5f, 3.5f).fireImmune().clientTrackingRange(10)
+            id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Core.Satellite>> SATELLITE = ENTITIES.register("satellite",
             id -> EntityType.Builder.of(Core.Satellite::new, MobCategory.MONSTER).sized(0.9f, 0.9f).fireImmune().clientTrackingRange(10)

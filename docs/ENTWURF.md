@@ -420,3 +420,8 @@ gebaut wird; korrigierbar.
   eigenes Item. Trabanten-Splitter verletzen weder andere Trabanten noch den Kern. Heilung ohne Spieler in der Kuppel:
   nach 5 s 1 Leben je Sekunde. Der Beschwörer ruft den Kern, sobald ein Spieler höchstens 13 Blöcke von der
   Kuppelmitte entfernt ist (auch im Kreativmodus, nicht als Zuschauer, nie auf „Friedlich“).
+- **Kern-Modell (Nutzerwunsch 04.12.2026):** größer und plastischer – ≈ 5,5 Blöcke (Trefferbox 5 × 5), mit Ringen ≈ 7,5:
+  gestufte Platten (Grundplatte mit leuchtenden Fugen, erhöhte Panzerplatte, leuchtender Runenknopf), Selenit-Stacheln
+  an den 12 Ecken, zwei geneigte Ringe aus Leuchtperlen (die „Umlaufbahnen“), Herz **lila** aus zwei gekreuzten Würfeln.
+  Offen fahren Platten und Stacheln weit aus, das Herz pulsiert. Kern und Trabanten leuchten selbst (Blocklicht 15 wie
+  die Lohe), damit man die Platten in der dunklen Kuppel sieht. Trabanten kreisen jetzt in Radius 7 (außerhalb der Ringe).

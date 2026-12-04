@@ -246,7 +246,7 @@ public class Core extends Monster implements GeoEntity {
 
     /** Small octahedron circling the core; shields it while alive and throws slow regolith shards. */
     public static class Satellite extends Monster implements GeoEntity {
-        static final double RADIUS = 5, SPEED = 0.04, RANGE = 24;
+        static final double RADIUS = 7, SPEED = 0.03, RANGE = 24;
         static final int SHOOT_EVERY = 70;
         private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
         private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
