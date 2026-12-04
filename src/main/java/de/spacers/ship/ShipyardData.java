@@ -25,6 +25,8 @@ public class ShipyardData extends SavedData {
     boolean changed;
     /** Pose of each ship at the end of the last tick, to move riders along (not saved). */
     final Map<Integer, Pose> lastPoses = new HashMap<>();
+    /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
+    final Map<Integer, ShipPhysics.Body> bodies = new HashMap<>();
 
     private ShipyardData() {}
 
@@ -62,14 +64,21 @@ public class ShipyardData extends SavedData {
         return i;
     }
 
-    public void tickMotion() {
+    public void tickMotion(ServerLevel level) {
+        bodies.keySet().removeIf(id -> !ships.containsKey(id));
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
-            Ship s = e.getValue();
-            if (s.spin() == 0 && s.drift().equals(Vec3.ZERO)) continue;
-            Pose p = s.pose();
-            e.setValue(s.withPose(new Pose(p.x() + s.drift().x, p.y() + s.drift().y, p.z() + s.drift().z, (p.yaw() + s.spin()) % 360f)));
-            changed = true;
+            Ship s = e.getValue(), next;
+            if (!s.held()) {
+                next = ShipPhysics.step(level, s, bodies.computeIfAbsent(s.plot(), id -> ShipPhysics.body(level, s)));
+            } else {
+                if (s.spin() == 0 && s.drift().equals(Vec3.ZERO)) continue;
+                Pose p = s.pose();
+                next = s.withPose(new Pose(p.x() + s.drift().x, p.y() + s.drift().y, p.z() + s.drift().z, (p.yaw() + s.spin()) % 360f));
+            }
+            if (next.equals(s)) continue;
+            e.setValue(next);
             setDirty();
+            if (!next.pose().equals(s.pose())) changed = true;
         }
     }
 }

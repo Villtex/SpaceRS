@@ -34,4 +34,16 @@ class PoseTest {
         assertEquals(3, new Pose(0, 0, 0, -90).quarterTurns());
         assertEquals(2, new Pose(0, 0, 0, 540).quarterTurns());
     }
+
+    @Test
+    void turningAroundAPivotKeepsItInPlace() {
+        Pose pose = new Pose(10, 64, -5, 30);
+        Vector3d pivot = new Vector3d(3, 1, -2);
+        Pose turned = pose.turnedAround(pivot, 50);
+        assertEquals(80, turned.yaw(), 1e-6);
+        Vector3d before = pose.toWorld(pivot), after = turned.toWorld(pivot);
+        assertEquals(before.x, after.x, 1e-6);
+        assertEquals(before.y, after.y, 1e-6);
+        assertEquals(before.z, after.z, 1e-6);
+    }
 }

@@ -16,9 +16,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A ship: its blocks live in shipyard plot {@code plot}, inside {@code min..max} (shipyard coordinates).
  * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is yaw degrees per tick,
- * {@code drift} blocks per tick.
+ * {@code drift} blocks per tick. A {@code held} ship moves only as commanded (spin around its anchor, drift); any other
+ * ship falls and collides ({@link ShipPhysics}), with spin and drift as its velocities.
  */
-public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin, Vec3 drift) {
+public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin, Vec3 drift, boolean held) {
     /** Entities this far above the ship's top still ride along (jumping, standing on a slab on the top block). */
     private static final int RIDE_HEIGHT = 3;
 
@@ -36,19 +37,28 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             BlockPos.CODEC.fieldOf("max").forGetter(Ship::max),
             POSE_CODEC.fieldOf("pose").forGetter(Ship::pose),
             Codec.FLOAT.fieldOf("spin").forGetter(Ship::spin),
-            Vec3.CODEC.optionalFieldOf("drift", Vec3.ZERO).forGetter(Ship::drift)
+            Vec3.CODEC.optionalFieldOf("drift", Vec3.ZERO).forGetter(Ship::drift),
+            Codec.BOOL.optionalFieldOf("held", false).forGetter(Ship::held)
     ).apply(i, Ship::new));
 
     public Ship withPose(Pose pose) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
     }
 
     public Ship withSpin(float spin) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
     }
 
     public Ship withDrift(Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+    }
+
+    public Ship withHeld(boolean held) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+    }
+
+    public Ship withMotion(Pose pose, float spin, Vec3 drift) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
     }
 
     /** Farthest horizontal distance of a ship block from the anchor, in blocks. */

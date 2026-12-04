@@ -13,7 +13,7 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /spacers ship assemble|disassemble|move|rotate|spin|list} - ships in the dimension of the command source. */
+/** {@code /spacers ship assemble|disassemble|move|rotate|spin|drift|hold|release|list} - ships in the dimension of the command source. */
 public final class ShipCommands {
     private ShipCommands() {}
 
@@ -43,6 +43,8 @@ public final class ShipCommands {
                                 update(c, ship(c).withSpin(FloatArgumentType.getFloat(c, "degreesPerTick")))))))
                         .then(Commands.literal("drift").then(id().then(Commands.argument("blocksPerTick", Vec3Argument.vec3(false)).executes(c ->
                                 update(c, ship(c).withDrift(Vec3Argument.getVec3(c, "blocksPerTick")))))))
+                        .then(Commands.literal("hold").then(id().executes(c -> update(c, ship(c).withHeld(true)))))
+                        .then(Commands.literal("release").then(id().executes(c -> update(c, ship(c).withHeld(false)))))
                         .then(Commands.literal("list").executes(c -> {
                             int n = 0;
                             for (Ship ship : ShipyardData.get(c.getSource().getLevel()).all()) n += report(c, ship);
@@ -70,7 +72,7 @@ public final class ShipCommands {
     private static int report(CommandContext<CommandSourceStack> c, Ship ship) {
         Pose p = ship.pose();
         c.getSource().sendSuccess(() -> Component.translatable("commands.spacers.ship.info", ship.plot(),
-                String.format("%.2f %.2f %.2f", p.x(), p.y(), p.z()), String.format("%.1f", p.yaw()), ship.spin(),
+                String.format("%.3f %.3f %.3f", p.x(), p.y(), p.z()), String.format("%.2f", p.yaw()), ship.spin(),
                 String.format("%d %d %d", ship.anchor().getX(), ship.anchor().getY(), ship.anchor().getZ())), false);
         return 1;
     }

@@ -288,3 +288,12 @@ gebaut wird; korrigierbar.
   fremden Entities (für ruhige Darstellung); Sprünge der Lage (Befehle `move`/`rotate`) teleportiert der Server.
   Der Server prüft Spieler vorerst nicht gegen Schiffsblöcke (sonst „moved wrongly“ durch Lageversatz); die Position
   auf dem Schiff übersteht Aus- und Einloggen. Zum Testen `/spacers ship drift` (Gleiten).
+- **Machbarkeit (04.12.2026):** Nach M1 hat der Nutzer entschieden: Ansatz B (Schiffswerft) wird weitergebaut.
+- **Physik (04.12.2026, Teil 5):** Einheiten 1 Block = 1 m, Masse in kg; Dichte je Block über seinen `SoundType`
+  (Tabelle in `ShipPhysics`, sonst 1.500 kg), jeder Block zählt als voller Block. `Ship.drift`/`spin` sind die
+  Geschwindigkeiten eines freien Schiffs; `held` hält ein Schiff fest (nur Befehle bewegen es, wie in Teil 1–4).
+  Neue Schiffe sind frei. Gedreht wird um den Schwerpunkt. Kollision gegen Gelände: Kollisionskästen der Außenblöcke,
+  gedreht als achsenparallele Hülle (bei 45° bis 0,2 Blöcke zu breit), Vanilla-Sweep je Achse (Y, X, Z). Luftwiderstand
+  vorerst Vanilla-artig ×0,98 je Tick (echte Luftdichte je Planet in Teil 8). Über ungeladenen Chunks bleibt ein Schiff
+  stehen. **Optische Neigung** kommt mit dem Schub in Teil 6: ohne Triebwerke gibt es nichts, wonach sich das Schiff
+  neigen könnte.

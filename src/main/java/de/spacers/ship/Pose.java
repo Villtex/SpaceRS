@@ -17,6 +17,14 @@ public record Pose(double x, double y, double z, float yaw) {
         return world.sub(x, y, z, new Vector3d()).rotateY(Math.toRadians(yaw));
     }
 
+    /** This pose turned by {@code degrees} clockwise around the local point {@code pivot}, which stays where it is. */
+    public Pose turnedAround(Vector3dc pivot, float degrees) {
+        Vector3d c = toWorld(pivot);
+        float turned = (yaw + degrees) % 360f;
+        Vector3d offset = new Pose(0, 0, 0, turned).toWorld(pivot);
+        return new Pose(c.x - offset.x, c.y - offset.y, c.z - offset.z, turned);
+    }
+
     /** Yaw rounded to whole quarter turns, 0..3 clockwise (index into {@code Rotation.values()}). */
     public int quarterTurns() {
         return Math.floorMod(Math.round(yaw / 90f), 4);

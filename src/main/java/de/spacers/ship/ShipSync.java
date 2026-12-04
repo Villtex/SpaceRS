@@ -26,7 +26,7 @@ public final class ShipSync {
 
     public static void tick(ServerLevel level) {
         ShipyardData data = ShipyardData.get(level);
-        data.tickMotion();
+        if (level.tickRateManager().runsNormally()) data.tickMotion(level); // stands still under /tick freeze, like entities
         for (Ship ship : data.all()) {
             Pose last = data.lastPoses.put(ship.plot(), ship.pose());
             if (last != null && !last.equals(ship.pose())) carry(level, ship, last);

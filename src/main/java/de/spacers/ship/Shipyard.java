@@ -92,6 +92,10 @@ public final class Shipyard {
         return isYardChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4) ? ShipyardData.get(level).get(plotOf(x)) : null;
     }
 
+    public static void blockChanged(ServerLevel level, BlockPos pos) {
+        if (isYardChunk(pos.getX() >> 4, pos.getZ() >> 4)) ShipyardData.get(level).bodies.remove(plotOf(pos.getX()));
+    }
+
     private static boolean collectable(ServerLevel level, BlockPos pos, BlockState state) {
         return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && state.getDestroySpeed(level, pos) >= 0;
     }
@@ -128,7 +132,7 @@ public final class Shipyard {
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);
         BlockPos offset = anchor.subtract(center);
         Ship ship = new Ship(plot, anchor, min.offset(offset), max.offset(offset),
-                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0, Vec3.ZERO);
+                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0, Vec3.ZERO, false);
         forceChunks(level, ship, true);
 
         for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);

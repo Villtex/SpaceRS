@@ -66,3 +66,18 @@ Nach Thema; erledigte Punkte löschen.
   nachgestellt ohne Fehler. Beobachten.
 - Sprung-Erkennung (`Ship.isJump`: > 2 Blöcke oder > 10° je Tick) teleportiert Spieler; schnellere Schiffe (Teil 6)
   brauchen eine andere Grenze.
+
+## Physik (Teil 5)
+
+- Ein ruhendes Schiff prüft jeden Tick alle Außenblöcke gegen den Boden (≈ 0,2 ms je 1.000 Blöcke; 10 Schiffe à
+  5.000 ≈ 10 ms). Bei Bedarf schlafen lassen: liegt still → nur alle N Ticks oder bei Blockänderung daneben prüfen.
+- Schiffe kollidieren nicht mit Entities (ein landendes Schiff schließt Mobs/Spieler unter sich ein) und nicht mit
+  anderen Schiffen (fliegen durcheinander).
+- Masse je Block = volle Blockmasse (Halbstufe, Fackel wiegen wie ein Block); Dichte über `SoundType` grob.
+- Nur Gieren: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem höchsten Punkt (Entwurf 5,
+  Vereinfachung 3; Teil 7).
+- Blöcke außerhalb `min..max` (siehe Teil 2) zählen weder für Masse noch für Kollision: unter das Schiff gebaute Blöcke
+  hängen durch den Boden. Mit „min/max mitwachsen lassen“ zusammen lösen.
+- Ein Schiff, das in den Abgrund fällt, fällt endlos (Lage wird beliebig klein). Unter der Welt anhalten oder entfernen.
+- Schiffe über ungeladenen Chunks stehen still; ein Schiff hält die Welt-Chunks unter sich nicht selbst geladen
+  (wichtig für Flüge ohne Spieler in der Nähe, Teil 6/9).
