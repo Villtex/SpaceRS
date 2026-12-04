@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
@@ -279,9 +280,11 @@ public final class ShipPhysics {
         AABB all = boxes.get(0);
         for (AABB b : boxes) all = all.minmax(b);
         all = all.expandTowards(v);
-        // unloaded chunks read as empty: stand still rather than fall through the ground
-        if (!level.hasChunksAt(Mth.floor(all.minX), Mth.floor(all.minZ), Mth.floor(all.maxX), Mth.floor(all.maxZ)))
-            return ship;
+        // unloaded chunks read as empty: stand still rather than fall through the ground; and wait until entities there
+        // tick, or riders (pilot seat, passengers) are no longer found and stay behind
+        for (int cx = Mth.floor(all.minX) >> 4; cx <= Mth.floor(all.maxX) >> 4; cx++)
+            for (int cz = Mth.floor(all.minZ) >> 4; cz <= Mth.floor(all.maxZ) >> 4; cz++)
+                if (!level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(cx, cz))) return ship;
 
         Vec3 moved = collide(level, boxes, v);
         boolean ground = v.y < 0 && moved.y != v.y;

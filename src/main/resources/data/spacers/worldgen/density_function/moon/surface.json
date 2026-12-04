@@ -1,0 +1,51 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": 64.0,
+    "right": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
+        "left": "spacers:moon/highland",
+        "right": 26.0
+      },
+      "right": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "minecraft:noise",
+            "noise": "spacers:moon_hills",
+            "xz_scale": 1.0,
+            "y_scale": 0.0
+          },
+          "right": {
+            "type": "minecraft:add",
+            "left": 3.0,
+            "right": {
+              "type": "minecraft:mul",
+              "left": "spacers:moon/highland",
+              "right": 14.0
+            }
+          }
+        },
+        "right": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "spacers:craters"
+          },
+          "right": {
+            "type": "minecraft:add",
+            "left": 0.4,
+            "right": {
+              "type": "minecraft:mul",
+              "left": "spacers:moon/highland",
+              "right": 0.6
+            }
+          }
+        }
+      }
+    }
+  }
+}

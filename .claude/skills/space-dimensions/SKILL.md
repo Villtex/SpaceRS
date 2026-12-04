@@ -5,7 +5,8 @@ description: Beim Arbeiten an Dimensionen und Himmelskörpern von SpaceRS benutz
 
 # Systemraum, Himmelskörper, Dimensionswechsel (Stand Teil 9)
 
-Neue Planeten nur mit freigegebenem Steckbrief (`docs/planeten/<name>.md`, CLAUDE.md). Werft: Skill `ship-shipyard`;
+Neue Planeten nur mit freigegebenem Steckbrief (`docs/planeten/<name>.md`, CLAUDE.md). Gelände, Himmel, Lebewesen-Schwerkraft und
+Weltgrenze eines landbaren Körpers: Skill `planet-datapack` (Mond, Teil 10). Werft: Skill `ship-shipyard`;
 Physik: `ship-physics`; Mitfahren: `ship-riding`.
 
 ## Wo was liegt
@@ -67,6 +68,8 @@ Server ohne Registry: nichts zeichnen).
    (Spieler und Mobs, auch über Dimensionen; Mobs werden dabei neu erzeugt). Pilot: `stopRiding`, teleportieren,
    `Seat.sitDown(to, cockpit + Versatz, facing, player)`. `TransitionPayload` vor dem Teleport schicken.
 5. `PlayerChangedDimensionEvent` → `ShipSync.onJoin` schickt die Schiffe der neuen Dimension; Werft-Chunks folgen.
+6. Danach fährt das Schiff erst weiter, wenn die Entities seiner Chunks ticken (`ShipPhysics.step`), sonst bleiben
+   Sitz und Mitfahrer in frisch erzeugten Chunks zurück. Ausblenden: `TransitionPayload(glow)` weiß mit Luft, sonst schwarz.
 
 ## Prüfen
 

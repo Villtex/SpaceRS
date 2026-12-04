@@ -41,21 +41,23 @@ public final class ShipHud {
 
     private static PilotPayload last = new PilotPayload(0, 0, 0, false);
 
-    /** Fade after a dimension change ({@link TransitionPayload}): white, gone after this many ms. */
+    /** Fade after a dimension change ({@link TransitionPayload}): white or black, gone after this many ms. */
     private static final long FADE_MS = 1500;
     private static long fadeStart = -FADE_MS;
+    private static int fadeColor;
 
     private ShipHud() {}
 
     static void receiveTransition(TransitionPayload payload, IPayloadContext context) {
         fadeStart = Util.getMillis();
+        fadeColor = payload.glow() ? 0xFFFFFF : 0;
     }
 
     static void renderFade(GuiGraphicsExtractor g, DeltaTracker delta) {
         long t = Util.getMillis() - fadeStart;
         if (t >= FADE_MS) return;
         int alpha = (int) (255 * (1 - (double) t / FADE_MS));
-        g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24 | 0xFFFFFF);
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24 | fadeColor);
     }
 
     static void receive(PilotPayload payload, IPayloadContext context) {

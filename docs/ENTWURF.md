@@ -342,6 +342,19 @@ gebaut wird; korrigierbar.
   Winkelgröße), bis seine sichtbare Seite vor der Fernebene liegt, ohne Tiefe zu schreiben, von fern nach nah gezeichnet;
   Platzhalter = Farbe mit Sonnenlicht, Sterne als feste Punkte. Overworld-Himmel und -Nebel werden über der Bauhöhe
   bis zur Weltraumgrenze linear schwarz, die Sterne heller (Positions-Ebene der Vanilla-Umgebungsattribute).
+- **Mond (04.12.2026, Teil 10):** Gelände über Vanillas Rauschgenerator (`noise_settings`) mit eigener
+  Dichtefunktion `spacers:craters` (Höhenversatz in Blöcken aus drei Zellrastern 48/160/640 mit je höchstens einem
+  Krater, Radius ≤ halbe Zelle; Salz aus dem Welt-Seed) und Mehrfach-Rauschen-Biomquelle (`continents` < −0,15 = Mare).
+  Lebewesen-Schwerkraft als flüchtige Attribut-Modifikatoren `spacers:body_gravity`, gesetzt bei jedem Betreten einer
+  Dimension: `gravity` und `fall_damage_multiplier` × g/9,81, `safe_fall_distance` × 9,81/g (Fallschaden wie aus der
+  entsprechend kürzeren Höhe auf der Erde), `jump_strength` so, dass der Sprung `jump_height` (neues Datapack-Feld)
+  erreicht. Items, Pfeile und fallende Blöcke behalten Vanilla-Schwerkraft. Tag/Nacht über eine eigene Zeitleiste an der
+  Overworld-Uhr (nur Sonnen-/Sternwinkel und Tageslicht; kein blauer Himmel, keine Dämmerung, keine Wolken); Vanillas
+  Mond als Neumond unter dem Horizont. Der Elternkörper eines Mondes steht als feste Kugel am Himmel (55° über Süd,
+  20°), beleuchtet aus Vanillas Sonnenwinkel (Phasen). Eine Planeten-Dimension bekommt beim Laden einmal die Weltgrenze
+  = Umfang, solange sie noch Vanillas Standardgrenze hat; die Werft liegt außerhalb und zählt per Mixin für jede
+  Weltgrenze als innen. Ausblenden beim Wechsel schwarz statt weiß, wenn der Körper keine Luft hat. Freie Schiffe
+  bewegen sich nur in Chunks, deren Entities schon ticken (sonst bleiben Sitz und Mitfahrer zurück).
 - **Reiseantrieb (04.12.2026, Teil 9):** Taste B schaltet ihn je Schiff um (gespeichert). Wirkt nur im Systemraum
   außerhalb aller Mitnahme-Bereiche: Schub der Triebwerke und Kreisel × 10 bei gleichem Verbrauch, Höchstgeschwindigkeit
   10 Blöcke/Tick (200 m/s) statt 1,5. Grenze nach Messung: bei 10 Blöcken/Tick ≈ 5.070 geladene Chunks und 6,5–10 ms je

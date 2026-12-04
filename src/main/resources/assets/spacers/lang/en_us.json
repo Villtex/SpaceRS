@@ -34,5 +34,10 @@
   "key.spacers.roll_right": "Roll Right",
   "hud.spacers.keys2": "%s/%s pitch  %s/%s roll  %s assist  %s travel  %s leave",
   "key.spacers.travel": "Travel Drive",
-  "hud.spacers.travel": "TRAVEL"
+  "hud.spacers.travel": "TRAVEL",
+  "block.spacers.regolith": "Regolith",
+  "block.spacers.moon_stone": "Moon Stone",
+  "block.spacers.mare_basalt": "Mare Basalt",
+  "biome.spacers.mare": "Mare",
+  "biome.spacers.highlands": "Highlands"
 }

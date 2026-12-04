@@ -3,13 +3,16 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 9 (Sonnensystem sichtbar, Reisen, M3) erledigt: Im Systemraum kreisen Sonne, acht Planeten und neun
+**Stand:** Teil 10 (Mond, M4) erledigt: Der Mond ist landbar – eigene Dimension mit Hochland, Mare und Kratern aus
+Regolith, Mondgestein und Mare-Basalt, Schwerkraft 1,62 m/s² für Schiffe, für Lebewesen ein Sechstel (Sprung 2 Blöcke),
+schwarzer Himmel mit der Erde ([Bilder](docs/bilder/teil10-mond.png)); geflogen Overworld → Mond → Overworld mit Pilot.
+Teil 9: Im Systemraum kreisen Sonne, acht Planeten und neun
 Monde als Kugeln mit Sonnenlicht (Platzhalterfarben, Saturn mit Ring) vor einem Sternenhimmel
 ([Bilder](docs/bilder/teil9-systemraum.png)); Schiffe nahe einem Körper werden mitgenommen. Über der Bauhöhe wird der
 Overworld-Himmel bis zur Weltraumgrenze schwarz ([Bilder](docs/bilder/teil9-overworld-himmel.png)). Der Reiseantrieb
 (Taste B) bringt ein Schiff im freien Raum auf bis zu 10 Blöcke/Tick (gemessen: ≈ 5.070 Chunks, unter 11 ms/Tick).
 Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5), Steuerung (Teil 6, M2), sechs
-Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8). Offen aus Teil 2: die Sodium-Prüfung.
+Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8), Sonnensystem (Teil 9). Offen aus Teil 2: die Sodium-Prüfung.
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -40,11 +43,14 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
   Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`),
   Physik (`RigidBody`, `ShipPhysics`, `Thrust`), Steuerung (`CockpitBlock`, `Seat`, `EngineBlock`, `FuelTankBlock`,
   `AssistPayload`, `PilotPayload`), Weltraum (`CelestialBody`, `SphereMap`, `Space`, `TransitionPayload`)
+- `src/main/java/de/spacers/world/` – Planeten: Krater-Dichtefunktion (`Craters`, `CraterDensity`), Schwerkraft für
+  Lebewesen (`LowGravity`)
 - `src/main/java/de/spacers/client/` – Client: Schiffe des Levels (`ClientShips`), Schiffs-Renderer (`ShipRenderer`),
   Piloten-HUD und Taste Flugassistent (`ShipHud`)
 - `src/main/java/de/spacers/mixin/` – Mixins (Werft-Chunks, Klicks, Kollision und Mitfahren), Konfiguration `spacers.mixins.json`
 - `graphify-out/` – Wissensgraph des Codes (`graphify query "<frage>"`)
-- `src/main/resources/data/spacers/` – Systemraum (`dimension/`, `dimension_type/`), Himmelskörper (`spacers/celestial_body/`)
+- `src/main/resources/data/spacers/` – Systemraum und Mond (`dimension/`, `dimension_type/`, `timeline/`,
+  `worldgen/`), Himmelskörper (`spacers/celestial_body/`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
@@ -70,4 +76,5 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Sitz; Chunk-Last messen |
 | `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
+| `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Zeitleiste und Himmel, Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

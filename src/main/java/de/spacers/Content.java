@@ -1,10 +1,13 @@
 package de.spacers;
 
+import com.mojang.serialization.MapCodec;
+
 import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
+import de.spacers.world.CraterDensity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -13,11 +16,13 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -39,6 +44,7 @@ public final class Content {
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, SpaceRS.MODID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
 
     private static BlockBehaviour.Properties metal() {
@@ -48,6 +54,14 @@ public final class Content {
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
     public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", EngineBlock::new, Content::metal);
     public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", FuelTankBlock::new, Content::metal);
+
+    // moon surface (docs/planeten/mond.md)
+    public static final DeferredBlock<Block> REGOLITH = BLOCKS.registerSimpleBlock("regolith",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> MOON_STONE = BLOCKS.registerSimpleBlock("moon_stone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE));
+    public static final DeferredBlock<Block> MARE_BASALT = BLOCKS.registerSimpleBlock("mare_basalt",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY));
 
     public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
             () -> new FluidType(FluidType.Properties.create().density(800).viscosity(1200).isWaterLike(true)));
@@ -62,6 +76,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(COCKPIT);
         ITEMS.registerSimpleBlockItem(ENGINE);
         ITEMS.registerSimpleBlockItem(FUEL_TANK);
+        ITEMS.registerSimpleBlockItem(REGOLITH);
+        ITEMS.registerSimpleBlockItem(MOON_STONE);
+        ITEMS.registerSimpleBlockItem(MARE_BASALT);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
@@ -70,6 +87,10 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
                     .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    static {
+        DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
+    }
 
     static {
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.spacers"))
@@ -89,6 +110,7 @@ public final class Content {
         FLUIDS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         ENTITIES.register(modBus);
+        DENSITY_FUNCTIONS.register(modBus);
         TABS.register(modBus);
         modBus.addListener((RegisterCapabilitiesEvent e) ->
                 e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank));

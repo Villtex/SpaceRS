@@ -13,7 +13,8 @@
     "PlayerMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "WorldBorderMixin"
   ],
   "client": [
     "ClientChunkCacheMixin",

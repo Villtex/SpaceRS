@@ -1,7 +1,6 @@
 # Steckbrief: Mond
 
-Status: **Entwurf zur Freigabe** (Teil 10, 04.12.2026). Freigegeben seit Teil 9 ist nur die Lage im Systemraum (unten
-unverändert übernommen).
+Status: **freigegeben** (Nutzer, 04.12.2026, Teil 10; Lebewesen-Schwerkraft: Variante B)
 
 Der Mond ist der erste landbare Körper (M4): eine graue, stille Kraterwelt ohne Luft. Er ist der erste Ausflug und
 liefert die Rohstoffe für die nächste Stufe. Teil 10 baut Dimension, Gelände, Schwerkraft, Himmel, Anflug und Landung;
@@ -30,7 +29,7 @@ Rohstoffe kommen mit Teil 12, Sauerstoff und Temperatur mit Teil 11.
 - Neue Blöcke: Regolith, Mondgestein, Mare-Basalt (Texturen im Stil des Mods, `spacers-style`). Weitere Bauvarianten
   (Ziegel, Stufen) erst in Teil 12 oder 15.
 
-## Lebewesen-Schwerkraft (bitte wählen)
+## Lebewesen-Schwerkraft (gewählt: B)
 
 Vanilla-Attribut `gravity`, gesetzt beim Betreten der Dimension, entfernt beim Verlassen; Fallschaden im gleichen
 Verhältnis kleiner.

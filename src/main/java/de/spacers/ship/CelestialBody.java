@@ -23,11 +23,12 @@ import net.minecraft.world.level.Level;
  * {@code color}, with a flat {@code ring} out to that radius (0 = none), with an atmosphere sphere of radius {@code atmosphere}. A body with a
  * {@code dimension} is landable: ships fly into that dimension through the atmosphere sphere and back out above
  * {@code space_boundary}; its surface x/z maps onto the sphere with {@code circumference} ({@link SphereMap}).
- * {@code gravity} (m/s^2) and {@code air_density} (1 = Earth) act on ships in that dimension.
+ * {@code gravity} (m/s^2) and {@code air_density} (1 = Earth) act on ships in that dimension; living beings there fall
+ * with {@code gravity} too and jump {@code jump_height} blocks high (vanilla jump without it).
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
         double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
-        double period, double phase, int color, double ring) {
+        double period, double phase, int color, double ring, Optional<Double> jumpHeight) {
     public static final ResourceKey<Registry<CelestialBody>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "celestial_body"));
 
@@ -44,7 +45,8 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             Codec.DOUBLE.optionalFieldOf("period", 0.0).forGetter(CelestialBody::period),
             Codec.DOUBLE.optionalFieldOf("phase", 0.0).forGetter(CelestialBody::phase),
             ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(CelestialBody::color),
-            Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(CelestialBody::ring)
+            Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(CelestialBody::ring),
+            Codec.DOUBLE.optionalFieldOf("jump_height").forGetter(CelestialBody::jumpHeight)
     ).apply(i, CelestialBody::new));
 
     /** The system space dimension (docs/ENTWURF.md 6.1). */

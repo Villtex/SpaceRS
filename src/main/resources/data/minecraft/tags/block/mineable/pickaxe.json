@@ -2,6 +2,8 @@
   "values": [
     "spacers:cockpit",
     "spacers:engine",
-    "spacers:fuel_tank"
+    "spacers:fuel_tank",
+    "spacers:moon_stone",
+    "spacers:mare_basalt"
   ]
 }

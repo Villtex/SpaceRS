@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Registry;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
@@ -36,17 +37,23 @@ final class SystemRenderer {
 
     private record Body(Vector3d centre, double radius, int color, double ring, boolean sun) {}
 
-    /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; empty outside system space. */
+    /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; outside system space at most a moon's planet. */
     private static final List<Body> BODIES = new ArrayList<>();
     private static Vector3d sun = new Vector3d();
+    /** Our own stars only in system space; on a moon vanilla draws them. */
+    private static boolean stars;
 
     private SystemRenderer() {}
 
     static void extract(ExtractLevelRenderStateEvent e) {
         BODIES.clear();
-        if (e.getLevel().dimension() != CelestialBody.SYSTEM) return;
+        stars = e.getLevel().dimension() == CelestialBody.SYSTEM;
         Registry<CelestialBody> bodies = e.getLevel().registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
         if (bodies == null) return; // a server without our datapack registry: nothing to draw
+        if (e.getLevel().dimension() != CelestialBody.SYSTEM) {
+            planetInSky(e, bodies);
+            return;
+        }
         double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var cam = e.getCamera().position();
         for (CelestialBody b : bodies) {
@@ -57,13 +64,30 @@ final class SystemRenderer {
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
 
+    /**
+     * On a moon, its planet stands still in the sky (docs/planeten/mond.md): 55° above the southern horizon, 20° wide,
+     * lit from vanilla's sun, so it shows phases over the day. Vanilla draws sun and stars there.
+     */
+    private static void planetInSky(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies) {
+        CelestialBody body = CelestialBody.of(e.getLevel());
+        CelestialBody planet = body == null ? null : body.parent().flatMap(bodies::getOptional).orElse(null);
+        if (planet == null || planet.parent().isEmpty()) return; // a planet's parent is the sun, which vanilla draws
+        double d = 100_000, up = Math.toRadians(55);
+        Vector3d c = new Vector3d(0, Math.sin(up), Math.cos(up)).mul(d);
+        BODIES.add(new Body(c, d * Math.sin(Math.toRadians(10)), planet.color(), 0, false));
+        // vanilla sun: angle 0 at noon overhead, rising in the east (+x)
+        double a = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE,
+                e.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+        sun = new Vector3d(-Math.sin(a), Math.cos(a), 0).mul(1e9);
+    }
+
     static void submit(SubmitCustomGeometryEvent e) {
         if (BODIES.isEmpty()) return;
         float far = e.getLevelRenderState().cameraRenderState.depthFar;
         PoseStack ps = e.getPoseStack();
         e.getSubmitNodeCollector().submitCustomGeometry(ps, SKY, (pose, vc) -> {
             float d = far * 0.95f;
-            for (int i = 0; i < STAR_DATA.length; i += 3)
+            for (int i = 0; stars && i < STAR_DATA.length; i += 3)
                 vertex(vc, pose, STAR_DATA[i] * d, STAR_DATA[i + 1] * d, STAR_DATA[i + 2] * d, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
             for (Body b : BODIES) body(vc, pose, b, far);
         });

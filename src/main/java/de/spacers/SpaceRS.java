@@ -9,10 +9,12 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.ShipCommands;
+import de.spacers.ship.Space;
 import de.spacers.ship.ShipSync;
 import de.spacers.ship.Shipyard;
 import de.spacers.ship.ShipsPayload;
 import de.spacers.ship.TransitionPayload;
+import de.spacers.world.LowGravity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +23,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -49,6 +52,10 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             ShipSync.onLogin((ServerPlayer) e.getEntity());
             ShipSync.onJoin((ServerPlayer) e.getEntity());
+        });
+        NeoForge.EVENT_BUS.addListener(LowGravity::onJoin);
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
+            if (e.getLevel() instanceof ServerLevel level) Space.border(level);
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> ShipSync.onLogout((ServerPlayer) e.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));

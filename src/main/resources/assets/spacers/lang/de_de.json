@@ -34,5 +34,10 @@
   "key.spacers.roll_right": "Rollen rechts",
   "hud.spacers.keys2": "%s/%s nicken  %s/%s rollen  %s Assistent  %s Reiseantrieb  %s aussteigen",
   "key.spacers.travel": "Reiseantrieb",
-  "hud.spacers.travel": "REISE"
+  "hud.spacers.travel": "REISE",
+  "block.spacers.regolith": "Regolith",
+  "block.spacers.moon_stone": "Mondgestein",
+  "block.spacers.mare_basalt": "Mare-Basalt",
+  "biome.spacers.mare": "Mare",
+  "biome.spacers.highlands": "Hochland"
 }

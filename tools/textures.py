@@ -110,9 +110,31 @@ def fuel():
     b.rect(5, 8, 10, 8, ORANGE).rect(2, 2, 13, 2, SEAM).rect(2, 3, 2, 4, SEAM).rect(13, 3, 13, 4, SEAM)
     b.save("item/fuel_bucket")
 
+def rock(name, base, spread, seed, specks=()):
+    """Natural moon rock: per-pixel grey noise around base, a few lighter/darker specks; seeded, so reruns match."""
+    import random
+    rnd = random.Random(seed)
+    t = Tex()
+    r, g, b = rgb(base)[:3]
+    for y in range(16):
+        for x in range(16):
+            d = rnd.randint(-spread, spread)
+            t.im.putpixel((x, y), (r + d, g + d, b + d, 255))
+    for c in specks:
+        for _ in range(6):
+            t.px(rnd.randrange(16), rnd.randrange(16), c)
+    t.save(f"block/{name}")
+
+
+def moon():
+    rock("regolith", "a3a3a0", 7, 1, ("8a8a87", "bdbdb9"))
+    rock("moon_stone", "8c8c8a", 9, 2, ("6e6e6c", "a6a6a3"))
+    rock("mare_basalt", "4b4b4e", 6, 3, ("3a3a3d", "626266"))
+
 
 if __name__ == "__main__":
     cockpit()
     engine()
     fuel_tank()
     fuel()
+    moon()

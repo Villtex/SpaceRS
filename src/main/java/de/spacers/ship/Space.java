@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -52,6 +53,16 @@ public final class Space {
             }
         }
         return near == null ? null : near.centre(bodies, t + 1).sub(near.centre(bodies, t));
+    }
+
+    /**
+     * A planet dimension gets a world border as wide as its circumference (docs/ENTWURF.md 12), once, while it still
+     * has vanilla's default border; the Overworld keeps its own.
+     */
+    public static void border(ServerLevel level) {
+        CelestialBody body = CelestialBody.of(level);
+        if (body == null || body.circumference() <= 0 || level.dimension() == Level.OVERWORLD) return;
+        if (level.getWorldBorder().getSize() >= 5.9e7) level.getWorldBorder().setSize(body.circumference());
     }
 
     /** After the ships of {@code level} moved this tick: send those past a boundary to their new dimension. */
@@ -101,11 +112,14 @@ public final class Space {
         to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, centre, r + 1);
         for (int cx = -r; cx <= r; cx++) for (int cz = -r; cz <= r; cz++) to.getChunk(centre.x() + cx, centre.z() + cz);
 
+        CelestialBody body = CelestialBody.of(to);
+        if (body == null) body = CelestialBody.of(from);
+        TransitionPayload fade = new TransitionPayload(body != null && body.airDensity() > 0);
         Ship moved = Shipyard.transfer(from, ship, to, pose);
         ShipyardData.get(to).lastPoses.put(moved.plot(), pose); // riders are carried from the first tick there
         Vec3 offset = Vec3.atLowerCornerOf(moved.anchor().subtract(ship.anchor()));
         for (Entity e : riders) {
-            if (e instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new TransitionPayload());
+            if (e instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, fade);
             Vec3 at = moved.toWorld(pose, ship.toYard(ship.pose(), e.position()).add(offset));
             e.teleport(new TeleportTransition(to, at, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
         }
@@ -113,7 +127,7 @@ public final class Space {
             BlockPos cockpit = seat.cockpit();
             if (cockpit == null || !(seat.getFirstPassenger() instanceof ServerPlayer pilot)) continue;
             BlockPos now = cockpit.offset(moved.anchor().subtract(ship.anchor()));
-            PacketDistributor.sendToPlayer(pilot, new TransitionPayload());
+            PacketDistributor.sendToPlayer(pilot, fade);
             pilot.stopRiding();
             Vec3 at = moved.toWorld(pose, Vec3.atCenterOf(now));
             pilot.teleport(new TeleportTransition(to, at, Vec3.ZERO, pilot.getYRot(), pilot.getXRot(), TeleportTransition.DO_NOTHING));

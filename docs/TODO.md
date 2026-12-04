@@ -161,3 +161,25 @@ Nach Thema; erledigte Punkte löschen.
 - Über 10 Blöcke/Tick nicht geprüft: Bei per Befehl gesetzter Drift von 20 und 50 Blöcken/Tick (festgehaltenes Schiff)
   blieb der sitzende Pilot zurück. Der Reiseantrieb kappt bei 10; wer schneller will (Navigation, Entwurf 7), muss das
   Mitnehmen des Piloten bei hoher Geschwindigkeit zuerst lösen.
+
+## Mond (Teil 10)
+
+- Mare sind an der Oberfläche nicht dunkler: wie im Steckbrief liegt überall Regolith oben, der Mare-Basalt erst
+  darunter. Wenn die Maria von oben dunkel wirken sollen: dunkler Mare-Regolith oder Basalt an der Oberfläche – Nutzer
+  fragen (ändert den freigegebenen Steckbrief).
+- Krater sind reine Höhenform (keine Auswurfstrahlen, keine Blöcke anderer Art); ein großer Krater kann im Mare liegen.
+- Polgebiet (|z| > 7.500) hat keine eigene Form; Mondeis in Polkratern mit den Rohstoffen (Teil 12).
+- Wasser verdampft über das Vanilla-Attribut `water_evaporates`; nicht im Spiel geprüft.
+- Die Erde am Mondhimmel steht immer an derselben Stelle (nicht nach Länge/Breite), einfarbig ohne Textur; ihre Phase
+  folgt Vanillas Sonnenstand, nicht der echten Lage von Sonne, Erde und Mond im Systemraum.
+- Musik und Umgebungsgeräusche wie in der Overworld (Teil 15).
+- Lebewesen im Systemraum haben Vanilla-Schwerkraft (Überleben/Schwerelosigkeit: Teil 11).
+- Ein festgehaltenes Schiff mit `drift` (Testbefehl) wartet nicht auf geladene Chunks: Mitfahrer können zurückbleiben.
+- Testschiffe nur mit Hubtriebwerken können im All nicht vor- oder zurückfliegen (siehe Teil 8); im Test per `drift`
+  in die Anflugkugel geschoben. Ein außermittiges Heck-Triebwerk bringt ein kleines Schiff ins Rollen.
+- Weltgrenze: wer sie mit `/worldborder` im Mond ändert, behält seine Grenze; der Mod setzt sie nur, solange sie Vanillas
+  Standard ist. Die Werft-Ausnahme gilt für den ganzen Werftstreifen jeder Dimension.
+- Freie Schiffe bewegen sich nur in Chunks, deren Entities ticken (Simulationsweite): ein Schiff, das ein Spieler nur
+  von weit weg sieht, steht dort still in der Luft (wie Vanilla-Mobs). Vorher fuhren Schiffe in solche Chunks und ließen
+  Sitz und Mitfahrer zurück.
+
