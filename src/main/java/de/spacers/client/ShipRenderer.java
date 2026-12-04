@@ -27,6 +27,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
@@ -44,7 +45,7 @@ public final class ShipRenderer {
         static final Mesh EMPTY = new Mesh(List.of(), List.of(), List.of(), List.of());
     }
 
-    private record Draw(Pose pose, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities) {}
+    private record Draw(Pose pose, float pitch, float roll, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities) {}
 
     /** Filled while extracting, drawn in the submit of the same frame (both on the render thread). */
     private static final List<Draw> FRAME = new ArrayList<>();
@@ -73,7 +74,8 @@ public final class ShipRenderer {
                 BlockEntityRenderState state = dispatcher.tryExtractRenderState(be, partialTick, null, renderer.shouldRenderOffScreen());
                 if (state != null) states.add(state);
             }
-            FRAME.add(new Draw(pose, a, ship.mesh, states));
+            FRAME.add(new Draw(pose, Mth.lerp(partialTick, ship.prevPitch, ship.pitch), Mth.lerp(partialTick, ship.prevRoll, ship.roll),
+                    a, ship.mesh, states));
         }
         dispatcher.prepare(cam);
     }
@@ -89,6 +91,8 @@ public final class ShipRenderer {
             ps.pushPose();
             ps.translate(d.pose.x() - cam.x, d.pose.y() - cam.y, d.pose.z() - cam.z);
             ps.rotateDegrees(Axis.YP, -d.pose.yaw()); // same sense as Pose.toWorld
+            ps.rotateDegrees(Axis.XP, d.pitch);
+            ps.rotateDegrees(Axis.ZP, d.roll);
             submitQuads(ps, collector, RenderTypes.solidMovingBlock(), d.mesh.solid());
             submitQuads(ps, collector, RenderTypes.cutoutMovingBlock(), d.mesh.cutout());
             submitQuads(ps, collector, RenderTypes.translucentMovingBlock(), d.mesh.translucent());

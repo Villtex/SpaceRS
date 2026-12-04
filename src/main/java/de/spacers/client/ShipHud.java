@@ -1,0 +1,89 @@
+package de.spacers.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+
+import de.spacers.SpaceRS;
+import de.spacers.ship.AssistPayload;
+import de.spacers.ship.PilotPayload;
+import de.spacers.ship.Seat;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/**
+ * The pilot's display (speed, altitude, fuel, thrust to weight, flight assist) in the flat "modern" look of SQ-Nuclear's
+ * terminals, and the flight assist key.
+ */
+public final class ShipHud {
+    // SQ-Nuclear TermKit modern palette
+    private static final int BG = 0xE0202022, HEAD = 0xF019191B, EDGE = 0xFF38383C, TRACK = 0xFF161618;
+    private static final int TEXT = 0xFFDDDDE0, MUTED = 0xFF8E8E96, WHITE = 0xFFFFFFFF;
+    private static final int GREEN = 0xFF46C46A, AMBER = 0xFFE8A33D, RED = 0xFFE05A5A;
+    private static final int W = 118, ROW = 11, HEAD_H = 13;
+
+    static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "spacers"));
+    static final KeyMapping ASSIST = new KeyMapping("key.spacers.assist", InputConstants.KEY_V, CATEGORY);
+
+    private static PilotPayload last = new PilotPayload(0, 0, 0);
+
+    private ShipHud() {}
+
+    static void receive(PilotPayload payload, IPayloadContext context) {
+        last = payload;
+    }
+
+    static void tick() {
+        while (ASSIST.consumeClick())
+            if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Seat)
+                ClientPacketDistributor.sendToServer(new AssistPayload());
+    }
+
+    static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !(mc.player.getVehicle() instanceof Seat)) return;
+        ClientShips.Entry e = ClientShips.riding(mc.player.position());
+        if (e == null) return;
+        Font font = mc.font;
+        int x = 6, y = 6, h = HEAD_H + 4 * ROW + 6;
+
+        g.fill(x, y, x + W, y + h, EDGE);
+        g.fill(x + 1, y + 1, x + W - 1, y + h - 1, BG);
+        g.fill(x + 1, y + 1, x + W - 1, y + HEAD_H, HEAD);
+        g.fill(x + 1, y + HEAD_H, x + W - 1, y + HEAD_H + 1, EDGE);
+        boolean assist = e.ship.assist();
+        g.text(font, Component.translatable("hud.spacers.assist"), x + 5, y + 3, MUTED, false);
+        Component state = Component.translatable(assist ? "hud.spacers.on" : "hud.spacers.off");
+        g.fill(x + W - 6 - font.width(state) - 4, y + 3, x + W - 4, y + HEAD_H - 2, assist ? GREEN : EDGE);
+        g.text(font, state, x + W - 6 - font.width(state) - 2, y + 3, assist ? 0xFF14171D : MUTED, false);
+
+        int ry = y + HEAD_H + 4;
+        double speed = e.ship.drift().length() * 20;
+        row(g, font, x, ry, "hud.spacers.speed", String.format("%.1f m/s", speed), TEXT);
+        row(g, font, x, ry += ROW, "hud.spacers.altitude", String.format("%.0f m", e.cur.y()), TEXT);
+        float twr = last.thrustToWeight();
+        row(g, font, x, ry += ROW, "hud.spacers.twr", String.format("%.2f", twr), twr > 1 ? GREEN : RED);
+
+        ry += ROW;
+        g.text(font, Component.translatable("hud.spacers.fuel"), x + 5, ry, MUTED, false);
+        int bx = x + 48, bw = W - 53;
+        float f = last.capacity() == 0 ? 0 : (float) last.fuel() / last.capacity();
+        g.fill(bx, ry, bx + bw, ry + 7, TRACK);
+        g.fill(bx, ry, bx + Mth.ceil(bw * f), ry + 7, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
+        if (last.fuel() == 0) g.text(font, Component.translatable("hud.spacers.no_fuel"), bx + 2, ry, WHITE, false);
+
+        Component keys = Component.translatable("hud.spacers.keys", ASSIST.getTranslatedKeyMessage());
+        g.text(font, keys, x, y + h + 3, MUTED, true);
+    }
+
+    private static void row(GuiGraphicsExtractor g, Font font, int x, int y, String label, String value, int color) {
+        g.text(font, Component.translatable(label), x + 5, y, MUTED, false);
+        g.text(font, value, x + W - 5 - font.width(value), y, color, false);
+    }
+}

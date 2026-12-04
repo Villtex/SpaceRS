@@ -8,8 +8,10 @@ import java.util.TreeMap;
 import com.mojang.serialization.Codec;
 
 import de.spacers.SpaceRS;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +29,12 @@ public class ShipyardData extends SavedData {
     final Map<Integer, Pose> lastPoses = new HashMap<>();
     /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
     final Map<Integer, ShipPhysics.Body> bodies = new HashMap<>();
+
+    /** Who flies a ship this tick: set by its {@link Seat}, cleared after the tick (not saved). */
+    final Map<Integer, Control> controls = new HashMap<>();
+
+    /** The pilot of a ship and the forward direction (ship-local) of the cockpit they sit in. */
+    record Control(ServerPlayer pilot, Direction forward) {}
 
     private ShipyardData() {}
 
@@ -64,12 +72,16 @@ public class ShipyardData extends SavedData {
         return i;
     }
 
+    ShipPhysics.Body body(ServerLevel level, Ship ship) {
+        return bodies.computeIfAbsent(ship.plot(), id -> ShipPhysics.body(level, ship));
+    }
+
     public void tickMotion(ServerLevel level) {
         bodies.keySet().removeIf(id -> !ships.containsKey(id));
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
             Ship s = e.getValue(), next;
             if (!s.held()) {
-                next = ShipPhysics.step(level, s, bodies.computeIfAbsent(s.plot(), id -> ShipPhysics.body(level, s)));
+                next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()));
             } else {
                 if (s.spin() == 0 && s.drift().equals(Vec3.ZERO)) continue;
                 Pose p = s.pose();

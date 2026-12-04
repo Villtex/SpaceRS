@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import de.spacers.ship.AssistPayload;
+import de.spacers.ship.PilotPayload;
 import de.spacers.ship.ShipCommands;
 import de.spacers.ship.ShipSync;
 import de.spacers.ship.Shipyard;
@@ -27,7 +29,11 @@ public class SpaceRS {
 
     public SpaceRS(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener((RegisterTicketControllersEvent e) -> e.register(Shipyard.TICKETS));
-        modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC));
+        Content.register(modEventBus);
+        modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1")
+                .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
+                .playToClient(PilotPayload.TYPE, PilotPayload.CODEC)
+                .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ShipCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel level) ShipSync.tick(level);

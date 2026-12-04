@@ -71,6 +71,11 @@ public final class RigidBody {
         return -torque.y / inertia().m11();
     }
 
+    /** A pure yaw torque, N m, positive clockwise from above (reaction wheels). */
+    public void applyYawTorque(double clockwise) {
+        torque.y -= clockwise;
+    }
+
     public void clearForces() {
         force.zero();
         torque.zero();

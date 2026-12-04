@@ -17,9 +17,10 @@ import net.minecraft.world.phys.Vec3;
  * A ship: its blocks live in shipyard plot {@code plot}, inside {@code min..max} (shipyard coordinates).
  * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is yaw degrees per tick,
  * {@code drift} blocks per tick. A {@code held} ship moves only as commanded (spin around its anchor, drift); any other
- * ship falls and collides ({@link ShipPhysics}), with spin and drift as its velocities.
+ * ship falls and collides ({@link ShipPhysics}), with spin and drift as its velocities. With {@code assist} (flight
+ * assist) its engines hold it still while no key is pressed, with or without a pilot.
  */
-public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin, Vec3 drift, boolean held) {
+public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin, Vec3 drift, boolean held, boolean assist) {
     /** Entities this far above the ship's top still ride along (jumping, standing on a slab on the top block). */
     private static final int RIDE_HEIGHT = 3;
 
@@ -38,27 +39,32 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             POSE_CODEC.fieldOf("pose").forGetter(Ship::pose),
             Codec.FLOAT.fieldOf("spin").forGetter(Ship::spin),
             Vec3.CODEC.optionalFieldOf("drift", Vec3.ZERO).forGetter(Ship::drift),
-            Codec.BOOL.optionalFieldOf("held", false).forGetter(Ship::held)
+            Codec.BOOL.optionalFieldOf("held", false).forGetter(Ship::held),
+            Codec.BOOL.optionalFieldOf("assist", true).forGetter(Ship::assist)
     ).apply(i, Ship::new));
 
     public Ship withPose(Pose pose) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
     public Ship withSpin(float spin) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
     public Ship withDrift(Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
     public Ship withHeld(boolean held) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+    }
+
+    public Ship withAssist(boolean assist) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
     public Ship withMotion(Pose pose, float spin, Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
     /** Farthest horizontal distance of a ship block from the anchor, in blocks. */
@@ -101,6 +107,11 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         e.setYHeadRot(e.getYHeadRot() + turn);
         if (e instanceof LivingEntity living) living.yBodyRot += turn;
         e.setDeltaMovement(e.getDeltaMovement().yRot((float) Math.toRadians(-turn)));
+        for (Entity p : e.getPassengers()) { // the pilot on its seat
+            e.positionRider(p);
+            p.setYRot(p.getYRot() + turn);
+            p.setYHeadRot(p.getYHeadRot() + turn);
+        }
     }
 
     /**

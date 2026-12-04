@@ -132,7 +132,7 @@ public final class Shipyard {
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);
         BlockPos offset = anchor.subtract(center);
         Ship ship = new Ship(plot, anchor, min.offset(offset), max.offset(offset),
-                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0, Vec3.ZERO, false);
+                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0, Vec3.ZERO, false, true);
         forceChunks(level, ship, true);
 
         for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);

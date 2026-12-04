@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/engine"
+    },
+    "facing=south": {
+      "model": "spacers:block/engine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spacers:block/engine",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "spacers:block/engine",
+      "y": 270
+    },
+    "facing=down": {
+      "model": "spacers:block/engine",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "spacers:block/engine",
+      "x": 270
+    }
+  }
+}

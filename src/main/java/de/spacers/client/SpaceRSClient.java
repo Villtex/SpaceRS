@@ -1,6 +1,18 @@
 package de.spacers.client;
 
+import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.ship.PilotPayload;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.fluid.FluidTintSource;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import de.spacers.ship.ShipsPayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -15,8 +27,25 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = SpaceRS.MODID, dist = Dist.CLIENT)
 public class SpaceRSClient {
     public SpaceRSClient(IEventBus modBus) {
-        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(ShipsPayload.TYPE, ClientShips::receive));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientShips.tick());
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> {
+            e.register(ShipsPayload.TYPE, ClientShips::receive);
+            e.register(PilotPayload.TYPE, ShipHud::receive);
+        });
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new));
+        modBus.addListener((RegisterKeyMappingsEvent e) -> {
+            e.registerCategory(ShipHud.CATEGORY);
+            e.register(ShipHud.ASSIST);
+        });
+        modBus.addListener((RegisterGuiLayersEvent e) ->
+                e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ship_hud"), ShipHud::render));
+        modBus.addListener((RegisterFluidModelsEvent e) -> e.register(new FluidModel.Unbaked(
+                new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_still"), false),
+                new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_flow"), false), null,
+                (FluidTintSource) state -> 0xFFFFFFFF), Content.FUEL, Content.FLOWING_FUEL));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            ClientShips.tick();
+            ShipHud.tick();
+        });
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> ShipRenderer.extract(e));
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> ShipRenderer.submit(e));
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));

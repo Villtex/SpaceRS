@@ -1,0 +1,96 @@
+package de.spacers;
+
+import de.spacers.ship.CockpitBlock;
+import de.spacers.ship.EngineBlock;
+import de.spacers.ship.FuelTankBlock;
+import de.spacers.ship.FuelTankBlockEntity;
+import de.spacers.ship.Seat;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Blocks, items, the fuel fluid, block entities and entities of SpaceRS. */
+public final class Content {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SpaceRS.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SpaceRS.MODID);
+    private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, SpaceRS.MODID);
+    private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, SpaceRS.MODID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
+
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 6).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
+    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", EngineBlock::new, Content::metal);
+    public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", FuelTankBlock::new, Content::metal);
+
+    public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
+            () -> new FluidType(FluidType.Properties.create().density(800).viscosity(1200).isWaterLike(true)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FUEL = FLUIDS.register("fuel", () -> new BaseFlowingFluid.Source(fuelProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_FUEL = FLUIDS.register("flowing_fuel", () -> new BaseFlowingFluid.Flowing(fuelProperties()));
+    public static final DeferredBlock<LiquidBlock> FUEL_BLOCK = BLOCKS.registerBlock("fuel", p -> new LiquidBlock(FUEL.get(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_ORANGE));
+    public static final DeferredItem<BucketItem> FUEL_BUCKET = ITEMS.registerItem("fuel_bucket",
+            p -> new BucketItem(FUEL.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+
+    static {
+        ITEMS.registerSimpleBlockItem(COCKPIT);
+        ITEMS.registerSimpleBlockItem(ENGINE);
+        ITEMS.registerSimpleBlockItem(FUEL_TANK);
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
+            () -> new BlockEntityType<>(FuelTankBlockEntity::new, FUEL_TANK.get()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
+            id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSave().noSummon()
+                    .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    static {
+        TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.spacers"))
+                .icon(() -> COCKPIT.toStack()).displayItems(ITEMS.getEntries()).build());
+    }
+
+    private Content() {}
+
+    private static BaseFlowingFluid.Properties fuelProperties() {
+        return new BaseFlowingFluid.Properties(FUEL_TYPE, FUEL, FLOWING_FUEL).block(FUEL_BLOCK).bucket(FUEL_BUCKET);
+    }
+
+    static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        FLUID_TYPES.register(modBus);
+        FLUIDS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        ENTITIES.register(modBus);
+        TABS.register(modBus);
+        modBus.addListener((RegisterCapabilitiesEvent e) ->
+                e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank));
+    }
+}

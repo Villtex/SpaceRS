@@ -29,6 +29,22 @@ public final class ClientShips {
         Pose prev, cur;
         boolean dirty = true;
         ShipRenderer.Mesh mesh = ShipRenderer.Mesh.EMPTY;
+        /** Optical tilt (degrees, ship-local: pitch about x, roll about z) of the last two ticks; drawing only. */
+        float pitch, roll, prevPitch, prevRoll;
+        Vec3 lastDrift = Vec3.ZERO;
+
+        /**
+         * Leans the drawn ship into its horizontal acceleration, like a hovering craft (docs/ENTWURF.md 5: yaw plus
+         * optical tilt). Collisions, clicks and riders do not tilt.
+         */
+        void tilt() {
+            Vec3 a = ship.drift().subtract(lastDrift).scale(400).yRot((float) Math.toRadians(cur.yaw())); // m/s^2, ship-local
+            lastDrift = ship.drift();
+            prevPitch = pitch;
+            prevRoll = roll;
+            pitch += (Mth.clamp((float) a.z * TILT, -MAX_TILT, MAX_TILT) - pitch) * 0.2f;
+            roll += (Mth.clamp((float) -a.x * TILT, -MAX_TILT, MAX_TILT) - roll) * 0.2f;
+        }
 
         /** Pose between the last two client ticks. */
         Pose pose(float partialTick) {
@@ -38,6 +54,8 @@ public final class ClientShips {
     }
 
     static final Map<Integer, Entry> SHIPS = new HashMap<>();
+    /** Optical tilt per m/s^2 of acceleration and its limit, degrees. */
+    private static final float TILT = 0.5f, MAX_TILT = 4;
     private static ClientLevel level;
 
     private ClientShips() {}
@@ -69,6 +87,7 @@ public final class ClientShips {
         for (Entry e : SHIPS.values()) {
             e.prev = e.cur;
             e.cur = e.ship.pose();
+            e.tilt();
             now.add(e.ship.withPose(e.cur));
             carry(Minecraft.getInstance().level, e);
         }
@@ -114,6 +133,12 @@ public final class ClientShips {
             if (sectionX >= (s.min().getX() >> 4) - 1 && sectionX <= (s.max().getX() >> 4) + 1
                     && sectionZ >= (s.min().getZ() >> 4) - 1 && sectionZ <= (s.max().getZ() >> 4) + 1) e.dirty = true;
         }
+    }
+
+    /** The ship carrying a point of the world (an entity's feet) this tick, if any. */
+    static @Nullable Entry riding(Vec3 world) {
+        for (Entry e : SHIPS.values()) if (e.ship.carries(e.ship.toYard(e.cur, world))) return e;
+        return null;
     }
 
     /** Yaw of the ship holding shipyard position x, z, or 0 when it is not on a ship. */

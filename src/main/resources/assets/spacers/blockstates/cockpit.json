@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/cockpit"
+    },
+    "facing=east": {
+      "model": "spacers:block/cockpit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/cockpit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/cockpit",
+      "y": 270
+    }
+  }
+}

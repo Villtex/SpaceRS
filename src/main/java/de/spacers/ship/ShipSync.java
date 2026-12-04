@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +33,15 @@ public final class ShipSync {
             if (last != null && !last.equals(ship.pose())) carry(level, ship, last);
         }
         data.lastPoses.keySet().removeIf(id -> data.get(id) == null);
+        data.controls.forEach((id, c) -> {
+            Ship ship = data.get(id);
+            if (ship == null) return;
+            ShipPhysics.Body body = data.body(level, ship);
+            double lift = body.thrust()[Direction.UP.ordinal()];
+            PacketDistributor.sendToPlayer(c.pilot(), new PilotPayload(ShipPhysics.fuel(level, body),
+                    body.tanks().size() * FuelTankBlockEntity.CAPACITY, (float) (lift / (body.rigid().mass() * ShipPhysics.GRAVITY))));
+        });
+        data.controls.clear();
         if (data.changed) {
             data.changed = false;
             PacketDistributor.sendToPlayersInDimension(level, payload(data));
