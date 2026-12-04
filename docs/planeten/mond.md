@@ -52,5 +52,5 @@ Items, Pfeile und fallende Blöcke behalten Vanilla-Schwerkraft (sie haben kein 
 | Rohstoffe (Teil 12) | Eisen im Mondgestein; **Ilmenit** (Titanerz) im Mare-Basalt → Titan für bessere Triebwerke, Tanks und Hitzeschild; **Mondeis** in Kratern der Polgebiete → Wasser für Sauerstoff und Treibstoff; **Helium-3** im Regolith (später, Fusion) |
 | Gefahren | Vakuum und Temperatur (Teil 11), steile Kraterwände, lange Nacht ohne Licht |
 | Kreaturen | keine |
-| Bauwerke | keine (Idee für später: verlassene Landestelle) |
+| Bauwerke | keine (Ideen für später: verlassene Landestelle; Monddungeon mit Boss, Entwurf zur Freigabe in [`mond-dungeon.md`](mond-dungeon.md)) |
 | Rolle im Fortschritt | erstes Ziel nach dem ersten Flug ins All; braucht Raumanzug (Teil 11); liefert Titan und Eis für die Reise zum Mars |
