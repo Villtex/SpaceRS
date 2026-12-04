@@ -185,10 +185,9 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Sauerstoff und Anzug (Teil 11a)
 
-- Tod im Vakuum zählt als Ertrinken („drowned“); eigener Schadenstyp mit Meldung („erstickte im Vakuum“) später.
 - Sauerstofferzeuger braucht nichts (Energie/Wasser mit Teil 12) und hat kein Rezept; Anzug ebenso (Teil 12).
-- Dicht = volle Kollisionsblöcke: geschlossene Türen, Falltüren, Halbstufen und Scheiben lassen Luft durch.
-  Luftschleusen erst mit dicht schließenden Türen.
+- Dicht = volle Kollisionsblöcke, Halbstufen (`#minecraft:slabs`) und Glasscheiben (`#c:glass_panes`), je ganze
+  Blockposition. Türen, Falltüren, Treppen und Gitter lassen Luft durch; Luftschleusen erst mit dicht schließenden Türen.
 - Der Raum wird jede Sekunde neu gesucht (≤ 2.000 Blöcke je Erzeuger); viele Erzeuger in großen Basen kosten mehr –
   dann nur bei Blockänderungen neu suchen. Zwei Erzeuger im selben Raum rechnen doppelt.
 - Ein Raum, der nach einem Leck noch Luft „hat“, verliert sie sofort (kein langsames Entweichen, kein Sog).

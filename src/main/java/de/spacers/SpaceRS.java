@@ -56,6 +56,7 @@ public class SpaceRS {
         });
         NeoForge.EVENT_BUS.addListener(LowGravity::onJoin);
         NeoForge.EVENT_BUS.addListener(Air::onBreathe);
+        NeoForge.EVENT_BUS.addListener(Air::onDrown);
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
             if (e.getLevel() instanceof ServerLevel level) Space.border(level);
         });

@@ -12,7 +12,11 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 
 - Hook: NeoForge `LivingBreatheEvent` (jedes Lebewesen, jeder Tick, nur Server). `canBreathe() == false` heißt: Augen
   unter Wasser – dann nichts tun, Vanilla regelt das. Sonst bei Vakuum `setCanBreathe(false)` +
-  `setConsumeAirAmount(3)`; Ertrinkungsschaden und Blasen-HUD kommen von Vanilla (`CommonHooks.onLivingBreathe`).
+  `setConsumeAirAmount(3)`; Blasen-HUD von Vanilla. Bei leerem Vorrat feuert `LivingDrownEvent` (jeden Tick, Schaden
+  wird durch die Unverwundbarkeitszeit gebremst): `Air.onDrown` setzt Schaden/Blasen auf 0 und verursacht denselben
+  Schaden als `spacers:vacuum` (`data/spacers/damage_type/vacuum.json`, Tags `bypasses_armor`, `no_impact`,
+  `no_knockback`; Meldung `death.attack.spacers.vacuum`). Prüfen: Schwein mit `CustomName` – der Server loggt
+  „Named entity … died: … suffocated in the vacuum“.
 - `Air.breathable(level, pos)`: Körper der Dimension (`CelestialBody.of`) mit `breathable: true` und
   `body.thickness(level, y) >= 0.5`; ohne Körper atembar, außer Systemraum; sonst dichter Raum.
 - Neuer Planet mit Atemluft: `"breathable": true` in `data/spacers/spacers/celestial_body/<id>.json` (Standard false).
@@ -33,7 +37,7 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 ## Dichte Räume
 
 - `OxygenGeneratorBlockEntity.room(level, start)`: Breitensuche von den sechs Seiten durch alles, was nicht
-  `isCollisionShapeFullBlock` ist; > 2.000 Blöcke oder ungeladener Chunk (auch außerhalb der Bauhöhe) = undicht (leer).
+  `seals` (volle Kollision, `BlockTags.SLABS`, `Tags.BlockItems.GLASS_PANES.block()`) ist; > 2.000 Blöcke oder ungeladener Chunk (auch außerhalb der Bauhöhe) = undicht (leer).
   Neu jede Sekunde, sofort bei neuer BE (zusammengesetztes/umgezogenes Schiff). Blockzustand `sealed` = LED.
 - Abfrage `inSealedRoom(level, worldPos)`: alle geladenen Erzeuger (statische Menge, `onLoad`/`setRemoved`/
   `onChunkUnloaded`); liegt der Erzeuger in der Werft (`Shipyard.shipAt`), wird die Weltposition mit

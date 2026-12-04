@@ -1,14 +1,21 @@
 package de.spacers.life;
 
 import de.spacers.Content;
+import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDrownEvent;
 
 /**
  * Breathing (docs/ENTWURF.md 7): in vacuum living beings lose their air supply and drown, unless they wear a full
@@ -19,6 +26,9 @@ public final class Air {
     static final int VACUUM_LOSS = 3;
     /** The suit's oxygen changes once a second, so its stack is not resent to the client every tick. */
     static final int SECOND = 20;
+
+    /** Damage when out of air in vacuum: like drowning, own death message ("suffocated in the vacuum"). */
+    static final ResourceKey<DamageType> VACUUM = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "vacuum"));
 
     private Air() {}
 
@@ -50,5 +60,16 @@ public final class Air {
         }
         e.setCanBreathe(false);
         e.setConsumeAirAmount(VACUUM_LOSS);
+    }
+
+    /** Out of air in vacuum, not under water: vanilla's drowning damage as vacuum damage, without bubbles. */
+    public static void onDrown(LivingDrownEvent e) {
+        LivingEntity living = e.getEntity();
+        if (!(living.level() instanceof ServerLevel level) || !e.isDrowning() || living.isUnderWater()
+                || breathable(level, living.getEyePosition())) return;
+        float damage = e.getDamageAmount();
+        e.setDamageAmount(0);
+        e.setBubbleCount(0);
+        living.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(VACUUM)), damage);
     }
 }

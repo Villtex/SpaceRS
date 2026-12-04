@@ -10,15 +10,17 @@ import de.spacers.ship.Shipyard;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 
 /**
- * The room of an oxygen generator: everything reachable from its sides through blocks that are not full collision
- * blocks, found again every second. Bigger than {@link #MAX_ROOM} or reaching unloaded chunks = it leaks, no air.
+ * The room of an oxygen generator: everything reachable from its sides through blocks that do not {@link #seals seal},
+ * found again every second. Bigger than {@link #MAX_ROOM} or reaching unloaded chunks = it leaks, no air.
  * On a ship the room lies in the shipyard; positions in the world are turned into the shipyard to test them.
  */
 public class OxygenGeneratorBlockEntity extends BlockEntity {
@@ -69,13 +71,19 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
                 BlockPos q = p.relative(d);
                 if (q.equals(start) || seen.contains(q.asLong())) continue;
                 if (!level.isLoaded(q)) return new LongOpenHashSet();
-                if (level.getBlockState(q).isCollisionShapeFullBlock(level, q)) continue;
+                if (seals(level, q)) continue;
                 seen.add(q.asLong());
                 if (seen.size() > MAX_ROOM) return new LongOpenHashSet();
                 open.add(q);
             }
         }
         return seen;
+    }
+
+    /** Full collision blocks keep air in, and slabs and glass panes too (user's wish), whole block positions each. */
+    static boolean seals(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.SLABS) || state.is(Tags.BlockItems.GLASS_PANES.block());
     }
 
     /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */

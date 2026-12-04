@@ -367,9 +367,10 @@ gebaut wird; korrigierbar.
 - **Sauerstoff (04.12.2026, Teil 11a):** Teil 11 geteilt in 11a (Sauerstoff, Anzug, Luft in Räumen) und 11b
   (Temperatur, Hitzeschild). Atembar: Körper mit `breathable` (Datapack, Erde) bei mindestens halber Luftdichte
   (Overworld bis y ≈ 660), Dimensionen ohne Körper; Systemraum und Mond nicht. Im Vakuum verliert ein Lebewesen 3 Luft
-  je Tick (Vanilla-Luftvorrat, 5 s) und ertrinkt dann wie unter Wasser (NeoForge `LivingBreatheEvent`); ausgenommen
+  je Tick (Vanilla-Luftvorrat, 5 s) und erstickt dann (Schaden wie Ertrinken, eigener Schadenstyp `spacers:vacuum` mit
+  Meldung „erstickte im Vakuum“; NeoForge `LivingBreatheEvent`/`LivingDrownEvent`); ausgenommen
   Wasseratmer und Kreativ/Zuschauer. Raumanzug = Helm, Anzug, Hose, Stiefel (GeckoLib-Rüstung), schützt nur vollständig;
   der Anzug trägt 600 s Sauerstoff (Komponente `spacers:oxygen`), −1 je Sekunde im Vakuum, +10 je Sekunde in Luft
   (auch in einem dichten Raum). Sauerstofferzeuger füllt jede Sekunde den Raum an seinen Seiten (alles außer vollen
-  Kollisionsblöcken, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; vorerst ohne Eingang (Teil 12). Auf
+  Kollisionsblöcken, Halbstufen und Glasscheiben – Nutzerwunsch 04.12.2026 –, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; vorerst ohne Eingang (Teil 12). Auf
   Schiffen liegt der Raum in der Werft, Positionen werden umgerechnet – Station = Raum auf dem Boden oder an Bord.

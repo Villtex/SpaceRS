@@ -45,5 +45,7 @@
   "item.spacers.space_suit": "Space Suit",
   "item.spacers.space_leggings": "Space Suit Leggings",
   "item.spacers.space_boots": "Space Boots",
-  "hud.spacers.suit_open": "OPEN"
+  "hud.spacers.suit_open": "OPEN",
+  "death.attack.spacers.vacuum": "%1$s suffocated in the vacuum",
+  "death.attack.spacers.vacuum.player": "%1$s suffocated in the vacuum while fighting %2$s"
 }
