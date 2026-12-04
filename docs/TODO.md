@@ -222,10 +222,9 @@ Nach Thema; erledigte Punkte löschen.
 - Schritt 2/3 offen: Kern-Beschwörer in der Kuppelmitte, Kammerbasalt wird nach dem Sieg zu Mare-Basalt.
 - Selenit-Ringe sollen in Phase 3 erlöschen: Selenit braucht dann einen Zustand „aus“ (Lichtstufe 0).
 - Räume sind achsparallel; läuft eine Röhre schräg hinein, ist die Öffnung etwas unregelmäßig.
-- Gegner ohne Spawn-Eier (nur `/summon` und Spawner).
 - Staubgeist zieht nur den Sauerstoff des Anzugs ab, nicht den der Flaschen im Inventar.
 - Irrlicht schwebt über dem Boden, hält aber keinen Abstand nach hinten (Vanillas `RangedAttackGoal` bleibt in Reichweite stehen).
-- Basaltwächter tötet einen Spieler im vollen Raumanzug in drei Schlägen (8 Schaden laut Entwurf, Anzug schützt wenig); bei Bedarf Werte anpassen.
+- Basaltwächter tötet einen Spieler im vollen Raumanzug in drei Schlägen (8 Schaden laut Entwurf, Anzug schützt wenig); vom Nutzer zurückgestellt (04.12.2026).
 - Ein Dungeon unter einem großen Krater: die Kuppel hält 7 Blöcke Abstand zur Oberfläche über ihrer Mitte, nicht am Rand.
 - Die drei Versuche nahe am Nullpunkt (`lava_tube_first`) können auf einem Seed ohne Mare in 1.350 Blöcken leer
   ausgehen; dann ist der nächste Dungeon der aus `random_spread`.

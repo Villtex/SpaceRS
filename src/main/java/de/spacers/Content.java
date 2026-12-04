@@ -47,6 +47,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -220,6 +221,17 @@ public final class Content {
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name, EntityType.EntityFactory<T> factory, float w, float h) {
         return ENTITIES.register(name, id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(w, h).clientTrackingRange(8)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    }
+
+    static {
+        egg("regolith_mite", REGOLITH_MITE);
+        egg("basalt_guardian", BASALT_GUARDIAN);
+        egg("selenite_wisp", SELENITE_WISP);
+        egg("dust_wraith", DUST_WRAITH);
+    }
+
+    private static void egg(String mob, DeferredHolder<EntityType<?>, ? extends EntityType<?>> type) {
+        ITEMS.registerItem(mob + "_spawn_egg", p -> new SpawnEggItem(p.spawnEgg(type.get())));
     }
 
     static {

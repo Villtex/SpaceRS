@@ -820,6 +820,44 @@ def mobs():
         elif mask.exists():
             mask.unlink()
 
+# spawn eggs: (shell, light, dark, spots) per dungeon mob; 26.3 draws every egg from its own texture
+EGGS = {"regolith_mite": (MITE, MITE_HI, MITE_LO, AMBER), "basalt_guardian": (BAS, BAS_HI, BAS_LO, GLOW),
+        "selenite_wisp": (SEL, SEL_HI, SEL_LO, "7fc9b4"), "dust_wraith": (DUST, DUST_HI, DUST_LO, "bfe6ff")}
+
+
+def eggs():
+    """Spawn egg textures plus their item model and model definition (items/, models/item/)."""
+    import json
+    for name, (shell, light, dark, spot) in EGGS.items():
+        t = Tex(fill=None)
+        rnd = random.Random(name)
+        def inside(x, y):
+            """Egg outline: ellipse 2..31 high, narrower towards the top."""
+            t_ = (y + 0.5 - 16.5) / 15
+            if abs(t_) >= 1:
+                return False
+            half = 12 * (1 - t_ * t_) ** 0.5 * min(1, 0.78 + 0.3 * (y - 1) / 30)
+            return abs(x + 0.5 - 16) <= half
+        for y in range(S):
+            for x in range(S):
+                if not inside(x, y):
+                    continue
+                edge = not all(inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                c = dark if edge else light if (x - 11) ** 2 + (y - 9) ** 2 < 20 else dark if x + y > 40 else shell
+                t.px(x, y, c)
+        for _ in range(7):  # spots
+            cx, cy = rnd.randint(7, 24), rnd.randint(8, 28)
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                if inside(cx + dx, cy + dy) and inside(cx + dx + 1, cy + dy + 1) and inside(cx + dx - 1, cy + dy - 1):
+                    t.px(cx + dx, cy + dy, spot)
+        t.px(10, 7, "ffffff").px(9, 8, "ffffff")  # gloss
+        item = f"{name}_spawn_egg"
+        t.save(f"item/{item}")
+        a = OUT.parent
+        (a / f"items/{item}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"spacers:item/{item}"}}, indent=2) + "\n")
+        (a / f"models/item/{item}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{item}"}}, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -836,3 +874,4 @@ if __name__ == "__main__":
     power()
     dungeon()
     mobs()
+    eggs()

@@ -94,5 +94,9 @@
   "entity.spacers.basalt_guardian": "Basaltwächter",
   "entity.spacers.selenite_wisp": "Selenit-Irrlicht",
   "entity.spacers.dust_wraith": "Staubgeist",
-  "entity.spacers.shard": "Splitter"
+  "entity.spacers.shard": "Splitter",
+  "item.spacers.regolith_mite_spawn_egg": "Regolith-Milben-Spawn-Ei",
+  "item.spacers.basalt_guardian_spawn_egg": "Basaltwächter-Spawn-Ei",
+  "item.spacers.selenite_wisp_spawn_egg": "Selenit-Irrlicht-Spawn-Ei",
+  "item.spacers.dust_wraith_spawn_egg": "Staubgeist-Spawn-Ei"
 }
