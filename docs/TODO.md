@@ -134,9 +134,25 @@ Nach Thema; erledigte Punkte löschen.
   Portal-Ticket die Ankunft ≈ 15 s.
 - Leere Chunks des Systemraums außerhalb der Werft werden nie gespeichert: ein von Hand geleerter Chunk behält seine
   zuletzt gespeicherten Blöcke (wichtig ab Asteroiden, Teil 12).
-- Elternkörper im Kreis (A → B → A) lassen `CelestialBody.centre` endlos laufen; beim Laden prüfen, wenn Umläufe
-  kommen (Teil 9). Die Registry wird noch nicht an Clients geschickt (Darstellung, Teil 9).
+- Elternkörper im Kreis (A → B → A): `CelestialBody.centre` bricht nach 8 Stufen ab (Teil 9), meldet es aber nicht.
 - Der Übergangseffekt ist ein weißes Ausblenden im HUD; Wolken-/Plasma-Effekt beim Wiedereintritt (Hitzeschild) in
-  Teil 9/11. Der Himmel des Systemraums ist dunkelblau statt schwarz (Nebel); Sterne in Teil 9.
+  Teil 11.
 - Lage und Geschwindigkeit bleiben beim Wechsel unverändert (Welt-oben bleibt oben): wer am Äquator aufsteigt, fliegt
   im Systemraum tangential zur Kugel weiter.
+
+## Sonnensystem und Reisen (Teil 9)
+
+- Körper sind einfarbige Kugeln mit Sonnenlicht (Platzhalter); echte Texturen (aus Biomkarte oder von Hand) später.
+  Keine Eigendrehung, keine Atmosphären-Leuchtkante, kein Sonnen-Glühen; Ringe ohne Schatten.
+- Körper werden ohne Tiefe gezeichnet: ein Schiff weit hinter einem nahen Planeten (weiter weg als dessen verkleinerte
+  Oberfläche, ≈ 100–600 Blöcke) wird von ihm verdeckt, obwohl es davor sein müsste. Erst wichtig bei vielen Schiffen.
+- Aus der Overworld sieht man die anderen Körper nicht (nur Sterne über der Bauhöhe); Sonne/Mond von Vanilla bleiben.
+- Mitnahme durch einen Körper: verlässt ein Schiff dessen Bereich (2 × Atmosphäre), fällt die Bahngeschwindigkeit
+  (≤ 0,6 Blöcke/Tick) ohne Ausgleich weg; ein festgehaltenes Schiff (`hold`) wird nicht mitgenommen.
+- Reiseantrieb verzehnfacht Schub und Verbrauch der vorhandenen Triebwerke (kein eigener Block, kein Aufladen);
+  am Rand eines Mitnahme-Bereichs wird die Geschwindigkeit sofort auf 1,5 Blöcke/Tick gekappt. Eigener Block,
+  Anzeige der Flugziele und Autopilot gehören zu Navigation (Entwurf 7).
+- Spieler auf einem fahrenden Schiff (> 1 Block/Tick) sind von Vanillas „moved too quickly“ ausgenommen (sonst setzt
+  der Server einen ruckelnden Client neben das Schiff zurück); der Server sieht stehende Mitfahrer bis zu ≈ 3 Ticks
+  hinter dem Schiff. Beim Dimensionswechsel mit > 1 Block/Tick kann ein stehender Spieler (nicht der Pilot) dadurch
+  außerhalb des Kastens liegen und zurückbleiben – nicht geprüft.

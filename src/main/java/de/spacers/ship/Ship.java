@@ -18,9 +18,11 @@ import net.minecraft.world.phys.Vec3;
  * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is the turn per tick (world
  * axis times degrees, right hand: clockwise yaw is -y), {@code drift} blocks per tick. A {@code held} ship moves only as commanded (spin around its anchor, drift); any other
  * ship falls and collides ({@link ShipPhysics}), with spin and drift as its velocities. With {@code assist} (flight
- * assist) its engines hold it still while no key is pressed, with or without a pilot.
+ * assist) its engines hold it still while no key is pressed, with or without a pilot. With {@code travel} (travel drive)
+ * its engines push harder and it may fly faster in open system space ({@link ShipPhysics#TRAVEL_SPEED}).
  */
-public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, Vec3 spin, Vec3 drift, boolean held, boolean assist) {
+public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, Vec3 spin, Vec3 drift, boolean held, boolean assist,
+        boolean travel) {
     /** Entities this far above the ship's top still ride along (jumping, standing on a slab on the top block). */
     private static final int RIDE_HEIGHT = 3;
 
@@ -44,31 +46,36 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             Vec3.CODEC.optionalFieldOf("turn", Vec3.ZERO).forGetter(Ship::spin),
             Vec3.CODEC.optionalFieldOf("drift", Vec3.ZERO).forGetter(Ship::drift),
             Codec.BOOL.optionalFieldOf("held", false).forGetter(Ship::held),
-            Codec.BOOL.optionalFieldOf("assist", true).forGetter(Ship::assist)
+            Codec.BOOL.optionalFieldOf("assist", true).forGetter(Ship::assist),
+            Codec.BOOL.optionalFieldOf("travel", false).forGetter(Ship::travel)
     ).apply(i, Ship::new));
 
     public Ship withPose(Pose pose) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
     }
 
     public Ship withSpin(Vec3 spin) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
     }
 
     public Ship withDrift(Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
     }
 
     public Ship withHeld(boolean held) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
     }
 
     public Ship withAssist(boolean assist) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
+    }
+
+    public Ship withTravel(boolean travel) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
     }
 
     public Ship withMotion(Pose pose, Vec3 spin, Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel);
     }
 
     /** Farthest distance of a ship block from the anchor along any axis, in blocks (the ship may lie on its side). */
@@ -126,12 +133,13 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
     }
 
     /**
-     * A pose change too big for one tick of flight (commands {@code move}, {@code rotate}): the server teleports players
-     * along instead of their clients moving them, which the movement check would refuse.
+     * A pose change too big for flight (commands {@code move}, {@code rotate}): the server teleports players along
+     * instead of their clients moving them, which the movement check would refuse. Allows a few ticks at the ship's own
+     * speed, since the client can get two or three poses at once.
      */
-    public static boolean isJump(Pose from, Pose to) {
-        double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
-        return dx * dx + dy * dy + dz * dz > 4 || Pose.angle(from.rot(), to.rot()) > 10;
+    public boolean isJump(Pose from, Pose to) {
+        double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z(), reach = 2 + 3 * drift.length();
+        return dx * dx + dy * dy + dz * dz > reach * reach || Pose.angle(from.rot(), to.rot()) > 10 + 3 * spin.length();
     }
 
     /** Chunks holding the ship's blocks and the blocks right next to them (their light and faces show at the edge). */

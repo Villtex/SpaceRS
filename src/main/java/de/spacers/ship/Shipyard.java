@@ -132,7 +132,7 @@ public final class Shipyard {
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);
         BlockPos offset = anchor.subtract(center);
         Ship ship = new Ship(plot, anchor, min.offset(offset), max.offset(offset),
-                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0f), Vec3.ZERO, Vec3.ZERO, false, true);
+                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0f), Vec3.ZERO, Vec3.ZERO, false, true, false);
         forceChunks(level, ship, true);
 
         for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);
@@ -172,7 +172,7 @@ public final class Shipyard {
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, ship.anchor().getY(), YARD);
         BlockPos offset = anchor.subtract(ship.anchor());
         Ship moved = new Ship(plot, anchor, ship.min().offset(offset), ship.max().offset(offset), pose, ship.spin(), ship.drift(),
-                ship.held(), ship.assist());
+                ship.held(), ship.assist(), ship.travel());
         forceChunks(to, moved, true);
         for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) copy(from, p, to, p.offset(offset), Rotation.NONE);
         for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max()))

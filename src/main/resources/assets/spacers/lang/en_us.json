@@ -31,5 +31,7 @@
   "key.spacers.nose_up": "Nose Up",
   "key.spacers.roll_left": "Roll Left",
   "key.spacers.roll_right": "Roll Right",
-  "hud.spacers.keys2": "%s/%s pitch  %s/%s roll  %s assist  %s leave"
+  "hud.spacers.keys2": "%s/%s pitch  %s/%s roll  %s assist  %s travel  %s leave",
+  "key.spacers.travel": "Travel Drive",
+  "hud.spacers.travel": "TRAVEL"
 }

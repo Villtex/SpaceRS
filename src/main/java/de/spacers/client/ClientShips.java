@@ -82,7 +82,7 @@ public final class ClientShips {
      * ({@code Ship.isJump}) are left to the server, which teleports the player.
      */
     private static void carry(@Nullable ClientLevel level, Entry e) {
-        if (level == null || e.prev.equals(e.cur) || Ship.isJump(e.prev, e.cur)) return;
+        if (level == null || e.prev.equals(e.cur) || e.ship.isJump(e.prev, e.cur)) return;
         for (Entity entity : level.getEntities((Entity) null, e.ship.rideArea(e.prev), entity -> !entity.isPassenger()))
             e.ship.carry(entity, e.prev, e.cur);
     }

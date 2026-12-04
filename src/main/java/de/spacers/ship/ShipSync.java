@@ -66,7 +66,7 @@ public final class ShipSync {
      * their clients (the server only checks their moves), except on jumps, where the server teleports them.
      */
     private static void carry(ServerLevel level, Ship ship, Pose last) {
-        boolean jump = Ship.isJump(last, ship.pose());
+        boolean jump = ship.isJump(last, ship.pose());
         for (Entity e : level.getEntities((Entity) null, ship.rideArea(last), e -> !e.isPassenger())) {
             if (!(e instanceof ServerPlayer player)) {
                 ship.carry(e, last, ship.pose());

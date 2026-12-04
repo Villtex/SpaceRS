@@ -55,6 +55,10 @@ public final class ShipPhysics {
     static final double MAX_SPEED = 1.5;
     /** Fastest turn the cockpit's reaction wheel steers to about each ship axis, degrees per tick. */
     static final double MAX_TURN = 2;
+    /** Top speed with the travel drive in open system space, blocks per tick (docs/ENTWURF.md 6.5, measured in Teil 9). */
+    static final double TRAVEL_SPEED = 10;
+    /** The travel drive multiplies what the engines push, and burn. */
+    static final double TRAVEL_BOOST = 10;
     /** Flight assist levels the ship by this fraction of its tilt per tick (at most {@link #MAX_TURN}). */
     static final double LEVEL_RATE = 0.1;
 
@@ -160,7 +164,9 @@ public final class ShipPhysics {
         Direction fwd = control == null ? Direction.NORTH : control.forward(), side = fwd.getClockWise();
         Vector3d v = rot.transformInverse(new Vector3d(ship.drift().x, ship.drift().y, ship.drift().z)).div(TICK); // ship-local, m/s
         Vector3d up = rot.transformInverse(new Vector3d(0, 1, 0)); // world up, ship-local
-        double[] cap = body.thrust();
+        double boost = travelling(level, ship) ? TRAVEL_BOOST : 1;
+        double[] cap = body.thrust().clone();
+        for (int i = 0; i < cap.length; i++) cap[i] *= boost;
         int lift = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
         boolean grounded = lift == 0 && ship.assist() && ship.drift().y == 0
                 && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05;
@@ -183,7 +189,7 @@ public final class ShipPhysics {
             Vector3dc com = rigid.centreOfMass();
             for (Engine e : body.engines()) {
                 if (force[e.push().ordinal()] <= 0) continue;
-                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * EngineBlock.THRUST * scale;
+                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * EngineBlock.THRUST * boost * scale;
                 Vector3d push = rot.transform(new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f));
                 rigid.applyForce(push, rot.transform(e.pos().sub(com, new Vector3d())));
             }
@@ -223,6 +229,11 @@ public final class ShipPhysics {
         return new Vector3d(d.getStepX(), d.getStepY(), d.getStepZ());
     }
 
+    /** Travel drive on and in open system space, away from every body (near one it would overshoot arrivals). */
+    static boolean travelling(ServerLevel level, Ship ship) {
+        return ship.travel() && level.dimension() == CelestialBody.SYSTEM && Space.bodyMotion(level, ship.pose()) == null;
+    }
+
     private static double dot(Vector3d v, Direction d) {
         return v.x * d.getStepX() + v.y * d.getStepY() + v.z * d.getStepZ();
     }
@@ -244,7 +255,8 @@ public final class ShipPhysics {
         if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, control);
         Vector3d a = rigid.acceleration().mul(TICK * TICK);
         Vec3 v = ship.drift().add(a.x, a.y, a.z).scale(drag);
-        if (v.length() > MAX_SPEED) v = v.scale(MAX_SPEED / v.length());
+        double max = travelling(level, ship) ? TRAVEL_SPEED : MAX_SPEED;
+        if (v.length() > max) v = v.scale(max / v.length());
         Vector3d alpha = rigid.angularAcceleration(ship.pose().rot());
         Vector3d spin = new Vector3d(ship.spin().x, ship.spin().y, ship.spin().z)
                 .add(Math.toDegrees(alpha.x) * TICK * TICK, Math.toDegrees(alpha.y) * TICK * TICK, Math.toDegrees(alpha.z) * TICK * TICK).mul(drag);

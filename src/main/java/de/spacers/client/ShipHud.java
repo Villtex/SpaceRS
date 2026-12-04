@@ -33,6 +33,7 @@ public final class ShipHud {
 
     static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "spacers"));
     static final KeyMapping ASSIST = new KeyMapping("key.spacers.assist", InputConstants.KEY_V, CATEGORY);
+    static final KeyMapping TRAVEL = new KeyMapping("key.spacers.travel", InputConstants.KEY_B, CATEGORY);
     static final KeyMapping NOSE_DOWN = new KeyMapping("key.spacers.nose_down", InputConstants.KEY_UP, CATEGORY);
     static final KeyMapping NOSE_UP = new KeyMapping("key.spacers.nose_up", InputConstants.KEY_DOWN, CATEGORY);
     static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
@@ -63,7 +64,8 @@ public final class ShipHud {
 
     static void tick() {
         boolean seated = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Seat;
-        while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload());
+        while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(false));
+        while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(true));
         if (seated) ClientPacketDistributor.sendToServer(new SteerPayload((byte) ((NOSE_UP.isDown() ? SteerPayload.PITCH_UP : 0)
                 | (NOSE_DOWN.isDown() ? SteerPayload.PITCH_DOWN : 0) | (ROLL_LEFT.isDown() ? SteerPayload.ROLL_LEFT : 0)
                 | (ROLL_RIGHT.isDown() ? SteerPayload.ROLL_RIGHT : 0))));
@@ -75,7 +77,7 @@ public final class ShipHud {
         ClientShips.Entry e = ClientShips.riding(mc.player.position());
         if (e == null) return;
         Font font = mc.font;
-        int x = 6, y = 6, h = HEAD_H + 4 * ROW + 6;
+        int x = 6, y = 6, h = HEAD_H + 5 * ROW + 6;
 
         g.fill(x, y, x + W, y + h, EDGE);
         g.fill(x + 1, y + 1, x + W - 1, y + h - 1, BG);
@@ -94,6 +96,9 @@ public final class ShipHud {
         float twr = last.thrustToWeight();
         row(g, font, x, ry += ROW, "hud.spacers.twr", Float.isInfinite(twr) ? "∞" : String.format("%.2f", twr), twr > 1 ? GREEN : RED);
 
+        row(g, font, x, ry += ROW, "hud.spacers.travel", Component.translatable(e.ship.travel() ? "hud.spacers.on" : "hud.spacers.off").getString(),
+                e.ship.travel() ? GREEN : MUTED);
+
         ry += ROW;
         g.text(font, Component.translatable("hud.spacers.fuel"), x + 5, ry, MUTED, false);
         int bx = x + 48, bw = W - 53;
@@ -107,7 +112,7 @@ public final class ShipHud {
                 o.keyLeft.getTranslatedKeyMessage(), o.keyRight.getTranslatedKeyMessage(), o.keyJump.getTranslatedKeyMessage(),
                 o.keySprint.getTranslatedKeyMessage());
         Component keys2 = Component.translatable("hud.spacers.keys2", NOSE_UP.getTranslatedKeyMessage(), NOSE_DOWN.getTranslatedKeyMessage(),
-                ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(),
+                ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(), TRAVEL.getTranslatedKeyMessage(),
                 o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
         g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);

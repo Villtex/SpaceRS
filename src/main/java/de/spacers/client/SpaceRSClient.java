@@ -37,6 +37,7 @@ public class SpaceRSClient {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
             e.register(ShipHud.ASSIST);
+            e.register(ShipHud.TRAVEL);
             e.register(ShipHud.NOSE_DOWN);
             e.register(ShipHud.NOSE_UP);
             e.register(ShipHud.ROLL_LEFT);
