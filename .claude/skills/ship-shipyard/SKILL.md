@@ -3,16 +3,16 @@ name: ship-shipyard
 description: Beim Arbeiten an Schiffen von SpaceRS benutzen – Werft (Plätze, Anker, Lage), Umrechnung Werft ⇄ Welt (Pose), Zusammensetzen/Zerlegen von Blöcken mit Block-Entities, Werft-Chunks laden (TicketController), Schiffsdaten speichern (SavedData), Befehle /spacers ship. Greift in Teil 2 (Darstellung), 3 (Klicks), 4 (Mitfahren), 5 (Physik), 8 (Dimensionswechsel).
 ---
 
-# Werft und Schiffe (Stand Teil 2)
+# Werft und Schiffe (Stand Teil 3)
 
 ## Wo was liegt (`src/main/java/de/spacers/ship/`)
 
 | Datei | Inhalt |
 |---|---|
 | `Pose` | Lage: Ankerposition (Blockmitte, Welt) + Gierwinkel in Grad; `toWorld(local)`, `toLocal(world)`, `quarterTurns()`. Reines Java + JOML, JUnit in `src/test/java/de/spacers/ship/PoseTest.java` |
-| `Ship` | Record: `plot` (= ID), `anchor` (Werft-Block), `min`/`max` (Werft), `pose`, `spin` (°/Tick); `local(yardPos)` = Offset zum Anker; `CODEC` |
+| `Ship` | Record: `plot` (= ID), `anchor` (Werft-Block), `min`/`max` (Werft), `pose`, `spin` (°/Tick); `local(yardPos)` = Offset zum Anker; `toWorld/toYard(pose, Vec3)` für Punkte; `CODEC` |
 | `ShipyardData` | SavedData je Dimension (`level.getDataStorage()` ist je Dimension), `get(level)`, `put`, `remove`, `freePlot`, `tickSpin`; `changed` = seit dem letzten Sync geändert (jede Änderung über `put`/`remove`, sonst kommt sie nicht beim Client an) |
-| `Shipyard` | `assemble(level, start)`, `disassemble(level, ship)`, Werft-Konstanten, `TICKETS` |
+| `Shipyard` | `assemble(level, start)`, `disassemble(level, ship)`, Werft-Konstanten, `TICKETS`; `plotOf(x)`, `shipAt(level, x, z)`, `toWorld(level, x, y, z)`, `toYard(level, yardPos, world)` (Teil 3) |
 | `ShipSync`, `ShipsPayload` | Übertragung an Clients (Teil 2) – Details im Skill `ship-render-263` |
 | `ShipCommands` | `/spacers ship` mit `assemble <pos>`, `disassemble <id>`, `move <id> <x y z>`, `rotate <id> <yaw>`, `spin <id> <°/tick>`, `list` |
 

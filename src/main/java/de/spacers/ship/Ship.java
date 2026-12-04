@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A ship: its blocks live in shipyard plot {@code plot}, inside {@code min..max} (shipyard coordinates).
@@ -39,5 +40,17 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
     /** Offset of a shipyard block centre from the anchor block centre. */
     public Vector3d local(BlockPos yardPos) {
         return new Vector3d(yardPos.getX() - anchor.getX(), yardPos.getY() - anchor.getY(), yardPos.getZ() - anchor.getZ());
+    }
+
+    /** World position of a point given in shipyard coordinates, with the ship at {@code pose}. */
+    public Vec3 toWorld(Pose pose, Vec3 yard) {
+        Vector3d w = pose.toWorld(new Vector3d(yard.x - anchor.getX() - 0.5, yard.y - anchor.getY() - 0.5, yard.z - anchor.getZ() - 0.5));
+        return new Vec3(w.x, w.y, w.z);
+    }
+
+    /** Shipyard position of a world point, with the ship at {@code pose}. */
+    public Vec3 toYard(Pose pose, Vec3 world) {
+        Vector3d l = pose.toLocal(new Vector3d(world.x, world.y, world.z));
+        return new Vec3(l.x + anchor.getX() + 0.5, l.y + anchor.getY() + 0.5, l.z + anchor.getZ() + 0.5);
     }
 }

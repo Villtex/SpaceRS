@@ -276,3 +276,8 @@ gebaut wird; korrigierbar.
 - **Übertragung (03.12.2026, Teil 2):** Werft-Chunks sind echte Chunks im Client-Level (eigene Ablage im
   `ClientChunkCache`), damit Block-Entities, Licht und spätere Klicks (Teil 3) normal funktionieren. Die Lage geht
   jeden Tick an alle Spieler der Dimension, solange sich ein Schiff bewegt.
+- **Klicks (04.12.2026, Teil 3):** Treffer auf Schiffsblöcke bleiben in Werft-Koordinaten (`BlockHitResult` mit
+  Werft-Position), damit Vanilla-Pakete und -Logik unverändert laufen; nur die Stellen, die Abstände oder Positionen
+  in der Welt brauchen (Reichweite, Sound-/Event-Versand, Sounds, Partikel, neue Entities, Kisten-Öffner,
+  Blickrichtung beim Setzen), rechnen per Mixin mit der Schiffslage um. Neue Entities aus der Werft (Drops, XP)
+  landen vorerst in der Welt am Schiff; wie Entities auf Schiffen leben, entscheidet Teil 4.

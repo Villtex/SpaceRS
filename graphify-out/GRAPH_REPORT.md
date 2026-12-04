@@ -1,89 +1,100 @@
-# Graph Report - SpaceRS  (2026-12-03)
+# Graph Report - SpaceRS  (2026-12-04)
 
 ## Corpus Check
-- 18 files · ~4,958 words
+- 28 files · ~6,672 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
 ## Summary
-- 205 nodes · 451 edges · 11 communities (4 shown, 7 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
+- 282 nodes · 743 edges · 11 communities (6 shown, 5 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0a1a8506`
+- Built from commit: `75769b3d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
+- PlayerListMixin.java
 - Ship
 - ClientChunkCacheMixin.java
 - SpaceRS.java
 - Shipyard.java
 - ShipRenderer.java
-- ShipSync.java
+- org.spongepowered.asm.mixin.injection.Inject
 - ClientShips.java
 
 ## God Nodes (most connected - your core abstractions)
-1. `Ship` - 19 edges
-2. `Shipyard` - 16 edges
-3. `ShipyardData` - 15 edges
-4. `Pose` - 13 edges
-5. `ShipsPayload` - 12 edges
-6. `ShipSync` - 11 edges
-7. `ClientShips` - 10 edges
-8. `ShipRenderer` - 10 edges
-9. `SpaceRS` - 8 edges
-10. `ClientChunkCacheMixin` - 8 edges
+1. `Ship` - 27 edges
+2. `Shipyard` - 26 edges
+3. `ClientShips` - 19 edges
+4. `ShipyardData` - 15 edges
+5. `Pose` - 15 edges
+6. `ShipRenderer` - 11 edges
+7. `ShipSync` - 11 edges
+8. `ShipsPayload` - 9 edges
+9. `ClientChunkCacheMixin` - 8 edges
+10. `Entry` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Entry` --references--> `Mesh`  [EXTRACTED]
   src/main/java/de/spacers/client/ClientShips.java → src/main/java/de/spacers/client/ShipRenderer.java
+- `Entry` --references--> `Ship`  [EXTRACTED]
+  src/main/java/de/spacers/client/ClientShips.java → src/main/java/de/spacers/ship/Ship.java
 - `ShipsPayload` --references--> `Ship`  [EXTRACTED]
   src/main/java/de/spacers/ship/ShipsPayload.java → src/main/java/de/spacers/ship/Ship.java
-- `ShipyardData` --references--> `Ship`  [EXTRACTED]
-  src/main/java/de/spacers/ship/ShipyardData.java → src/main/java/de/spacers/ship/Ship.java
 - `Ship` --references--> `Pose`  [EXTRACTED]
   src/main/java/de/spacers/ship/Ship.java → src/main/java/de/spacers/ship/Pose.java
+- `ShipyardData` --references--> `Ship`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipyardData.java → src/main/java/de/spacers/ship/Ship.java
 
 ## Import Cycles
 - None detected.
 
-## Communities (11 total, 7 thin omitted)
+## Communities (11 total, 5 thin omitted)
+
+### Community 0 - "PlayerListMixin.java"
+Cohesion: 0.18
+Nodes (3): ContainerOpenersCounterMixin, PlayerListMixin, SoundEngineMixin
 
 ### Community 1 - "Ship"
 Cohesion: 0.10
 Nodes (5): Pose, Ship, ShipCommands, ShipyardData, PoseTest
 
-### Community 2 - "ClientChunkCacheMixin.java"
-Cohesion: 0.16
-Nodes (3): ChunkMapMixin, ClientChunkCacheMixin, LevelExtractorMixin
-
 ### Community 3 - "SpaceRS.java"
-Cohesion: 0.10
-Nodes (3): SpaceRSClient, ShipsPayload, SpaceRS
+Cohesion: 0.07
+Nodes (4): SpaceRSClient, ShipsPayload, ShipSync, SpaceRS
 
 ### Community 5 - "ShipRenderer.java"
 Cohesion: 0.10
 Nodes (4): ShipRenderer, Draw, Mesh, Quad
 
+### Community 6 - "org.spongepowered.asm.mixin.injection.Inject"
+Cohesion: 0.16
+Nodes (6): ChunkMapMixin, LevelExtractorMixin, MultiPlayerGameModeMixin, PlayerMixin, ServerLevelMixin, ServerPlayerGameModeMixin
+
+### Community 10 - "ClientShips.java"
+Cohesion: 0.10
+Nodes (5): ClientShips, Entry, ClientLevelMixin, MinecraftMixin, ParticleMixin
+
 ## Knowledge Gaps
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Shipyard` connect `Shipyard.java` to `Ship`, `ClientChunkCacheMixin.java`, `SpaceRS.java`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
-- **Are the 7 inferred relationships involving `Pose` (e.g. with `.register()` and `.assemble()`) actually correct?**
-  _`Pose` has 7 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Ship` connect `Ship` to `ClientShips.java`, `SpaceRS.java`, `ShipRenderer.java`, `org.spongepowered.asm.mixin.injection.Inject`?**
+  _High betweenness centrality (0.184) - this node is a cross-community bridge._
 - **Should `Ship` be split into smaller, more focused modules?**
-  _Cohesion score 0.10119047619047619 - nodes in this community are weakly interconnected._
-- **Why does `ShipsPayload` connect `SpaceRS.java` to `Ship`, `ClientShips.java`, `ShipSync.java`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
-- **Should `SpaceRS.java` be split into smaller, more focused modules?**
-  _Cohesion score 0.0989247311827957 - nodes in this community are weakly interconnected._
-- **Why does `Ship` connect `Ship` to `SpaceRS.java`?**
+  _Cohesion score 0.09503843466107617 - nodes in this community are weakly interconnected._
+- **Why does `Shipyard` connect `Shipyard.java` to `PlayerListMixin.java`, `Ship`, `ClientChunkCacheMixin.java`, `SpaceRS.java`, `org.spongepowered.asm.mixin.injection.Inject`, `ClientShips.java`?**
   _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Should `ClientChunkCacheMixin.java` be split into smaller, more focused modules?**
+  _Cohesion score 0.1383399209486166 - nodes in this community are weakly interconnected._
+- **Should `SpaceRS.java` be split into smaller, more focused modules?**
+  _Cohesion score 0.07293868921775898 - nodes in this community are weakly interconnected._
 - **Should `Shipyard.java` be split into smaller, more focused modules?**
-  _Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09230769230769231 - nodes in this community are weakly interconnected._
+- **Should `ShipRenderer.java` be split into smaller, more focused modules?**
+  _Cohesion score 0.1032258064516129 - nodes in this community are weakly interconnected._

@@ -3,7 +3,6 @@ package de.spacers.client;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.joml.Vector3d;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
@@ -24,10 +23,12 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
@@ -64,8 +65,7 @@ public final class ShipRenderer {
             Pose pose = ship.pose(partialTick);
             BlockPos a = ship.ship.anchor();
             // block entity renderers check their distance to the camera: give them the camera in shipyard coordinates
-            Vector3d yardCam = pose.toLocal(new Vector3d(cam.x, cam.y, cam.z)).add(a.getX() + 0.5, a.getY() + 0.5, a.getZ() + 0.5);
-            dispatcher.prepare(new Vec3(yardCam.x, yardCam.y, yardCam.z));
+            dispatcher.prepare(ship.ship.toYard(pose, cam));
             List<BlockEntityRenderState> states = new ArrayList<>();
             for (BlockEntity be : ship.mesh.blockEntities()) {
                 BlockEntityRenderer<BlockEntity, ?> renderer = dispatcher.getRenderer(be);
@@ -101,6 +101,26 @@ public final class ShipRenderer {
             }
             ps.popPose();
         }
+    }
+
+    /** The crosshair is on a ship block (see {@code ClientShips.pick}): draw its outline at the ship's pose instead of in the yard. */
+    static void outline(ExtractBlockOutlineRenderStateEvent e) {
+        BlockPos pos = e.getBlockPos();
+        ClientShips.Entry ship = ClientShips.at(pos.getX(), pos.getZ());
+        if (ship == null) return;
+        Pose pose = ship.pose(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        BlockPos a = ship.ship.anchor();
+        e.addCustomRenderer((state, collector, ps, levelState) -> {
+            Vec3 cam = levelState.cameraRenderState.pos;
+            ps.pushPose();
+            ps.translate(pose.x() - cam.x, pose.y() - cam.y, pose.z() - cam.z);
+            ps.rotateDegrees(Axis.YP, -pose.yaw());
+            ps.translate(pos.getX() - a.getX() - 0.5, pos.getY() - a.getY() - 0.5, pos.getZ() - a.getZ() - 0.5);
+            collector.submitShapeOutline(ps, state.shape(), RenderTypes.linesTranslucent(), ARGB.black(102),
+                    Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, state.isTranslucent());
+            ps.popPose();
+            return true; // no vanilla outline in the yard
+        });
     }
 
     private static void submitQuads(PoseStack ps, SubmitNodeCollector collector, RenderType type, List<Quad> quads) {

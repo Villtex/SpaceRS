@@ -83,3 +83,15 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   `op Dev` nicht vergessen.
 - Item-Modelle mit Zustand (Anzeigen, Zeiger): Hotbar-Feld ausschneiden (`-crop 60x40+455+675 -scale 400%`) bei
   mehreren `tp … <yaw>`-Richtungen und nebeneinander legen (`convert a.png b.png +append`).
+
+## Zweiter Client (Mehrspieler-Prüfung)
+
+- `./gradlew runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus
+  `/proc/<pid>/cmdline` (`tr '\0' '\n'`) übernehmen, darin `@build/moddev/clientRunProgramArgs.txt` durch eine Kopie
+  mit anderem `--username` ersetzen, Arbeitsverzeichnis `run/client2` (mit `options.txt`, `config/fml.toml`), dann
+  `mapfile -t A < cmd.txt; (cd run/client2 && DISPLAY=:99 … nohup "${A[@]}" &)`. 15 GB/4 Kerne reichen für zwei.
+- Beide Fenster liegen auf `:99` übereinander; `import -window <id>` eines verdeckten Fensters ist schwarz. Wechseln:
+  `xdotool windowraise $W; xdotool windowfocus $W`, dann `import -window root`. Fenster-IDs: `xdotool search --pid`.
+- Das Fenster ohne Fokus geht ins Pausenmenü: nach dem Wechsel „Back to Game“ (640,215) klicken oder `key Escape`.
+  **Die Maus danach bewegen dreht die Kamera**: Blick erst danach per `tp` setzen, dann ohne Mausbewegung klicken.
+

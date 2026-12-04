@@ -1,0 +1,30 @@
+package de.spacers.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import de.spacers.ship.Shipyard;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Reach to a shipyard block is measured from the player's eye moved into the shipyard at the ship's pose (the ship
+ * only turns and moves, so distances stay the same). Covers clicks, block breaking and {@code stillValid} of menus.
+ */
+@Mixin(Player.class)
+abstract class PlayerMixin {
+    @Inject(method = "isWithinBlockInteractionRange", at = @At("HEAD"), cancellable = true)
+    private void spacers$shipReach(BlockPos pos, double buffer, CallbackInfoReturnable<Boolean> cir) {
+        Player self = (Player) (Object) this;
+        if (!(self.level() instanceof ServerLevel level)) return;
+        Vec3 eye = Shipyard.toYard(level, pos, self.getEyePosition());
+        if (eye == null) return;
+        double max = self.blockInteractionRange() + buffer;
+        cir.setReturnValue(new AABB(pos).distanceToSqr(eye) < max * max);
+    }
+}

@@ -3,7 +3,24 @@
   "minVersion": "0.8",
   "package": "de.spacers.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["ChunkMapMixin"],
-  "client": ["ClientChunkCacheMixin", "LevelExtractorMixin"],
-  "injectors": {"defaultRequire": 1}
+  "mixins": [
+    "ChunkMapMixin",
+    "ContainerOpenersCounterMixin",
+    "PlayerListMixin",
+    "PlayerMixin",
+    "ServerLevelMixin",
+    "ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "ClientChunkCacheMixin",
+    "ClientLevelMixin",
+    "LevelExtractorMixin",
+    "MinecraftMixin",
+    "MultiPlayerGameModeMixin",
+    "ParticleMixin",
+    "SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

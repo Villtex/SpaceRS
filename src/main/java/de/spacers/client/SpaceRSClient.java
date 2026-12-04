@@ -6,6 +6,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
@@ -18,5 +19,6 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre e) -> ClientShips.tick());
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> ShipRenderer.extract(e));
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> ShipRenderer.submit(e));
+        NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
     }
 }

@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.joml.Vector3d;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -20,12 +21,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 
 /** Moves blocks between the world and the shipyard, and keeps shipyard chunks loaded and ticking. */
@@ -56,6 +59,28 @@ public final class Shipyard {
     /** Chunks in this area belong to ships; they are sent to players near the ship, not near the yard. */
     public static boolean isYardChunk(int cx, int cz) {
         return cx >= YARD_CHUNK_X && Math.abs(cz - (YARD >> 4)) <= 8;
+    }
+
+    /** Plot (= ship id) whose area contains shipyard x. */
+    public static int plotOf(double x) {
+        return (int) Math.round((x - YARD) / PLOT_SPACING);
+    }
+
+    /** World position of a shipyard point at its ship's current pose; {@code null} outside the yard or without a ship. */
+    public static @Nullable Vec3 toWorld(ServerLevel level, double x, double y, double z) {
+        Ship ship = shipAt(level, x, z);
+        return ship == null ? null : ship.toWorld(ship.pose(), new Vec3(x, y, z));
+    }
+
+    /** {@code world} moved into the shipyard of the ship holding {@code yardPos}; {@code null} if that is not on a ship. */
+    public static @Nullable Vec3 toYard(ServerLevel level, BlockPos yardPos, Vec3 world) {
+        Ship ship = shipAt(level, yardPos.getX() + 0.5, yardPos.getZ() + 0.5);
+        return ship == null ? null : ship.toYard(ship.pose(), world);
+    }
+
+    /** The ship whose plot holds shipyard position x, z; {@code null} outside the yard or on an empty plot. */
+    public static @Nullable Ship shipAt(ServerLevel level, double x, double z) {
+        return isYardChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4) ? ShipyardData.get(level).get(plotOf(x)) : null;
     }
 
     private static boolean collectable(ServerLevel level, BlockPos pos, BlockState state) {

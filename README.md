@@ -3,10 +3,11 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 2 (Darstellung und Übertragung) erledigt bis auf die Sodium-Prüfung: Schiffe werden per Befehl
-(`/spacers ship …`) in eine Werft kopiert, ticken dort weiter und werden an ihrer Lage gedreht und bewegt gezeichnet
-(Blöcke, Kiste, Ofen; [Bild](docs/bilder/teil2-floss-30grad.png)). Als Nächstes Teil 3 (Klicks und Bauen auf dem
-Schiff).
+**Stand:** Teil 3 (Klicks und Bauen auf dem Schiff) erledigt: Schiffe werden per Befehl (`/spacers ship …`) in eine
+Werft kopiert, ticken dort weiter und werden an ihrer Lage gedreht und bewegt gezeichnet; auf dem drehenden Floß
+lassen sich Blöcke abbauen, setzen und Kisten benutzen, ein zweiter Spieler sieht es
+([Bild](docs/bilder/teil3-zwei-spieler.png)). Offen aus Teil 2: Sodium-Prüfung. Als Nächstes Teil 4 (Mitfahren,
+Kollision, Machbarkeitsentscheidung).
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -57,4 +58,4 @@ Projekt-Skills (`.claude/skills/`):
 | `server-tests-263` | Testserver per RCON, GameTests |
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
-| `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities) |
+| `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |

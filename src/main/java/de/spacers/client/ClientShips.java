@@ -3,12 +3,20 @@ package de.spacers.client;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import de.spacers.ship.Pose;
 import de.spacers.ship.Ship;
+import de.spacers.ship.Shipyard;
 import de.spacers.ship.ShipsPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** The ships of the client's level as last sent by the server, with the poses of the last two ticks for smooth drawing. */
@@ -68,6 +76,45 @@ public final class ClientShips {
             Ship s = e.ship;
             if (sectionX >= (s.min().getX() >> 4) - 1 && sectionX <= (s.max().getX() >> 4) + 1
                     && sectionZ >= (s.min().getZ() >> 4) - 1 && sectionZ <= (s.max().getZ() >> 4) + 1) e.dirty = true;
+        }
+    }
+
+    /** Yaw of the ship holding shipyard position x, z, or 0 when it is not on a ship. */
+    public static float yawAt(double x, double z) {
+        Entry e = at(x, z);
+        return e == null ? 0 : e.cur.yaw();
+    }
+
+    static @Nullable Entry at(double x, double z) {
+        return Shipyard.isYardChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4) ? SHIPS.get(Shipyard.plotOf(x)) : null;
+    }
+
+    /** World position of a shipyard point (sounds, particles); {@code null} if it is not on a ship. */
+    public static @Nullable Vec3 toWorld(double x, double y, double z) {
+        Entry e = at(x, z);
+        return e == null ? null : e.ship.toWorld(e.cur, new Vec3(x, y, z));
+    }
+
+    /**
+     * After vanilla picked what the crosshair is on: cast the same ray through every ship (in shipyard coordinates) and
+     * take a ship block if it is closer. The hit stays in shipyard coordinates, so breaking, placing and using send the
+     * real block position to the server.
+     */
+    public static void pick(Minecraft mc, float partialTick) {
+        Entity cam = mc.getCameraEntity();
+        if (cam == null || mc.player == null || mc.level == null || SHIPS.isEmpty()) return;
+        Vec3 from = cam.getEyePosition(partialTick);
+        Vec3 to = from.add(cam.getViewVector(partialTick).scale(mc.player.blockInteractionRange()));
+        double best = mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS ? Double.MAX_VALUE
+                : mc.hitResult.getLocation().distanceToSqr(from);
+        for (Entry e : SHIPS.values()) {
+            Pose pose = e.pose(partialTick);
+            Vec3 a = e.ship.toYard(pose, from);
+            BlockHitResult hit = mc.level.clip(new ClipContext(a, e.ship.toYard(pose, to), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, cam));
+            if (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(a) >= best) continue;
+            best = hit.getLocation().distanceToSqr(a);
+            mc.hitResult = hit;
+            mc.crosshairPickEntity = null;
         }
     }
 }

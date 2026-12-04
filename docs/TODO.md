@@ -30,3 +30,17 @@ Nach Thema; erledigte Punkte löschen.
   sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
 - Entities in der Werft (Items, Mobs auf dem Schiff) werden nicht in Schiffslage gezeichnet (Teil 4).
 - Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler).
+- Außenflächen am Rand eines Werft-Chunks sind schwarz (z. B. Südseite des Floßes): der Nachbar-Chunk mit dem Licht
+  wird nicht geschickt (`ShipSync` schickt nur `min>>4..max>>4`). Einen Chunk Rand mitschicken (und laden).
+
+## Klicks und Bauen (Teil 3)
+
+- Setzen prüft nur Entities in der Werft: man kann einen Block in sich selbst setzen (Kamera steckt dann im Block).
+  Mit Kollision (Teil 4) gegen Entities an der Weltposition prüfen.
+- Kein Abbau-Riss (Zerstörungsfortschritt) auf Schiffsblöcken: Vanilla zeichnet ihn in der Werft. Im Schiffs-Renderer
+  mit `crumbling`-Rendertyp nachziehen.
+- Partikel aus der Werft werden nur verschoben, ihre Geschwindigkeit nicht mitgedreht; `animateTick` (Fackelflammen,
+  Rauch) läuft nur um den Spieler, nicht auf dem Schiff.
+- Sounds im Spiel nicht gehört (Container ohne Audio), nur der Code-Pfad.
+- Blickrichtung beim Setzen: Client nimmt die Lage des letzten Ticks, Server die aktuelle; bei schneller Drehung nahe
+  45° kann die Vorhersage kurz anders ausgerichtet sein, der Server korrigiert.

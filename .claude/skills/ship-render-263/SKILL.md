@@ -1,6 +1,6 @@
 ---
 name: ship-render-263
-description: Beim Arbeiten an Darstellung und Übertragung der Schiffe von SpaceRS benutzen – Lage-Sync (ShipsPayload), Werft-Chunks an Spieler nahe am Schiff (ChunkMap-Mixin, eigene Chunk-Ablage im ClientChunkCache), Schiffs-Renderer (Mesh aus Werft-Blöcken über die Submit-Pipeline, Block-Entity-Renderer in Schiffslage), Mesh neu bauen bei Block-/Lichtänderung. Greift in Teil 3 (Klicks), 4 (Mitfahren), 7 (Neigen/Rollen), 8 (Dimensionswechsel), 15 (Sodium/Iris/DH).
+description: Beim Arbeiten an Darstellung, Übertragung und Klicks der Schiffe von SpaceRS benutzen – Lage-Sync (ShipsPayload), Werft-Chunks an Spieler nahe am Schiff (ChunkMap-Mixin, eigene Chunk-Ablage im ClientChunkCache), Schiffs-Renderer (Mesh aus Werft-Blöcken über die Submit-Pipeline, Block-Entity-Renderer in Schiffslage), Klicks auf Schiffsblöcke (Blickstrahl, Umrandung, Reichweite, Sounds, Partikel, Kisten, Ausrichtung beim Setzen), Mesh neu bauen bei Block-/Lichtänderung. Greift in Teil 3 (Klicks), 4 (Mitfahren), 7 (Neigen/Rollen), 8 (Dimensionswechsel), 15 (Sodium/Iris/DH).
 ---
 
 # Schiffe darstellen und übertragen (Stand Teil 2)
@@ -62,3 +62,33 @@ Werft-Bereich: `Shipyard.isYardChunk(cx, cz)` (x ab Werft − 1 Platz, z ± 8 Ch
 Szene wie in `ship-shipyard` (Floß bei y −50 in der Flachwelt, `assemble`, `move`, `rotate`, `spin`), Client per
 `headless-client` (Server-Whitelist aus: `whitelist off`), Spieler `gamemode spectator Dev`, `tp Dev 104.5 -32 78 0 35`.
 Blockänderung: `setblock <werft-pos> …` → Mesh wird neu gebaut. Weg und zurück: `tp Dev 3000 -40 3000`, zurück.
+
+## Klicks auf Schiffe (Stand Teil 3)
+
+Grundsatz: Treffer bleiben in **Werft-Koordinaten** (`BlockHitResult` mit Werft-Position). Dann laufen Abbauen,
+Setzen, Benutzen, Block-Auswahl und alle Pakete unverändert; nur Stellen mit Weltabständen/-positionen werden per
+Mixin umgerechnet. Umrechnung: `Ship.toWorld/toYard(pose, Vec3)`, Server `Shipyard.shipAt/toWorld/toYard(level, …)`,
+Client `ClientShips.at/toWorld/yawAt`.
+
+| Stelle | Mixin/Event | Warum |
+|---|---|---|
+| Blickstrahl | `MinecraftMixin` → `ClientShips.pick` (TAIL von `Minecraft.pick(F)V`) | `level.clip` von Auge/Ziel in Werft-Koordinaten je Schiff, näherer Treffer ersetzt `mc.hitResult` |
+| Umrandung | `ExtractBlockOutlineRenderStateEvent.addCustomRenderer` (`ShipRenderer.outline`) | Renderer gibt `true` zurück = keine Vanilla-Umrandung in der Werft |
+| Reichweite, `stillValid` | `PlayerMixin` (`isWithinBlockInteractionRange`, nur `ServerLevel`) | einzige Server-Prüfung für Klicks, Abbauen, Block-Auswahl und Menüs (`Container.stillValidBlockEntity`, `AbstractContainerMenu.stillValid`) |
+| Sounds/Level-Events senden | `PlayerListMixin` (`broadcast`) | Abstand zu den Spielern ab Weltposition |
+| Sounds abspielen | `ClientLevelMixin` (privates `playSound(DDD…J)`), `SoundEngineMixin` | sonst Verzögerung `Abstand/40` s und Ton 27 Mio. Blöcke weit weg |
+| Partikel | `ParticleMixin` (TAIL `<init>(ClientLevel,DDD)`) | Abbau-Partikel, Risse |
+| Drops, XP | `ServerLevelMixin` (`addFreshEntity`) | Entity an die Weltposition |
+| Kistendeckel | `ContainerOpenersCounterMixin` | `recheckOpeners` sucht Spieler um die Werft-Position, zählt 0 → Deckel klemmt |
+| Ausrichtung beim Setzen | `ServerPlayerGameModeMixin`, `MultiPlayerGameModeMixin` (`useItemOn`) | `yRot − Schiffsgierwinkel` während des Aufrufs, danach zurück |
+
+26.3-Fallen (javap-geprüft):
+- NeoForge verlegt den Körper von `SoundEngine.play` nach `playWithoutEvent` (`play` feuert nur das Event): Mixins
+  auf `playWithoutEvent`; einziger `Vec3`-Local ist die Position (`@ModifyVariable(at = STORE, ordinal = 0)`).
+- `LocalPlayer.raycastHitResult` → `Entity.pick` für Blöcke; nur `Minecraft.pick` setzt `hitResult`.
+- `@ModifyVariable`-Handler bekommen nach der Variable die Parameter der Zielmethode (`(AABB box, Level, BlockPos)`).
+
+Prüfen: Szene wie oben, Spieler auf Barriere **unter** dem Deck oder neben dem Floß (Barriere auf Deckhöhe gewinnt
+den Blickstrahl bei gleichem Abstand). Server-Stand lesen: `execute unless block <werft-pos> minecraft:oak_planks run
+say …` (Ausgabe im Server-Log). Zweiter Spieler: Skill `headless-client`.
+
