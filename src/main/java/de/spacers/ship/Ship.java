@@ -29,10 +29,10 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             Codec.DOUBLE.fieldOf("y").forGetter(Pose::y),
             Codec.DOUBLE.fieldOf("z").forGetter(Pose::z),
             // pre-Teil-7 poses had only "yaw" and load unturned
-            Codec.DOUBLE.optionalFieldOf("qx", 0.0).forGetter(p -> p.rot().x),
-            Codec.DOUBLE.optionalFieldOf("qy", 0.0).forGetter(p -> p.rot().y),
-            Codec.DOUBLE.optionalFieldOf("qz", 0.0).forGetter(p -> p.rot().z),
-            Codec.DOUBLE.optionalFieldOf("qw", 1.0).forGetter(p -> p.rot().w)
+            Codec.DOUBLE.optionalFieldOf("qx", 0.0).forGetter(p -> p.rot().x()),
+            Codec.DOUBLE.optionalFieldOf("qy", 0.0).forGetter(p -> p.rot().y()),
+            Codec.DOUBLE.optionalFieldOf("qz", 0.0).forGetter(p -> p.rot().z()),
+            Codec.DOUBLE.optionalFieldOf("qw", 1.0).forGetter(p -> p.rot().w())
     ).apply(i, (x, y, z, qx, qy, qz, qw) -> new Pose(x, y, z, new Quaterniond(qx, qy, qz, qw).normalize())));
 
     public static final Codec<Ship> CODEC = RecordCodecBuilder.create(i -> i.group(

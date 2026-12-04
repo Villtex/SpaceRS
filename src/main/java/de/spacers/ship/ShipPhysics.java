@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.joml.Matrix3d;
+import org.joml.Matrix3dc;
 import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -189,13 +190,13 @@ public final class ShipPhysics {
         int[] input = {key(keys, SteerPayload.PITCH_UP, SteerPayload.PITCH_DOWN), (in.right() ? 1 : 0) - (in.left() ? 1 : 0),
                 key(keys, SteerPayload.ROLL_RIGHT, SteerPayload.ROLL_LEFT)};
         Vector3d[] axes = {vec(side), new Vector3d(0, -1, 0), vec(fwd)};
+        Matrix3dc inertia = rigid.inertia();
         for (int i = 0; i < 3; i++) {
             if (input[i] == 0 && !ship.assist()) continue;
             Vector3d a = axes[i];
             double target = input[i] != 0 ? input[i] * MAX_TURN : i == 1 || grounded ? 0 : upright.dot(a);
             double alpha = Math.toRadians(target - spin.dot(a)) / (TICK * TICK);
-            double inertia = rigid.inertia().transform(new Vector3d(a)).dot(a);
-            torque.fma(Math.clamp(inertia * alpha - engineTorque.dot(a), -torqueCap, torqueCap), a);
+            torque.fma(Math.clamp(inertia.transform(new Vector3d(a)).dot(a) * alpha - engineTorque.dot(a), -torqueCap, torqueCap), a);
         }
         rigid.applyTorque(rot.transform(torque));
     }

@@ -62,9 +62,10 @@ abstract class EntityMixin {
             self.setBoundingBox(yardBox);
             try {
                 Vec3 result = collide(yardMove);
-                if (result.equals(yardMove)) continue;
+                if (result.distanceToSqr(yardMove) < 1e-14) continue; // untouched (up to vanilla dropping crumbs under 1e-7)
                 Vec3 world = spacers$turn(rot, result, false);
-                boolean onlyY = result.x == yardMove.x && result.z == yardMove.z;
+                // vanilla drops moves under 1e-7 (a turned move has such crumbs): those count as untouched
+                boolean onlyY = Math.abs(result.x - yardMove.x) < 1e-7 && Math.abs(result.z - yardMove.z) < 1e-7;
                 Vector3d up = rot.transform(new Vector3d(0, 1, 0));
                 if (1 - up.y < 1e-9) {
                     // yaw only: heights are the yard's; untouched parts stay exact (vanilla compares them with !=)

@@ -31,23 +31,23 @@ regelt je Schiffsachse (Nicken, Gieren, Rollen). Neue Tasten für Nicken/Rollen 
 
 ## Aufgaben
 
-- [ ] **1 Pose/RigidBody (JUnit):** `Pose(x,y,z,Quaterniond rot)` + `Pose(x,y,z,float yaw)`; `toWorld`, `toLocal`,
+- [x] **1 Pose/RigidBody (JUnit):** `Pose(x,y,z,Quaterniond rot)` + `Pose(x,y,z,float yaw)`; `toWorld`, `toLocal`,
   `turnedAround(pivot, Vector3dc degPerTickWorld)`, `yaw()/pitch()/roll()`, `moved(dx,dy,dz)`, `quarterTurns()`,
   `static float yawChange(Quaterniondc turn, float yRot)`, `float[] lookToLocal(yRot,xRot)`. Tests: Drehung um x
   hebt +z an, Drehpunkt bleibt, yawChange bei reinem Gieren = Gierwinkel. `RigidBody.angularAcceleration(rot)`,
   `applyTorque(Vector3dc)`; Tests ersetzen `yawAcceleration`.
-- [ ] **2 Ship/Physik:** Codec (qx…qw, `turn`), `reach` mit y, `rideArea` als Würfel, `carry` mit Quaternion,
+- [x] **2 Ship/Physik:** Codec (qx…qw, `turn`), `reach` mit y, `rideArea` als Würfel, `carry` mit Quaternion,
   `isJump` über Winkel; `ShipPhysics.step/thrust/worldBoxes` 3D, Kreisel je Achse, Drehung gegen Gelände: erst voll,
   sonst nur Gieranteil; `ShipyardData` (gehalten), Befehle `rotate <yaw> [pitch roll]`, `spin <vec>`, `list`.
-- [ ] **3 Mitfahren/Klicks:** `EntityMixin` (Quaternion, Deck-Landung), `ShipSync` (Teleport, Logout/Login),
+- [x] **3 Mitfahren/Klicks:** `EntityMixin` (Quaternion, Deck-Landung), `ShipSync` (Teleport, Logout/Login),
   `Seat`, `ServerPlayerGameModeMixin`/`MultiPlayerGameModeMixin` (Blick in die Werft), `ClientShips` (Slerp, keine
   optische Neigung, `poseAt`), `ShipRenderer` (`mulPose`).
-- [ ] **4 Tasten:** `SteerPayload(byte keys)`, vier KeyMappings in `ShipHud`, Client schickt je Tick im Sitz,
+- [x] **4 Tasten:** `SteerPayload(byte keys)`, vier KeyMappings in `ShipHud`, Client schickt je Tick im Sitz,
   `Seat.keys` → `Control`.
-- [ ] **5 Prüfen:** Build; Server (RCON): Floß gekippt fallen lassen, landet auf der tiefsten Ecke und bleibt liegen;
+- [x] **5 Prüfen:** Build; Server (RCON): Floß gekippt fallen lassen, landet auf der tiefsten Ecke und bleibt liegen;
   gehaltenes Schiff mit `spin` um x und Entity darauf. Client: Spieler auf rollendem/nickendem Schiff (Kamera relativ
   zum Schiff je Bild messen wie Teil 4), Pilot nickt/rollt mit Pfeiltasten, Bauen auf gekipptem Schiff (Bild).
-- [ ] **6 Abschluss:** Entwurf 12, TODO, PLAN/README-Status, Skills `ship-physics`/`ship-render-263`/`ship-riding`,
+- [x] **6 Abschluss:** Entwurf 12, TODO, PLAN/README-Status, Skills `ship-physics`/`ship-render-263`/`ship-riding`,
   `/ponytail-review`, `graphify update .`, commit, push.
 
 ## Review Focus

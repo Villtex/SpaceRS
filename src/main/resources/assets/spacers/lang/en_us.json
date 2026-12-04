@@ -26,9 +26,10 @@
   "hud.spacers.on": "ON",
   "hud.spacers.off": "OFF",
   "hud.spacers.no_fuel": "NO FUEL",
-  "hud.spacers.keys": "%s/%s thrust  %s/%s turn  %s/%s up/down  %s/%s pitch  %s/%s roll  %s assist  %s leave",
+  "hud.spacers.keys": "%s/%s thrust  %s/%s turn  %s/%s up/down",
   "key.spacers.nose_down": "Nose Down",
   "key.spacers.nose_up": "Nose Up",
   "key.spacers.roll_left": "Roll Left",
-  "key.spacers.roll_right": "Roll Right"
+  "key.spacers.roll_right": "Roll Right",
+  "hud.spacers.keys2": "%s/%s pitch  %s/%s roll  %s assist  %s leave"
 }

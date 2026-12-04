@@ -26,9 +26,10 @@
   "hud.spacers.on": "AN",
   "hud.spacers.off": "AUS",
   "hud.spacers.no_fuel": "KEIN TREIBSTOFF",
-  "hud.spacers.keys": "%s/%s Schub  %s/%s drehen  %s/%s hoch/runter  %s/%s nicken  %s/%s rollen  %s Assistent  %s aussteigen",
+  "hud.spacers.keys": "%s/%s Schub  %s/%s drehen  %s/%s hoch/runter",
   "key.spacers.nose_down": "Nase runter",
   "key.spacers.nose_up": "Nase hoch",
   "key.spacers.roll_left": "Rollen links",
-  "key.spacers.roll_right": "Rollen rechts"
+  "key.spacers.roll_right": "Rollen rechts",
+  "hud.spacers.keys2": "%s/%s nicken  %s/%s rollen  %s Assistent  %s aussteigen"
 }

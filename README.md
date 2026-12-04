@@ -3,12 +3,12 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 6 (Steuerung) erledigt, M2 erreicht: Schiffe aus Blöcken mit Steuerstand, Raketentriebwerken und
-Treibstofftanks starten in der Overworld, fliegen und landen. Am Steuerstand sitzen, W/S Schub, A/D drehen, Springen/
-Sprinten hoch/runter, V Flugassistent (hält das Schiff ruhig, auch ohne Pilot), HUD mit Geschwindigkeit, Höhe,
-Schub/Gewicht und Treibstoff ([Bild](docs/bilder/teil6-sitzen-hud.png), [außen](docs/bilder/teil6-flug-aussen.png)).
-Schub > Gewicht zum Abheben, leerer Tank = kein Schub; Schiffe überstehen Speichern/Laden mitten im Flug. Davor:
-Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5). Offen aus Teil 2: die Sodium-Prüfung.
+**Stand:** Teil 7 (sechs Freiheitsgrade) erledigt: Schiffe drehen frei um alle Achsen – in Physik, Darstellung,
+Klicks und Mitfahren. Am Steuerstand: W/S Schub, A/D gieren, Pfeiltasten nicken und rollen, Springen/Sprinten
+hoch/runter, V Flugassistent (dämpft alle Achsen und richtet das Schiff wieder waagerecht aus). Spieler stehen und
+gehen ruhig auf rollenden und nickenden Schiffen ([Bild](docs/bilder/teil7-rollen.png)) und bauen auf gekippten
+([Bild](docs/bilder/teil7-bauen-gekippt.png)). Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik
+(Teil 5), Steuerung mit Triebwerken, Tanks und HUD (Teil 6, M2). Offen aus Teil 2: die Sodium-Prüfung.
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -66,5 +66,5 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Bewegungsprüfung, Ein-/Ausloggen, Zittern messen |
-| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Flugassistent, Sitz |
+| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Sitz |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

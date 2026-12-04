@@ -12,19 +12,21 @@ Skill `ship-physics`.
 
 | Datei | Inhalt |
 |---|---|
-| `Pose` | Lage: Ankerposition (Blockmitte, Welt) + Gierwinkel in Grad; `toWorld(local)`, `toLocal(world)`, `quarterTurns()`. Reines Java + JOML, JUnit in `src/test/java/de/spacers/ship/PoseTest.java` |
-| `Ship` | Record: `plot` (= ID), `anchor` (Werft-Block), `min`/`max` (Werft), `pose`, `spin` (°/Tick), `drift` (Blöcke/Tick, Teil 4), `held` (Teil 5: nur Befehle bewegen es; sonst Physik, spin/drift = Geschwindigkeit); `local(yardPos)` = Offset zum Anker; `toWorld/toYard(pose, Vec3)` für Punkte; `CODEC` |
+| `Pose` | Lage: Ankerposition (Blockmitte, Welt) + Quaternion `rot` (Werft → Welt, nie verändern; Teil 7); `Pose(x,y,z,float yaw)`, `Pose.of(x,y,z,gieren,nicken,rollen)`, `toWorld(local)`, `toLocal(world)`, `moved`, `turnedAround(pivot, drehvektor°)`, `yaw()/pitch()/roll()`, `quarterTurns()`, `yawChange(turn, yRot)` (Gieranteil für Entities), `lookToLocal(yRot, xRot)` (Blick in die Werft). Reines Java + JOML, JUnit `PoseTest` |
+| `Ship` | Record: `plot` (= ID), `anchor` (Werft-Block), `min`/`max` (Werft), `pose`, `spin` (Drehvektor °/Tick um Weltachsen, rechte Hand; Teil 7), `drift` (Blöcke/Tick, Teil 4), `held` (Teil 5: nur Befehle bewegen es; sonst Physik, spin/drift = Geschwindigkeit); `local(yardPos)` = Offset zum Anker; `toWorld/toYard(pose, Vec3)` für Punkte; `CODEC` |
 | `ShipyardData` | SavedData je Dimension (`level.getDataStorage()` ist je Dimension), `get(level)`, `put`, `remove`, `freePlot`, `tickSpin`; `changed` = seit dem letzten Sync geändert (jede Änderung über `put`/`remove`, sonst kommt sie nicht beim Client an) |
 | `Shipyard` | `assemble(level, start)`, `disassemble(level, ship)`, Werft-Konstanten, `TICKETS`; `plotOf(x)`, `shipAt(level, x, z)`, `toWorld(level, x, y, z)`, `toYard(level, yardPos, world)` (Teil 3) |
 | `ShipSync`, `ShipsPayload` | Übertragung an Clients (Teil 2) – Details im Skill `ship-render-263` |
-| `ShipCommands` | `/spacers ship` mit `assemble <pos>`, `disassemble <id>`, `move <id> <x y z>`, `rotate <id> <yaw>`, `spin <id> <°/tick>`, `drift <id> <dx dy dz>` (Blöcke/Tick), `hold <id>`, `release <id>`, `list` |
+| `ShipCommands` | `/spacers ship` mit `assemble <pos>`, `disassemble <id>`, `move <id> <x y z>`, `rotate <id> <yaw> [<pitch> <roll>]`, `spin <id> <x y z>` (°/Tick, Gieren im Uhrzeigersinn = `0 -1 0`), `drift <id> <dx dy dz>` (Blöcke/Tick), `hold <id>`, `release <id>`, `list` |
 
 ## Festlegungen
 
 - Werft je Dimension bei x = z = 27.000.000, Platz i bei x + i·512; Schiff ≤ 120 Blöcke vom Anker (241 breit),
   ≤ 20.000 Blöcke. Werft-y = Welt-y beim Zusammensetzen.
 - Gierwinkel positiv = im Uhrzeigersinn von oben (Osten → Süden), wie `Rotation.CLOCKWISE_90` und Entity-yRot.
-  In JOML: `rotateY(-toRadians(yaw))`. `Rotation.values()[quarterTurns()]` dreht Blockzustände.
+  In JOML: `rotationYXZ(-gieren, nicken, rollen)`, Euler zurück mit `getEulerAnglesYXZ` (y negieren).
+  `Rotation.values()[quarterTurns()]` dreht Blockzustände; Zerlegen nimmt nur den Gieranteil (Schiff wird aufrecht).
+- Gespeichert als `qx…qw` (optional, alte Stände laden mit Gierwinkel 0), `spin` heißt im Codec `turn`.
 - Welt-Block eines Werft-Blocks: `BlockPos.containing(pose.toWorld(ship.local(yard)))`.
 
 ## 26.3-API (javap-geprüft)

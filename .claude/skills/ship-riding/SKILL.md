@@ -14,7 +14,7 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 |---|---|---|
 | Kollision | `mixin/EntityMixin` (`collide` RETURN) | nach der Welt-Kollision: Hitbox (gleich groß, dreht mit) und Bewegung in die Werft drehen, privates `collide` dort noch einmal (Stufen, Halbstufen, Landen wie Vanilla), Ergebnis zurückdrehen |
 | Schiffe eines Levels | `Shipyard.ships(level)` | Server: `ShipyardData`; Client: `Shipyard.clientShips` (Lage des aktuellen Client-Ticks, gesetzt in `ClientShips.tick`) |
-| Mitfahren, Volumen | `Ship.carries(yardPos)`, `Ship.rideArea(pose)`, `Ship.carry(entity, from, to)` | Kasten des Schiffs + 3 Blöcke darüber; Position, Gierwinkel (Kopf, Körper) und Geschwindigkeit mitdrehen |
+| Mitfahren, Volumen | `Ship.carries(yardPos)`, `Ship.rideArea(pose)`, `Ship.carry(entity, from, to)` | Kasten des Schiffs + 3 Blöcke darüber; Position und Geschwindigkeit voll mitdrehen, vom Blick nur der Gieranteil (`Pose.yawChange`) |
 | Server | `ShipSync.tick` → `carry` | alle Nicht-Spieler im Volumen je Tick; Spieler nur bei Sprüngen (`Ship.isJump`) per `connection.teleport` |
 | Client | `ClientShips.tick` (`ClientTickEvent.Post`) → `carry` | eigener Spieler **und** fremde Entities |
 | Flug-Kick | `mixin/ServerGamePacketListenerImplMixin` (`noBlocksAround`) | Schiffsblöcke unter dem Spieler zählen als Boden |
@@ -32,8 +32,15 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 - **Server prüft `ServerPlayer` nicht gegen Schiffsblöcke**: seine Lage ist der des Clients um die Latenz voraus, an
   Wänden gäbe es „moved wrongly“ und Zurücksetzen (Lücke in `docs/TODO.md`).
 - **Teile unverändert lassen:** `Entity.move` vergleicht `delta.y != movement.y` exakt (Landen) und x/z mit
-  `Mth.equal`; Bewegung daher als Vektor drehen (`Vec3.yRot(rad)` = `Pose.toLocal`), nicht über Punkte bei
-  27 Mio. (Rundung), und Unverändertes exakt übernehmen.
+  `Mth.equal`; Bewegung daher als Vektor drehen (`rot.transformInverse`), nicht über Punkte bei 27 Mio. (Rundung),
+  und Unverändertes exakt übernehmen. **Vanilla setzt Bewegungen unter 1e-7 auf 0** (`Shapes.collide`): eine gedrehte
+  Bewegung hat solche Krümel (1e-17) → „unverändert“ mit Toleranz 1e-7 prüfen, sonst gilt jeder Schritt als
+  Wandkontakt (Geschwindigkeit je Tick auf 0, Gehen am Hang ⅓ so schnell).
+- **Gekipptes Deck (Teil 7):** Hitbox in der Werft auf die **Füße** stellen (der Punkt, den `carry` festhält), nicht
+  um die Mitte: sonst liegt die Unterkante bei Neigung um h/2·(1−cos θ) im Deck, und Vanilla ignoriert Blöcke, in denen
+  ein Kasten schon steckt → fällt durch. Hat nur das Deck (Werft-y) gestoppt: Welt-x/z behalten, Höhe so wählen, dass
+  der Abstand entlang der Deck-Normalen stimmt (`(result.y − up.x·mx − up.z·mz)/up.y`), mit einem zweiten `collide`
+  prüfen → Vanilla sieht eine normale Landung, kein Rutschen; ab 60° Neigung rutscht es.
 - **Warten, bis die Werft-Chunks da sind:** sie kommen nach dem Login zuletzt; ohne Warten fällt der Spieler durch.
 
 ## 26.3-Fallen (javap/dekompiliert geprüft)
@@ -56,8 +63,12 @@ Client per `headless-client`, Spieler im **Überlebensmodus** (`allow-flight=fal
 `spacers ship spin 0 1` (Rand ≈ Gehgeschwindigkeit) bzw. `spacers ship drift 0 <dx dy dz>`.
 
 - **Zittern messen:** vorübergehend in `ShipRenderer.extract` je Bild die Kamera in Werft-Koordinaten loggen
-  (`ship.ship.toYard(ship.pose(partialTick), cam)`, dazu `onGround`), nie committen; Spannweite über 100–300 Bilder.
-  Teil 4: ≤ 1,5 mm bei 1°/Tick, ≤ 3 mm bei 2°/Tick, Höhe exakt konstant.
+  (`ship.ship.toYard(ship.pose(partialTick), cam)`, dazu `onGround`, `pose.yaw/pitch/roll`), nie committen; Spannweite
+  über 100–300 Bilder. Teil 4: ≤ 1,5 mm bei 1°/Tick, ≤ 3 mm bei 2°/Tick, Höhe exakt konstant. **Bei Nicken/Rollen**
+  bleibt der Spieler weltaufrecht: Augenhöhe herausrechnen, Fußpunkt = Kamera − R⁻¹·(0, h, 0) (h = 1,62 stehend; im
+  Sitz aus dem ungekippten Wert bestimmen). Teil 7: Füße/Sitz ≤ 0,3 mm. Ab dem Wechsel in F5 sind die Werte ungültig.
+- Gehaltene Schiffe behalten ihre `drift` aus der Physik (ein Fall-Tick vor `hold` ≈ −0,025/Tick → sinkt langsam):
+  nach `hold` immer `drift <id> 0 0 0`. Beschwören im selben Tick wie `rotate`/`move` verschiebt das Entity mit.
 - **Gehen:** `xdotool keydown w … keyup w`, Bewegung aus demselben Log (Wand: Mitte bei Wandfläche ± 0,3).
 - **Server-Werte hinken** der Client-Lage um die Latenz nach (`data get entity Dev Pos` gegen `ship list`); für
   genaue Werte den Client-Log nehmen.

@@ -1,9 +1,9 @@
 ---
 name: ship-physics
-description: Beim Arbeiten an der Physik und Steuerung der Schiffe von SpaceRS benutzen – Starrkörper (Masse, Schwerpunkt, Trägheitstensor, Kräfte an Positionen), Schwerkraft, Luftwiderstand, Drehung um den Schwerpunkt, Kollision Schiff gegen Gelände, Körper neu bauen bei Blockänderung, Fall/Landung am Server messen; Steuerstand/Sitz, Triebwerke, Treibstofftanks, Schubverteilung, Flugassistent, Kreisel, Piloten-HUD, Flug am Testclient steuern. Greift in Teil 6 (Schub, Triebwerke, Flugassistent, optische Neigung), 7 (sechs Freiheitsgrade), 8/9 (Weltraum ohne Schwerkraft/Luft).
+description: Beim Arbeiten an der Physik und Steuerung der Schiffe von SpaceRS benutzen – Starrkörper (Masse, Schwerpunkt, Trägheitstensor, Kräfte an Positionen), Schwerkraft, Luftwiderstand, Drehung um den Schwerpunkt, Kollision Schiff gegen Gelände, Körper neu bauen bei Blockänderung, Fall/Landung am Server messen; Steuerstand/Sitz, Triebwerke, Treibstofftanks, Schubverteilung, Flugassistent, Kreisel, Piloten-HUD, Flug am Testclient steuern. Greift in Teil 6 (Schub, Triebwerke, Flugassistent), 7 (sechs Freiheitsgrade, Quaternion-Lage, Kreisel je Achse), 8/9 (Weltraum ohne Schwerkraft/Luft).
 ---
 
-# Schiffsphysik und Steuerung (Stand Teil 6)
+# Schiffsphysik und Steuerung (Stand Teil 7)
 
 Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `ship-riding`.
 
@@ -11,7 +11,7 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
 
 | Datei | Inhalt |
 |---|---|
-| `RigidBody` | reines Java + JOML (JUnit `RigidBodyTest`): `addBlock(x,y,z,kg)`, `mass()`, `centreOfMass()` (lokal, ab Anker-Blockmitte), `inertia()` (um den Schwerpunkt, Würfel je Block), `applyForce(F, r)` (r = Abstand zum Schwerpunkt, Weltachsen), `acceleration()` m/s², `yawAcceleration()` rad/s² **im Uhrzeigersinn positiv** (wie Gierwinkel), `clearForces()` |
+| `RigidBody` | reines Java + JOML (JUnit `RigidBodyTest`): `addBlock(x,y,z,kg)`, `mass()`, `centreOfMass()` (lokal, ab Anker-Blockmitte), `inertia()` (um den Schwerpunkt, Würfel je Block), `applyForce(F, r)` (r = Abstand zum Schwerpunkt, Weltachsen), `acceleration()` m/s², `angularAcceleration(rot)` rad/s² (Weltachsen, rechte Hand), `applyTorque`, `torque()`, `clearForces()` |
 | `ShipPhysics` | `body(level, ship)` liest die Werft (Masse aus `DENSITY` je `SoundType`, Kollisionskästen der Außenblöcke lokal); `step(level, ship, body)` = ein Tick: Kräfte → Geschwindigkeit → Drehung → Sweep → neue Lage |
 | `Pose.turnedAround(pivot, deg)` | Lage um einen lokalen Punkt (Schwerpunkt) gedreht; Punkt bleibt stehen (JUnit) |
 | `ShipyardData.tickMotion(level)` | `held` → altes Befehlsverhalten (Drehung um den Anker), sonst `ShipPhysics.step`; `bodies` = Cache je Schiff |
@@ -20,14 +20,19 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
 ## Einheiten und Festlegungen
 
 - 1 Block = 1 m, 1 Tick = 0,05 s (`ShipPhysics.TICK`). `Ship.drift` = Geschwindigkeit in Blöcken/Tick,
-  `Ship.spin` = °/Tick. Beschleunigung a (m/s²) → `drift += a * TICK²`; Gier α (rad/s²) → `spin += deg(α) * TICK²`.
+  `Ship.spin` = Drehvektor °/Tick um Weltachsen (rechte Hand). Beschleunigung a (m/s²) → `drift += a * TICK²`;
+  α (rad/s², `RigidBody.angularAcceleration(rot)` = (R·I·Rᵀ)⁻¹·τ, ohne Kreiselterm) → `spin += deg(α) * TICK²`.
+- Lage: `Pose.turnedAround(com, spin)` (Quaternion normalisiert). Drehung gegen Gelände: voll → sonst nur Gieranteil
+  (Deviationsmomente kippen ein gierendes Schiff sonst minimal in den Boden) → sonst keine.
+- Kollisionshülle eines gedrehten Kastens: Halbachsen e = |R|·h (`Matrix3d.rotation(q)`, Zeile i = m0i, m1i, m2i);
+  bei reinem Gieren bleiben Höhen exakt.
 - Schwerkraft 9,81 m/s² als Kraft m·g im Schwerpunkt; Luftwiderstand ×0,98 je Tick (Endgeschwindigkeit ≈ 1,2
   Blöcke/Tick, unter der Sprunggrenze `Ship.isJump` = 2 Blöcke/Tick, sonst teleportiert der Server Mitfahrer).
 - Unter `REST` = 1e-4 wird Geschwindigkeit 0 und die Lage nicht verändert: ein ruhendes Schiff hat exakt gleiche Lage,
   also kein Sync-Paket (`ShipyardData.changed` nur bei Lageänderung).
 - Bodenreibung ×0,5 je Tick, solange der Sweep die Abwärtsbewegung stoppt.
-- Neue Kraft (Triebwerk, Teil 6): in `step` nach `clearForces()` per `applyForce(F, r)` dazu; r = Weltposition des
-  Triebwerks minus Welt-Schwerpunkt (`pose.toWorld(com)`).
+- Neue Kraft (Triebwerk, Teil 6): in `step` nach `clearForces()` per `applyForce(F, r)` dazu; F und r in Weltachsen:
+  `rot.transform(lokal)`, r = `rot.transform(pos − com)`.
 
 ## Kollision gegen Gelände
 
@@ -61,13 +66,15 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
 
 | Datei | Inhalt |
 |---|---|
-| `Thrust.axis(input, assist, v, hold, m, posCap, negCap)` | Kraft auf einer Schiffsachse (JUnit `ThrustTest`) |
-| `ShipPhysics.thrust` | je Tick: Eingabe → Kraft je Achse (vor = Blickrichtung des Steuerstands, seitlich, hoch) → Drosseln, Treibstoff aus `Body.tanks` (`burn`, Transaktion), Kräfte je Triebwerk an seiner Position; Kreisel (`RigidBody.applyYawTorque`) |
+| `Thrust.axis(input, assist, v, hold, m, posCap, negCap)` | Kraft auf einer Schiffsachse (JUnit `ThrustTest`); `hold` = Gewicht · (Welt-oben im Schiff · Achse) |
+| Kreisel (Teil 7) | je Schiffsachse (Nicken = seitlich, Gieren = −y, Rollen = vorn; rechte Hand): Ziel ±`MAX_TURN` bei Taste, sonst mit Assistent 0 bzw. Aufrichten (`LEVEL_RATE` 10 % der Neigung je Tick, nicht am Boden); Drehmoment = I_aa·Δω/Tick − Triebwerks-Drehmoment dieses Ticks (sonst kippt ein Schiff mit schiefem Schwerpunkt langsam weg), begrenzt auf `GYRO_TORQUE` |
+| `SteerPayload(byte)` | Nicken/Rollen-Tasten (Pfeile) vom Piloten jeden Tick → `Seat.keys` → `Control.keys` |
+| `ShipPhysics.thrust` | je Tick: Eingabe → Kraft je Achse (vor = Blickrichtung des Steuerstands, seitlich, hoch) → Drosseln, Treibstoff aus `Body.tanks` (`burn`, Transaktion), Kräfte je Triebwerk an seiner Position; Kreisel (`RigidBody.applyTorque`) |
 | `ShipPhysics.Body` | zusätzlich `engines` (lokale Position, Schubrichtung = Gegenteil der Düse), `tanks` (Werft-Positionen), `cockpits` |
 | `Seat` | Sitz-Entity am Steuerstand; schreibt je Tick `ShipyardData.controls` (Pilot + vorn); ohne Passagier/Steuerstand weg |
 | `ShipSync.tick` | nach der Bewegung `PilotPayload` (Treibstoff, Kapazität, S/G) an jeden Piloten, dann `controls.clear()` |
 | `AssistPayload` / `/spacers ship assist <id> true/false` | Flugassistent umschalten (am `Ship` gespeichert) |
-| `client/ShipHud` | HUD-Ebene (über `EFFECTS`), Taste V; `ClientShips.Entry.tilt()` optische Neigung |
+| `client/ShipHud` | HUD-Ebene (über `EFFECTS`), Tasten V und Pfeile (Nicken/Rollen); Tastenhilfe zweizeilig |
 
 - Eingabe = Vanillas `ServerPlayer.getLastClientInput()` (kein eigenes Paket); Schleichen steigt Vanilla-seitig aus.
 - **Aufsitzen nur auf speicherbare Entities**: `Entity.startRiding` lehnt am Server ab, wenn
@@ -75,7 +82,7 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   verschwindet nach dem Laden im ersten Tick.
 - `Ship.carry` setzt Passagiere mit (`positionRider` + Gierwinkel), sonst hinkt der Pilot im Client einen Tick nach.
 - Assistent am Boden: Abwärtsprobe `collide(…, (0,-0.05,0))`, dann kein Schweben (sonst Verbrauch im Stand).
-- Grenzen: `MAX_SPEED` 1,5 Blöcke/Tick, Drehung ±6°/Tick – beide unter `Ship.isJump` (2 Blöcke, 10°).
+- Grenzen: `MAX_SPEED` 1,5 Blöcke/Tick, Drehung ≤ 6°/Tick (Betrag des Vektors) – beide unter `Ship.isJump` (2 Blöcke, 10° Winkel zwischen den Quaternionen).
 - Fallen: ein Triebwerk außerhalb `min..max` zählt nicht (Schiff wächst nicht mit) – zum Testen Deck-Blöcke ersetzen.
 
 ### Prüfen

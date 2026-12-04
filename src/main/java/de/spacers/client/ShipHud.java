@@ -88,10 +88,12 @@ public final class ShipHud {
         var o = mc.options;
         Component keys = Component.translatable("hud.spacers.keys", o.keyUp.getTranslatedKeyMessage(), o.keyDown.getTranslatedKeyMessage(),
                 o.keyLeft.getTranslatedKeyMessage(), o.keyRight.getTranslatedKeyMessage(), o.keyJump.getTranslatedKeyMessage(),
-                o.keySprint.getTranslatedKeyMessage(), NOSE_UP.getTranslatedKeyMessage(), NOSE_DOWN.getTranslatedKeyMessage(),
+                o.keySprint.getTranslatedKeyMessage());
+        Component keys2 = Component.translatable("hud.spacers.keys2", NOSE_UP.getTranslatedKeyMessage(), NOSE_DOWN.getTranslatedKeyMessage(),
                 ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(),
                 o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
+        g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);
     }
 
     private static void row(GuiGraphicsExtractor g, Font font, int x, int y, String label, String value, int color) {

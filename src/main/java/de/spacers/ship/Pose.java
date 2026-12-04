@@ -11,7 +11,7 @@ import org.joml.Vector3dc;
  * is positive clockwise seen from above, like {@code Rotation.CLOCKWISE_90} (east turns to south); the rotation is
  * yaw, then pitch about the ship's x axis, then roll about its z axis.
  */
-public record Pose(double x, double y, double z, Quaterniond rot) {
+public record Pose(double x, double y, double z, Quaterniondc rot) {
     public Pose(double x, double y, double z, float yaw) {
         this(x, y, z, new Quaterniond().rotationY(-Math.toRadians(yaw)));
     }

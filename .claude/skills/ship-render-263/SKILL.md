@@ -52,7 +52,7 @@ Werft-Bereich: `Shipyard.isYardChunk(cx, cz)` (x ab Werft − 1 Platz, z ± 8 Ch
   Ebene `quad.materialInfo().layer()`, Blätter ggf. `ModelBlockRenderer.forceOpaque(cutoutLeaves, state)` → SOLID.
   Nur `RenderShape.MODEL` tesselieren (Kisten sind `INVISIBLE`, zeichnet ihr BE-Renderer).
 - Zeichnen: `ExtractLevelRenderStateEvent` (Mesh bauen, BE-States, Lage) → `SubmitCustomGeometryEvent`:
-  PoseStack kamerarelativ, `translate(lage − kamera)`, `rotateDegrees(Axis.YP, -yaw)` (= `Pose.toWorld`), dann je
+  PoseStack kamerarelativ, `translate(lage − kamera)`, `ps.rotate(new Quaternionf(pose.rot()))` (= `Pose.toWorld`; `PoseStack.mulPose` nimmt in 26.3 nur `Matrix4fc`/`Transformation`), dann je
   Ebene `collector.submitCustomGeometry(ps, RenderTypes.solid/cutout/translucentMovingBlock(), (pose, vc) -> …)`, je Quad
   `at.pose().set(pose.pose()).translate(x, y, z); vc.putBakedQuad(at, quad, instance)`.
 - Block-Entities: `dispatcher = mc.levelRenderer.blockEntityRenderDispatcher()`; `tryExtractRenderState(be, pt, null,
@@ -73,7 +73,7 @@ Blockänderung: `setblock <werft-pos> …` → Mesh wird neu gebaut. Weg und zur
 Grundsatz: Treffer bleiben in **Werft-Koordinaten** (`BlockHitResult` mit Werft-Position). Dann laufen Abbauen,
 Setzen, Benutzen, Block-Auswahl und alle Pakete unverändert; nur Stellen mit Weltabständen/-positionen werden per
 Mixin umgerechnet. Umrechnung: `Ship.toWorld/toYard(pose, Vec3)`, Server `Shipyard.shipAt/toWorld/toYard(level, …)`,
-Client `ClientShips.at/toWorld/yawAt`.
+Client `ClientShips.at/toWorld/poseAt`. Zwischen zwei Ticks: Position linear, Drehung `slerp` (`Entry.pose(partialTick)`).
 
 | Stelle | Mixin/Event | Warum |
 |---|---|---|

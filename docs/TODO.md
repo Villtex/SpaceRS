@@ -74,8 +74,8 @@ Nach Thema; erledigte Punkte löschen.
 - Schiffe kollidieren nicht mit Entities (ein landendes Schiff schließt Mobs/Spieler unter sich ein) und nicht mit
   anderen Schiffen (fliegen durcheinander).
 - Masse je Block = volle Blockmasse (Halbstufe, Fackel wiegen wie ein Block); Dichte über `SoundType` grob.
-- Nur Gieren: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem höchsten Punkt (Entwurf 5,
-  Vereinfachung 3; Teil 7).
+- Kein Drehmoment aus Bodenkontakt: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem
+  höchsten Punkt; ein gekippt aufgesetztes Schiff bleibt gekippt liegen (Kontaktpunkte + Impuls, wenn es stört).
 - Blöcke außerhalb `min..max` (siehe Teil 2) zählen weder für Masse noch für Kollision: unter das Schiff gebaute Blöcke
   hängen durch den Boden. Mit „min/max mitwachsen lassen“ zusammen lösen.
 - Ein Schiff, das in den Abgrund fällt, fällt endlos (Lage wird beliebig klein). Unter der Welt anhalten oder entfernen.
@@ -90,11 +90,28 @@ Nach Thema; erledigte Punkte löschen.
   Sinkflug begrenzen. Seitlich ohne Seitentriebwerke bremst nur der Luftwiderstand.
 - Die Bodenprobe des Assistenten läuft auch beim Schweben jeden Tick (ein Kollisions-Durchlauf zusätzlich); bei
   großen Schiffen nur nach einer Landung prüfen.
-- Optische Neigung nur im Code geprüft, nicht im Bild (die Kamera des Piloten neigt nicht mit); Neigung gilt nicht
-  für Umrandung und Klicks.
 - Sitzposition und Haltung des Piloten sind Vanilla (Platzhalter); Pilot sitzt über der Sitzfläche.
 - Ein Sitz wird mit dem Spieler beim Ausloggen gespeichert (Vanilla), aber ohne Steuerstand: nach dem Einloggen steht
   der Pilot im Steuerstand und muss sich neu setzen.
 - Zwei Steuerstände auf einem Schiff mit zwei Piloten: beide schreiben die Steuerung, der zuletzt getickte gewinnt.
 - Blöcke außerhalb `min..max` (z. B. ein ans Heck gebautes Triebwerk) zählen nicht (siehe Physik): ein Schiff
   vergrößern geht erst mit „min/max mitwachsen lassen“.
+
+## Sechs Freiheitsgrade (Teil 7)
+
+- Kein Kreiselterm (ω × Iω) in der Drehung: lange Schiffe, die schnell um eine schräge Achse drehen, taumeln nicht
+  echt. Achsen sind über die Deviationsmomente gekoppelt (Gieren nickt ein Schiff mit schiefem Schwerpunkt etwas).
+- Kreisel je Achse über das Diagonal-Trägheitsmoment der Achse (Deviationsmomente nicht ausgeglichen); der Assistent
+  richtet nur zur Weltwaagerechten auf – im Systemraum (Teil 8) ohne „unten“ abschalten oder Lage halten.
+- Pilot: drei Bilder Versatz (bis 22 cm) beim harten Aufsetzen mit Neigung, danach wieder exakt; sonst ±0,3 mm.
+  Ursache nicht gesucht (vermutlich Server-Position des Sitzes gegen Client-Mitnahme beim abrupten Stopp).
+- Entities auf gekipptem Deck: Hitbox steht in der Werft auf den Füßen (aufrecht zum Deck), in der Welt aufrecht
+  zur Welt – an Wänden eines stark gekippten Schiffs ragt die Hitbox etwas hinein bzw. bleibt etwas weg.
+- Steiler als 60° rutschen Entities ab; Vanilla meldet dabei waagerechte Kollision (Sprinten bricht ab).
+- `rideArea` ist ein Würfel um das Schiff (Radius √3·(Reichweite + 1) + 3): bei großen Schiffen viele Entities
+  geprüft. Bei Bedarf genauer (gedrehte Hülle).
+- Spielerposition beim Ausloggen: nur der Gieranteil des Blicks wird relativ zum Schiff gemerkt.
+- Zerlegen eines gekippten Schiffs stellt es aufrecht (Blöcke drehen nur um y; Treppen kopfüber o. ä. bräuchten
+  eigene Zustandsdrehung).
+- Der Client des Piloten sendet `SteerPayload` jeden Tick (1 Byte); bei Bedarf nur bei Änderung senden.
+

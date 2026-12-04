@@ -312,3 +312,16 @@ gebaut wird; korrigierbar.
   und wirkt auch ohne Pilot. Höchstgeschwindigkeit vorerst 1,5 Blöcke/Tick (30 m/s), Drehung höchstens 6°/Tick, damit
   Mitfahrer mitgenommen statt teleportiert werden. Optische Neigung bis 4° in Richtung der waagerechten
   Beschleunigung, nur in der Darstellung.
+- **Sechs Freiheitsgrade (04.12.2026, Teil 7):** Die Lage eines Schiffs ist eine Quaternion (gespeichert als
+  `qx…qw`; Gieren/Nicken/Rollen nur für Anzeige und `/spacers ship rotate <id> <gieren> [<nicken> <rollen>]`).
+  `spin` ist ein Drehvektor in Grad/Tick um die Weltachsen (rechte Hand; Gieren im Uhrzeigersinn = −y), Befehl
+  `/spacers ship spin <id> <x y z>`. Drehung um den Schwerpunkt mit dem in die Welt gedrehten Trägheitstensor
+  (ohne Kreiselterm). Gegen Gelände: erst die volle Drehung, sonst nur der Gieranteil, sonst keine. Tasten (frei
+  belegbar): Pfeil runter/hoch = Nase hoch/runter, Pfeil links/rechts = rollen; A/D gieren wie bisher. Der Kreisel
+  regelt je Schiffsachse auf ±2°/Tick bei Taste, sonst mit Assistent auf 0 (Gieren) bzw. zurück in die Waagerechte
+  (Nicken, Rollen: 10 % der Neigung je Tick, am Boden nicht) und gleicht das Drehmoment der Triebwerke im selben Tick
+  aus. Der Assistent trägt auf jeder Schiffsachse deren Anteil des Gewichts. Entities auf gekipptem Deck: Weltschwerkraft;
+  steht ein Entity auf dem Deck, behält es seine waagerechte Bewegung, nur die Höhe folgt dem Deck (kein Rutschen) –
+  bis 60° Neigung, steiler rutscht es ab. Entities übernehmen nur den Gieranteil einer Drehung (Kamera bleibt
+  waagerecht). Zerlegen setzt ein Schiff aufrecht ab (Gieren auf Vierteldrehung gerundet, Nicken/Rollen fallen weg).
+  Die optische Neigung aus Teil 6 entfällt. Spielstände von vor Teil 7 laden ohne Gierwinkel (0°).
