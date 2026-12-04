@@ -1,7 +1,7 @@
 # Entwurf: Monddungeon „Lavaröhre“ und Mondboss „Der Kern“
 
-Status: **Entwurf zur Freigabe** (04.12.2026). Ergänzt den freigegebenen Steckbrief [`mond.md`](mond.md) (dort bisher
-„Bauwerke: keine“). Nichts davon wird gebaut, bevor der Nutzer freigibt (`docs/ENTWURF.md` 6.6).
+Status: **freigegeben** (Nutzer, 04.12.2026; alle Vorschläge übernommen). Ergänzt den Steckbrief [`mond.md`](mond.md).
+Gebaut wird er in Teil 12b (`docs/PLAN.md`).
 
 ## Idee in einem Satz
 
@@ -128,13 +128,13 @@ kurzen Schub nach oben statt über das Attribut), und ob die Dunkelheit ohne Wä
 
 ## Wann bauen
 
-Braucht den Raumanzug (Teil 11) und Titan/Helium-3 (Teil 12). Vorschlag: als eigener **Teil 12b „Monddungeon und
+Braucht den Raumanzug (Teil 11) und Titan/Helium-3 (Teil 12). Als eigener **Teil 12b „Monddungeon und
 Kern“** nach den Rohstoffen, vor dem Mars (Teil 13). Gebaut in drei Schritten: (1) Struktur ohne Boss, (2) Kern mit
 Phase 1, (3) Phasen 2 und 3, Belohnung.
 
-## Offene Fragen an den Nutzer
+## Entscheidungen (04.12.2026)
 
-1. Thema passt? („Lavaröhre“ + abstrakter Ikosaeder „Kern“ mit Umlauf, Gezeiten, Finsternis)
-2. Schwierigkeit: etwa wie der Wither (Vorschlag), leichter (wie die Naga aus Twilight Forest) oder schwerer?
-3. Belohnung Schwerkraftgenerator für Schiffe/Stationen – einverstanden, oder lieber etwas anderes?
-4. Ein Kern je Dungeon und viele Dungeons (Vorschlag), oder nur **ein** einzigartiger Dungeon auf dem Mond?
+1. Thema: Lavaröhre und abstrakter Ikosaeder „Kern“ mit Umlauf, Gezeiten, Finsternis.
+2. Schwierigkeit etwa wie der Wither (300 Leben).
+3. Belohnung: Mondkern als Bauteil des Schwerkraftgenerators.
+4. Viele Dungeons, je einer mit eigenem Kern (etwa einer je 2.500 × 2.500 Blöcke).

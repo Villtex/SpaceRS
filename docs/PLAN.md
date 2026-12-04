@@ -170,6 +170,19 @@ Entwurf 7. Wird beim Start in Unterteile zerlegt.
   JEI und Jade optional.
 - **Fertig:** vom Neustart bis zum Mondflug ohne Befehle spielbar.
 
+## Teil 12b – Monddungeon und Kern (M6)
+
+Entwurf `docs/planeten/mond-dungeon.md` (freigegeben 04.12.2026). Braucht Raumanzug (Teil 11) sowie Titan und
+Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
+1. **Struktur** `spacers:lava_tube` ohne Boss: Einsturzloch, Röhre mit Spalten für den Mondsprung, Seitenkammern,
+   Siegelwand, Kuppel; nur im Mare, `random_spread` etwa einer je 2.500 × 2.500 Blöcke, der erste nahe am Nullpunkt,
+   keiner in den Polgebieten; Selenit, Siegel- und Kammerbasalt; Beutetabellen; `/locate` geht.
+2. **Kern mit Phase 1:** schwebender Boss (GeckoLib-Ikosaeder, 300 Leben, Bossleiste), Beschwörer-Block wie in
+   Twilight Forest, Heimbereich und Regeln gegen Ausnutzen, Trabanten mit Regolith-Geschossen.
+3. **Phasen 2 und 3, Belohnung:** Gezeitensog, Schwerkraft-Umkehr, Finsternis mit Schattensplittern; Mondkern als
+   Bauteil des Schwerkraftgenerators, Trophäe, Erfolg „Finsternis“; Kammer nach dem Sieg abbaubar.
+- **Fertig:** Dungeon finden, durchqueren, den Kern besiegen und den Mondkern mitnehmen – im Spiel gezeigt.
+
 ## Teil 13 – Weitere Himmelskörper (M6, wiederholt)
 
 - Je Himmelskörper ein eigener Teil (13a, 13b …) in einer mit dem Nutzer abgesprochenen Reihenfolge; jeder beginnt
@@ -203,6 +216,7 @@ Entwurf 7. Wird beim Start in Unterteile zerlegt.
 | 10 Mond | erledigt (04.12.2026), **M4**: Steckbrief `docs/planeten/mond.md` (freigegeben, Lebewesen-Schwerkraft Variante B). Dimension `spacers:moon` (−64…320) mit Vanilla-Rauschgenerator: Hochland y 64–92 mit Hügeln, Mare (dunkler Basalt unter Regolith, `continents` < −0,15), Krater aus eigener Dichtefunktion `spacers:craters` (drei Zellraster, 3–150 Blöcke Radius, Rand und flacher Boden, vom Seed abhängig; JUnit `CratersTest`), oben 3 Blöcke Regolith; neue Blöcke Regolith, Mondgestein, Mare-Basalt. Schiffe: 1,62 m/s², keine Luft; Grenze y 600, Anflugkugel 660, Umfang 30.000, Weltgrenze 30.000 (Werft per Mixin ausgenommen); Ausblenden schwarz. Lebewesen (Attribut-Modifikatoren beim Betreten, JUnit `LowGravityTest`): Schwerkraft ×1/6, Sprung 2 Blöcke, Fallschaden wie aus 1/6 der Höhe. Himmel schwarz mit Sternen auch am Tag, Sonne von Vanilla, Erde als feste Kugel 55° über Süd mit Phasen ([Bilder](bilder/teil10-mond.png), [Erdphasen Mittag/Mitternacht](bilder/teil10-erdphasen.png)). Am Server (RCON): Floß fliegt vom Systemraum in die Mondkugel (Äquator, +x) → Mond bei x 0, z −3,6, y 570, fällt mit genau 1,62 m/s² (Zuwachs 26 Blöcke je 80 Ticks) und landet auf dem Gelände, Kiste mit 5 Diamanten an Bord; über y 600 → Systemraum 690 Blöcke von der Mondmitte; Schwein im Mond: Schwerkraft 0,0132, Sprungkraft 0,247, sichere Fallhöhe 18,2, Fallschaden ×0,165; Weltgrenze Mond 30.000, Overworld unverändert. Im Spiel (echter Server + Client): **Overworld → Systemraum → Mond → Systemraum → Mond → Overworld** mit Pilot auf dem Sitz, Kiste mit 7 Diamanten am Ende noch da; Ankunft von +z bei x 7.372 (Länge 88°), von −z bei x −7.502 (−90°); Landung mit Strg; Sprung im Überleben 2,00 Blöcke, ≈ 1,7 s in der Luft; Fall aus 40 Blöcken 3 Schaden. Dabei gefunden und behoben: Schiffe fuhren in Chunks, deren Entities noch nicht ticken – Sitz und Mitfahrer blieben zurück; jetzt wartet das Schiff (danach 627 Blöcke Seitwärtsflug durch frische Chunks mit Pilot). Detailplan `docs/superpowers/plans/2026-12-04-teil10-mond.md`, Skill `planet-datapack`; Lücken in `docs/TODO.md` (u. a. Mare an der Oberfläche nicht dunkler) |
 | 11 Überleben | offen |
 | 12 Fortschritt | offen |
+| 12b Monddungeon und Kern | offen (Entwurf `docs/planeten/mond-dungeon.md` freigegeben) |
 | 13 Weitere Himmelskörper | offen (Steckbriefe fehlen) |
 | 14 Optionales | offen |
 | 15 Feinschliff, Release | offen |
