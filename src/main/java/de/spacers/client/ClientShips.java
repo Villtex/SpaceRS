@@ -14,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -61,6 +62,20 @@ public final class ClientShips {
         for (Entry e : SHIPS.values()) {
             e.prev = e.cur;
             e.cur = e.ship.pose();
+        }
+        animate(Minecraft.getInstance());
+    }
+
+    /**
+     * Vanilla animates random blocks around the player only (torch flames, smoke, dripping): do the same around the
+     * player's spot on each nearby ship. The particles land in the yard and {@code ParticleMixin} moves them to the ship.
+     */
+    private static void animate(Minecraft mc) {
+        if (mc.level == null || mc.player == null || mc.isPaused()) return;
+        for (Entry e : SHIPS.values()) {
+            Vec3 p = e.ship.toYard(e.cur, mc.player.position());
+            if (!AABB.encapsulatingFullBlocks(e.ship.min(), e.ship.max()).inflate(32).contains(p)) continue;
+            mc.level.animateTick(Mth.floor(p.x), Mth.floor(p.y), Mth.floor(p.z));
         }
     }
 

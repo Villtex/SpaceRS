@@ -80,7 +80,8 @@ Client `ClientShips.at/toWorld/yawAt`.
 | Reichweite, `stillValid` | `PlayerMixin` (`isWithinBlockInteractionRange`, nur `ServerLevel`) | einzige Server-Prüfung für Klicks, Abbauen, Block-Auswahl und Menüs (`Container.stillValidBlockEntity`, `AbstractContainerMenu.stillValid`) |
 | Sounds/Level-Events senden | `PlayerListMixin` (`broadcast`) | Abstand zu den Spielern ab Weltposition |
 | Sounds abspielen | `ClientLevelMixin` (privates `playSound(DDD…J)`), `SoundEngineMixin` | sonst Verzögerung `Abstand/40` s und Ton 27 Mio. Blöcke weit weg |
-| Partikel | `ParticleMixin` (TAIL `<init>(ClientLevel,DDD)`) | Abbau-Partikel, Risse |
+| Partikel | `ClientLevelMixin` (`doAddParticle`), `ParticleMixin` (TAIL `<init>(ClientLevel,DDD)`) | `doAddParticle` verwirft Partikel > 32 Blöcke von der Kamera (an der Werft-Position gemessen!) → vorher umleiten; `ParticleMixin` für direkt erzeugte (Abbau-Partikel, Risse) |
+| Fackelflammen, Rauch, Tropfen | `ClientShips.animate` (je Client-Tick) | Vanilla ruft `level.animateTick` nur um den Spieler: pro Schiff in Reichweite mit der Spielerposition in Werft-Koordinaten aufrufen |
 | Drops, XP | `ServerLevelMixin` (`addFreshEntity`) | Entity an die Weltposition |
 | Kistendeckel | `ContainerOpenersCounterMixin` | `recheckOpeners` sucht Spieler um die Werft-Position, zählt 0 → Deckel klemmt |
 | Ausrichtung beim Setzen | `ServerPlayerGameModeMixin`, `MultiPlayerGameModeMixin` (`useItemOn`) | `yRot − Schiffsgierwinkel` während des Aufrufs, danach zurück |

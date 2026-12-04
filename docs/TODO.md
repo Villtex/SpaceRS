@@ -43,8 +43,8 @@ Nach Thema; erledigte Punkte löschen.
   Mit Kollision (Teil 4) gegen Entities an der Weltposition prüfen.
 - Kein Abbau-Riss (Zerstörungsfortschritt) auf Schiffsblöcken: Vanilla zeichnet ihn in der Werft. Im Schiffs-Renderer
   mit `crumbling`-Rendertyp nachziehen.
-- Partikel aus der Werft werden nur verschoben, ihre Geschwindigkeit nicht mitgedreht; `animateTick` (Fackelflammen,
-  Rauch) läuft nur um den Spieler, nicht auf dem Schiff.
+- Partikel aus der Werft werden nur verschoben, ihre Geschwindigkeit nicht mitgedreht (bei gerichteten Partikeln wie
+  Triebwerksflammen nachziehen).
 - Sounds im Spiel nicht gehört (Container ohne Audio), nur der Code-Pfad.
 - Blickrichtung beim Setzen: Client nimmt die Lage des letzten Ticks, Server die aktuelle; bei schneller Drehung nahe
   45° kann die Vorhersage kurz anders ausgerichtet sein, der Server korrigiert.
