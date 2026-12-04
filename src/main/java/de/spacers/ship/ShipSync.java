@@ -53,8 +53,8 @@ public final class ShipSync {
                     Math.max(ship.max().getZ() - ship.anchor().getZ(), ship.anchor().getZ() - ship.min().getZ()));
             double dx = player.getX() - ship.pose().x(), dz = player.getZ() - ship.pose().z();
             if (dx * dx + dz * dz > (double) (range + reach) * (range + reach)) continue;
-            for (int cx = ship.min().getX() >> 4; cx <= ship.max().getX() >> 4; cx++)
-                for (int cz = ship.min().getZ() >> 4; cz <= ship.max().getZ() >> 4; cz++) {
+            for (int cx = ship.minChunk().x(); cx <= ship.maxChunk().x(); cx++)
+                for (int cz = ship.minChunk().z(); cz <= ship.maxChunk().z(); cz++) {
                     long pos = ChunkPos.pack(cx, cz);
                     if (had.contains(pos)) {
                         now.add(pos);

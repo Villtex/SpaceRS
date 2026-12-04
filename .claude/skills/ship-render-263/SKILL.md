@@ -25,6 +25,9 @@ Werft-Bereich: `Shipyard.isYardChunk(cx, cz)` (x ab Werft − 1 Platz, z ± 8 Ch
   `player.connection.chunkSender.markChunkPendingToSend(levelChunk)` (Chunk aus `level.getChunkSource().getChunkNow`),
   abmelden `chunkSender.dropChunk(player, chunkPos)` (schickt `ClientboundForgetLevelChunkPacket`).
 - Ohne den `isChunkTracked`-Mixin kämen Block-Änderungen nicht an (`ChunkMap.getPlayers(pos, false)` fragt ihn).
+- Gesendet und geladen werden `Ship.minChunk()..maxChunk()` (Ausdehnung ± 1 Block): reicht das Schiff bis an eine
+  Chunk-Grenze, braucht der Client den Nachbar-Chunk für Licht und Flächen-Culling, sonst sind die Außenflächen dort
+  schwarz (Licht 0).
 - Reichweite: Server-Sichtweite · 16 + Schiffsradius um die Lage. Pro Spieler `WeakHashMap<ServerPlayer, LongSet>`.
 - Werft-Chunks sind forceloaded (Teil 1), also sofort sendbar. Der Sender schickt nach Nähe zum Spieler sortiert:
   Werft-Chunks kommen bei vielen offenen Chunks zuletzt.

@@ -159,8 +159,8 @@ public final class Shipyard {
     }
 
     private static void forceChunks(ServerLevel level, Ship ship, boolean add) {
-        for (int cx = ship.min().getX() >> 4; cx <= ship.max().getX() >> 4; cx++)
-            for (int cz = ship.min().getZ() >> 4; cz <= ship.max().getZ() >> 4; cz++)
+        for (int cx = ship.minChunk().x(); cx <= ship.maxChunk().x(); cx++)
+            for (int cz = ship.minChunk().z(); cz <= ship.maxChunk().z(); cz++)
                 TICKETS.forceChunk(level, ship.anchor(), cx, cz, add, true);
     }
 }

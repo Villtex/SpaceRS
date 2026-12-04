@@ -30,8 +30,12 @@ Nach Thema; erledigte Punkte löschen.
   sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
 - Entities in der Werft (Items, Mobs auf dem Schiff) werden nicht in Schiffslage gezeichnet (Teil 4).
 - Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler).
-- Außenflächen am Rand eines Werft-Chunks sind schwarz (z. B. Südseite des Floßes): der Nachbar-Chunk mit dem Licht
-  wird nicht geschickt (`ShipSync` schickt nur `min>>4..max>>4`). Einen Chunk Rand mitschicken (und laden).
+- Werft-Blöcke außerhalb von `min..max` eines Schiffs werden nicht gezeichnet, verdecken aber die Außenflächen des
+  Schiffs und sind anklickbar (im Test durch ein zu weites `fill` passiert). Bei normaler Nutzung kommt dort nichts hin;
+  mit Bauen über den Rand hinaus (Schiff wächst) in Teil 4/5 `min/max` mitwachsen lassen.
+- Zu prüfen: Nach `disassemble` + `assemble` im selben Tick ohne Spieler (Chunks nur per `forceload`, gleich wieder
+  entladen) blieb am alten Ort ein Licht-„Schatten“ auf dem Boden. Vermutlich gespeichert, bevor das Licht fertig war;
+  mit Spieler in der Nähe nachstellen.
 
 ## Klicks und Bauen (Teil 3)
 

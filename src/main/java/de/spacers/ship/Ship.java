@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -35,6 +36,15 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
 
     public Ship withSpin(float spin) {
         return new Ship(plot, anchor, min, max, pose, spin);
+    }
+
+    /** Chunks holding the ship's blocks and the blocks right next to them (their light and faces show at the edge). */
+    public ChunkPos minChunk() {
+        return new ChunkPos((min.getX() - 1) >> 4, (min.getZ() - 1) >> 4);
+    }
+
+    public ChunkPos maxChunk() {
+        return new ChunkPos((max.getX() + 1) >> 4, (max.getZ() + 1) >> 4);
     }
 
     /** Offset of a shipyard block centre from the anchor block centre. */
