@@ -25,13 +25,19 @@ import net.minecraft.world.level.Level;
  * {@code space_boundary}; its surface x/z maps onto the sphere with {@code circumference} ({@link SphereMap}).
  * {@code gravity} (m/s^2) and {@code air_density} (1 = Earth) act on ships in that dimension; living beings there fall
  * with {@code gravity} too and jump {@code jump_height} blocks high (vanilla jump without it). Living beings can breathe
- * its air if it is {@code breathable} and at least half as thick as on the ground ({@link #thickness}).
+ * its air if it is {@code breathable} and at least half as thick as on the ground ({@link #thickness}). Its surface has
+ * {@code temperature} (°C, by day and by night; none = vanilla, no effect).
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
         double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
-        double period, double phase, int color, double ring, Optional<Double> jumpHeight, boolean breathable) {
+        double period, double phase, int color, double ring, Optional<Double> jumpHeight, boolean breathable,
+        Optional<Temperature> temperature) {
     public static final ResourceKey<Registry<CelestialBody>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "celestial_body"));
+
+    private static final Codec<Temperature> TEMPERATURE_CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.DOUBLE.fieldOf("day").forGetter(Temperature::day),
+            Codec.DOUBLE.fieldOf("night").forGetter(Temperature::night)).apply(i, Temperature::new));
 
     public static final Codec<CelestialBody> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceKey.codec(Registries.DIMENSION).optionalFieldOf("dimension").forGetter(CelestialBody::dimension),
@@ -48,8 +54,25 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(CelestialBody::color),
             Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(CelestialBody::ring),
             Codec.DOUBLE.optionalFieldOf("jump_height").forGetter(CelestialBody::jumpHeight),
-            Codec.BOOL.optionalFieldOf("breathable", false).forGetter(CelestialBody::breathable)
+            Codec.BOOL.optionalFieldOf("breathable", false).forGetter(CelestialBody::breathable),
+            TEMPERATURE_CODEC.optionalFieldOf("temperature").forGetter(CelestialBody::temperature)
     ).apply(i, CelestialBody::new));
+
+    /** Surface temperature in °C at noon ({@code day}) and at midnight ({@code night}). */
+    public record Temperature(double day, double night) {
+        /** System space at Earth's distance from the sun is this warm, kelvin; closer in it rises with 1/sqrt(distance). */
+        static final double EARTH_KELVIN = 278, EARTH_DISTANCE = 50_000;
+
+        /** At {@code daylight} 0 (night) to 1 (full day). */
+        public double at(double daylight) {
+            return night + (day - night) * daylight;
+        }
+
+        /** °C in system space at {@code distance} blocks from the sun's centre. */
+        public static double space(double distance) {
+            return EARTH_KELVIN * Math.sqrt(EARTH_DISTANCE / Math.max(distance, 1)) - 273.15;
+        }
+    }
 
     /** The system space dimension (docs/ENTWURF.md 6.1). */
     public static final ResourceKey<Level> SYSTEM = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "system"));

@@ -82,6 +82,7 @@
   "item.spacers.oxygen_tank": "Sauerstoffflasche",
   "block.spacers.titanium_engine": "Titan-Raketentriebwerk",
   "block.spacers.titanium_fuel_tank": "Titan-Treibstofftank",
+  "block.spacers.heat_shield": "Hitzeschild",
   "block.spacers.battery": "Akku",
   "block.spacers.battery.status": "Akku %s / %s FE",
   "block.spacers.cable": "Stromkabel",

@@ -96,6 +96,9 @@ public final class Content {
     // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank
     public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine", p -> new EngineBlock(p, 500_000, 4), Content::metal);
     public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), Content::metal);
+    /** Ceramic tiles on a titanium frame: does not burn on re-entry (block tag spacers:heat_shield, Teil 11b). */
+    public static final DeferredBlock<Block> HEAT_SHIELD = BLOCKS.registerSimpleBlock("heat_shield", () -> BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK).strength(3, 6).sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops());
 
     // moon surface (docs/planeten/mond.md)
     public static final DeferredBlock<Block> REGOLITH = BLOCKS.registerSimpleBlock("regolith",
@@ -183,6 +186,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(FUEL_PORT);
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
         ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
+        ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
         ITEMS.registerSimpleBlockItem(MOON_IRON_ORE);
         ITEMS.registerSimpleBlockItem(ILMENITE_ORE);
         ITEMS.registerSimpleBlockItem(HELIUM3_REGOLITH);

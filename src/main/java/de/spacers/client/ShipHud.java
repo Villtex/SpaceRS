@@ -4,10 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.life.Heat;
 import de.spacers.life.SpaceSuitItem;
 import de.spacers.ship.AssistPayload;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
+import de.spacers.ship.Reentry;
 import de.spacers.ship.Seat;
 import de.spacers.ship.TransitionPayload;
 import net.minecraft.util.Util;
@@ -49,16 +51,32 @@ public final class ShipHud {
     private static final long FADE_MS = 1500;
     private static long fadeStart = -FADE_MS;
     private static int fadeColor;
+    /** Re-entry glow at the screen edges until then (ms). */
+    private static long plasmaEnd;
+    private static final int PLASMA = 0xFF7A2E, COLD = 0xFF7BD4FF;
 
     private ShipHud() {}
 
     static void receiveTransition(TransitionPayload payload, IPayloadContext context) {
         fadeStart = Util.getMillis();
-        fadeColor = payload.glow() ? 0xFFFFFF : 0;
+        fadeColor = payload.reentry() ? PLASMA : payload.glow() ? 0xFFFFFF : 0;
+        if (payload.reentry()) plasmaEnd = fadeStart + Reentry.TICKS * 50L;
     }
 
     static void renderFade(GuiGraphicsExtractor g, DeltaTracker delta) {
-        long t = Util.getMillis() - fadeStart;
+        long now = Util.getMillis(), t = now - fadeStart;
+        if (now < plasmaEnd) {
+            // flickering bands, strongest at the edge, fading out over the last second
+            double strength = Math.min(1, (plasmaEnd - now) / 1000.0) * (0.75 + 0.25 * Math.sin(now / 37.0) * Math.sin(now / 89.0));
+            int w = g.guiWidth(), h = g.guiHeight(), bands = 14, step = 4;
+            for (int i = 0; i < bands; i++) {
+                int a = (int) (150 * strength * (1 - (double) i / bands)) << 24 | PLASMA, o = i * step;
+                g.fill(o, o, w - o, o + step, a);
+                g.fill(o, h - o - step, w - o, h - o, a);
+                g.fill(o, o + step, o + step, h - o - step, a);
+                g.fill(w - o - step, o + step, w - o, h - o - step, a);
+            }
+        }
         if (t >= FADE_MS) return;
         int alpha = (int) (255 * (1 - (double) t / FADE_MS));
         g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24 | fadeColor);
@@ -129,7 +147,18 @@ public final class ShipHud {
     /** Oxygen of the worn space suit and the bottles carried, right of the hotbar: bar and time left, or that the suit is not complete. */
     static void renderOxygen(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null || mc.level == null) return;
+        Font font = mc.font;
+        int w = 92, x = g.guiWidth() / 2 + 91 + 6, y = g.guiHeight() - 17; // right of the hotbar
+        Double temp = Heat.temperature(mc.level, mc.player.position());
+        if (temp != null) { // above the oxygen box
+            boolean ok = Heat.bearable(temp, SpaceSuitItem.isWornFully(mc.player));
+            String value = String.format("%+.0f °C", temp);
+            g.fill(x, y - 15, x + w, y - 2, EDGE);
+            g.fill(x + 1, y - 14, x + w - 1, y - 3, BG);
+            g.text(font, "T", x + 4, y - 12, MUTED, false);
+            g.text(font, value, x + w - 4 - font.width(value), y - 12, ok ? TEXT : temp < 0 ? COLD : RED, false);
+        }
         Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         if (suit == null) return;
         int oxygen = suit, capacity = SpaceSuitItem.CAPACITY;
@@ -138,8 +167,6 @@ public final class ShipHud {
                 oxygen += s.getOrDefault(Content.OXYGEN.get(), 0);
                 capacity += SpaceSuitItem.CAPACITY;
             }
-        Font font = mc.font;
-        int w = 92, x = g.guiWidth() / 2 + 91 + 6, y = g.guiHeight() - 17; // right of the hotbar
         g.fill(x, y, x + w, y + 13, EDGE);
         g.fill(x + 1, y + 1, x + w - 1, y + 12, BG);
         g.text(font, "O₂", x + 4, y + 3, MUTED, false);

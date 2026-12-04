@@ -1,0 +1,23 @@
+package de.spacers.ship;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class TemperatureTest {
+    @Test
+    void spaceIsMildAtEarthAndHotAtMercury() {
+        assertEquals(5, CelestialBody.Temperature.space(50_000), 1); // Earth's distance
+        assertEquals(59, CelestialBody.Temperature.space(35_000), 1); // Venus: a suit holds it (up to 150)
+        assertEquals(166, CelestialBody.Temperature.space(20_000), 1); // Mercury: too hot for the suit
+        assertEquals(529, CelestialBody.Temperature.space(6_000), 1); // sun's surface
+    }
+
+    @Test
+    void moonSwingsBetweenDayAndNight() {
+        CelestialBody.Temperature moon = new CelestialBody.Temperature(120, -170);
+        assertEquals(120, moon.at(1), 1e-9);
+        assertEquals(-170, moon.at(0), 1e-9);
+        assertEquals(-25, moon.at(0.5), 1e-9);
+    }
+}

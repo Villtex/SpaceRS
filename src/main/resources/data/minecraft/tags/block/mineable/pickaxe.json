@@ -19,6 +19,7 @@
     "spacers:titanium_fuel_tank",
     "spacers:battery",
     "spacers:cable",
-    "spacers:selenite"
+    "spacers:selenite",
+    "spacers:heat_shield"
   ]
 }

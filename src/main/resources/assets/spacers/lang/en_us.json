@@ -82,6 +82,7 @@
   "item.spacers.oxygen_tank": "Oxygen Bottle",
   "block.spacers.titanium_engine": "Titanium Rocket Engine",
   "block.spacers.titanium_fuel_tank": "Titanium Fuel Tank",
+  "block.spacers.heat_shield": "Heat Shield",
   "block.spacers.battery": "Battery",
   "block.spacers.battery.status": "Battery %s / %s FE",
   "block.spacers.cable": "Power Cable",

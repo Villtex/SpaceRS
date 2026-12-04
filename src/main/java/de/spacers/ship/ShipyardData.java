@@ -32,6 +32,9 @@ public class ShipyardData extends SavedData {
     /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
     final Map<Integer, ShipPhysics.Body> bodies = new HashMap<>();
 
+    /** Ticks of re-entry each ship has left ({@link Reentry}, not saved). */
+    final Map<Integer, Integer> reentry = new HashMap<>();
+
     /** Who flies a ship this tick: set by its {@link Seat}, cleared after the tick (not saved). */
     final Map<Integer, Control> controls = new HashMap<>();
 

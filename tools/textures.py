@@ -1023,6 +1023,23 @@ def eggs():
         (a / f"models/item/{item}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{item}"}}, indent=2) + "\n")
 
 
+def heat_shield():
+    """Teil 11b: black ceramic tiles (like a shuttle's belly) in a thin titanium frame."""
+    rnd = random.Random(31)
+    t = Tex(fill="b9c2cc")
+    t.rect(0, 0, S - 1, 0, "dfe6ee").rect(0, 0, 0, S - 1, "dfe6ee").rect(0, S - 1, S - 1, S - 1, "6f7a87").rect(S - 1, 0, S - 1, S - 1, "6f7a87")
+    for ty in range(2):
+        for tx in range(2):
+            x0, y0 = 2 + tx * 14, 2 + ty * 14
+            base = rnd.choice(("1d1f23", "202328", "1a1c20"))
+            t.rect(x0, y0, x0 + 13, y0 + 13, base)
+            t.rect(x0, y0, x0 + 13, y0, "3a3e45").rect(x0, y0, x0, y0 + 13, "3a3e45")
+            t.rect(x0, y0 + 13, x0 + 13, y0 + 13, "0e0f12").rect(x0 + 13, y0, x0 + 13, y0 + 13, "0e0f12")
+            for _ in range(6):  # scorch specks
+                t.px(rnd.randrange(x0 + 2, x0 + 12), rnd.randrange(y0 + 2, y0 + 12), rnd.choice(("2b2e34", "15171a")))
+    t.save("block/heat_shield")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -1040,3 +1057,4 @@ if __name__ == "__main__":
     dungeon()
     mobs()
     eggs()
+    heat_shield()

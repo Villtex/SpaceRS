@@ -9,6 +9,7 @@
   "space_boundary": 600,
   "circumference": 30000,
   "jump_height": 2.0,
+  "temperature": {"day": 120, "night": -170},
   "period": 165600,
   "phase": 90,
   "color": "#A8A8A8"

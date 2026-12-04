@@ -113,9 +113,11 @@ public final class Space {
         for (int cx = -r; cx <= r; cx++) for (int cz = -r; cz <= r; cz++) to.getChunk(centre.x() + cx, centre.z() + cz);
 
         CelestialBody body = CelestialBody.of(to);
+        boolean reentry = body != null && body.airDensity() > 0 && from.dimension() == CelestialBody.SYSTEM;
         if (body == null) body = CelestialBody.of(from);
-        TransitionPayload fade = new TransitionPayload(body != null && body.airDensity() > 0);
+        TransitionPayload fade = new TransitionPayload(body != null && body.airDensity() > 0, reentry);
         Ship moved = Shipyard.transfer(from, ship, to, pose);
+        if (reentry) ShipyardData.get(to).reentry.put(moved.plot(), Reentry.TICKS);
         ShipyardData.get(to).lastPoses.put(moved.plot(), pose); // riders are carried from the first tick there
         Vec3 offset = Vec3.atLowerCornerOf(moved.anchor().subtract(ship.anchor()));
         for (Entity e : riders) {

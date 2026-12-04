@@ -23,6 +23,7 @@
     "spacers:cable",
     "spacers:selenite",
     "spacers:seal_basalt",
-    "spacers:chamber_basalt"
+    "spacers:chamber_basalt",
+    "spacers:heat_shield"
   ]
 }

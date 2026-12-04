@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": "minecraft:brick",
+    "T": "spacers:titanium_ingot"
+  },
+  "pattern": [
+    "BBB",
+    "TTT"
+  ],
+  "result": {
+    "id": "spacers:heat_shield",
+    "count": 4
+  }
+}

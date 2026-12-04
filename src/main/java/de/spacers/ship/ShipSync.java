@@ -36,6 +36,7 @@ public final class ShipSync {
             Pose last = data.lastPoses.put(ship.plot(), ship.pose());
             if (last != null && !last.equals(ship.pose())) carry(level, ship, last);
         }
+        Reentry.tick(level, data);
         Space.tick(level, data);
         data.lastPoses.keySet().removeIf(id -> data.get(id) == null);
         data.controls.forEach((id, c) -> {
