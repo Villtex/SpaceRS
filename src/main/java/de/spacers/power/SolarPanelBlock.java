@@ -14,21 +14,39 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
- * A flat solar panel: makes up to {@link #PEAK} FE a tick in sunlight and pushes it straight into the machines next to it
+ * A standing solar panel (base, post with junction box, cell array tilted toward FACING): makes up to {@link #PEAK} FE a tick in sunlight and pushes it straight into the machines next to it
  * (no storage of its own, no cables: put panels against the machine).
  */
 public class SolarPanelBlock extends Block implements EntityBlock {
     public static final int PEAK = 20;
-    private static final VoxelShape SHAPE = Block.column(16, 0, 6);
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final VoxelShape SHAPE = Shapes.or(Block.column(10, 0, 2), Block.column(3, 2, 10), Block.column(16, 9, 15));
 
     public SolarPanelBlock(Properties p) {
         super(p);
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+        b.add(FACING);
+    }
+
+    /** The cells face the player who places it. */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override

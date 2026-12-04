@@ -187,6 +187,16 @@ def solar_panel():
     s = Tex().panel(rivets=False)  # side of the thin panel (only the top 6 of 16 px show)
     s.rect(0, 0, 31, 3, "2a4f7a").rect(0, 0, 31, 0, "3f6fa3")
     s.save("block/solar_panel_side")
+    b = Tex().panel(rivets=False)  # underside of the cell array: frame with cross struts and a cable duct
+    b.rect(3, 15, 28, 16, EDGE).rect(15, 3, 16, 28, EDGE).rect(3, 15, 28, 15, SEAM).rect(15, 3, 15, 28, SEAM)
+    b.rect(12, 12, 19, 19, RECESS).frame(12, 12, 19, 19, HI)
+    b.save("block/solar_panel_back")
+    m = Tex(fill=FACE)  # post and junction box: dark metal with a status LED and cable gland
+    for y in range(0, S, 4):
+        m.rect(0, y, S - 1, y, SEAM)
+    m.rect(0, 0, 0, S - 1, HI).rect(S - 1, 0, S - 1, S - 1, EDGE)
+    m.rect(10, 8, 21, 23, RECESS).frame(10, 8, 21, 23, EDGE).rect(13, 11, 14, 12, GREEN).rect(17, 18, 18, 21, DEEP)
+    m.save("block/solar_panel_post")
 
 
 def machines():

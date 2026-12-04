@@ -4,7 +4,7 @@ Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken
 ins All und zu anderen Planeten fliegen.
 
 **Stand:** Teil 12a (Grundkette) erledigt: Alles bis zum Mondflug ist herstellbar – Rezepte für Schiffsblöcke,
-Raumanzug und Sauerstofferzeuger, Solarpanel (Strom bei Tag), Elektrolyseur als 3×3×3-Multiblock wie in SQ-Nuclear
+Raumanzug und Sauerstofferzeuger, stehendes Solarpanel (Strom bei Tag, [Bild](docs/bilder/teil12a-solarpanels.png)), Elektrolyseur als 3×3×3-Multiblock wie in SQ-Nuclear
 (Wasser + Strom → Raketentreibstoff, Eimer an den Anschlüssen, [Bild](docs/bilder/teil12a-elektrolyseur.png)),
 Sauerstofferzeuger braucht Strom; Fortschritte von „Eisen“ bis „Ein kleiner Schritt“ schalten die Rezepte frei.
 Offen: Teil 12c (Mondrohstoffe, Titan, JEI/Jade), 11b (Temperatur, Hitzeschild).

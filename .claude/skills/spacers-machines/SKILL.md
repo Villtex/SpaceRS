@@ -44,6 +44,15 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Block-Entity nur zum Ticken: `new BlockEntity(TYPE, pos, state) {}`; Ticker als Methodenreferenz auf
   `(Level, BlockPos, BlockState, BlockEntity)`.
 
+## Stehende Modelle aus Elementen (Solarpanel)
+
+- Blockmodell mit `elements`, geneigtes Teil per `"rotation": {"angle": -22.5, "axis": "x", "origin": […]}`;
+  22,5°-Schritte sind sicher. Vorzeichen: bei `-22.5` um x zeigt die Oberseite nach Norden (Modell bei y = 0 =
+  `facing=north`); Blockstate dreht mit `y` 90/180/270 für east/south/west. Ergebnis immer im Client ansehen
+  (von vorn und hinten), das Vorzeichen war beim ersten Versuch falsch.
+- Modell im laufenden Client neu laden: `./gradlew processResources`, dann `F3+T` (≈ 30 s mit Software-Renderer).
+- Form (`getShape`) grob aus wenigen `Block.column`-Kästen, nicht genau dem geneigten Teil nach.
+
 ## Prüfen per RCON (Skill `server-tests-263`)
 
 - Aufbau mit einem kleinen Python-Skript erzeugen (Layout → `setblock`-Zeilen), in Bash `mapfile -t C < cmds;

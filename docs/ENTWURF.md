@@ -356,7 +356,7 @@ gebaut wird; korrigierbar.
   Weltgrenze als innen. Ausblenden beim Wechsel schwarz statt weiß, wenn der Körper keine Luft hat. Freie Schiffe
   bewegen sich nur in Chunks, deren Entities schon ticken (sonst bleiben Sitz und Mitfahrer zurück).
 - **Grundkette (04.12.2026, Teil 12a):** Teil 12 geteilt in 12a (bis zum Mondflug) und 12c (Mondrohstoffe, Titan, vor
-  12b). Strom in FE über die NeoForge-Transfer-API. Solarpanel: bis 20 FE/Tick nach Himmelslicht (wie der
+  12b). Strom in FE über die NeoForge-Transfer-API. Solarpanel (stehendes Modell mit geneigtem Zellenfeld, zum Setzenden ausgerichtet; Nutzerwunsch): bis 20 FE/Tick nach Himmelslicht (wie der
   Tageslichtsensor: nachts 0, Regen weniger), gibt direkt an angrenzende Maschinen ab; Abstand zur Sonne zählt erst ab
   Mars. Treibstoff = Elektrolyse von Wasser (dieselbe Kette später mit Mondeis): 1 mB Wasser + 40 FE → 1 mB.
   Elektrolyseur als Multiblock wie die großen Maschinen in SQ-Nuclear (Nutzerwunsch 04.12.2026): 3×3×3 aus
