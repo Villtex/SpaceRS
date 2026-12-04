@@ -7,6 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -69,6 +71,26 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         AABB box = yardBox();
         return yard.x >= box.minX && yard.x <= box.maxX && yard.z >= box.minZ && yard.z <= box.maxZ
                 && yard.y >= box.minY && yard.y <= box.maxY + RIDE_HEIGHT;
+    }
+
+    /** World area around the ship at {@code pose} that holds every entity it {@link #carries}. */
+    public AABB rideArea(Pose pose) {
+        int r = reach() + 2;
+        AABB box = yardBox();
+        return new AABB(pose.x() - r, pose.y() + box.minY - anchor.getY() - 1, pose.z() - r,
+                pose.x() + r, pose.y() + box.maxY - anchor.getY() + RIDE_HEIGHT + 1, pose.z() + r);
+    }
+
+    /** Moves an entity riding the ship from where it was at pose {@code from} to the same spot at {@code to}. */
+    public void carry(Entity e, Pose from, Pose to) {
+        Vec3 yard = toYard(from, e.position());
+        if (!carries(yard)) return;
+        float turn = to.yaw() - from.yaw();
+        e.setPos(toWorld(to, yard));
+        e.setYRot(e.getYRot() + turn);
+        e.setYHeadRot(e.getYHeadRot() + turn);
+        if (e instanceof LivingEntity living) living.yBodyRot += turn;
+        e.setDeltaMovement(e.getDeltaMovement().yRot((float) Math.toRadians(-turn)));
     }
 
     /**

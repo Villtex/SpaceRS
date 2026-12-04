@@ -10,10 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -54,23 +52,15 @@ public final class ShipSync {
      */
     private static void carry(ServerLevel level, Ship ship, Pose last) {
         boolean jump = Ship.isJump(last, ship.pose());
-        float turn = ship.pose().yaw() - last.yaw();
-        int r = ship.reach() + 2;
-        AABB box = ship.yardBox();
-        AABB area = new AABB(last.x() - r, last.y() + box.minY - ship.anchor().getY() - 1, last.z() - r,
-                last.x() + r, last.y() + box.maxY - ship.anchor().getY() + 4, last.z() + r);
-        for (Entity e : level.getEntities((Entity) null, area, e -> !e.isPassenger() && (jump || !(e instanceof Player)))) {
-            Vec3 yard = ship.toYard(last, e.position());
-            if (!ship.carries(yard)) continue;
-            Vec3 to = ship.toWorld(ship.pose(), yard);
-            if (e instanceof ServerPlayer player) {
-                player.connection.teleport(to.x, to.y, to.z, player.getYRot() + turn, player.getXRot());
+        for (Entity e : level.getEntities((Entity) null, ship.rideArea(last), e -> !e.isPassenger())) {
+            if (!(e instanceof ServerPlayer player)) {
+                ship.carry(e, last, ship.pose());
                 continue;
             }
-            e.setPos(to);
-            e.setYRot(e.getYRot() + turn);
-            e.setYHeadRot(e.getYHeadRot() + turn);
-            e.setDeltaMovement(e.getDeltaMovement().yRot((float) Math.toRadians(-turn)));
+            Vec3 yard = ship.toYard(last, player.position());
+            if (!jump || !ship.carries(yard)) continue;
+            Vec3 to = ship.toWorld(ship.pose(), yard);
+            player.connection.teleport(to.x, to.y, to.z, player.getYRot() + ship.pose().yaw() - last.yaw(), player.getXRot());
         }
     }
 

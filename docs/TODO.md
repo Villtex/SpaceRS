@@ -10,7 +10,6 @@ Nach Thema; erledigte Punkte löschen.
 
 - Zusammensetzen/Zerlegen ohne Nachbar- und Form-Updates (`Shipyard.FLAGS`): Wasser fließt nicht von selbst in die
   Lücke, Zäune/Mauern am Rand verbinden sich nicht neu, geplante Ticks (Repeater, Beobachter) gehen verloren.
-- Entities auf dem Floß (Spieler, Items, Mobs) werden noch nicht mitgenommen (Teil 4).
 - Schiffs-ID = Platznummer je Dimension; frei gewordene Nummern werden wiederverwendet. Beim Dimensionswechsel
   (Teil 8) neu überlegen.
 - Flood-Fill nimmt alles Zusammenhängende außer Luft, Flüssigkeiten und Unzerstörbarem: ein Floß auf dem Boden
@@ -28,8 +27,8 @@ Nach Thema; erledigte Punkte löschen.
   Schiff bewegt; bei vielen Schiffen auf Nähe beschränken und kompakter kodieren.
 - Die Werft liegt in der Overworld innerhalb der Vanilla-Weltgrenze (27 Mio.): Ein Spieler, der dorthin teleportiert,
   sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
-- Entities in der Werft (Items, Mobs auf dem Schiff) werden nicht in Schiffslage gezeichnet (Teil 4).
-- Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler).
+- Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler); ein Spieler auf
+  dem Schiff wartet so lange in der Luft (Teil 4, `EntityMixin`).
 - Werft-Blöcke außerhalb von `min..max` eines Schiffs werden nicht gezeichnet, verdecken aber die Außenflächen des
   Schiffs und sind anklickbar (im Test durch ein zu weites `fill` passiert). Bei normaler Nutzung kommt dort nichts hin;
   mit Bauen über den Rand hinaus (Schiff wächst) in Teil 4/5 `min/max` mitwachsen lassen.
@@ -39,8 +38,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Klicks und Bauen (Teil 3)
 
-- Setzen prüft nur Entities in der Werft: man kann einen Block in sich selbst setzen (Kamera steckt dann im Block).
-  Mit Kollision (Teil 4) gegen Entities an der Weltposition prüfen.
 - Kein Abbau-Riss (Zerstörungsfortschritt) auf Schiffsblöcken: Vanilla zeichnet ihn in der Werft. Im Schiffs-Renderer
   mit `crumbling`-Rendertyp nachziehen.
 - Partikel aus der Werft werden nur verschoben, ihre Geschwindigkeit nicht mitgedreht (bei gerichteten Partikeln wie
@@ -48,3 +45,24 @@ Nach Thema; erledigte Punkte löschen.
 - Sounds im Spiel nicht gehört (Container ohne Audio), nur der Code-Pfad.
 - Blickrichtung beim Setzen: Client nimmt die Lage des letzten Ticks, Server die aktuelle; bei schneller Drehung nahe
   45° kann die Vorhersage kurz anders ausgerichtet sein, der Server korrigiert.
+
+## Mitfahren und Kollision (Teil 4)
+
+- Der Server prüft Spieler nicht gegen Schiffsblöcke (`EntityMixin` überspringt `ServerPlayer`): ein veränderter
+  Client könnte durch Schiffswände laufen. Grund: die Schiffslage des Servers ist der des Clients um die Latenz voraus,
+  die Vanilla-Prüfung gäbe an Wänden „moved wrongly“. Lösung später: Bewegungspakete mit Position relativ zum Schiff.
+- Mitfahren gilt für alles im Kasten des Schiffs plus 3 Blöcke darüber (`Ship.carries`), nicht für den Rumpf: wer in
+  einem U-förmigen Schiff auf dem Boden steht, fährt mit.
+- Blockeigenschaften unter den Füßen kommen aus der Welt, nicht vom Schiff: Reibung (Eis), Tempo (Seelensand),
+  Schrittgeräusche, Schleim-Abprall, Fallschaden-Dämpfung (Heuballen), Schleichen an der Kante (`maybeBackOffFromEdge`),
+  Ersticken in Schiffsblöcken. Bei Bedarf einzeln über `Entity.getOnPos…`/`getBlockPosBelowThatAffectsMyMovement`.
+- Geschosse (Pfeile, Schneebälle, Dreizack) fliegen durch Schiffe (eigener `clip`, nicht `collide`).
+- Mobs an Bord: Kollision und Mitfahren gehen, Wegfindung kennt das Schiff nicht (Entwurf 12: später).
+- Fremde Entities auf dem Schiff erscheinen im Client um die Verzögerung der Lage (≈ 1 Tick) versetzt, ruhig, ohne
+  Zittern; bei schnellen Schiffen (Teil 6) messen.
+- Server-Lage und Fallhöhe des Spielers auf dem Schiff kommen vom Client (`OnGround` liest der Server als 0b, der
+  Fallschaden stimmt trotzdem). Statistik „Sprünge“ und Erschöpfung beim Springen auf dem Schiff prüfen.
+- Einmal ist ein Item (Diamant, per `summon` auf das Floß direkt nach `ship move` zurück) durchgefallen; dreimal
+  nachgestellt ohne Fehler. Beobachten.
+- Sprung-Erkennung (`Ship.isJump`: > 2 Blöcke oder > 10° je Tick) teleportiert Spieler; schnellere Schiffe (Teil 6)
+  brauchen eine andere Grenze.

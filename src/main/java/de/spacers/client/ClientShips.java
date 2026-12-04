@@ -13,7 +13,6 @@ import de.spacers.ship.Shipyard;
 import de.spacers.ship.ShipsPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -71,21 +70,21 @@ public final class ClientShips {
             e.prev = e.cur;
             e.cur = e.ship.pose();
             now.add(e.ship.withPose(e.cur));
-            carry(Minecraft.getInstance().player, e);
+            carry(Minecraft.getInstance().level, e);
         }
         Shipyard.clientShips = List.copyOf(now);
         animate(Minecraft.getInstance());
     }
 
-    /** Jumps ({@code Ship.isJump}) are left to the server, which teleports the player. */
-    private static void carry(@Nullable LocalPlayer player, Entry e) {
-        if (player == null || player.isPassenger() || e.prev.equals(e.cur) || Ship.isJump(e.prev, e.cur)) return;
-        Vec3 yard = e.ship.toYard(e.prev, player.position());
-        if (!e.ship.carries(yard)) return;
-        float turn = e.cur.yaw() - e.prev.yaw();
-        player.setPos(e.ship.toWorld(e.cur, yard));
-        player.setYRot(player.getYRot() + turn);
-        player.setDeltaMovement(player.getDeltaMovement().yRot((float) Math.toRadians(-turn)));
+    /**
+     * Moves the own player and the other entities on the ship (their server positions arrive late and only move them
+     * through interpolation, which vanilla shifts along with them) by the pose change of this tick. Jumps
+     * ({@code Ship.isJump}) are left to the server, which teleports the player.
+     */
+    private static void carry(@Nullable ClientLevel level, Entry e) {
+        if (level == null || e.prev.equals(e.cur) || Ship.isJump(e.prev, e.cur)) return;
+        for (Entity entity : level.getEntities((Entity) null, e.ship.rideArea(e.prev), entity -> !entity.isPassenger()))
+            e.ship.carry(entity, e.prev, e.cur);
     }
 
     /**

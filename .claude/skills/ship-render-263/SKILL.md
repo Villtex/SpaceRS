@@ -1,9 +1,11 @@
 ---
 name: ship-render-263
-description: Beim Arbeiten an Darstellung, Übertragung und Klicks der Schiffe von SpaceRS benutzen – Lage-Sync (ShipsPayload), Werft-Chunks an Spieler nahe am Schiff (ChunkMap-Mixin, eigene Chunk-Ablage im ClientChunkCache), Schiffs-Renderer (Mesh aus Werft-Blöcken über die Submit-Pipeline, Block-Entity-Renderer in Schiffslage), Klicks auf Schiffsblöcke (Blickstrahl, Umrandung, Reichweite, Sounds, Partikel, Kisten, Ausrichtung beim Setzen), Mesh neu bauen bei Block-/Lichtänderung. Greift in Teil 3 (Klicks), 4 (Mitfahren), 7 (Neigen/Rollen), 8 (Dimensionswechsel), 15 (Sodium/Iris/DH).
+description: Beim Arbeiten an Darstellung, Übertragung und Klicks der Schiffe von SpaceRS benutzen – Lage-Sync (ShipsPayload), Werft-Chunks an Spieler nahe am Schiff (ChunkMap-Mixin, eigene Chunk-Ablage im ClientChunkCache), Schiffs-Renderer (Mesh aus Werft-Blöcken über die Submit-Pipeline, Block-Entity-Renderer in Schiffslage), Klicks auf Schiffsblöcke (Blickstrahl, Umrandung, Reichweite, Sounds, Partikel, Kisten, Ausrichtung beim Setzen), Mesh neu bauen bei Block-/Lichtänderung. Greift in Teil 3 (Klicks), 7 (Neigen/Rollen), 8 (Dimensionswechsel), 15 (Sodium/Iris/DH).
 ---
 
 # Schiffe darstellen und übertragen (Stand Teil 2)
+
+Entities auf Schiffen (Kollision, Mitfahren): Skill `ship-riding`.
 
 ## Wo was liegt
 

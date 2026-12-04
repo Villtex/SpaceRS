@@ -1,0 +1,67 @@
+---
+name: ship-riding
+description: Beim Arbeiten an Entities auf Schiffen von SpaceRS benutzen – Kollision von Spielern, Mobs und Items mit Schiffsblöcken, Mitfahren und Mitdrehen, Bewegungsprüfung des Servers („moved wrongly“, Flug-Kick), Position auf dem Schiff beim Aus-/Einloggen, Setzen gegen Entities, Zittern messen. Greift in Teil 4 (Mitfahren), 5 (Physik, Schiff gegen Gelände), 6 (Steuerstand), 7 (Rollen/Nicken mit Passagieren), 8 (Dimensionswechsel mit Passagieren).
+---
+
+# Entities auf Schiffen (Stand Teil 4)
+
+Grundsatz: Entities leben in der **Welt**, nur die Blöcke in der Werft. Schiffsblöcke werden je Bewegung in
+Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity um die Lageänderung eines Ticks.
+
+## Wo was liegt
+
+| Stelle | Datei | Was |
+|---|---|---|
+| Kollision | `mixin/EntityMixin` (`collide` RETURN) | nach der Welt-Kollision: Hitbox (gleich groß, dreht mit) und Bewegung in die Werft drehen, privates `collide` dort noch einmal (Stufen, Halbstufen, Landen wie Vanilla), Ergebnis zurückdrehen |
+| Schiffe eines Levels | `Shipyard.ships(level)` | Server: `ShipyardData`; Client: `Shipyard.clientShips` (Lage des aktuellen Client-Ticks, gesetzt in `ClientShips.tick`) |
+| Mitfahren, Volumen | `Ship.carries(yardPos)`, `Ship.rideArea(pose)`, `Ship.carry(entity, from, to)` | Kasten des Schiffs + 3 Blöcke darüber; Position, Gierwinkel (Kopf, Körper) und Geschwindigkeit mitdrehen |
+| Server | `ShipSync.tick` → `carry` | alle Nicht-Spieler im Volumen je Tick; Spieler nur bei Sprüngen (`Ship.isJump`) per `connection.teleport` |
+| Client | `ClientShips.tick` (`ClientTickEvent.Post`) → `carry` | eigener Spieler **und** fremde Entities |
+| Flug-Kick | `mixin/ServerGamePacketListenerImplMixin` (`noBlocksAround`) | Schiffsblöcke unter dem Spieler zählen als Boden |
+| Setzen | `mixin/BlockItemMixin` (`canPlace` RETURN) | Entities an der Weltposition gegen die Kollisionsform in der Werft |
+| Ein-/Ausloggen | `ShipSync.onLogout/onLogin` | Schiff, Werft-Position, Gierwinkel relativ in `getPersistentData()` (`spacers:on_ship`) |
+
+## Warum so (gemessen, nicht vermutet)
+
+- **Mitfahren im Client nach dem Tick** (`Post`): `xo` (Beginn des Ticks) liegt dann in der alten Lage, `x` in der
+  neuen; zwischen zwei Ticks interpoliert Vanilla Spieler und `ShipRenderer` das Schiff gleich. In `Pre` wäre `xo`
+  schon verschoben und der Spieler einen Tick vor dem Schiff. Laufanimation stimmt so auch (`x − xo` = eigener Schritt).
+- **Fremde Entities im Client mitführen:** sonst kommen sie über Server-Pakete + 3-Schritt-Interpolation zu spät,
+  wirken ¼ Block versetzt und „laufen“. `AbstractInterpolationHandler.adjustInterpolationTargetFromDeltas` verschiebt
+  das Ziel automatisch mit, wenn man die Position von außen ändert.
+- **Server prüft `ServerPlayer` nicht gegen Schiffsblöcke**: seine Lage ist der des Clients um die Latenz voraus, an
+  Wänden gäbe es „moved wrongly“ und Zurücksetzen (Lücke in `docs/TODO.md`).
+- **Teile unverändert lassen:** `Entity.move` vergleicht `delta.y != movement.y` exakt (Landen) und x/z mit
+  `Mth.equal`; Bewegung daher als Vektor drehen (`Vec3.yRot(rad)` = `Pose.toLocal`), nicht über Punkte bei
+  27 Mio. (Rundung), und Unverändertes exakt übernehmen.
+- **Warten, bis die Werft-Chunks da sind:** sie kommen nach dem Login zuletzt; ohne Warten fällt der Spieler durch.
+
+## 26.3-Fallen (javap/dekompiliert geprüft)
+
+- `ClientLevel.hasChunk(int, int)` liefert **immer `true`** → `level.getChunkSource().hasChunk(cx, cz)` fragen.
+- `Entity.collide(Vec3)` ist privat → `@Shadow private Vec3 collide(Vec3)`; rekursiver Aufruf mit Flag gegen Schleife,
+  Hitbox vorübergehend per `setBoundingBox` in die Werft.
+- `ServerGamePacketListenerImpl.handlePlayerPositionChange`: „moved wrongly“ prüft nur waagerecht (y wird auf 0
+  gesetzt), > 0,0625² → Zurücksetzen, wenn die alte Hitbox frei ist; Flug-Kick nach 80 Ticks über `noBlocksAround`.
+- `PlayerList.remove` feuert `PlayerLoggedOutEvent` **vor** `save(player)` → Daten im Ereignis landen in der Datei.
+- Vanilla-Quelltext gezielt: Klassen aus `applyDevTransforms_*_output.jar` entpacken und mit Vineflower aus dem
+  Gradle-Cache dekompilieren (`java -jar …/vineflower-1.12.0.jar -log=ERROR <class-dateien> <ausgabe>`), schneller als
+  der MCP-Server für eine ganze Version.
+
+## Prüfen
+
+Szene (Flachwelt, `server-tests-263`): `fill 90 -50 90 119 -50 119 minecraft:oak_planks`, Kiste, Mauer
+(`fill 96 -49 96 100 -48 96 minecraft:stone_bricks`), Treppe/Halbstufe, `spacers ship assemble 104 -50 104`.
+Client per `headless-client`, Spieler im **Überlebensmodus** (`allow-flight=false` testet den Flug-Kick), dann
+`spacers ship spin 0 1` (Rand ≈ Gehgeschwindigkeit) bzw. `spacers ship drift 0 <dx dy dz>`.
+
+- **Zittern messen:** vorübergehend in `ShipRenderer.extract` je Bild die Kamera in Werft-Koordinaten loggen
+  (`ship.ship.toYard(ship.pose(partialTick), cam)`, dazu `onGround`), nie committen; Spannweite über 100–300 Bilder.
+  Teil 4: ≤ 1,5 mm bei 1°/Tick, ≤ 3 mm bei 2°/Tick, Höhe exakt konstant.
+- **Gehen:** `xdotool keydown w … keyup w`, Bewegung aus demselben Log (Wand: Mitte bei Wandfläche ± 0,3).
+- **Server-Werte hinken** der Client-Lage um die Latenz nach (`data get entity Dev Pos` gegen `ship list`); für
+  genaue Werte den Client-Log nehmen.
+- RCON-`tp Dev ~ ~ ~` ist relativ zum **Weltursprung** → `execute as Dev at Dev run tp @s ~ ~ ~ ~ 90`.
+- `rotate`/`move` direkt vor einem `tp` nimmt den Spieler im Volumen mit (Sprung): zwischen Befehlen 1 s warten.
+- Aus-/Einloggen: Client-Prozess beenden und neu starten (Skript im Scratchpad mit `--quickPlayMultiplayer`).
+- Fallschaden: Lebenspunkte vorher/nachher mit `data get entity Dev Health`; Stürze vom Rand kosten echte Punkte.

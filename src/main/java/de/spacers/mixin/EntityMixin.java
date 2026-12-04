@@ -47,8 +47,9 @@ abstract class EntityMixin {
             Vec3 yardMove = move.yRot(yaw); // same turn as Pose.toLocal
             AABB reach = yardBox.expandTowards(yardMove).expandTowards(0, self.maxUpStep(), 0);
             if (!ship.yardBox().inflate(1).intersects(reach)) continue;
-            // Ship blocks not here yet (client right after joining): wait like vanilla does in unloaded chunks.
-            if (!spacers$loaded(self.level(), reach)) {
+            // Ship blocks not here yet (client right after joining): wait like vanilla does in unloaded chunks. Only the
+            // ship's own chunks count, the ones next to it are neither loaded nor sent.
+            if (!spacers$loaded(self.level(), reach.intersect(ship.yardBox()))) {
                 cir.setReturnValue(Vec3.ZERO);
                 return;
             }

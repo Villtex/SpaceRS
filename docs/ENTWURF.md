@@ -281,3 +281,10 @@ gebaut wird; korrigierbar.
   in der Welt brauchen (Reichweite, Sound-/Event-Versand, Sounds, Partikel, neue Entities, Kisten-Öffner,
   Blickrichtung beim Setzen), rechnen per Mixin mit der Schiffslage um. Neue Entities aus der Werft (Drops, XP)
   landen vorerst in der Welt am Schiff; wie Entities auf Schiffen leben, entscheidet Teil 4.
+- **Mitfahren und Kollision (04.12.2026, Teil 4):** Entities (Spieler, Mobs, Items) bleiben in der Welt. Kollision mit
+  Schiffsblöcken: Hitbox und Bewegung werden je Schiff in die Werft gedreht und dort mit der Vanilla-Kollision
+  gerechnet (Stufen, Landen wie am Boden). Mitfahren: alles im Kasten des Schiffs (+ 3 Blöcke darüber) wird je Tick um
+  die Lageänderung verschoben und mitgedreht – am Server alle Nicht-Spieler, im Client der eigene Spieler und die
+  fremden Entities (für ruhige Darstellung); Sprünge der Lage (Befehle `move`/`rotate`) teleportiert der Server.
+  Der Server prüft Spieler vorerst nicht gegen Schiffsblöcke (sonst „moved wrongly“ durch Lageversatz); die Position
+  auf dem Schiff übersteht Aus- und Einloggen. Zum Testen `/spacers ship drift` (Gleiten).

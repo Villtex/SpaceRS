@@ -3,11 +3,11 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 3 (Klicks und Bauen auf dem Schiff) erledigt: Schiffe werden per Befehl (`/spacers ship …`) in eine
-Werft kopiert, ticken dort weiter und werden an ihrer Lage gedreht und bewegt gezeichnet; auf dem drehenden Floß
-lassen sich Blöcke abbauen, setzen und Kisten benutzen, ein zweiter Spieler sieht es
-([Bild](docs/bilder/teil3-zwei-spieler.png)). Offen aus Teil 2: Sodium-Prüfung. Als Nächstes Teil 4 (Mitfahren,
-Kollision, Machbarkeitsentscheidung).
+**Stand:** Teil 4 (Mitfahren, Kollision) erledigt: Schiffe werden per Befehl (`/spacers ship …`) in eine Werft
+kopiert, ticken dort weiter und werden an ihrer Lage gedreht und bewegt gezeichnet; auf dem drehenden Floß kann man
+stehen, laufen, springen und mitfahren, Blöcke abbauen und setzen und Kisten benutzen, ein zweiter Spieler sieht es
+([Bild](docs/bilder/teil4-zweiter-spieler-vorher-nachher.png)). Offen: Machbarkeitsentscheidung (B weiter oder
+Rückfall A) vor Teil 5; aus Teil 2 die Sodium-Prüfung.
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -36,7 +36,7 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 - `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
   Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`)
 - `src/main/java/de/spacers/client/` – Client: Schiffe des Levels (`ClientShips`), Schiffs-Renderer (`ShipRenderer`)
-- `src/main/java/de/spacers/mixin/` – Mixins (Werft-Chunks senden und ablegen), Konfiguration `spacers.mixins.json`
+- `src/main/java/de/spacers/mixin/` – Mixins (Werft-Chunks, Klicks, Kollision und Mitfahren), Konfiguration `spacers.mixins.json`
 - `graphify-out/` – Wissensgraph des Codes (`graphify query "<frage>"`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
@@ -59,3 +59,4 @@ Projekt-Skills (`.claude/skills/`):
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
+| `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Bewegungsprüfung, Ein-/Ausloggen, Zittern messen |
