@@ -1,6 +1,6 @@
 ---
 name: planet-datapack
-description: Beim Bauen eines landbaren Himmelskörpers von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper am Himmel), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
+description: Beim Bauen eines landbaren Himmelskörpers oder eigener Strukturen (Dungeons, Teil 12b) von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper am Himmel), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
 ---
 
 # Landbaren Himmelskörper bauen (Stand Teil 10, Mond)
@@ -60,6 +60,25 @@ Vanilla-Vorlagen: `unzip -q -o /root/.gradle/caches/neoformruntime/artifacts/min
 - Zählen am Server: `gamerule max_block_modifications 2000000`, Bereich forceloaden, dann
   `execute in spacers:moon run fill … minecraft:glass replace spacers:<erz>` → „Successfully filled N“. Werte Mond:
   Eisen ≈ 64/Chunk im Hochland, Mondeis ≈ 260/Chunk nur bei |z| > 7.500.
+
+## Strukturen (Teil 12b, Lavaröhre)
+
+- Eigener Typ: `Structure` mit `simpleCodec`, `StructureType` + `StructurePieceType.ContextlessType` registrieren
+  (`Registries.STRUCTURE_TYPE`/`STRUCTURE_PIECE`), JSON `worldgen/structure/<id>.json` (`biomes` als Tag
+  `#ns:has_structure/<id>`, `step`), `worldgen/structure_set/<id>.json`. Vorlage: `de.spacers.world.LavaTube`
+  (ein Bauteil, Plan aus Seed in `postProcess` je Chunk; NBT nur Seed/Lage).
+- **Reichweite:** Vanilla verweist Bauteile nur 8 Chunks um den Startchunk – alles muss ≤ ≈ 120 Blöcke vom Start
+  bleiben, sonst fehlen Teile still. Lange Anlagen als Bogen/Spirale planen.
+- Höhe beim Planen: `ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState())`.
+  Biom prüft Vanilla selbst an der Lage des `GenerationStub`.
+- „Erster nahe am Nullpunkt“: zweites `structure_set` mit `concentric_rings` (`distance` d → Ring bei 4d ± 1,25d Chunks,
+  `preferred_biomes` verschiebt den Punkt bis 112 Blöcke ins passende Biom), dazu `random_spread` für den Rest.
+  Abstand nach Biom-Anteil wählen (nur jeder Startpunkt im passenden Biom wird gebaut).
+- Kisten: `StructurePiece.createChest(level, box, random, pos, lootKey, state)`. Geplante Ticks gehen im Worldgen
+  (`level.scheduleTick` in `postProcess`), so wacht z. B. die Siegelwand ohne Block-Entity.
+- Prüfen: `locate structure` per RCON, Gebiet `forceload`en, `save-all flush`, dann `tools/mca.py` (liest Region-Dateien
+  ohne Zusatzpakete; Paletten in 26.3: Einträge `{'id':…, 'properties':…}` bzw. Strings) und eine Draufsicht mit PIL
+  zeichnen. Spieler-Teile (Spalten, Siegelwand) am Testclient.
 
 ## Himmel und Zeit
 

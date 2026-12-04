@@ -216,3 +216,14 @@ Nach Thema; erledigte Punkte löschen.
 - JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
 - Mondeis-Platzierung nutzt den festen Polwert des Mondes (|z| > 7.500), nicht den Körper.
 - Kein Titanblock, keine Titanwerkzeuge/-rüstung; Hitzeschild (Titan) in 11b.
+
+## Monddungeon (Teil 12b)
+
+- Schritt 2/3 offen: Kern-Beschwörer in der Kuppelmitte, Kammerbasalt wird nach dem Sieg zu Mare-Basalt.
+- Selenit-Ringe sollen in Phase 3 erlöschen: Selenit braucht dann einen Zustand „aus“ (Lichtstufe 0).
+- Kammern sind achsparallel; liegt eine Röhre schräg, schneidet der Gang die Röhrenwand etwas unregelmäßig.
+- Ein Dungeon unter einem großen Krater: die Kuppel hält 7 Blöcke Abstand zur Oberfläche über ihrer Mitte, nicht am Rand.
+- Die drei Versuche nahe am Nullpunkt (`lava_tube_first`) können auf einem Seed ohne Mare in 1.350 Blöcken leer
+  ausgehen; dann ist der nächste Dungeon der aus `random_spread`.
+- Siegelwand: wer sie mit Befehlen nachbaut, bekommt keine wachende Wand (nur die generierte hat den geplanten Tick).
+

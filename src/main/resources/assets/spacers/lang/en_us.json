@@ -86,5 +86,8 @@
   "block.spacers.battery.status": "Battery %s / %s FE",
   "block.spacers.cable": "Power Cable",
   "advancements.spacers.titanium.title": "Lighter, Stronger",
-  "advancements.spacers.titanium.description": "Smelt titanium from lunar ilmenite"
+  "advancements.spacers.titanium.description": "Smelt titanium from lunar ilmenite",
+  "block.spacers.selenite": "Selenite",
+  "block.spacers.seal_basalt": "Seal Basalt",
+  "block.spacers.chamber_basalt": "Chamber Basalt"
 }

@@ -3,10 +3,14 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 12c (Mondrohstoffe) erledigt: Auf dem Mond gibt es Eisenerz, Ilmenit (im Mare, → Titan), Helium-3 im
+**Stand:** Teil 12b, Schritt 1 (Monddungeon ohne Boss) erledigt: Unter den Mare liegen Lavaröhren mit Einsturzloch,
+Spalten für den Mondsprung, Seitenkammern mit Beute und Rätsel und einer versiegelten Kuppel
+(`/locate structure spacers:lava_tube`, [Bilder](docs/bilder/teil12b-lavaroehre.png),
+[Siegelwand](docs/bilder/teil12b-siegelwand.png)). Offen: Kern (Boss) in Schritt 2 und 3.
+Teil 12c (Mondrohstoffe) erledigt: Auf dem Mond gibt es Eisenerz, Ilmenit (im Mare, → Titan), Helium-3 im
 Regolith und Mondeis im Polgebiet (Mondeis + Eimer → Wasser). Aus Titan: Titan-Triebwerk (500 kN), Titan-Tank
 (64.000 mB) und Sauerstoffflaschen (10 min mehr). Akku und Stromkabel verbinden Panels und Maschinen. JEI und Jade
-laufen mit ([Bild](docs/bilder/teil12c-titan-jei-jade.png)). Offen: 12b (Monddungeon), 11b (Temperatur, Hitzeschild).
+laufen mit ([Bild](docs/bilder/teil12c-titan-jei-jade.png)). Offen: 11b (Temperatur, Hitzeschild).
 Teil 12a (Grundkette) erledigt: Alles bis zum Mondflug ist herstellbar – Rezepte für Schiffsblöcke,
 Raumanzug und Sauerstofferzeuger, stehendes Solarpanel (Strom bei Tag, [Bild](docs/bilder/teil12a-solarpanels.png)), Elektrolyseur als 3×3×3-Multiblock wie in SQ-Nuclear
 (Wasser + Strom → Raketentreibstoff, Eimer an den Anschlüssen, [Bild](docs/bilder/teil12a-elektrolyseur.png)),
@@ -88,7 +92,7 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Sitz; Chunk-Last messen |
 | `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
-| `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Erze (Biom-Modifier, Höhenkarten-Tag), Zeitleiste und Himmel, Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
+| `planet-datapack` | Landbaren Himmelskörper bauen und eigene Strukturen (Lavaröhre, `tools/mca.py`): Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Erze (Biom-Modifier, Höhenkarten-Tag), Zeitleiste und Himmel, Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
 | `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Prüfen per RCON |
 | `spacers-machines` | Maschinen und Multiblöcke: Aufbau aus Layout, Anschlüsse über Block-Capabilities, Solarstrom, Akku und Kabel, Prüfen per RCON (Tanks per `data merge`), JEI/Jade am Testserver |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

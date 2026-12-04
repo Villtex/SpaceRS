@@ -18,6 +18,7 @@
     "spacers:titanium_engine",
     "spacers:titanium_fuel_tank",
     "spacers:battery",
-    "spacers:cable"
+    "spacers:cable",
+    "spacers:selenite"
   ]
 }

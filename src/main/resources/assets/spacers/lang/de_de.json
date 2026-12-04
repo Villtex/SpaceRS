@@ -86,5 +86,8 @@
   "block.spacers.battery.status": "Akku %s / %s FE",
   "block.spacers.cable": "Stromkabel",
   "advancements.spacers.titanium.title": "Leichter, stärker",
-  "advancements.spacers.titanium.description": "Schmelze Titan aus Ilmenit vom Mond"
+  "advancements.spacers.titanium.description": "Schmelze Titan aus Ilmenit vom Mond",
+  "block.spacers.selenite": "Selenit",
+  "block.spacers.seal_basalt": "Siegelbasalt",
+  "block.spacers.chamber_basalt": "Kammerbasalt"
 }

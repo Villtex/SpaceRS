@@ -20,6 +20,9 @@
     "spacers:water_port",
     "spacers:fuel_port",
     "spacers:battery",
-    "spacers:cable"
+    "spacers:cable",
+    "spacers:selenite",
+    "spacers:seal_basalt",
+    "spacers:chamber_basalt"
   ]
 }

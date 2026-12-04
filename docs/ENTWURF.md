@@ -395,3 +395,14 @@ gebaut wird; korrigierbar.
   Kabel ohne Speicher und Block-Entity: Strom, der in ein Kabel geht, sucht im Netz (≤ 512 Kabel) die angrenzenden
   Energie-Blöcke und verteilt der Reihe nach. Alle festen SpaceRS-Blöcke stehen im Tag
   `minecraft:blocks_motion_in_heightmap` (26.3 baut daraus die Höhenkarten `OCEAN_FLOOR`; ohne fehlten Erze).
+- **Monddungeon, Schritt 1 (04.12.2026, Teil 12b):** Die Lavaröhre ist ein eigener Strukturtyp mit **einem** Bauteil,
+  das den ganzen Plan aus Seed und Startchunk je Chunk schreibt (`LavaTube`, `LavaTubeLayout`). Weil Vanilla Bauteile nur
+  8 Chunks um den Startchunk verweist, bleibt alles ≤ 116 Blöcke um das Loch: Die Röhre (120–180 Blöcke) ist ein Bogen
+  mit 200–260° Gesamtdrehung, die letzten 20 Blöcke achsparallel in die Kuppel. Abstand der Dungeons: `random_spread`
+  88 Chunks statt 156, weil nur ≈ 30 % der Startpunkte im Mare liegen (ergibt etwa einen je 2.500² wie gewünscht);
+  dazu drei Versuche per `concentric_rings` 700–1.350 Blöcke vom Nullpunkt mit Biomsuche nach Mare (erster Dungeon im
+  Test 780 Blöcke entfernt). Spalten 6 Blöcke lang und 7 tief (Erdsprung ≤ 4, Mondsprung ≈ 10). Gezeitenkammer:
+  Holz-Druckplatte → Redstone → Eisentür vor einer Nische mit Kiste; die Tür bleibt nur offen, solange etwas auf der
+  Platte liegt (Item fallen lassen). Eisgrotte bei |z| > 4.500. Siegelwand: ein Block der Wand prüft jede halbe
+  Sekunde, ob ein Spieler ≤ 6 Blöcke entfernt ist, dann fällt die ganze Wand. Kuppel und Siegel liegen in einer
+  Hülle aus Kammerbasalt (unzerstörbar), die Röhre selbst bleibt abbaubar.

@@ -1,0 +1,16 @@
+{
+  "placement": {
+    "type": "minecraft:concentric_rings",
+    "count": 3,
+    "distance": 16,
+    "preferred_biomes": "#spacers:has_structure/lava_tube",
+    "salt": 0,
+    "spread": 3
+  },
+  "structures": [
+    {
+      "structure": "spacers:lava_tube",
+      "weight": 1
+    }
+  ]
+}

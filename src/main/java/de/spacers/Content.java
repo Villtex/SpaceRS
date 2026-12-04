@@ -20,12 +20,16 @@ import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
 import de.spacers.world.CraterDensity;
+import de.spacers.world.LavaTube;
+import de.spacers.world.SealBlock;
 import de.spacers.world.PolarFilter;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -68,6 +72,8 @@ public final class Content {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends PlacementModifier>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, SpaceRS.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
 
@@ -100,6 +106,14 @@ public final class Content {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.6f).sound(SoundType.SAND));
     public static final DeferredBlock<Block> MOON_ICE = BLOCKS.registerSimpleBlock("moon_ice",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(1.5f).requiresCorrectToolForDrops());
+    // lava tube dungeon (docs/planeten/mond-dungeon.md, Teil 12b)
+    public static final DeferredBlock<Block> SELENITE = BLOCKS.registerSimpleBlock("selenite",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f).sound(SoundType.AMETHYST).lightLevel(s -> 7).requiresCorrectToolForDrops());
+    public static final DeferredBlock<SealBlock> SEAL_BASALT = BLOCKS.registerBlock("seal_basalt", SealBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 3));
+    /** Walls and floor of the core's dome: unbreakable while the core lives (Teil 12b step 3 turns them into mare basalt). */
+    public static final DeferredBlock<Block> CHAMBER_BASALT = BLOCKS.registerSimpleBlock("chamber_basalt",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY).strength(-1, 3_600_000).noLootTable());
     public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
@@ -164,6 +178,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(MOON_ICE);
         ITEMS.registerSimpleBlockItem(BATTERY);
         ITEMS.registerSimpleBlockItem(CABLE);
+        ITEMS.registerSimpleBlockItem(SELENITE);
+        ITEMS.registerSimpleBlockItem(SEAL_BASALT);
+        ITEMS.registerSimpleBlockItem(CHAMBER_BASALT);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
@@ -188,6 +205,8 @@ public final class Content {
     static {
         DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
+        LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
+        LavaTube.PIECE = STRUCTURE_PIECES.register("lava_tube", () -> (StructurePieceType.ContextlessType) LavaTube.Piece::new);
     }
 
     static {
@@ -210,6 +229,8 @@ public final class Content {
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
         PLACEMENT_MODIFIERS.register(modBus);
+        STRUCTURE_TYPES.register(modBus);
+        STRUCTURE_PIECES.register(modBus);
         COMPONENTS.register(modBus);
         TABS.register(modBus);
         modBus.addListener((RegisterCapabilitiesEvent e) -> {

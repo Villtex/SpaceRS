@@ -1,0 +1,6 @@
+{
+  "type": "spacers:lava_tube",
+  "biomes": "#spacers:has_structure/lava_tube",
+  "spawn_overrides": {},
+  "step": "underground_structures"
+}

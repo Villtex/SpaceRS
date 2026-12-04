@@ -507,6 +507,33 @@ def power():
     c.save("block/cable")
 
 
+def dungeon():
+    """Teil 12b: selenite crystal, seal basalt (glowing runes), chamber basalt (dark slabs with faint seams)."""
+    rnd = random.Random(21)
+    t = Tex()
+    for y in range(S):
+        for x in range(S):
+            d = rnd.randint(-6, 6)
+            t.im.putpixel((x, y), (218 + d, 226 + d, 214 + d, 255))
+    for i in range(0, S + S, 7):  # crystal facets: diagonal light and shadow lines
+        for k in range(S):
+            x, y = (i - k) % S, k
+            t.px(x, y, "f6fbf0")
+            t.px((x + 2) % S, y, "b9c4b4")
+    t.rect(0, 0, S - 1, 0, "c6d0c0").rect(0, S - 1, S - 1, S - 1, "a9b3a4")
+    t.save("block/selenite")
+    rock("chamber_basalt", "34343a", 4, 22, ("2a2a30", "45454c"))
+    c = Tex()
+    c.im = Image.open(OUT / "block/chamber_basalt.png").convert("RGBA")
+    c.rect(0, 15, S - 1, 15, "26262b").rect(15, 0, 15, 14, "26262b").rect(7, 16, 7, S - 1, "26262b").rect(23, 16, 23, S - 1, "26262b")
+    c.save("block/chamber_basalt")
+    r = Tex()
+    r.im = Image.open(OUT / "block/chamber_basalt.png").convert("RGBA")
+    r.rect(4, 4, 27, 4, "5fd3e0").rect(4, 27, 27, 27, "5fd3e0").rect(4, 4, 4, 27, "5fd3e0").rect(27, 4, 27, 27, "5fd3e0")
+    r.rect(15, 8, 16, 23, "9cf0f8").rect(9, 15, 22, 16, "9cf0f8").rect(11, 11, 12, 12, "5fd3e0").rect(19, 19, 20, 20, "5fd3e0")
+    r.save("block/seal_basalt")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -521,3 +548,4 @@ if __name__ == "__main__":
     moon_resources()
     titanium_tier()
     power()
+    dungeon()
