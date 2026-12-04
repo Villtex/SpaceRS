@@ -39,7 +39,7 @@ public final class ShipHud {
     static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
     static final KeyMapping ROLL_RIGHT = new KeyMapping("key.spacers.roll_right", InputConstants.KEY_RIGHT, CATEGORY);
 
-    private static PilotPayload last = new PilotPayload(0, 0, 0);
+    private static PilotPayload last = new PilotPayload(0, 0, 0, false);
 
     /** Fade after a dimension change ({@link TransitionPayload}): white, gone after this many ms. */
     private static final long FADE_MS = 1500;
@@ -96,8 +96,10 @@ public final class ShipHud {
         float twr = last.thrustToWeight();
         row(g, font, x, ry += ROW, "hud.spacers.twr", Float.isInfinite(twr) ? "∞" : String.format("%.2f", twr), twr > 1 ? GREEN : RED);
 
-        row(g, font, x, ry += ROW, "hud.spacers.travel", Component.translatable(e.ship.travel() ? "hud.spacers.on" : "hud.spacers.off").getString(),
-                e.ship.travel() ? GREEN : MUTED);
+        // switched on but out of open system space: the drive waits
+        String travel = !e.ship.travel() ? "hud.spacers.off" : last.travelling() ? "hud.spacers.on" : "hud.spacers.standby";
+        row(g, font, x, ry += ROW, "hud.spacers.travel", Component.translatable(travel).getString(),
+                !e.ship.travel() ? MUTED : last.travelling() ? GREEN : AMBER);
 
         ry += ROW;
         g.text(font, Component.translatable("hud.spacers.fuel"), x + 5, ry, MUTED, false);

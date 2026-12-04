@@ -24,6 +24,7 @@
   "hud.spacers.twr": "S/G",
   "hud.spacers.assist": "ASSISTENT",
   "hud.spacers.on": "AN",
+  "hud.spacers.standby": "BEREIT",
   "hud.spacers.off": "AUS",
   "hud.spacers.no_fuel": "KEIN TREIBSTOFF",
   "hud.spacers.keys": "%s/%s Schub  %s/%s drehen  %s/%s hoch/runter",

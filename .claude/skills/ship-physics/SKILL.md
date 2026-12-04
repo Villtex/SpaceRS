@@ -85,7 +85,8 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
 - `Ship.carry` setzt Passagiere mit (`positionRider` + Gierwinkel), sonst hinkt der Pilot im Client einen Tick nach.
 - Assistent am Boden: Abwärtsprobe `collide(…, (0,-0.05,0))`, dann kein Schweben (sonst Verbrauch im Stand).
 - Grenzen: `MAX_SPEED` 1,5 Blöcke/Tick, Drehung ≤ 6°/Tick (Betrag des Vektors) – beide unter `Ship.isJump` (2 Blöcke, 10° Winkel zwischen den Quaternionen).
-- **Reiseantrieb (Teil 9):** `Ship.travel` (Taste B → `AssistPayload(true)`, HUD-Zeile „TRAVEL“);
+- **Reiseantrieb (Teil 9):** `Ship.travel` (Taste B → `AssistPayload(true)`, HUD-Zeile „TRAVEL“: AUS / BEREIT (an, wirkt hier nicht) / AN, Zustand vom
+  Server über `PilotPayload.travelling`);
   `ShipPhysics.travelling` = an, im Systemraum und `Space.bodyMotion == null`. Dann `TRAVEL_BOOST` (×10) auf
   Triebwerksschub **und** Kreisel-Drehmoment (sonst reißt der verstärkte Schub das Schiff um ≈ 70° hoch), Verbrauch
   durch denselben Faktor geteilt (sonst 32.000 mB in 20 s leer); Grenze `TRAVEL_SPEED` 10 statt `MAX_SPEED`. Am Rand

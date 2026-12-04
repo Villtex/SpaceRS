@@ -24,6 +24,7 @@
   "hud.spacers.twr": "T/W",
   "hud.spacers.assist": "ASSIST",
   "hud.spacers.on": "ON",
+  "hud.spacers.standby": "STANDBY",
   "hud.spacers.off": "OFF",
   "hud.spacers.no_fuel": "NO FUEL",
   "hud.spacers.keys": "%s/%s thrust  %s/%s turn  %s/%s up/down",

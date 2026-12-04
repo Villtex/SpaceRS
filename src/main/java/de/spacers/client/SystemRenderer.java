@@ -31,7 +31,7 @@ final class SystemRenderer {
     private static final int STARS = 1500;
     /** Share of the light a body's night side still gets, so it shows against the black sky. */
     private static final float AMBIENT = 0.08f;
-    /** Star directions (x, y, z) and sizes, fixed for every world. */
+    /** Star quads on the unit sphere (4 corners x, y, z each), fixed for every world. */
     private static final float[] STAR_DATA = stars();
 
     private record Body(Vector3d centre, double radius, int color, double ring, boolean sun) {}
@@ -63,16 +63,8 @@ final class SystemRenderer {
         PoseStack ps = e.getPoseStack();
         e.getSubmitNodeCollector().submitCustomGeometry(ps, SKY, (pose, vc) -> {
             float d = far * 0.95f;
-            for (int i = 0; i < STARS; i++) {
-                float x = STAR_DATA[i * 4] * d, y = STAR_DATA[i * 4 + 1] * d, z = STAR_DATA[i * 4 + 2] * d, s = STAR_DATA[i * 4 + 3] * d;
-                Vector3d n = new Vector3d(x, y, z).normalize(), u = n.cross(Math.abs(n.y) < 0.9 ? 0 : 1, Math.abs(n.y) < 0.9 ? 1 : 0, 0, new Vector3d()).normalize(s);
-                Vector3d v = n.cross(u, new Vector3d()).normalize(s);
-                int c = ARGB.gray(0.6f + 0.4f * (i % 5) / 4f);
-                vertex(vc, pose, x - u.x - v.x, y - u.y - v.y, z - u.z - v.z, c);
-                vertex(vc, pose, x + u.x - v.x, y + u.y - v.y, z + u.z - v.z, c);
-                vertex(vc, pose, x + u.x + v.x, y + u.y + v.y, z + u.z + v.z, c);
-                vertex(vc, pose, x - u.x + v.x, y - u.y + v.y, z - u.z + v.z, c);
-            }
+            for (int i = 0; i < STAR_DATA.length; i += 3)
+                vertex(vc, pose, STAR_DATA[i] * d, STAR_DATA[i + 1] * d, STAR_DATA[i + 2] * d, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
             for (Body b : BODIES) body(vc, pose, b, far);
         });
     }
@@ -84,7 +76,7 @@ final class SystemRenderer {
         double s = Math.min(1, far * 0.9 / reach);
         Vector3d c = new Vector3d(b.centre).mul(s);
         double r = b.radius * s;
-        Vector3d toSun = new Vector3d(sun).mul(s).sub(c);
+        Vector3d toSun = new Vector3d(sun).mul(s).sub(c).normalize();
         double angle = Math.toDegrees(Math.asin(Math.min(1, b.radius / dist)));
         int lon = (int) Math.clamp(angle * 2, 24, 64), lat = lon / 2;
         if (b.ring > 0) ring(vc, pose, b, c, s, true);
@@ -92,10 +84,10 @@ final class SystemRenderer {
             for (int j = 0; j < lon; j++) {
                 Vector3d[] n = {sphere(i, j, lat, lon), sphere(i + 1, j, lat, lon), sphere(i + 1, j + 1, lat, lon), sphere(i, j + 1, lat, lon)};
                 boolean seen = false; // drawn when any corner faces the camera, so the rim has no gaps
-                for (Vector3d k : n) seen |= -new Vector3d(k).mul(r).add(c).dot(k) > 0;
+                for (Vector3d k : n) seen |= c.dot(k) + r < 0; // (c + k·r)·k < 0: the corner's normal points at the camera
                 if (!seen) continue;
                 for (Vector3d k : n) {
-                    double light = b.sun ? 1 : AMBIENT + (1 - AMBIENT) * Math.max(0, k.dot(new Vector3d(toSun).normalize()));
+                    double light = b.sun ? 1 : AMBIENT + (1 - AMBIENT) * Math.max(0, k.dot(toSun));
                     vertex(vc, pose, c.x + k.x * r, c.y + k.y * r, c.z + k.z * r, ARGB.scaleRGB(b.color, (float) light));
                 }
             }
@@ -130,13 +122,19 @@ final class SystemRenderer {
 
     private static float[] stars() {
         RandomSource random = RandomSource.create(10842L);
-        float[] data = new float[STARS * 4];
+        float[] data = new float[STARS * 12];
         for (int i = 0; i < STARS; i++) {
-            Vector3d d = new Vector3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
-            data[i * 4] = (float) d.x;
-            data[i * 4 + 1] = (float) d.y;
-            data[i * 4 + 2] = (float) d.z;
-            data[i * 4 + 3] = 0.0015f + random.nextFloat() * 0.002f;
+            Vector3d n = new Vector3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+            double s = 0.0015 + random.nextFloat() * 0.002;
+            Vector3d u = n.cross(Math.abs(n.y) < 0.9 ? 0 : 1, Math.abs(n.y) < 0.9 ? 1 : 0, 0, new Vector3d()).normalize(s);
+            Vector3d v = n.cross(u, new Vector3d()).normalize(s);
+            int[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (int k = 0; k < 4; k++) {
+                int o = i * 12 + k * 3, a = corners[k][0], b = corners[k][1];
+                data[o] = (float) (n.x + a * u.x + b * v.x);
+                data[o + 1] = (float) (n.y + a * u.y + b * v.y);
+                data[o + 2] = (float) (n.z + a * u.z + b * v.z);
+            }
         }
         return data;
     }
