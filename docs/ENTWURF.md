@@ -372,5 +372,5 @@ gebaut wird; korrigierbar.
   Wasseratmer und Kreativ/Zuschauer. Raumanzug = Helm, Anzug, Hose, Stiefel (GeckoLib-Rüstung), schützt nur vollständig;
   der Anzug trägt 600 s Sauerstoff (Komponente `spacers:oxygen`), −1 je Sekunde im Vakuum, +10 je Sekunde in Luft
   (auch in einem dichten Raum). Sauerstofferzeuger füllt jede Sekunde den Raum an seinen Seiten (alles außer vollen
-  Kollisionsblöcken, Halbstufen und Glasscheiben – Nutzerwunsch 04.12.2026 –, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; vorerst ohne Eingang (Teil 12). Auf
+  Kollisionsblöcken, Treppen und Glasscheiben – Nutzerwunsch 04.12.2026 –, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; vorerst ohne Eingang (Teil 12). Auf
   Schiffen liegt der Raum in der Werft, Positionen werden umgerechnet – Station = Raum auf dem Boden oder an Bord.

@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/OxygenGeneratorBlockEntity.java": {
-    "mtime": 1796406167.848001,
-    "seen": 1796406236.4195044,
-    "ast_hash": "d890e506d5ac0d83477b17ee86aab1ed",
+    "mtime": 1796406319.5909562,
+    "seen": 1796406351.2342677,
+    "ast_hash": "0b4e73a8961c47ad2729fbc91f0745f9",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/SpaceSuitItem.java": {

@@ -37,7 +37,7 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 ## Dichte Räume
 
 - `OxygenGeneratorBlockEntity.room(level, start)`: Breitensuche von den sechs Seiten durch alles, was nicht
-  `seals` (volle Kollision, `BlockTags.SLABS`, `Tags.BlockItems.GLASS_PANES.block()`) ist; > 2.000 Blöcke oder ungeladener Chunk (auch außerhalb der Bauhöhe) = undicht (leer).
+  `seals` (volle Kollision, `BlockTags.STAIRS`, `Tags.BlockItems.GLASS_PANES.block()`) ist; > 2.000 Blöcke oder ungeladener Chunk (auch außerhalb der Bauhöhe) = undicht (leer).
   Neu jede Sekunde, sofort bei neuer BE (zusammengesetztes/umgezogenes Schiff). Blockzustand `sealed` = LED.
 - Abfrage `inSealedRoom(level, worldPos)`: alle geladenen Erzeuger (statische Menge, `onLoad`/`setRemoved`/
   `onChunkUnloaded`); liegt der Erzeuger in der Werft (`Shipyard.shipAt`), wird die Weltposition mit
