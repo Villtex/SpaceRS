@@ -325,3 +325,11 @@ gebaut wird; korrigierbar.
   bis 60° Neigung, steiler rutscht es ab. Entities übernehmen nur den Gieranteil einer Drehung (Kamera bleibt
   waagerecht). Zerlegen setzt ein Schiff aufrecht ab (Gieren auf Vierteldrehung gerundet, Nicken/Rollen fallen weg).
   Die optische Neigung aus Teil 6 entfällt. Spielstände von vor Teil 7 laden ohne Gierwinkel (0°).
+- **Weltraumgrenze und Systemraum (04.12.2026, Teil 8):** Systemraum = Dimension `spacers:system` mit Höhe wie die
+  Overworld (−64…320, damit jede Werft-Höhe passt); Schiffe und Körper liegen frei darüber und darunter. Himmelskörper
+  als Datapack-Registry `spacers:celestial_body` (`data/<ns>/spacers/celestial_body/<id>.json`); Lage = Elternkörper +
+  `distance` auf +x, bis Teil 9 Umläufe bringt. Abbildung x/z ↔ Kugel: Länge = x, Breite = −z, Norden = +y im
+  Systemraum. Beim Wechsel behält ein Schiff Ausrichtung und Geschwindigkeit (Welt-oben bleibt oben, damit Spieler
+  aufrecht auf dem Deck stehen); Austritt 30 Blöcke außerhalb der Atmosphärenkugel, Rückkehr 30 Blöcke unter der
+  Weltraumgrenze (kein Hin-und-her). Ziel-Chunks werden im selben Tick geladen (kurze Pause erlaubt, 10 #9).
+  Luft: über der Bauhöhe linear dünner bis zur Grenze; im Systemraum keine Schwerkraft und keine Luft.

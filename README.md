@@ -3,12 +3,13 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 7 (sechs Freiheitsgrade) erledigt: Schiffe drehen frei um alle Achsen – in Physik, Darstellung,
-Klicks und Mitfahren. Am Steuerstand: W/S Schub, A/D gieren, Pfeiltasten nicken und rollen, Springen/Sprinten
-hoch/runter, V Flugassistent (dämpft alle Achsen und richtet das Schiff wieder waagerecht aus). Spieler stehen und
-gehen ruhig auf rollenden und nickenden Schiffen ([Bild](docs/bilder/teil7-rollen.png)) und bauen auf gekippten
-([Bild](docs/bilder/teil7-bauen-gekippt.png)). Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik
-(Teil 5), Steuerung mit Triebwerken, Tanks und HUD (Teil 6, M2). Offen aus Teil 2: die Sodium-Prüfung.
+**Stand:** Teil 8 (Weltraumgrenze und Systemraum) erledigt: Ein Schiff, das in der Overworld über y 1.000 steigt,
+zieht samt Pilot, Mitfahrern und Kisteninhalt in den Systemraum (`spacers:system`) um und kommt dort über der
+passenden Stelle der Erdkugel heraus; fliegt es in die Erd-Atmosphäre, landet es an der passenden x/z-Stelle in der
+Overworld ([Bilder](docs/bilder/teil8-hin-zurueck.png), Übergang mit Ausblenden: [Bildserie](docs/bilder/teil8-uebergang.png)).
+Himmelskörper kommen aus dem Datapack (`data/<ns>/spacers/celestial_body/`), bisher Sonne und Erde (Steckbriefe in
+`docs/planeten/`). Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5), Steuerung (Teil 6, M2),
+sechs Freiheitsgrade (Teil 7). Offen aus Teil 2: die Sodium-Prüfung.
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -38,11 +39,12 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 - `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
   Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`),
   Physik (`RigidBody`, `ShipPhysics`, `Thrust`), Steuerung (`CockpitBlock`, `Seat`, `EngineBlock`, `FuelTankBlock`,
-  `AssistPayload`, `PilotPayload`)
+  `AssistPayload`, `PilotPayload`), Weltraum (`CelestialBody`, `SphereMap`, `Space`, `TransitionPayload`)
 - `src/main/java/de/spacers/client/` – Client: Schiffe des Levels (`ClientShips`), Schiffs-Renderer (`ShipRenderer`),
   Piloten-HUD und Taste Flugassistent (`ShipHud`)
 - `src/main/java/de/spacers/mixin/` – Mixins (Werft-Chunks, Klicks, Kollision und Mitfahren), Konfiguration `spacers.mixins.json`
 - `graphify-out/` – Wissensgraph des Codes (`graphify query "<frage>"`)
+- `src/main/resources/data/spacers/` – Systemraum (`dimension/`, `dimension_type/`), Himmelskörper (`spacers/celestial_body/`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
@@ -67,4 +69,5 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Bewegungsprüfung, Ein-/Ausloggen, Zittern messen |
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Sitz |
+| `space-dimensions` | Systemraum, Himmelskörper-Datapack, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

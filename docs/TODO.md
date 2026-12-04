@@ -10,8 +10,11 @@ Nach Thema; erledigte Punkte löschen.
 
 - Zusammensetzen/Zerlegen ohne Nachbar- und Form-Updates (`Shipyard.FLAGS`): Wasser fließt nicht von selbst in die
   Lücke, Zäune/Mauern am Rand verbinden sich nicht neu, geplante Ticks (Repeater, Beobachter) gehen verloren.
-- Schiffs-ID = Platznummer je Dimension; frei gewordene Nummern werden wiederverwendet. Beim Dimensionswechsel
-  (Teil 8) neu überlegen.
+- Schiffs-ID = Platznummer je Dimension; frei gewordene Nummern werden wiederverwendet, beim Dimensionswechsel
+  bekommt das Schiff die Nummer seines neuen Platzes.
+- Die Werft der Overworld hat normales Gelände: `assemble` legt das Schiff in einen Platz, in dem auf seiner Höhe
+  Gelände liegen kann (gehört dann zum Kasten des Schiffs). Beim Dimensionswechsel wird der ganze Kasten kopiert
+  (Gelände verschwindet), beim Zusammensetzen noch nicht. Werft-Chunks leer erzeugen oder Kasten vorher leeren.
 - Flood-Fill nimmt alles Zusammenhängende außer Luft, Flüssigkeiten und Unzerstörbarem: ein Floß auf dem Boden
   zieht Gelände mit (bricht bei 20.000 Blöcken ab). Später Bauregel (z. B. Rumpf-Block, Werkzeug) überlegen.
 
@@ -102,7 +105,7 @@ Nach Thema; erledigte Punkte löschen.
 - Kein Kreiselterm (ω × Iω) in der Drehung: lange Schiffe, die schnell um eine schräge Achse drehen, taumeln nicht
   echt. Achsen sind über die Deviationsmomente gekoppelt (Gieren nickt ein Schiff mit schiefem Schwerpunkt etwas).
 - Kreisel je Achse über das Diagonal-Trägheitsmoment der Achse (Deviationsmomente nicht ausgeglichen); der Assistent
-  richtet nur zur Weltwaagerechten auf – im Systemraum (Teil 8) ohne „unten“ abschalten oder Lage halten.
+  richtet nur zur Weltwaagerechten auf, auch im Systemraum (dort bleiben Spieler so aufrecht auf dem Deck).
 - Pilot: drei Bilder Versatz (bis 22 cm) beim harten Aufsetzen mit Neigung, danach wieder exakt; sonst ±0,3 mm.
   Ursache nicht gesucht (vermutlich Server-Position des Sitzes gegen Client-Mitnahme beim abrupten Stopp).
 - Entities auf gekipptem Deck: Hitbox steht in der Werft auf den Füßen (aufrecht zum Deck), in der Welt aufrecht
@@ -115,3 +118,25 @@ Nach Thema; erledigte Punkte löschen.
   eigene Zustandsdrehung).
 - Der Client des Piloten sendet `SteerPayload` jeden Tick (1 Byte); bei Bedarf nur bei Änderung senden.
 
+
+## Weltraumgrenze und Systemraum (Teil 8)
+
+- Im All ohne Schwerkraft bremst nur Schub gegen die Flugrichtung: ein Schiff nur mit Hubtriebwerken steigt nach dem
+  Loslassen weiter (der Assistent kann nicht bremsen). Im Test die Geschwindigkeit per `/spacers ship drift` gesetzt.
+- Höchstgeschwindigkeit bleibt 1,5 Blöcke/Tick, auch im All; Reiseantrieb in Teil 9.
+- Ein zweiter Spieler als Passagier ist nicht im Spiel geprüft (nur Pilot + Rüstungsständer/Schwein). Code-Pfad ist
+  derselbe wie für den Piloten ohne Sitz.
+- Fremde Entities auf schnellen Schiffen (≈ 30 m/s) erscheinen im Client sichtbar neben dem Deck (≈ 1 Tick Verzug,
+  siehe Teil 4); am Server stehen sie richtig.
+- `/spacers ship move` (Sprung) über die Grenze: Mobs auf dem Deck fallen einen Tick und stecken danach im Deck
+  (fallen durch). Gilt für jeden Sprung, nicht nur hier; im Flug tritt es nicht auf.
+- Schiffe ohne Spieler im Systemraum halten ihre Chunks nicht geladen (siehe Physik); nach dem Wechsel hält ein
+  Portal-Ticket die Ankunft ≈ 15 s.
+- Leere Chunks des Systemraums außerhalb der Werft werden nie gespeichert: ein von Hand geleerter Chunk behält seine
+  zuletzt gespeicherten Blöcke (wichtig ab Asteroiden, Teil 12).
+- Elternkörper im Kreis (A → B → A) lassen `CelestialBody.centre` endlos laufen; beim Laden prüfen, wenn Umläufe
+  kommen (Teil 9). Die Registry wird noch nicht an Clients geschickt (Darstellung, Teil 9).
+- Der Übergangseffekt ist ein weißes Ausblenden im HUD; Wolken-/Plasma-Effekt beim Wiedereintritt (Hitzeschild) in
+  Teil 9/11. Der Himmel des Systemraums ist dunkelblau statt schwarz (Nebel); Sterne in Teil 9.
+- Lage und Geschwindigkeit bleiben beim Wechsel unverändert (Welt-oben bleibt oben): wer am Äquator aufsteigt, fliegt
+  im Systemraum tangential zur Kugel weiter.

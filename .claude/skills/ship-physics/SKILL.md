@@ -19,6 +19,8 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
 
 ## Einheiten und Festlegungen
 
+- Schwerkraft und Luft je Dimension: `ShipPhysics.gravity(level)`, `drag(level, y)` aus dem Himmelskörper (Skill
+  `space-dimensions`); im Systemraum 0 und keine Luft (kein Bremsen ohne Gegenschub).
 - 1 Block = 1 m, 1 Tick = 0,05 s (`ShipPhysics.TICK`). `Ship.drift` = Geschwindigkeit in Blöcken/Tick,
   `Ship.spin` = Drehvektor °/Tick um Weltachsen (rechte Hand). Beschleunigung a (m/s²) → `drift += a * TICK²`;
   α (rad/s², `RigidBody.angularAcceleration(rot)` = (R·I·Rᵀ)⁻¹·τ, ohne Kreiselterm) → `spin += deg(α) * TICK²`.

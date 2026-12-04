@@ -1,0 +1,68 @@
+---
+name: space-dimensions
+description: Beim Arbeiten an Dimensionen und Himmelskörpern von SpaceRS benutzen – Systemraum (spacers:system), Datapack-Format der Himmelskörper (celestial_body), Weltraumgrenze, Abbildung x/z ↔ Kugel, Dimensionswechsel mit Schiff, Passagieren und Pilot, Schwerkraft/Luft je Dimension, leere Chunks nicht speichern, Dimension-JSON in 26.3. Greift in Teil 8, 9 (Darstellung, Umläufe, Reisen), 10/13 (neue Planeten-Dimensionen), 11 (Schwerkraft für Lebewesen).
+---
+
+# Systemraum, Himmelskörper, Dimensionswechsel (Stand Teil 8)
+
+Neue Planeten nur mit freigegebenem Steckbrief (`docs/planeten/<name>.md`, CLAUDE.md). Werft: Skill `ship-shipyard`;
+Physik: `ship-physics`; Mitfahren: `ship-riding`.
+
+## Wo was liegt
+
+| Datei | Inhalt |
+|---|---|
+| `data/spacers/dimension_type/space.json`, `dimension/system.json` | Systemraum: Höhe −64…320, `skybox: none`, schwarzer `sky_color`/`fog_color`, `has_fixed_time`; Generator `minecraft:flat` mit `layers: []`, Biom `the_void` |
+| `data/spacers/spacers/celestial_body/<id>.json` | Himmelskörper (Registry `spacers:celestial_body`, Pfad = `data/<ns>/<registry-namespace>/<registry-name>/`) |
+| `ship/CelestialBody` | Record + Codec; `SYSTEM` (Dimension), `all(level)`, `of(level)` (Körper der Dimension), `centre(registry)` |
+| `ship/SphereMap` | reine Mathematik (JUnit `SphereMapTest`): `toSphere(x, z, umfang)` → Richtung, `toSurface(dir, umfang)` → {x, z}. Länge = x (läuft um), Breite = −z (Norden = +y), z auf ±Umfang/4 abgeschnitten |
+| `ship/Space` | `tick(level, data)` nach der Physik (aus `ShipSync.tick`): über `space_boundary` → Systemraum; im Systemraum in der Atmosphärenkugel → Dimension des Körpers. `move(from, ship, to, pose)` = Umzug |
+| `Shipyard.transfer(from, ship, to, pose)` | ganzer Kasten `min..max` (auch Luft) in freien Platz der Zieldimension; neue Schiffs-ID = Platz |
+| `ShipPhysics.gravity(level)`, `drag(level, y)` | aus dem Körper; über `level.getMaxY()` linear dünner bis zur Grenze; Systemraum 0 / keine Luft |
+| `mixin/ChunkMapMixin` | `save(ChunkAccess)`: leere Systemraum-Chunks außerhalb der Werft → `false` (nicht gespeichert) |
+| `TransitionPayload`, `ShipHud.renderFade` | weißes Ausblenden 1,5 s (GUI-Ebene `registerAboveAll`) |
+
+## Datapack-Format
+
+```json
+{ "dimension": "minecraft:overworld", "parent": "spacers:sun", "distance": 50000, "radius": 2000,
+  "atmosphere": 2200, "gravity": 9.81, "air_density": 1.0, "space_boundary": 1000, "circumference": 100000 }
+```
+Nur `radius` ist Pflicht. Ohne `dimension` nur sichtbar (Sonne). Neue Felder optional anhängen (`optionalFieldOf`),
+damit alte Dateien laden. Registry registriert in `SpaceRS` über `NewDatapackRegistryEvent.worldRegistry(key, codec)`
+(nur Server); für die Darstellung (Teil 9) `worldRegistry(key, codec, networkCodec)` → beim Client über
+`ClientPacketListener.registryAccess()`.
+
+## Umzug (`Space.move`)
+
+1. Mitfahrer sammeln: Entities in `ship.rideArea`, `!isPassenger()`, `ship.carries(toYard)`; `Seat`s getrennt (Pilot).
+2. Ziel-Chunks: `to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, chunk, r)` + `to.getChunk(cx, cz)` (lädt sofort).
+3. `Shipyard.transfer`, danach **`ShipyardData.get(to).lastPoses.put(plot, pose)`** – sonst fährt im ersten Tick
+   niemand mit, das Deck steigt um die Geschwindigkeit, Mobs stecken im Deck und fallen durch (lange gesucht).
+4. Mitfahrer: `e.teleport(new TeleportTransition(to, pos, vel, yRot, xRot, TeleportTransition.DO_NOTHING))`
+   (Spieler und Mobs, auch über Dimensionen; Mobs werden dabei neu erzeugt). Pilot: `stopRiding`, teleportieren,
+   `Seat.sitDown(to, cockpit + Versatz, facing, player)`. `TransitionPayload` vor dem Teleport schicken.
+5. `PlayerChangedDimensionEvent` → `ShipSync.onJoin` schickt die Schiffe der neuen Dimension; Werft-Chunks folgen.
+
+## Prüfen
+
+- RCON (Skill `server-tests-263`): Floß bauen, `spacers ship hold <id>`, `spacers ship drift <id> 0 0 0`, dann
+  `move` knapp unter die Grenze und `drift <id> 0 1 0` (gleichmäßiges Steigen; ein `move` über die Grenze ist ein
+  Sprung, Mobs fallen dabei einen Tick und stecken im Deck). Im Systemraum: `execute in spacers:system run spacers ship list`.
+  Zurück: `execute in spacers:system run spacers ship drift <id> -1 0 0` Richtung Erdmitte (50.000, 0, 0).
+- **`@e` sucht in allen Dimensionen**, auch mit `execute in …`: Position der Treffer lesen, nicht nur zählen.
+- Client (Skill `headless-client`): Schiff mit Triebwerken bei y 300 bauen (über der Bauhöhe geht `setblock` nicht),
+  Pilot setzen, `spacers ship move <id> x 960.5 z` (Spieler werden mitteleportiert), `xdotool keydown space`.
+  Im All bremst ein Schiff nur mit Schub gegen die Flugrichtung; Geschwindigkeit dort per `drift` setzen.
+- Gradle im frischen Container: Maven Central antwortet bei vielen parallelen Downloads 429 → einmal
+  `./gradlew build --no-parallel --max-workers=1` (nach kurzer Pause), danach normal.
+
+## 26.3-API (javap-geprüft)
+
+- `DimensionType`: Felder als JSON wie Vanilla-`overworld.json`; Umgebung unter `attributes`
+  (`minecraft:visual/sky_color`, `fog_color`, `gameplay/bed_rule`), `skybox`: `none|overworld|end`.
+- `TeleportTransition(ServerLevel, Vec3 pos, Vec3 vel, float yRot, float xRot, PostTeleportTransition)`;
+  `Entity.teleport(transition)` liefert die (neue) Entity.
+- `ChunkMap.save(ChunkAccess)Z` privat; `ChunkAccess.getSections()`, `LevelChunkSection.hasOnlyAir()`,
+  `getBlockEntitiesPos()`. `ResourceKey.codec(Registries.DIMENSION)`, `ResourceKey.createRegistryKey(id)`,
+  `level.registryAccess().lookupOrThrow(key)`.
