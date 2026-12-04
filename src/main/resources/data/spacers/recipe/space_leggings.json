@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:white_wool",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "WIW",
+    "W W",
+    "W W"
+  ],
+  "result": {
+    "id": "spacers:space_leggings"
+  }
+}

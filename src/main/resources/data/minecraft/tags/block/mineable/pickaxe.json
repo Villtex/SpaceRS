@@ -5,6 +5,12 @@
     "spacers:fuel_tank",
     "spacers:moon_stone",
     "spacers:mare_basalt",
-    "spacers:oxygen_generator"
+    "spacers:oxygen_generator",
+    "spacers:solar_panel",
+    "spacers:machine_casing",
+    "spacers:electrolyzer",
+    "spacers:energy_port",
+    "spacers:water_port",
+    "spacers:fuel_port"
   ]
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-/** Fills the closed room around it with air; its light shows green while the room is sealed, red while it leaks. */
+/** Fills the closed room around it with air; its light shows green while the room is sealed, red while it leaks or lacks power. */
 public class OxygenGeneratorBlock extends Block implements EntityBlock {
     public static final BooleanProperty SEALED = BooleanProperty.create("sealed");
 

@@ -1,0 +1,51 @@
+{
+  "criteria": {
+    "iron": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:cockpit"
+    },
+    "title": {
+      "translate": "advancements.spacers.root.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.root.description"
+    },
+    "background": "minecraft:block/black_concrete",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "iron"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "spacers:cockpit",
+      "spacers:electrolyzer",
+      "spacers:energy_port",
+      "spacers:engine",
+      "spacers:fuel_port",
+      "spacers:fuel_tank",
+      "spacers:machine_casing",
+      "spacers:oxygen_generator",
+      "spacers:solar_panel",
+      "spacers:space_boots",
+      "spacers:space_helmet",
+      "spacers:space_leggings",
+      "spacers:space_suit",
+      "spacers:water_port"
+    ]
+  }
+}

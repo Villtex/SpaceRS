@@ -355,6 +355,15 @@ gebaut wird; korrigierbar.
   = Umfang, solange sie noch Vanillas Standardgrenze hat; die Werft liegt außerhalb und zählt per Mixin für jede
   Weltgrenze als innen. Ausblenden beim Wechsel schwarz statt weiß, wenn der Körper keine Luft hat. Freie Schiffe
   bewegen sich nur in Chunks, deren Entities schon ticken (sonst bleiben Sitz und Mitfahrer zurück).
+- **Grundkette (04.12.2026, Teil 12a):** Teil 12 geteilt in 12a (bis zum Mondflug) und 12c (Mondrohstoffe, Titan, vor
+  12b). Strom in FE über die NeoForge-Transfer-API. Solarpanel: bis 20 FE/Tick nach Himmelslicht (wie der
+  Tageslichtsensor: nachts 0, Regen weniger), gibt direkt an angrenzende Maschinen ab; Abstand zur Sonne zählt erst ab
+  Mars. Treibstoff = Elektrolyse von Wasser (dieselbe Kette später mit Mondeis): 1 mB Wasser + 40 FE → 1 mB.
+  Elektrolyseur als Multiblock wie die großen Maschinen in SQ-Nuclear (Nutzerwunsch 04.12.2026): 3×3×3 aus
+  Steuerung (Blickrichtung = vorn), Maschinengehäuse, Glas und je einem Energie-, Wasser- und Treibstoffanschluss;
+  die Steuerung prüft jede Sekunde das Layout in ihrer Blickrichtung; Anschlüsse reichen Speicher der Steuerung nur
+  durch, solange sie vollständig ist. Vorerst ohne GeckoLib-Modell und Bausatz (Blöcke bleiben sichtbar).
+  Sauerstofferzeuger braucht 100 FE/s. Rezepte nur aus Vanilla-Material; das erste Eisen schaltet alle Rezepte frei.
 - **Reiseantrieb (04.12.2026, Teil 9):** Taste B schaltet ihn je Schiff um (gespeichert). Wirkt nur im Systemraum
   außerhalb aller Mitnahme-Bereiche: Schub der Triebwerke und Kreisel × 10 bei gleichem Verbrauch, Höchstgeschwindigkeit
   10 Blöcke/Tick (200 m/s) statt 1,5. Grenze nach Messung: bei 10 Blöcken/Tick ≈ 5.070 geladene Chunks und 6,5–10 ms je
@@ -372,5 +381,5 @@ gebaut wird; korrigierbar.
   Wasseratmer und Kreativ/Zuschauer. Raumanzug = Helm, Anzug, Hose, Stiefel (GeckoLib-Rüstung), schützt nur vollständig;
   der Anzug trägt 600 s Sauerstoff (Komponente `spacers:oxygen`), −1 je Sekunde im Vakuum, +10 je Sekunde in Luft
   (auch in einem dichten Raum). Sauerstofferzeuger füllt jede Sekunde den Raum an seinen Seiten (alles außer vollen
-  Kollisionsblöcken, Treppen und Glasscheiben – Nutzerwunsch 04.12.2026 –, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; vorerst ohne Eingang (Teil 12). Auf
+  Kollisionsblöcken, Treppen und Glasscheiben – Nutzerwunsch 04.12.2026 –, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; braucht Strom (Teil 12a). Auf
   Schiffen liegt der Raum in der Werft, Positionen werden umgerechnet – Station = Raum auf dem Boden oder an Bord.

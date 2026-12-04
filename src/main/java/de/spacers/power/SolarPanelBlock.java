@@ -1,0 +1,74 @@
+package de.spacers.power;
+
+import org.jspecify.annotations.Nullable;
+
+import de.spacers.Content;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+/**
+ * A flat solar panel: makes up to {@link #PEAK} FE a tick in sunlight and pushes it straight into the machines next to it
+ * (no storage of its own, no cables: put panels against the machine).
+ */
+public class SolarPanelBlock extends Block implements EntityBlock {
+    public static final int PEAK = 20;
+    private static final VoxelShape SHAPE = Block.column(16, 0, 6);
+
+    public SolarPanelBlock(Properties p) {
+        super(p);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    /**
+     * FE this tick: full at noon under open sky, none at night (sky light minus darkening, like the daylight detector).
+     * shortcut: no 1/d² falloff with distance to the sun; Earth and Moon are the only reachable bodies, add it with Mars (Teil 13).
+     */
+    public static int output(Level level, BlockPos pos) {
+        return Math.max(0, level.getEffectiveSkyBrightness(pos.above()) - 4) * PEAK / 11;
+    }
+
+    static void tick(Level level, BlockPos pos, BlockState state, BlockEntity be) {
+        int left = output(level, pos);
+        for (Direction d : Direction.values()) {
+            if (left <= 0) return;
+            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
+            if (target == null) continue;
+            try (var tx = Transaction.openRoot()) {
+                left -= target.insert(left, tx);
+                tx.commit();
+            }
+        }
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return newTicker(pos, state);
+    }
+
+    /** The panel's block entity only ticks; it stores nothing. */
+    public static BlockEntity newTicker(BlockPos pos, BlockState state) {
+        return new BlockEntity(Content.SOLAR_PANEL_BE.get(), pos, state) {};
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? null : SolarPanelBlock::tick;
+    }
+}

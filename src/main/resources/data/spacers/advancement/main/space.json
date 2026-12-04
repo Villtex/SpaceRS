@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "space": {
+      "conditions": {
+        "to": "spacers:system"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:engine"
+    },
+    "title": {
+      "translate": "advancements.spacers.space.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.space.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "space"
+    ]
+  ],
+  "parent": "spacers:main/cockpit"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:white_wool",
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:bucket"
+  },
+  "pattern": [
+    "W W",
+    "IBI",
+    "WWW"
+  ],
+  "result": {
+    "id": "spacers:space_suit"
+  }
+}

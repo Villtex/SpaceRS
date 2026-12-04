@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "spacers:machine_casing",
+    "minecraft:bucket"
+  ],
+  "result": {
+    "id": "spacers:water_port"
+  }
+}

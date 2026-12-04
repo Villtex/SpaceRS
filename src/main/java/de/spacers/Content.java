@@ -6,6 +6,10 @@ import com.mojang.serialization.MapCodec;
 import de.spacers.life.OxygenGeneratorBlock;
 import de.spacers.life.OxygenGeneratorBlockEntity;
 import de.spacers.life.SpaceSuitItem;
+import de.spacers.power.ElectrolyzerBlock;
+import de.spacers.power.ElectrolyzerBlockEntity;
+import de.spacers.power.PortBlock;
+import de.spacers.power.SolarPanelBlock;
 import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
@@ -27,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -86,6 +91,14 @@ public final class Content {
         return ITEMS.registerItem(name, p -> new SpaceSuitItem(p.humanoidArmor(SpaceSuitItem.MATERIAL, type)));
     }
 
+    // power and the fuel chain (docs/superpowers/plans/2026-12-04-teil12a-grundkette.md)
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", SolarPanelBlock::new, () -> metal().noOcclusion());
+    public static final DeferredBlock<Block> MACHINE_CASING = BLOCKS.registerSimpleBlock("machine_casing", Content::metal);
+    public static final DeferredBlock<ElectrolyzerBlock> ELECTROLYZER = BLOCKS.registerBlock("electrolyzer", ElectrolyzerBlock::new, Content::metal);
+    public static final DeferredBlock<PortBlock> ENERGY_PORT = BLOCKS.registerBlock("energy_port", PortBlock::new, Content::metal);
+    public static final DeferredBlock<PortBlock> WATER_PORT = BLOCKS.registerBlock("water_port", PortBlock::new, Content::metal);
+    public static final DeferredBlock<PortBlock> FUEL_PORT = BLOCKS.registerBlock("fuel_port", PortBlock::new, Content::metal);
+
     public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
             () -> new FluidType(FluidType.Properties.create().density(800).viscosity(1200).isWaterLike(true)));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FUEL = FLUIDS.register("fuel", () -> new BaseFlowingFluid.Source(fuelProperties()));
@@ -103,6 +116,12 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(MOON_STONE);
         ITEMS.registerSimpleBlockItem(MARE_BASALT);
         ITEMS.registerSimpleBlockItem(OXYGEN_GENERATOR);
+        ITEMS.registerSimpleBlockItem(SOLAR_PANEL);
+        ITEMS.registerSimpleBlockItem(ELECTROLYZER);
+        ITEMS.registerSimpleBlockItem(MACHINE_CASING);
+        ITEMS.registerSimpleBlockItem(ENERGY_PORT);
+        ITEMS.registerSimpleBlockItem(WATER_PORT);
+        ITEMS.registerSimpleBlockItem(FUEL_PORT);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
@@ -110,6 +129,12 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR_BE = BLOCK_ENTITIES.register("oxygen_generator",
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
+            () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrolyzerBlockEntity>> ELECTROLYZER_BE = BLOCK_ENTITIES.register("electrolyzer",
+            () -> new BlockEntityType<>(ElectrolyzerBlockEntity::new, ELECTROLYZER.get()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
@@ -140,7 +165,10 @@ public final class Content {
         DENSITY_FUNCTIONS.register(modBus);
         COMPONENTS.register(modBus);
         TABS.register(modBus);
-        modBus.addListener((RegisterCapabilitiesEvent e) ->
-                e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank));
+        modBus.addListener((RegisterCapabilitiesEvent e) -> {
+            e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
+            e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
+            ElectrolyzerBlockEntity.registerPorts(e);
+        });
     }
 }

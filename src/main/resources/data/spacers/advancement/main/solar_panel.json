@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "panel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:solar_panel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:solar_panel"
+    },
+    "title": {
+      "translate": "advancements.spacers.solar_panel.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.solar_panel.description"
+    }
+  },
+  "requirements": [
+    [
+      "panel"
+    ]
+  ],
+  "parent": "spacers:main/root"
+}

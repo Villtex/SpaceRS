@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "fuel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:fuel_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:fuel_bucket"
+    },
+    "title": {
+      "translate": "advancements.spacers.fuel.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.fuel.description"
+    }
+  },
+  "requirements": [
+    [
+      "fuel"
+    ]
+  ],
+  "parent": "spacers:main/solar_panel"
+}

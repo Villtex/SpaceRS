@@ -185,7 +185,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Sauerstoff und Anzug (Teil 11a)
 
-- Sauerstofferzeuger braucht nichts (Energie/Wasser mit Teil 12) und hat kein Rezept; Anzug ebenso (Teil 12).
 - Dicht = volle Kollisionsblöcke, Treppen (`#minecraft:stairs`) und Glasscheiben (`#c:glass_panes`), je ganze
   Blockposition. Türen, Falltüren, Halbstufen und Gitter lassen Luft durch; Luftschleusen erst mit dicht schließenden Türen.
 - Der Raum wird jede Sekunde neu gesucht (≤ 2.000 Blöcke je Erzeuger); viele Erzeuger in großen Basen kosten mehr –
@@ -195,3 +194,14 @@ Nach Thema; erledigte Punkte löschen.
 - Anzug hat keine Animation (keine Datei; GeckoLib lehnt leere Animationsdateien ab) und kein Equipment-Asset.
 - Overworld über y ≈ 660 ist nicht atembar (halbe Luftdichte); Mobs auf hohen Schiffen ersticken dort.
 - Raumsuche des Sauerstofferzeugers nur von Hand geprüft; GameTest (Glaskasten dicht/undicht) fehlt.
+
+## Grundkette (Teil 12a)
+
+- Elektrolyseur ohne GeckoLib-Modell für die fertige Maschine und ohne Bausatz-Item (SQ-Nuclear hat beides); die
+  Blöcke bleiben sichtbar, das Glasfenster zeigt kein Wasser.
+- Kein Akku, keine Kabel: Solarpanels müssen an der Maschine liegen; der Energieanschluss hat nur zwei freie
+  Außenseiten. Akku/Kabel in 12c. Panels zählen den Abstand zur Sonne nicht (erst mit Mars nötig).
+- Keine GUI: Maschinenzustand nur als Meldung beim Klick auf die Steuerung bzw. per Jade (12c prüfen).
+- Fortschritt „Heimkehr“ zählt jeden Flug aus dem Systemraum zur Erde, nicht nur den vom Mond.
+- Treibstoffbedarf für den Mondflug nur geschätzt (8–10 Eimer), im Überleben einmal ganz nachfliegen.
+- Zwei Steuerungen, die sich Blöcke teilen, laufen beide; Anschlüsse geben die erste gefundene.

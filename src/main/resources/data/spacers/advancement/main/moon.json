@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "moon": {
+      "conditions": {
+        "to": "spacers:moon"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:regolith"
+    },
+    "title": {
+      "translate": "advancements.spacers.moon.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.moon.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "moon"
+    ]
+  ],
+  "parent": "spacers:main/space"
+}

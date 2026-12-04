@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "home": {
+      "conditions": {
+        "to": "minecraft:overworld",
+        "from": "spacers:system"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancements.spacers.home.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.home.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "home"
+    ]
+  ],
+  "parent": "spacers:main/moon"
+}

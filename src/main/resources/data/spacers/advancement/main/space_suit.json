@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "suit": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:space_helmet"
+          },
+          {
+            "items": "spacers:space_suit"
+          },
+          {
+            "items": "spacers:space_leggings"
+          },
+          {
+            "items": "spacers:space_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:space_helmet"
+    },
+    "title": {
+      "translate": "advancements.spacers.space_suit.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.space_suit.description"
+    }
+  },
+  "requirements": [
+    [
+      "suit"
+    ]
+  ],
+  "parent": "spacers:main/root"
+}

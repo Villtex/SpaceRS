@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "F": "minecraft:blast_furnace",
+    "K": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "IRI",
+    "KFK",
+    "K K"
+  ],
+  "result": {
+    "id": "spacers:engine"
+  }
+}

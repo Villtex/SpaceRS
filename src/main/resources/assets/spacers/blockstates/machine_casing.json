@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "spacers:block/machine_casing"
+    }
+  }
+}

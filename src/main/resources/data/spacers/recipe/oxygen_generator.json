@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "#minecraft:leaves",
+    "K": "minecraft:copper_ingot",
+    "C": "spacers:machine_casing",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "ILI",
+    "KCK",
+    "IRI"
+  ],
+  "result": {
+    "id": "spacers:oxygen_generator"
+  }
+}

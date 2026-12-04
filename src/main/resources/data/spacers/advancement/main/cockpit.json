@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "cockpit": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:cockpit"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:cockpit"
+    },
+    "title": {
+      "translate": "advancements.spacers.cockpit.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.cockpit.description"
+    }
+  },
+  "requirements": [
+    [
+      "cockpit"
+    ]
+  ],
+  "parent": "spacers:main/fuel"
+}

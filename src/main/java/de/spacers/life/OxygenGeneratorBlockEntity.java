@@ -16,15 +16,26 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
+ * Needs {@link #USE} FE a second ({@link #energy}, filled by solar panels next to it; a full buffer lasts a whole night).
  * The room of an oxygen generator: everything reachable from its sides through blocks that do not {@link #seals seal},
  * found again every second. Bigger than {@link #MAX_ROOM} or reaching unloaded chunks = it leaks, no air.
  * On a ship the room lies in the shipyard; positions in the world are turned into the shipyard to test them.
  */
 public class OxygenGeneratorBlockEntity extends BlockEntity {
-    static final int MAX_ROOM = 2000;
+    static final int MAX_ROOM = 2000, USE = 100;
+
+    public final SimpleEnergyHandler energy = new SimpleEnergyHandler(100_000, 200, 0) {
+        @Override
+        protected void onEnergyChanged(int previous) {
+            setChanged();
+        }
+    };
     /** Generators of all server levels whose chunks are loaded. */
     private static final Set<OxygenGeneratorBlockEntity> LOADED = ConcurrentHashMap.newKeySet();
 
@@ -55,9 +66,23 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     static void tick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity be) {
         if (!be.fresh && (level.getGameTime() + pos.hashCode()) % Air.SECOND != 0) return;
         be.fresh = false;
-        be.room = room(level, pos);
+        int e = (int) be.energy.getAmountAsLong();
+        be.room = e < USE ? new LongOpenHashSet() : room(level, pos);
+        if (e >= USE) be.energy.set(e - USE);
         boolean sealed = !be.room.isEmpty();
         if (state.getValue(OxygenGeneratorBlock.SEALED) != sealed) level.setBlock(pos, state.setValue(OxygenGeneratorBlock.SEALED, sealed), 3);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        energy.deserialize(in);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        energy.serialize(out);
     }
 
     /** The sealed room around {@code start}; empty if it leaks. */

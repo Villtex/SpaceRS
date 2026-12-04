@@ -1,0 +1,55 @@
+---
+name: spacers-machines
+description: Beim Bauen von Maschinen und Multiblöcken für SpaceRS benutzen – Multiblock nach SQ-Nuclear-Art (Steuerung mit Layout, Gehäuse, Anschlüsse), Anschlüsse über Block-Capabilities ohne eigene Block-Entity, Strom (Solarpanel, FE über die Transfer-API), Tanks in Block-Entities, Eimer an Blöcken, Prüfen per RCON (Tanks per data merge füllen). Greift in Teil 12c (Raffinerie/Mondeis, Akku, Kabel), 14 und bei jeder neuen Maschine.
+---
+
+# Maschinen und Multiblöcke (SpaceRS)
+
+Vorbild: Elektrolyseur aus Teil 12a, `src/main/java/de/spacers/power/`. Vorlage im Großen: SQ-Nuclear
+(`villtex/sq-nuclear-263`, `machine/big/BigMachineBlockEntity.java`, Layouts in `data/nuclearsq/multiblocks/*.json`
+mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformte Maschine).
+
+## Multiblock (einfache Form)
+
+- **Steuerung** = Block mit `FACING` (zum Spieler beim Setzen: `ctx.getHorizontalDirection().getOpposite()`) und
+  `FORMED`; die Maschine liegt **hinter** ihr. Block-Entity hält Speicher und prüft alle 20 Ticks
+  (`(gameTime + pos.hashCode()) % 20`) das Layout nur in ihrer Blickrichtung.
+- **Layout** als `String[][]`: Schichten unten→oben, Zeilen vorn→hinten, Spalten links→rechts von vorn gesehen,
+  Leerzeichen = beliebig. Zelle → Welt:
+  `pos.relative(facing.getCounterClockWise(), x - 1).above(y).relative(facing.getOpposite(), z)`
+  (von vorn gesehen ist rechts die Gegen-Uhrzeigerseite der Blickrichtung).
+- **Anschlüsse ohne Block-Entity:** `RegisterCapabilitiesEvent.registerBlock(cap, (level, pos, state, be, side) -> …, block)`.
+  Der Provider rechnet für jede der 4 Richtungen die Steuerung zurück (Zelle des Anschlussbuchstabens:
+  `cell(pos, facing, 2 - x, -y, -z)`), prüft Block, `FACING`, `FORMED` und gibt deren Speicher – sonst `null`.
+- Bei Wechsel von `FORMED`: `level.invalidateCapabilities(anschluss)` für jeden Anschluss, sonst halten Nachbarn
+  (Rohre, Panels mit Cache) den alten Handler.
+- Klick mit leerer Hand auf die Steuerung: Zustand als `player.sendOverlayMessage(Component.translatable(…))` – ohne GUI.
+- Eimer am Anschluss: `FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null)` in
+  `useItemOn` (`net.neoforged.neoforge.transfer.fluid.FluidUtil`) – nutzt die Capability, füllt/leert passend.
+
+## Speicher in der Block-Entity
+
+- Energie: `SimpleEnergyHandler(capacity, maxInsert, maxExtract)` mit `onEnergyChanged → setChanged()`; intern
+  `set(n)`. Tank: `FluidStacksResourceHandler(1, cap)` mit `isValid` (z. B. `resource.is(Fluids.WATER.getFluidType())`),
+  intern `set(0, FluidResource.of(fluid), amount)` (leer: `FluidResource.EMPTY`).
+- Mehrere Speicher speichern: `x.serialize(out.child("name"))`, `x.deserialize(in.childOrEmpty("name"))`.
+  NBT dann z. B. `{water:{stacks:[{id:"minecraft:water",amount:8000}]}, energy:{energy:0}}` – ein Speicher direkt
+  auf `out` landet als Feld `energy`.
+
+## Strom abgeben (Solarpanel)
+
+- Erzeuger ohne Speicher: je Tick `level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite())`
+  für alle 6 Seiten, `insert` in einer Root-`Transaction` mit `commit`.
+- Tageslicht wie der Tageslichtsensor: `level.getEffectiveSkyBrightness(pos.above())` (15 bei Tag, 4 nachts).
+- Block-Entity nur zum Ticken: `new BlockEntity(TYPE, pos, state) {}`; Ticker als Methodenreferenz auf
+  `(Level, BlockPos, BlockState, BlockEntity)`.
+
+## Prüfen per RCON (Skill `server-tests-263`)
+
+- Aufbau mit einem kleinen Python-Skript erzeugen (Layout → `setblock`-Zeilen), in Bash `mapfile -t C < cmds;
+  python3 tools/rcon.py "${C[@]}"` (Befehle mit Blockzuständen sonst falsch zerlegt).
+- `execute if block <steuerung> spacers:electrolyzer[formed=true]`; Tank füllen per
+  `data merge block … {water:{stacks:[{id:"minecraft:water",amount:8000}]}}`, Verlauf per `data get block … fuel`.
+- Nacht: `time set midnight`; Unterbrechung: einen Gehäuseblock auf `air` und wieder setzen.
+- Rechtsklick mit Eimern nur im Client (Skill `headless-client`): **Spawnschutz** (16 Blöcke um den Weltspawn) lehnt
+  Klicks ab – Aufbau mit `clone` weiter weg legen; `difficulty peaceful` gegen Zombies im Überleben.

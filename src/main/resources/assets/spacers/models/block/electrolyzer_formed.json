@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/electrolyzer_front_formed",
+    "side": "spacers:block/machine_casing",
+    "top": "spacers:block/machine_casing"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "minecraft:white_wool",
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane"
+  },
+  "pattern": [
+    "WIW",
+    "WGW"
+  ],
+  "result": {
+    "id": "spacers:space_helmet"
+  }
+}

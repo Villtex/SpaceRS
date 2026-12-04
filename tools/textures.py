@@ -176,6 +176,38 @@ def oxygen_generator():
         t.save(f"block/oxygen_generator_top_{name}")
 
 
+def solar_panel():
+    t = Tex().panel(rivets=False)  # top: 4x4 blue cells in a thin frame
+    t.rect(3, 3, 28, 28, DEEP)
+    for cx in range(4):
+        for cy in range(4):
+            x0, y0 = 4 + cx * 6, 4 + cy * 6
+            t.rect(x0, y0, x0 + 4, y0 + 4, "2a4f7a").rect(x0, y0, x0 + 4, y0, "3f6fa3").px(x0 + 1, y0 + 1, BLUE)
+    t.save("block/solar_panel_top")
+    s = Tex().panel(rivets=False)  # side of the thin panel (only the top 6 of 16 px show)
+    s.rect(0, 0, 31, 3, "2a4f7a").rect(0, 0, 31, 0, "3f6fa3")
+    s.save("block/solar_panel_side")
+
+
+def machines():
+    c = Tex().panel()  # machine casing: plate with a cross seam
+    c.rect(4, 15, 27, 15, SEAM).rect(4, 16, 27, 16, FACE2)
+    c.save("block/machine_casing")
+    for name, led in (("formed", GREEN), ("unformed", RED)):
+        f = Tex().panel()  # electrolyzer controller front: screen with rising bubbles, status light
+        f.rect(5, 5, 26, 20, RECESS).rect(6, 6, 25, 19, DEEP)
+        for x, y in ((9, 16), (11, 12), (14, 17), (15, 9), (19, 14), (21, 10), (23, 17)):
+            f.px(x, y, BLUE).px(x + 1, y, BLUE)
+        f.rect(6, 23, 25, 23, SEAM).rect(6, 24, 25, 24, FACE2)
+        f.rect(22, 25, 26, 27, EDGE).rect(23, 26, 25, 26, led)
+        f.save(f"block/electrolyzer_front_{name}")
+    for name, ring, mid in (("energy_port", RED, "ffe27a"), ("water_port", "3a78c9", BLUE), ("fuel_port", FUEL_LO, FUEL)):
+        p = Tex().panel()  # port: coloured socket in the middle
+        p.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, ring).rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, mid)
+        p.rect(15, 15, 16, 16, DEEP)
+        p.save(f"block/{name}")
+
+
 def suit_icons():
     h = Tex(fill=None)  # helmet: white shell, gold visor
     h.rect(8, 5, 23, 26, SUIT).rect(6, 8, 25, 24, SUIT).rect(8, 5, 23, 6, SUIT_HI).rect(24, 9, 25, 24, SUIT_LO)
@@ -401,3 +433,5 @@ if __name__ == "__main__":
     oxygen_generator()
     suit_icons()
     suit_armor()
+    solar_panel()
+    machines()
