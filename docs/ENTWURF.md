@@ -406,3 +406,11 @@ gebaut wird; korrigierbar.
   Platte liegt (Item fallen lassen). Eisgrotte bei |z| > 4.500. Siegelwand: ein Block der Wand prüft jede halbe
   Sekunde, ob ein Spieler ≤ 6 Blöcke entfernt ist, dann fällt die ganze Wand. Kuppel und Siegel liegen in einer
   Hülle aus Kammerbasalt (unzerstörbar), die Röhre selbst bleibt abbaubar.
+- **Monddungeon als Röhrennetz (04.12.2026, Teil 12b, Nutzerwunsch umgesetzt):** Röhren wachsen als Baum vom Loch,
+  je ein Zufallsweg, dessen Krümmung alle 10–30 Blöcke wechselt (nahe am Rand der Reichweite nach innen gelenkt); große
+  (9 breit) und kleine (7 breit) Röhren. Etwa 30 % der Abzweigungen sind Verbindungsröhren, die auf einen Punkt einer
+  anderen Röhre zulaufen (Kreuzungen, Schleifen). Kuppel am Ende einer Röhre mit ≥ 80 Blöcken Weg vom Loch: die Röhre
+  dreht auf die nächste Achse und läuft 12 Blöcke gerade, dann folgt die Kuppel. 2–4 Durchgangshallen (11×11, Spawner,
+  Vorrat oder Erz), dann Räume an Röhrenenden (Spawner-Hallen 11×11, kleine Räume 7×7); passt kein Raum, bleibt eine
+  Sackgasse. Spalten nur auf dem Weg zur Kuppel.
+

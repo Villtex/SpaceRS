@@ -221,7 +221,9 @@ Nach Thema; erledigte Punkte löschen.
 
 - Schritt 2/3 offen: Kern-Beschwörer in der Kuppelmitte, Kammerbasalt wird nach dem Sieg zu Mare-Basalt.
 - Selenit-Ringe sollen in Phase 3 erlöschen: Selenit braucht dann einen Zustand „aus“ (Lichtstufe 0).
-- Kammern sind achsparallel; liegt eine Röhre schräg, schneidet der Gang die Röhrenwand etwas unregelmäßig.
+- Räume sind achsparallel; läuft eine Röhre schräg hinein, ist die Öffnung etwas unregelmäßig.
+- Spawner-Hallen haben noch leere Spawner, bis die vier Gegner da sind (`LavaTube.MOBS`, Schritt 2a).
+- Röhrennetz noch nicht im Spiel angesehen (nur JUnit); Bilder in `docs/bilder/teil12b-*` zeigen noch die einfache Röhre.
 - Ein Dungeon unter einem großen Krater: die Kuppel hält 7 Blöcke Abstand zur Oberfläche über ihrer Mitte, nicht am Rand.
 - Die drei Versuche nahe am Nullpunkt (`lava_tube_first`) können auf einem Seed ohne Mare in 1.350 Blöcken leer
   ausgehen; dann ist der nächste Dungeon der aus `random_spread`.
