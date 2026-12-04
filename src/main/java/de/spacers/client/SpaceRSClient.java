@@ -16,7 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public class SpaceRSClient {
     public SpaceRSClient(IEventBus modBus) {
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(ShipsPayload.TYPE, ClientShips::receive));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre e) -> ClientShips.tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientShips.tick());
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> ShipRenderer.extract(e));
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> ShipRenderer.submit(e));
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));

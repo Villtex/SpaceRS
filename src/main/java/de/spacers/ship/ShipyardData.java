@@ -1,6 +1,7 @@
 package de.spacers.ship;
 
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -11,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.Vec3;
 
 /** The ships of one dimension, keyed by plot (which is also the ship id). */
 public class ShipyardData extends SavedData {
@@ -21,6 +23,8 @@ public class ShipyardData extends SavedData {
     final Map<Integer, Ship> ships = new TreeMap<>();
     /** Ships changed since the last sync to clients. */
     boolean changed;
+    /** Pose of each ship at the end of the last tick, to move riders along (not saved). */
+    final Map<Integer, Pose> lastPoses = new HashMap<>();
 
     private ShipyardData() {}
 
@@ -58,12 +62,12 @@ public class ShipyardData extends SavedData {
         return i;
     }
 
-    public void tickSpin() {
+    public void tickMotion() {
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
             Ship s = e.getValue();
-            if (s.spin() == 0) continue;
+            if (s.spin() == 0 && s.drift().equals(Vec3.ZERO)) continue;
             Pose p = s.pose();
-            e.setValue(s.withPose(new Pose(p.x(), p.y(), p.z(), (p.yaw() + s.spin()) % 360f)));
+            e.setValue(s.withPose(new Pose(p.x() + s.drift().x, p.y() + s.drift().y, p.z() + s.drift().z, (p.yaw() + s.spin()) % 360f)));
             changed = true;
             setDirty();
         }

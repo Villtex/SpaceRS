@@ -6,14 +6,20 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A ship: its blocks live in shipyard plot {@code plot}, inside {@code min..max} (shipyard coordinates).
- * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is yaw degrees per tick.
+ * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is yaw degrees per tick,
+ * {@code drift} blocks per tick.
  */
-public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin) {
+public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin, Vec3 drift) {
+    /** Entities this far above the ship's top still ride along (jumping, standing on a slab on the top block). */
+    private static final int RIDE_HEIGHT = 3;
+
     static final Codec<Pose> POSE_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.DOUBLE.fieldOf("x").forGetter(Pose::x),
             Codec.DOUBLE.fieldOf("y").forGetter(Pose::y),
@@ -27,15 +33,51 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             BlockPos.CODEC.fieldOf("min").forGetter(Ship::min),
             BlockPos.CODEC.fieldOf("max").forGetter(Ship::max),
             POSE_CODEC.fieldOf("pose").forGetter(Ship::pose),
-            Codec.FLOAT.fieldOf("spin").forGetter(Ship::spin)
+            Codec.FLOAT.fieldOf("spin").forGetter(Ship::spin),
+            Vec3.CODEC.optionalFieldOf("drift", Vec3.ZERO).forGetter(Ship::drift)
     ).apply(i, Ship::new));
 
     public Ship withPose(Pose pose) {
-        return new Ship(plot, anchor, min, max, pose, spin);
+        return new Ship(plot, anchor, min, max, pose, spin, drift);
     }
 
     public Ship withSpin(float spin) {
-        return new Ship(plot, anchor, min, max, pose, spin);
+        return new Ship(plot, anchor, min, max, pose, spin, drift);
+    }
+
+    public Ship withDrift(Vec3 drift) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift);
+    }
+
+    /** Farthest horizontal distance of a ship block from the anchor, in blocks. */
+    public int reach() {
+        return Math.max(Math.max(max.getX() - anchor.getX(), anchor.getX() - min.getX()),
+                Math.max(max.getZ() - anchor.getZ(), anchor.getZ() - min.getZ()));
+    }
+
+    /** The ship's blocks in the shipyard. */
+    public AABB yardBox() {
+        return AABB.encapsulatingFullBlocks(min, max);
+    }
+
+    /**
+     * Whether an entity with its feet at this shipyard point rides along: inside the ship's box or up to
+     * {@link #RIDE_HEIGHT} above it.
+     */
+    // shortcut: box, not the hull; an entity on the ground inside a U-shaped ship's footprint rides too. Upgrade when ships get such shapes.
+    public boolean carries(Vec3 yard) {
+        AABB box = yardBox();
+        return yard.x >= box.minX && yard.x <= box.maxX && yard.z >= box.minZ && yard.z <= box.maxZ
+                && yard.y >= box.minY && yard.y <= box.maxY + RIDE_HEIGHT;
+    }
+
+    /**
+     * A pose change too big for one tick of flight (commands {@code move}, {@code rotate}): the server teleports players
+     * along instead of their clients moving them, which the movement check would refuse.
+     */
+    public static boolean isJump(Pose from, Pose to) {
+        double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
+        return dx * dx + dy * dy + dz * dz > 4 || Math.abs(Mth.wrapDegrees(to.yaw() - from.yaw())) > 10;
     }
 
     /** Chunks holding the ship's blocks and the blocks right next to them (their light and faces show at the edge). */

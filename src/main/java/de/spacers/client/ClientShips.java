@@ -1,6 +1,8 @@
 package de.spacers.client;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -11,6 +13,7 @@ import de.spacers.ship.Shipyard;
 import de.spacers.ship.ShipsPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -57,13 +60,32 @@ public final class ClientShips {
         }
     }
 
+    /**
+     * After the client tick: take the newest poses and move the own player along with the ship it rides. Done after the
+     * player's tick so its old position stays in the old pose and the frames between ticks turn both together.
+     */
     static void tick() {
         checkLevel();
+        List<Ship> now = new ArrayList<>(SHIPS.size());
         for (Entry e : SHIPS.values()) {
             e.prev = e.cur;
             e.cur = e.ship.pose();
+            now.add(e.ship.withPose(e.cur));
+            carry(Minecraft.getInstance().player, e);
         }
+        Shipyard.clientShips = List.copyOf(now);
         animate(Minecraft.getInstance());
+    }
+
+    /** Jumps ({@code Ship.isJump}) are left to the server, which teleports the player. */
+    private static void carry(@Nullable LocalPlayer player, Entry e) {
+        if (player == null || player.isPassenger() || e.prev.equals(e.cur) || Ship.isJump(e.prev, e.cur)) return;
+        Vec3 yard = e.ship.toYard(e.prev, player.position());
+        if (!e.ship.carries(yard)) return;
+        float turn = e.cur.yaw() - e.prev.yaw();
+        player.setPos(e.ship.toWorld(e.cur, yard));
+        player.setYRot(player.getYRot() + turn);
+        player.setDeltaMovement(player.getDeltaMovement().yRot((float) Math.toRadians(-turn)));
     }
 
     /**
@@ -82,6 +104,7 @@ public final class ClientShips {
     private static void checkLevel() {
         if (level == Minecraft.getInstance().level) return;
         SHIPS.clear();
+        Shipyard.clientShips = List.of();
         level = Minecraft.getInstance().level;
     }
 

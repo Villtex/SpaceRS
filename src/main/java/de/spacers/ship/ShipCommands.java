@@ -41,6 +41,8 @@ public final class ShipCommands {
                         }))))
                         .then(Commands.literal("spin").then(id().then(Commands.argument("degreesPerTick", FloatArgumentType.floatArg(-90, 90)).executes(c ->
                                 update(c, ship(c).withSpin(FloatArgumentType.getFloat(c, "degreesPerTick")))))))
+                        .then(Commands.literal("drift").then(id().then(Commands.argument("blocksPerTick", Vec3Argument.vec3(false)).executes(c ->
+                                update(c, ship(c).withDrift(Vec3Argument.getVec3(c, "blocksPerTick")))))))
                         .then(Commands.literal("list").executes(c -> {
                             int n = 0;
                             for (Ship ship : ShipyardData.get(c.getSource().getLevel()).all()) n += report(c, ship);

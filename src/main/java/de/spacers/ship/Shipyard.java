@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -55,6 +56,14 @@ public final class Shipyard {
     static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(id -> Component.translatable("commands.spacers.ship.unknown", id));
 
     private Shipyard() {}
+
+    /** Ships of the client's level at the pose of the current client tick; set by {@code ClientShips}. */
+    public static volatile List<Ship> clientShips = List.of();
+
+    /** The ships of a level: server data, or on the client the poses the client shows this tick. */
+    public static Iterable<Ship> ships(Level level) {
+        return level instanceof ServerLevel server ? ShipyardData.get(server).all() : clientShips;
+    }
 
     /** Chunks in this area belong to ships; they are sent to players near the ship, not near the yard. */
     public static boolean isYardChunk(int cx, int cz) {
@@ -119,7 +128,7 @@ public final class Shipyard {
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);
         BlockPos offset = anchor.subtract(center);
         Ship ship = new Ship(plot, anchor, min.offset(offset), max.offset(offset),
-                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0);
+                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0, Vec3.ZERO);
         forceChunks(level, ship, true);
 
         for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);

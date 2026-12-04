@@ -32,7 +32,11 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel level) ShipSync.tick(level);
         });
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
+            ShipSync.onLogin((ServerPlayer) e.getEntity());
+            ShipSync.onJoin((ServerPlayer) e.getEntity());
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> ShipSync.onLogout((ServerPlayer) e.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> ShipSync.onJoin((ServerPlayer) e.getEntity()));
     }
