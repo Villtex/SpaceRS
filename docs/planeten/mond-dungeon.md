@@ -138,3 +138,19 @@ Phase 1, (3) Phasen 2 und 3, Belohnung.
 2. Schwierigkeit etwa wie der Wither (300 Leben).
 3. Belohnung: Mondkern als Bauteil des Schwerkraftgenerators.
 4. Viele Dungeons, je einer mit eigenem Kern (etwa einer je 2.500 × 2.500 Blöcke).
+5. **Erweiterung (Nutzer, 04.12.2026):** viel mehr Abzweigungen und Räume, Räume mit Spawnern und neuen Gegnern, aber
+   nur **eine** Bosskuppel je Dungeon. Größe: Röhrennetz im Umkreis von ≈ 120 Blöcken um das Loch (Hauptröhre plus
+   4–8 Abzweigungen mit Seitenröhren, Sackgassen und Kreuzungen, 6–12 Räume, davon 3–5 mit Spawner und Kiste).
+
+## Gegner der Spawner-Räume (Nutzer, 04.12.2026)
+
+Alle atmen kein Luft (Vakuum), erscheinen nur aus Spawnern im Dungeon (nicht frei auf dem Mond), haben je ein
+GeckoLib-Modell.
+
+| Gegner | Art | Werte (Vorschlag) | Beute |
+|---|---|---|---|
+| **Regolith-Milbe** | klein, schnell, Nahkampf, kommt in Gruppen | 6 Leben, 2 Schaden | Helium-3-Probe (selten) |
+| **Basaltwächter** | langsamer Golem aus Mare-Basalt mit Selenit-Augen, stößt Spieler weit weg (gefährlich an Spalten) | 60 Leben, 8 Schaden, starker Rückstoß, kein eigener Rückstoß | Roh-Ilmenit, selten Titan |
+| **Selenit-Irrlicht** | schwebender Leuchtkristall, hält Abstand, schießt Lichtsplitter (kurz Blindheit) | 16 Leben, 3 Schaden je Splitter | Selenit |
+| **Staubgeist** | halb durchsichtig, wird zeitweise unsichtbar, entzieht dem Anzug Sauerstoff statt Leben | 20 Leben, 1 Schaden + 30 s Sauerstoff je Treffer | Regolith, XP |
+

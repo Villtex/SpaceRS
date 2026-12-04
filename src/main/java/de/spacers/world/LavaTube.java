@@ -1,5 +1,6 @@
 package de.spacers.world;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -15,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -46,6 +49,8 @@ public final class LavaTube extends Structure {
     public static final MapCodec<LavaTube> CODEC = simpleCodec(LavaTube::new);
     public static Supplier<StructureType<LavaTube>> TYPE;
     public static Supplier<StructurePieceType> PIECE;
+    /** The mobs of the spawner rooms (LavaTubeLayout.Room#mob); set when they are registered. */
+    public static List<Supplier<? extends EntityType<?>>> MOBS = List.of();
     static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/lava_tube"));
     /** No dungeon in the polar regions (docs/planeten/mond-dungeon.md). */
     static final int MAX_Z = 6_000;
@@ -155,31 +160,30 @@ public final class LavaTube extends Structure {
                 return x + r >= this.box.minX() && x - r <= this.box.maxX() + 1 && z + r >= this.box.minZ() && z - r <= this.box.maxZ() + 1;
             }
 
-            /** Height of the tube's air above the floor at distance d from its axis (an arch, 6 high in the middle). */
-            static int top(double d) {
-                return 1 + (int) Math.round(5 * Math.sqrt(Math.max(0, 1 - (d / 5) * (d / 5))));
-            }
-
             void write() {
-                for (int i = 0; i < p.len; i++) disk(i, 5.5, f - 2, f + 8, (d, y) -> basalt);
+                for (LavaTubeLayout.Tube t : p.tubes) {
+                    for (int i = 0; i < t.len; i++) disk(t, i, t.r + 1.3, f - 2, f + t.top(0) + 2, (d, y) -> basalt);
+                }
                 dome(16.5, LavaTubeLayout.DOME_H + 1.5, f - 2, chamber);
-                for (LavaTubeLayout.Chamber c : p.chambers) chamberShell(c);
-                for (int i = 0; i < p.len; i++) disk(i, 4.2, f, f + 6, (d, y) -> y <= f + top(d) ? air : null);
-                for (LavaTubeLayout.Chamber c : p.chambers) chamberAir(c);
+                for (LavaTubeLayout.Room m : p.rooms) roomShell(m);
+                for (LavaTubeLayout.Tube t : p.tubes) {
+                    for (int i = 0; i < t.len; i++) disk(t, i, t.r, f, f + t.top(0), (d, y) -> y <= f + t.top(d) ? air : null);
+                }
+                for (LavaTubeLayout.Room m : p.rooms) roomAir(m);
                 dome(LavaTubeLayout.DOME_R, LavaTubeLayout.DOME_H, f, air);
                 skylight();
-                for (int i = 3; i < p.len - 20; i += 7) if (i > 8 && !p.near(i, 5)) rib(i);
-                for (int g : p.gaps) gap(g);
-                for (int k = 0; k < p.niches.size(); k++) niche(p.niches.get(k), k % 2 == 0 ? 1 : -1);
-                for (LavaTubeLayout.Chamber c : p.chambers) chamberInside(c);
+                for (int[] r : p.ribs) rib(p.tubes.get(r[0]), r[1]);
+                for (int[] g : p.gaps) gap(p.tubes.get(g[0]), g[1]);
+                for (int[] n : p.niches) niche(p.tubes.get(n[0]), n[1], n[2]);
+                for (LavaTubeLayout.Room m : p.rooms) roomInside(m);
                 rings();
                 seal();
             }
 
             interface Fill { BlockState at(double d, int y); }
 
-            void disk(int i, double r, int y0, int y1, Fill fill) {
-                double cx = p.px[i], cz = p.pz[i];
+            void disk(LavaTubeLayout.Tube t, int i, double r, int y0, int y1, Fill fill) {
+                double cx = t.x[i], cz = t.z[i];
                 if (!touches(cx, cz, r)) return;
                 for (int x = (int) Math.floor(cx - r); x <= cx + r; x++) {
                     for (int z = (int) Math.floor(cz - r); z <= cz + r; z++) {
@@ -223,117 +227,131 @@ public final class LavaTube extends Structure {
                 }
             }
 
-            /** Local frame at tube point i: along the tube (a) and across it (b) for block (x, z). */
-            double along(int i, int x, int z) {
-                return (x + 0.5 - p.px[i]) * Math.cos(p.heading[i]) + (z + 0.5 - p.pz[i]) * Math.sin(p.heading[i]);
+            /** Local frame at tube point i: along the tube and across it for block (x, z). */
+            static double along(LavaTubeLayout.Tube t, int i, int x, int z) {
+                return (x + 0.5 - t.x[i]) * Math.cos(t.h[i]) + (z + 0.5 - t.z[i]) * Math.sin(t.h[i]);
             }
 
-            double across(int i, int x, int z) {
-                return -(x + 0.5 - p.px[i]) * Math.sin(p.heading[i]) + (z + 0.5 - p.pz[i]) * Math.cos(p.heading[i]);
+            static double across(LavaTubeLayout.Tube t, int i, int x, int z) {
+                return -(x + 0.5 - t.x[i]) * Math.sin(t.h[i]) + (z + 0.5 - t.z[i]) * Math.cos(t.h[i]);
             }
 
             /** Basalt ribs under the ceiling and down the walls. */
-            void rib(int i) {
+            void rib(LavaTubeLayout.Tube t, int i) {
                 BlockState rib = Blocks.BASALT.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-                double cx = p.px[i], cz = p.pz[i];
-                if (!touches(cx, cz, 5)) return;
-                for (int x = (int) Math.floor(cx - 5); x <= cx + 5; x++) {
-                    for (int z = (int) Math.floor(cz - 5); z <= cz + 5; z++) {
-                        double b = Math.abs(across(i, x, z));
-                        if (Math.abs(along(i, x, z)) > 0.5 || b > 4.2) continue;
-                        int top = f + top(b);
-                        for (int y = b >= 3.3 ? f + 1 : top; y <= top; y++) set(x, y, z, rib);
+                double cx = t.x[i], cz = t.z[i], r = t.r + 1;
+                if (!touches(cx, cz, r)) return;
+                for (int x = (int) Math.floor(cx - r); x <= cx + r; x++) {
+                    for (int z = (int) Math.floor(cz - r); z <= cz + r; z++) {
+                        double b = Math.abs(across(t, i, x, z));
+                        if (Math.abs(along(t, i, x, z)) > 0.5 || b > t.r) continue;
+                        int top = f + t.top(b);
+                        for (int y = b >= t.r - 0.9 ? f + 1 : top; y <= top; y++) set(x, y, z, rib);
                     }
                 }
             }
 
             /** A pit across the tube, too wide for an earth jump, easy for the moon jump. */
-            void gap(int i) {
-                double cx = p.px[i], cz = p.pz[i];
+            void gap(LavaTubeLayout.Tube t, int i) {
+                double cx = t.x[i], cz = t.z[i];
                 if (!touches(cx, cz, 7)) return;
                 for (int x = (int) Math.floor(cx - 7); x <= cx + 7; x++) {
                     for (int z = (int) Math.floor(cz - 7); z <= cz + 7; z++) {
-                        double a = Math.abs(along(i, x, z)), b = Math.abs(across(i, x, z));
-                        if (a > 3.5 || b > 5.5) continue;
-                        boolean pit = a <= 2.5 && b <= 4.6;
+                        double a = Math.abs(along(t, i, x, z)), b = Math.abs(across(t, i, x, z));
+                        if (a > 3.5 || b > t.r + 1.3) continue;
+                        boolean pit = a <= 2.5 && b <= t.r + 0.4;
                         for (int y = f - 8; y < f; y++) set(x, y, z, pit && y > f - 8 ? air : basalt);
                     }
                 }
             }
 
-            void niche(int i, int side) {
-                int x = (int) Math.floor(p.px[i] - Math.sin(p.heading[i]) * 4.7 * side);
-                int z = (int) Math.floor(p.pz[i] + Math.cos(p.heading[i]) * 4.7 * side);
-                set(x, f + 2, z, selenite);
+            void niche(LavaTubeLayout.Tube t, int i, int side) {
+                double d = (t.r + 0.5) * side;
+                set((int) Math.floor(t.x[i] - Math.sin(t.h[i]) * d), f + 2, (int) Math.floor(t.z[i] + Math.cos(t.h[i]) * d), selenite);
             }
 
-            /** Block at room coordinates: u along the chamber's axis from its tube point, v across. */
-            void room(LavaTubeLayout.Chamber c, int u, int v, int y, BlockState state) {
-                set(c.x() + c.dx() * u - c.dz() * v, y, c.z() + c.dz() * u + c.dx() * v, state);
+            /** Block at room coordinates: u towards the back wall, v across. */
+            void room(LavaTubeLayout.Room m, int u, int v, int y, BlockState state) {
+                set(m.x() + m.dx() * u - m.dz() * v, y, m.z() + m.dz() * u + m.dx() * v, state);
             }
 
-            void chamberShell(LavaTubeLayout.Chamber c) {
-                if (!touches(c.cx(), c.cz(), 8)) return;
-                for (int u = 6; u <= 16; u++) {
-                    for (int v = -4; v <= 4; v++) {
-                        if (u > 14 && (c.kind() != LavaTubeLayout.Kind.TIDAL || Math.abs(v) > 1)) continue;
-                        for (int y = f - 1; y <= f + 5; y++) {
-                            int wx = c.x() + c.dx() * u - c.dz() * v, wz = c.z() + c.dz() * u + c.dx() * v;
+            void roomShell(LavaTubeLayout.Room m) {
+                int s = m.half() + 1;
+                if (!touches(m.x(), m.z(), s + 4)) return;
+                boolean tidal = m.kind() == LavaTubeLayout.Kind.TIDAL;
+                for (int u = -s; u <= s + (tidal ? 2 : 0); u++) {
+                    for (int v = -s; v <= s; v++) {
+                        if (u > s && Math.abs(v) > 1) continue;
+                        for (int y = f - 1; y <= f + m.height() + 1; y++) {
+                            int wx = m.x() + m.dx() * u - m.dz() * v, wz = m.z() + m.dz() * u + m.dx() * v;
                             long hash = Mth.getSeed(wx, y, wz) ^ p.seed;
-                            BlockState s = switch (c.kind()) {
+                            BlockState st = switch (m.kind()) {
                                 case ORE -> Math.floorMod(hash, 10) < 4 ? Content.ILMENITE_ORE.get().defaultBlockState() : basalt;
                                 case ICE -> Content.MOON_ICE.get().defaultBlockState();
                                 default -> basalt;
                             };
-                            room(c, u, v, y, s);
+                            room(m, u, v, y, st);
                         }
                     }
                 }
             }
 
-            void chamberAir(LavaTubeLayout.Chamber c) {
-                if (!touches(c.cx(), c.cz(), 8)) return;
-                for (int u = 3; u <= 13; u++) {
-                    for (int v = -3; v <= 3; v++) {
-                        boolean room = u >= 7;
-                        if (!room && Math.abs(v) > 1) continue;
-                        for (int y = f; y <= f + (room ? 4 : 2); y++) room(c, u, v, y, air);
+            void roomAir(LavaTubeLayout.Room m) {
+                if (!touches(m.x(), m.z(), m.half() + 2)) return;
+                for (int u = -m.half(); u <= m.half(); u++) {
+                    for (int v = -m.half(); v <= m.half(); v++) {
+                        for (int y = f; y <= f + m.height(); y++) room(m, u, v, y, air);
                     }
                 }
             }
 
-            void chamberInside(LavaTubeLayout.Chamber c) {
-                if (!touches(c.cx(), c.cz(), 8)) return;
-                for (int u : new int[] {7, 13}) for (int v : new int[] {-3, 3}) room(c, u, v, f + 4, selenite);
-                Direction back = c.dx() > 0 ? Direction.EAST : c.dx() < 0 ? Direction.WEST : c.dz() > 0 ? Direction.SOUTH : Direction.NORTH;
-                switch (c.kind()) {
-                    case SUPPLY -> chest(c, 12, f, back.getOpposite());
+            void roomInside(LavaTubeLayout.Room m) {
+                int s = m.half();
+                if (!touches(m.x(), m.z(), s + 4)) return;
+                for (int u : new int[] {-s, s}) for (int v : new int[] {-s, s}) room(m, u, v, f + m.height(), selenite);
+                Direction back = m.dx() > 0 ? Direction.EAST : m.dx() < 0 ? Direction.WEST : m.dz() > 0 ? Direction.SOUTH : Direction.NORTH;
+                // through a hall the tube runs along u, so its chest stands at a side wall
+                Direction side = back.getClockWise();
+                switch (m.kind()) {
+                    case SUPPLY -> chest(m, back, side);
+                    case SPAWNER -> {
+                        room(m, 0, 0, f, Blocks.SPAWNER.defaultBlockState());
+                        this.at.set(m.x(), f, m.z());
+                        if (this.box.isInside(this.at) && this.level.getBlockEntity(this.at) instanceof SpawnerBlockEntity spawner && m.mob() < MOBS.size()) {
+                            spawner.setEntityId(MOBS.get(m.mob()).get(), RandomSource.create(p.seed + m.x()));
+                        }
+                        chest(m, back, side);
+                    }
                     case ICE -> {
-                        for (int y = f; y <= f + 2; y++) room(c, 10, 0, y, Content.MOON_ICE.get().defaultBlockState());
+                        for (int y = f; y <= f + 2; y++) room(m, 0, 0, y, Content.MOON_ICE.get().defaultBlockState());
                     }
                     case TIDAL -> {
                         // a wooden plate opens the iron door to the niche only while something lies on it: drop an item
-                        room(c, 8, 0, f, Blocks.OAK_PRESSURE_PLATE.defaultBlockState());
-                        boolean xAxis = c.dx() != 0;
+                        room(m, -2, 0, f, Blocks.OAK_PRESSURE_PLATE.defaultBlockState());
+                        boolean xAxis = m.dx() != 0;
                         BlockState dust = Blocks.REDSTONE_WIRE.defaultBlockState()
                                 .setValue(BlockStateProperties.EAST_REDSTONE, xAxis ? RedstoneSide.SIDE : RedstoneSide.NONE)
                                 .setValue(BlockStateProperties.WEST_REDSTONE, xAxis ? RedstoneSide.SIDE : RedstoneSide.NONE)
                                 .setValue(BlockStateProperties.NORTH_REDSTONE, xAxis ? RedstoneSide.NONE : RedstoneSide.SIDE)
                                 .setValue(BlockStateProperties.SOUTH_REDSTONE, xAxis ? RedstoneSide.NONE : RedstoneSide.SIDE);
-                        for (int u = 9; u <= 13; u++) room(c, u, 0, f, dust);
+                        for (int u = -1; u <= s; u++) room(m, u, 0, f, dust);
                         BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, back.getOpposite());
-                        room(c, 14, 0, f, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
-                        room(c, 14, 0, f + 1, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-                        room(c, 15, 0, f + 1, air);
-                        chest(c, 15, f, back.getOpposite());
+                        room(m, s + 1, 0, f, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+                        room(m, s + 1, 0, f + 1, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+                        room(m, s + 2, 0, f + 1, air);
+                        BlockPos pos = new BlockPos(m.x() + m.dx() * (s + 2), f, m.z() + m.dz() * (s + 2));
+                        Piece.this.chest(this.level, this.box, pos, back.getOpposite());
                     }
                     default -> { }
                 }
             }
 
-            void chest(LavaTubeLayout.Chamber c, int u, int y, Direction facing) {
-                BlockPos pos = new BlockPos(c.x() + c.dx() * u, y, c.z() + c.dz() * u);
-                Piece.this.chest(this.level, this.box, pos, facing);
+            void chest(LavaTubeLayout.Room m, Direction back, Direction side) {
+                int s = m.half() - 1;
+                BlockPos pos = m.through()
+                        ? new BlockPos(m.x() + side.getStepX() * s, f, m.z() + side.getStepZ() * s)
+                        : new BlockPos(m.x() + back.getStepX() * s, f, m.z() + back.getStepZ() * s);
+                Piece.this.chest(this.level, this.box, pos, m.through() ? side.getOpposite() : back.getOpposite());
             }
 
             /** Rings of selenite in the dome's floor. */

@@ -183,6 +183,8 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
    keiner in den Polgebieten; Selenit, Siegel- und Kammerbasalt; Beutetabellen; `/locate` geht.
 2. **Kern mit Phase 1:** schwebender Boss (GeckoLib-Ikosaeder, 300 Leben, Bossleiste), Beschwörer-Block wie in
    Twilight Forest, Heimbereich und Regeln gegen Ausnutzen, Trabanten mit Regolith-Geschossen.
+2a. **Röhrennetz und Gegner (Nutzerwunsch 04.12.2026):** Abzweigungen, 6–12 Räume, 3–5 mit Spawner; vier Gegner
+   (Regolith-Milbe, Basaltwächter, Selenit-Irrlicht, Staubgeist, `docs/planeten/mond-dungeon.md`); eine Bosskuppel.
 3. **Phasen 2 und 3, Belohnung:** Gezeitensog, Schwerkraft-Umkehr, Finsternis mit Schattensplittern; Mondkern als
    Bauteil des Schwerkraftgenerators, Trophäe, Erfolg „Finsternis“; Kammer nach dem Sieg abbaubar.
 - **Fertig:** Dungeon finden, durchqueren, den Kern besiegen und den Mondkern mitnehmen – im Spiel gezeigt.
