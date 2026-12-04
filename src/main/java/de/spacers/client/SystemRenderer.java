@@ -86,7 +86,7 @@ final class SystemRenderer {
         double r = b.radius * s;
         Vector3d toSun = new Vector3d(sun).mul(s).sub(c);
         double angle = Math.toDegrees(Math.asin(Math.min(1, b.radius / dist)));
-        int lon = (int) Math.clamp(angle * 2, 12, 64), lat = lon / 2;
+        int lon = (int) Math.clamp(angle * 2, 24, 64), lat = lon / 2;
         if (b.ring > 0) ring(vc, pose, b, c, s, true);
         for (int i = 0; i < lat; i++) {
             for (int j = 0; j < lon; j++) {

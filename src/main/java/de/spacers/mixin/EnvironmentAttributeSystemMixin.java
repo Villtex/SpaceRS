@@ -16,15 +16,16 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Above the build height of a planet the sky turns black and the stars come out, fully at its space boundary
- * (docs/ENTWURF.md 6.2), the same way the air thins for ships ({@code ShipPhysics.drag}).
+ * (docs/ENTWURF.md 6.2), the same way the air thins for ships ({@code ShipPhysics.drag}). System space is black throughout.
  */
 @Mixin(EnvironmentAttributeSystem.class)
 abstract class EnvironmentAttributeSystemMixin {
     @Inject(method = "addDynamicLayers", at = @At("TAIL"))
     private static void spacers$space(EnvironmentAttributeSystem.Builder builder, Level level, CallbackInfo ci) {
         CelestialBody body = level.registryAccess().lookup(CelestialBody.REGISTRY).isPresent() ? CelestialBody.of(level) : null;
-        if (body == null || body.spaceBoundary().isEmpty()) return;
-        int top = level.getMaxY(), boundary = body.spaceBoundary().get();
+        boolean system = level.dimension() == CelestialBody.SYSTEM; // all space; else the void biome tints its sky blue
+        if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
+        int top = system ? Integer.MIN_VALUE / 2 : level.getMaxY(), boundary = system ? top + 1 : body.spaceBoundary().get();
         EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> dark = (color, pos, biomes) ->
                 new Vector3f(color).mul(1 - space(pos, top, boundary));
         builder.addPositionalLayer(EnvironmentAttributes.SKY_COLOR, dark);
