@@ -422,6 +422,6 @@ gebaut wird; korrigierbar.
   Kuppelmitte entfernt ist (auch im Kreativmodus, nicht als Zuschauer, nie auf „Friedlich“).
 - **Kern-Modell (Nutzerwunsch 04.12.2026):** größer und plastischer – ≈ 5,5 Blöcke (Trefferbox 5 × 5), mit Ringen ≈ 7,5:
   gestufte Platten (Grundplatte mit leuchtenden Fugen, erhöhte Panzerplatte, leuchtender Runenknopf), Selenit-Stacheln
-  an den 12 Ecken, zwei geneigte Ringe aus Leuchtperlen (die „Umlaufbahnen“), Herz **lila** aus zwei gekreuzten Würfeln.
+  an den 12 Ecken, drei geneigte, unsichtbare Umlaufbahnen, auf denen Kometen mit hellem Kopf und auslaufendem Schweif kreisen (3 türkis, 2 lila, 2 weiß; Nutzerwunsch: Ringe sollen sich sichtbar bewegen, ohne gestrichelte Bahn), Herz **lila** aus zwei gekreuzten Würfeln.
   Offen fahren Platten und Stacheln weit aus, das Herz pulsiert. Kern und Trabanten leuchten selbst (Blocklicht 15 wie
   die Lohe), damit man die Platten in der dunklen Kuppel sieht. Trabanten kreisen jetzt in Radius 7 (außerhalb der Ringe).

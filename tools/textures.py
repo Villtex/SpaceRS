@@ -635,6 +635,12 @@ _OCTA = [tuple(v / 3 ** 0.5 for v in (x, y, z)) for x in (-1, 1) for y in (-1, 1
 CORE_PLATE = ("2b2b31", "4a4b52", "1b1b1f")
 CORE_LAYER = ("3a3b43", "5a5c66", "26262b")
 PURPLE, PURPLE_HI, PURPLE_LO = "a24bff", "dcb2ff", "6a1fc0"
+COMET_CYAN = [(c, c, c) for c in ("f4fffb", "c4f7e8", "9cf0d8", "74cdb8", "56a896", "3f8070", "2e5f53")]
+COMET_PURPLE = [(c, c, c) for c in ("f6eaff", "dcb2ff", "c084ff", "a24bff", "8435d8", "6a1fc0", "4f1690")]
+COMET_WHITE = [(c, c, c) for c in ("ffffff", "eef6ff", "d4e4f4", "b4c8dc", "8fa6bd", "6c8297", "4f6070")]
+# (bone, tilt, radius, colours, tail step, comets); the turns per 16 s are in MOB_ANIMS["core"]
+RINGS = (("ring_a", [24, 0, 12], 58, COMET_CYAN, -7, 3), ("ring_b", [-38, 0, 64], 52, COMET_PURPLE, 7, 2),
+         ("ring_c", [72, 0, -30], 64, COMET_WHITE, -7, 2))
 
 
 def _turn(n):
@@ -647,7 +653,7 @@ def _turn(n):
 def _core():
     """The boss (Teil 12b, user's wish 04.12.2026: bigger, more 3D, more detail, purple heart): an icosahedron of
     stepped plates (base with glowing joints, raised slab, glowing rune stud), selenite spikes at the 12 vertices, a
-    purple heart of two crossed cubes with a bright centre, and two tilted rings of glowing beads (the orbits)."""
+    purple heart of two crossed cubes with a bright centre, and three tilted, invisible orbits with comets racing round them."""
     import math
     c, d = 40, 33  # centre height and inradius (pixels): about 5.5 blocks across, 7.5 with the rings
     bones = {"body": ([0, c, 0], None, []),
@@ -670,11 +676,17 @@ def _core():
         bones[f"s{i}"] = ([0, c, 0], f"v{i}", [
             ([-3, c + 34, -3], [6, 10, 6], (SEL, SEL_HI, SEL_LO), "core_spike"),
             ([-1.5, c + 44, -1.5], [3, 6, 3], (SEL, SEL_HI, SEL_LO), "core_spike")])
-    for ring, tilt, r, beads in (("ring_a", [24, 0, 12], 58, 24), ("ring_b", [-38, 0, 64], 52, 20)):
+    # orbits: invisible rings with comets (bright head, fading tail) racing round them; every piece is its own bone
+    # turned about y, so it stays tangent to the ring whatever sign GeckoLib gives the turn; the tail lies behind the
+    # head (back: degrees per tail piece, against the ring's turn in MOB_ANIMS["core"])
+    for ring, tilt, r, trail, back, comets in RINGS:
         bones[ring] = ([0, c, 0], None, [], tilt)
-        bones[ring + "_spin"] = ([0, c, 0], ring, [
-            ([r * math.cos(2 * math.pi * k / beads) - 2, c - 2, r * math.sin(2 * math.pi * k / beads) - 2], [4, 4, 4],
-             (GLOW, GLOW_HI, GLOW), "core_bead") for k in range(beads)])
+        bones[ring + "_comet"] = ([0, c, 0], ring, [])
+        for j in range(comets):
+            for k, col in enumerate(trail):
+                size = 6 - 0.6 * k
+                bones[f"{ring}_c{j}_{k}"] = ([0, c, 0], ring + "_comet", [([r - size / 2, c - size / 2, -size / 2], [size, size, size + 2], col, "core_light")],
+                                             [0, 360 * j / comets + back * k, 0])
     return bones
 
 
@@ -720,7 +732,10 @@ _turns = lambda bone, n, length, axis=1: {bone: {"rotation": {f"{t:.1f}": [360 *
                                                              for t in (0, length / 4, length / 2, 3 * length / 4, length)}}}
 MOB_ANIMS["core"] = {
     "spin": (16.0, {"body": {"rotation": {"0.0": [0, 0, 0], "4.0": [12, 90, 6], "8.0": [20, 180, 10], "12.0": [12, 270, 6], "16.0": [0, 360, 0]}},
-                    **_turns("heart", -3, 16.0), **_turns("ring_a_spin", 2, 16.0), **_turns("ring_b_spin", -3, 16.0)}),
+                    **_turns("heart", -3, 16.0), **_turns("ring_a_comet", 4, 16.0), **_turns("ring_b_comet", -3, 16.0), **_turns("ring_c_comet", 5, 16.0),
+                    "ring_a": {"rotation": {"0.0": [0, 0, 0], "4.0": [8, 0, -5], "8.0": [0, 0, 0], "12.0": [-8, 0, 5], "16.0": [0, 0, 0]}},
+                    "ring_b": {"rotation": {"0.0": [0, 0, 0], "4.0": [-6, 0, 7], "8.0": [0, 0, 0], "12.0": [6, 0, -7], "16.0": [0, 0, 0]}},
+                    "ring_c": {"rotation": {"0.0": [0, 0, 0], "4.0": [5, 0, 5], "8.0": [0, 0, 0], "12.0": [-5, 0, -5], "16.0": [0, 0, 0]}}}),
     "closed": (1.0, {**{f"p{i}": {"position": {"0.0": [0, 0, 0]}} for i in range(20)},
                      **{f"s{i}": {"position": {"0.0": [0, 0, 0]}} for i in range(12)},
                      "heart": {"scale": {"0.0": [1, 1, 1]}}}),
@@ -740,7 +755,7 @@ def mobs():
     for name, bones in MOBS.items():
         cubes_all = [(bone, cube) for bone, (_, _, cubes, *_) in bones.items() for cube in cubes]
         # the core's plates all share one UV rectangle; every other cube gets its own
-        same = lambda c: (c[3], tuple(c[1])) if c[3] and c[3].startswith("core_") else id(c)
+        same = lambda c: (c[3], tuple(c[1]), c[2]) if c[3] and c[3].startswith("core_") else id(c)
         grid = 128 if len(cubes_all) > 12 or any(2 * (math.ceil(c[1][0]) + math.ceil(c[1][2])) > 64 for _, c in cubes_all) else 64
         # shelf packing of the box-UV rectangles (w = 2(d+w), h = d+h), tallest first
         u = v = row = 0
@@ -928,7 +943,11 @@ def mobs():
                     t.px(x, y, hi).px(x + 1, y + 1, "1d1d22")
                 for x0, y0, x1, y1 in sides:
                     t.rect(x0, y0, x1, y0, hi).rect(x0, y1, x1, y1, lo)
-            elif detail in ("core_knob", "core_bead"):
+            elif detail == "core_light":  # solid glowing colour (orbit track, comet)
+                for x0, y0, x1, y1 in f.values():
+                    g.rect(x0, y0, x1, y1, base)
+                    t.rect(x0, y0, x1, y1, base)
+            elif detail == "core_knob":
                 for x0, y0, x1, y1 in f.values():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):

@@ -115,7 +115,10 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
 - Selbstleuchtend (ganze Entity hell wie die Lohe, Platten mit Schattierung auch im Dunkeln): im `GeoEntityRenderer`
   `getBlockLightLevel(T, BlockPos)` → 15. Nur Teile leuchten: Glowmask (oben).
 - Mehr Tiefe: je Fläche gestufte Würfel (Grundplatte, erhöhte Platte, Knopf) im selben Kind-Knochen; Stacheln an den
-  Ecken mit derselben Drehung; Ringe = geneigter Knochen mit Kind, dessen y-Drehung animiert wird. Gleiche Würfel teilen
+  Ecken mit derselben Drehung; Ringe = geneigter Knochen mit Kind, dessen y-Drehung animiert wird. Ein Ring aus
+  gleichen Perlen wirkt beim Drehen wie ein Standbild: stattdessen Kometen (heller Kopf, kleiner werdender Schweif), jedes
+  Stück ein eigener Knochen mit fester y-Drehung (bleibt tangential, egal welches Vorzeichen). Schweif gegen die
+  Drehrichtung legen, im Client mit 2–3 Bildern im Abstand von 0,3 s prüfen. Gleiche Würfel teilen
   in `tools/textures.py` ein UV-Rechteck (Details `core_*`). Nach Modelländerung im Client `F3+T` statt Neustart.
 - Zwei Controller auf getrennten Knochen (Drehen am Körper, Öffnen an den Platten) laufen unabhängig.
 - Kinder einer Entity finden ohne Liste: Kind speichert die UUID (`UUIDUtil.CODEC`), Eltern zählen per
