@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:saturn",
+  "distance": 9000,
+  "radius": 700,
+  "period": 187200,
+  "phase": 30,
+  "color": "#D29A45"
+}

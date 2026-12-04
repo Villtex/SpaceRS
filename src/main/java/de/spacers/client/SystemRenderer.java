@@ -1,0 +1,143 @@
+package de.spacers.client;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+import org.joml.Vector3d;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import de.spacers.ship.CelestialBody;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.core.Registry;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.RandomSource;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+
+/**
+ * Sun, planets, moons and stars in system space (docs/ENTWURF.md 6.3), drawn like a sky. Bodies are tens of thousands of
+ * blocks away, far past the depth range, so each is scaled towards the camera (same apparent size) until its visible
+ * cap fits in front of the far plane. They write no depth and are painted far to near in one buffer, so they cover
+ * each other correctly; ships and players, drawn with depth, stay in front of them.
+ */
+final class SystemRenderer {
+    /** Unsorted on purpose: the painter's order below is the order on screen. */
+    private static final RenderType SKY = RenderType.create("spacers_system_sky", RenderSetup.builder(RenderPipelines.DEBUG_QUADS).createRenderSetup());
+    private static final int STARS = 1500;
+    /** Share of the light a body's night side still gets, so it shows against the black sky. */
+    private static final float AMBIENT = 0.08f;
+    /** Star directions (x, y, z) and sizes, fixed for every world. */
+    private static final float[] STAR_DATA = stars();
+
+    private record Body(Vector3d centre, double radius, int color, double ring, boolean sun) {}
+
+    /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; empty outside system space. */
+    private static final List<Body> BODIES = new ArrayList<>();
+    private static Vector3d sun = new Vector3d();
+
+    private SystemRenderer() {}
+
+    static void extract(ExtractLevelRenderStateEvent e) {
+        BODIES.clear();
+        if (e.getLevel().dimension() != CelestialBody.SYSTEM) return;
+        Registry<CelestialBody> bodies = e.getLevel().registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
+        if (bodies == null) return; // a server without our datapack registry: nothing to draw
+        double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var cam = e.getCamera().position();
+        for (CelestialBody b : bodies) {
+            Vector3d c = b.centre(bodies, time).sub(cam.x, cam.y, cam.z);
+            BODIES.add(new Body(c, b.radius(), b.color(), b.ring(), b.parent().isEmpty()));
+            if (b.parent().isEmpty()) sun = c;
+        }
+        BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
+    }
+
+    static void submit(SubmitCustomGeometryEvent e) {
+        if (BODIES.isEmpty()) return;
+        float far = e.getLevelRenderState().cameraRenderState.depthFar;
+        PoseStack ps = e.getPoseStack();
+        e.getSubmitNodeCollector().submitCustomGeometry(ps, SKY, (pose, vc) -> {
+            float d = far * 0.95f;
+            for (int i = 0; i < STARS; i++) {
+                float x = STAR_DATA[i * 4] * d, y = STAR_DATA[i * 4 + 1] * d, z = STAR_DATA[i * 4 + 2] * d, s = STAR_DATA[i * 4 + 3] * d;
+                Vector3d n = new Vector3d(x, y, z).normalize(), u = n.cross(Math.abs(n.y) < 0.9 ? 0 : 1, Math.abs(n.y) < 0.9 ? 1 : 0, 0, new Vector3d()).normalize(s);
+                Vector3d v = n.cross(u, new Vector3d()).normalize(s);
+                int c = ARGB.gray(0.6f + 0.4f * (i % 5) / 4f);
+                vertex(vc, pose, x - u.x - v.x, y - u.y - v.y, z - u.z - v.z, c);
+                vertex(vc, pose, x + u.x - v.x, y + u.y - v.y, z + u.z - v.z, c);
+                vertex(vc, pose, x + u.x + v.x, y + u.y + v.y, z + u.z + v.z, c);
+                vertex(vc, pose, x - u.x + v.x, y - u.y + v.y, z - u.z + v.z, c);
+            }
+            for (Body b : BODIES) body(vc, pose, b, far);
+        });
+    }
+
+    private static void body(VertexConsumer vc, PoseStack.Pose pose, Body b, float far) {
+        double dist = b.centre.length();
+        // largest scale (at most true size) that keeps the cap seen from here, and any ring, inside the far plane
+        double reach = Math.max(Math.sqrt(Math.max(dist * dist - b.radius * b.radius, 1)), b.ring > 0 ? dist + b.ring : 0);
+        double s = Math.min(1, far * 0.9 / reach);
+        Vector3d c = new Vector3d(b.centre).mul(s);
+        double r = b.radius * s;
+        Vector3d toSun = new Vector3d(sun).mul(s).sub(c);
+        double angle = Math.toDegrees(Math.asin(Math.min(1, b.radius / dist)));
+        int lon = (int) Math.clamp(angle * 2, 12, 64), lat = lon / 2;
+        if (b.ring > 0) ring(vc, pose, b, c, s, true);
+        for (int i = 0; i < lat; i++) {
+            for (int j = 0; j < lon; j++) {
+                Vector3d[] n = {sphere(i, j, lat, lon), sphere(i + 1, j, lat, lon), sphere(i + 1, j + 1, lat, lon), sphere(i, j + 1, lat, lon)};
+                boolean seen = false; // drawn when any corner faces the camera, so the rim has no gaps
+                for (Vector3d k : n) seen |= -new Vector3d(k).mul(r).add(c).dot(k) > 0;
+                if (!seen) continue;
+                for (Vector3d k : n) {
+                    double light = b.sun ? 1 : AMBIENT + (1 - AMBIENT) * Math.max(0, k.dot(new Vector3d(toSun).normalize()));
+                    vertex(vc, pose, c.x + k.x * r, c.y + k.y * r, c.z + k.z * r, ARGB.scaleRGB(b.color, (float) light));
+                }
+            }
+        }
+        if (b.ring > 0) ring(vc, pose, b, c, s, false);
+    }
+
+    /** Saturn's ring in the x/z plane: the half behind the planet before it, the half in front after it. */
+    private static void ring(VertexConsumer vc, PoseStack.Pose pose, Body b, Vector3d c, double s, boolean back) {
+        double inner = b.radius * 1.25 * s, outer = b.ring * s;
+        int steps = 64;
+        int color = ARGB.scaleRGB(ARGB.color(220, b.color), (float) (AMBIENT + (1 - AMBIENT) * 0.6));
+        for (int i = 0; i < steps; i++) {
+            double a0 = 2 * Math.PI * i / steps, a1 = 2 * Math.PI * (i + 1) / steps, mid = (a0 + a1) / 2;
+            boolean behind = new Vector3d(c.x + Math.cos(mid) * outer, c.y, c.z - Math.sin(mid) * outer).lengthSquared() > c.lengthSquared();
+            if (behind != back) continue;
+            vertex(vc, pose, c.x + Math.cos(a0) * inner, c.y, c.z - Math.sin(a0) * inner, color);
+            vertex(vc, pose, c.x + Math.cos(a0) * outer, c.y, c.z - Math.sin(a0) * outer, color);
+            vertex(vc, pose, c.x + Math.cos(a1) * outer, c.y, c.z - Math.sin(a1) * outer, color);
+            vertex(vc, pose, c.x + Math.cos(a1) * inner, c.y, c.z - Math.sin(a1) * inner, color);
+        }
+    }
+
+    private static Vector3d sphere(int i, int j, int lat, int lon) {
+        double t = Math.PI * i / lat, p = 2 * Math.PI * j / lon;
+        return new Vector3d(Math.sin(t) * Math.cos(p), Math.cos(t), Math.sin(t) * Math.sin(p));
+    }
+
+    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, double x, double y, double z, int color) {
+        vc.addVertex(pose, (float) x, (float) y, (float) z).setColor(color);
+    }
+
+    private static float[] stars() {
+        RandomSource random = RandomSource.create(10842L);
+        float[] data = new float[STARS * 4];
+        for (int i = 0; i < STARS; i++) {
+            Vector3d d = new Vector3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+            data[i * 4] = (float) d.x;
+            data[i * 4 + 1] = (float) d.y;
+            data[i * 4 + 2] = (float) d.z;
+            data[i * 4 + 3] = 0.0015f + random.nextFloat() * 0.002f;
+        }
+        return data;
+    }
+}

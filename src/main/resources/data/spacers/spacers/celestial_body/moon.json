@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:earth",
+  "distance": 8000,
+  "radius": 600,
+  "period": 165600,
+  "phase": 90,
+  "color": "#A8A8A8"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:jupiter",
+  "distance": 8000,
+  "radius": 450,
+  "period": 165600,
+  "phase": 90,
+  "color": "#D8CBB0"
+}

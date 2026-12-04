@@ -7,5 +7,8 @@
   "gravity": 9.81,
   "air_density": 1.0,
   "space_boundary": 1000,
-  "circumference": 100000
+  "circumference": 100000,
+  "period": 864000,
+  "phase": 0,
+  "color": "#3C6FB4"
 }

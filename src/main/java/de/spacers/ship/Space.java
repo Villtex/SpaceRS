@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
 
 import de.spacers.SpaceRS;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,30 @@ public final class Space {
 
     private record Move(Ship ship, ServerLevel to, Pose pose) {}
 
+    /** Ships this many atmosphere radii (radius without one) from a body's centre travel along with it. */
+    static final double INFLUENCE = 2;
+
     private Space() {}
+
+    /**
+     * How far the body {@code pose} is close to moves this tick in system space (the innermost such body; moons inside
+     * their planet's reach win), so ships parked by a planet stay by it; {@code null} elsewhere.
+     */
+    static @Nullable Vector3d bodyMotion(ServerLevel level, Pose pose) {
+        if (level.dimension() != CelestialBody.SYSTEM) return null;
+        Registry<CelestialBody> bodies = CelestialBody.all(level);
+        long t = level.getGameTime();
+        CelestialBody near = null;
+        double reach = Double.MAX_VALUE;
+        for (CelestialBody body : bodies) {
+            double r = INFLUENCE * (body.atmosphere() > 0 ? body.atmosphere() : body.radius());
+            if (r < reach && body.centre(bodies, t).distance(pose.x(), pose.y(), pose.z()) < r) {
+                near = body;
+                reach = r;
+            }
+        }
+        return near == null ? null : near.centre(bodies, t + 1).sub(near.centre(bodies, t));
+    }
 
     /** After the ships of {@code level} moved this tick: send those past a boundary to their new dimension. */
     static void tick(ServerLevel level, ShipyardData data) {
@@ -38,7 +62,7 @@ public final class Space {
             for (CelestialBody body : bodies) {
                 ServerLevel to = body.dimension().map(level.getServer()::getLevel).orElse(null);
                 if (to == null || body.atmosphere() <= 0) continue;
-                Vector3d centre = body.centre(bodies);
+                Vector3d centre = body.centre(bodies, level.getGameTime());
                 for (Ship ship : data.all()) {
                     Vector3d d = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z()).sub(centre);
                     if (d.length() >= body.atmosphere()) continue;
@@ -54,7 +78,7 @@ public final class Space {
             for (Ship ship : data.all()) {
                 if (ship.pose().y() <= body.spaceBoundary().get()) continue;
                 Vector3d at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference())
-                        .mul(body.atmosphere() + MARGIN).add(body.centre(bodies));
+                        .mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
                 moves.add(new Move(ship, to, new Pose(at.x, at.y, at.z, ship.pose().rot())));
             }
         }

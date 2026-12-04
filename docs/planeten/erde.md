@@ -13,6 +13,6 @@ Steckbrief legt nur die Werte für Schiffe, den Aufstieg und die Lage im Systemr
 | Aufstieg | oberhalb der Bauhöhe (y 320) wird die Luft linear dünner, an der Weltraumgrenze ist sie weg |
 | Weltraumgrenze | y = 1.000 → Systemraum |
 | Umfang | 100.000 Blöcke: x −50.000…50.000 ↔ Länge, z −25.000…25.000 ↔ Breite (Norden = −z, Pole abgeschnitten); Orte weiter draußen werden umgerechnet (x läuft um, z wird abgeschnitten); keine Weltgrenze bei ±50.000, die Overworld behält ihre eigene (Entwurf 12) |
-| Im Systemraum | Kugel mit Radius 2.000 Blöcken, Atmosphäre bis 2.200; Abstand zur Sonne 50.000 (Umlauf ab Teil 9) |
+| Im Systemraum | Kugel mit Radius 2.000 Blöcken, Atmosphäre bis 2.200; Abstand zur Sonne 50.000; Umlauf 12 h Echtzeit, Startwinkel 0° (Nutzer, 04.12.2026, Teil 9); Platzhalterfarbe `#3C6FB4` |
 | Gefahren, Rohstoffe, Kreaturen, Bauwerke | Vanilla |
 | Rolle im Fortschritt | Startplanet |

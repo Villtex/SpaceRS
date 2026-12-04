@@ -84,6 +84,8 @@ public class ShipyardData extends SavedData {
             Ship s = e.getValue(), next;
             if (!s.held()) {
                 next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()));
+                Vector3d along = Space.bodyMotion(level, next.pose());
+                if (along != null) next = next.withPose(next.pose().moved(along.x, along.y, along.z));
             } else {
                 if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;
                 next = s.withPose(s.pose().turnedAround(new Vector3d(), new Vector3d(s.spin().x, s.spin().y, s.spin().z))

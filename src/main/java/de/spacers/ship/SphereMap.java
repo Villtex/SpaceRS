@@ -23,4 +23,10 @@ public final class SphereMap {
         double lat = Math.asin(Math.clamp(d.y, -1, 1)), lon = Math.atan2(d.z, d.x);
         return new double[] {lon * circumference / (2 * Math.PI), -lat * circumference / (2 * Math.PI)};
     }
+
+    /** Offset from the parent's centre in the x/z plane: from +x towards -z (north), counter-clockwise seen from above. */
+    static Vector3d orbit(double distance, double period, double phase, double time) {
+        double a = Math.toRadians(phase) + (period > 0 ? 2 * Math.PI * (time % period) / period : 0);
+        return new Vector3d(distance * Math.cos(a), 0, -distance * Math.sin(a));
+    }
 }

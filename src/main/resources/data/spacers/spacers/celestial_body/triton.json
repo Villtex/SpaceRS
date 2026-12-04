@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:neptune",
+  "distance": 5000,
+  "radius": 400,
+  "period": 108000,
+  "phase": 0,
+  "color": "#C9BFB8"
+}

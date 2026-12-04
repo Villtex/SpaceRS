@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:sun",
+  "distance": 110000,
+  "radius": 3000,
+  "period": 2808000,
+  "phase": 45,
+  "color": "#C9A57B"
+}

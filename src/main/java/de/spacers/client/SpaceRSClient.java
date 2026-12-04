@@ -54,8 +54,14 @@ public class SpaceRSClient {
             ClientShips.tick();
             ShipHud.tick();
         });
-        NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> ShipRenderer.extract(e));
-        NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> ShipRenderer.submit(e));
+        NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
+            ShipRenderer.extract(e);
+            SystemRenderer.extract(e);
+        });
+        NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> {
+            SystemRenderer.submit(e);
+            ShipRenderer.submit(e);
+        });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
     }
 }

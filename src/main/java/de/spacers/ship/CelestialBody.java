@@ -13,18 +13,21 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 
 /**
  * A sun, planet or moon (docs/ENTWURF.md 6.7), one datapack file each: {@code data/<ns>/spacers/celestial_body/<id>.json}.
- * In system space its centre lies {@code distance} blocks along +x from its {@code parent}'s (orbits come in Teil 9),
- * drawn {@code radius} blocks big, with an atmosphere sphere of radius {@code atmosphere}. A body with a
+ * In system space it circles its {@code parent} at {@code distance} blocks, once every {@code period} ticks (0 = stands
+ * still) starting at angle {@code phase}, counter-clockwise seen from above; drawn {@code radius} blocks big in
+ * {@code color}, with a flat {@code ring} out to that radius (0 = none), with an atmosphere sphere of radius {@code atmosphere}. A body with a
  * {@code dimension} is landable: ships fly into that dimension through the atmosphere sphere and back out above
  * {@code space_boundary}; its surface x/z maps onto the sphere with {@code circumference} ({@link SphereMap}).
  * {@code gravity} (m/s^2) and {@code air_density} (1 = Earth) act on ships in that dimension.
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
-        double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference) {
+        double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
+        double period, double phase, int color, double ring) {
     public static final ResourceKey<Registry<CelestialBody>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "celestial_body"));
 
@@ -37,7 +40,11 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             Codec.DOUBLE.optionalFieldOf("gravity", 0.0).forGetter(CelestialBody::gravity),
             Codec.DOUBLE.optionalFieldOf("air_density", 0.0).forGetter(CelestialBody::airDensity),
             Codec.INT.optionalFieldOf("space_boundary").forGetter(CelestialBody::spaceBoundary),
-            Codec.DOUBLE.optionalFieldOf("circumference", 0.0).forGetter(CelestialBody::circumference)
+            Codec.DOUBLE.optionalFieldOf("circumference", 0.0).forGetter(CelestialBody::circumference),
+            Codec.DOUBLE.optionalFieldOf("period", 0.0).forGetter(CelestialBody::period),
+            Codec.DOUBLE.optionalFieldOf("phase", 0.0).forGetter(CelestialBody::phase),
+            ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(CelestialBody::color),
+            Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(CelestialBody::ring)
     ).apply(i, CelestialBody::new));
 
     /** The system space dimension (docs/ENTWURF.md 6.1). */
@@ -52,9 +59,14 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         return all(level).stream().filter(b -> b.dimension.equals(Optional.of(level.dimension()))).findFirst().orElse(null);
     }
 
-    /** Centre in system space. */
-    public Vector3d centre(Registry<CelestialBody> bodies) {
-        Vector3d c = parent.flatMap(bodies::getOptional).map(p -> p.centre(bodies)).orElseGet(Vector3d::new);
-        return c.add(distance, 0, 0);
+    /** Centre in system space at {@code time} (game ticks, partial ticks allowed). */
+    public Vector3d centre(Registry<CelestialBody> bodies, double time) {
+        return centre(bodies, time, 0);
+    }
+
+    private Vector3d centre(Registry<CelestialBody> bodies, double time, int depth) {
+        Vector3d c = depth > 8 ? new Vector3d() // parents in a circle: stop instead of looping forever
+                : parent.flatMap(bodies::getOptional).map(p -> p.centre(bodies, time, depth + 1)).orElseGet(Vector3d::new);
+        return c.add(SphereMap.orbit(distance, period, phase, time));
     }
 }

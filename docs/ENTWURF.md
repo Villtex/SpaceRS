@@ -333,3 +333,12 @@ gebaut wird; korrigierbar.
   aufrecht auf dem Deck stehen); Austritt 30 Blöcke außerhalb der Atmosphärenkugel, Rückkehr 30 Blöcke unter der
   Weltraumgrenze (kein Hin-und-her). Ziel-Chunks werden im selben Tick geladen (kurze Pause erlaubt, 10 #9).
   Luft: über der Bauhöhe linear dünner bis zur Grenze; im Systemraum keine Schwerkraft und keine Luft.
+- **Sonnensystem (04.12.2026, Teil 9):** 18 Körper nach den freigegebenen Steckbriefen; alle außer Erde nur sichtbar.
+  Umlauf = reine Funktion der Spielzeit (`gameTime`), Kreisbahn in der x/z-Ebene, von oben gegen den Uhrzeigersinn
+  (Datapack-Felder `period` in Ticks, `phase` in Grad, `color`, `ring`); Server und Client rechnen gleich, die Registry
+  geht an den Client. Keine Eigendrehung der Körper (Breite/Länge bleiben fest). Schiffe im Systemraum werden vom
+  innersten Körper mitgenommen, in dessen doppeltem Atmosphären- (sonst Körper-)Radius sie liegen; außerhalb fällt die
+  Mitnahme ohne Ausgleich weg. Darstellung wie ein Himmel: jeder Körper wird zur Kamera hin verkleinert (gleiche
+  Winkelgröße), bis seine sichtbare Seite vor der Fernebene liegt, ohne Tiefe zu schreiben, von fern nach nah gezeichnet;
+  Platzhalter = Farbe mit Sonnenlicht, Sterne als feste Punkte. Overworld-Himmel und -Nebel werden über der Bauhöhe
+  bis zur Weltraumgrenze linear schwarz, die Sterne heller (Positions-Ebene der Vanilla-Umgebungsattribute).

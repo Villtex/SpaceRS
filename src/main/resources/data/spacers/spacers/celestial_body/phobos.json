@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:mars",
+  "distance": 3000,
+  "radius": 80,
+  "period": 64800,
+  "phase": 0,
+  "color": "#7A6E64"
+}

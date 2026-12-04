@@ -34,7 +34,7 @@ public class SpaceRS {
     public SpaceRS(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener((RegisterTicketControllersEvent e) -> e.register(Shipyard.TICKETS));
         // server only for now; the client needs the bodies to draw them (Teil 9)
-        modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC));
+        modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC));
         Content.register(modEventBus);
         modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1")
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
