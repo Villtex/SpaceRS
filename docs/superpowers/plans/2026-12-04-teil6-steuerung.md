@@ -30,7 +30,7 @@ Schub auf die Triebwerke, zieht Treibstoff aus den Tanks und gibt die Kräfte an
 | Wert | Zahl |
 |---|---|
 | Schub je Triebwerk | 200 kN (Kraft entgegen der Düse; Düse zeigt beim Setzen in Blickrichtung) |
-| Verbrauch | 5 mB/Tick bei vollem Schub, anteilig |
+| Verbrauch | 2 mB/Tick bei vollem Schub, anteilig |
 | Tank | 16.000 mB je Block, alle Tanks eines Schiffs = ein Vorrat |
 | Steuerstand | Kreisel 200 kN·m Giermoment, Wendegeschwindigkeit höchstens 2°/Tick |
 | Höchstgeschwindigkeit | 1,5 Blöcke/Tick (30 m/s), unter der Sprunggrenze von `Ship.isJump` |

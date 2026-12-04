@@ -80,4 +80,21 @@ Nach Thema; erledigte Punkte löschen.
   hängen durch den Boden. Mit „min/max mitwachsen lassen“ zusammen lösen.
 - Ein Schiff, das in den Abgrund fällt, fällt endlos (Lage wird beliebig klein). Unter der Welt anhalten oder entfernen.
 - Schiffe über ungeladenen Chunks stehen still; ein Schiff hält die Welt-Chunks unter sich nicht selbst geladen
-  (wichtig für Flüge ohne Spieler in der Nähe, Teil 6/9).
+  (wichtig für Flüge ohne Spieler in der Nähe, Teil 9).
+
+## Steuerung (Teil 6)
+
+- Masse des Treibstoffs zählt nicht (ein voller Tank wiegt wie ein leerer); Werte (Schub, Verbrauch, Kreisel) sind
+  Platzhalter, Balance in Teil 12. Verbrauch in ganzen mB je Tick (aufgerundet).
+- Ohne Triebwerke nach unten heißt „runter“ freier Fall (mit Luftwiderstand); bei Hitzeschild/Schaden (Teil 11)
+  Sinkflug begrenzen. Seitlich ohne Seitentriebwerke bremst nur der Luftwiderstand.
+- Die Bodenprobe des Assistenten läuft auch beim Schweben jeden Tick (ein Kollisions-Durchlauf zusätzlich); bei
+  großen Schiffen nur nach einer Landung prüfen.
+- Optische Neigung nur im Code geprüft, nicht im Bild (die Kamera des Piloten neigt nicht mit); Neigung gilt nicht
+  für Umrandung und Klicks.
+- Sitzposition und Haltung des Piloten sind Vanilla (Platzhalter); Pilot sitzt über der Sitzfläche.
+- Ein Sitz wird mit dem Spieler beim Ausloggen gespeichert (Vanilla), aber ohne Steuerstand: nach dem Einloggen steht
+  der Pilot im Steuerstand und muss sich neu setzen.
+- Zwei Steuerstände auf einem Schiff mit zwei Piloten: beide schreiben die Steuerung, der zuletzt getickte gewinnt.
+- Blöcke außerhalb `min..max` (z. B. ein ans Heck gebautes Triebwerk) zählen nicht (siehe Physik): ein Schiff
+  vergrößern geht erst mit „min/max mitwachsen lassen“.

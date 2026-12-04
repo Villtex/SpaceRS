@@ -78,7 +78,10 @@ public final class ShipHud {
         g.fill(bx, ry, bx + Mth.ceil(bw * f), ry + 7, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
         if (last.fuel() == 0) g.text(font, Component.translatable("hud.spacers.no_fuel"), bx + 2, ry, WHITE, false);
 
-        Component keys = Component.translatable("hud.spacers.keys", ASSIST.getTranslatedKeyMessage());
+        var o = mc.options;
+        Component keys = Component.translatable("hud.spacers.keys", o.keyUp.getTranslatedKeyMessage(), o.keyDown.getTranslatedKeyMessage(),
+                o.keyLeft.getTranslatedKeyMessage(), o.keyRight.getTranslatedKeyMessage(), o.keyJump.getTranslatedKeyMessage(),
+                o.keySprint.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(), o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
     }
 

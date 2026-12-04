@@ -15,11 +15,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Invisible seat on a cockpit. It rides the ship like any entity ({@code Ship.carry}); its pilot's keys steer the
- * ship. Gone when nobody sits on it or the cockpit is gone; not saved (the player comes back standing at the cockpit).
+ * ship. Gone when nobody sits on it or the cockpit is gone. Its cockpit is not saved, so a loaded seat (vanilla saves the
+ * vehicle with a player who logs out; only savable entities can be ridden) leaves at once and the player stands at the
+ * cockpit ({@code ShipSync.onLogin}).
  */
 public class Seat extends Entity {
     /** Shipyard (or world) position of the cockpit block; server only. */
@@ -35,6 +38,7 @@ public class Seat extends Entity {
         Ship ship = Shipyard.shipAt(level, pos.getX() + 0.5, pos.getZ() + 0.5);
         Vec3 centre = Vec3.atCenterOf(pos);
         Vec3 at = ship == null ? centre : ship.toWorld(ship.pose(), centre);
+        if (!level.getEntitiesOfClass(Seat.class, AABB.ofSize(at, 0.5, 0.5, 0.5)).isEmpty()) return; // taken
         Seat seat = new Seat(Content.SEAT.get(), level);
         seat.cockpit = pos.immutable();
         float yaw = facing.toYRot() + (ship == null ? 0 : ship.pose().yaw());

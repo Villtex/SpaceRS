@@ -1,9 +1,9 @@
 ---
 name: ship-physics
-description: Beim Arbeiten an der Physik der Schiffe von SpaceRS benutzen – Starrkörper (Masse, Schwerpunkt, Trägheitstensor, Kräfte an Positionen), Schwerkraft, Luftwiderstand, Drehung um den Schwerpunkt, Kollision Schiff gegen Gelände, Körper neu bauen bei Blockänderung, Fall/Landung am Server messen. Greift in Teil 6 (Schub, Triebwerke, Flugassistent, optische Neigung), 7 (sechs Freiheitsgrade), 8/9 (Weltraum ohne Schwerkraft/Luft).
+description: Beim Arbeiten an der Physik und Steuerung der Schiffe von SpaceRS benutzen – Starrkörper (Masse, Schwerpunkt, Trägheitstensor, Kräfte an Positionen), Schwerkraft, Luftwiderstand, Drehung um den Schwerpunkt, Kollision Schiff gegen Gelände, Körper neu bauen bei Blockänderung, Fall/Landung am Server messen; Steuerstand/Sitz, Triebwerke, Treibstofftanks, Schubverteilung, Flugassistent, Kreisel, Piloten-HUD, Flug am Testclient steuern. Greift in Teil 6 (Schub, Triebwerke, Flugassistent, optische Neigung), 7 (sechs Freiheitsgrade), 8/9 (Weltraum ohne Schwerkraft/Luft).
 ---
 
-# Schiffsphysik (Stand Teil 5)
+# Schiffsphysik und Steuerung (Stand Teil 6)
 
 Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `ship-riding`.
 
@@ -56,3 +56,34 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
 - Erwartung 5×5-Floß aus 30 Blöcken Höhe: 60 Ticks, Schritte wachsen um ≈ 0,024; Lage danach −59,500 und bleibt.
 - Kosten: `tick query` (P50) mit `hold` gegen `release` vergleichen, je 6 s warten (Mittel über 100 Ticks).
 - Mitfahrer: `gamemode survival Dev`, `tp` aufs Deck, `release`; danach `data get entity Dev Pos`/`Health`.
+
+## Steuerung (Teil 6)
+
+| Datei | Inhalt |
+|---|---|
+| `Thrust.axis(input, assist, v, hold, m, posCap, negCap)` | Kraft auf einer Schiffsachse (JUnit `ThrustTest`) |
+| `ShipPhysics.thrust` | je Tick: Eingabe → Kraft je Achse (vor = Blickrichtung des Steuerstands, seitlich, hoch) → Drosseln, Treibstoff aus `Body.tanks` (`burn`, Transaktion), Kräfte je Triebwerk an seiner Position; Kreisel (`RigidBody.applyYawTorque`) |
+| `ShipPhysics.Body` | zusätzlich `engines` (lokale Position, Schubrichtung = Gegenteil der Düse), `tanks` (Werft-Positionen), `cockpits` |
+| `Seat` | Sitz-Entity am Steuerstand; schreibt je Tick `ShipyardData.controls` (Pilot + vorn); ohne Passagier/Steuerstand weg |
+| `ShipSync.tick` | nach der Bewegung `PilotPayload` (Treibstoff, Kapazität, S/G) an jeden Piloten, dann `controls.clear()` |
+| `AssistPayload` / `/spacers ship assist <id> true/false` | Flugassistent umschalten (am `Ship` gespeichert) |
+| `client/ShipHud` | HUD-Ebene (über `EFFECTS`), Taste V; `ClientShips.Entry.tilt()` optische Neigung |
+
+- Eingabe = Vanillas `ServerPlayer.getLastClientInput()` (kein eigenes Paket); Schleichen steigt Vanilla-seitig aus.
+- **Aufsitzen nur auf speicherbare Entities**: `Entity.startRiding` lehnt am Server ab, wenn
+  `!vehicle.getType().canSerialize()` → Sitz-Typ ohne `noSave()`. Der Sitz speichert seinen Steuerstand nicht und
+  verschwindet nach dem Laden im ersten Tick.
+- `Ship.carry` setzt Passagiere mit (`positionRider` + Gierwinkel), sonst hinkt der Pilot im Client einen Tick nach.
+- Assistent am Boden: Abwärtsprobe `collide(…, (0,-0.05,0))`, dann kein Schweben (sonst Verbrauch im Stand).
+- Grenzen: `MAX_SPEED` 1,5 Blöcke/Tick, Drehung ±6°/Tick – beide unter `Ship.isJump` (2 Blöcke, 10°).
+- Fallen: ein Triebwerk außerhalb `min..max` zählt nicht (Schiff wächst nicht mit) – zum Testen Deck-Blöcke ersetzen.
+
+### Prüfen
+
+- Server (RCON): Schiff frei schwebend bauen (Deck, `spacers:engine[facing=down]` darunter, `spacers:cockpit[facing=north]`,
+  `spacers:fuel_tank`), Tank füllen: `data merge block <werft-pos> {stacks:[{id:"spacers:fuel",amount:16000}]}`
+  (Werft-Position = Anker + Abstand zur Mitte beim Zusammensetzen), `assemble`, `spacers ship list` / `data get block … stacks`.
+- Client (Skill `headless-client`): Spieler über den Steuerstand `tp Dev x y z 0 89`, Fokus (Escape, „Back to Game“),
+  `xdotool mousedown 3; mouseup 3` → sitzt. Fliegen mit `xdotool keydown space` / `w` / `a` / `ctrl` … `keyup`,
+  dazwischen `spacers ship list`. `F5` für die Außenansicht. Schweben verbraucht ≈ 6 mB/Tick (52-t-Testschiff):
+  ein Client-Neustart dauert länger, vorher Tank füllen.

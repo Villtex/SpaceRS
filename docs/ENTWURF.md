@@ -297,3 +297,18 @@ gebaut wird; korrigierbar.
   vorerst Vanilla-artig ×0,98 je Tick (echte Luftdichte je Planet in Teil 8). Über ungeladenen Chunks bleibt ein Schiff
   stehen. **Optische Neigung** kommt mit dem Schub in Teil 6: ohne Triebwerke gibt es nichts, wonach sich das Schiff
   neigen könnte.
+- **Stil (Nutzer, 04.12.2026):** Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear (flache graublaue Metallplatten,
+  helle Kante oben links, dunkle unten rechts, kleine farbige LEDs; GUI wie `TermKit` modern). Texturen erzeugt
+  `tools/textures.py`; Palette im Skill `spacers-style`.
+- **Steuerung (04.12.2026, Teil 6):** Steuerstand = Sitz mit Konsole; Blickrichtung beim Setzen = vorn des Schiffs für
+  seinen Piloten. Sitzen über eine unsichtbare Sitz-Entity, die wie andere Entities mitfährt. Eingabe = Vanillas
+  Eingabepaket (W/S vor/zurück, A/D gieren, Springen hoch, Sprinten runter, Schleichen aussteigen; frei belegbar),
+  dazu Taste V für den Flugassistenten. Triebwerk: Schub 200 kN entgegen seiner Düse (Düse zeigt beim Setzen in
+  Blickrichtung), Verbrauch 2 mB/Tick bei vollem Schub; Tank 16.000 mB, alle Tanks eines Schiffs sind ein Vorrat.
+  Schubverteilung je Achse des Schiffs: Taste → alle Triebwerke dieser Richtung voll; sonst mit Assistent die Kraft,
+  die die Bewegung in einem Tick aufhebt (hoch: plus Gewicht), begrenzt auf den verfügbaren Schub; am Boden schwebt
+  der Assistent nicht. Fehlt Treibstoff, werden alle Drosseln anteilig gekürzt. Drehen über einen Kreisel im
+  Steuerstand (200 kN·m, Ziel 2°/Tick; Gyroskop-Block später). Der Assistent ist am Schiff gespeichert (Standard an)
+  und wirkt auch ohne Pilot. Höchstgeschwindigkeit vorerst 1,5 Blöcke/Tick (30 m/s), Drehung höchstens 6°/Tick, damit
+  Mitfahrer mitgenommen statt teleportiert werden. Optische Neigung bis 4° in Richtung der waagerechten
+  Beschleunigung, nur in der Darstellung.

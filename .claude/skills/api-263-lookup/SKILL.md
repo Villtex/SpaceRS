@@ -110,6 +110,16 @@ liefert und die Flüssigkeit nicht `isWaterLike(true)` ist (`LivingEntity.travel
   (registrieren mit NeoForge `RegisterFluidModelsEvent`, Tönung `client.fluid.FluidTintSource`), nicht mehr aus
   `IClientFluidTypeExtensions`. Vorlage HeroMC `mods/mantle` (`FluidRenderer`, `FluidTextureManager`).
 
+## Blöcke ohne Codec, Reiten nur speicherbarer Entities
+
+- `Block`/`DirectionalBlock`/`HorizontalDirectionalBlock` haben in 26.3 **kein** `codec()`/`simpleCodec` mehr
+  (Tutorials 1.20.5–1.21: `MapCodec CODEC = simpleCodec(..)`) – weglassen.
+- `Entity.startRiding` lehnt am Server Fahrzeuge mit `!getType().canSerialize()` ab: ein Sitz-Entity-Typ darf kein
+  `noSave()` haben.
+- `Options.hideGui` gibt es nicht mehr (GUI-Ebenen werden bei F1 ohnehin nicht gezeichnet).
+- `KeyMapping` braucht eine `KeyMapping.Category` (eigene: `new Category(Identifier)` + `RegisterKeyMappingsEvent.registerCategory`,
+  Sprachschlüssel `key.category.<ns>.<pfad>`); Tastencodes in `InputConstants.KEY_*` (kein LWJGL-`GLFW` im Klassenpfad).
+
 ## Maustasten zählen ab 1
 
 `InputConstants.MOUSE_BUTTON_LEFT = 1`, `MIDDLE = 2`, `RIGHT = 3` (SDL3). `event.button() == 0` trifft nie.

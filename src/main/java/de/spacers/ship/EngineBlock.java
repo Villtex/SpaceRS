@@ -11,7 +11,7 @@ public class EngineBlock extends DirectionalBlock {
     /** Full thrust, N. */
     static final double THRUST = 200_000;
     /** Fuel burnt per tick at full thrust, mB. */
-    static final double FUEL_PER_TICK = 5;
+    static final double FUEL_PER_TICK = 2;
 
     public EngineBlock(Properties p) {
         super(p);

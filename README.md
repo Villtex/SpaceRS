@@ -3,11 +3,12 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 5 (Physik) erledigt, Ansatz B (Schiffswerft) bestätigt: Schiffe werden per Befehl (`/spacers ship …`)
-in eine Werft kopiert, ticken dort weiter und werden an ihrer Lage gezeichnet; man steht darauf, fährt mit, baut und
-benutzt Kisten, ein zweiter Spieler sieht es. Losgelassene Schiffe fallen (Masse aus einer Dichtetabelle,
-Schwerkraft, Luftwiderstand), landen auf dem Gelände und bleiben liegen, Mitfahrer landen mit
-([Bild](docs/bilder/teil5-fall.png)). Offen aus Teil 2: die Sodium-Prüfung.
+**Stand:** Teil 6 (Steuerung) erledigt, M2 erreicht: Schiffe aus Blöcken mit Steuerstand, Raketentriebwerken und
+Treibstofftanks starten in der Overworld, fliegen und landen. Am Steuerstand sitzen, W/S Schub, A/D drehen, Springen/
+Sprinten hoch/runter, V Flugassistent (hält das Schiff ruhig, auch ohne Pilot), HUD mit Geschwindigkeit, Höhe,
+Schub/Gewicht und Treibstoff ([Bild](docs/bilder/teil6-sitzen-hud.png), [außen](docs/bilder/teil6-flug-aussen.png)).
+Schub > Gewicht zum Abheben, leerer Tank = kein Schub; Schiffe überstehen Speichern/Laden mitten im Flug. Davor:
+Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5). Offen aus Teil 2: die Sodium-Prüfung.
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -32,14 +33,19 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 
 ## Aufbau
 
-- `src/main/java/de/spacers/SpaceRS.java` – Hauptklasse (Mod-ID `spacers`); `src/test/java` – JUnit für reine Rechnungen
+- `src/main/java/de/spacers/SpaceRS.java` – Hauptklasse (Mod-ID `spacers`); `Content.java` – Blöcke, Items,
+  Treibstoff, Block-Entities, Entities, Kreativ-Tab; `src/test/java` – JUnit für reine Rechnungen
 - `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
-  Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`)
-- `src/main/java/de/spacers/client/` – Client: Schiffe des Levels (`ClientShips`), Schiffs-Renderer (`ShipRenderer`)
+  Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`),
+  Physik (`RigidBody`, `ShipPhysics`, `Thrust`), Steuerung (`CockpitBlock`, `Seat`, `EngineBlock`, `FuelTankBlock`,
+  `AssistPayload`, `PilotPayload`)
+- `src/main/java/de/spacers/client/` – Client: Schiffe des Levels (`ClientShips`), Schiffs-Renderer (`ShipRenderer`),
+  Piloten-HUD und Taste Flugassistent (`ShipHud`)
 - `src/main/java/de/spacers/mixin/` – Mixins (Werft-Chunks, Klicks, Kollision und Mitfahren), Konfiguration `spacers.mixins.json`
 - `graphify-out/` – Wissensgraph des Codes (`graphify query "<frage>"`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
+- `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
 - `.mcp.json` – MCP-Server `minecraft-dev` (Minecraft-Quellcode dekompilieren und durchsuchen)
 - `.claude/agents/log-reader.md` – Subagent (Haiku), der große Logs filtert
 
@@ -60,4 +66,5 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Bewegungsprüfung, Ein-/Ausloggen, Zittern messen |
-| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Schwerkraft, Schiff gegen Gelände, Fall messen |
+| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Flugassistent, Sitz |
+| `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

@@ -1,6 +1,6 @@
 {
   "spacers.name": "SpaceRS",
-  "commands.spacers.ship.info": "Ship %s: position %s, yaw %s\u00b0, spin %s\u00b0/tick, shipyard anchor %s",
+  "commands.spacers.ship.info": "Ship %s: position %s, yaw %s°, spin %s°/tick, shipyard anchor %s",
   "commands.spacers.ship.disassembled": "Ship %s disassembled",
   "commands.spacers.ship.none": "No ships in this dimension",
   "commands.spacers.ship.no_block": "There is no block there that could become a ship",
@@ -26,5 +26,5 @@
   "hud.spacers.on": "ON",
   "hud.spacers.off": "OFF",
   "hud.spacers.no_fuel": "NO FUEL",
-  "hud.spacers.keys": "W/S thrust  A/D turn  Space/Ctrl up/down  %s assist  Shift leave",
+  "hud.spacers.keys": "%s/%s thrust  %s/%s turn  %s/%s up/down  %s assist  %s leave"
 }
