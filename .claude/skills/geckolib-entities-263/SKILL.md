@@ -103,6 +103,22 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
 - Geschoss mit Item-Aussehen: `extends ThrowableItemProjectile`, `getDefaultGravity()` → 0 für gerade Bahn,
   Renderer `ThrownItemRenderer::new`; Schaden `damageSources().mobProjectile(this, owner)`.
 
+### Boss und Polyeder (geprüft mit 5.5.7, Kern in Teil 12b, `de.spacers.mob.Core`)
+
+- Bossleiste: `new ServerBossEvent(UUID, Component, BossBarColor, BossBarOverlay)`, `addPlayer`/`removePlayer`
+  (ServerPlayer), `setProgress`; Spieler selbst pflegen (z. B. nur in der Arena) und in `stopSeenByPlayer` entfernen,
+  dann verschwindet sie auch beim Tod.
+- Platten in beliebiger Richtung (Ikosaeder, Oktaeder): je Fläche ein Knochen `f<i>` mit `"rotation": [acos(ny),
+  atan2(nx, nz), 0]` (Grad) um die Mitte, die Platte als Würfel auf der lokalen +y-Achse im Kind-Knochen `p<i>`.
+  „Öffnen“ = Animation `position [0, d, 0]` am Kind – schiebt entlang der Flächennormale, egal wie GeckoLib die
+  Vorzeichen der Drehung deutet (die Normalenmengen sind symmetrisch). `tools/textures.py` `_poly()`.
+- Zwei Controller auf getrennten Knochen (Drehen am Körper, Öffnen an den Platten) laufen unabhängig.
+- Kinder einer Entity finden ohne Liste: Kind speichert die UUID (`UUIDUtil.CODEC`), Eltern zählen per
+  `getEntitiesOfClass(..., s -> uuid.equals(s.core))`, Kind holt die Eltern mit `level.getEntity(UUID)` und
+  verschwindet, wenn sie fehlen. Bewegung auf fester Bahn: `setDeltaMovement(ziel - position)` in `customServerAiStep`.
+- Beschwörer-Block wie Twilight Forest: unsichtbar (`RenderShape.INVISIBLE`, `noCollision`, Härte −1), geplanter
+  Tick beim Generieren und in `onPlace`, prüft Spieler, ruft den Boss, wird Luft (`de.spacers.world.CoreSummonerBlock`).
+
 ### Animationen
 
 `registerControllers(AnimatableManager.ControllerRegistrar)` und `getAnimatableInstanceCache()` (mit

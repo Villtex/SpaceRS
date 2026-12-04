@@ -413,4 +413,10 @@ gebaut wird; korrigierbar.
   dreht auf die nächste Achse und läuft 12 Blöcke gerade, dann folgt die Kuppel. 2–4 Durchgangshallen (11×11, Spawner,
   Vorrat oder Erz), dann Räume an Röhrenenden (Spawner-Hallen 11×11, kleine Räume 7×7); passt kein Raum, bleibt eine
   Sackgasse. Spalten nur auf dem Weg zur Kuppel.
-
+- **Kern, Phase 1 (04.12.2026, Teil 12b Schritt 2):** Der Kern schwebt 7 Blöcke über der Kuppelmitte; geöffnet sinkt
+  er auf 2,5 Blöcke ab, damit man ihn mit dem Schwert erreicht. Die Trabanten kreisen in Radius 5 knapp über dem Boden
+  (in Schwertreichweite), nicht auf Höhe des Kerns. Trabanten je Runde 4, 4, 3, danach 2; offen 8 s. Das
+  Regolith-Geschoss ist der Splitter der Irrlichter (`Shard`, 3 Schaden + 2 s Blindheit) mit Regolith-Aussehen, kein
+  eigenes Item. Trabanten-Splitter verletzen weder andere Trabanten noch den Kern. Heilung ohne Spieler in der Kuppel:
+  nach 5 s 1 Leben je Sekunde. Der Beschwörer ruft den Kern, sobald ein Spieler höchstens 13 Blöcke von der
+  Kuppelmitte entfernt ist (auch im Kreativmodus, nicht als Zuschauer, nie auf „Friedlich“).

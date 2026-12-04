@@ -219,7 +219,10 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Monddungeon (Teil 12b)
 
-- Schritt 2/3 offen: Kern-Beschwörer in der Kuppelmitte, Kammerbasalt wird nach dem Sieg zu Mare-Basalt.
+- Schritt 3 offen: Phasen 2/3, Mondkern, Trophäe, Erfolg; Kammerbasalt wird nach dem Sieg zu Mare-Basalt.
+- Kern: Die Geschosse der Trabanten stoßen Spieler in Mondschwerkraft weit weg (bis an die Kuppelwand); prüfen, ob das
+  im echten Kampf zu stark ist (Rückstoß des `Shard` ggf. abschwächen).
+- Kern: Die dunklen Platten sind ohne Nachtsicht kaum zu sehen, nur die leuchtenden Fugen (gewollt? Nutzer fragen).
 - Selenit-Ringe sollen in Phase 3 erlöschen: Selenit braucht dann einen Zustand „aus“ (Lichtstufe 0).
 - Räume sind achsparallel; läuft eine Röhre schräg hinein, ist die Öffnung etwas unregelmäßig.
 - Staubgeist zieht nur den Sauerstoff des Anzugs ab, nicht den der Flaschen im Inventar.

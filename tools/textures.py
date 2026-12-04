@@ -542,6 +542,7 @@ BAS, BAS_HI, BAS_LO = "3d3e44", "55565e", "2a2a30"
 PLATE, PLATE_HI = "4a4b52", "666873"
 SEL, SEL_HI, SEL_LO = "d6e6d2", "f6fbf0", "a9bfa6"
 DUST, DUST_HI, DUST_LO = "8f8574", "b0a690", "675f52"
+GLOW, GLOW_HI = "9cf0d8", "e8fff6"
 MOBS = {
     "regolith_mite": {
         "body": ([0, 3, 0], None, [([-3, 1, -3], [6, 4, 7], (MITE, MITE_HI, MITE_LO), "segments"),
@@ -604,6 +605,37 @@ MOBS = {
         "arm_l": ([5, 19, 0], "body", [([4, 8, -1.5], [3, 11, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
     },
 }
+
+
+def _poly(normals, c, dist, w, t, heart, plate_cols):
+    """Floating polyhedron (Teil 12b, the core and its satellites): one plate per face normal, each in a bone "f<i>"
+    turned so its local +y is the normal, the plate itself in a child bone "p<i>" (the "open" animation slides it
+    outward along local +y); a glowing heart cube in the middle. Normals: unit vectors in model space."""
+    import math
+    bones = {"body": ([0, c, 0], None, [([-heart / 2, c - heart / 2, -heart / 2], [heart, heart, heart], (GLOW, GLOW_HI, GLOW), "heart")])}
+    for i, (nx, ny, nz) in enumerate(normals):
+        rot = [round(math.degrees(math.acos(max(-1, min(1, ny)))), 3), round(math.degrees(math.atan2(nx, nz)), 3), 0]
+        bones[f"f{i}"] = ([0, c, 0], "body", [], rot)
+        bones[f"p{i}"] = ([0, c, 0], f"f{i}", [([-w / 2, c + dist - t / 2, -w / 2], [w, t, w], plate_cols, "core_plate")])
+    return bones
+
+
+def _icosahedron():
+    """The 20 face normals of an icosahedron (face centres = vertices of a dodecahedron)."""
+    import math
+    phi = (1 + 5 ** 0.5) / 2
+    pts = [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    for a in (-1, 1):
+        for b in (-1, 1):
+            pts += [(0, a / phi, b * phi), (a / phi, b * phi, 0), (b * phi, 0, a / phi)]
+    return [tuple(v / math.sqrt(sum(q * q for q in p)) for v in p) for p in pts]
+
+
+_OCTA = [tuple(v / 3 ** 0.5 for v in (x, y, z)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+CORE_PLATE = ("2b2b31", "4a4b52", "1b1b1f")
+MOBS["core"] = _poly(_icosahedron(), 28, 19.7, 18, 3, 18, CORE_PLATE)
+MOBS["satellite"] = _poly(_OCTA, 7, 3.3, 5, 1.5, 4, CORE_PLATE)
+
 # animations: name -> bone -> channel -> {time: [x, y, z]} (degrees / pixels)
 # mite legs: alternate pairs swing forward/back and lift
 _LEGS = {f"leg_{s}{i}": {"rotation": {"0.0": [0, 0, 0], "0.15": [0, 25 * sg * (1 - 2 * (i % 2)), 15 * sg], "0.3": [0, 0, 0]}}
@@ -639,7 +671,12 @@ MOB_ANIMS = {
                             "arm_l": {"rotation": {"0.0": [-60, 0, 0], "0.5": [-70, 0, 0], "1.0": [-60, 0, 0]}}}),
     },
 }
-GLOW, GLOW_HI = "9cf0d8", "e8fff6"
+MOB_ANIMS["core"] = {
+    "spin": (16.0, {"body": {"rotation": {"0.0": [0, 0, 0], "8.0": [20, 180, 10], "16.0": [0, 360, 0]}}}),
+    "closed": (1.0, {f"p{i}": {"position": {"0.0": [0, 0, 0]}} for i in range(20)}),
+    "open": (2.0, {f"p{i}": {"position": {"0.0": [0, 4, 0], "1.0": [0, 5, 0], "2.0": [0, 4, 0]}} for i in range(20)}),
+}
+MOB_ANIMS["satellite"] = {"spin": (2.0, {"body": {"rotation": {"0.0": [0, 0, 0], "1.0": [45, 180, 0], "2.0": [0, 360, 0]}}})}
 
 
 def mobs():
@@ -649,21 +686,27 @@ def mobs():
     import math
     k = 2
     for name, bones in MOBS.items():
-        cubes_all = [(bone, cube) for bone, (_, _, cubes) in bones.items() for cube in cubes]
-        grid = 128 if len(cubes_all) > 12 else 64
+        cubes_all = [(bone, cube) for bone, (_, _, cubes, *_) in bones.items() for cube in cubes]
+        # the core's plates all share one UV rectangle; every other cube gets its own
+        same = lambda c: ("plate", tuple(c[1])) if c[3] == "core_plate" else id(c)
+        grid = 128 if len(cubes_all) > 12 or any(2 * (math.ceil(c[1][0]) + math.ceil(c[1][2])) > 64 for _, c in cubes_all) else 64
         # shelf packing of the box-UV rectangles (w = 2(d+w), h = d+h), tallest first
         u = v = row = 0
-        placed = []
+        placed, uvs = [], {}
         for bone, cube in sorted(cubes_all, key=lambda bc: -sum(math.ceil(x) for x in (bc[1][1][1], bc[1][1][2]))):
             w, h, d = (math.ceil(x) for x in cube[1])
+            if same(cube) in uvs:
+                placed.append((bone, cube, uvs[same(cube)], (w, h, d)))
+                continue
             bw, bh = 2 * (d + w), d + h
             if u + bw > grid:
                 u, v, row = 0, v + row, 0
+            uvs[same(cube)] = [u, v]
             placed.append((bone, cube, [u, v], (w, h, d)))
             u, row = u + bw, max(row, bh)
         height = 1 << (v + row - 1).bit_length()
         geo_bones = []
-        for bone, (pivot, parent, _) in bones.items():
+        for bone, (pivot, parent, _, *rot) in bones.items():
             cs = []
             for bn, c, uv, _ in placed:
                 if bn != bone:
@@ -674,6 +717,8 @@ def mobs():
                     cube["pivot"] = [c[0][i] + c[1][i] / 2 for i in range(3)]
                 cs.append(cube)
             b = {"name": bone, "pivot": pivot, "cubes": cs}
+            if rot:
+                b["rotation"] = rot[0]
             if parent:
                 b["parent"] = parent
             geo_bones.append(b)
@@ -698,7 +743,11 @@ def mobs():
             g.px(x, y, c)
 
         rnd = random.Random(name)
+        painted = set()
         for bone, (origin, size, (base, hi, lo), detail, *_), (cu, cv), (w, h, d) in placed:
+            if (cu, cv) in painted:
+                continue
+            painted.add((cu, cv))
             r = lambda a, b, c, e: (a * k, b * k, c * k - 1, e * k - 1)
             f = {"top": r(cu + d, cv, cu + d + w, cv + d), "bottom": r(cu + d + w, cv, cu + d + 2 * w, cv + d),
                  "right": r(cu, cv + d, cu + d, cv + d + h), "front": r(cu + d, cv + d, cu + d + w, cv + d + h),
@@ -798,6 +847,22 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             paint(x, y, SEL_HI if (x - x0 + y - y0) % 5 == 0 else SEL if (x - x0) % 4 else SEL_LO)
+            elif detail == "core_plate":
+                x0, y0, x1, y1 = f["top"]  # outside: dark slab with a raised rim and a faint glowing rune
+                bevel(x0, y0, x1, y1)
+                cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                for i in range(-3, 4):
+                    glow(cx + i, cy, GLOW if abs(i) < 3 else "5fa898")
+                    glow(cx, cy + i, GLOW if abs(i) < 3 else "5fa898")
+                for x0, y0, x1, y1 in sides:  # the joints between the plates glow
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, GLOW_HI if (x + y) % 4 == 0 else GLOW)
+            elif detail == "heart":
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "ffffff" if (x * 7 + y * 3) % 11 == 0 else GLOW_HI if (x + y) % 3 else GLOW)
             elif detail in ("rags", "hood"):
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1):

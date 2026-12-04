@@ -3,6 +3,8 @@
     "spacers:regolith_mite",
     "spacers:basalt_guardian",
     "spacers:selenite_wisp",
-    "spacers:dust_wraith"
+    "spacers:dust_wraith",
+    "spacers:core",
+    "spacers:satellite"
   ]
 }

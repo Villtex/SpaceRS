@@ -178,6 +178,7 @@ public final class LavaTube extends Structure {
                 for (LavaTubeLayout.Room m : p.rooms) roomInside(m);
                 rings();
                 seal();
+                summoner();
             }
 
             interface Fill { BlockState at(double d, int y); }
@@ -364,6 +365,15 @@ public final class LavaTube extends Structure {
                         if (Math.abs(d - 6) < 0.5 || Math.abs(d - 11) < 0.5) set(x, f - 1, z, selenite);
                     }
                 }
+            }
+
+            /** The invisible block that calls the core when a player enters the dome (CoreSummonerBlock). */
+            void summoner() {
+                this.at.set(p.domeX, f, p.domeZ);
+                if (!this.box.isInside(this.at)) return;
+                BlockState s = Content.CORE_SUMMONER.get().defaultBlockState();
+                this.level.setBlock(this.at, s, Block.UPDATE_CLIENTS);
+                this.level.scheduleTick(this.at.immutable(), s.getBlock(), 20);
             }
 
             /** Two layers across the tube's mouth in the dome's shell: seal where the tube is open, chamber basalt elsewhere. */

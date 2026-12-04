@@ -98,5 +98,8 @@
   "item.spacers.regolith_mite_spawn_egg": "Regolith Mite Spawn Egg",
   "item.spacers.basalt_guardian_spawn_egg": "Basalt Guardian Spawn Egg",
   "item.spacers.selenite_wisp_spawn_egg": "Selenite Wisp Spawn Egg",
-  "item.spacers.dust_wraith_spawn_egg": "Dust Wraith Spawn Egg"
+  "item.spacers.dust_wraith_spawn_egg": "Dust Wraith Spawn Egg",
+  "entity.spacers.core": "The Core",
+  "entity.spacers.satellite": "Satellite",
+  "block.spacers.core_summoner": "Core Summoner"
 }

@@ -84,6 +84,11 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 - Item-Modelle mit Zustand (Anzeigen, Zeiger): Hotbar-Feld ausschneiden (`-crop 60x40+455+675 -scale 400%`) bei
   mehreren `tp … <yaw>`-Richtungen und nebeneinander legen (`convert a.png b.png +append`).
 
+- **Kämpfen per Befehl** (Bosse, Mobs): Ziel-Mobs, die sich bewegen, sind mit `tp … facing entity` + `click 1` kaum zu
+  treffen (die Blickrichtung rechnet nicht von den Augen). Besser: festen Blick `tp Dev x y z <yaw> <pitch>` auf ein
+  großes, ruhiges Ziel; Treffer auf kleine Ziele mit `damage <ziel> <n> minecraft:player_attack by Dev` (echter
+  Spieler als Angreifer). Geschosse mit Blindheit machen Screenshots schwarz: für Bilder kurz `gamemode creative`.
+
 ## Zweiter Client (Mehrspieler-Prüfung)
 
 - `./gradlew runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus

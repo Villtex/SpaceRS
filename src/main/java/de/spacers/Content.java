@@ -21,8 +21,10 @@ import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
+import de.spacers.mob.Core;
 import de.spacers.mob.DungeonMob;
 import de.spacers.mob.Shard;
+import de.spacers.world.CoreSummonerBlock;
 import de.spacers.world.CraterDensity;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
@@ -121,6 +123,8 @@ public final class Content {
     /** Walls and floor of the core's dome: unbreakable while the core lives (Teil 12b step 3 turns them into mare basalt). */
     public static final DeferredBlock<Block> CHAMBER_BASALT = BLOCKS.registerSimpleBlock("chamber_basalt",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY).strength(-1, 3_600_000).noLootTable());
+    public static final DeferredBlock<CoreSummonerBlock> CORE_SUMMONER = BLOCKS.registerBlock("core_summoner", CoreSummonerBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(-1, 3_600_000).noLootTable().noCollision().noOcclusion().replaceable());
     public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
@@ -214,6 +218,12 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Guardian>> BASALT_GUARDIAN = mob("basalt_guardian", DungeonMob.Guardian::new, 1.4f, 2.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wisp>> SELENITE_WISP = mob("selenite_wisp", DungeonMob.Wisp::new, 0.6f, 0.9f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wraith>> DUST_WRAITH = mob("dust_wraith", DungeonMob.Wraith::new, 0.6f, 1.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
+            id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(3.5f, 3.5f).fireImmune().clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<Core.Satellite>> SATELLITE = ENTITIES.register("satellite",
+            id -> EntityType.Builder.of(Core.Satellite::new, MobCategory.MONSTER).sized(0.9f, 0.9f).fireImmune().clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Shard>> SHARD = ENTITIES.register("shard",
             id -> EntityType.Builder.<Shard>of(Shard::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -271,6 +281,8 @@ public final class Content {
             e.put(BASALT_GUARDIAN.get(), DungeonMob.Guardian.attributes().build());
             e.put(SELENITE_WISP.get(), DungeonMob.Wisp.attributes().build());
             e.put(DUST_WRAITH.get(), DungeonMob.Wraith.attributes().build());
+            e.put(CORE.get(), Core.attributes().build());
+            e.put(SATELLITE.get(), Core.Satellite.attributes().build());
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);

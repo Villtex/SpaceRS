@@ -98,5 +98,8 @@
   "item.spacers.regolith_mite_spawn_egg": "Regolith-Milben-Spawn-Ei",
   "item.spacers.basalt_guardian_spawn_egg": "Basaltwächter-Spawn-Ei",
   "item.spacers.selenite_wisp_spawn_egg": "Selenit-Irrlicht-Spawn-Ei",
-  "item.spacers.dust_wraith_spawn_egg": "Staubgeist-Spawn-Ei"
+  "item.spacers.dust_wraith_spawn_egg": "Staubgeist-Spawn-Ei",
+  "entity.spacers.core": "Der Kern",
+  "entity.spacers.satellite": "Trabant",
+  "block.spacers.core_summoner": "Kern-Beschwörer"
 }
