@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.joml.Matrix3d;
+import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
@@ -24,8 +26,8 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
- * Free ships: gravity, air drag and collision with the world's blocks, one tick at a time. Only yaw turns the ship
- * (around its centre of mass); spin and drift of the {@link Ship} are its velocities.
+ * Free ships: gravity, air drag and collision with the world's blocks, one tick at a time. The ship turns freely about
+ * its centre of mass; spin and drift of the {@link Ship} are its velocities.
  */
 public final class ShipPhysics {
     /** Seconds per tick. */
@@ -50,8 +52,10 @@ public final class ShipPhysics {
     /** Top speed in blocks per tick (30 m/s), below {@code Ship.isJump} so riders are carried, not teleported. */
     // shortcut: one cap for flight in air; space travel gets its own speeds in Teil 8/9
     static final double MAX_SPEED = 1.5;
-    /** Fastest turn the cockpit's reaction wheel steers to, degrees per tick. */
+    /** Fastest turn the cockpit's reaction wheel steers to about each ship axis, degrees per tick. */
     static final double MAX_TURN = 2;
+    /** Flight assist levels the ship by this fraction of its tilt per tick (at most {@link #MAX_TURN}). */
+    static final double LEVEL_RATE = 0.1;
 
     /** An engine at a ship-local position, pushing the ship along {@code push} (ship-local, opposite its nozzle). */
     record Engine(Vector3d pos, Direction push) {}
@@ -134,20 +138,25 @@ public final class ShipPhysics {
      */
     private static void thrust(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
         RigidBody rigid = body.rigid();
-        double mass = rigid.mass(), yaw = Math.toRadians(ship.pose().yaw());
+        Quaterniondc rot = ship.pose().rot();
+        double mass = rigid.mass();
         Input in = control == null ? Input.EMPTY : control.pilot().getLastClientInput();
+        int keys = control == null ? 0 : control.keys();
         Direction fwd = control == null ? Direction.NORTH : control.forward(), side = fwd.getClockWise();
-        Vector3d v = new Vector3d(ship.drift().x, ship.drift().y, ship.drift().z).rotateY(yaw).div(TICK); // ship-local, m/s
+        Vector3d v = rot.transformInverse(new Vector3d(ship.drift().x, ship.drift().y, ship.drift().z)).div(TICK); // ship-local, m/s
+        Vector3d up = rot.transformInverse(new Vector3d(0, 1, 0)); // world up, ship-local
         double[] cap = body.thrust();
-        int up = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
-        boolean grounded = up == 0 && ship.assist() && ship.drift().y == 0
+        int lift = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
+        boolean grounded = lift == 0 && ship.assist() && ship.drift().y == 0
                 && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05;
+        double weight = grounded ? 0 : GRAVITY * mass;
         double[] force = new double[6];
-        axis(force, fwd, Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), ship.assist(),
-                v.dot(fwd.getStepX(), 0, fwd.getStepZ()), 0, mass, cap[fwd.ordinal()], cap[fwd.getOpposite().ordinal()]));
-        axis(force, side, Thrust.axis(0, ship.assist(), v.dot(side.getStepX(), 0, side.getStepZ()), 0, mass,
+        // each ship axis holds its share of the weight (all of it on the up axis while level)
+        axis(force, fwd, Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), ship.assist(), dot(v, fwd),
+                weight * dot(up, fwd), mass, cap[fwd.ordinal()], cap[fwd.getOpposite().ordinal()]));
+        axis(force, side, Thrust.axis(0, ship.assist(), dot(v, side), weight * dot(up, side), mass,
                 cap[side.ordinal()], cap[side.getOpposite().ordinal()]));
-        if (!grounded) axis(force, Direction.UP, Thrust.axis(up, ship.assist(), v.y, GRAVITY * mass, mass,
+        if (!grounded) axis(force, Direction.UP, Thrust.axis(lift, ship.assist(), v.y, weight * up.y, mass,
                 cap[Direction.UP.ordinal()], cap[Direction.DOWN.ordinal()]));
 
         double demand = 0;
@@ -160,18 +169,47 @@ public final class ShipPhysics {
             for (Engine e : body.engines()) {
                 if (force[e.push().ordinal()] <= 0) continue;
                 double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * EngineBlock.THRUST * scale;
-                Vector3d push = new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f).rotateY(-yaw);
-                rigid.applyForce(push, e.pos().sub(com, new Vector3d()).rotateY(-yaw));
+                Vector3d push = rot.transform(new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f));
+                rigid.applyForce(push, rot.transform(e.pos().sub(com, new Vector3d())));
             }
         }
 
-        // reaction wheels: steer the spin to the pilot's turn (A/D), or with flight assist to zero
-        int turn = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
-        if (body.cockpits() > 0 && (turn != 0 || ship.assist())) {
-            double alpha = Math.toRadians(turn * MAX_TURN - ship.spin()) / (TICK * TICK);
-            double cap2 = body.cockpits() * CockpitBlock.GYRO_TORQUE;
-            rigid.applyYawTorque(Math.clamp(rigid.inertia().m11() * alpha, -cap2, cap2));
+        // Reaction wheels, per ship axis: steer the turn rate to the pilot's keys or, with flight assist, back to level
+        // (pitch, roll) and to no yaw, cancelling the engines' torque of this tick as far as the wheels can.
+        // Axes (right hand): pitch about the side axis (nose up +), yaw about down (right +), roll about forward (right +).
+        if (body.cockpits() == 0) return;
+        Vector3d spin = rot.transformInverse(new Vector3d(ship.spin().x, ship.spin().y, ship.spin().z)); // ship-local, degrees/tick
+        Vector3d engineTorque = rot.transformInverse(new Vector3d(rigid.torque()));
+        // turn that brings the ship's up back to world up, ship-local degrees/tick
+        Vector3d upright = new Vector3d(0, 1, 0).cross(up);
+        double tilt = Math.toDegrees(Math.atan2(upright.length(), up.y));
+        if (upright.length() > 1e-9) upright.normalize(Math.min(tilt * LEVEL_RATE, MAX_TURN));
+        Vector3d torque = new Vector3d();
+        double torqueCap = body.cockpits() * CockpitBlock.GYRO_TORQUE;
+        int[] input = {key(keys, SteerPayload.PITCH_UP, SteerPayload.PITCH_DOWN), (in.right() ? 1 : 0) - (in.left() ? 1 : 0),
+                key(keys, SteerPayload.ROLL_RIGHT, SteerPayload.ROLL_LEFT)};
+        Vector3d[] axes = {vec(side), new Vector3d(0, -1, 0), vec(fwd)};
+        for (int i = 0; i < 3; i++) {
+            if (input[i] == 0 && !ship.assist()) continue;
+            Vector3d a = axes[i];
+            double target = input[i] != 0 ? input[i] * MAX_TURN : i == 1 || grounded ? 0 : upright.dot(a);
+            double alpha = Math.toRadians(target - spin.dot(a)) / (TICK * TICK);
+            double inertia = rigid.inertia().transform(new Vector3d(a)).dot(a);
+            torque.fma(Math.clamp(inertia * alpha - engineTorque.dot(a), -torqueCap, torqueCap), a);
         }
+        rigid.applyTorque(rot.transform(torque));
+    }
+
+    private static int key(int keys, int plus, int minus) {
+        return ((keys & plus) != 0 ? 1 : 0) - ((keys & minus) != 0 ? 1 : 0);
+    }
+
+    private static Vector3d vec(Direction d) {
+        return new Vector3d(d.getStepX(), d.getStepY(), d.getStepZ());
+    }
+
+    private static double dot(Vector3d v, Direction d) {
+        return v.x * d.getStepX() + v.y * d.getStepY() + v.z * d.getStepZ();
     }
 
     /** Puts a force along an axis on the side of {@code d} it pushes to. */
@@ -191,16 +229,23 @@ public final class ShipPhysics {
         Vector3d a = rigid.acceleration().mul(TICK * TICK);
         Vec3 v = ship.drift().add(a.x, a.y, a.z).scale(DRAG);
         if (v.length() > MAX_SPEED) v = v.scale(MAX_SPEED / v.length());
-        double spin = (ship.spin() + Math.toDegrees(rigid.yawAcceleration()) * TICK * TICK) * DRAG;
+        Vector3d alpha = rigid.angularAcceleration(ship.pose().rot());
+        Vector3d spin = new Vector3d(ship.spin().x, ship.spin().y, ship.spin().z)
+                .add(Math.toDegrees(alpha.x) * TICK * TICK, Math.toDegrees(alpha.y) * TICK * TICK, Math.toDegrees(alpha.z) * TICK * TICK).mul(DRAG);
         // spin past what the wheel steers to, the cap that keeps riders carried (Ship.isJump: 10 degrees)
-        spin = Math.clamp(spin, -3 * MAX_TURN, 3 * MAX_TURN);
+        if (spin.length() > 3 * MAX_TURN) spin.mul(3 * MAX_TURN / spin.length());
 
         Pose pose = ship.pose();
-        if (Math.abs(spin) >= REST) {
-            Pose turned = pose.turnedAround(com, (float) spin);
-            if (overlaps(level, worldBoxes(body, turned))) spin = 0;
-            else pose = turned;
-        } else spin = 0;
+        if (spin.length() >= REST) {
+            Pose turned = pose.turnedAround(com, spin);
+            if (overlaps(level, worldBoxes(body, turned))) {
+                // against the ground: still let it yaw (products of inertia tip a yawing ship a hair into the ground)
+                spin.set(0, spin.y, 0);
+                turned = pose.turnedAround(com, spin);
+                if (overlaps(level, worldBoxes(body, turned))) spin.zero();
+                else pose = turned;
+            } else pose = turned;
+        } else spin.zero();
 
         List<AABB> boxes = worldBoxes(body, pose);
         AABB all = boxes.get(0);
@@ -215,28 +260,29 @@ public final class ShipPhysics {
         double friction = ground ? GROUND_FRICTION : 1;
         Vec3 drift = new Vec3(rest(moved.x != v.x ? 0 : v.x * friction), rest(moved.y != v.y ? 0 : v.y),
                 rest(moved.z != v.z ? 0 : v.z * friction));
-        spin = rest(spin * friction);
-        if (moved.lengthSqr() > REST * REST)
-            pose = new Pose(pose.x() + moved.x, pose.y() + moved.y, pose.z() + moved.z, pose.yaw());
-        return ship.withMotion(pose, (float) spin, drift);
+        spin.mul(friction);
+        if (spin.length() < REST) spin.zero();
+        if (moved.lengthSqr() > REST * REST) pose = pose.moved(moved.x, moved.y, moved.z);
+        return ship.withMotion(pose, new Vec3(spin.x, spin.y, spin.z), drift);
     }
 
     private static double rest(double v) {
         return Math.abs(v) < REST ? 0 : v;
     }
 
-    /** The body's boxes at {@code pose}, each widened to the axis-aligned box around it (yaw only, heights stay exact). */
+    /** The body's boxes at {@code pose}, each widened to the axis-aligned box around it (a pure yaw keeps heights exact). */
     // shortcut: a turned box collides as its axis-aligned bounds, so near 45 degrees a ship rests on corners up to 0.2 blocks past its edge
     static List<AABB> worldBoxes(Body body, Pose pose) {
-        double rad = Math.toRadians(pose.yaw());
-        double cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+        Matrix3d r = new Matrix3d().rotation(pose.rot());
         List<AABB> out = new ArrayList<>(body.boxes().size());
         for (AABB b : body.boxes()) {
             Vec3 lc = b.getCenter();
             Vector3d c = pose.toWorld(new Vector3d(lc.x, lc.y, lc.z));
             double hx = b.getXsize() / 2, hy = b.getYsize() / 2, hz = b.getZsize() / 2;
-            double ex = cos * hx + sin * hz, ez = sin * hx + cos * hz;
-            out.add(new AABB(c.x - ex, c.y - hy, c.z - ez, c.x + ex, c.y + hy, c.z + ez));
+            double ex = Math.abs(r.m00) * hx + Math.abs(r.m10) * hy + Math.abs(r.m20) * hz;
+            double ey = Math.abs(r.m01) * hx + Math.abs(r.m11) * hy + Math.abs(r.m21) * hz;
+            double ez = Math.abs(r.m02) * hx + Math.abs(r.m12) * hy + Math.abs(r.m22) * hz;
+            out.add(new AABB(c.x - ex, c.y - ey, c.z - ez, c.x + ex, c.y + ey, c.z + ez));
         }
         return out;
     }

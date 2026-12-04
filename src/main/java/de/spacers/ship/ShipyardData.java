@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.joml.Vector3d;
+
 import com.mojang.serialization.Codec;
 
 import de.spacers.SpaceRS;
@@ -33,8 +35,8 @@ public class ShipyardData extends SavedData {
     /** Who flies a ship this tick: set by its {@link Seat}, cleared after the tick (not saved). */
     final Map<Integer, Control> controls = new HashMap<>();
 
-    /** The pilot of a ship and the forward direction (ship-local) of the cockpit they sit in. */
-    record Control(ServerPlayer pilot, Direction forward) {}
+    /** The pilot of a ship, the forward direction (ship-local) of the cockpit they sit in and their {@link SteerPayload} keys. */
+    record Control(ServerPlayer pilot, Direction forward, int keys) {}
 
     private ShipyardData() {}
 
@@ -83,9 +85,9 @@ public class ShipyardData extends SavedData {
             if (!s.held()) {
                 next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()));
             } else {
-                if (s.spin() == 0 && s.drift().equals(Vec3.ZERO)) continue;
-                Pose p = s.pose();
-                next = s.withPose(new Pose(p.x() + s.drift().x, p.y() + s.drift().y, p.z() + s.drift().z, (p.yaw() + s.spin()) % 360f));
+                if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;
+                next = s.withPose(s.pose().turnedAround(new Vector3d(), new Vector3d(s.spin().x, s.spin().y, s.spin().z))
+                        .moved(s.drift().x, s.drift().y, s.drift().z));
             }
             if (next.equals(s)) continue;
             e.setValue(next);

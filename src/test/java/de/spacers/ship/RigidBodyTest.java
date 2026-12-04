@@ -3,6 +3,7 @@ package de.spacers.ship;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
@@ -33,8 +34,9 @@ class RigidBodyTest {
         RigidBody body = twoBlocks();
         // push east at the south end: the south end swings east, i.e. counter-clockwise seen from above
         body.applyForce(new Vector3d(1, 0, 0), new Vector3d(0, 0, 1));
-        assertTrue(body.yawAcceleration() < 0);
-        assertEquals(1 / (2 + 2 / 6.0), -body.yawAcceleration(), EPS);
+        Vector3d alpha = body.angularAcceleration(new Quaterniond());
+        assertTrue(alpha.y > 0); // right hand about +y
+        assertEquals(1 / (2 + 2 / 6.0), alpha.y, EPS);
         assertEquals(0.5, body.acceleration().x, EPS);
     }
 
@@ -43,8 +45,17 @@ class RigidBodyTest {
         RigidBody body = twoBlocks();
         body.applyForce(new Vector3d(0, -9.81 * body.mass(), 0), new Vector3d());
         assertEquals(-9.81, body.acceleration().y, EPS);
-        assertEquals(0, body.yawAcceleration(), EPS);
+        assertEquals(0, body.angularAcceleration(new Quaterniond()).length(), EPS);
         body.clearForces();
         assertEquals(0, body.acceleration().y, EPS);
+    }
+
+    @Test
+    void turnedShipTurnsAboutItsOwnAxes() {
+        RigidBody body = twoBlocks(); // long along local x: little inertia about x
+        // rolled 90 degrees about z, the long axis points up: a torque about world y meets the small inertia
+        body.applyTorque(new Vector3d(0, 1, 0));
+        double alpha = body.angularAcceleration(new Quaterniond().rotationZ(Math.PI / 2)).y;
+        assertEquals(1 / (2 / 6.0), alpha, 1e-6);
     }
 }

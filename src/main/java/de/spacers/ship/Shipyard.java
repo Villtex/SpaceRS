@@ -132,7 +132,7 @@ public final class Shipyard {
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);
         BlockPos offset = anchor.subtract(center);
         Ship ship = new Ship(plot, anchor, min.offset(offset), max.offset(offset),
-                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0), 0, Vec3.ZERO, false, true);
+                new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0f), Vec3.ZERO, Vec3.ZERO, false, true);
         forceChunks(level, ship, true);
 
         for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);
@@ -141,7 +141,8 @@ public final class Shipyard {
         return ship;
     }
 
-    /** Puts the ship's blocks back into the world at its pose, yaw rounded to quarter turns. */
+    /** Puts the ship's blocks back into the world at its pose, upright, yaw rounded to quarter turns. */
+    // shortcut: pitch and roll are dropped (blocks only turn about y); a tilted ship lands upright where it is
     public static void disassemble(ServerLevel level, Ship ship) throws CommandSyntaxException {
         int turns = ship.pose().quarterTurns();
         Pose pose = new Pose(ship.pose().x(), ship.pose().y(), ship.pose().z(), turns * 90f);

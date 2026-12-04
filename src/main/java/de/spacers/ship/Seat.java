@@ -27,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
 public class Seat extends Entity {
     /** Shipyard (or world) position of the cockpit block; server only. */
     private @Nullable BlockPos cockpit;
+    /** The pilot's {@link SteerPayload} keys; server only. */
+    int keys;
 
     public Seat(EntityType<? extends Seat> type, Level level) {
         super(type, level);
@@ -41,7 +43,7 @@ public class Seat extends Entity {
         if (!level.getEntitiesOfClass(Seat.class, AABB.ofSize(at, 0.5, 0.5, 0.5)).isEmpty()) return; // taken
         Seat seat = new Seat(Content.SEAT.get(), level);
         seat.cockpit = pos.immutable();
-        float yaw = facing.toYRot() + (ship == null ? 0 : ship.pose().yaw());
+        float yaw = facing.toYRot() + (ship == null ? 0 : Pose.yawChange(ship.pose().rot(), facing.toYRot()));
         seat.snapTo(at.x, at.y, at.z, yaw, 0);
         level.addFreshEntity(seat);
         player.setYRot(yaw);
@@ -65,7 +67,7 @@ public class Seat extends Entity {
         Ship ship = ship();
         if (ship != null && getFirstPassenger() instanceof ServerPlayer pilot)
             ShipyardData.get(level).controls.put(ship.plot(),
-                    new ShipyardData.Control(pilot, level.getBlockState(cockpit).getValue(CockpitBlock.FACING)));
+                    new ShipyardData.Control(pilot, level.getBlockState(cockpit).getValue(CockpitBlock.FACING), keys));
     }
 
     @Override

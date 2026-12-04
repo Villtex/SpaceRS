@@ -6,7 +6,7 @@ import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
-import com.mojang.math.Axis;
+import org.joml.Quaternionf;
 
 import de.spacers.ship.Pose;
 import de.spacers.ship.Ship;
@@ -45,7 +45,7 @@ public final class ShipRenderer {
         static final Mesh EMPTY = new Mesh(List.of(), List.of(), List.of(), List.of());
     }
 
-    private record Draw(Pose pose, float pitch, float roll, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities) {}
+    private record Draw(Pose pose, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities) {}
 
     /** Filled while extracting, drawn in the submit of the same frame (both on the render thread). */
     private static final List<Draw> FRAME = new ArrayList<>();
@@ -74,8 +74,7 @@ public final class ShipRenderer {
                 BlockEntityRenderState state = dispatcher.tryExtractRenderState(be, partialTick, null, renderer.shouldRenderOffScreen());
                 if (state != null) states.add(state);
             }
-            FRAME.add(new Draw(pose, Mth.lerp(partialTick, ship.prevPitch, ship.pitch), Mth.lerp(partialTick, ship.prevRoll, ship.roll),
-                    a, ship.mesh, states));
+            FRAME.add(new Draw(pose, a, ship.mesh, states));
         }
         dispatcher.prepare(cam);
     }
@@ -90,9 +89,7 @@ public final class ShipRenderer {
         for (Draw d : FRAME) {
             ps.pushPose();
             ps.translate(d.pose.x() - cam.x, d.pose.y() - cam.y, d.pose.z() - cam.z);
-            ps.rotateDegrees(Axis.YP, -d.pose.yaw()); // same sense as Pose.toWorld
-            ps.rotateDegrees(Axis.XP, d.pitch);
-            ps.rotateDegrees(Axis.ZP, d.roll);
+            ps.rotate(new Quaternionf(d.pose.rot()));
             submitQuads(ps, collector, RenderTypes.solidMovingBlock(), d.mesh.solid());
             submitQuads(ps, collector, RenderTypes.cutoutMovingBlock(), d.mesh.cutout());
             submitQuads(ps, collector, RenderTypes.translucentMovingBlock(), d.mesh.translucent());
@@ -118,7 +115,7 @@ public final class ShipRenderer {
             Vec3 cam = levelState.cameraRenderState.pos;
             ps.pushPose();
             ps.translate(pose.x() - cam.x, pose.y() - cam.y, pose.z() - cam.z);
-            ps.rotateDegrees(Axis.YP, -pose.yaw());
+            ps.rotate(new Quaternionf(pose.rot()));
             ps.translate(pos.getX() - a.getX() - 0.5, pos.getY() - a.getY() - 0.5, pos.getZ() - a.getZ() - 0.5);
             collector.submitShapeOutline(ps, state.shape(), RenderTypes.linesTranslucent(), ARGB.black(102),
                     Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, state.isTranslucent());

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import de.spacers.SpaceRS;
 import de.spacers.ship.AssistPayload;
+import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.Seat;
 import net.minecraft.client.DeltaTracker;
@@ -30,6 +31,10 @@ public final class ShipHud {
 
     static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "spacers"));
     static final KeyMapping ASSIST = new KeyMapping("key.spacers.assist", InputConstants.KEY_V, CATEGORY);
+    static final KeyMapping NOSE_DOWN = new KeyMapping("key.spacers.nose_down", InputConstants.KEY_UP, CATEGORY);
+    static final KeyMapping NOSE_UP = new KeyMapping("key.spacers.nose_up", InputConstants.KEY_DOWN, CATEGORY);
+    static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
+    static final KeyMapping ROLL_RIGHT = new KeyMapping("key.spacers.roll_right", InputConstants.KEY_RIGHT, CATEGORY);
 
     private static PilotPayload last = new PilotPayload(0, 0, 0);
 
@@ -40,9 +45,11 @@ public final class ShipHud {
     }
 
     static void tick() {
-        while (ASSIST.consumeClick())
-            if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Seat)
-                ClientPacketDistributor.sendToServer(new AssistPayload());
+        boolean seated = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Seat;
+        while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload());
+        if (seated) ClientPacketDistributor.sendToServer(new SteerPayload((byte) ((NOSE_UP.isDown() ? SteerPayload.PITCH_UP : 0)
+                | (NOSE_DOWN.isDown() ? SteerPayload.PITCH_DOWN : 0) | (ROLL_LEFT.isDown() ? SteerPayload.ROLL_LEFT : 0)
+                | (ROLL_RIGHT.isDown() ? SteerPayload.ROLL_RIGHT : 0))));
     }
 
     static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -81,7 +88,9 @@ public final class ShipHud {
         var o = mc.options;
         Component keys = Component.translatable("hud.spacers.keys", o.keyUp.getTranslatedKeyMessage(), o.keyDown.getTranslatedKeyMessage(),
                 o.keyLeft.getTranslatedKeyMessage(), o.keyRight.getTranslatedKeyMessage(), o.keyJump.getTranslatedKeyMessage(),
-                o.keySprint.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(), o.keyShift.getTranslatedKeyMessage());
+                o.keySprint.getTranslatedKeyMessage(), NOSE_UP.getTranslatedKeyMessage(), NOSE_DOWN.getTranslatedKeyMessage(),
+                ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(),
+                o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
     }
 

@@ -1,5 +1,7 @@
 package de.spacers.mixin;
 
+import org.joml.Quaterniondc;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Entities collide with ship blocks: after the world collision, the entity's box (same size, it turns with the ship)
- * and its movement are turned into each nearby ship's shipyard, vanilla {@code collide} runs there once more (steps,
+ * and its movement (world gravity included, so a steep deck is slid down) are turned into each nearby ship's shipyard, vanilla {@code collide} runs there once more (steps,
  * slabs, landing work as on the ground) and the result is turned back.
  */
 @Mixin(Entity.class)
@@ -41,10 +43,13 @@ abstract class EntityMixin {
         AABB box = self.getBoundingBox();
         Vec3 centre = box.getCenter();
         for (Ship ship : Shipyard.ships(self.level())) {
-            Vec3 yardCentre = ship.toYard(ship.pose(), centre);
-            AABB yardBox = AABB.ofSize(yardCentre, box.getXsize(), box.getYsize(), box.getZsize());
-            float yaw = (float) Math.toRadians(ship.pose().yaw());
-            Vec3 yardMove = move.yRot(yaw); // same turn as Pose.toLocal
+            Quaterniondc rot = ship.pose().rot();
+            // the box stands on the entity's feet in the yard (the point riding keeps): built around its centre, a tilted
+            // deck would hold the bottom a hair inside the deck, and vanilla ignores blocks a box already overlaps
+            Vec3 feet = ship.toYard(ship.pose(), new Vec3(centre.x, box.minY, centre.z));
+            AABB yardBox = new AABB(feet.x - box.getXsize() / 2, feet.y, feet.z - box.getZsize() / 2,
+                    feet.x + box.getXsize() / 2, feet.y + box.getYsize(), feet.z + box.getZsize() / 2);
+            Vec3 yardMove = spacers$turn(rot, move, true);
             AABB reach = yardBox.expandTowards(yardMove).expandTowards(0, self.maxUpStep(), 0);
             if (!ship.yardBox().inflate(1).intersects(reach)) continue;
             // Ship blocks not here yet (client right after joining): wait like vanilla does in unloaded chunks. Only the
@@ -53,21 +58,42 @@ abstract class EntityMixin {
                 cir.setReturnValue(Vec3.ZERO);
                 return;
             }
-            Vec3 result;
             spacers$inShipyard = true;
             self.setBoundingBox(yardBox);
             try {
-                result = collide(yardMove);
+                Vec3 result = collide(yardMove);
+                if (result.equals(yardMove)) continue;
+                Vec3 world = spacers$turn(rot, result, false);
+                boolean onlyY = result.x == yardMove.x && result.z == yardMove.z;
+                Vector3d up = rot.transform(new Vector3d(0, 1, 0));
+                if (1 - up.y < 1e-9) {
+                    // yaw only: heights are the yard's; untouched parts stay exact (vanilla compares them with !=)
+                    world = onlyY ? new Vec3(move.x, result.y, move.z) : new Vec3(world.x, result.y, world.z);
+                } else if (onlyY && up.y > 0.5) {
+                    // Only the deck (or a ceiling) stopped it: keep the world x/z exactly and let the height follow the
+                    // deck, so vanilla sees a plain landing (no wall hit, no sliding down a tilted deck). Steeper decks
+                    // are slid down.
+                    Vec3 level = new Vec3(move.x, (result.y - up.x * move.x - up.z * move.z) / up.y, move.z);
+                    Vec3 yardLevel = spacers$turn(rot, level, true);
+                    // that slides a little along the deck, which may run into a wall: then the plain result
+                    if (collide(yardLevel).distanceToSqr(yardLevel) < 1e-14) world = level;
+                }
+                move = world;
             } finally {
                 self.setBoundingBox(box);
                 spacers$inShipyard = false;
             }
-            if (result.equals(yardMove)) continue;
-            // Keep untouched parts exact (vanilla compares them with != for landing); yaw only, so heights stay.
-            Vec3 turned = result.x == yardMove.x && result.z == yardMove.z ? move : result.yRot(-yaw);
-            move = new Vec3(turned.x, result.y, turned.z);
         }
         cir.setReturnValue(move);
+    }
+
+    /** A world movement into the yard of a ship turned by {@code rot}, or back. */
+    @Unique
+    private static Vec3 spacers$turn(Quaterniondc rot, Vec3 v, boolean toYard) {
+        Vector3d d = new Vector3d(v.x, v.y, v.z);
+        if (toYard) rot.transformInverse(d);
+        else rot.transform(d);
+        return new Vec3(d.x, d.y, d.z);
     }
 
     /** {@code Level.hasChunksAt} is always true on the client: ask the chunk source. */

@@ -4,7 +4,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import org.joml.Quaterniond;
+
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import org.joml.Quaterniond;
+
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -70,7 +74,8 @@ public final class ShipSync {
             Vec3 yard = ship.toYard(last, player.position());
             if (!jump || !ship.carries(yard)) continue;
             Vec3 to = ship.toWorld(ship.pose(), yard);
-            player.connection.teleport(to.x, to.y, to.z, player.getYRot() + ship.pose().yaw() - last.yaw(), player.getXRot());
+            player.connection.teleport(to.x, to.y, to.z, player.getYRot() + Pose.yawChange(Ship.turn(last, ship.pose()), player.getYRot()),
+                    player.getXRot());
         }
     }
 
@@ -82,7 +87,7 @@ public final class ShipSync {
             CompoundTag tag = new CompoundTag();
             tag.putInt("ship", ship.plot());
             tag.store("pos", Vec3.CODEC, yard);
-            tag.putFloat("yaw", player.getYRot() - ship.pose().yaw());
+            tag.putFloat("yaw", player.getYRot() + Pose.yawChange(new Quaterniond(ship.pose().rot()).conjugate(), player.getYRot()));
             player.getPersistentData().put(ON_SHIP, tag);
             return;
         }
@@ -96,7 +101,8 @@ public final class ShipSync {
         Vec3 yard = tag.read("pos", Vec3.CODEC).orElse(null);
         if (ship == null || yard == null) return;
         Vec3 to = ship.toWorld(ship.pose(), yard);
-        player.connection.teleport(to.x, to.y, to.z, tag.getFloatOr("yaw", 0) + ship.pose().yaw(), player.getXRot());
+        float yaw = tag.getFloatOr("yaw", 0);
+        player.connection.teleport(to.x, to.y, to.z, yaw + Pose.yawChange(ship.pose().rot(), yaw), player.getXRot());
     }
 
     public static boolean isTracked(ServerPlayer player, int cx, int cz) {

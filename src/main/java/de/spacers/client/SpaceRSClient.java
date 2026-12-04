@@ -35,6 +35,10 @@ public class SpaceRSClient {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
             e.register(ShipHud.ASSIST);
+            e.register(ShipHud.NOSE_DOWN);
+            e.register(ShipHud.NOSE_UP);
+            e.register(ShipHud.ROLL_LEFT);
+            e.register(ShipHud.ROLL_RIGHT);
         });
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ship_hud"), ShipHud::render));

@@ -1,6 +1,7 @@
 package de.spacers.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -22,17 +23,27 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
+    @Unique
+    private float spacers$yRot, spacers$xRot;
+
     @Inject(method = "useItemOn", at = @At("HEAD"))
     private void spacers$shipLook(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit,
                                   CallbackInfoReturnable<InteractionResult> cir) {
         Ship ship = Shipyard.shipAt((ServerLevel) level, hit.getLocation().x, hit.getLocation().z);
-        if (ship != null) player.setYRot(player.getYRot() - ship.pose().yaw());
+        if (ship == null) return;
+        spacers$yRot = player.getYRot();
+        spacers$xRot = player.getXRot();
+        float[] look = ship.pose().lookToLocal(spacers$yRot, spacers$xRot);
+        player.setYRot(look[0]);
+        player.setXRot(look[1]);
     }
 
     @Inject(method = "useItemOn", at = @At("RETURN"))
     private void spacers$worldLook(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit,
                                    CallbackInfoReturnable<InteractionResult> cir) {
         Ship ship = Shipyard.shipAt((ServerLevel) level, hit.getLocation().x, hit.getLocation().z);
-        if (ship != null) player.setYRot(player.getYRot() + ship.pose().yaw());
+        if (ship == null) return;
+        player.setYRot(spacers$yRot);
+        player.setXRot(spacers$xRot);
     }
 }

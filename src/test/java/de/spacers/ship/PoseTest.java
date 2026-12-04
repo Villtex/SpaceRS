@@ -39,11 +39,57 @@ class PoseTest {
     void turningAroundAPivotKeepsItInPlace() {
         Pose pose = new Pose(10, 64, -5, 30);
         Vector3d pivot = new Vector3d(3, 1, -2);
-        Pose turned = pose.turnedAround(pivot, 50);
-        assertEquals(80, turned.yaw(), 1e-6);
+        Pose turned = pose.turnedAround(pivot, new Vector3d(0, -50, 0)); // clockwise yaw is -y
+        assertEquals(80, turned.yaw(), 1e-4);
         Vector3d before = pose.toWorld(pivot), after = turned.toWorld(pivot);
         assertEquals(before.x, after.x, 1e-6);
         assertEquals(before.y, after.y, 1e-6);
         assertEquals(before.z, after.z, 1e-6);
+    }
+
+    @Test
+    void pitchLiftsTheNose() {
+        Pose pose = Pose.of(0, 0, 0, 0, 30, 0);
+        Vector3d north = pose.toWorld(new Vector3d(0, 0, -1));
+        assertEquals(Math.sin(Math.toRadians(30)), north.y, EPS); // positive pitch: north end goes up
+        assertEquals(30, pose.pitch(), 1e-4);
+        assertEquals(0, pose.yaw(), 1e-4);
+        Pose all = Pose.of(0, 0, 0, 40, -20, 15);
+        assertEquals(40, all.yaw(), 1e-4);
+        assertEquals(-20, all.pitch(), 1e-4);
+        assertEquals(15, all.roll(), 1e-4);
+    }
+
+    @Test
+    void rollAroundPivotKeepsIt() {
+        Pose pose = Pose.of(10, 64, -5, 20, 0, 0);
+        Vector3d pivot = new Vector3d(1, 2, 3);
+        Pose turned = pose.turnedAround(pivot, new Vector3d(4, 0, 3));
+        Vector3d before = pose.toWorld(pivot), after = turned.toWorld(pivot);
+        assertEquals(before.x, after.x, 1e-9);
+        assertEquals(before.y, after.y, 1e-9);
+        assertEquals(before.z, after.z, 1e-9);
+        assertEquals(5, Pose.angle(pose.rot(), turned.rot()), 1e-6);
+    }
+
+    @Test
+    void entitiesFollowOnlyTheYaw() {
+        Pose a = new Pose(0, 0, 0, 10f), b = new Pose(0, 0, 0, 35f);
+        org.joml.Quaterniond turn = new org.joml.Quaterniond(b.rot()).mul(new org.joml.Quaterniond(a.rot()).conjugate());
+        assertEquals(25, Pose.yawChange(turn, 170), 1e-4); // across the +-180 seam without a jump
+        org.joml.Quaterniond roll = new org.joml.Quaterniond().rotationZ(Math.toRadians(30));
+        assertEquals(0, Pose.yawChange(roll, 0), 1e-4); // facing south (+z), rolling about z keeps the heading
+    }
+
+    @Test
+    void lookTurnsIntoTheShip() {
+        Pose pose = Pose.of(0, 0, 0, 90, 30, 0);
+        float[] look = pose.lookToLocal(-90, -30); // along the nose (north turned to east), 30 degrees up
+        assertEquals(0, wrap(look[0] - 180), 1e-3); // ship-local north is yaw 180
+        assertEquals(0, look[1], 1e-3);
+    }
+
+    private static double wrap(double d) {
+        return ((d % 360) + 540) % 360 - 180;
     }
 }

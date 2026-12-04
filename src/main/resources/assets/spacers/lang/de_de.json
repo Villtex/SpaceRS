@@ -1,6 +1,6 @@
 {
   "spacers.name": "SpaceRS",
-  "commands.spacers.ship.info": "Schiff %s: Position %s, Gierwinkel %s°, Drehung %s°/Tick, Werft-Anker %s",
+  "commands.spacers.ship.info": "Schiff %s: Position %s, Gieren/Nicken/Rollen %s°, Drehung %s°/Tick, Werft-Anker %s",
   "commands.spacers.ship.disassembled": "Schiff %s zerlegt",
   "commands.spacers.ship.none": "Keine Schiffe in dieser Dimension",
   "commands.spacers.ship.no_block": "Dort ist kein Block, der ein Schiff werden kann",
@@ -26,5 +26,9 @@
   "hud.spacers.on": "AN",
   "hud.spacers.off": "AUS",
   "hud.spacers.no_fuel": "KEIN TREIBSTOFF",
-  "hud.spacers.keys": "%s/%s Schub  %s/%s drehen  %s/%s hoch/runter  %s Assistent  %s aussteigen"
+  "hud.spacers.keys": "%s/%s Schub  %s/%s drehen  %s/%s hoch/runter  %s/%s nicken  %s/%s rollen  %s Assistent  %s aussteigen",
+  "key.spacers.nose_down": "Nase runter",
+  "key.spacers.nose_up": "Nase hoch",
+  "key.spacers.roll_left": "Rollen links",
+  "key.spacers.roll_right": "Rollen rechts"
 }

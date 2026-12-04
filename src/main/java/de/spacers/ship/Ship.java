@@ -1,12 +1,12 @@
 package de.spacers.ship;
 
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
@@ -15,12 +15,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A ship: its blocks live in shipyard plot {@code plot}, inside {@code min..max} (shipyard coordinates).
- * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is yaw degrees per tick,
- * {@code drift} blocks per tick. A {@code held} ship moves only as commanded (spin around its anchor, drift); any other
+ * {@code anchor} is the shipyard block whose centre sits at the pose position; {@code spin} is the turn per tick (world
+ * axis times degrees, right hand: clockwise yaw is -y), {@code drift} blocks per tick. A {@code held} ship moves only as commanded (spin around its anchor, drift); any other
  * ship falls and collides ({@link ShipPhysics}), with spin and drift as its velocities. With {@code assist} (flight
  * assist) its engines hold it still while no key is pressed, with or without a pilot.
  */
-public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, float spin, Vec3 drift, boolean held, boolean assist) {
+public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, Vec3 spin, Vec3 drift, boolean held, boolean assist) {
     /** Entities this far above the ship's top still ride along (jumping, standing on a slab on the top block). */
     private static final int RIDE_HEIGHT = 3;
 
@@ -28,8 +28,12 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             Codec.DOUBLE.fieldOf("x").forGetter(Pose::x),
             Codec.DOUBLE.fieldOf("y").forGetter(Pose::y),
             Codec.DOUBLE.fieldOf("z").forGetter(Pose::z),
-            Codec.FLOAT.fieldOf("yaw").forGetter(Pose::yaw)
-    ).apply(i, Pose::new));
+            // pre-Teil-7 poses had only "yaw" and load unturned
+            Codec.DOUBLE.optionalFieldOf("qx", 0.0).forGetter(p -> p.rot().x),
+            Codec.DOUBLE.optionalFieldOf("qy", 0.0).forGetter(p -> p.rot().y),
+            Codec.DOUBLE.optionalFieldOf("qz", 0.0).forGetter(p -> p.rot().z),
+            Codec.DOUBLE.optionalFieldOf("qw", 1.0).forGetter(p -> p.rot().w)
+    ).apply(i, (x, y, z, qx, qy, qz, qw) -> new Pose(x, y, z, new Quaterniond(qx, qy, qz, qw).normalize())));
 
     public static final Codec<Ship> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("plot").forGetter(Ship::plot),
@@ -37,7 +41,7 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             BlockPos.CODEC.fieldOf("min").forGetter(Ship::min),
             BlockPos.CODEC.fieldOf("max").forGetter(Ship::max),
             POSE_CODEC.fieldOf("pose").forGetter(Ship::pose),
-            Codec.FLOAT.fieldOf("spin").forGetter(Ship::spin),
+            Vec3.CODEC.optionalFieldOf("turn", Vec3.ZERO).forGetter(Ship::spin),
             Vec3.CODEC.optionalFieldOf("drift", Vec3.ZERO).forGetter(Ship::drift),
             Codec.BOOL.optionalFieldOf("held", false).forGetter(Ship::held),
             Codec.BOOL.optionalFieldOf("assist", true).forGetter(Ship::assist)
@@ -47,7 +51,7 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
-    public Ship withSpin(float spin) {
+    public Ship withSpin(Vec3 spin) {
         return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
@@ -63,14 +67,14 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
-    public Ship withMotion(Pose pose, float spin, Vec3 drift) {
+    public Ship withMotion(Pose pose, Vec3 spin, Vec3 drift) {
         return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist);
     }
 
-    /** Farthest horizontal distance of a ship block from the anchor, in blocks. */
+    /** Farthest distance of a ship block from the anchor along any axis, in blocks (the ship may lie on its side). */
     public int reach() {
-        return Math.max(Math.max(max.getX() - anchor.getX(), anchor.getX() - min.getX()),
-                Math.max(max.getZ() - anchor.getZ(), anchor.getZ() - min.getZ()));
+        BlockPos hi = max.subtract(anchor), lo = anchor.subtract(min);
+        return Math.max(Math.max(Math.max(hi.getX(), lo.getX()), Math.max(hi.getY(), lo.getY())), Math.max(hi.getZ(), lo.getZ()));
     }
 
     /** The ship's blocks in the shipyard. */
@@ -91,27 +95,34 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
 
     /** World area around the ship at {@code pose} that holds every entity it {@link #carries}. */
     public AABB rideArea(Pose pose) {
-        int r = reach() + 2;
-        AABB box = yardBox();
-        return new AABB(pose.x() - r, pose.y() + box.minY - anchor.getY() - 1, pose.z() - r,
-                pose.x() + r, pose.y() + box.maxY - anchor.getY() + RIDE_HEIGHT + 1, pose.z() + r);
+        double r = Math.sqrt(3) * (reach() + 1) + RIDE_HEIGHT;
+        return new AABB(pose.x() - r, pose.y() - r, pose.z() - r, pose.x() + r, pose.y() + r, pose.z() + r);
     }
 
     /** Moves an entity riding the ship from where it was at pose {@code from} to the same spot at {@code to}. */
     public void carry(Entity e, Pose from, Pose to) {
         Vec3 yard = toYard(from, e.position());
         if (!carries(yard)) return;
-        float turn = to.yaw() - from.yaw();
+        Quaterniond turn = turn(from, to);
+        float yaw = Pose.yawChange(turn, e.getYRot());
         e.setPos(toWorld(to, yard));
-        e.setYRot(e.getYRot() + turn);
-        e.setYHeadRot(e.getYHeadRot() + turn);
-        if (e instanceof LivingEntity living) living.yBodyRot += turn;
-        e.setDeltaMovement(e.getDeltaMovement().yRot((float) Math.toRadians(-turn)));
+        e.setYRot(e.getYRot() + yaw);
+        e.setYHeadRot(e.getYHeadRot() + yaw);
+        if (e instanceof LivingEntity living) living.yBodyRot += yaw;
+        Vec3 v = e.getDeltaMovement();
+        Vector3d tv = turn.transform(new Vector3d(v.x, v.y, v.z));
+        e.setDeltaMovement(tv.x, tv.y, tv.z);
         for (Entity p : e.getPassengers()) { // the pilot on its seat
             e.positionRider(p);
-            p.setYRot(p.getYRot() + turn);
-            p.setYHeadRot(p.getYHeadRot() + turn);
+            float py = Pose.yawChange(turn, p.getYRot());
+            p.setYRot(p.getYRot() + py);
+            p.setYHeadRot(p.getYHeadRot() + py);
         }
+    }
+
+    /** The rotation (world frame) that turns pose {@code from} into pose {@code to}. */
+    public static Quaterniond turn(Pose from, Pose to) {
+        return new Quaterniond(to.rot()).mul(new Quaterniond(from.rot()).conjugate());
     }
 
     /**
@@ -120,7 +131,7 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
      */
     public static boolean isJump(Pose from, Pose to) {
         double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
-        return dx * dx + dy * dy + dz * dz > 4 || Math.abs(Mth.wrapDegrees(to.yaw() - from.yaw())) > 10;
+        return dx * dx + dy * dy + dz * dz > 4 || Pose.angle(from.rot(), to.rot()) > 10;
     }
 
     /** Chunks holding the ship's blocks and the blocks right next to them (their light and faces show at the edge). */

@@ -2,13 +2,14 @@ package de.spacers.ship;
 
 import org.joml.Matrix3d;
 import org.joml.Matrix3dc;
+import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 /**
  * Mass properties of a ship built from unit-cube blocks and the forces acting on it, in SI units (1 block = 1 m, kg,
- * N). Positions are ship-local (offset from the anchor block centre); forces and their points act along world axes.
- * Only yaw turns the ship for now ({@code docs/ENTWURF.md} 5, simplification 3).
+ * N). Positions are ship-local (offset from the anchor block centre); forces, torques and the offsets of their
+ * points act along world axes.
  */
 public final class RigidBody {
     private double mass;
@@ -66,14 +67,25 @@ public final class RigidBody {
         return force.div(mass, new Vector3d());
     }
 
-    /** Yaw acceleration of the forces applied so far, rad/s², positive clockwise from above (like ship yaw). */
-    public double yawAcceleration() {
-        return -torque.y / inertia().m11();
+    /**
+     * Angular acceleration of the torques applied so far with the ship turned by {@code rot}, rad/s² about world axes
+     * (right hand).
+     */
+    // shortcut: no gyroscopic term (omega x I omega); matters for fast spins of long ships, add it if tumbling looks wrong
+    public Vector3d angularAcceleration(Quaterniondc rot) {
+        Matrix3d r = new Matrix3d().rotation(rot);
+        Matrix3d world = new Matrix3d(r).mul(inertia()).mul(r.transpose(new Matrix3d()));
+        return world.invert().transform(new Vector3d(torque));
     }
 
-    /** A pure yaw torque, N m, positive clockwise from above (reaction wheels). */
-    public void applyYawTorque(double clockwise) {
-        torque.y -= clockwise;
+    /** Torque of the forces applied so far, N m about world axes. */
+    public Vector3dc torque() {
+        return torque;
+    }
+
+    /** A pure torque, N m about world axes (reaction wheels). */
+    public void applyTorque(Vector3dc t) {
+        torque.add(t);
     }
 
     public void clearForces() {

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.joml.Quaterniond;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.ship.Pose;
@@ -29,33 +30,14 @@ public final class ClientShips {
         Pose prev, cur;
         boolean dirty = true;
         ShipRenderer.Mesh mesh = ShipRenderer.Mesh.EMPTY;
-        /** Optical tilt (degrees, ship-local: pitch about x, roll about z) of the last two ticks; drawing only. */
-        float pitch, roll, prevPitch, prevRoll;
-        Vec3 lastDrift = Vec3.ZERO;
-
-        /**
-         * Leans the drawn ship into its horizontal acceleration, like a hovering craft (docs/ENTWURF.md 5: yaw plus
-         * optical tilt). Collisions, clicks and riders do not tilt.
-         */
-        void tilt() {
-            Vec3 a = ship.drift().subtract(lastDrift).scale(400).yRot((float) Math.toRadians(cur.yaw())); // m/s^2, ship-local
-            lastDrift = ship.drift();
-            prevPitch = pitch;
-            prevRoll = roll;
-            pitch += (Mth.clamp((float) a.z * TILT, -MAX_TILT, MAX_TILT) - pitch) * 0.2f;
-            roll += (Mth.clamp((float) -a.x * TILT, -MAX_TILT, MAX_TILT) - roll) * 0.2f;
-        }
-
         /** Pose between the last two client ticks. */
         Pose pose(float partialTick) {
             return new Pose(Mth.lerp(partialTick, prev.x(), cur.x()), Mth.lerp(partialTick, prev.y(), cur.y()),
-                    Mth.lerp(partialTick, prev.z(), cur.z()), prev.yaw() + Mth.wrapDegrees(cur.yaw() - prev.yaw()) * partialTick);
+                    Mth.lerp(partialTick, prev.z(), cur.z()), prev.rot().slerp(cur.rot(), partialTick, new Quaterniond()));
         }
     }
 
     static final Map<Integer, Entry> SHIPS = new HashMap<>();
-    /** Optical tilt per m/s^2 of acceleration and its limit, degrees. */
-    private static final float TILT = 0.5f, MAX_TILT = 4;
     private static ClientLevel level;
 
     private ClientShips() {}
@@ -87,7 +69,6 @@ public final class ClientShips {
         for (Entry e : SHIPS.values()) {
             e.prev = e.cur;
             e.cur = e.ship.pose();
-            e.tilt();
             now.add(e.ship.withPose(e.cur));
             carry(Minecraft.getInstance().level, e);
         }
@@ -141,10 +122,10 @@ public final class ClientShips {
         return null;
     }
 
-    /** Yaw of the ship holding shipyard position x, z, or 0 when it is not on a ship. */
-    public static float yawAt(double x, double z) {
+    /** Pose of the ship holding shipyard position x, z, or {@code null} when it is not on a ship. */
+    public static @Nullable Pose poseAt(double x, double z) {
         Entry e = at(x, z);
-        return e == null ? 0 : e.cur.yaw();
+        return e == null ? null : e.cur;
     }
 
     static @Nullable Entry at(double x, double z) {
