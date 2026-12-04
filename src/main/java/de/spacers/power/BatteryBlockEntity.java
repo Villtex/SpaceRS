@@ -14,12 +14,21 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** Stores {@link #CAPACITY} FE (two nights of an oxygen generator) and pushes up to {@link #RATE} FE a tick out of its front. */
 public class BatteryBlockEntity extends BlockEntity {
     static final int CAPACITY = 200_000, RATE = 200;
 
+    /** While it pushes out, a cable loop back to one of its inputs must not hand the power straight back. */
+    private boolean pushing;
+
     final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, RATE, RATE) {
+        @Override
+        public int insert(int amount, TransactionContext tx) {
+            return pushing ? 0 : super.insert(amount, tx);
+        }
+
         @Override
         protected void onEnergyChanged(int previous) {
             setChanged();
@@ -39,10 +48,13 @@ public class BatteryBlockEntity extends BlockEntity {
         Direction front = state.getValue(BatteryBlock.FACING);
         EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(front), front.getOpposite());
         if (target == null || be.energy.getAmountAsLong() == 0) return;
+        be.pushing = true;
         try (var tx = Transaction.openRoot()) {
             int moved = target.insert((int) Math.min(RATE, be.energy.getAmountAsLong()), tx);
             be.energy.extract(moved, tx);
             tx.commit();
+        } finally {
+            be.pushing = false;
         }
     }
 

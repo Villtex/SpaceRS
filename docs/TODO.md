@@ -199,9 +199,20 @@ Nach Thema; erledigte Punkte löschen.
 
 - Elektrolyseur ohne GeckoLib-Modell für die fertige Maschine und ohne Bausatz-Item (SQ-Nuclear hat beides); die
   Blöcke bleiben sichtbar, das Glasfenster zeigt kein Wasser.
-- Kein Akku, keine Kabel: Solarpanels müssen an der Maschine liegen; der Energieanschluss hat nur zwei freie
-  Außenseiten. Akku/Kabel in 12c. Panels zählen den Abstand zur Sonne nicht (erst mit Mars nötig).
-- Keine GUI: Maschinenzustand nur als Meldung beim Klick auf die Steuerung bzw. per Jade (12c prüfen).
+- Panels zählen den Abstand zur Sonne nicht (erst mit Mars nötig).
+- Keine GUI: Maschinenzustand nur als Meldung beim Klick auf die Steuerung.
 - Fortschritt „Heimkehr“ zählt jeden Flug aus dem Systemraum zur Erde, nicht nur den vom Mond.
 - Treibstoffbedarf für den Mondflug nur geschätzt (8–10 Eimer), im Überleben einmal ganz nachfliegen.
 - Zwei Steuerungen, die sich Blöcke teilen, laufen beide; Anschlüsse geben die erste gefundene.
+
+## Mondrohstoffe, Titan, Strom (Teil 12c)
+
+- Helium-3 hat noch keine Verwendung (Fusion später; Beute in 12b).
+- Mondeis → Wasser nur per Rezept mit Eimer; keine Schmelzmaschine, kein Mondeis direkt in den Wasseranschluss.
+- Kabel sucht das Netz bei jedem Einspeisen neu (≤ 512 Kabel); bei vielen Panels an langen Kabeln je Netz zwischenspeichern.
+  Kabel-Arme verbinden sich nur optisch beim Setzen/Nachbaränderung; ein Elektrolyseur, der erst später vollständig
+  wird, zeigt am Energieanschluss keinen Arm (Strom fließt trotzdem). Kabel-Modell ist schlicht (Teil 15).
+- Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
+- JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
+- Mondeis-Platzierung nutzt den festen Polwert des Mondes (|z| > 7.500), nicht den Körper.
+- Kein Titanblock, keine Titanwerkzeuge/-rüstung; Hitzeschild (Titan) in 11b.

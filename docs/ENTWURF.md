@@ -383,3 +383,15 @@ gebaut wird; korrigierbar.
   (auch in einem dichten Raum). Sauerstofferzeuger füllt jede Sekunde den Raum an seinen Seiten (alles außer vollen
   Kollisionsblöcken, Treppen und Glasscheiben – Nutzerwunsch 04.12.2026 –, höchstens 2.000 Blöcke, sonst undicht), LED grün/rot; braucht Strom (Teil 12a). Auf
   Schiffen liegt der Raum in der Werft, Positionen werden umgerechnet – Station = Raum auf dem Boden oder an Bord.
+- **Mondrohstoffe (04.12.2026, Teil 12c):** Erze per Biom-Modifier (`neoforge:add_features`, Schritt
+  `underground_ores`) in beiden Mond-Biomen: Mond-Eisenerz im Mondgestein (gibt Roheisen), Ilmenit im Mare-Basalt
+  (Roh-Ilmenit → Titanbarren im Ofen/Hochofen), Helium-3-Regolith in den obersten Regolith-Schichten (Schaufel, gibt
+  Helium-3-Proben; Verwendung ab 12b), Mondeis nur im Polgebiet (|z| > 7.500, Platzierungsfilter `spacers:polar`,
+  y 30–80). Mondeis + Eimer → Wassereimer (Rezept; keine eigene Schmelzmaschine). Titan-Stufe: Titan-Triebwerk
+  500 kN bei 4 mB/Tick (Raketentriebwerk 200 kN bei 2), Titan-Tank 64.000 mB (Tank 16.000); Triebwerke und Tanks
+  tragen ihre Werte selbst (Block-Parameter). Sauerstoffflasche: 600 s, wird genutzt, wenn der Anzug leer ist, füllt
+  sich in Luft, wenn der Anzug voll ist; die Anzeige zählt Anzug und Flaschen zusammen. Akku: 200.000 FE, nimmt an
+  allen Seiten außer vorn (je ≤ 200 FE/Tick), gibt vorn ab; nimmt nichts an, während er abgibt (Kabelschleifen).
+  Kabel ohne Speicher und Block-Entity: Strom, der in ein Kabel geht, sucht im Netz (≤ 512 Kabel) die angrenzenden
+  Energie-Blöcke und verteilt der Reihe nach. Alle festen SpaceRS-Blöcke stehen im Tag
+  `minecraft:blocks_motion_in_heightmap` (26.3 baut daraus die Höhenkarten `OCEAN_FLOOR`; ohne fehlten Erze).

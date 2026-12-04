@@ -44,6 +44,27 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Block-Entity nur zum Ticken: `new BlockEntity(TYPE, pos, state) {}`; Ticker als Methodenreferenz auf
   `(Level, BlockPos, BlockState, BlockEntity)`.
 
+## Akku und Kabel (Teil 12c, `power/BatteryBlock*`, `power/CableBlock`)
+
+- Akku: `SimpleEnergyHandler(200_000, 200, 200)`, Capability `(be, side) -> side == FACING ? null : energy` (vorn nur
+  Ausgang); Tick schiebt vorn hinaus (`insert` beim Nachbarn, dann `extract` beim Akku, eine Transaction).
+  **Schleife:** führt ein Kabel vom Ausgang zurück an einen Eingang, nimmt der Akku seinen eigenen Strom wieder auf und
+  Verbraucher hungern – deshalb `insert` gibt 0 zurück, solange `pushing` gesetzt ist.
+- Kabel = `PipeBlock` (6 Bool-Eigenschaften, Form gratis; in 26.3 kein `codec()` überschreiben), ohne Block-Entity.
+  Capability per `registerBlock` liefert eine Netz-Sicht `Net(level, pos)`: `insert` sucht per Breitensuche die Kabel
+  (≤ 512) und bietet allen angrenzenden Nicht-Kabel-Energieblöcken der Reihe nach an; statisches `busy` gegen fremde
+  Kabel, die zurückspeisen. Arme nur optisch (`updateShape`: Kabel, Solarpanel oder Energie-Capability).
+- Blockmodell: Multipart `cable_core` + `cable_arm` (Norden, gedreht per `x`/`y`).
+- RCON-Test: Kette Panel → Kabel → Akku → Kabel → Verbraucher, `data get block … energy`; Akku füllt erst, wenn der
+  Verbraucher voll ist (`data merge … {energy:100000}`), Nacht → Akku entlädt sich.
+
+## JEI und Jade prüfen
+
+- Jars von Modrinth (`api.modrinth.com/v2/project/<slug>/version?loaders=["neoforge"]&game_versions=["26.3"]`, SHA-512
+  vergleichen): `jei` braucht zusätzlich `mezzconfig` (Projekt `7tEfOcA7`); Jade `jade`. In `run/client/mods` **und**
+  `run/server/mods` legen: 26.3 schickt Rezepte nicht an den Client (JEI ohne Server-JEI zeigt keine Mod-Rezepte),
+  Jade braucht den Server für Energie/Tankinhalt. Neue feste Blöcke ins Tag `minecraft:blocks_motion_in_heightmap`.
+
 ## Stehende Modelle aus Elementen (Solarpanel)
 
 - Blockmodell mit `elements`, geneigtes Teil per `"rotation": {"angle": -22.5, "axis": "x", "origin": […]}`;

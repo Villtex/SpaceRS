@@ -57,3 +57,11 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
 - `item replace` in einer Bash-Schleife: Ausgaben prüfen, ein stiller Fehler sieht aus wie „Anzug schützt nicht“.
 - Raum als Schiff: `spacers ship assemble <ecke>`; Erzeuger liegt dann in der Werft (Anker in `ship list`).
 - Im Client: Helm ab per `item replace entity Dev armor.head with minecraft:air`, Blasen und Schaden sehen.
+
+## Sauerstoffflasche (Teil 12c)
+
+- `life/OxygenTankItem` mit Komponente `spacers:oxygen` (600, stapelt 1). `Air.onBreathe`: ist der Anzug leer, wird die
+  erste Flasche mit Inhalt im Spieler-Inventar verbraucht; in Luft füllt sich erst der Anzug, dann eine Flasche (+10/s).
+  Nur Spieler (Mobs haben kein Inventar). Anzeige (`ShipHud.renderOxygen`) zählt Anzug + Flaschen.
+- Prüfen per RCON mit Spieler im Client: `item replace entity Dev armor.chest with spacers:space_suit[spacers:oxygen=0]`,
+  `give Dev spacers:oxygen_tank`, `data get entity Dev Inventory` zweimal im Abstand.

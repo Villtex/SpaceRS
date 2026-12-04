@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -125,18 +126,24 @@ public final class ShipHud {
         g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);
     }
 
-    /** Oxygen of the worn space suit, right of the hotbar: bar and time left, or that the suit is not complete. */
+    /** Oxygen of the worn space suit and the bottles carried, right of the hotbar: bar and time left, or that the suit is not complete. */
     static void renderOxygen(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        Integer oxygen = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
-        if (oxygen == null) return;
+        Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
+        if (suit == null) return;
+        int oxygen = suit, capacity = SpaceSuitItem.CAPACITY;
+        for (ItemStack s : mc.player.getInventory())
+            if (s.is(Content.OXYGEN_TANK.get())) {
+                oxygen += s.getOrDefault(Content.OXYGEN.get(), 0);
+                capacity += SpaceSuitItem.CAPACITY;
+            }
         Font font = mc.font;
         int w = 92, x = g.guiWidth() / 2 + 91 + 6, y = g.guiHeight() - 17; // right of the hotbar
         g.fill(x, y, x + w, y + 13, EDGE);
         g.fill(x + 1, y + 1, x + w - 1, y + 12, BG);
         g.text(font, "O₂", x + 4, y + 3, MUTED, false);
-        float f = (float) oxygen / SpaceSuitItem.CAPACITY;
+        float f = (float) oxygen / capacity;
         g.fill(x + 18, y + 3, x + 50, y + 10, TRACK);
         g.fill(x + 18, y + 3, x + 18 + Mth.ceil(32 * f), y + 10, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
         boolean full = SpaceSuitItem.isWornFully(mc.player);
