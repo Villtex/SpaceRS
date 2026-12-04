@@ -34,6 +34,9 @@ fehlen (nur eine Warnung „Unreachable entry“). Deshalb nach jeder neuen Date
 - Vanilla-IDs prüfen: alle `"minecraft:…"`-Strings der Daten gegen `assets/minecraft/items` + `blockstates` des
   Client-Jars (Treffer ohne Gegenstück: Vanilla hat umbenannt).
 
+Neue feste Blöcke ins Tag `minecraft:blocks_motion_in_heightmap` eintragen (sonst falsche Höhenkarten
+`OCEAN_FLOOR`, Erze/Bauwerke fehlen still; Skill `planet-datapack`, „Erze und Features“).
+
 ## Prüfen
 
 1. Server: `./gradlew runServer` – Registry-Fehler stehen gesammelt nach `Registry loading errors` (ein Fehler bricht

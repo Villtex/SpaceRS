@@ -17,8 +17,12 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 /** A fuel tank; fill and empty it with buckets (or pipes through the fluid capability). */
 public class FuelTankBlock extends Block implements EntityBlock {
-    public FuelTankBlock(Properties p) {
+    /** mB. */
+    final int capacity;
+
+    public FuelTankBlock(Properties p, int capacity) {
         super(p);
+        this.capacity = capacity;
     }
 
     @Override

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " I ",
+    "TGT",
+    "TTT"
+  ],
+  "result": {
+    "id": "spacers:oxygen_tank"
+  }
+}

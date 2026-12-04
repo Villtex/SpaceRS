@@ -44,6 +44,23 @@ Vanilla-Vorlagen: `unzip -q -o /root/.gradle/caches/neoformruntime/artifacts/min
   `DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, MODID)`. Seed: `context.createRandom(id).nextLong()`.
   Die Mathematik in eine Klasse ohne Minecraft-Importe legen (JUnit, sonst `NoClassDefFoundError`).
 
+## Erze und Features (Teil 12c)
+
+- **Jeder feste Block eines Körpers muss ins Tag `minecraft:blocks_motion_in_heightmap`**
+  (`data/minecraft/tags/block/blocks_motion_in_heightmap.json`). 26.3 baut die Höhenkarten `OCEAN_FLOOR(_WG)`
+  nur aus diesem Tag (Vanilla listet jeden Block einzeln). Fehlt ein Block, liegt `OCEAN_FLOOR_WG` auf dem Grundgestein;
+  Vanillas Erz-Feature (`minecraft:ore`) setzt dann **nichts**, ohne Fehlermeldung (es prüft `yStart <= OCEAN_FLOOR_WG`).
+  Betrifft auch Bauwerke und alles, was nach dieser Höhenkarte platziert. Prüfen: Im Platzierungsfilter
+  `ctx.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z)` loggen.
+- Erze: `worldgen/feature/<n>.json` (`"type": "minecraft:ore"`, Ziele `{"predicate_type": "minecraft:block_match",
+  "block": …}`), `worldgen/placed_feature/<n>.json` (count, in_square, height_range uniform, biome) und ein
+  Biom-Modifier `data/spacers/neoforge/biome_modifier/<n>.json` (`neoforge:add_features`, `"step": "underground_ores"`,
+  wie HeroMC/Tinkers). Eigene Bedingung (z. B. nur Polgebiet): `PlacementFilter` mit `MapCodec.unit`, registriert in
+  `Registries.PLACEMENT_MODIFIER_TYPE` (`spacers:polar`, `world/PolarFilter.java`).
+- Zählen am Server: `gamerule max_block_modifications 2000000`, Bereich forceloaden, dann
+  `execute in spacers:moon run fill … minecraft:glass replace spacers:<erz>` → „Successfully filled N“. Werte Mond:
+  Eisen ≈ 64/Chunk im Hochland, Mondeis ≈ 260/Chunk nur bei |z| > 7.500.
+
 ## Himmel und Zeit
 
 - `dimension_type.attributes`: `minecraft:visual/sky_color`, `fog_color` `#000000`, `visual/star_brightness` 1.0

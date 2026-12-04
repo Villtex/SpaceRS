@@ -1,5 +1,6 @@
 {
   "values": [
-    "spacers:regolith"
+    "spacers:regolith",
+    "spacers:helium3_regolith"
   ]
 }

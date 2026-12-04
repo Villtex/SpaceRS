@@ -12,22 +12,21 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /** Holds rocket fuel; all tanks of a ship feed its engines ({@link ShipPhysics}). */
 public class FuelTankBlockEntity extends BlockEntity {
-    static final int CAPACITY = 16_000;
-
-    public final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, CAPACITY) {
-        @Override
-        public boolean isValid(int index, FluidResource resource) {
-            return resource.is(Content.FUEL.get());
-        }
-
-        @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
-            setChanged();
-        }
-    };
+    public final FluidStacksResourceHandler tank;
 
     public FuelTankBlockEntity(BlockPos pos, BlockState state) {
         super(Content.FUEL_TANK_BE.get(), pos, state);
+        tank = new FluidStacksResourceHandler(1, ((FuelTankBlock) state.getBlock()).capacity) {
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return resource.is(Content.FUEL.get());
+            }
+
+            @Override
+            protected void onContentsChanged(int index, FluidStack previous) {
+                setChanged();
+            }
+        };
     }
 
     public int fuel() {

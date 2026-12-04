@@ -434,6 +434,79 @@ def suit_armor():
     t.save("armor/space_suit")
 
 
+def ore(name, base_rock, ore_colors, seed):
+    """A moon rock texture (already drawn by moon()) with blobs of ore in it."""
+    rnd = random.Random(seed)
+    t = Tex()
+    t.im = Image.open(OUT / f"block/{base_rock}.png").convert("RGBA")
+    for _ in range(7):
+        cx, cy = rnd.randrange(3, S - 4), rnd.randrange(3, S - 4)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (-1, 1)):
+            if rnd.random() < 0.85:
+                t.px(cx + dx, cy + dy, ore_colors[(dx + dy) % len(ore_colors)])
+        t.px(cx, cy, ore_colors[0])
+    t.save(f"block/{name}")
+
+
+def moon_resources():
+    ore("moon_iron_ore", "moon_stone", ("d8af93", "b58b6c", "e8c9b0"), 11)
+    ore("ilmenite_ore", "mare_basalt", ("1b1b22", "8d8fa3", "2c2c38"), 12)
+    ore("helium3_regolith", "regolith", ("c7b8ff", "9f8ce6", "e3dcff"), 13)
+    rock("moon_ice", "a9cfe6", 8, 14, ("8fbcd9", "d4ecf8"))
+    r = Tex(fill=None)  # raw ilmenite: dark lump with metallic glints
+    r.rect(9, 9, 23, 23, "2c2c38").rect(7, 12, 25, 21, "2c2c38").rect(12, 7, 20, 25, "2c2c38")
+    r.rect(9, 9, 15, 10, "4a4a5c").rect(7, 12, 8, 17, "4a4a5c").rect(18, 23, 24, 24, "1b1b22").rect(24, 15, 25, 21, "1b1b22")
+    for x, y in ((12, 13), (18, 11), (15, 18), (21, 17), (10, 19)):
+        r.px(x, y, "8d8fa3").px(x + 1, y, "b9bccc")
+    r.save("item/raw_ilmenite")
+    i = Tex(fill=None)  # titanium ingot: pale blue-grey bar
+    i.rect(6, 12, 25, 21, "b9c2cc").rect(8, 10, 27, 12, "dfe6ee").rect(25, 12, 27, 19, "8e99a6")
+    i.rect(6, 21, 25, 22, "6f7a87").rect(6, 12, 6, 21, "dfe6ee").rect(9, 15, 20, 15, "dfe6ee")
+    i.save("item/titanium_ingot")
+    h = Tex(fill=None)  # helium-3 sample: glass vial with a violet glow, metal caps
+    h.rect(11, 4, 20, 7, FACE).rect(11, 4, 20, 4, HI).rect(11, 24, 20, 27, FACE).rect(11, 27, 20, 27, EDGE)
+    h.rect(12, 8, 19, 23, "3b3352").rect(13, 9, 18, 22, "9f8ce6").rect(14, 10, 15, 21, "c7b8ff").px(16, 14, "ffffff")
+    h.save("item/helium3")
+    o = Tex(fill=None)  # oxygen bottle: blue cylinder with valve
+    o.rect(13, 3, 18, 5, FACE).rect(15, 2, 16, 2, HI).rect(11, 6, 20, 8, SEAM)
+    o.rect(9, 9, 22, 28, "3a78c9").rect(9, 9, 10, 28, BLUE).rect(21, 9, 22, 28, "24508a").rect(9, 28, 22, 29, "24508a")
+    o.rect(11, 15, 20, 19, SUIT).rect(12, 16, 19, 18, SUIT_LO).px(13, 17, "3a78c9").px(15, 17, "3a78c9")
+    o.save("item/oxygen_tank")
+
+
+def titanium_tier():
+    """Titanium engine and tank: the iron ones, lighter and bluish (titanium palette)."""
+    for src, dst in (("engine_nozzle", "titanium_engine_nozzle"), ("engine_side", "titanium_engine_side"),
+                     ("engine_back", "titanium_engine_back"), ("fuel_tank_side", "titanium_fuel_tank_side"),
+                     ("fuel_tank_top", "titanium_fuel_tank_top")):
+        im = Image.open(OUT / f"block/{src}.png").convert("RGBA")
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = im.getpixel((x, y))
+                if abs(r - g) < 20 and abs(g - b) < 30:  # greys only; LEDs and fuel keep their colour
+                    r, g, b = min(255, int(r * 1.6) + 10), min(255, int(g * 1.65) + 14), min(255, int(b * 1.7) + 22)
+                im.putpixel((x, y), (r, g, b, a))
+        im.save(OUT / f"block/{dst}.png")
+
+
+def power():
+    b = Tex().panel()  # battery side: three charge cells with level bars
+    for i in range(3):
+        x0 = 6 + i * 7
+        b.rect(x0, 6, x0 + 5, 25, EDGE).rect(x0 + 1, 7, x0 + 4, 24, DEEP).rect(x0 + 1, 13, x0 + 4, 24, GREEN)
+        b.rect(x0 + 1, 13, x0 + 4, 13, "8ff2b9")
+    b.save("block/battery_side")
+    f = Tex().panel()  # battery front: output socket
+    f.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, RED).rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, "ffe27a")
+    f.rect(15, 15, 16, 16, DEEP).rect(24, 4, 26, 6, EDGE).px(25, 5, AMBER)
+    f.save("block/battery_front")
+    c = Tex(fill="2b2f36")  # cable: dark insulation with copper core showing at the ends
+    for x in range(0, S, 4):
+        c.rect(x, 0, x, S - 1, "353a42")
+    c.rect(10, 10, 21, 21, "b8693a").rect(12, 12, 19, 19, "d98a52").rect(12, 12, 15, 15, "f0b07a")
+    c.save("block/cable")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -445,3 +518,6 @@ if __name__ == "__main__":
     suit_armor()
     solar_panel()
     machines()
+    moon_resources()
+    titanium_tier()
+    power()

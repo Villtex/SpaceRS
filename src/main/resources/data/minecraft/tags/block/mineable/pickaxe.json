@@ -11,6 +11,13 @@
     "spacers:electrolyzer",
     "spacers:energy_port",
     "spacers:water_port",
-    "spacers:fuel_port"
+    "spacers:fuel_port",
+    "spacers:moon_iron_ore",
+    "spacers:ilmenite_ore",
+    "spacers:moon_ice",
+    "spacers:titanium_engine",
+    "spacers:titanium_fuel_tank",
+    "spacers:battery",
+    "spacers:cable"
   ]
 }

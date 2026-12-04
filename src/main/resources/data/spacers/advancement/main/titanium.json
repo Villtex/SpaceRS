@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "titanium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:titanium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:titanium_ingot"
+    },
+    "title": {
+      "translate": "advancements.spacers.titanium.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.titanium.description"
+    }
+  },
+  "requirements": [
+    [
+      "titanium"
+    ]
+  ],
+  "parent": "spacers:main/moon",
+  "rewards": {
+    "recipes": [
+      "spacers:titanium_engine",
+      "spacers:titanium_fuel_tank",
+      "spacers:oxygen_tank"
+    ]
+  }
+}

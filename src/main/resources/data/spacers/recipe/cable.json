@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": "minecraft:copper_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "KKK",
+    "RRR",
+    "KKK"
+  ],
+  "result": {
+    "id": "spacers:cable",
+    "count": 16
+  }
+}

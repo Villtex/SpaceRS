@@ -32,6 +32,8 @@
   ],
   "rewards": {
     "recipes": [
+      "spacers:battery",
+      "spacers:cable",
       "spacers:cockpit",
       "spacers:electrolyzer",
       "spacers:energy_port",
@@ -45,6 +47,9 @@
       "spacers:space_helmet",
       "spacers:space_leggings",
       "spacers:space_suit",
+      "spacers:titanium_ingot_from_blasting",
+      "spacers:titanium_ingot_from_smelting",
+      "spacers:water_bucket_from_moon_ice",
       "spacers:water_port"
     ]
   }

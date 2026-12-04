@@ -9,12 +9,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 /** A rocket engine: {@code FACING} is where its nozzle points, the ship is pushed the other way. */
 public class EngineBlock extends DirectionalBlock {
     /** Full thrust, N. */
-    static final double THRUST = 200_000;
+    final double thrust;
     /** Fuel burnt per tick at full thrust, mB. */
-    static final double FUEL_PER_TICK = 2;
+    final double fuelPerTick;
 
-    public EngineBlock(Properties p) {
+    public EngineBlock(Properties p, double thrust, double fuelPerTick) {
         super(p);
+        this.thrust = thrust;
+        this.fuelPerTick = fuelPerTick;
         registerDefaultState(defaultBlockState().setValue(FACING, net.minecraft.core.Direction.DOWN));
     }
 

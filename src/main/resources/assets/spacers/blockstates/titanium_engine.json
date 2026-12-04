@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/titanium_engine"
+    },
+    "facing=south": {
+      "model": "spacers:block/titanium_engine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "spacers:block/titanium_engine",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "spacers:block/titanium_engine",
+      "y": 270
+    },
+    "facing=down": {
+      "model": "spacers:block/titanium_engine",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "spacers:block/titanium_engine",
+      "x": 270
+    }
+  }
+}

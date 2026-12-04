@@ -1,0 +1,25 @@
+{
+  "values": [
+    "spacers:regolith",
+    "spacers:moon_stone",
+    "spacers:mare_basalt",
+    "spacers:moon_iron_ore",
+    "spacers:ilmenite_ore",
+    "spacers:helium3_regolith",
+    "spacers:moon_ice",
+    "spacers:cockpit",
+    "spacers:engine",
+    "spacers:titanium_engine",
+    "spacers:fuel_tank",
+    "spacers:titanium_fuel_tank",
+    "spacers:oxygen_generator",
+    "spacers:solar_panel",
+    "spacers:machine_casing",
+    "spacers:electrolyzer",
+    "spacers:energy_port",
+    "spacers:water_port",
+    "spacers:fuel_port",
+    "spacers:battery",
+    "spacers:cable"
+  ]
+}

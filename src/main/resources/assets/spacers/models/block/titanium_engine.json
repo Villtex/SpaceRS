@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "spacers:block/titanium_engine_side",
+    "north": "spacers:block/titanium_engine_nozzle",
+    "south": "spacers:block/titanium_engine_back",
+    "east": "spacers:block/titanium_engine_side",
+    "west": "spacers:block/titanium_engine_side",
+    "up": "spacers:block/titanium_engine_side",
+    "down": "spacers:block/titanium_engine_side"
+  }
+}

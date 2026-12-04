@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "F": "spacers:fuel_tank"
+  },
+  "pattern": [
+    "TTT",
+    "TFT",
+    "TTT"
+  ],
+  "result": {
+    "id": "spacers:titanium_fuel_tank"
+  }
+}

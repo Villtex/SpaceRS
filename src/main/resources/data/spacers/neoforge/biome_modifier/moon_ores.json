@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": ["spacers:mare", "spacers:highlands"],
+  "features": [
+    "spacers:ore_moon_iron",
+    "spacers:ore_ilmenite",
+    "spacers:ore_helium3",
+    "spacers:moon_ice"
+  ],
+  "step": "underground_ores"
+}

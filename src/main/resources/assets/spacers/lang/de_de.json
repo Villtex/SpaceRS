@@ -71,5 +71,20 @@
   "advancements.spacers.moon.title": "Ein kleiner Schritt",
   "advancements.spacers.moon.description": "Lande auf dem Mond",
   "advancements.spacers.home.title": "Heimkehr",
-  "advancements.spacers.home.description": "Fliege aus dem All zurück zur Erde"
+  "advancements.spacers.home.description": "Fliege aus dem All zurück zur Erde",
+  "block.spacers.moon_iron_ore": "Mond-Eisenerz",
+  "block.spacers.ilmenite_ore": "Ilmeniterz",
+  "block.spacers.helium3_regolith": "Helium-3-Regolith",
+  "block.spacers.moon_ice": "Mondeis",
+  "item.spacers.raw_ilmenite": "Roh-Ilmenit",
+  "item.spacers.titanium_ingot": "Titanbarren",
+  "item.spacers.helium3": "Helium-3-Probe",
+  "item.spacers.oxygen_tank": "Sauerstoffflasche",
+  "block.spacers.titanium_engine": "Titan-Raketentriebwerk",
+  "block.spacers.titanium_fuel_tank": "Titan-Treibstofftank",
+  "block.spacers.battery": "Akku",
+  "block.spacers.battery.status": "Akku %s / %s FE",
+  "block.spacers.cable": "Stromkabel",
+  "advancements.spacers.titanium.title": "Leichter, stärker",
+  "advancements.spacers.titanium.description": "Schmelze Titan aus Ilmenit vom Mond"
 }

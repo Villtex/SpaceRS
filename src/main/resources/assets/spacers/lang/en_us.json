@@ -71,5 +71,20 @@
   "advancements.spacers.moon.title": "One Small Step",
   "advancements.spacers.moon.description": "Land on the Moon",
   "advancements.spacers.home.title": "Splashdown",
-  "advancements.spacers.home.description": "Fly back from space to Earth"
+  "advancements.spacers.home.description": "Fly back from space to Earth",
+  "block.spacers.moon_iron_ore": "Lunar Iron Ore",
+  "block.spacers.ilmenite_ore": "Ilmenite Ore",
+  "block.spacers.helium3_regolith": "Helium-3 Regolith",
+  "block.spacers.moon_ice": "Lunar Ice",
+  "item.spacers.raw_ilmenite": "Raw Ilmenite",
+  "item.spacers.titanium_ingot": "Titanium Ingot",
+  "item.spacers.helium3": "Helium-3 Sample",
+  "item.spacers.oxygen_tank": "Oxygen Bottle",
+  "block.spacers.titanium_engine": "Titanium Rocket Engine",
+  "block.spacers.titanium_fuel_tank": "Titanium Fuel Tank",
+  "block.spacers.battery": "Battery",
+  "block.spacers.battery.status": "Battery %s / %s FE",
+  "block.spacers.cable": "Power Cable",
+  "advancements.spacers.titanium.title": "Lighter, Stronger",
+  "advancements.spacers.titanium.description": "Smelt titanium from lunar ilmenite"
 }

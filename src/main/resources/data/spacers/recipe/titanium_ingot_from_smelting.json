@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "group": "titanium_ingot",
+  "ingredient": "spacers:raw_ilmenite",
+  "result": {
+    "id": "spacers:titanium_ingot"
+  }
+}

@@ -5,7 +5,11 @@ import com.mojang.serialization.MapCodec;
 
 import de.spacers.life.OxygenGeneratorBlock;
 import de.spacers.life.OxygenGeneratorBlockEntity;
+import de.spacers.life.OxygenTankItem;
 import de.spacers.life.SpaceSuitItem;
+import de.spacers.power.BatteryBlock;
+import de.spacers.power.BatteryBlockEntity;
+import de.spacers.power.CableBlock;
 import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import de.spacers.power.PortBlock;
@@ -16,6 +20,12 @@ import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
 import de.spacers.world.CraterDensity;
+import de.spacers.world.PolarFilter;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -57,6 +67,7 @@ public final class Content {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<MapCodec<? extends PlacementModifier>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, SpaceRS.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
 
@@ -65,8 +76,11 @@ public final class Content {
     }
 
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
-    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", EngineBlock::new, Content::metal);
-    public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", FuelTankBlock::new, Content::metal);
+    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2), Content::metal);
+    public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), Content::metal);
+    // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank
+    public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine", p -> new EngineBlock(p, 500_000, 4), Content::metal);
+    public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), Content::metal);
 
     // moon surface (docs/planeten/mond.md)
     public static final DeferredBlock<Block> REGOLITH = BLOCKS.registerSimpleBlock("regolith",
@@ -75,6 +89,20 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE));
     public static final DeferredBlock<Block> MARE_BASALT = BLOCKS.registerSimpleBlock("mare_basalt",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY));
+
+    // moon resources (Teil 12c)
+    public static final DeferredBlock<DropExperienceBlock> MOON_IRON_ORE = BLOCKS.registerBlock("moon_iron_ore",
+            p -> new DropExperienceBlock(ConstantInt.of(0), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE));
+    public static final DeferredBlock<DropExperienceBlock> ILMENITE_ORE = BLOCKS.registerBlock("ilmenite_ore",
+            p -> new DropExperienceBlock(ConstantInt.of(0), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).mapColor(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<DropExperienceBlock> HELIUM3_REGOLITH = BLOCKS.registerBlock("helium3_regolith",
+            p -> new DropExperienceBlock(UniformInt.of(0, 2), p),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.6f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> MOON_ICE = BLOCKS.registerSimpleBlock("moon_ice",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(1.5f).requiresCorrectToolForDrops());
+    public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
+    public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
+    public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
 
     // life support (docs/superpowers/plans/2026-12-04-teil11a-sauerstoff.md)
     /** Oxygen in a space suit, seconds. */
@@ -87,6 +115,9 @@ public final class Content {
     public static final DeferredItem<SpaceSuitItem> SPACE_LEGGINGS = suit("space_leggings", ArmorType.LEGGINGS);
     public static final DeferredItem<SpaceSuitItem> SPACE_BOOTS = suit("space_boots", ArmorType.BOOTS);
 
+    public static final DeferredItem<OxygenTankItem> OXYGEN_TANK = ITEMS.registerItem("oxygen_tank",
+            p -> new OxygenTankItem(p.stacksTo(1).component(OXYGEN.get(), SpaceSuitItem.CAPACITY)));
+
     private static DeferredItem<SpaceSuitItem> suit(String name, ArmorType type) {
         return ITEMS.registerItem(name, p -> new SpaceSuitItem(p.humanoidArmor(SpaceSuitItem.MATERIAL, type)));
     }
@@ -98,6 +129,9 @@ public final class Content {
     public static final DeferredBlock<PortBlock> ENERGY_PORT = BLOCKS.registerBlock("energy_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> WATER_PORT = BLOCKS.registerBlock("water_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> FUEL_PORT = BLOCKS.registerBlock("fuel_port", PortBlock::new, Content::metal);
+    public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", BatteryBlock::new, Content::metal);
+    public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
 
     public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
             () -> new FluidType(FluidType.Properties.create().density(800).viscosity(1200).isWaterLike(true)));
@@ -122,10 +156,21 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ENERGY_PORT);
         ITEMS.registerSimpleBlockItem(WATER_PORT);
         ITEMS.registerSimpleBlockItem(FUEL_PORT);
+        ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
+        ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
+        ITEMS.registerSimpleBlockItem(MOON_IRON_ORE);
+        ITEMS.registerSimpleBlockItem(ILMENITE_ORE);
+        ITEMS.registerSimpleBlockItem(HELIUM3_REGOLITH);
+        ITEMS.registerSimpleBlockItem(MOON_ICE);
+        ITEMS.registerSimpleBlockItem(BATTERY);
+        ITEMS.registerSimpleBlockItem(CABLE);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
-            () -> new BlockEntityType<>(FuelTankBlockEntity::new, FUEL_TANK.get()));
+            () -> new BlockEntityType<>(FuelTankBlockEntity::new, FUEL_TANK.get(), TITANIUM_FUEL_TANK.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_BE = BLOCK_ENTITIES.register("battery",
+            () -> new BlockEntityType<>(BatteryBlockEntity::new, BATTERY.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR_BE = BLOCK_ENTITIES.register("oxygen_generator",
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
@@ -142,6 +187,7 @@ public final class Content {
 
     static {
         DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
+        PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
     }
 
     static {
@@ -163,12 +209,15 @@ public final class Content {
         BLOCK_ENTITIES.register(modBus);
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
+        PLACEMENT_MODIFIERS.register(modBus);
         COMPONENTS.register(modBus);
         TABS.register(modBus);
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
             ElectrolyzerBlockEntity.registerPorts(e);
+            e.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BE.get(), BatteryBlockEntity::handler);
+            e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> CableBlock.net(level, pos), CABLE.get());
         });
     }
 }

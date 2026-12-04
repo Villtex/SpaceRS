@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "E": "spacers:engine",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "TRT",
+    "TET",
+    "T T"
+  ],
+  "result": {
+    "id": "spacers:titanium_engine"
+  }
+}

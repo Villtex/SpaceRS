@@ -64,7 +64,7 @@ public final class ShipPhysics {
     static final double LEVEL_RATE = 0.1;
 
     /** An engine at a ship-local position, pushing the ship along {@code push} (ship-local, opposite its nozzle). */
-    record Engine(Vector3d pos, Direction push) {}
+    record Engine(Vector3d pos, Direction push, EngineBlock block) {}
 
     /**
      * Mass properties and the collision boxes (ship-local, from the anchor block centre) of the outer blocks; engines,
@@ -74,7 +74,7 @@ public final class ShipPhysics {
         /** Full thrust of the engines pushing along each ship-local direction, N. */
         double[] thrust() {
             double[] cap = new double[6];
-            for (Engine e : engines) cap[e.push().ordinal()] += EngineBlock.THRUST;
+            for (Engine e : engines) cap[e.push().ordinal()] += e.block().thrust;
             return cap;
         }
     }
@@ -112,7 +112,7 @@ public final class ShipPhysics {
             Vector3d l = ship.local(p);
             // shortcut: every block weighs a full block (slabs, torches); scale by shape volume if it shows
             rigid.addBlock(l.x, l.y, l.z, density(state));
-            if (state.getBlock() instanceof EngineBlock) engines.add(new Engine(l, state.getValue(EngineBlock.FACING).getOpposite()));
+            if (state.getBlock() instanceof EngineBlock b) engines.add(new Engine(l, state.getValue(EngineBlock.FACING).getOpposite(), b));
             else if (state.getBlock() instanceof FuelTankBlock) tanks.add(p.immutable());
             else if (state.getBlock() instanceof CockpitBlock) cockpits++;
             VoxelShape shape = state.getCollisionShape(level, p);
@@ -133,6 +133,13 @@ public final class ShipPhysics {
     static int fuel(ServerLevel level, Body body) {
         int sum = 0;
         for (BlockPos p : body.tanks()) if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) sum += t.fuel();
+        return sum;
+    }
+
+    /** Room in all tanks of the ship, mB. */
+    static int capacity(ServerLevel level, Body body) {
+        int sum = 0;
+        for (BlockPos p : body.tanks()) if (level.getBlockState(p).getBlock() instanceof FuelTankBlock b) sum += b.capacity;
         return sum;
     }
 
@@ -181,7 +188,8 @@ public final class ShipPhysics {
                 cap[Direction.UP.ordinal()], cap[Direction.DOWN.ordinal()]));
 
         double demand = 0;
-        for (Direction d : Direction.values()) if (force[d.ordinal()] > 0) demand += force[d.ordinal()] / boost / EngineBlock.THRUST * EngineBlock.FUEL_PER_TICK; // boost burns no more
+        // each engine of a direction runs at the same throttle; the boost burns no more
+        for (Engine e : body.engines()) if (force[e.push().ordinal()] > 0) demand += force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().fuelPerTick;
         if (demand > 0) {
             // shortcut: whole mB per tick, rounded up; a fraction carried over if low throttles burn noticeably too much
             int want = (int) Math.ceil(demand), got = burn(level, body, want);
@@ -189,7 +197,7 @@ public final class ShipPhysics {
             Vector3dc com = rigid.centreOfMass();
             for (Engine e : body.engines()) {
                 if (force[e.push().ordinal()] <= 0) continue;
-                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * EngineBlock.THRUST * boost * scale;
+                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().thrust * boost * scale;
                 Vector3d push = rot.transform(new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f));
                 rigid.applyForce(push, rot.transform(e.pos().sub(com, new Vector3d())));
             }

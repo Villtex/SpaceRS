@@ -3,6 +3,9 @@
     "spacers:cockpit",
     "spacers:engine",
     "spacers:fuel_tank",
-    "spacers:oxygen_generator"
+    "spacers:oxygen_generator",
+    "spacers:moon_iron_ore",
+    "spacers:titanium_engine",
+    "spacers:titanium_fuel_tank"
   ]
 }
