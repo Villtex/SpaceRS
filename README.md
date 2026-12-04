@@ -3,10 +3,10 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 12b, Schritt 1 (Monddungeon ohne Boss) erledigt: Unter den Mare liegen Lavaröhren mit Einsturzloch,
+**Stand:** Teil 12b, Schritte 1 und 2a (Monddungeon ohne Boss, Gegner) erledigt: Unter den Mare liegen Lavaröhren mit Einsturzloch,
 Spalten für den Mondsprung, Seitenkammern mit Beute und Rätsel und einer versiegelten Kuppel
 (`/locate structure spacers:lava_tube`, [Bilder](docs/bilder/teil12b-lavaroehre.png),
-[Siegelwand](docs/bilder/teil12b-siegelwand.png)). Seit dem Nachtrag ein Röhrennetz mit Kreuzungen, Hallen und wechselnder Lage der Bosskuppel. Offen: Gegner für die Spawner-Hallen, Kern (Boss) in Schritt 2 und 3.
+[Siegelwand](docs/bilder/teil12b-siegelwand.png)). Seit dem Nachtrag ein Röhrennetz mit Kreuzungen, Hallen und wechselnder Lage der Bosskuppel. In den Spawner-Hallen erscheinen vier Gegner mit GeckoLib-Modellen: Regolith-Milbe, Basaltwächter, Selenit-Irrlicht und Staubgeist ([Bild](docs/bilder/teil12b-gegner.png), [Wächter](docs/bilder/teil12b-basaltwaechter.png)). Offen: Kern (Boss) in Schritt 2 und 3.
 Teil 12c (Mondrohstoffe) erledigt: Auf dem Mond gibt es Eisenerz, Ilmenit (im Mare, → Titan), Helium-3 im
 Regolith und Mondeis im Polgebiet (Mondeis + Eimer → Wasser). Aus Titan: Titan-Triebwerk (500 kN), Titan-Tank
 (64.000 mB) und Sauerstoffflaschen (10 min mehr). Akku und Stromkabel verbinden Panels und Maschinen. JEI und Jade

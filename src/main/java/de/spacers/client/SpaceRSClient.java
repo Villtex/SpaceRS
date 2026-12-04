@@ -5,7 +5,16 @@ import de.spacers.SpaceRS;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.TransitionPayload;
 import net.minecraft.client.renderer.block.FluidModel;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.layer.GeoRenderLayer;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import de.spacers.mob.DungeonMob;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -33,7 +42,25 @@ public class SpaceRSClient {
             e.register(PilotPayload.TYPE, ShipHud::receive);
             e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
         });
-        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
+            e.registerEntityRenderer(Content.SHARD.get(), ThrownItemRenderer::new);
+            e.registerEntityRenderer(Content.REGOLITH_MITE.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.REGOLITH_MITE.get()));
+            e.registerEntityRenderer(Content.BASALT_GUARDIAN.get(), SpaceRSClient::guardian);
+            // the wisp glows, the wraith is half see-through dust
+            e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
+                @Override
+                public RenderType getRenderType(EntityRenderState state, Identifier texture) {
+                    return RenderTypes.entityTranslucentEmissive(texture);
+                }
+            });
+            e.registerEntityRenderer(Content.DUST_WRAITH.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wraith, EntityRenderState>(ctx, Content.DUST_WRAITH.get()) {
+                @Override
+                public RenderType getRenderType(EntityRenderState state, Identifier texture) {
+                    return RenderTypes.entityTranslucent(texture);
+                }
+            });
+        });
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
             e.register(ShipHud.ASSIST);
@@ -65,5 +92,13 @@ public class SpaceRSClient {
             ShipRenderer.submit(e);
         });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
+    }
+
+    /** Basalt guardian: eyes, veins and crystals glow (textures/entity/basalt_guardian_glowmask.png). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static GeoEntityRenderer<DungeonMob.Guardian, EntityRenderState> guardian(EntityRendererProvider.Context ctx) {
+        var r = new GeoEntityRenderer<DungeonMob.Guardian, EntityRenderState>(ctx, Content.BASALT_GUARDIAN.get());
+        // raw: GeckoLib's mixin makes every render state a GeoRenderState at runtime, the compile classpath does not see it
+        return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
     }
 }

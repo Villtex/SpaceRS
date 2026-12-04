@@ -3,6 +3,8 @@ package de.spacers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
+import java.util.List;
+
 import de.spacers.life.OxygenGeneratorBlock;
 import de.spacers.life.OxygenGeneratorBlockEntity;
 import de.spacers.life.OxygenTankItem;
@@ -19,6 +21,8 @@ import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
+import de.spacers.mob.DungeonMob;
+import de.spacers.mob.Shard;
 import de.spacers.world.CraterDensity;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
@@ -37,6 +41,8 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -202,10 +208,25 @@ public final class Content {
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
                     .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    // lava tube spawner mobs (Teil 12b), in the order of LavaTubeLayout.Room#mob
+    public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Mite>> REGOLITH_MITE = mob("regolith_mite", DungeonMob.Mite::new, 0.6f, 0.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Guardian>> BASALT_GUARDIAN = mob("basalt_guardian", DungeonMob.Guardian::new, 1.4f, 2.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wisp>> SELENITE_WISP = mob("selenite_wisp", DungeonMob.Wisp::new, 0.6f, 0.9f);
+    public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wraith>> DUST_WRAITH = mob("dust_wraith", DungeonMob.Wraith::new, 0.6f, 1.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Shard>> SHARD = ENTITIES.register("shard",
+            id -> EntityType.Builder.<Shard>of(Shard::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name, EntityType.EntityFactory<T> factory, float w, float h) {
+        return ENTITIES.register(name, id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(w, h).clientTrackingRange(8)
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    }
+
     static {
         DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
+        LavaTube.MOBS = List.of(REGOLITH_MITE, BASALT_GUARDIAN, SELENITE_WISP, DUST_WRAITH);
         LavaTube.PIECE = STRUCTURE_PIECES.register("lava_tube", () -> (StructurePieceType.ContextlessType) LavaTube.Piece::new);
     }
 
@@ -233,6 +254,12 @@ public final class Content {
         STRUCTURE_PIECES.register(modBus);
         COMPONENTS.register(modBus);
         TABS.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(REGOLITH_MITE.get(), DungeonMob.Mite.attributes().build());
+            e.put(BASALT_GUARDIAN.get(), DungeonMob.Guardian.attributes().build());
+            e.put(SELENITE_WISP.get(), DungeonMob.Wisp.attributes().build());
+            e.put(DUST_WRAITH.get(), DungeonMob.Wraith.attributes().build());
+        });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);

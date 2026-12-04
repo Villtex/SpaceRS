@@ -89,5 +89,10 @@
   "advancements.spacers.titanium.description": "Schmelze Titan aus Ilmenit vom Mond",
   "block.spacers.selenite": "Selenit",
   "block.spacers.seal_basalt": "Siegelbasalt",
-  "block.spacers.chamber_basalt": "Kammerbasalt"
+  "block.spacers.chamber_basalt": "Kammerbasalt",
+  "entity.spacers.regolith_mite": "Regolith-Milbe",
+  "entity.spacers.basalt_guardian": "Basaltwächter",
+  "entity.spacers.selenite_wisp": "Selenit-Irrlicht",
+  "entity.spacers.dust_wraith": "Staubgeist",
+  "entity.spacers.shard": "Splitter"
 }

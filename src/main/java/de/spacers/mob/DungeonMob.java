@@ -1,0 +1,239 @@
+package de.spacers.mob;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.constant.DefaultAnimations;
+import com.geckolib.util.GeckoLibUtil;
+
+import de.spacers.Content;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/**
+ * The mobs of the lava tube's spawner halls (docs/planeten/mond-dungeon.md, "Gegner der Spawner-Räume"): GeckoLib
+ * model with the animations "misc.idle" and "move.walk". They need no air (tag {@code can_breathe_under_water}) and
+ * appear only from the dungeon's spawners.
+ */
+public abstract class DungeonMob extends Monster implements GeoEntity {
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+
+    protected DungeonMob(EntityType<? extends DungeonMob> type, Level level, int xp) {
+        super(type, level);
+        this.xpReward = xp;
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(DefaultAnimations.genericWalkIdleController());
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
+    }
+
+    /** Walks and bites; comes in groups (the spawner spawns up to four). */
+    public static class Mite extends DungeonMob {
+        public Mite(EntityType<? extends Mite> type, Level level) {
+            super(type, level, 3);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.ATTACK_DAMAGE, 2).add(Attributes.MOVEMENT_SPEED, 0.33);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1, false));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.SILVERFISH_HURT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.SILVERFISH_DEATH;
+        }
+    }
+
+    /** Slow basalt golem that throws players far (dangerous at the gaps) and does not get knocked back itself. */
+    public static class Guardian extends DungeonMob {
+        public Guardian(EntityType<? extends Guardian> type, Level level) {
+            super(type, level, 15);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ATTACK_DAMAGE, 8)
+                    .add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.ATTACK_KNOCKBACK, 3)
+                    .add(Attributes.STEP_HEIGHT, 1);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1, true));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.IRON_GOLEM_HURT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.IRON_GOLEM_DEATH;
+        }
+    }
+
+    /** Floating light crystal: keeps its distance and shoots light shards that blind for a moment. */
+    public static class Wisp extends DungeonMob implements RangedAttackMob {
+        public Wisp(EntityType<? extends Wisp> type, Level level) {
+            super(type, level, 8);
+            this.moveControl = new FlyingMoveControl(this, 20, true);
+            this.setNoGravity(true);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 16).add(Attributes.MOVEMENT_SPEED, 0.25)
+                    .add(Attributes.FLYING_SPEED, 0.4);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1, 40, 12));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomFlyingGoal(this, 0.8));
+        }
+
+        @Override
+        protected PathNavigation createNavigation(Level level) {
+            return new FlyingPathNavigation(this, level);
+        }
+
+        @Override
+        public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+            return false;
+        }
+
+        @Override
+        protected void customServerAiStep(ServerLevel level) {
+            super.customServerAiStep(level);
+            // hover: rise while the block below is not air, so it floats a block or two above the floor
+            if (!level.getBlockState(this.blockPosition().below()).isAir()) this.setDeltaMovement(this.getDeltaMovement().add(0, 0.03, 0));
+        }
+
+        @Override
+        public void performRangedAttack(LivingEntity target, float power) {
+            Shard shard = new Shard(this.level(), this, new ItemStack(Content.SELENITE.get()));
+            double dx = target.getX() - this.getX(), dz = target.getZ() - this.getZ();
+            double dy = target.getY(0.5) - shard.getY();
+            shard.shoot(dx, dy, dz, 0.8f, 2);
+            this.level().addFreshEntity(shard);
+            this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.4f);
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.AMETHYST_BLOCK_HIT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.AMETHYST_BLOCK_BREAK;
+        }
+    }
+
+    /** Half see-through, now and then invisible; its touch drains the suit's oxygen rather than health. */
+    public static class Wraith extends DungeonMob {
+        /** Seconds of suit oxygen a hit takes. */
+        static final int DRAIN = 30;
+
+        public Wraith(EntityType<? extends Wraith> type, Level level) {
+            super(type, level, 8);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.ATTACK_DAMAGE, 1).add(Attributes.MOVEMENT_SPEED, 0.28);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1, false));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        }
+
+        @Override
+        protected void customServerAiStep(ServerLevel level) {
+            super.customServerAiStep(level);
+            // invisible for 3 s out of every 8
+            if ((this.tickCount + this.getId()) % 160 == 0) this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 60, 0, false, false));
+        }
+
+        @Override
+        public boolean doHurtTarget(ServerLevel level, Entity target) {
+            boolean hurt = super.doHurtTarget(level, target);
+            if (hurt && target instanceof LivingEntity living) {
+                ItemStack suit = living.getItemBySlot(EquipmentSlot.CHEST);
+                Integer oxygen = suit.get(Content.OXYGEN.get());
+                if (oxygen != null) suit.set(Content.OXYGEN.get(), Math.max(0, oxygen - DRAIN));
+            }
+            return hurt;
+        }
+
+        @Override
+        protected SoundEvent getAmbientSound() {
+            return SoundEvents.VEX_AMBIENT;
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.VEX_HURT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.VEX_DEATH;
+        }
+    }
+}

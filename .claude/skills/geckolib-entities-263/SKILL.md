@@ -81,6 +81,28 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
   `[0,24,0]`, rechter Arm `[-5,22,0]`, rechtes Bein `[-1.9,12,0]`); Würfel mit `inflate` über den Körper legen.
   Vorlage: `assets/spacers/geckolib/models/armor/space_suit.geo.json`.
 
+### GeckoLib-Mobs (geprüft mit 5.5.7, Monddungeon-Gegner in Teil 12b, `de.spacers.mob.DungeonMob`)
+
+- Entity: `extends Monster implements GeoEntity`, Cache-Feld + `registerControllers` mit
+  `DefaultAnimations.genericWalkIdleController()` – spielt die Animationen **`move.walk`** und **`misc.idle`**.
+- Renderer ohne eigene Klasse: `new GeoEntityRenderer<>(ctx, TYPE.get())` lädt
+  `geckolib/models/entity/<id>.geo.json`, `geckolib/animations/entity/<id>.animation.json`, `textures/entity/<id>.png`.
+- Render-State zur Laufzeit: `LivingEntityRenderState` (für Lebewesen), sonst `EntityRenderState`.
+- Render-Typ pro Mob: anonyme Unterklasse mit `getRenderType(R state, Identifier tex)` →
+  `RenderTypes.entityTranslucent(tex)` (halb durchsichtig, Alpha in der Textur) oder `entityTranslucentEmissive(tex)` (leuchtet ganz).
+- **Nur Teile leuchten lassen:** `renderer.withRenderLayer(new AutoGlowingGeoLayer(renderer))`
+  (`com.geckolib.renderer.layer.builtin`), Maske `textures/entity/<id>_glowmask.png` (gleiche Größe, nur die
+  leuchtenden Pixel deckend). Der Layer will `R extends GeoRenderState`, das sieht javac nicht (Mixin) → roh casten:
+  `r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r))` mit `@SuppressWarnings({"unchecked","rawtypes"})`.
+- Würfel drehen im Geo-JSON: am Würfel `"rotation": [x,y,z]` und `"pivot"` (Mitte des Würfels) – Box-UV bleibt.
+- Modelle, Texturen, Glowmask und Animationen erzeugt `tools/textures.py` (`MOBS`, `MOB_ANIMS`, `mobs()`) aus einer
+  Würfelliste je Knochen; UVs werden automatisch gepackt. Neue Gegner dort eintragen statt JSON von Hand.
+- Fliegende Mobs: `moveControl = new FlyingMoveControl(this, 20, true)`, `createNavigation` → `FlyingPathNavigation`,
+  `setNoGravity(true)`; zum Schweben über dem Boden in `customServerAiStep` leicht anheben, solange darunter kein Luftblock ist.
+- Mobs ohne Atem im Vakuum: Typ in `data/minecraft/tags/entity_type/can_breathe_under_water.json` (Skill `life-support`).
+- Geschoss mit Item-Aussehen: `extends ThrowableItemProjectile`, `getDefaultGravity()` → 0 für gerade Bahn,
+  Renderer `ThrownItemRenderer::new`; Schaden `damageSources().mobProjectile(this, owner)`.
+
 ### Animationen
 
 `registerControllers(AnimatableManager.ControllerRegistrar)` und `getAnimatableInstanceCache()` (mit

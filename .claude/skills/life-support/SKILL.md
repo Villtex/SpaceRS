@@ -65,3 +65,10 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   Nur Spieler (Mobs haben kein Inventar). Anzeige (`ShipHud.renderOxygen`) zählt Anzug + Flaschen.
 - Prüfen per RCON mit Spieler im Client: `item replace entity Dev armor.chest with spacers:space_suit[spacers:oxygen=0]`,
   `give Dev spacers:oxygen_tank`, `data get entity Dev Inventory` zweimal im Abstand.
+
+## Mobs im Vakuum (Teil 12b)
+
+- `Air.onBreathe` überspringt alles mit `canBreatheUnderwater()`, und das liest in 26.3 nur den Tag
+  `minecraft:can_breathe_under_water`: eigene Vakuum-Gegner dort eintragen (`data/minecraft/tags/entity_type/`), kein Code.
+- Sauerstoff abziehen (Staubgeist): Komponente `Content.OXYGEN` am Brustteil (`EquipmentSlot.CHEST`) verringern;
+  prüfen per RCON `data get entity Dev equipment.chest.components`.

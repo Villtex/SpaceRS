@@ -89,5 +89,10 @@
   "advancements.spacers.titanium.description": "Smelt titanium from lunar ilmenite",
   "block.spacers.selenite": "Selenite",
   "block.spacers.seal_basalt": "Seal Basalt",
-  "block.spacers.chamber_basalt": "Chamber Basalt"
+  "block.spacers.chamber_basalt": "Chamber Basalt",
+  "entity.spacers.regolith_mite": "Regolith Mite",
+  "entity.spacers.basalt_guardian": "Basalt Guardian",
+  "entity.spacers.selenite_wisp": "Selenite Wisp",
+  "entity.spacers.dust_wraith": "Dust Wraith",
+  "entity.spacers.shard": "Shard"
 }

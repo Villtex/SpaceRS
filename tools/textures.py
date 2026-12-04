@@ -534,6 +534,292 @@ def dungeon():
     r.save("block/seal_basalt")
 
 
+# Dungeon mobs (Teil 12b, docs/planeten/mond-dungeon.md): bone -> (pivot, parent, cubes); cube = (origin, size, colours,
+# detail). UVs are packed automatically (box UV on a 64 grid, drawn at 2x), so model and texture always match.
+# Front is -z, like the suit. Colours: (side, top, bottom/left shade).
+MITE, MITE_HI, MITE_LO = "9d9b95", "c4c2bb", "6f6d68"
+BAS, BAS_HI, BAS_LO = "3d3e44", "55565e", "2a2a30"
+PLATE, PLATE_HI = "4a4b52", "666873"
+SEL, SEL_HI, SEL_LO = "d6e6d2", "f6fbf0", "a9bfa6"
+DUST, DUST_HI, DUST_LO = "8f8574", "b0a690", "675f52"
+MOBS = {
+    "regolith_mite": {
+        "body": ([0, 3, 0], None, [([-3, 1, -3], [6, 4, 7], (MITE, MITE_HI, MITE_LO), "segments"),
+                                   ([-2, 1.5, 4], [4, 3, 3], (MITE, MITE_HI, MITE_LO), "segments")]),
+        "head": ([0, 3, -3], "body", [([-2, 1.5, -6], [4, 3, 3], (MITE_LO, MITE, "55534f"), "eyes"),
+                                      ([-2, 1.5, -7], [1, 1, 1], ("3a3936", "55534f", "2a2927"), None),
+                                      ([1, 1.5, -7], [1, 1, 1], ("3a3936", "55534f", "2a2927"), None)]),
+        **{f"leg_{side}{i}": ([s * 3, 2, z], "body", [([s * 3 if s > 0 else -7, 1, z - 0.5], [4, 1, 1], ("6f6d68", MITE, "4f4d49"), None)])
+           for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-2, 0.5, 3))},
+    },
+    # basalt guardian: built up in layers - plates over a core, glowing selenite eyes, veins and crystals
+    "basalt_guardian": {
+        "body": ([0, 13, 0], None, [
+            ([-5.5, 12, -3.5], [11, 4, 7], (BAS_LO, BAS, "202025"), "plates"),               # pelvis
+            ([-4, 15.5, -3], [8, 3, 6], ("26262b", BAS_LO, "1b1b1f"), "core"),              # waist with glowing core
+            ([-8, 18, -5], [16, 11, 10], (BAS, BAS_HI, BAS_LO), "plates"),                  # torso
+            ([-6.5, 20, -6.2], [13, 8, 1.5], (PLATE, PLATE_HI, BAS), "chestplate"),         # raised chest plate
+            ([-7, 19, 4.6], [14, 9, 1.5], (PLATE, PLATE_HI, BAS), "plate"),                 # back plate
+            ([-5, 29, -4], [10, 2, 8], (BAS_LO, BAS, "202025"), "plates"),                  # collar
+            ([-4, 27, 5.5], [2, 6, 2], (SEL, SEL_HI, SEL_LO), "crystal", [-25, 0, 12]),     # back crystals
+            ([0.5, 26, 5.5], [3, 8, 3], (SEL, SEL_HI, SEL_LO), "crystal", [-30, 0, -6]),
+            ([4.5, 24, 5.5], [2, 5, 2], (SEL, SEL_HI, SEL_LO), "crystal", [-20, 0, -22]),
+            ([-6.5, 23, 5.5], [2, 4, 2], (SEL, SEL_HI, SEL_LO), "crystal", [-15, 0, 24])]),
+        "head": ([0, 29, -1], "body", [
+            ([-4, 30, -7], [8, 7, 7], (BAS, BAS_HI, BAS_LO), "face"),
+            ([-4.5, 34, -7.8], [9, 2, 2.5], (PLATE, PLATE_HI, BAS_LO), "plate"),            # brow ridge
+            ([-3, 28.5, -6.6], [6, 2, 4.5], ("26262b", BAS_LO, "1b1b1f"), "jaw"),
+            ([-1, 36.5, -4], [2, 3, 2], (SEL, SEL_HI, SEL_LO), "crystal", [10, 0, 15])]),
+        **{f"arm_{n}": ([sg * 10, 27, 0], "body", [
+            ([m(-14.5, 7), 25, -4.5], [7, 5, 9], (PLATE, PLATE_HI, BAS), "pad"),            # shoulder pad
+            ([m(-13, 5), 17, -2.5], [5, 9, 5], (BAS, BAS_HI, BAS_LO), "plates"),            # upper arm
+            ([m(-13.5, 6), 8, -3.5], [6, 9, 7], (BAS, BAS_HI, BAS_LO), "forearm"),
+            ([m(-13.5, 6), 4.5, -3.5], [6, 3.5, 7], ("2f3035", BAS, "202025"), "fist"),
+            *[([m(x, 1.5), 3, -4.6], [1.5, 2.5, 1.5], ("2f3035", BAS, "202025"), None) for x in (-13.2, -11.5, -9.8)],
+            ([m(-12.5, 2), 30, -1], [2, 4, 2], (SEL, SEL_HI, SEL_LO), "crystal", [0, 0, 20 * sg])])
+           for n, sg, m in (("r", 1, lambda x, w: x), ("l", -1, lambda x, w: -x - w))},
+        **{f"leg_{n}": ([sg * 3.5, 13, 0], None, [
+            ([m(-6, 5), 6, -3], [5, 8, 6], (BAS, BAS_HI, BAS_LO), "plates"),                # thigh
+            ([m(-6.5, 6), 7, -4.2], [6, 4, 1.5], (PLATE, PLATE_HI, BAS), "pad"),            # knee guard
+            ([m(-6, 5), 3, -3], [5, 3, 6], ("26262b", BAS_LO, "1b1b1f"), "plates"),         # ankle
+            ([m(-7, 7), 0, -4.5], [7, 3, 8], (BAS, BAS_HI, BAS_LO), "plates"),              # foot
+            ([m(-6.8, 2), 0, -6], [2, 2, 1.5], ("2f3035", BAS, "202025"), None),            # toes
+            ([m(-4, 2), 0, -6], [2, 2, 1.5], ("2f3035", BAS, "202025"), None)])
+           for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
+    },
+    "selenite_wisp": {
+        "core": ([0, 9, 0], None, [([-2, 5, -2], [4, 8, 4], (SEL, SEL_HI, SEL_LO), "facets"),
+                                   ([-1, 13, -1], [2, 2, 2], (SEL_HI, "ffffff", SEL), None),
+                                   ([-1, 3, -1], [2, 2, 2], (SEL_HI, "ffffff", SEL), None)]),
+        "orbit": ([0, 9, 0], None, [([5, 8, -0.5], [1, 3, 1], (SEL, SEL_HI, SEL_LO), None),
+                                    ([-6, 8, -0.5], [1, 3, 1], (SEL, SEL_HI, SEL_LO), None),
+                                    ([-0.5, 9, 5], [1, 2, 1], (SEL, SEL_HI, SEL_LO), None)]),
+    },
+    "dust_wraith": {
+        "body": ([0, 12, 0], None, [([-4, 10, -2.5], [8, 10, 5], (DUST, DUST_HI, DUST_LO), "rags"),
+                                    ([-3, 5, -2], [6, 5, 4], (DUST, DUST_HI, DUST_LO), "rags"),
+                                    ([-1.5, 2, -1.5], [3, 3, 3], (DUST_LO, DUST, "4f493f"), "rags")]),
+        "head": ([0, 20, 0], "body", [([-3.5, 20, -3.5], [7, 7, 7], (DUST, DUST_HI, DUST_LO), "hood")]),
+        "arm_r": ([-5, 19, 0], "body", [([-7, 8, -1.5], [3, 11, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
+        "arm_l": ([5, 19, 0], "body", [([4, 8, -1.5], [3, 11, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
+    },
+}
+# animations: name -> bone -> channel -> {time: [x, y, z]} (degrees / pixels)
+# mite legs: alternate pairs swing forward/back and lift
+_LEGS = {f"leg_{s}{i}": {"rotation": {"0.0": [0, 0, 0], "0.15": [0, 25 * sg * (1 - 2 * (i % 2)), 15 * sg], "0.3": [0, 0, 0]}}
+         for s, sg in (("l", 1), ("r", -1)) for i in range(3)}
+MOB_ANIMS = {
+    "regolith_mite": {
+        "misc.idle": (2.0, {"head": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, 8, 0], "2.0": [0, 0, 0]}}}),
+        "move.walk": (0.3, {**_LEGS, "body": {"rotation": {"0.0": [0, 3, 0], "0.15": [0, -3, 0], "0.3": [0, 3, 0]}}}),
+    },
+    "basalt_guardian": {
+        "misc.idle": (3.0, {"arm_r": {"rotation": {"0.0": [0, 0, 0], "1.5": [-4, 0, 0], "3.0": [0, 0, 0]}},
+                            "arm_l": {"rotation": {"0.0": [0, 0, 0], "1.5": [-4, 0, 0], "3.0": [0, 0, 0]}}}),
+        "move.walk": (1.6, {"leg_r": {"rotation": {"0.0": [25, 0, 0], "0.8": [-25, 0, 0], "1.6": [25, 0, 0]}},
+                            "leg_l": {"rotation": {"0.0": [-25, 0, 0], "0.8": [25, 0, 0], "1.6": [-25, 0, 0]}},
+                            "arm_r": {"rotation": {"0.0": [-20, 0, 0], "0.8": [20, 0, 0], "1.6": [-20, 0, 0]}},
+                            "arm_l": {"rotation": {"0.0": [20, 0, 0], "0.8": [-20, 0, 0], "1.6": [20, 0, 0]}},
+                            "body": {"rotation": {"0.0": [0, 0, 3], "0.8": [0, 0, -3], "1.6": [0, 0, 3]}}}),
+    },
+    "selenite_wisp": {
+        "misc.idle": (4.0, {"core": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, 180, 0], "4.0": [0, 360, 0]},
+                                     "position": {"0.0": [0, 0, 0], "2.0": [0, 1.5, 0], "4.0": [0, 0, 0]}},
+                            "orbit": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, -180, 0], "4.0": [0, -360, 0]}}}),
+        "move.walk": (2.0, {"core": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, 180, 0], "2.0": [0, 360, 0]}},
+                            "orbit": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, -180, 0], "2.0": [0, -360, 0]}}}),
+    },
+    "dust_wraith": {
+        "misc.idle": (3.0, {"body": {"position": {"0.0": [0, 0, 0], "1.5": [0, 1, 0], "3.0": [0, 0, 0]}},
+                            "arm_r": {"rotation": {"0.0": [0, 0, 5], "1.5": [0, 0, -3], "3.0": [0, 0, 5]}},
+                            "arm_l": {"rotation": {"0.0": [0, 0, -5], "1.5": [0, 0, 3], "3.0": [0, 0, -5]}}}),
+        "move.walk": (1.0, {"body": {"rotation": {"0.0": [15, 0, 0], "1.0": [15, 0, 0]},
+                                     "position": {"0.0": [0, 0, 0], "0.5": [0, 1, 0], "1.0": [0, 0, 0]}},
+                            "arm_r": {"rotation": {"0.0": [-60, 0, 0], "0.5": [-70, 0, 0], "1.0": [-60, 0, 0]}},
+                            "arm_l": {"rotation": {"0.0": [-60, 0, 0], "0.5": [-70, 0, 0], "1.0": [-60, 0, 0]}}}),
+    },
+}
+GLOW, GLOW_HI = "9cf0d8", "e8fff6"
+
+
+def mobs():
+    """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
+    textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
+    import json
+    import math
+    k = 2
+    for name, bones in MOBS.items():
+        cubes_all = [(bone, cube) for bone, (_, _, cubes) in bones.items() for cube in cubes]
+        grid = 128 if len(cubes_all) > 12 else 64
+        # shelf packing of the box-UV rectangles (w = 2(d+w), h = d+h), tallest first
+        u = v = row = 0
+        placed = []
+        for bone, cube in sorted(cubes_all, key=lambda bc: -sum(math.ceil(x) for x in (bc[1][1][1], bc[1][1][2]))):
+            w, h, d = (math.ceil(x) for x in cube[1])
+            bw, bh = 2 * (d + w), d + h
+            if u + bw > grid:
+                u, v, row = 0, v + row, 0
+            placed.append((bone, cube, [u, v], (w, h, d)))
+            u, row = u + bw, max(row, bh)
+        height = 1 << (v + row - 1).bit_length()
+        geo_bones = []
+        for bone, (pivot, parent, _) in bones.items():
+            cs = []
+            for bn, c, uv, _ in placed:
+                if bn != bone:
+                    continue
+                cube = {"origin": c[0], "size": c[1], "uv": uv}
+                if len(c) > 4:  # rotated around its own centre
+                    cube["rotation"] = c[4]
+                    cube["pivot"] = [c[0][i] + c[1][i] / 2 for i in range(3)]
+                cs.append(cube)
+            b = {"name": bone, "pivot": pivot, "cubes": cs}
+            if parent:
+                b["parent"] = parent
+            geo_bones.append(b)
+        geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+            "identifier": f"geometry.{name}", "texture_width": grid, "texture_height": height, "visible_bounds_width": 4,
+            "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.5, 0]}, "bones": geo_bones}]}
+        model = OUT.parent / f"geckolib/models/entity/{name}.geo.json"
+        model.parent.mkdir(parents=True, exist_ok=True)
+        model.write_text(json.dumps(geo, indent=2) + "\n")
+        anims = {a: {"loop": True, "animation_length": length,
+                     "bones": {bn: {ch: dict(kf) for ch, kf in chans.items()} for bn, chans in bs.items()}}
+                 for a, (length, bs) in MOB_ANIMS[name].items()}
+        anim = OUT.parent / f"geckolib/animations/entity/{name}.animation.json"
+        anim.parent.mkdir(parents=True, exist_ok=True)
+        anim.write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=2) + "\n")
+
+        t = Tex(grid * k, height * k, fill=None)
+        g = Tex(grid * k, height * k, fill=None)  # glow mask: these pixels are drawn full bright
+
+        def glow(x, y, c):
+            t.px(x, y, c)
+            g.px(x, y, c)
+
+        rnd = random.Random(name)
+        for bone, (origin, size, (base, hi, lo), detail, *_), (cu, cv), (w, h, d) in placed:
+            r = lambda a, b, c, e: (a * k, b * k, c * k - 1, e * k - 1)
+            f = {"top": r(cu + d, cv, cu + d + w, cv + d), "bottom": r(cu + d + w, cv, cu + d + 2 * w, cv + d),
+                 "right": r(cu, cv + d, cu + d, cv + d + h), "front": r(cu + d, cv + d, cu + d + w, cv + d + h),
+                 "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
+                 "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
+            for fn, (x0, y0, x1, y1) in f.items():
+                t.rect(x0, y0, x1, y1, hi if fn == "top" else lo if fn in ("bottom", "left") else base)
+                for _ in range((x1 - x0 + 1) * (y1 - y0 + 1) // 6):  # grain
+                    t.px(rnd.randint(x0, x1), rnd.randint(y0, y1), rnd.choice((hi, lo)))
+                if fn not in ("top", "bottom"):
+                    t.rect(x0, y0, x1, y0, hi)
+            sides = [f[n] for n in ("right", "front", "left", "back")]
+
+            def bevel(x0, y0, x1, y1):
+                t.rect(x0, y0, x1, y0, hi).rect(x0, y0, x0, y1, hi).rect(x0, y1, x1, y1, lo).rect(x1, y0, x1, y1, lo)
+
+            def vein(x0, y0, x1, y1):
+                x, y = rnd.randint(x0 + 2, max(x0 + 2, x1 - 3)), y0 + 1
+                while y < y1 and x0 < x < x1:
+                    glow(x, y, GLOW)
+                    if rnd.random() < 0.5:
+                        glow(x + 1, y, GLOW_HI)
+                    x, y = x + rnd.choice((-1, 0, 1)), y + 1
+
+            if detail == "segments":
+                x0, y0, x1, y1 = f["top"]
+                for y in range(y0 + 2, y1, 3):
+                    t.rect(x0, y, x1, y, lo)
+                for x0, y0, x1, y1 in sides:
+                    t.rect(x0, y1, x1, y1, lo)
+            elif detail == "eyes":
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0 + 1, y0 + 1, x0 + 2, y0 + 2, AMBER).rect(x1 - 2, y0 + 1, x1 - 1, y0 + 2, AMBER)
+            elif detail in ("plates", "forearm", "face", "jaw"):
+                # stacked basalt slabs: seams with a light lip, staggered vertical joints, the odd crack
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for i, y in enumerate(range(y0 + 6, y1, 7)):
+                        t.rect(x0, y, x1, y, "1d1d22").rect(x0, y + 1, x1, y + 1, hi)
+                        jx = x0 + 3 + (i * 5) % max(1, x1 - x0 - 4)
+                        t.rect(jx, y - 5, jx, y - 1, "1d1d22")
+                    if rnd.random() < 0.6 and x1 - x0 > 4:
+                        cx, cy = rnd.randint(x0 + 1, x1 - 1), rnd.randint(y0 + 1, y1 - 1)
+                        for _ in range(4):
+                            t.px(cx, cy, "1d1d22")
+                            cx, cy = min(x1, max(x0, cx + rnd.choice((-1, 1)))), min(y1, cy + 1)
+                if detail == "forearm":
+                    vein(*f["front"])
+                    vein(*f["right"])
+                if detail == "face":
+                    x0, y0, x1, y1 = f["front"]
+                    for ex in (x0 + 2, x1 - 5):  # deep sockets, glowing eyes
+                        t.rect(ex - 1, y0 + 5, ex + 4, y0 + 8, "141417")
+                        glow(ex, y0 + 6, GLOW)
+                        glow(ex + 1, y0 + 6, GLOW_HI)
+                        glow(ex + 2, y0 + 6, GLOW)
+                        glow(ex + 1, y0 + 7, GLOW)
+                    t.rect(x0 + 6, y0 + 9, x1 - 6, y0 + 10, BAS_LO)  # nose ridge
+                if detail == "jaw":
+                    x0, y0, x1, y1 = f["front"]
+                    for x in range(x0 + 1, x1, 2):
+                        t.rect(x, y0 + 1, x, y1 - 1, "141417")
+            elif detail in ("plate", "pad", "chestplate"):
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    bevel(x0, y0, x1, y1)
+                    if x1 - x0 > 6 and y1 - y0 > 4:
+                        t.rect(x0 + 2, y0 + 2, x1 - 2, y0 + 2, PLATE_HI)
+                        for rx, ry in ((x0 + 2, y1 - 2), (x1 - 2, y1 - 2)):
+                            t.px(rx, ry, "1d1d22").px(rx, ry - 1, PLATE_HI)  # rivets
+                if detail == "pad":
+                    for x0, y0, x1, y1 in sides:
+                        t.rect(x0, y1 - 2, x1, y1 - 1, BAS_LO)
+                if detail == "chestplate":
+                    x0, y0, x1, y1 = f["front"]
+                    cx = (x0 + x1) // 2
+                    t.rect(cx - 3, y0 + 4, cx + 3, y1 - 4, "1d1d22")  # socket with a selenite heart
+                    for y in range(y0 + 5, y1 - 4):
+                        for x in range(cx - 2, cx + 3):
+                            glow(x, y, GLOW_HI if (x + y) % 3 == 0 else GLOW)
+                    vein(x0 + 1, y0 + 1, cx - 4, y1 - 1)
+                    vein(cx + 4, y0 + 1, x1 - 1, y1 - 1)
+            elif detail == "core":
+                x0, y0, x1, y1 = f["front"]
+                for y in range(y0 + 1, y1):
+                    for x in range(x0 + 3, x1 - 2):
+                        glow(x, y, GLOW_HI if (x * 3 + y) % 4 == 0 else GLOW)
+            elif detail == "fist":
+                x0, y0, x1, y1 = f["front"]
+                for x in range(x0 + 2, x1, 3):
+                    t.rect(x, y0, x + 1, y0 + 1, hi)
+            elif detail == "glow_eyes":
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0 + 3, x1 - 5):
+                    t.rect(ex, y0 + 6, ex + 2, y0 + 7, GLOW).px(ex + 1, y0 + 6, GLOW_HI)
+            elif detail in ("facets", "crystal"):
+                paint = glow if detail == "crystal" else t.px
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            paint(x, y, SEL_HI if (x - x0 + y - y0) % 5 == 0 else SEL if (x - x0) % 4 else SEL_LO)
+            elif detail in ("rags", "hood"):
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1):
+                        for y in range(y1 - rnd.randint(0, 3), y1 + 1):
+                            t.im.putpixel((x, y), (0, 0, 0, 0))  # frayed hem
+                if detail == "hood":
+                    x0, y0, x1, y1 = f["front"]
+                    t.rect(x0 + 2, y0 + 3, x1 - 2, y1 - 1, "1d1b18")
+                    t.rect(x0 + 3, y0 + 6, x0 + 4, y0 + 7, "bfe6ff").rect(x1 - 4, y0 + 6, x1 - 3, y0 + 7, "bfe6ff")
+        if name == "dust_wraith":  # half see-through dust, the eyes stay solid
+            for y in range(t.im.height):
+                for x in range(t.im.width):
+                    r_, g_, b_, a_ = t.im.getpixel((x, y))
+                    if a_ and (r_, g_, b_) != (0xbf, 0xe6, 0xff):
+                        t.im.putpixel((x, y), (r_, g_, b_, 150))
+        t.save(f"entity/{name}")
+        mask = OUT / f"entity/{name}_glowmask.png"
+        if g.im.getbbox():
+            g.save(f"entity/{name}_glowmask")
+        elif mask.exists():
+            mask.unlink()
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -549,3 +835,4 @@ if __name__ == "__main__":
     titanium_tier()
     power()
     dungeon()
+    mobs()
