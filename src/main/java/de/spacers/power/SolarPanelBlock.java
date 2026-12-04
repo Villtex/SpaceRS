@@ -31,7 +31,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public class SolarPanelBlock extends Block implements EntityBlock {
     public static final int PEAK = 20;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Shapes.or(Block.column(10, 0, 2), Block.column(3, 2, 10), Block.column(16, 9, 15));
+    private static final VoxelShape SHAPE = Shapes.or(Block.column(10, 0, 2), Block.column(3, 2, 18), Block.column(16, 17, 23));
 
     public SolarPanelBlock(Properties p) {
         super(p);
