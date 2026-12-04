@@ -1,0 +1,89 @@
+---
+name: spacers-structures
+description: Beim Entwerfen und Bauen eigener Strukturen für SpaceRS benutzen (Dungeons, Höhlensysteme, Ruinen, Stationen auf Mond, Mars und weiteren Körpern; Lavaröhre in Teil 12b) – die Wünsche des Nutzers an Strukturen (Abwechslung, Netze statt Schläuche, Räume mit Spawnern, eine Bosskammer), das Vorgehen mit Plan als reiner Rechnung plus Writer je Chunk, Platzierung (random_spread, concentric_rings), 8-Chunk-Grenze, Prüfen mit JUnit, Region-Dateien und Testclient.
+---
+
+# Eigene Strukturen (SpaceRS, 26.3)
+
+Vorlage: Lavaröhre `de.spacers.world.LavaTube` (Struktur + Writer) und `LavaTubeLayout` (Plan), Entwurf
+`docs/planeten/mond-dungeon.md`, Test `LavaTubeLayoutTest`.
+
+## Wünsche des Nutzers (aus Teil 12b, 04.12.2026)
+
+- **Erst Entwurf, dann bauen.** Ein Dungeon bekommt einen Entwurf (`docs/planeten/<körper>-<name>.md`) mit Idee,
+  Aufbau, Gegnern, Belohnung; der Nutzer gibt ihn frei. Neue Gegner ändern, was gebaut wird: Vorschläge mit Werten und
+  Beute zur Auswahl stellen (AskUserQuestion, Mehrfachauswahl), nicht selbst festlegen.
+- **Abwechslung ist Pflicht.** Keine immer gleiche Form: Die Hauptröhre darf nicht jedes Mal derselbe Bogen sein, und
+  die Bosskammer darf nicht immer an derselben Stelle liegen. Jeder Seed soll ein anderes Netz ergeben. Im JUnit-Test
+  messen, z. B. „Bosskammer in allen 8 Richtungen vom Eingang“.
+- **Netz statt Schlauch:** viele Abzweigungen, Seitenröhren, Sackgassen; Röhren **schneiden sich manchmal**
+  (Kreuzungen, Schleifen).
+- **Viele Räume, nicht nur an Röhrenenden:** auch Durchgangshallen, durch die eine Röhre läuft. Mehrere Räume mit
+  **Spawnern neuer Gegner** (eigene Mobs mit GeckoLib-Modell, keine Vanilla-Mobs) und Kiste als Lohn.
+- **Genau eine Bosskammer je Dungeon**, und die **nur am Ende einer Röhre** (nie als Durchgangsraum).
+- Größe: so groß, wie es ohne Verkettung geht (≈ 240 Blöcke Durchmesser, siehe unten).
+- Planetenbezug als Spielmechanik (Mondsprung über Spalten, Vakuum, Anzug nötig); Rätsel klein und mit Vanilla-Mitteln.
+- Große Arbeiten teilen: Struktur und Gegner/Modelle in getrennten Sessions, Zwischenstände committen.
+
+## Aufbau im Code
+
+1. **Plan als reine Rechnung** (`…Layout`, ohne Minecraft-Klassen): aus Seed + Eingang alle Röhren (Punkte im
+   Abstand 1 mit Richtung, Radius), Räume (Mitte, halbe Größe, Rückwand-Achse, Art, Mob), Spalten, Nischen, Rippen,
+   Bosskammer. Mehrere Versuche mit `new Random(seed * 31 + attempt)`; Regeln prüfen, sonst nächster Versuch.
+   `valid` = alle Mindestzahlen erfüllt. Rechenzeit ≈ 3 ms je Plan; er läuft bei jedem Strukturstart und beim Laden.
+2. **Struktur mit einem Bauteil:** `Structure` mit `simpleCodec`, in `findGenerationPoint` Höhe holen
+   (`ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState())`),
+   Plan bauen, `new GenerationStub(pos, b -> b.addPiece(new Piece(…)))`. Biom prüft Vanilla an der Lage des Stubs.
+   Das Bauteil speichert nur Seed, Eingang, Bodenhöhe (NBT) und baut den Plan beim Laden neu.
+3. **Writer in `postProcess`** schreibt je Chunk nur, was in `box` liegt, in festen Durchgängen (spätere schneiden in
+   frühere): Mäntel aller Röhren → Bosskammer-Mantel → Raum-Mäntel → Luft der Röhren → Luft der Räume → Luft der
+   Kammer → Eingang → Rippen, Spalten, Nischen → Rauminhalt (Spawner, Kisten, Rätsel) → Siegel. Vor jeder Form
+   `touches(x, z, r)` gegen die Chunk-Box, sonst wird es langsam.
+4. Registrieren: `Registries.STRUCTURE_TYPE` (`() -> () -> CODEC`), `Registries.STRUCTURE_PIECE`
+   (`(StructurePieceType.ContextlessType) Piece::new`); JSON `worldgen/structure/<id>.json` (`biomes` als Tag
+   `#spacers:has_structure/<id>`, `step`), `tags/worldgen/biome/has_structure/<id>.json`, `worldgen/structure_set/`.
+
+## Regeln, die lange gesucht wurden
+
+- **8-Chunk-Grenze:** Vanilla verweist Bauteile nur 8 Chunks um den Startchunk; alles darüber fehlt still. Alles
+  ≤ 116 Blöcke vom Eingang (`REACH`), Bosskammer ≤ REACH − Radius − 2. Röhren beim Laufen ab REACH − 30 nach innen lenken.
+- **Netz wachsen lassen:** erste Röhre vom Eingang; dann 8–12 Abzweigungen von zufälligen Röhren (Abstand zu anderen
+  Abzweigungen ≥ 10 Punkte, Winkel 50–110° zur Mutterröhre); Zufallsweg mit einer Krümmung, die alle 10–30 Schritte
+  neu gewürfelt wird (±0,06 rad/Block). ≈ 30 % Verbindungsröhren lenken auf einen Punkt einer anderen Röhre (25–80
+  Blöcke weg) und enden dort.
+- **Bosskammer am Ende einer Röhre:** Kandidaten = Röhrenenden (keine Verbindungsröhren) mit Weg ≥ 80 vom Eingang,
+  gemischt. Röhre auf die nächste Achse drehen (≤ 0,1 rad/Block), 12 Blöcke gerade, Kammer 17 dahinter. Dann ist der
+  Eingang achsparallel und eine Siegelwand (2 Lagen, Kammerbasalt drumherum) einfach. Abstand aller anderen Röhren zur
+  Kammer ≥ Radius + 3 + Röhrenradius. Der Weg dorthin (`main`) trägt die Pflicht-Hindernisse (Spalten).
+- **Räume:** zuerst 2–4 Durchgangshallen (eigene Röhre ±15 Punkte freistellen, sonst passen sie nie), dann Räume
+  an Röhrenenden (Röhre bis zur Raumwand kürzen; passt es nicht, bis 12 Blöcke zurück versuchen). Abstand Raummitte
+  zu fremden Röhrenpunkten ≥ halbe Größe × 1,42 + Röhrenradius + 1,5. Spawner bis zur Mindestzahl zuerst. Räume mit
+  Tür in der Rückwand nur an Röhrenenden; in Hallen Kisten an die Seitenwand (die Röhre läuft längs).
+- Mindestzahlen über viele Seeds messen und an den häufigsten Fehlern lockern (Diagnose-Test vorübergehend, nicht
+  committen). Ziel: praktisch jeder Seed gültig.
+- Kisten: `StructurePiece.createChest(level, box, random, pos, lootKey, state)`. Spawner: `Blocks.SPAWNER` setzen,
+  dann `SpawnerBlockEntity#setEntityId(type, random)`. Eigene Mobs ohne Spawn-Placement spawnen aus Spawnern auch im
+  Licht (nur nicht auf „Friedlich“). Mobs im Vakuum: `canBreatheUnderwater()` → true (dann lässt `Air` sie in Ruhe).
+- Geplante Ticks gehen im Worldgen (`level.scheduleTick`), z. B. eine Wand, die auf Spieler wartet, ohne Block-Entity.
+- Rätsel mit Redstone: Drahtzustände (`EAST_REDSTONE` …) beim Setzen selbst angeben; Holz-Druckplatte → Draht →
+  Eisentür funktioniert, eine Platte direkt neben der Tür wäre zu einfach.
+
+## Platzierung
+
+- `random_spread`: Abstand nach Biom-Anteil wählen (nur Startpunkte im passenden Biom werden gebaut: bei 30 % Mare
+  88 Chunks für ≈ einen je 2.500²). Polgebiete o. Ä. in `findGenerationPoint` ausschließen.
+- „Der erste nahe am Nullpunkt“: zweites `structure_set` mit `concentric_rings` (`count` 3, `spread` 3, `distance` d → Ring
+  bei 4d ± 1,25d Chunks; `preferred_biomes` verschiebt den Punkt bis 112 Blöcke ins Biom).
+
+## Prüfen
+
+1. JUnit am Plan: Reichweite, Mindestzahlen, Regeln (Bosskammer am Röhrenende, keine Tür-Räume als Halle) und
+   **Abwechslung** (Richtungen der Bosskammer, Anteil Hallen/Kreuzungen) über 300 Seeds.
+2. Server (Skill `server-tests-263`): `execute in spacers:moon run locate structure spacers:<id>`, Gebiet
+   `forceload add` (zwei Rechtecke, ≤ 256 Chunks je Befehl), `save-all flush`, dann
+   `python3 tools/structure_map.py run/server/world/dimensions/spacers/moon/region <x> <z> <boden> 118 build/map.png`
+   und das Bild ansehen. Einzelne Blöcke: `tools/mca.py` (`World(dir).block(x, y, z)`; Paletten in 26.3 als
+   `{'id':…, 'properties':…}`). Kisten: `data get block` (LootTable), Rätsel: Item per `summon` auf die Platte.
+3. Client (Skill `headless-client`): Überleben mit Anzug, Bilder von Eingang, Röhre, Räumen; Mechaniken wie Sprung über
+   Spalten mit `xdotool keydown ctrl w … space` und Gegenprobe (Mond-Modifikatoren per `attribute … modifier remove`).
+   Nachtsicht (`effect give … night_vision`) für Formbilder, ohne für Licht.
