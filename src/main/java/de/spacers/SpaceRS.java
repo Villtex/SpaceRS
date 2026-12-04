@@ -5,12 +5,14 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import de.spacers.ship.AssistPayload;
+import de.spacers.ship.CelestialBody;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.ShipCommands;
 import de.spacers.ship.ShipSync;
 import de.spacers.ship.Shipyard;
 import de.spacers.ship.ShipsPayload;
+import de.spacers.ship.TransitionPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -22,6 +24,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 
 @Mod(SpaceRS.MODID)
 public class SpaceRS {
@@ -30,10 +33,13 @@ public class SpaceRS {
 
     public SpaceRS(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener((RegisterTicketControllersEvent e) -> e.register(Shipyard.TICKETS));
+        // server only for now; the client needs the bodies to draw them (Teil 9)
+        modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC));
         Content.register(modEventBus);
         modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1")
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
                 .playToClient(PilotPayload.TYPE, PilotPayload.CODEC)
+                .playToClient(TransitionPayload.TYPE, TransitionPayload.CODEC)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)
                 .playToServer(SteerPayload.TYPE, SteerPayload.CODEC, SteerPayload::handle));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ShipCommands.register(e.getDispatcher()));

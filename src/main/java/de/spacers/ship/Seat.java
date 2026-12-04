@@ -50,6 +50,11 @@ public class Seat extends Entity {
         player.startRiding(seat);
     }
 
+    /** Position of the cockpit block (shipyard position on a ship); server only. */
+    @Nullable BlockPos cockpit() {
+        return cockpit;
+    }
+
     /** The ship this seat's cockpit is on; server only. */
     @Nullable Ship ship() {
         return cockpit == null || !(level() instanceof ServerLevel level) ? null : Shipyard.shipAt(level, cockpit.getX() + 0.5, cockpit.getZ() + 0.5);

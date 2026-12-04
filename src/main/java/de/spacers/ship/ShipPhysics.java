@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -33,8 +34,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class ShipPhysics {
     /** Seconds per tick. */
     static final double TICK = 0.05;
-    static final double GRAVITY = 9.81;
-    // shortcut: vanilla-style drag per tick (terminal speed ~1.2 blocks/tick, below Ship.isJump); real air per planet in Teil 8
+    // shortcut: vanilla-style drag per tick in Earth's air (terminal speed ~1.2 blocks/tick, below Ship.isJump), scaled by air density
     static final double DRAG = 0.98;
     /** Speed kept per tick while resting on the ground. */
     static final double GROUND_FRICTION = 0.5;
@@ -75,6 +75,20 @@ public final class ShipPhysics {
     }
 
     private ShipPhysics() {}
+
+    /** Gravity on ships in this dimension, m/s^2: its {@link CelestialBody}'s; none in system space. */
+    static double gravity(Level level) {
+        CelestialBody body = CelestialBody.of(level);
+        return body == null ? 0 : body.gravity();
+    }
+
+    /** Speed kept per tick at height y: the body's air, thinning from build height to nothing at its space boundary. */
+    static double drag(Level level, double y) {
+        CelestialBody body = CelestialBody.of(level);
+        if (body == null) return 1;
+        double thin = body.spaceBoundary().map(top -> Math.clamp((top - y) / (top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);
+        return 1 - (1 - DRAG) * body.airDensity() * thin;
+    }
 
     static double density(BlockState state) {
         return DENSITY.getOrDefault(state.getSoundType(), DEFAULT_DENSITY);
@@ -150,7 +164,7 @@ public final class ShipPhysics {
         int lift = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
         boolean grounded = lift == 0 && ship.assist() && ship.drift().y == 0
                 && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05;
-        double weight = grounded ? 0 : GRAVITY * mass;
+        double weight = grounded ? 0 : gravity(level) * mass;
         double[] force = new double[6];
         // each ship axis holds its share of the weight (all of it on the up axis while level)
         axis(force, fwd, Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), ship.assist(), dot(v, fwd),
@@ -225,14 +239,15 @@ public final class ShipPhysics {
         if (rigid.mass() <= 0 || body.boxes().isEmpty()) return ship;
         Vector3dc com = rigid.centreOfMass();
         rigid.clearForces();
-        rigid.applyForce(new Vector3d(0, -GRAVITY * rigid.mass(), 0), new Vector3d());
+        rigid.applyForce(new Vector3d(0, -gravity(level) * rigid.mass(), 0), new Vector3d());
+        double drag = drag(level, ship.pose().y());
         if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, control);
         Vector3d a = rigid.acceleration().mul(TICK * TICK);
-        Vec3 v = ship.drift().add(a.x, a.y, a.z).scale(DRAG);
+        Vec3 v = ship.drift().add(a.x, a.y, a.z).scale(drag);
         if (v.length() > MAX_SPEED) v = v.scale(MAX_SPEED / v.length());
         Vector3d alpha = rigid.angularAcceleration(ship.pose().rot());
         Vector3d spin = new Vector3d(ship.spin().x, ship.spin().y, ship.spin().z)
-                .add(Math.toDegrees(alpha.x) * TICK * TICK, Math.toDegrees(alpha.y) * TICK * TICK, Math.toDegrees(alpha.z) * TICK * TICK).mul(DRAG);
+                .add(Math.toDegrees(alpha.x) * TICK * TICK, Math.toDegrees(alpha.y) * TICK * TICK, Math.toDegrees(alpha.z) * TICK * TICK).mul(drag);
         // spin past what the wheel steers to, the cap that keeps riders carried (Ship.isJump: 10 degrees)
         if (spin.length() > 3 * MAX_TURN) spin.mul(3 * MAX_TURN / spin.length());
 

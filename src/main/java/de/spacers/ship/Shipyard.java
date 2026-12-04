@@ -162,14 +162,39 @@ public final class Shipyard {
         ShipyardData.get(level).remove(ship.plot());
     }
 
+    /**
+     * Moves the ship's blocks into a free plot of the shipyard of {@code to} (another dimension) and the ship with them,
+     * at {@code pose}. The whole box moves, air too, so nothing already lying in the new plot (terrain) joins the ship.
+     */
+    public static Ship transfer(ServerLevel from, Ship ship, ServerLevel to, Pose pose) {
+        ShipyardData target = ShipyardData.get(to);
+        int plot = target.freePlot();
+        BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, ship.anchor().getY(), YARD);
+        BlockPos offset = anchor.subtract(ship.anchor());
+        Ship moved = new Ship(plot, anchor, ship.min().offset(offset), ship.max().offset(offset), pose, ship.spin(), ship.drift(),
+                ship.held(), ship.assist());
+        forceChunks(to, moved, true);
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) copy(from, p, to, p.offset(offset), Rotation.NONE);
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max()))
+            if (!from.getBlockState(p).isAir()) from.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        forceChunks(from, ship, false);
+        ShipyardData.get(from).remove(ship.plot());
+        target.put(moved);
+        return moved;
+    }
+
     private static void copy(ServerLevel level, BlockPos from, BlockPos to, Rotation rotation) {
-        BlockState state = level.getBlockState(from).rotate(rotation);
-        BlockEntity be = level.getBlockEntity(from);
-        CompoundTag tag = be == null ? null : be.saveWithFullMetadata(level.registryAccess());
-        level.setBlock(to, state, FLAGS);
+        copy(level, from, level, to, rotation);
+    }
+
+    private static void copy(ServerLevel fromLevel, BlockPos from, ServerLevel toLevel, BlockPos to, Rotation rotation) {
+        BlockState state = fromLevel.getBlockState(from).rotate(rotation);
+        BlockEntity be = fromLevel.getBlockEntity(from);
+        CompoundTag tag = be == null ? null : be.saveWithFullMetadata(fromLevel.registryAccess());
+        toLevel.setBlock(to, state, FLAGS);
         if (tag == null) return;
-        BlockEntity copy = BlockEntity.loadStatic(to, state, tag, level.registryAccess());
-        if (copy != null) level.setBlockEntity(copy);
+        BlockEntity copy = BlockEntity.loadStatic(to, state, tag, toLevel.registryAccess());
+        if (copy != null) toLevel.setBlockEntity(copy);
     }
 
     private static void forceChunks(ServerLevel level, Ship ship, boolean add) {

@@ -36,14 +36,15 @@ public final class ShipSync {
             Pose last = data.lastPoses.put(ship.plot(), ship.pose());
             if (last != null && !last.equals(ship.pose())) carry(level, ship, last);
         }
+        Space.tick(level, data);
         data.lastPoses.keySet().removeIf(id -> data.get(id) == null);
         data.controls.forEach((id, c) -> {
             Ship ship = data.get(id);
             if (ship == null) return;
             ShipPhysics.Body body = data.body(level, ship);
-            double lift = body.thrust()[Direction.UP.ordinal()];
+            double lift = body.thrust()[Direction.UP.ordinal()], weight = body.rigid().mass() * ShipPhysics.gravity(level);
             PacketDistributor.sendToPlayer(c.pilot(), new PilotPayload(ShipPhysics.fuel(level, body),
-                    body.tanks().size() * FuelTankBlockEntity.CAPACITY, (float) (lift / (body.rigid().mass() * ShipPhysics.GRAVITY))));
+                    body.tanks().size() * FuelTankBlockEntity.CAPACITY, weight > 0 ? (float) (lift / weight) : Float.POSITIVE_INFINITY));
         });
         data.controls.clear();
         if (data.changed) {

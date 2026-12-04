@@ -3,6 +3,7 @@ package de.spacers.client;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.ship.PilotPayload;
+import de.spacers.ship.TransitionPayload;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -30,6 +31,7 @@ public class SpaceRSClient {
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> {
             e.register(ShipsPayload.TYPE, ClientShips::receive);
             e.register(PilotPayload.TYPE, ShipHud::receive);
+            e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new));
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
@@ -40,8 +42,10 @@ public class SpaceRSClient {
             e.register(ShipHud.ROLL_LEFT);
             e.register(ShipHud.ROLL_RIGHT);
         });
-        modBus.addListener((RegisterGuiLayersEvent e) ->
-                e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ship_hud"), ShipHud::render));
+        modBus.addListener((RegisterGuiLayersEvent e) -> {
+            e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ship_hud"), ShipHud::render);
+            e.registerAboveAll(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "transition"), ShipHud::renderFade);
+        });
         modBus.addListener((RegisterFluidModelsEvent e) -> e.register(new FluidModel.Unbaked(
                 new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_still"), false),
                 new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_flow"), false), null,

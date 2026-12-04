@@ -7,6 +7,8 @@ import de.spacers.ship.AssistPayload;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.Seat;
+import de.spacers.ship.TransitionPayload;
+import net.minecraft.util.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -38,7 +40,22 @@ public final class ShipHud {
 
     private static PilotPayload last = new PilotPayload(0, 0, 0);
 
+    /** Fade after a dimension change ({@link TransitionPayload}): white, gone after this many ms. */
+    private static final long FADE_MS = 1500;
+    private static long fadeStart = -FADE_MS;
+
     private ShipHud() {}
+
+    static void receiveTransition(TransitionPayload payload, IPayloadContext context) {
+        fadeStart = Util.getMillis();
+    }
+
+    static void renderFade(GuiGraphicsExtractor g, DeltaTracker delta) {
+        long t = Util.getMillis() - fadeStart;
+        if (t >= FADE_MS) return;
+        int alpha = (int) (255 * (1 - (double) t / FADE_MS));
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24 | 0xFFFFFF);
+    }
 
     static void receive(PilotPayload payload, IPayloadContext context) {
         last = payload;
@@ -75,7 +92,7 @@ public final class ShipHud {
         row(g, font, x, ry, "hud.spacers.speed", String.format("%.1f m/s", speed), TEXT);
         row(g, font, x, ry += ROW, "hud.spacers.altitude", String.format("%.0f m", e.cur.y()), TEXT);
         float twr = last.thrustToWeight();
-        row(g, font, x, ry += ROW, "hud.spacers.twr", String.format("%.2f", twr), twr > 1 ? GREEN : RED);
+        row(g, font, x, ry += ROW, "hud.spacers.twr", Float.isInfinite(twr) ? "∞" : String.format("%.2f", twr), twr > 1 ? GREEN : RED);
 
         ry += ROW;
         g.text(font, Component.translatable("hud.spacers.fuel"), x + 5, ry, MUTED, false);

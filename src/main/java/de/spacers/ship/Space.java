@@ -1,0 +1,100 @@
+package de.spacers.ship;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.joml.Vector3d;
+
+import de.spacers.SpaceRS;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Ships changing dimension (docs/ENTWURF.md 6.2, 6.4): above a planet's space boundary into system space, over the
+ * point of the planet's sphere that matches their x/z; into a planet's atmosphere sphere in system space down into the
+ * planet's dimension at the matching x/z. The ship keeps its turn and velocity; passengers and cargo come along.
+ */
+public final class Space {
+    /** Arrival this far outside the atmosphere sphere, or below the space boundary, so a ship does not flip straight back. */
+    static final double MARGIN = 30;
+
+    private record Move(Ship ship, ServerLevel to, Pose pose) {}
+
+    private Space() {}
+
+    /** After the ships of {@code level} moved this tick: send those past a boundary to their new dimension. */
+    static void tick(ServerLevel level, ShipyardData data) {
+        Registry<CelestialBody> bodies = CelestialBody.all(level);
+        List<Move> moves = new ArrayList<>();
+        if (level.dimension() == CelestialBody.SYSTEM) {
+            for (CelestialBody body : bodies) {
+                ServerLevel to = body.dimension().map(level.getServer()::getLevel).orElse(null);
+                if (to == null || body.atmosphere() <= 0) continue;
+                Vector3d centre = body.centre(bodies);
+                for (Ship ship : data.all()) {
+                    Vector3d d = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z()).sub(centre);
+                    if (d.length() >= body.atmosphere()) continue;
+                    double[] xz = SphereMap.toSurface(d, body.circumference());
+                    double y = body.spaceBoundary().orElse(to.getMaxY()) - MARGIN;
+                    moves.add(new Move(ship, to, new Pose(xz[0], y, xz[1], ship.pose().rot())));
+                }
+            }
+        } else {
+            CelestialBody body = CelestialBody.of(level);
+            ServerLevel to = level.getServer().getLevel(CelestialBody.SYSTEM);
+            if (body == null || body.spaceBoundary().isEmpty() || to == null) return;
+            for (Ship ship : data.all()) {
+                if (ship.pose().y() <= body.spaceBoundary().get()) continue;
+                Vector3d at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference())
+                        .mul(body.atmosphere() + MARGIN).add(body.centre(bodies));
+                moves.add(new Move(ship, to, new Pose(at.x, at.y, at.z, ship.pose().rot())));
+            }
+        }
+        for (Move m : moves) move(level, m.ship, m.to, m.pose);
+    }
+
+    /** Moves the ship, everything riding it and its pilots to {@code pose} in {@code to}. */
+    static void move(ServerLevel from, Ship ship, ServerLevel to, Pose pose) {
+        List<Entity> riders = new ArrayList<>();
+        List<Seat> seats = new ArrayList<>();
+        for (Entity e : from.getEntities((Entity) null, ship.rideArea(ship.pose()), e -> !e.isPassenger())) {
+            if (!ship.carries(ship.toYard(ship.pose(), e.position()))) continue;
+            if (e instanceof Seat seat) seats.add(seat);
+            else riders.add(e);
+        }
+
+        // load the arrival area first (the short pause is allowed, docs/ENTWURF.md 10 #9)
+        ChunkPos centre = ChunkPos.containing(BlockPos.containing(pose.x(), pose.y(), pose.z()));
+        int r = (ship.reach() >> 4) + 1;
+        to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, centre, r + 1);
+        for (int cx = -r; cx <= r; cx++) for (int cz = -r; cz <= r; cz++) to.getChunk(centre.x() + cx, centre.z() + cz);
+
+        Ship moved = Shipyard.transfer(from, ship, to, pose);
+        Vec3 offset = Vec3.atLowerCornerOf(moved.anchor().subtract(ship.anchor()));
+        for (Entity e : riders) {
+            if (e instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new TransitionPayload());
+            Vec3 at = moved.toWorld(pose, ship.toYard(ship.pose(), e.position()).add(offset));
+            e.teleport(new TeleportTransition(to, at, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
+        }
+        for (Seat seat : seats) {
+            BlockPos cockpit = seat.cockpit();
+            if (cockpit == null || !(seat.getFirstPassenger() instanceof ServerPlayer pilot)) continue;
+            BlockPos now = cockpit.offset(moved.anchor().subtract(ship.anchor()));
+            PacketDistributor.sendToPlayer(pilot, new TransitionPayload());
+            pilot.stopRiding();
+            Vec3 at = moved.toWorld(pose, Vec3.atCenterOf(now));
+            pilot.teleport(new TeleportTransition(to, at, Vec3.ZERO, pilot.getYRot(), pilot.getXRot(), TeleportTransition.DO_NOTHING));
+            Seat.sitDown(to, now, to.getBlockState(now).getValue(CockpitBlock.FACING), pilot);
+        }
+        SpaceRS.LOGGER.info("Ship {} moved from {} to {} as ship {} at {}", ship.plot(), from.dimension().identifier(),
+                to.dimension().identifier(), moved.plot(), pose);
+    }
+}
