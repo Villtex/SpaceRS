@@ -3,7 +3,7 @@ name: ship-physics
 description: Beim Arbeiten an der Physik und Steuerung der Schiffe von SpaceRS benutzen – Starrkörper (Masse, Schwerpunkt, Trägheitstensor, Kräfte an Positionen), Schwerkraft, Luftwiderstand, Drehung um den Schwerpunkt, Kollision Schiff gegen Gelände, Körper neu bauen bei Blockänderung, Fall/Landung am Server messen; Steuerstand/Sitz, Triebwerke, Treibstofftanks, Schubverteilung, Flugassistent, Kreisel, Piloten-HUD, Flug am Testclient steuern. Greift in Teil 6 (Schub, Triebwerke, Flugassistent), 7 (sechs Freiheitsgrade, Quaternion-Lage, Kreisel je Achse), 8/9 (Weltraum ohne Schwerkraft/Luft).
 ---
 
-# Schiffsphysik und Steuerung (Stand Teil 7)
+# Schiffsphysik und Steuerung (Stand Teil 9)
 
 Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `ship-riding`.
 
@@ -85,6 +85,14 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
 - `Ship.carry` setzt Passagiere mit (`positionRider` + Gierwinkel), sonst hinkt der Pilot im Client einen Tick nach.
 - Assistent am Boden: Abwärtsprobe `collide(…, (0,-0.05,0))`, dann kein Schweben (sonst Verbrauch im Stand).
 - Grenzen: `MAX_SPEED` 1,5 Blöcke/Tick, Drehung ≤ 6°/Tick (Betrag des Vektors) – beide unter `Ship.isJump` (2 Blöcke, 10° Winkel zwischen den Quaternionen).
+- **Reiseantrieb (Teil 9):** `Ship.travel` (Taste B → `AssistPayload(true)`, HUD-Zeile „TRAVEL“);
+  `ShipPhysics.travelling` = an, im Systemraum und `Space.bodyMotion == null`. Dann `TRAVEL_BOOST` (×10) auf
+  Triebwerksschub **und** Kreisel-Drehmoment (sonst reißt der verstärkte Schub das Schiff um ≈ 70° hoch), Verbrauch
+  durch denselben Faktor geteilt (sonst 32.000 mB in 20 s leer); Grenze `TRAVEL_SPEED` 10 statt `MAX_SPEED`. Am Rand
+  eines Mitnahme-Bereichs kappt der normale `MAX_SPEED` sofort. Über 10 bleibt der Pilot zurück (`docs/TODO.md`).
+- Chunk-Last messen: vorübergehend in `ShipSync.tick` alle 20 Ticks `getChunkSource().getLoadedChunksCount()`,
+  `getServer().getCurrentSmoothedTickTime()` loggen (nie committen), `grep MEASURE` im Server-Log. Teil 9: Ruhe
+  ≈ 3.445 Chunks/3 ms, 10 Blöcke/Tick mit Pilot ≈ 5.070 Chunks/6,5–10 ms (Sichtweite 8).
 - Fallen: ein Triebwerk außerhalb `min..max` zählt nicht (Schiff wächst nicht mit) – zum Testen Deck-Blöcke ersetzen.
 
 ### Prüfen
@@ -96,3 +104,6 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   `xdotool mousedown 3; mouseup 3` → sitzt. Fliegen mit `xdotool keydown space` / `w` / `a` / `ctrl` … `keyup`,
   dazwischen `spacers ship list`. `F5` für die Außenansicht. Schweben verbraucht ≈ 6 mB/Tick (52-t-Testschiff):
   ein Client-Neustart dauert länger, vorher Tank füllen.
+- **Hinsetzen klappt nicht von oben auf dem Steuerstand:** von hinten nähern (`tp Dev <x> <y+1> <z+1> 180 50` bei
+  Steuerstand nach Norden), dann Rechtsklick. Verbinden ohne quickPlay: Multiplayer → Direct Connection → „localhost“;
+  am Server vorher `whitelist off`.

@@ -149,10 +149,15 @@ Nach Thema; erledigte Punkte löschen.
 - Aus der Overworld sieht man die anderen Körper nicht (nur Sterne über der Bauhöhe); Sonne/Mond von Vanilla bleiben.
 - Mitnahme durch einen Körper: verlässt ein Schiff dessen Bereich (2 × Atmosphäre), fällt die Bahngeschwindigkeit
   (≤ 0,6 Blöcke/Tick) ohne Ausgleich weg; ein festgehaltenes Schiff (`hold`) wird nicht mitgenommen.
-- Reiseantrieb verzehnfacht Schub und Verbrauch der vorhandenen Triebwerke (kein eigener Block, kein Aufladen);
+- Reiseantrieb verzehnfacht Schub der vorhandenen Triebwerke und des Kreisels bei gleichem Verbrauch (kein eigener Block);
   am Rand eines Mitnahme-Bereichs wird die Geschwindigkeit sofort auf 1,5 Blöcke/Tick gekappt. Eigener Block,
   Anzeige der Flugziele und Autopilot gehören zu Navigation (Entwurf 7).
 - Spieler auf einem fahrenden Schiff (> 1 Block/Tick) sind von Vanillas „moved too quickly“ ausgenommen (sonst setzt
   der Server einen ruckelnden Client neben das Schiff zurück); der Server sieht stehende Mitfahrer bis zu ≈ 3 Ticks
   hinter dem Schiff. Beim Dimensionswechsel mit > 1 Block/Tick kann ein stehender Spieler (nicht der Pilot) dadurch
   außerhalb des Kastens liegen und zurückbleiben – nicht geprüft.
+  Die Ausnahme gilt im ganzen Bereich (Schiffskasten + 5 Ticks Weg): ein veränderter Client kann dort beliebig weit
+  springen. Besser: Prüfung behalten und nur die Schiffsbewegung zur erlaubten Strecke addieren.
+- Über 10 Blöcke/Tick nicht geprüft: Bei per Befehl gesetzter Drift von 20 und 50 Blöcken/Tick (festgehaltenes Schiff)
+  blieb der sitzende Pilot zurück. Der Reiseantrieb kappt bei 10; wer schneller will (Navigation, Entwurf 7), muss das
+  Mitnehmen des Piloten bei hoher Geschwindigkeit zuerst lösen.

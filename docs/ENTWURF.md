@@ -342,3 +342,9 @@ gebaut wird; korrigierbar.
   Winkelgröße), bis seine sichtbare Seite vor der Fernebene liegt, ohne Tiefe zu schreiben, von fern nach nah gezeichnet;
   Platzhalter = Farbe mit Sonnenlicht, Sterne als feste Punkte. Overworld-Himmel und -Nebel werden über der Bauhöhe
   bis zur Weltraumgrenze linear schwarz, die Sterne heller (Positions-Ebene der Vanilla-Umgebungsattribute).
+- **Reiseantrieb (04.12.2026, Teil 9):** Taste B schaltet ihn je Schiff um (gespeichert). Wirkt nur im Systemraum
+  außerhalb aller Mitnahme-Bereiche: Schub der Triebwerke und Kreisel × 10 bei gleichem Verbrauch, Höchstgeschwindigkeit
+  10 Blöcke/Tick (200 m/s) statt 1,5. Grenze nach Messung: bei 10 Blöcken/Tick ≈ 5.070 geladene Chunks und 6,5–10 ms je
+  Tick (Ruhe: ≈ 3.445 Chunks, ≈ 3 ms), Pilot und Mitfahrer bleiben auf dem Schiff. Dafür erkennt die Sprung-Erkennung
+  (Teleport statt Mitfahren) Sprünge nach der Schiffsgeschwindigkeit (2 + 3 × Drift Blöcke), und Spieler nahe einem
+  Schiff mit > 1 Block/Tick sind von Vanillas Bewegungsprüfung („moved too quickly“) ausgenommen.

@@ -14,6 +14,10 @@ eine Positions-Ebene der Vanilla-Umgebungsattribute (Mixin in `EnvironmentAttrib
 
 **Spec:** `docs/ENTWURF.md` 6.3, 6.5, 6.7; Steckbriefe `docs/planeten/*.md` (freigegeben 04.12.2026).
 
+## Stand
+
+Alle Tasks erledigt (04.12.2026); Ergebnis und Messwerte im Status von `docs/PLAN.md`, Teil 9.
+
 ## Teilung
 
 - **9a** Körper, Umläufe, Mitnehmen, Darstellung, Sterne, Overworld-Himmel.

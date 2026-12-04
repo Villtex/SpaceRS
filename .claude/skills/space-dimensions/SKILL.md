@@ -3,7 +3,7 @@ name: space-dimensions
 description: Beim Arbeiten an Dimensionen und Himmelskörpern von SpaceRS benutzen – Systemraum (spacers:system), Datapack-Format der Himmelskörper (celestial_body), Weltraumgrenze, Abbildung x/z ↔ Kugel, Dimensionswechsel mit Schiff, Passagieren und Pilot, Schwerkraft/Luft je Dimension, leere Chunks nicht speichern, Dimension-JSON in 26.3. Greift in Teil 8, 9 (Darstellung, Umläufe, Reisen), 10/13 (neue Planeten-Dimensionen), 11 (Schwerkraft für Lebewesen).
 ---
 
-# Systemraum, Himmelskörper, Dimensionswechsel (Stand Teil 8)
+# Systemraum, Himmelskörper, Dimensionswechsel (Stand Teil 9)
 
 Neue Planeten nur mit freigegebenem Steckbrief (`docs/planeten/<name>.md`, CLAUDE.md). Werft: Skill `ship-shipyard`;
 Physik: `ship-physics`; Mitfahren: `ship-riding`.
@@ -14,7 +14,11 @@ Physik: `ship-physics`; Mitfahren: `ship-riding`.
 |---|---|
 | `data/spacers/dimension_type/space.json`, `dimension/system.json` | Systemraum: Höhe −64…320, `skybox: none`, schwarzer `sky_color`/`fog_color`, `has_fixed_time`; Generator `minecraft:flat` mit `layers: []`, Biom `the_void` |
 | `data/spacers/spacers/celestial_body/<id>.json` | Himmelskörper (Registry `spacers:celestial_body`, Pfad = `data/<ns>/<registry-namespace>/<registry-name>/`) |
-| `ship/CelestialBody` | Record + Codec; `SYSTEM` (Dimension), `all(level)`, `of(level)` (Körper der Dimension), `centre(registry)` |
+| `ship/CelestialBody` | Record + Codec; `SYSTEM` (Dimension), `all(level)`, `of(level)` (Körper der Dimension), `centre(registry, zeit)` (Eltern rekursiv, Tiefe ≤ 8) |
+| `SphereMap.orbit(d, period, phase, t)` | Umlauf: Winkel = phase° + 360°·(t mod period)/period, Lage (d·cos, 0, −d·sin) = von oben gegen den Uhrzeigersinn (JUnit `OrbitTest`; Tests ohne Minecraft-Klassen, sonst `NoClassDefFoundError` datafixers) |
+| `Space.bodyMotion(level, pose)` | Mitnahme: innerster Körper, in dessen `INFLUENCE` (2) × Atmosphäre (sonst Radius) die Lage liegt → `centre(t+1) − centre(t)`; `ShipyardData.tickMotion` addiert das freien Schiffen; `null` = freier Raum |
+| `client/SystemRenderer` | Körper und Sterne im Systemraum (unten „Darstellung“) |
+| `mixin/EnvironmentAttributeSystemMixin` | Himmel: Positions-Ebene in `addDynamicLayers` (unten) |
 | `ship/SphereMap` | reine Mathematik (JUnit `SphereMapTest`): `toSphere(x, z, umfang)` → Richtung, `toSurface(dir, umfang)` → {x, z}. Länge = x (läuft um), Breite = −z (Norden = +y), z auf ±Umfang/4 abgeschnitten |
 | `ship/Space` | `tick(level, data)` nach der Physik (aus `ShipSync.tick`): über `space_boundary` → Systemraum; im Systemraum in der Atmosphärenkugel → Dimension des Körpers. `move(from, ship, to, pose)` = Umzug |
 | `Shipyard.transfer(from, ship, to, pose)` | ganzer Kasten `min..max` (auch Luft) in freien Platz der Zieldimension; neue Schiffs-ID = Platz |
@@ -28,10 +32,30 @@ Physik: `ship-physics`; Mitfahren: `ship-riding`.
 { "dimension": "minecraft:overworld", "parent": "spacers:sun", "distance": 50000, "radius": 2000,
   "atmosphere": 2200, "gravity": 9.81, "air_density": 1.0, "space_boundary": 1000, "circumference": 100000 }
 ```
-Nur `radius` ist Pflicht. Ohne `dimension` nur sichtbar (Sonne). Neue Felder optional anhängen (`optionalFieldOf`),
+Teil 9 dazu: `"period": 864000` (Ticks, Echtzeit-Stunden · 72.000; 0 = steht), `"phase": 0` (Grad),
+`"color": "#3C6FB4"` (`ExtraCodecs.STRING_RGB_COLOR`), `"ring": 6200` (Außenradius, Saturn). Nur `radius` ist Pflicht. Ohne `dimension` nur sichtbar (Sonne). Neue Felder optional anhängen (`optionalFieldOf`),
 damit alte Dateien laden. Registry registriert in `SpaceRS` über `NewDatapackRegistryEvent.worldRegistry(key, codec)`
-(nur Server); für die Darstellung (Teil 9) `worldRegistry(key, codec, networkCodec)` → beim Client über
-`ClientPacketListener.registryAccess()`.
+mit `networkCodec` (= `CODEC`) → beim Client über `level.registryAccess().lookup(KEY).orElse(null)` (fremder
+Server ohne Registry: nichts zeichnen).
+
+## Darstellung (`SystemRenderer`, Teil 9)
+
+- `ExtractLevelRenderStateEvent`: Mitten relativ zur Kamera zu `gameTime + partialTick`, fern → nah sortiert.
+  `SubmitCustomGeometryEvent`: eigener `RenderType.create(name, RenderSetup.builder(RenderPipelines.DEBUG_QUADS)
+  .createRenderSetup())` – Position+Farbe, kein Nebel, **schreibt keine Tiefe**, Tiefentest GREATER_EQUAL (Reverse-Z),
+  unsortiert → die Reihenfolge der Vertices ist die Malreihenfolge. Vor `ShipRenderer.submit`, damit Schiffe davor liegen.
+- Körper liegen 10.000e Blöcke weit, weit hinter `cameraRenderState.depthFar`: zur Kamera hin um
+  `s = min(1, 0,9·far / reach)` verkleinern (Winkelgröße bleibt), `reach = √(d² − r²)` (sichtbare Kappe) bzw. `d + ring`.
+- Nur zur Kamera zeigende Vierecke (eins reicht, sonst Lücken am Rand); Licht = 0,08 + 0,92·max(0, n·zur Sonne).
+  Unter 24 Längen-Segmenten wirkt die Sonne eckig. Ring: hintere Hälfte vor, vordere nach der Kugel.
+
+## Himmel (Umgebungsattribute)
+
+- Vanilla-Biom-Ebenen (`the_void`) färben auch den Systemraum blau → Mixin in die private statische
+  `EnvironmentAttributeSystem.addDynamicLayers(Builder, Level)` (TAIL), `builder.addPositionalLayer(attr, (v, pos, w) -> …)`:
+  `SKY_COLOR`/`FOG_COLOR` · (1 − t), `STAR_BRIGHTNESS` max(v, t), t = (y − maxY)/(Grenze − maxY); im Systemraum t = 1.
+  Layer-Typ `EnvironmentAttributeLayer.Positional<T>` = `(wert, Vec3 pos, biome) -> neu`; Farben sind
+  `org.joml.Vector3fc` (neu als `Vector3f` zurückgeben), Sterne `Float` (Lambda dafür casten).
 
 ## Umzug (`Space.move`)
 
@@ -54,6 +78,9 @@ damit alte Dateien laden. Registry registriert in `SpaceRS` über `NewDatapackRe
 - Client (Skill `headless-client`): Schiff mit Triebwerken bei y 300 bauen (über der Bauhöhe geht `setblock` nicht),
   Pilot setzen, `spacers ship move <id> x 960.5 z` (Spieler werden mitteleportiert), `xdotool keydown space`.
   Im All bremst ein Schiff nur mit Schub gegen die Flugrichtung; Geschwindigkeit dort per `drift` setzen.
+- Lage eines Körpers für Tests: `time query gametime`, dann `centre` mit Python nachrechnen (Erde:
+  `50000·cos(2π t/864000)`, `−50000·sin(…)`), Schiff mit `move` daneben; Mitnahme = Abstand zur Mitte bleibt gleich.
+- Screenshots: Festhalten (`hold`), sonst fällt der Spieler beim `tp` vom fahrenden Floß.
 - Gradle im frischen Container: Maven Central antwortet bei vielen parallelen Downloads 429 → einmal
   `./gradlew build --no-parallel --max-workers=1` (nach kurzer Pause), danach normal.
 

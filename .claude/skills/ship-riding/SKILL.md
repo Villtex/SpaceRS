@@ -3,7 +3,7 @@ name: ship-riding
 description: Beim Arbeiten an Entities auf Schiffen von SpaceRS benutzen – Kollision von Spielern, Mobs und Items mit Schiffsblöcken, Mitfahren und Mitdrehen, Bewegungsprüfung des Servers („moved wrongly“, Flug-Kick), Position auf dem Schiff beim Aus-/Einloggen, Setzen gegen Entities, Zittern messen. Greift in Teil 4 (Mitfahren), 5 (Physik, Schiff gegen Gelände), 6 (Steuerstand), 7 (Rollen/Nicken mit Passagieren), 8 (Dimensionswechsel mit Passagieren).
 ---
 
-# Entities auf Schiffen (Stand Teil 4)
+# Entities auf Schiffen (Stand Teil 9)
 
 Grundsatz: Entities leben in der **Welt**, nur die Blöcke in der Werft. Schiffsblöcke werden je Bewegung in
 Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity um die Lageänderung eines Ticks.
@@ -41,6 +41,12 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
   ein Kasten schon steckt → fällt durch. Hat nur das Deck (Werft-y) gestoppt: Welt-x/z behalten, Höhe so wählen, dass
   der Abstand entlang der Deck-Normalen stimmt (`(result.y − up.x·mx − up.z·mz)/up.y`), mit einem zweiten `collide`
   prüfen → Vanilla sieht eine normale Landung, kein Rutschen; ab 60° Neigung rutscht es.
+- **Sprung oder Mitfahren** (`Ship.isJump(from, to)`, Server `ShipSync` und Client `ClientShips`): Sprung, wenn die
+  Lage mehr als `2 + 3·|drift|` Blöcke bzw. `10° + 3·|spin|` springt. Fest 2 Blöcke reichte nicht: der Client bekommt
+  bei 1,5 Blöcken/Tick oft zwei Ticks in einem Paket → galt als Sprung → Mitfahrer fielen herunter.
+- **„moved too quickly“** (`movedDist − expected > 100·Pakete`, in `shouldCheckPlayerMovement`): ab ≈ 5 Blöcken/Tick
+  setzt der Server den Spieler zurück. `ServerGamePacketListenerImplMixin` liefert `false` für Spieler in
+  `rideArea` (+ 5 Ticks Weg) eines Schiffs mit > 1 Block/Tick. Stehende Mitfahrer sieht der Server ≈ 3 Ticks hinter dem Schiff.
 - **Warten, bis die Werft-Chunks da sind:** sie kommen nach dem Login zuletzt; ohne Warten fällt der Spieler durch.
 
 ## 26.3-Fallen (javap/dekompiliert geprüft)

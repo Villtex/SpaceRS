@@ -3,13 +3,13 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 8 (Weltraumgrenze und Systemraum) erledigt: Ein Schiff, das in der Overworld über y 1.000 steigt,
-zieht samt Pilot, Mitfahrern und Kisteninhalt in den Systemraum (`spacers:system`) um und kommt dort über der
-passenden Stelle der Erdkugel heraus; fliegt es in die Erd-Atmosphäre, landet es an der passenden x/z-Stelle in der
-Overworld ([Bilder](docs/bilder/teil8-hin-zurueck.png), Übergang mit Ausblenden: [Bildserie](docs/bilder/teil8-uebergang.png)).
-Himmelskörper kommen aus dem Datapack (`data/<ns>/spacers/celestial_body/`), bisher Sonne und Erde (Steckbriefe in
-`docs/planeten/`). Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5), Steuerung (Teil 6, M2),
-sechs Freiheitsgrade (Teil 7). Offen aus Teil 2: die Sodium-Prüfung.
+**Stand:** Teil 9 (Sonnensystem sichtbar, Reisen, M3) erledigt: Im Systemraum kreisen Sonne, acht Planeten und neun
+Monde als Kugeln mit Sonnenlicht (Platzhalterfarben, Saturn mit Ring) vor einem Sternenhimmel
+([Bilder](docs/bilder/teil9-systemraum.png)); Schiffe nahe einem Körper werden mitgenommen. Über der Bauhöhe wird der
+Overworld-Himmel bis zur Weltraumgrenze schwarz ([Bilder](docs/bilder/teil9-overworld-himmel.png)). Der Reiseantrieb
+(Taste B) bringt ein Schiff im freien Raum auf bis zu 10 Blöcke/Tick (gemessen: ≈ 5.070 Chunks, unter 11 ms/Tick).
+Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5), Steuerung (Teil 6, M2), sechs
+Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8). Offen aus Teil 2: die Sodium-Prüfung.
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
@@ -67,7 +67,7 @@ Projekt-Skills (`.claude/skills/`):
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
-| `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Bewegungsprüfung, Ein-/Ausloggen, Zittern messen |
-| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Sitz |
-| `space-dimensions` | Systemraum, Himmelskörper-Datapack, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
+| `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
+| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Sitz; Chunk-Last messen |
+| `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

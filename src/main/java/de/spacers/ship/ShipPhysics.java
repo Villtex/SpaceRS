@@ -57,7 +57,7 @@ public final class ShipPhysics {
     static final double MAX_TURN = 2;
     /** Top speed with the travel drive in open system space, blocks per tick (docs/ENTWURF.md 6.5, measured in Teil 9). */
     static final double TRAVEL_SPEED = 10;
-    /** The travel drive multiplies what the engines push, and burn. */
+    /** The travel drive multiplies what the engines (and wheels) push, for the same fuel. */
     static final double TRAVEL_BOOST = 10;
     /** Flight assist levels the ship by this fraction of its tilt per tick (at most {@link #MAX_TURN}). */
     static final double LEVEL_RATE = 0.1;
@@ -181,7 +181,7 @@ public final class ShipPhysics {
                 cap[Direction.UP.ordinal()], cap[Direction.DOWN.ordinal()]));
 
         double demand = 0;
-        for (Direction d : Direction.values()) if (force[d.ordinal()] > 0) demand += force[d.ordinal()] / EngineBlock.THRUST * EngineBlock.FUEL_PER_TICK;
+        for (Direction d : Direction.values()) if (force[d.ordinal()] > 0) demand += force[d.ordinal()] / boost / EngineBlock.THRUST * EngineBlock.FUEL_PER_TICK; // boost burns no more
         if (demand > 0) {
             // shortcut: whole mB per tick, rounded up; a fraction carried over if low throttles burn noticeably too much
             int want = (int) Math.ceil(demand), got = burn(level, body, want);
@@ -206,7 +206,7 @@ public final class ShipPhysics {
         double tilt = Math.toDegrees(Math.atan2(upright.length(), up.y));
         if (upright.length() > 1e-9) upright.normalize(Math.min(tilt * LEVEL_RATE, MAX_TURN));
         Vector3d torque = new Vector3d();
-        double torqueCap = body.cockpits() * CockpitBlock.GYRO_TORQUE;
+        double torqueCap = body.cockpits() * CockpitBlock.GYRO_TORQUE * boost; // also holds the boosted engines' torque
         int[] input = {key(keys, SteerPayload.PITCH_UP, SteerPayload.PITCH_DOWN), (in.right() ? 1 : 0) - (in.left() ? 1 : 0),
                 key(keys, SteerPayload.ROLL_RIGHT, SteerPayload.ROLL_LEFT)};
         Vector3d[] axes = {vec(side), new Vector3d(0, -1, 0), vec(fwd)};
