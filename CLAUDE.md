@@ -8,6 +8,8 @@ Arbeit in `docs/PLAN.md`. Recherche zu anderen Mods: `docs/RECHERCHE.md`, Werkze
 - **Der Entwurf gilt.** Entschiedenes steht in `docs/ENTWURF.md`, Abschnitt 10 (Schiffswerft-Ansatz B, Flugmodell,
   Welten, IDs). Nicht stillschweigend abweichen. Was nur der Nutzer entscheiden kann (ändert, was gebaut wird), fragen;
   was ein guter Umsetzer selbst festlegen kann, festlegen und in `docs/ENTWURF.md`, Abschnitt 12, mit Datum eintragen.
+- **Kreaturen so, wie der Nutzer sie will:** vor jedem neuen oder überarbeiteten Mob den Skill `spacers-creatures`
+  lesen (Entwurf zur Auswahl, lebendig wie in Minecraft Dungeons, gemalte Texturen, Leuchten, Partikel).
 - **Planeten nur nach Absprache:** Jeder Himmelskörper bekommt vorher einen Steckbrief in `docs/planeten/<name>.md`,
   den der Nutzer freigibt (`docs/ENTWURF.md` 6.6). Ohne freigegebenen Steckbrief keine Dimension, kein Terrain, keine
   Werte für diesen Planeten.

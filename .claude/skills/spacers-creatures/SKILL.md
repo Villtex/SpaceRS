@@ -1,0 +1,53 @@
+---
+name: spacers-creatures
+description: Beim Entwerfen, Bauen oder Überarbeiten von Kreaturen für SpaceRS benutzen (Gegner, friedliche Tiere, Bosse auf Mond, Mars und weiteren Körpern) – die Wünsche des Nutzers an Kreaturen (lebendig wie in Minecraft Dungeons, gemalte Texturen in gleicher Auflösung, Leuchten und Partikel, Kopf folgt dem Spieler), der Ablauf vom Entwurf zur Auswahl, und wie das im Projekt gebaut wird (tools/textures.py, LivelyRenderer, Spawns).
+---
+
+# Kreaturen für SpaceRS
+
+Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.LivelyRenderer`, Entwurf
+`docs/planeten/mars-kreaturen.md` (Abschnitt „Entscheidungen“), Generator `tools/textures.py` (`MOBS`, `MOB_ANIMS`).
+
+## Wünsche des Nutzers (Teil 12b und 13c, 04./05.12.2026)
+
+- **Erst Entwurf, dann bauen.** Kreaturen eines Körpers kommen in `docs/planeten/<körper>-kreaturen.md` (Lebensraum,
+  Verhalten, Werte, Beute). Arten, Boss und Spawnart zur Auswahl stellen (AskUserQuestion, Mehrfachauswahl, mit
+  Empfehlung), nicht selbst festlegen. Der Nutzer nimmt gern **alle** vorgeschlagenen Gegner.
+- **Mehrere Arten je Lebensraum**, jede mit eigener Mechanik (z. B. abtauchen und packen, Netze werfen, einfrieren,
+  Erz fressen), dazu **ein friedliches, nützliches Tier** (Luftmolch: Sauerstoff für die Flasche).
+- **Bosse an echte Orte binden:** Der Mars-Boss sitzt im großen Vulkan, der dem echten Olympus Mons nachgebaut ist
+  (Nutzer: „den es auch in reallife gibt“). Ein Boss je Ort, **neu rufbar** (Altar mit Opfergabe).
+- **Natürlich im Dunkeln spawnen**, unter der Erde (Höhlen, Lavaröhren, Eishöhlen); die Oberfläche bleibt leer.
+- **Eigene Modelle (GeckoLib), keine Vanilla-Mobs** in Dungeons und Höhlen.
+- **Lebendig wie in Minecraft Dungeons** (Recherche 05.12.2026; Nutzer wählte alle drei Punkte):
+  - **Animationen:** versetzte, nachschwingende Bewegungen (Segmente, Schwanz, Tentakel, Fühler), sichtbares
+    Atmen, Kopf folgt dem Spieler, seltene Leerlauf-Gesten (Fühler zucken, Beine tippen, Maul aufreißen, Kopf schief),
+    Ausholen vor dem Zuschnappen, Zucken bei Treffern, deutliches Auftauchen.
+  - **Texturen neu malen, gleiche Auflösung** (höhere Auflösung wollte er nicht): Verläufe hell oben → dunkel unten,
+    helle Oberkanten, dunkle Konturen, Schatten an Gelenken/Boden, wenig Korn.
+  - **Partikel und Licht:** leuchtende Augen, Kerne, Kiemen, Glut im Schlund; Staub beim Laufen, Atem/Frostatem,
+    Rauch. Partikel dürfen etwas bedeuten (Molch-Blasen = kann gerade Sauerstoff geben).
+- Ältere Gegner bekommen dieselbe Überarbeitung später (Mond-Gegner und Kern: `docs/TODO.md`, „Mars-Kreaturen“).
+
+## So wird es gebaut
+
+1. **Modell und Textur** in `tools/textures.py`: Eintrag in `MOBS` (Bones mit Pivot, Eltern, Würfeln
+   `(origin, size, (grund, hell, dunkel), detail)`); bewegliche Teile als **eigene Bones** (Fühler, Kiefer, Kiemen,
+   Hinterleib, Herz), sonst können sie nicht nachschwingen. Name in `MARS_MOBS` aufnehmen → gemalter Stil.
+   Leuchtende Details mit `glow(x, y, c)` (z. B. `beetle_eyes`, `spider_eyes`, `gills`, `maw`, `ice_heart`).
+   `python3 tools/textures.py` schreibt Modell, Animation, Textur und `<id>_glowmask.png`.
+2. **Animationen** als Kurven: `_anim(länge, {bone: {"rotation"|"position"|"scale": lambda t: [x, y, z]}}, n)`;
+   `_s` Welle, `_b` Atemzug 0..1..0, `_bump(t, wann, breite)` seltene Geste, `_tripod` sechs Beine. Leerlauf 4–6 s
+   lang, damit Gesten selten wirken; Phasen je Glied etwas später (Nachschwingen). Namen `misc.idle`/`move.walk`
+   für `DefaultAnimations.genericWalkIdleController()`.
+3. **Renderer:** `new LivelyRenderer<>(ctx, TYPE, "head", "body", durchsichtig)` in `SpaceRSClient` – Kopf folgt,
+   Zuschnappen, Treffer-Zucken, Leuchtschicht. Greift der Mob nicht über `MeleeAttackGoal` an:
+   `swingForAttack(InteractionHand.MAIN_HAND)` vor `doHurtTarget`. Technik: Skill `geckolib-entities-263`.
+4. **Partikel:** clientseitig in `tick()` (`level().isClientSide()`), z. B. `spawnSprintParticle()` beim Laufen;
+   was vom Serverzustand abhängt, mit `sendParticles` am Server.
+5. **Spawnen:** Biom-Attribut `minecraft:gameplay/natural_mob_spawns`, Platzierung über `RegisterSpawnPlacementsEvent`
+   mit `MarsMob.caveSpawn` (kein Himmel, fester Boden, für Monster dunkel). Luft und Kälte: Tag
+   `can_breathe_under_water` (Skill `life-support`).
+6. **Prüfen am Testclient** (Skill `headless-client`): Bühne mit `NoAI`-Mobs bei Nacht, Screenshot von vorn und von
+   der Seite; Kopfneigung mit `Rotation:[yaw,-40f]` prüfen (Kopf muss sich heben). Angriff im Überlebensmodus mit
+   Resistenz als Bildserie. Nach `kill` liegt Beute herum – die ist kein Darstellungsfehler.
