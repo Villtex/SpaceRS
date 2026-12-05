@@ -29,6 +29,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -89,6 +90,10 @@ public class SpaceRSClient {
             e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "oxygen"), ShipHud::renderOxygen);
             e.registerAboveAll(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "transition"), ShipHud::renderFade);
             e.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "dust_storm"), DustStormFx::overlay);
+        });
+        modBus.addListener((RegisterRenderPipelinesEvent e) -> {
+            e.registerPipeline(DustParticles.PIPELINE);
+            e.registerOitPipelineSet(DustParticles.OIT);
         });
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(Content.DUST_GRAIN.get(), DustParticles::grain);

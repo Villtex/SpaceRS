@@ -1183,22 +1183,26 @@ def dust():
             out += v / 2 ** o
         return out / (2 - 2 ** (1 - octaves))
 
-    # grains: soft round, stretched and broken specks
-    n = 8
+    # grains: streaks (turned along their flight in game, DustParticles.Grain) and a soft speck
+    n = 16
     ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2)
-    save_alpha(np.exp(-(xs ** 2 + ys ** 2) * 3.0), "particle/dust_grain_0")
-    save_alpha(np.exp(-(xs ** 2 * 1.2 + ys ** 2 * 5.0)), "particle/dust_grain_1")
-    save_alpha(np.exp(-(xs ** 2 + ys ** 2) * 2.2) * (0.55 + 0.45 * rnd.random((n, n))), "particle/dust_grain_2")
-    # billows: lumps of dust in a soft round cloud, with wispy noise and a darker underside
-    n = 32
+    for k, (width, head) in enumerate(((0.10, 0.25), (0.16, 0.0))):
+        along = np.clip(1 - np.abs(xs - head * 0.3) / 0.95, 0, 1) ** 0.8 * (0.6 + 0.4 * (xs + 1) / 2)  # brighter head
+        save_alpha(np.exp(-(ys / width) ** 2) * along, f"particle/dust_grain_{k}")
+    save_alpha(np.exp(-(xs ** 2 + ys ** 2) * 4.0), "particle/dust_grain_2")
+    # billows: lumps of dust in a soft round cloud, thinning out smoothly to the edge (the sprites are blown up to
+    # several blocks with nearest filtering: any step in alpha shows as a hard edge), wispy noise, darker underside
+    n = 128
     ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2)
+    r = np.hypot(xs, ys)
+    edge = np.clip((1 - r) / 0.35, 0, 1) ** 2 * (3 - 2 * np.clip((1 - r) / 0.35, 0, 1))
     for k in range(4):
         a = np.zeros((n, n))
         for _ in range(7):
-            cx, cy, r = rnd.uniform(-0.45, 0.45), rnd.uniform(-0.35, 0.45), rnd.uniform(0.25, 0.5)
-            a += np.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (r * r))
-        a = np.tanh(a * 0.8) * np.clip(1 - np.hypot(xs, ys) ** 3, 0, 1) * (0.55 + 0.45 * noise(n, 4))
-        save_alpha(a * 0.95, f"particle/dust_cloud_{k}", lum=0.82 + 0.18 * (1 - (ys + 1) / 2) + 0.05 * noise(n, 3))
+            cx, cy, rr = rnd.uniform(-0.35, 0.35), rnd.uniform(-0.3, 0.35), rnd.uniform(0.25, 0.45)
+            a += np.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (rr * rr))
+        a = (1 - np.exp(-a * 0.9)) * np.exp(-r * r * 1.6) * edge * (0.55 + 0.45 * noise(n, 4))
+        save_alpha(a / a.max() * 0.9, f"particle/dust_cloud_{k}", lum=0.82 + 0.18 * (1 - (ys + 1) / 2) + 0.05 * noise(n, 3))
     # veil over the screen: clear in the middle, thick dust at the edges and corners, cloudy
     n = 256
     ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2)

@@ -1,6 +1,6 @@
 ---
 name: planet-datapack
-description: Beim Bauen eines landbaren Himmelskörpers von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper am Himmel), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
+description: Beim Bauen eines landbaren Himmelskörpers von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper und Monde am Himmel), Wetter je Körper (Staubsturm: Nebel, Partikel, Wind, Ton), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
 ---
 
 # Landbaren Himmelskörper bauen (Stand Teil 13a, Mond und Mars)
@@ -102,6 +102,28 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
   **Keine `time_markers`**: je Uhr nur einmal erlaubt (Fehler „…wake_up_from_sleep was defined multiple times“).
 - Elternkörper am Himmel zeichnet `client/SystemRenderer.planetInSky` (fest 55° über Süd, 20°, Licht aus
   `camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial)`: Richtung (−sin a, cos a, 0)).
+
+- Monde eines Körpers (Phobos/Deimos) zeichnet `planetInSky` auch: alle Kinder des aktuellen Körpers, Richtung
+  `(−sin m, cos m·cos k, cos m·sin k)` mit `m = Sonnenwinkel − 2π·t/Umlaufzeit − Phase`, Neigung k je Mond.
+
+## Wetter (Teil 13b, Mars-Staubsturm)
+
+- In 26.3 ist das Wetter **serverweit** (`MinecraftServer.getWeatherData`); jede Dimension mit Himmelslicht und ohne
+  Decke blendet daraus ihr eigenes `rainLevel` ein/aus und schickt es an ihre Spieler. Ein Körper mit eigenem Wetter
+  deutet also Regen um: `level.getRainLevel(1)` nur in seiner Dimension (`world/Mars.storm`). Biome mit
+  `has_precipitation: false`, dann zeichnet Vanilla keinen Regen; Himmel, Sonne und Licht dunkelt es trotzdem ab
+  (`WeatherAttributes.RAIN`: Himmelslicht −¼, wirkt auf Solarpanele).
+- Am Client: Sicht und Farbe über `ViewportEvent.RenderFog` (`setFarPlaneDistance`, auch `getFogData().skyEnd` und
+  `cloudEnd`, nur bei `FogType.ATMOSPHERIC`) und `ViewportEvent.ComputeFogColor`; Partikel in `ClientTickEvent.Post`
+  um die Kamera erzeugen; Bildschirm-Schleier als GUI-Ebene über `VanillaGuiLayers.CAMERA_OVERLAYS`; Ton als
+  `AbstractTickableSoundInstance` (looping, relative, `Attenuation.NONE`, `canStartSilent` true), Lautstärke im Tick.
+  Partikel-Pipeline: Skill `render-api-263`, Abschnitt „Eigene Partikel-Pipeline“.
+- Wind, der auf Server und Client gleich sein muss (Schiffe, Partikel): reine Rechnung aus `level.getGameTime()`
+  (`world/Wind`), kein Paket nötig.
+- Wasser auf kaltem Körper: `gameplay/water_evaporates` (kein Schmelzwasser aus Eis) plus
+  `PlayerInteractEvent.RightClickItem` für den Wassereimer, der stattdessen Eis setzt (`world/Mars.pourWater`).
+- Töne erzeugen: `tools/sounds.py` (numpy-Bandpass, nahtlose Schleife, ffmpeg libvorbis). Im Container gibt es kein
+  Audiogerät: nur Laden prüfen, Spektrum und Nahtstelle offline.
 
 ## Lebewesen, Weltgrenze
 

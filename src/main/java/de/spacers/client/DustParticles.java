@@ -1,7 +1,22 @@
 package de.spacers.client;
 
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+
+import de.spacers.SpaceRS;
 import de.spacers.world.Wind;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.Identifier;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
@@ -9,6 +24,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The particles of a Mars dust storm (Teil 13b, spawned by {@link DustStormFx}). Their textures are white and soft
@@ -21,6 +37,19 @@ final class DustParticles {
     static final double DEVIL_DRIFT = 0.12;
     /** Rust, ochre, pale dust and dark basalt grains. */
     private static final int[] COLORS = {0xB5603A, 0xC9A27A, 0xD8B48C, 0x9C5A36, 0x6E4A36};
+
+    /**
+     * Vanilla's particle shader drops every pixel under alpha 0.1, so a soft billow blown up to several blocks gets a
+     * hard, jagged rim. The dust draws with a copy of it that fades out to nothing (shaders/core/dust.fsh), also in
+     * the order-independent transparency mode (which needs its own pipelines, or particles crash there).
+     */
+    static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/dust"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/dust"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
+    static final OitPipelineSet OIT = OitPipelineSet.builder(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "dust"),
+            RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/dust"))).build();
+    private static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, PIPELINE, OIT);
 
     private DustParticles() {}
 
@@ -35,7 +64,7 @@ final class DustParticles {
         return Mth.clamp(Math.min(age / in, (lifetime - age) / out), 0, 1);
     }
 
-    /** A grain of sand racing with the wind, fluttering up and down in the gusts. */
+    /** A grain of sand racing with the wind as a streak, fluttering up and down in the gusts. */
     static final class Grain extends SingleQuadParticle {
         private final float flutter, peak;
 
@@ -46,11 +75,28 @@ final class DustParticles {
             this.zd = zd;
             hasPhysics = false;
             lifetime = 30 + random.nextInt(30);
-            quadSize = 0.03f + random.nextFloat() * random.nextFloat() * 0.09f;
+            quadSize = 0.08f + random.nextFloat() * random.nextFloat() * 0.3f;
             flutter = random.nextFloat() * Mth.TWO_PI;
-            peak = 0.55f + random.nextFloat() * 0.45f;
+            peak = 0.8f + random.nextFloat() * 0.2f;
             alpha = 0;
-            tint(this, random, 1);
+            tint(this, random, 1.3f);
+        }
+
+        /**
+         * Faces the camera like any particle, turned so a streak lies along its flight as seen on screen: the motion of
+         * its projection, (v·d − p·v_d) / d² in the camera's frame, so grains blowing at the camera fly out of the middle.
+         */
+        @Override
+        public void extract(QuadParticleRenderState state, Camera camera, float partial) {
+            Quaternionf rotation = new Quaternionf();
+            getFacingCameraMode().setRotation(rotation, camera, partial);
+            Vec3 cam = camera.position();
+            Vector3f p = rotation.transformInverse(new Vector3f((float) (Mth.lerp(partial, xo, x) - cam.x),
+                    (float) (Mth.lerp(partial, yo, y) - cam.y), (float) (Mth.lerp(partial, zo, z) - cam.z)));
+            Vector3f v = rotation.transformInverse(new Vector3f((float) xd, (float) yd, (float) zd));
+            float d = Math.abs(p.z), vd = Math.signum(p.z) * v.z;
+            rotation.rotateZ((float) Math.atan2(v.y * d - p.y * vd, v.x * d - p.x * vd));
+            extractRotatedQuad(state, camera, rotation, partial);
         }
 
         @Override
@@ -68,12 +114,14 @@ final class DustParticles {
             zd += (Wind.z(t) * speed - zd) * 0.08;
             yd += Mth.sin(age * 0.45f + flutter) * 0.012 - yd * 0.08;
             move(xd, yd, zd);
-            alpha = peak * envelope(age, lifetime, 4, 8);
+            // right in front of the lens a grain would be a big blurred bar: let it pass unseen
+            double near = Math.sqrt(Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(x, y, z));
+            alpha = peak * envelope(age, lifetime, 4, 8) * (float) Mth.clamp((near - 1.5) / 2.5, 0, 1);
         }
 
         @Override
         protected Layer getLayer() {
-            return Layer.TRANSLUCENT;
+            return LAYER;
         }
     }
 
@@ -88,10 +136,10 @@ final class DustParticles {
             this.zd = zd;
             hasPhysics = false;
             lifetime = 90 + random.nextInt(70);
-            quadSize = 1.6f + random.nextFloat() * 3.4f;
+            quadSize = 3.5f + random.nextFloat() * 4.5f;
             roll = oRoll = random.nextFloat() * Mth.TWO_PI;
             spin = (random.nextFloat() - 0.5f) * 0.04f;
-            peak = 0.12f + random.nextFloat() * 0.2f;
+            peak = 0.35f + random.nextFloat() * 0.3f;
             phase = random.nextFloat() * Mth.TWO_PI;
             alpha = 0;
             tint(this, random, 0.95f);
@@ -113,13 +161,13 @@ final class DustParticles {
             yd = Mth.sin(age * 0.05f + phase) * 0.03;
             move(xd, yd, zd);
             roll += spin;
-            quadSize *= 1.006f;
+            quadSize *= 1.004f;
             alpha = peak * envelope(age, lifetime, 25, 40);
         }
 
         @Override
         protected Layer getLayer() {
-            return Layer.TRANSLUCENT;
+            return LAYER;
         }
     }
 
@@ -143,7 +191,7 @@ final class DustParticles {
             this.angle = angle;
             hasPhysics = false;
             lifetime = 70 + random.nextInt(50);
-            quadSize = 0.25f + random.nextFloat() * 0.35f;
+            quadSize = 0.4f + random.nextFloat() * 0.5f;
             grow = 1.012f + random.nextFloat() * 0.01f;
             roll = oRoll = random.nextFloat() * Mth.TWO_PI;
             peak = 0.35f + random.nextFloat() * 0.3f;
@@ -183,7 +231,7 @@ final class DustParticles {
 
         @Override
         protected Layer getLayer() {
-            return Layer.TRANSLUCENT;
+            return LAYER;
         }
     }
 

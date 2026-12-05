@@ -3,7 +3,14 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 13a (Mars-Gelände) erledigt: Der Mars ist eine eigene Dimension (`spacers:mars`, Anflug über die
+**Stand:** Teil 13b (Mars-Wetter und -Himmel) erledigt: Auf dem Mars ist Regen ein Staubsturm – Sicht 32 Blöcke im
+rostbraunen Nebel, Sandkörner als Schlieren im böigen Ostwind, große weiche Staubwolken, Staubteufel (auch einzeln an
+klaren Tagen), Staubschleier und Schlieren auf dem Visier, heulender Wind ([Sturm](docs/bilder/teil13b-staubsturm.png),
+[Rückenwind](docs/bilder/teil13b-staubsturm-rueckenwind.png)). Im Sturm liefern Solarpanele ¼ (auf dem Mars ohnehin
+nur die Hälfte, 1/Abstand²), fliegende Schiffe treiben nach Westen ab. Phobos und Deimos ziehen mit Phasen über den
+Himmel ([Bild](docs/bilder/teil13b-phobos.png)), Wasser gefriert zu Eis, die Sauerstoffkerze (Perchlorat + Eisen) füllt
+eine Flasche.
+Teil 13a (Mars-Gelände) erledigt: Der Mars ist eine eigene Dimension (`spacers:mars`, Anflug über die
 Atmosphärenkugel, 0,38 g, −10/−80 °C, blassbrauner Himmel, bläulicher Sonnenuntergang). Das Gelände ist nach einer
 Recherche zum echten Mars gebaut: glattes Tiefland im Norden, verkratertes Hochland im Süden mit Tafelbergen an der
 Grenze, Schildvulkane bis zur Bauhöhe mit Calderen, Steilwand am Fuß und Grubenketten, lange Grabenbrüche mit
@@ -92,7 +99,7 @@ Projekt-Skills (`.claude/skills/`):
 |---|---|
 | `api-263-lookup` | 26.3-Signaturen mit javap nachschlagen, Umbenennungen gegenüber älteren Versionen |
 | `client-render-263` | Client-Code: Renderer, Bildschirme, HUD, Tasten |
-| `render-api-263` | Render-API von 26.3: Submit-Pipeline, Render-States, eigene Pipelines |
+| `render-api-263` | Render-API von 26.3: Submit-Pipeline, Render-States, eigene Pipelines, Partikel mit eigenem Shader |
 | `geckolib-entities-263` | GeckoLib 5.5.x und Entities |
 | `menu-gui-263` | Menüs, Payloads Client↔Server, ModConfigSpec, Attachments |
 | `transfer-capabilities-263` | Energie, Flüssigkeiten, Items über die NeoForge-Transfer-API |
@@ -105,7 +112,7 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Sitz; Chunk-Last messen |
 | `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
-| `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Erze (Biom-Modifier, Höhenkarten-Tag), Zeitleiste und Himmel, Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
+| `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Erze (Biom-Modifier, Höhenkarten-Tag), Zeitleiste und Himmel (auch Monde), Wetter (Staubsturm, Nebel, Wind, Ton), Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
 | `spacers-structures` | Eigene Strukturen (Lavaröhre, Dungeons): Wünsche des Nutzers (Abwechslung, Netz mit Kreuzungen, Räume mit Spawnern, eine Bosskammer am Röhrenende), Plan als Rechnung + Writer je Chunk, 8-Chunk-Grenze, Platzierung, Prüfen mit `tools/mca.py`/`tools/structure_map.py` |
 | `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Temperatur, Wiedereintritt und Hitzeschild; Prüfen per RCON |
 | `spacers-machines` | Maschinen und Multiblöcke: Aufbau aus Layout, Anschlüsse über Block-Capabilities, Solarstrom, Akku und Kabel, Prüfen per RCON (Tanks per `data merge`), JEI/Jade am Testserver |

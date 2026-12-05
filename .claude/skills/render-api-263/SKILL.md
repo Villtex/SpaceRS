@@ -47,7 +47,7 @@ NeoForge 26.3.0.102 geprüft. Linke Spalte: was Tutorials und ältere Mods noch 
 | `Blocks.GRAY_CONCRETE_POWDER`, `Items.RED_DYE` (Farbvarianten) | `Blocks.CONCRETE_POWDER.gray()`, `Items.DYE.red()` (`ColorCollection`; `TERRACOTTA`→`DYED_TERRACOTTA`, `SHULKER_BOX`→`DYED_SHULKER_BOX`, `CANDLE`→`DYED_CANDLE`) |
 | `level.getSkyDarken(pt)` (float) | `level.environmentAttributes().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, pos)` |
 | `RenderSystem.getShaderFogColor/Start/End` | `levelRenderState.cameraRenderState.fogData` (`color`, `environmentalStart/End`, `renderDistanceStart/End`) |
-| eigener `ParticleRenderType` | `new SingleQuadParticle.Layer(translucent, TextureAtlas.LOCATION_PARTICLES, pipeline, RenderPipelines.OIT_PARTICLE)` in `getLayer()` |
+| eigener `ParticleRenderType` | `new SingleQuadParticle.Layer(translucent, TextureAtlas.LOCATION_PARTICLES, pipeline, RenderPipelines.OIT_PARTICLE)` in `getLayer()` (eigener Shader: Abschnitt „Eigene Partikel-Pipeline“) |
 | `IGeometryLoader`/`IDynamicBakedModel` (Modell je ModelData) | Blockstate-Modell: `RegisterBlockStateModels.registerModel(id, MapCodec)`, `CustomUnbakedBlockStateModel` (`resolveDependencies`, `bake(ModelBaker)` mit `SimpleModelWrapper.bake(baker, id, modelState)`), Ergebnis `DynamicBlockStateModel.collectParts(level, pos, state, rand, parts)`, Daten über `level.getModelData(pos)`; Vorlage HeroMC `mods/secretrooms/client/CamoModel` |
 | `RegisterColorHandlersEvent.Block` (`BlockColor`) | `RegisterColorHandlersEvent.BlockTintSources.register(List<BlockTintSource>, blocks)` – Listenindex = Tint-Index, `colorInWorld(state, level, pos)` |
 | `FallingBlockRenderer.render` | State `FallingBlockRenderState.movingBlockRenderState`, `collector.submitMovingBlock(pose, state, outlineColor)` |
@@ -81,6 +81,33 @@ RenderPipeline P = RenderPipeline.builder(RenderPipelines.X_SNIPPET).withLocatio
 - **Tiefentest ist umgekehrt** (Reverse-Z): altes `LEQUAL` → `GREATER_THAN_OR_EQUAL`.
 - Paket der Pipeline-Klassen: `com.mojang.renderpearl.api.pipeline`.
 - `RenderTypes.debugQuads()` = Position+Farbe, durchscheinend, ohne Culling, ohne Tiefe schreiben.
+
+## Eigene Partikel-Pipeline (weiche, große Partikel; Teil 13b, `client/DustParticles`)
+
+- Vanillas `shaders/core/particle.fsh` verwirft Pixel mit Alpha < 0,1: Große, weich auslaufende Partikel (Staubwolken)
+  bekommen einen harten, gezackten Rand. Abhilfe: Kopie als `assets/<modid>/shaders/core/<name>.fsh` mit kleinerer
+  Schwelle, dazu eigene Pipeline und **eigenes OIT-Set** (im Modus „Verbesserte Transparenz“ wirft
+  `QuadParticleFeatureRenderer` sonst eine Exception, wenn `oitPipelineSet` null ist):
+  ```java
+  PIPELINE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET).withLocation(id("pipeline/dust"))
+      .withFragmentShader(id("core/dust")).withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
+  OIT = OitPipelineSet.builder(id("dust"), RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET)
+      .withFragmentShader(id("core/dust"))).build();
+  LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, PIPELINE, OIT);
+  // Mod-Bus: RegisterRenderPipelinesEvent → registerPipeline(PIPELINE); registerOitPipelineSet(OIT)
+  ```
+- Fehler beim Shader landen nicht sichtbar im Log; zeichnet die eigene Ebene nichts, zuerst gegen
+  `SingleQuadParticle.Layer.TRANSLUCENT` tauschen (zeigt, ob es an der Pipeline liegt) und einen veralteten Build
+  ausschließen (Client neu starten).
+- Der Partikel-Atlas filtert nächstgelegen: Stark vergrößerte Partikel brauchen große, glatte Texturen (128 px,
+  Gauß-Abfall, siehe `tools/textures.py`, `dust()`), sonst sieht man Pixeltreppen.
+- `level.addParticle` verwirft Partikel weiter als 32 Blöcke von der Kamera; `addAlwaysVisibleParticle` bzw.
+  `new SimpleParticleType(true)` umgeht das (für Staubteufel in der Ferne).
+- Strich-Partikel entlang der Flugbahn (Sandkörner): `extract(state, camera, partial)` überschreiben, Rotation von
+  `getFacingCameraMode().setRotation(...)` holen, Position p und Geschwindigkeit v mit `rotation.transformInverse`
+  in den Kamerarahmen, dann `rotation.rotateZ(atan2(v.y·d − p.y·v_d, v.x·d − p.x·v_d))` mit `d = |p.z|`,
+  `v_d = sign(p.z)·v.z` und `extractRotatedQuad(...)` – so fliegen Körner auf die Kamera zu aus der Bildmitte heraus.
+- Kamera am Client: `mc.gameRenderer.mainCamera()` (nicht `getMainCamera()`), Position `camera.position()`.
 
 ## Vertices
 

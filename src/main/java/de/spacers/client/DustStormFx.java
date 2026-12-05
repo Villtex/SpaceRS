@@ -85,11 +85,12 @@ final class DustStormFx {
         devils(level, random, cam, storm);
         if (storm <= 0) return;
 
-        // grains: spawned mostly upwind so they stream past; outdoors only (above the ground's top)
-        int grains = (int) (90 * storm + random.nextFloat());
+        // grains: close to the camera (further out the fog swallows them), mostly upwind so they stream past;
+        // outdoors only (above the ground's top)
+        int grains = (int) (220 * storm + random.nextFloat());
         for (int i = 0; i < grains; i++) {
-            double x = cam.x + (random.nextDouble() - 0.5) * 44 - wx * 16, z = cam.z + (random.nextDouble() - 0.5) * 44 - wz * 16;
-            double y = cam.y - 4 + random.nextDouble() * 14;
+            double x = cam.x + (random.nextDouble() - 0.5) * 26 - wx * 5, z = cam.z + (random.nextDouble() - 0.5) * 26 - wz * 5;
+            double y = cam.y - 3 + random.nextDouble() * 8;
             int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             if (y < ground) {
                 if (ground - cam.y > 10) continue; // a cliff or roof far above: the camera is below, sheltered
@@ -99,9 +100,11 @@ final class DustStormFx {
             level.addParticle(Content.DUST_GRAIN.get(), x, y, z, wx * speed, 0, wz * speed);
         }
         // billows: further out, low over the ground, a few a tick
-        int clouds = (int) (4 * storm + random.nextFloat());
+        int clouds = (int) (8 * storm + random.nextFloat());
         for (int i = 0; i < clouds; i++) {
-            double x = cam.x + (random.nextDouble() - 0.5) * 64 - wx * 26, z = cam.z + (random.nextDouble() - 0.5) * 64 - wz * 26;
+            double x = cam.x + (random.nextDouble() - 0.5) * 48 - wx * 20, z = cam.z + (random.nextDouble() - 0.5) * 48 - wz * 20;
+            // not right at the camera: blown up that close, a billow is a flat smear filling the screen
+            if (Math.abs(x - cam.x) < 6 && Math.abs(z - cam.z) < 6) continue;
             int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             if (ground - cam.y > 10) continue;
             double y = Math.max(ground, cam.y - 6) + random.nextDouble() * 9;
@@ -145,15 +148,15 @@ final class DustStormFx {
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, SIGHT);
     }
 
-    /** Rust-brown fog, as bright as vanilla's (day and night), a little darker in the gusts. */
+    /** Rust-orange fog, a little brighter than vanilla's rain fog (day and night), darker in the gusts. */
     static void fogColor(ViewportEvent.ComputeFogColor e) {
         ClientLevel level = Minecraft.getInstance().level;
         float s = storm();
         if (s <= 0 || level == null) return;
         float l = Math.max(e.getRed(), Math.max(e.getGreen(), e.getBlue())) * (float) (1.1 - 0.12 * Wind.gust(level.getGameTime() + e.getPartialTick()));
-        e.setRed(Mth.lerp(s, e.getRed(), l));
-        e.setGreen(Mth.lerp(s, e.getGreen(), l * 0.66f));
-        e.setBlue(Mth.lerp(s, e.getBlue(), l * 0.42f));
+        e.setRed(Mth.lerp(s, e.getRed(), Math.min(1, l * 1.3f)));
+        e.setGreen(Mth.lerp(s, e.getGreen(), Math.min(1, l * 0.86f)));
+        e.setBlue(Mth.lerp(s, e.getBlue(), Math.min(1, l * 0.55f)));
     }
 
     /**

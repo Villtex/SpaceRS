@@ -459,3 +459,13 @@ gebaut wird; korrigierbar.
   Nachtrag: Chaos (Oval 1.600 × 1.200 am Ostende von 65 % der Gräben, Voronoi-Blöcke) mit Abflusskanal nach Norden,
   Windrücken in Feldern bei |z| < 7.000, Schuttfächer um Tafelberge in 30 % der 1.100er-Zellen der mittleren Breiten,
   eine Chasma Boreale je Welt; Gebiete 7 und 8 als eigene Biome.
+- **05.12.2026, Teil 13b Mars-Wetter:** Der Staubsturm ist Vanillas Regen: 26.3 hat ein Wetter für den ganzen Server
+  (`MinecraftServer.getWeatherData`), jede Dimension mit Himmelslicht blendet daraus ihr eigenes `rainLevel` – auf dem
+  Mars stürmt es also, wenn es auf der Erde regnet (die Mars-Biome haben keinen Niederschlag, Vanilla dunkelt aber
+  Himmel und Licht ab). Wind: Ostwind (nach −x) mit Böen aus der Spielzeit (`world/Wind`, gleich auf Server und
+  Client); Schiffe in der Luft spüren bis 0,9 m/s² × Böe, am Boden liegende nicht. Solarpanel: Vanillas Regen nimmt
+  schon ¼ der Leistung (gemessen), der Sturm dazu ×⅓ (zusammen ¼); außerdem jetzt 1/d² zur Sonne (Mars ≈ 0,51).
+  Wasser: die Dimension lässt Wasser wie der Mond verdampfen (`water_evaporates`), nur der Wassereimer setzt Eis –
+  sonst würde zerbrochenes Eis wieder zu Wasser und sofort wieder zu Eis. Sauerstoffkerze: 4 Perchlorat + Eisenbarren
+  → 2 Kerzen, Rechtsklick füllt die erste nicht volle Flasche ganz. Phobos und Deimos: Scheiben 3° bzw. 2,3° breit,
+  Bahnen 15°/25° nach Süden geneigt, laufen mit ihrer Umlaufzeit gegen den Tageslauf, im Sturm (> 0,3) unsichtbar.

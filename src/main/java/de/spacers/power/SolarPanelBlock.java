@@ -56,8 +56,8 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         return SHAPE;
     }
 
-    /** Share of the light a Mars dust storm lets through on top of vanilla's rain dimming (to about 64 %): a quarter in all. */
-    static final double STORM = 0.4;
+    /** Share of the light a Mars dust storm lets through on top of vanilla's rain dimming (to 75 %, measured): a quarter in all. */
+    static final double STORM = 1 / 3.0;
 
     /**
      * FE this tick: full at noon under open sky at Earth's distance from the sun, none at night (sky light minus
