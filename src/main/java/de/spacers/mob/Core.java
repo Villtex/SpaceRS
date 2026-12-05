@@ -1,6 +1,7 @@
 package de.spacers.mob;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -86,6 +87,8 @@ public class Core extends Monster implements GeoEntity {
     /** Floor centre of the dome; set by the summoner, else where it first ticks. */
     BlockPos home;
     int round, openTicks, lonely, phaseTicks;
+    /** Ticks into phase 2 or 3 when saved: enterPhase picks them up again after loading, so lifts do not repeat. */
+    private int resumeTicks;
     /** Selenite blocks of the dome's floor rings (found on first use). */
     private List<BlockPos> rings;
 
@@ -179,9 +182,9 @@ public class Core extends Monster implements GeoEntity {
                 target = target.add(Math.cos(a) * 6, 1, Math.sin(a) * 6);
                 this.tides(level, players);
             } else {
-                // come after the nearest player, but stay well inside the dome
-                Player p = level.getNearestPlayer(this, ARENA * 2);
-                if (p != null && this.inArena(p)) {
+                // come after the nearest player in the dome, but stay well inside it
+                Player p = players.stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+                if (p != null) {
                     Vec3 to = new Vec3(p.getX() - floor.x, 0, p.getZ() - floor.z);
                     if (to.length() > 9) to = to.normalize().scale(9);
                     target = target.add(to.x, 0, to.z);
@@ -194,7 +197,8 @@ public class Core extends Monster implements GeoEntity {
 
     private void enterPhase(ServerLevel level, int phase) {
         this.entityData.set(PHASE, (byte) phase);
-        this.phaseTicks = 0;
+        this.phaseTicks = this.resumeTicks;
+        this.resumeTicks = 0;
         if (phase == 1) {
             this.round = 0; // healed back: start over with satellites
             this.setOpen(false);
@@ -364,6 +368,7 @@ public class Core extends Monster implements GeoEntity {
         if (this.home != null) out.store("home", BlockPos.CODEC, this.home);
         out.putInt("round", this.round);
         out.putInt("open", this.isOpen() ? this.openTicks : 0);
+        out.putInt("phase_ticks", this.getPhase() == 1 ? 0 : this.phaseTicks);
     }
 
     @Override
@@ -372,6 +377,7 @@ public class Core extends Monster implements GeoEntity {
         this.home = in.read("home", BlockPos.CODEC).orElse(null);
         this.round = in.getIntOr("round", 0);
         this.openTicks = in.getIntOr("open", 0);
+        this.resumeTicks = in.getIntOr("phase_ticks", 0);
         // phases 2 and 3 are entered again on the next tick (enterPhase), so the synced phase starts at 1
         this.entityData.set(PHASE, (byte) 1);
         this.entityData.set(OPEN, this.openTicks > 0);

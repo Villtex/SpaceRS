@@ -194,6 +194,14 @@ Nach Thema; erledigte Punkte löschen.
 - Overworld über y ≈ 660 ist nicht atembar (halbe Luftdichte); Mobs auf hohen Schiffen ersticken dort.
 - Raumsuche des Sauerstofferzeugers nur von Hand geprüft; GameTest (Glaskasten dicht/undicht) fehlt.
 
+## Review Teil 12 (05.12.2026)
+
+- Volle Tanks/Akkus als Item zeigen ihren Inhalt nicht im Tooltip und stapeln nicht mit leeren.
+- Setzen eines vollen Items nur über den Bytecode geprüft (`BlockItem.place` → `applyComponentsFromItemStack`), nicht
+  im Spiel; Kern-Verfolgung (Phase 3) und Fortsetzen nach Neuladen (Phase 2) nicht im Kampf nachgespielt.
+- Offen aus dem Review: kein GameTest für den Elektrolyseur in allen vier Richtungen und das Kabelnetz; Beschwörer
+  `.replaceable()`; ≈ 12 überflüssige Zeilen in Core/Satellite/Room.
+
 ## Temperatur und Wiedereintritt (Teil 11b)
 
 - Wiedereintritt ist nicht gespeichert (Neustart mitten im Glühen beendet ihn); er wirkt nur auf Blöcke, nicht auf

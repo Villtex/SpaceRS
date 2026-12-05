@@ -38,7 +38,6 @@ public final class LavaTubeLayout {
         public final int at;
         /** A connector that ran into another tube: its end is no dead end. */
         final boolean joined;
-        boolean main;
 
         Tube(List<double[]> pts, double r, int parent, int at, boolean joined) {
             this.len = pts.size();
@@ -224,7 +223,6 @@ public final class LavaTubeLayout {
             this.domeZ = cz;
             this.dirX = dx;
             this.dirZ = dz;
-            for (int m = ti; m >= 0; m = this.tubes.get(m).parent) this.tubes.get(m).main = true;
             return true;
         }
         return false;
@@ -344,11 +342,13 @@ public final class LavaTubeLayout {
     /** 2–3 gaps on the way to the dome, away from junctions, rooms and each other. */
     private void placeGaps(Random r) {
         List<int[]> candidates = new ArrayList<>();
-        for (int ti = 0; ti < this.tubes.size(); ti++) {
+        // the dome's tube, then each ancestor only up to where the path branches off it
+        int end = this.tubes.get(this.domeTube).len - 30;
+        for (int ti = this.domeTube; ti >= 0; ) {
             Tube t = this.tubes.get(ti);
-            if (!t.main) continue;
-            int end = ti == this.domeTube ? t.len - 30 : t.len - 8;
-            for (int i = ti == 0 ? 20 : 10; i < end; i++) candidates.add(new int[] {ti, i});
+            for (int i = ti == 0 ? 20 : 10; i < Math.min(end, t.len - 8); i++) candidates.add(new int[] {ti, i});
+            end = t.at;
+            ti = t.parent;
         }
         Collections.shuffle(candidates, r);
         int want = 2 + r.nextInt(2);

@@ -9,6 +9,8 @@ import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
@@ -77,6 +79,19 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         energy.deserialize(in);
+    }
+
+    /** Broken, it keeps its charge in the dropped item (loot copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter in) {
+        super.applyImplicitComponents(in);
+        energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
     }
 
     @Override

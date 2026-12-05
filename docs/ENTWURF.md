@@ -406,6 +406,12 @@ gebaut wird; korrigierbar.
   ohne Drift unten) mit 1 % × Luftdichte × `reentryDamage` (Startkonfiguration `spacers-startup.toml`, 0–10, Standard 1;
   Erde: ≈ ein Block je Spalte), außer Blöcken im Tag `spacers:heat_shield` (Hitzeschild: 3 Ziegel + 3 Titan → 4).
   Flammen an der Front, orangefarbenes Glühen am Bildrand der Mitfahrer. Aufstieg und luftlose Körper: kein Wiedereintritt.
+- **Review-Fixes Teil 12 (05.12.2026):** Tanks, Akku, Sauerstofferzeuger und Elektrolyseur behalten beim Abbauen
+  ihren Inhalt (Komponenten `spacers:stored_fuel`, `stored_water`, `stored_energy`, Beutefunktion `copy_components`).
+  Der Kern verfolgt in Phase 3 den nächsten Spieler in der Kuppel und setzt nach dem Neuladen die Zeit in Phase 2/3
+  fort; Spalten für den Mondsprung nur auf dem Weg zur Kuppel bis zur jeweiligen Abzweigung; Lavaröhren der
+  Zufallsverteilung halten 15 Chunks Abstand zu den drei ersten; Trabanten nehmen nur Treffer aus der Kuppel; der
+  Bossraum ist die Halbellipse der Kuppelwand.
 - **Monddungeon, Schritt 1 (04.12.2026, Teil 12b):** Die Lavaröhre ist ein eigener Strukturtyp mit **einem** Bauteil,
   das den ganzen Plan aus Seed und Startchunk je Chunk schreibt (`LavaTube`, `LavaTubeLayout`). Weil Vanilla Bauteile nur
   8 Chunks um den Startchunk verweist, bleibt alles ≤ 116 Blöcke um das Loch: Die Röhre (120–180 Blöcke) ist ein Bogen

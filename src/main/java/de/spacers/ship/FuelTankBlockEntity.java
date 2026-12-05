@@ -2,6 +2,8 @@ package de.spacers.ship;
 
 import de.spacers.Content;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -37,6 +39,20 @@ public class FuelTankBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         tank.deserialize(in);
+    }
+
+    /** Broken, it keeps its fuel in the dropped item (loot copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (fuel() > 0) b.set(Content.STORED_FUEL.get(), fuel());
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter in) {
+        super.applyImplicitComponents(in);
+        int f = in.getOrDefault(Content.STORED_FUEL.get(), 0);
+        if (f > 0) tank.set(0, FluidResource.of(Content.FUEL.get()), f);
     }
 
     @Override

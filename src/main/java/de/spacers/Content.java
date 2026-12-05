@@ -144,6 +144,13 @@ public final class Content {
     /** Oxygen in a space suit, seconds. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> OXYGEN = COMPONENTS.registerComponentType("oxygen",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** What a tank, battery or machine held when it was broken: mB of fuel and water, FE (Ponytail review, Teil 12). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_FUEL = COMPONENTS.registerComponentType("stored_fuel",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_WATER = COMPONENTS.registerComponentType("stored_water",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_ENERGY = COMPONENTS.registerComponentType("stored_energy",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredBlock<OxygenGeneratorBlock> OXYGEN_GENERATOR = BLOCKS.registerBlock("oxygen_generator", OxygenGeneratorBlock::new, Content::metal);
     public static final DeferredItem<SpaceSuitItem> SPACE_HELMET = suit("space_helmet", ArmorType.HELMET);
     public static final DeferredItem<SpaceSuitItem> SPACE_SUIT = ITEMS.registerItem("space_suit",

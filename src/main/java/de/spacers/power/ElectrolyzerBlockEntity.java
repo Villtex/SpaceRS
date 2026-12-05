@@ -4,6 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -155,6 +157,24 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         energy.deserialize(in.childOrEmpty("energy"));
         water.deserialize(in.childOrEmpty("water"));
         fuel.deserialize(in.childOrEmpty("fuel"));
+    }
+
+    /** Broken, the controller keeps power, water and fuel in the dropped item (loot copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+        if (water.getAmountAsLong(0) > 0) b.set(Content.STORED_WATER.get(), (int) water.getAmountAsLong(0));
+        if (fuel.getAmountAsLong(0) > 0) b.set(Content.STORED_FUEL.get(), (int) fuel.getAmountAsLong(0));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter in) {
+        super.applyImplicitComponents(in);
+        energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
+        int w = in.getOrDefault(Content.STORED_WATER.get(), 0), f = in.getOrDefault(Content.STORED_FUEL.get(), 0);
+        if (w > 0) water.set(0, FluidResource.of(Fluids.WATER), w);
+        if (f > 0) fuel.set(0, FluidResource.of(Content.FUEL.get()), f);
     }
 
     @Override

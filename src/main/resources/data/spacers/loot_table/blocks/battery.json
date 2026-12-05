@@ -8,7 +8,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spacers:battery"
+          "name": "spacers:battery",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "spacers:stored_energy"
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1

@@ -8,7 +8,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spacers:titanium_fuel_tank"
+          "name": "spacers:titanium_fuel_tank",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "spacers:stored_fuel"
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1

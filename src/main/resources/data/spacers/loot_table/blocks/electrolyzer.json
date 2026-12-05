@@ -8,7 +8,18 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spacers:electrolyzer"
+          "name": "spacers:electrolyzer",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "spacers:stored_energy",
+                "spacers:stored_water",
+                "spacers:stored_fuel"
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1

@@ -83,3 +83,13 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Nacht: `time set midnight`; Unterbrechung: einen Gehäuseblock auf `air` und wieder setzen.
 - Rechtsklick mit Eimern nur im Client (Skill `headless-client`): **Spawnschutz** (16 Blöcke um den Weltspawn) lehnt
   Klicks ab – Aufbau mit `clone` weiter weg legen; `difficulty peaceful` gegen Zombies im Überleben.
+
+## Inhalt beim Abbauen behalten
+
+- Block-Entity: `collectImplicitComponents(DataComponentMap.Builder)` setzt eine eigene Int-Komponente
+  (`Content.STORED_FUEL/WATER/ENERGY`), `applyImplicitComponents(DataComponentGetter)` liest sie zurück.
+  Vanilla vergisst gelesene Komponenten danach (`applyComponents` → `patch.forget`), kein alter Wert nach Neuladen.
+- Beutetabelle: am Eintrag `"modifier": [{"type": "minecraft:copy_components", "source": "block_entity", "include": [...]}]`.
+- Prüfen: `data merge block …` füllen, `loot spawn x y z mine x y z minecraft:diamond_pickaxe`, `data get entity
+  @e[type=item,…] Item`. **`setblock … {components:{…}}` wendet die Komponenten nicht an** – Setzen geht nur über
+  das Item (`BlockItem.place` → `applyComponentsFromItemStack`).

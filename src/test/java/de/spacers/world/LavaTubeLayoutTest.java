@@ -33,7 +33,7 @@ class LavaTubeLayoutTest {
             assertTrue(p.rooms.size() >= 6 && p.rooms.size() <= LavaTubeLayout.MAX_ROOMS, "rooms " + seed);
             assertTrue(p.rooms.stream().filter(m -> m.kind() == LavaTubeLayout.Kind.SPAWNER).count() >= 3);
             assertTrue(p.gaps.size() >= 2);
-            for (int[] g : p.gaps) assertTrue(p.tubes.get(g[0]).main, "gap on the way to the dome");
+            for (int[] g : p.gaps) assertTrue(onPath(p, g[0], g[1]), "gap on the way to the dome");
             for (LavaTubeLayout.Room m : p.rooms) {
                 assertTrue(m.kind() != LavaTubeLayout.Kind.ICE || seed % 3 == 0);
                 assertTrue(m.kind() != LavaTubeLayout.Kind.TIDAL || !m.through());
@@ -56,5 +56,15 @@ class LavaTubeLayoutTest {
         assertEquals(a.tubes.size(), b.tubes.size());
         assertEquals(a.domeX, b.domeX);
         assertEquals(a.rooms, b.rooms);
+    }
+
+    /** Point i of tube ti lies on the way from the skylight to the dome: before the next tube of that way branches off. */
+    private static boolean onPath(LavaTubeLayout p, int ti, int i) {
+        int end = Integer.MAX_VALUE;
+        for (int t = p.domeTube; t >= 0; t = p.tubes.get(t).parent) {
+            if (t == ti) return i < end;
+            end = p.tubes.get(t).at;
+        }
+        return false;
     }
 }
