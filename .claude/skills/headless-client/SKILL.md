@@ -37,7 +37,9 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 - Das Fenster ist 854×480 im 1280×720-Bild (Spielbild bei +213+120). Erster Start: „Continue“ bei etwa 638,567.
 - Einzelspieler: Singleplayer (≈637,323) → Game Mode zweimal = Creative → Create New World (≈480,567); ~90 s.
 - Befehle: `xdotool key slash; xdotool type --delay 15 "<cmd>"; xdotool key Return`. Ergebnisse als `[CHAT]` im Log.
-- Auf einen Block schauen: `tp @s x y z <yaw> <pitch>` (die Maus dreht die Kamera nicht), Rechtsklick `xdotool click 3`.
+- Auf einen Block schauen: `tp @s x y z <yaw> <pitch>`, Rechtsklick `xdotool click 3`. Im Spiel dreht
+  `xdotool mousemove_relative -- -360 0` die Kamera (gut, wenn der Spieler sitzt und `tp` ihn absetzen würde); vor `tp`
+  die Maus in die Mitte stellen (`mousemove 640 360`), sonst dreht der nächste Klick mit.
 - **Rechtsklick kommt erst nach einem vorangegangenen `click 1` an** (Fokus). Im Kreativmodus baut `click 1` den Block
   im Fadenkreuz ab: stattdessen `key Escape`, dann „Back to Game“ (≈638,275) anklicken.
 - Szene stabil halten: `gamerule doDaylightCycle false`, `time set noon`; Mobs mit `{NoAI:1b,NoGravity:1b}`.
@@ -88,6 +90,15 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   treffen (die Blickrichtung rechnet nicht von den Augen). Besser: festen Blick `tp Dev x y z <yaw> <pitch>` auf ein
   großes, ruhiges Ziel; Treffer auf kleine Ziele mit `damage <ziel> <n> minecraft:player_attack by Dev` (echter
   Spieler als Angreifer). Geschosse mit Blindheit machen Screenshots schwarz: für Bilder kurz `gamemode creative`.
+
+- **Schiff über Dimensionen** (Navigationscomputer, HUD im Systemraum): Testschiff frisch neben dem Spieler bauen
+  (`fill` Deck, `setblock` Cockpit/Gerät, `spacers ship assemble`, sofort `spacers ship hold <id>`), auf das Deck `tp`,
+  Cockpit anklicken, dann `spacers ship move <id> x 1010 z` (über der Weltraumgrenze → Systemraum, Pilot kommt mit).
+  `tp` auf ein Schiff, das per `move` weit gesprungen ist, lässt den Spieler oft durchfallen. Ein `move` *über* eine
+  Grenze im selben Tick nimmt Spieler nicht mit. **Wiedereintritt ohne Hitzeschild verbrennt Blöcke** (Cockpit weg →
+  Pilot fällt, Navigationscomputer weg → kein Ziel): kein Fehler, Teil 11b. Ship-Positionen im Systemraum mit
+  `execute in spacers:system run spacers ship list`; Bahnpositionen aus `celestial_body/*.json` und `time query gametime`
+  nachrechnen (`SphereMap.orbit`).
 
 ## Zweiter Client (Mehrspieler-Prüfung)
 

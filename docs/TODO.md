@@ -275,3 +275,12 @@ Nach Thema; erledigte Punkte löschen.
 - Magmakern ist nur ein Item; sein Rezept kommt mit dem nächsten Planeten (wie beim Olivin).
 - Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
   `swingForAttack` beim Angriff schnappen nicht.
+
+## Navigationscomputer (Teil 14a)
+
+- Die Ankunftszeit lässt die Bahnbewegung des Ziels weg (`shortcut:` in `ShipHud.course`); für den Autopilot (14b)
+  mitrechnen, falls Ankunftszeiten springen.
+- Der Navigationscomputer verbrennt beim Wiedereintritt ohne Hitzeschild wie jeder andere Block; dann ist das Ziel weg.
+  Gewollt, aber für Spieler überraschend – eventuell Hinweis im HUD oder Ziel im Schiff statt im Block speichern.
+- Kein Weg für Trichter oder Computer (CC:Tweaked ist abgewählt), das Ziel nur über den Bildschirm.
+

@@ -92,6 +92,21 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         return n;
     }
 
+    private static String kind(Registry<CelestialBody> bodies, CelestialBody b) {
+        return b.parent().isEmpty() ? "gui.spacers.type_star" : isPlanet(bodies, b) ? "gui.spacers.type_planet" : "gui.spacers.type_moon";
+    }
+
+    private static String air(CelestialBody b) {
+        return (b.breathable() ? Component.translatable("gui.spacers.air_breathable")
+                : b.airDensity() > 0 ? Component.translatable("gui.spacers.air_thin", String.format("%.2f", b.airDensity()))
+                : Component.translatable("gui.spacers.air_none")).getString();
+    }
+
+    /** From {@link #approach}: a dash where none is shown, "here" on the body itself. */
+    private static String distance(double @Nullable [] a) {
+        return a == null ? "–" : a[0] <= 0 ? Component.translatable("gui.spacers.here").getString() : ShipHud.metres(a[0]);
+    }
+
     // screen (glass) and content area inside the casing
     private int sx0() { return leftPos + BEZEL; }
     private int sy0() { return topPos + BEZEL; }
@@ -351,9 +366,8 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         pose.scale(2, 2);
         g.text(font, name(selected), 0, 0, 0xFFFFFFFF, false);
         pose.popMatrix();
-        String type = b.parent().isEmpty() ? Component.translatable("gui.spacers.type_star").getString()
-                : Component.translatable(isPlanet(bodies, b) ? "gui.spacers.type_planet" : "gui.spacers.type_moon").getString() + " · "
-                        + Component.translatable("gui.spacers.orbits", name(b.parent().get())).getString();
+        String type = Component.translatable(kind(bodies, b)).getString()
+                + b.parent().map(p -> " · " + Component.translatable("gui.spacers.orbits", name(p)).getString()).orElse("");
         g.text(font, type, tx, y0 + 22, MUTED, false);
         int bx = tx;
         if (selected.equals(course())) bx = badge(g, bx, y0 + 32, "gui.spacers.badge_course", COURSE);
@@ -361,21 +375,17 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         if (b.breathable()) bx = badge(g, bx, y0 + 32, "gui.spacers.badge_breathable", GREEN);
         if (b.ring() > 0) badge(g, bx, y0 + 32, "gui.spacers.badge_rings", 0xFFB8A27A);
 
-        Component air = b.breathable() ? Component.translatable("gui.spacers.air_breathable")
-                : b.airDensity() > 0 ? Component.translatable("gui.spacers.air_thin", String.format("%.2f", b.airDensity()))
-                : Component.translatable("gui.spacers.air_none");
         double[] a = approach(b);
-        String distance = a == null ? "–" : a[0] <= 0 ? Component.translatable("gui.spacers.here").getString() : ShipHud.metres(a[0]);
         int moons = moons(selected);
         String[][] facts = {
                 {"gui.spacers.gravity", b.gravity() > 0 ? String.format("%.2f m/s²", b.gravity()) : "–"},
                 {"gui.spacers.orbit", b.parent().isPresent() ? ShipHud.metres(b.distance()) : "–"},
-                {"gui.spacers.atmosphere", air.getString()},
+                {"gui.spacers.atmosphere", air(b)},
                 {"gui.spacers.period", b.period() > 0 ? Component.translatable("gui.spacers.days", String.format("%.1f", b.period() / 24000)).getString() : "–"},
                 {"gui.spacers.temperature", b.temperature().map(t -> String.format("%+.0f / %+.0f °C", t.day(), t.night())).orElse("–")},
                 {"gui.spacers.moons", moons > 0 ? String.valueOf(moons) : "–"},
                 {"gui.spacers.radius", ShipHud.metres(b.radius())},
-                {"gui.spacers.distance", distance}};
+                {"gui.spacers.distance", distance(a)}};
         int cw = (x1 - x0 - 4) / 2, ty = y0 + 48;
         for (int i = 0; i < facts.length; i++) {
             int fx = x0 + (i % 2) * (cw + 4), fy = ty + (i / 2) * 22;
@@ -444,18 +454,12 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, ACCENT);
         icon(g, selected, b, x0 + 12, y0 + 13, 16);
         g.text(font, name(selected), x0 + 24, y0 + 5, 0xFFFFFFFF, false);
-        String type = b.parent().isEmpty() ? Component.translatable("gui.spacers.type_star").getString()
-                : Component.translatable(isPlanet(bodies, b) ? "gui.spacers.type_planet" : "gui.spacers.type_moon").getString();
-        g.text(font, type, x0 + 24, y0 + 14, MUTED, false);
-        String distance = a == null ? "–" : a[0] <= 0 ? Component.translatable("gui.spacers.here").getString() : ShipHud.metres(a[0]);
-        Component air = b.breathable() ? Component.translatable("gui.spacers.air_breathable")
-                : b.airDensity() > 0 ? Component.translatable("gui.spacers.air_thin", String.format("%.2f", b.airDensity()))
-                : Component.translatable("gui.spacers.air_none");
+        g.text(font, Component.translatable(kind(bodies, b)), x0 + 24, y0 + 14, MUTED, false);
         g.fill(x0 + 4, y0 + 26, x1 - 4, y0 + 27, EDGE);
-        row(g, x0, x1, y0 + 31, "gui.spacers.distance", distance);
+        row(g, x0, x1, y0 + 31, "gui.spacers.distance", distance(a));
         row(g, x0, x1, y0 + 42, "hud.spacers.eta", a == null || a[0] <= 0 ? "–" : ShipHud.clock(Nav.eta(a[0], a[1])));
         row(g, x0, x1, y0 + 53, "gui.spacers.gravity", b.gravity() > 0 ? String.format("%.2f m/s²", b.gravity()) : "–");
-        row(g, x0, x1, y0 + 64, "gui.spacers.air", air.getString());
+        row(g, x0, x1, y0 + 64, "gui.spacers.air", air(b));
 
         int ly = y0 + 92; // legend
         float s = minecraft.getWindow().getGuiScale();
@@ -719,7 +723,7 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         boolean stack = tab == 1;
         int w = stack ? SIDE_W - 8 : 84, h = 15, x1 = sx1() - 4, y1 = cy1() - 4;
         Identifier course = course();
-        int[] set = selected != null && !selected.equals(course) ? new int[] {x1 - w, y1 - h, x1, y1, targets.indexOf(selected) + 1} : null;
+        int[] set = selected != null && !selected.equals(course) && targets.contains(selected) ? new int[] {x1 - w, y1 - h, x1, y1, targets.indexOf(selected) + 1} : null;
         int dx = set != null && !stack ? w + 4 : 0, dy = set != null && stack ? h + 3 : 0;
         int[] clear = course != null ? new int[] {x1 - w - dx, y1 - h - dy, x1 - dx, y1 - dy, 0} : null;
         return new int[][] {set, clear};

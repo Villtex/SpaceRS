@@ -484,3 +484,11 @@ gebaut wird; korrigierbar.
   zwei Stufen (Boden, dann +1), so dass am Ende nur die vier hohen Säulen trocken sind. Kammergestein wird nach dem
   Sieg zu Glattem Basalt. Der Altar ruft beim ersten Betreten selbst (wie der Kern-Rufer), danach mit Olivin. Die
   Risse glühen in allen Phasen gleich hell (eine Leuchtmaske); die Phase zeigen Partikel (Rauch → Flammen → Lava).
+- **05.12.2026, Teil 14a Navigationscomputer:** Das Ziel liegt im Block-Entity des Navigationscomputers (geht beim
+  Dimensionswechsel mit); hat ein Schiff mehrere, gilt der erste mit Ziel. Zielwahl über ein Menü ohne Slots
+  (`clickMenuButton`: 0 = kein Ziel, i+1 = Ziel i). Reihenfolge der Ziele: Sonne, Planeten nach Abstand, jeder gefolgt
+  von seinen Monden. Entfernung bis zur Atmosphärenkugel (ohne Atmosphäre bis zur Oberfläche); von einem anderen Körper
+  aus von Mittelpunkt zu Mittelpunkt. Ankunftszeit aus der Annäherungsgeschwindigkeit, „–“ unter 0,1 m/s; die eigene
+  Bahnbewegung des Ziels zählt nicht mit (≤ 12 m/s). Marker nur im Systemraum. Die Karte folgt Galacticraft nur im
+  Aussehen (schräger Blick 45°/55°, Ringe, Gitter), Code und Bilder sind eigen; Abstände wurzelskaliert, damit innere
+  Bahnen nicht zusammenfallen.

@@ -144,7 +144,7 @@ public final class ShipHud {
         g.fill(bx, ry, bx + bw, ry + 7, TRACK);
         g.fill(bx, ry, bx + Mth.ceil(bw * f), ry + 7, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
         if (last.fuel() == 0) g.text(font, Component.translatable("hud.spacers.no_fuel"), bx + 2, ry, WHITE, false);
-        if (target != null) course(g, font, x, ry + ROW, e, bodies, target, delta);
+        if (target != null) course(g, font, x, ry + ROW, e, bodies, target, delta, y + h + 3 + 2 * ROW + 8); // panel and key lines end there
 
         var o = mc.options;
         Component keys = Component.translatable("hud.spacers.keys", o.keyUp.getTranslatedKeyMessage(), o.keyDown.getTranslatedKeyMessage(),
@@ -162,7 +162,7 @@ public final class ShipHud {
      * atmosphere and a marker shows where it is; on another body to its space boundary (the climb out).
      */
     private static void course(GuiGraphicsExtractor g, Font font, int x, int ry, ClientShips.Entry e, Registry<CelestialBody> bodies,
-            CelestialBody target, DeltaTracker delta) {
+            CelestialBody target, DeltaTracker delta, int hudBottom) {
         Minecraft mc = Minecraft.getInstance();
         Identifier id = bodies.getKey(target);
         row(g, font, x, ry, "hud.spacers.target", Component.translatable("body." + id.getNamespace() + "." + id.getPath()).getString(), TEXT);
@@ -174,7 +174,7 @@ public final class ShipHud {
             distance = Nav.distance(pos, centre, NavMenu.reach(target));
             // shortcut: closing speed ignores the target's own orbit (≤ 12 m/s, travel drive 200 m/s); add it for the autopilot if arrival times jump
             closing = v.dot(new Vector3d(centre).sub(pos).normalize());
-            marker(g, font, mc.gameRenderer.mainCamera(), centre);
+            marker(g, font, mc.gameRenderer.mainCamera(), centre, hudBottom);
         } else {
             CelestialBody here = CelestialBody.of(mc.level);
             if (here == target) {
@@ -203,7 +203,7 @@ public final class ShipHud {
     }
 
     /** A diamond where the target's centre is on screen; off screen (or behind) pushed to the edge in its direction, amber. */
-    private static void marker(GuiGraphicsExtractor g, Font font, Camera cam, Vector3d centre) {
+    private static void marker(GuiGraphicsExtractor g, Font font, Camera cam, Vector3d centre, int hudBottom) {
         var c = cam.position();
         Vector3d d = new Vector3d(centre).sub(c.x, c.y, c.z);
         Vector3fc f = cam.forwardVector(), up = cam.upVector(), left = cam.leftVector();
@@ -222,6 +222,7 @@ public final class ShipHud {
             double s = Math.min((w / 2.0 - margin) / Math.abs(ax), (h / 2.0 - margin) / Math.abs(ay));
             sx = w / 2.0 + ax * s;
             sy = h / 2.0 + ay * s;
+            if (sx < 6 + W + margin && sy < hudBottom + margin) sy = hudBottom + margin; // not over the HUD panel
         }
         int mx = (int) sx, my = (int) sy, color = on ? GREEN : AMBER;
         for (int i = 0; i <= 5; i++) { // hollow diamond, 11 px
