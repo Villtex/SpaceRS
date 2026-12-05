@@ -47,3 +47,13 @@ Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit
   bündig in Textfarbe oder Zustandsfarbe; Zustände als kleine farbige Plakette (an = grün mit dunkler Schrift `0xFF14171D`).
 - Vorlage im Projekt: `client/ShipHud.java` (Panel, Kopfzeile mit Plakette, Zeilen, Balken).
 - 26.3-GUI-API: Skill `client-render-263` (`GuiGraphicsExtractor.fill/text`, GUI-Ebenen über `RegisterGuiLayersEvent`).
+
+## Lebewesen (Mars-Kreaturen, Teil 13c)
+
+- Mobs sind nicht im Metallplatten-Stil, sondern gemalt: in `tools/textures.py` `mobs()` für Namen in `MARS_MOBS`
+  je Seite ein Verlauf hell (oben) → Grundfarbe → dunkel (unten), helle Oberkante, dunkle Kontur an den Seitenkanten und
+  als Bodenschatten, Oberseite heller, wenig Korn (`_mix`). Weitere Mobs in diesen Stil: Namen in `MARS_MOBS` aufnehmen.
+- Leuchtende Akzente (Augen, Kiemen, Schlund, Herz) mit `glow(x, y, c)` – landet zugleich in `<id>_glowmask.png`.
+- Animationen als Kurven statt Hand-Keyframes: `_anim(länge, {bone: {kanal: lambda t: [x, y, z]}})`, Hilfen `_s`
+  (Welle), `_b` (Atemzug 0..1..0), `_bump` (seltene Leerlauf-Geste), `_tripod` (sechs Beine). Versetzte Phasen für
+  nachschwingende Teile (Schwanz, Segmente, Tentakel).

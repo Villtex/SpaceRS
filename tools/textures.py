@@ -779,7 +779,8 @@ MOB_ANIMS["shadow_shard"] = {
 MOB_ANIMS["satellite"] = {"spin": (2.0, {"body": {"rotation": {"0.0": [0, 0, 0], "1.0": [45, 180, 0], "2.0": [0, 360, 0]}}})}
 
 
-# Mars cave life (Teil 13c, docs/planeten/mars-kreaturen.md)
+# Mars cave life (Teil 13c, docs/planeten/mars-kreaturen.md). Painted softer than the dungeon mobs (decision 5):
+# light top edges, gradients down each side, dark contours, glowing accents; animated with overlapping motion.
 RUST, RUST_HI, RUST_LO = "8a4a2e", "b06a45", "5c3020"
 HEM, HEM_HI, HEM_LO = "4e4a52", "6c6872", "35323a"
 WORM, WORM_HI, WORM_LO = "a8705a", "c99378", "73493a"
@@ -787,14 +788,17 @@ WEAV, WEAV_HI, WEAV_LO = "b88a5e", "d4ab7e", "8a6340"
 RIME, RIME_HI, RIME_LO = "bfe6f2", "eefbff", "8cc4d8"
 NEWT, NEWT_HI, NEWT_LO = "d0703f", "e8955f", "9a4a28"
 GILL, GILL_HI, GILL_LO = "7fd0e8", "b4ecf8", "4f9cb8"
+MARS_MOBS = ("rust_crawler", "tube_worm", "dust_weaver", "rime_drifter", "air_newt")
 MOBS["rust_crawler"] = {
     "body": ([0, 3, 0], None, [([-5, 2, -5], [10, 3, 11], (HEM, HEM_HI, HEM_LO), "segments"),
                                ([-1.5, 5, -4], [3, 1, 9], (HEM_HI, "8a8692", HEM), None),
                                ([-4, 1, -4], [8, 1, 9], (RUST, RUST_HI, RUST_LO), None),
                                ([-4, 2, 6], [8, 2, 3], (HEM, HEM_HI, HEM_LO), "segments")]),
-    "head": ([0, 3, -5], "body", [([-3, 1.5, -9], [6, 3, 4], (RUST, RUST_HI, RUST_LO), "eyes"),
-                                  ([-3, 1.5, -11], [1, 1, 2], ("2e2c30", HEM, "1e1d20"), None),
-                                  ([2, 1.5, -11], [1, 1, 2], ("2e2c30", HEM, "1e1d20"), None)]),
+    "head": ([0, 3, -5], "body", [([-3, 1.5, -9], [6, 3, 4], (RUST, RUST_HI, RUST_LO), "beetle_eyes")]),
+    "mand_l": ([2, 2, -9], "head", [([1.5, 1.5, -11], [1, 1, 2], ("2e2c30", HEM, "1e1d20"), None)]),
+    "mand_r": ([-2, 2, -9], "head", [([-2.5, 1.5, -11], [1, 1, 2], ("2e2c30", HEM, "1e1d20"), None)]),
+    "ant_l": ([1.5, 4.5, -9], "head", [([1.25, 4.5, -13], [0.5, 0.5, 4], (RUST_LO, RUST, "3e2016"), None)], [-25, -15, 0]),
+    "ant_r": ([-1.5, 4.5, -9], "head", [([-1.75, 4.5, -13], [0.5, 0.5, 4], (RUST_LO, RUST, "3e2016"), None)], [-25, 15, 0]),
     **{f"leg_{side}{i}": ([s * 5, 2.5, z], "body", [([5 if s > 0 else -10, 1.5, z - 0.5], [5, 1, 1], (RUST_LO, RUST, "3e2016"), None)])
        for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-3, 1, 5))},
 }
@@ -809,11 +813,11 @@ MOBS["tube_worm"] = {
     "jaw_w": ([-4, 27, 0], "head", [([-4.5, 27, -3], [1, 6, 6], (WORM_HI, "e0b9a0", WORM_LO), "fangs")]),
 }
 MOBS["dust_weaver"] = {
-    "body": ([0, 6, 0], None, [([-3.5, 5, -4], [7, 4, 7], (WEAV, WEAV_HI, WEAV_LO), "segments"),
-                               ([-4, 6, 3], [8, 6, 9], (WEAV, WEAV_HI, WEAV_LO), "segments"),
-                               ([-2.5, 12, 4], [5, 1, 7], (WEAV_HI, "e8c89a", WEAV), None),
-                               ([-1, 7, 12], [2, 2, 1], ("3a2a1e", WEAV_LO, "2a1e14"), None)]),
-    "head": ([0, 7, -4], "body", [([-2.5, 5, -7.5], [5, 3.5, 3.5], (WEAV_LO, WEAV, "5e4430"), "eyes"),
+    "body": ([0, 6, 0], None, [([-3.5, 5, -4], [7, 4, 7], (WEAV, WEAV_HI, WEAV_LO), "segments")]),
+    "abdomen": ([0, 8, 3], "body", [([-4, 6, 3], [8, 6, 9], (WEAV, WEAV_HI, WEAV_LO), "segments"),
+                                    ([-2.5, 12, 4], [5, 1, 7], (WEAV_HI, "e8c89a", WEAV), None),
+                                    ([-1, 7, 12], [2, 2, 1], ("3a2a1e", WEAV_LO, "2a1e14"), None)]),
+    "head": ([0, 7, -4], "body", [([-2.5, 5, -7.5], [5, 3.5, 3.5], (WEAV_LO, WEAV, "5e4430"), "spider_eyes"),
                                   ([-2, 4, -8.5], [1, 2, 1], ("3a2a1e", WEAV_LO, "2a1e14"), None),
                                   ([1, 4, -8.5], [1, 2, 1], ("3a2a1e", WEAV_LO, "2a1e14"), None)]),
     # legs: a thigh rising outwards, a long shin down to the ground
@@ -825,52 +829,126 @@ MOBS["rime_drifter"] = {
     "bell": ([0, 14, 0], None, [([-6, 11, -6], [12, 4, 12], (RIME, RIME_HI, RIME_LO), None),        # rim
                                 ([-5, 15, -5], [10, 3, 10], (RIME, RIME_HI, RIME_LO), None),
                                 ([-3, 18, -3], [6, 2, 6], (RIME_HI, "ffffff", RIME), None),         # dome
-                                ([-6.5, 10, -6.5], [13, 1, 13], (RIME_LO, RIME, "6aa6bd"), None),  # skirt
-                                ([-2, 12, -2], [4, 4, 4], ("e8fbff", "ffffff", RIME), "heart")]),
+                                ([-6.5, 10, -6.5], [13, 1, 13], (RIME_LO, RIME, "6aa6bd"), None)]),  # skirt
+    "heart": ([0, 14, 0], "bell", [([-2, 12, -2], [4, 4, 4], ("cdf4ff", "ffffff", "8fdcf5"), "ice_heart")]),
     **{f"t{i}": ([x, 10, z], "bell", [([x - 0.5, 1, z - 0.5], [1, 9, 1], (RIME_LO, RIME, "6aa6bd"), None)])
        for i, (x, z) in enumerate(((4, 4), (-4, 4), (4, -4), (-4, -4), (0, 5), (0, -5), (5, 0), (-5, 0)))},
 }
 MOBS["air_newt"] = {
     "body": ([0, 2, 0], None, [([-2.5, 1, -4], [5, 3, 9], (NEWT, NEWT_HI, NEWT_LO), "segments")]),
-    "head": ([0, 2.5, -4], "body", [([-2.5, 1, -8], [5, 3, 4], (NEWT, NEWT_HI, NEWT_LO), "eyes"),
-                                    ([-4, 2.5, -6], [1.5, 2.5, 1], (GILL, GILL_HI, GILL_LO), None),
-                                    ([2.5, 2.5, -6], [1.5, 2.5, 1], (GILL, GILL_HI, GILL_LO), None)]),
+    "head": ([0, 2.5, -4], "body", [([-2.5, 1, -8], [5, 3, 4], (NEWT, NEWT_HI, NEWT_LO), "newt_eyes")]),
+    "gill_l": ([2.5, 3, -6], "head", [([2.5, 2.5, -6], [1.5, 2.5, 1], (GILL, GILL_HI, GILL_LO), "gills")]),
+    "gill_r": ([-2.5, 3, -6], "head", [([-4, 2.5, -6], [1.5, 2.5, 1], (GILL, GILL_HI, GILL_LO), "gills")]),
     "tail": ([0, 2.5, 5], "body", [([-1.5, 1.5, 5], [3, 2, 5], (NEWT, NEWT_HI, NEWT_LO), None)]),
     "tail2": ([0, 2.5, 10], "tail", [([-1, 1.8, 10], [2, 1.4, 4], (NEWT, NEWT_HI, NEWT_LO), None)]),
     **{f"leg_{n}": ([sx * 2.5, 2, sz * 2.5], "body", [([2.5 if sx > 0 else -4.5, 0, sz * 2.5 - 1], [2, 2, 2], (NEWT_LO, NEWT, "6e331b"), None)])
        for n, sx, sz in (("fl", 1, -1), ("fr", -1, -1), ("bl", 1, 1), ("br", -1, 1))},
 }
-_sway = lambda amp, length, ch="rotation", axis=2, phase=0: {ch: {f"{t:.2f}": [amp * math.sin(2 * math.pi * (t / length + phase)) if a == axis else 0
-                                                                          for a in range(3)] for t in [length * k / 8 for k in range(9)]}}
-_legs6 = {f"leg_{s}{i}": {"rotation": {"0.0": [0, 0, 0], "0.2": [0, 20 * sg * (1 - 2 * (i % 2)), 8 * sg], "0.4": [0, 0, 0]}}
-          for s, sg in (("l", 1), ("r", -1)) for i in range(3)}
+
+
+def _curve(length, f, n=16):
+    """Keyframes sampled from f(t) -> [x, y, z] over one loop."""
+    return {f"{length * i / n:.3f}": [round(v, 3) for v in f(length * i / n)] for i in range(n + 1)}
+
+
+_s = lambda t, length, ph=0: math.sin(2 * math.pi * (t / length + ph))
+_b = lambda t, length, ph=0: (1 - math.cos(2 * math.pi * (t / length + ph))) / 2  # 0..1..0, a breath
+_bump = lambda t, at, w: (0.5 + 0.5 * math.cos(math.pi * (t - at) / w)) if abs(t - at) < w else 0  # a rare idle beat
+
+
+def _anim(length, bones, n=16):
+    return (length, {b: {ch: _curve(length, f, n) for ch, f in chans.items()} for b, chans in bones.items()})
+
+
+def _tripod(length, legs, swing, lift):
+    """Six legs in two alternating tripods (l0 r1 l2 / r0 l1 r2): swing forward and back, lift while swinging forward."""
+    out = {}
+    for side, sg in (("l", 1), ("r", -1)):
+        for i in range(3):
+            ph = 0.5 * ((i + (side == "r")) % 2)
+            out[f"{legs}{side}{i}"] = {"rotation": lambda t, sg=sg, ph=ph: [0, swing * sg * _s(t, length, ph), lift * sg * max(0, _s(t, length, ph + 0.25))]}
+    return out
+
+
+L = 6.0
 MOB_ANIMS["rust_crawler"] = {
-    "misc.idle": (2.0, {"head": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, 10, 0], "2.0": [0, 0, 0]}}}),
-    "move.walk": (0.3, {**_LEGS, "body": {"rotation": {"0.0": [0, 2, 0], "0.15": [0, -2, 0], "0.3": [0, 2, 0]}}}),
+    "misc.idle": _anim(L, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 3), 1 + 0.04 * _b(t, 3), 1 + 0.02 * _b(t, 3)]},
+        "head": {"rotation": lambda t: [-8 * _bump(t, 4, 0.5), 0, 10 * _bump(t, 4, 0.5)]},
+        "ant_l": {"rotation": lambda t: [6 * _s(t, 1.5) - 25 * _bump(t, 2.5, 0.2), 8 * _s(t, 2, 0.25), 0]},
+        "ant_r": {"rotation": lambda t: [6 * _s(t, 1.5, 0.3) - 25 * _bump(t, 2.7, 0.2), -8 * _s(t, 2), 0]},
+        "mand_l": {"rotation": lambda t: [0, -14 * max(0, _s(t, 0.3)) * _bump(t, 4.2, 0.6), 0]},
+        "mand_r": {"rotation": lambda t: [0, 14 * max(0, _s(t, 0.3)) * _bump(t, 4.2, 0.6), 0]},
+        "leg_l2": {"rotation": lambda t: [0, 0, 15 * _bump(t, 1.2, 0.25)]},
+    }, n=48),
+    "move.walk": _anim(0.4, {**_tripod(0.4, "leg_", 22, 14),
+                             "body": {"rotation": lambda t: [0, 2 * _s(t, 0.4), 0], "position": lambda t: [0, 0.2 * _b(t, 0.2), 0]},
+                             "head": {"rotation": lambda t: [0, -3 * _s(t, 0.4, 0.1), 0]},
+                             "ant_l": {"rotation": lambda t: [10 * _s(t, 0.2, 0.2), 0, 0]},
+                             "ant_r": {"rotation": lambda t: [10 * _s(t, 0.2, 0.3), 0, 0]}}),
 }
-_jaws = lambda t_open: {**{b: {"rotation": {"0.0": [0, 0, 0], f"{t_open:.1f}": [v, 0, w], f"{2 * t_open:.1f}": [0, 0, 0]}}
-                           for b, v, w in (("jaw_n", -35, 0), ("jaw_s", 35, 0), ("jaw_e", 0, -35), ("jaw_w", 0, 35))}}
+_open = lambda t: 8 + 8 * _s(t, 2) + 35 * _bump(t, 2.8, 0.35)  # breathing maw, now and then a wide taste of the air
 MOB_ANIMS["tube_worm"] = {
-    "misc.idle": (2.0, {"seg1": _sway(5, 2.0), "seg2": _sway(7, 2.0, phase=0.1), "head": _sway(9, 2.0, phase=0.2), **_jaws(1.0)}),
+    # the segments circle a little, each later than the one below (follow-through)
+    "misc.idle": _anim(4.0, {
+        "seg1": {"rotation": lambda t: [4 * _s(t, 4, 0.25), 0, 4 * _s(t, 4)],
+                 "scale": lambda t: [1 + 0.04 * _b(t, 2), 1, 1 + 0.04 * _b(t, 2)]},
+        "seg2": {"rotation": lambda t: [6 * _s(t, 4, 0.33), 0, 6 * _s(t, 4, 0.08)],
+                 "scale": lambda t: [1 + 0.04 * _b(t, 2, 0.1), 1, 1 + 0.04 * _b(t, 2, 0.1)]},
+        "head": {"rotation": lambda t: [8 * _s(t, 4, 0.41), 0, 8 * _s(t, 4, 0.16)]},
+        "jaw_n": {"rotation": lambda t: [-_open(t), 0, 0]}, "jaw_s": {"rotation": lambda t: [_open(t), 0, 0]},
+        "jaw_e": {"rotation": lambda t: [0, 0, -_open(t)]}, "jaw_w": {"rotation": lambda t: [0, 0, _open(t)]},
+    }, n=40),
     "buried": (1.0, {"base": {"position": {"0.0": [0, -34, 0], "1.0": [0, -34, 0]}}}),
 }
 MOB_ANIMS["dust_weaver"] = {
-    "misc.idle": (3.0, {"body": {"position": {"0.0": [0, 0, 0], "1.5": [0, -0.5, 0], "3.0": [0, 0, 0]}}}),
-    "move.walk": (0.4, _legs6),
+    "misc.idle": _anim(5.0, {
+        "body": {"position": lambda t: [0, -0.3 * _b(t, 2.5), 0]},
+        "abdomen": {"scale": lambda t: [1 + 0.04 * _b(t, 2.5, 0.1), 1 + 0.05 * _b(t, 2.5, 0.1), 1 + 0.03 * _b(t, 2.5, 0.1)],
+                    "rotation": lambda t: [3 * _s(t, 2.5, 0.2), 0, 0]},
+        "head": {"rotation": lambda t: [0, 0, 8 * _bump(t, 1.5, 0.5)]},
+        # the front legs tap the ground, one after the other
+        "leg_l0": {"rotation": lambda t: [0, 0, 25 * _bump(t, 3.2, 0.25)]},
+        "leg_r0": {"rotation": lambda t: [0, 0, -25 * _bump(t, 3.7, 0.25)]},
+    }, n=40),
+    "move.walk": _anim(0.5, {**_tripod(0.5, "leg_", 20, 16),
+                             "body": {"position": lambda t: [0, 0.3 * _b(t, 0.25), 0]},
+                             "abdomen": {"rotation": lambda t: [2 * _s(t, 0.25, 0.3), 4 * _s(t, 0.5, 0.2), 0]}}),
 }
-_tent = {f"t{i}": _sway(12, 3.0, axis=i % 2 * 2, phase=i / 8) for i in range(8)}
+_tent = lambda length, amp: {f"t{i}": {"rotation": lambda t, i=i: [amp * _s(t, length, 0.15 + i * 0.04), 0, 0.7 * amp * _s(t, length, 0.4 + i * 0.04)]}
+                             for i in range(8)}
 MOB_ANIMS["rime_drifter"] = {
-    "misc.idle": (3.0, {"bell": {"scale": {"0.0": [1, 1, 1], "1.5": [1.08, 0.88, 1.08], "3.0": [1, 1, 1]},
-                                 "position": {"0.0": [0, 0, 0], "1.5": [0, 1.5, 0], "3.0": [0, 0, 0]}}, **_tent}),
-    "move.walk": (2.0, {"bell": {"scale": {"0.0": [1, 1, 1], "1.0": [1.1, 0.85, 1.1], "2.0": [1, 1, 1]},
-                                 "rotation": {"0.0": [10, 0, 0], "2.0": [10, 0, 0]}}, **_tent}),
+    # the bell squeezes and lifts, the tentacles trail behind; the heart beats faster
+    "misc.idle": _anim(3.0, {"bell": {"scale": lambda t: [1 + 0.08 * _b(t, 3), 1 - 0.12 * _b(t, 3), 1 + 0.08 * _b(t, 3)],
+                                      "position": lambda t: [0, 1.5 * _b(t, 3, -0.1), 0]},
+                             "heart": {"scale": lambda t: [1 + 0.15 * _b(t, 1.5)] * 3}, **_tent(3.0, 12)}),
+    "move.walk": _anim(2.0, {"bell": {"scale": lambda t: [1 + 0.1 * _b(t, 2), 1 - 0.15 * _b(t, 2), 1 + 0.1 * _b(t, 2)],
+                                      "rotation": lambda t: [10, 0, 0]},
+                             "heart": {"scale": lambda t: [1 + 0.2 * _b(t, 1)] * 3}, **_tent(2.0, 16)}),
 }
 MOB_ANIMS["air_newt"] = {
-    "misc.idle": (3.0, {"tail": _sway(8, 3.0, axis=1), "tail2": _sway(10, 3.0, axis=1, phase=0.15),
-                        "head": {"rotation": {"0.0": [0, 0, 0], "1.5": [-5, 8, 0], "3.0": [0, 0, 0]}}}),
-    "move.walk": (0.6, {"body": _sway(8, 0.6, axis=1), "tail": _sway(18, 0.6, axis=1, phase=0.25), "tail2": _sway(20, 0.6, axis=1, phase=0.4),
-                        **{f"leg_{n}": _sway(30, 0.6, axis=0, phase=ph) for n, ph in (("fl", 0), ("br", 0), ("fr", 0.5), ("bl", 0.5))}}),
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.03 * _b(t, 2), 1 + 0.05 * _b(t, 2), 1]},
+        "gill_l": {"rotation": lambda t: [0, -10 * _s(t, 1.5), 6 * _s(t, 1, 0.2)]},
+        "gill_r": {"rotation": lambda t: [0, 10 * _s(t, 1.5), -6 * _s(t, 1, 0.2)]},
+        "tail": {"rotation": lambda t: [0, 8 * _s(t, 3), 0]}, "tail2": {"rotation": lambda t: [0, 10 * _s(t, 3, 0.15), 0]},
+        "head": {"rotation": lambda t: [-6 * _bump(t, 4, 0.6), 0, 12 * _bump(t, 4, 0.6)]},
+    }, n=48),
+    "move.walk": _anim(0.6, {"body": {"rotation": lambda t: [0, 8 * _s(t, 0.6), 0]},
+                             "head": {"rotation": lambda t: [0, -6 * _s(t, 0.6, 0.1), 0]},
+                             "gill_l": {"rotation": lambda t: [0, -15 * _s(t, 0.6, 0.3), 0]},
+                             "gill_r": {"rotation": lambda t: [0, 15 * _s(t, 0.6, 0.3), 0]},
+                             "tail": {"rotation": lambda t: [0, 18 * _s(t, 0.6, 0.25), 0]},
+                             "tail2": {"rotation": lambda t: [0, 20 * _s(t, 0.6, 0.4), 0]},
+                             **{f"leg_{n}": {"rotation": lambda t, ph=ph: [30 * _s(t, 0.6, ph), 0, 0]}
+                                for n, ph in (("fl", 0), ("br", 0), ("fr", 0.5), ("bl", 0.5))}}),
 }
+
+
+def _mix(a, b, t):
+    """Hex colour between a and b."""
+    t = max(0.0, min(1.0, t))
+    return "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (0, 2, 4))
 
 
 def mobs():
@@ -949,6 +1027,21 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
+                if name in MARS_MOBS:
+                    # painted: light from above, a gradient down each side, a dark contour and contact shadow
+                    for y in range(y0, y1 + 1):
+                        tt = (y - y0) / max(1, y1 - y0)
+                        for x in range(x0, x1 + 1):
+                            c = (_mix(base, hi, 0.6) if fn == "top" else lo if fn == "bottom"
+                                 else _mix(hi, base, tt * 2) if tt < 0.5 else _mix(base, lo, tt * 2 - 1))
+                            n = rnd.random()
+                            c = _mix(c, hi, 0.35) if n < 0.1 else _mix(c, lo, 0.45) if n < 0.22 else c
+                            if x in (x0, x1) and fn != "top":
+                                c = _mix(c, lo, 0.5)
+                            t.px(x, y, c)
+                    if fn not in ("top", "bottom"):
+                        t.rect(x0, y0, x1, y0, _mix(hi, "ffffff", 0.2)).rect(x0, y1, x1, y1, _mix(lo, "000000", 0.35))
+                    continue
                 t.rect(x0, y0, x1, y1, hi if fn == "top" else lo if fn in ("bottom", "left") else base)
                 for _ in range((x1 - x0 + 1) * (y1 - y0 + 1) // 6):  # grain
                     t.px(rnd.randint(x0, x1), rnd.randint(y0, y1), rnd.choice((hi, lo)))
@@ -971,6 +1064,8 @@ def mobs():
                 x0, y0, x1, y1 = f["top"]
                 for y in range(y0 + 2, y1, 3):
                     t.rect(x0, y, x1, y, lo)
+                    if name in MARS_MOBS and y + 1 < y1:
+                        t.rect(x0, y + 1, x1, y + 1, _mix(hi, "ffffff", 0.15))
                 for x0, y0, x1, y1 in sides:
                     t.rect(x0, y1, x1, y1, lo)
             elif detail == "eyes":
@@ -1097,11 +1192,49 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             glow(x, y, "ffffff" if (x * 7 + y * 3) % 11 == 0 else GLOW_HI if (x + y) % 3 else GLOW)
-            elif detail == "maw":  # the worm's mouth on top: dark throat ringed with pale teeth
+            elif detail == "maw":  # the worm's mouth on top: dark throat ringed with pale teeth, magma glowing deep inside
                 x0, y0, x1, y1 = f["top"]
                 t.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, "3a1414").rect(x0 + 4, y0 + 4, x1 - 4, y1 - 4, "1a0808")
                 for x in range(x0 + 1, x1, 2):
                     t.px(x, y0 + 1, "f0e6d2").px(x, y1 - 1, "f0e6d2")
+                cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                for x, y in ((cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)):
+                    glow(x, y, "ffb04a")
+                for x, y in ((cx - 1, cy), (cx + 2, cy + 1), (cx, cy - 1), (cx + 1, cy + 2)):
+                    glow(x, y, "e0561a")
+            elif detail == "beetle_eyes":  # two glowing amber eyes with a hot centre
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0 + 1, x1 - 3):
+                    t.rect(ex - 1, y0 + 1, ex + 2, y0 + 4, "1e1d20")
+                    for x, y in ((ex, y0 + 2), (ex + 1, y0 + 2), (ex, y0 + 3), (ex + 1, y0 + 3)):
+                        glow(x, y, AMBER)
+                    glow(ex, y0 + 2, "ffe2a0")
+            elif detail == "spider_eyes":  # two big and four small red eyes
+                x0, y0, x1, y1 = f["front"]
+                cx = (x0 + x1) // 2
+                for ex in (cx - 3, cx + 2):
+                    t.rect(ex - 1, y0 + 1, ex + 2, y0 + 4, "2a1e14")
+                    for x, y in ((ex, y0 + 2), (ex + 1, y0 + 2), (ex, y0 + 3), (ex + 1, y0 + 3)):
+                        glow(x, y, "e0402a")
+                    glow(ex, y0 + 2, "ffb09a")
+                for x, y in ((cx - 4, y0 + 5), (cx - 1, y0 + 5), (cx, y0 + 5), (cx + 3, y0 + 5)):
+                    glow(x, y, "c83020")
+            elif detail == "newt_eyes":  # glossy black eyes with a white glint
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0, x1 - 1):
+                    t.rect(ex, y0 + 1, ex + 1, y0 + 2, "1a1412").px(ex, y0 + 1, "ffffff")
+                t.rect(x0 + 3, y1 - 1, x1 - 3, y1 - 1, NEWT_LO)  # mouth line
+            elif detail == "gills":  # feathery gills, the filaments glow faintly
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1):
+                        if (x - x0) % 2 == 0:
+                            for y in range(y0, y1 + 1):
+                                glow(x, y, GILL_HI if (y - y0) % 3 else "e8fbff")
+            elif detail == "ice_heart":  # frozen glowing heart: ice blue with white sparkles
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "ffffff" if (x * 7 + y * 3) % 11 == 0 else base if (x + y) % 3 else lo)
             elif detail == "fangs":
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1, 2):

@@ -59,6 +59,18 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
 - Eigene Bone-Bewegungen im Extract vorbereiten, in `adjustModelBonesForRender` anwenden. `BoneSnapshot`-Drehungen
   werden zur Grunddrehung **addiert** (GeckoLib 4 `setRotX` setzte sie, Tutorials nutzen das noch) → `v - bone.baseRotX()`; Translation wie 4
   (`-X`); `setHidden(h)` → `skipRender(h).skipChildrenRender(h)`.
+- **Lebendige Mobs** (Vorlage `de.spacers.client.LivelyRenderer`): Kopf folgt dem Blick, Zuschnappen, Treffer-Zucken
+  ohne Animationsdatei. Snapshots werden je Render-Durchgang neu angelegt (`compileBoneUpdates`), auf die Werte der
+  Keyframe-Animation addieren (`b.setRotY(b.getRotY() + ..)`) häuft sich also nicht an.
+  - Override mit rohem Typ: `adjustModelBonesForRender(RenderPassInfo info, BoneSnapshots bones)` (R muss
+    `GeoRenderState` sein, `EntityRenderState` passt nicht in die Schranke).
+  - Blick: `LivingEntityRenderState.yRot` ist schon Kopf minus Körper (Grad), `xRot` die Neigung (negativ = oben).
+    Kopf-Bone: `rotY += yRot`, `rotX -= xRot` (positives `rotX` hebt die Nase; per Screenshot geprüft).
+  - Schwung/Treffer im Extract als eigene Daten: `DataTickets.create("id", Float.class)`,
+    `entity.getSwingAnimation(pt)` (0..1), `entity.hurtTime`. Server: `swingForAttack(InteractionHand.MAIN_HAND)`
+    vor `doHurtTarget`, wenn der Mob nicht über `MeleeAttackGoal` angreift.
+  - Leuchten: `AutoGlowingGeoLayer` braucht `<id>_glowmask.png`; Molang `query.head_y_rotation` ist absolut, nicht relativ.
+  - Laufstaub ohne eigenes Partikel: clientseitig in `tick()` `spawnSprintParticle()` wenn `walkAnimation.isMoving()`.
 - `ClientUtil.getCurrentTick()` (GeckoLib 4: `RenderUtil.getCurrentTick()`).
 - Modelle ohne Renderer lesen (z. B. Vorschau im Bauplan): `GeckoLibResources.getBakedModels().cache()` (Schlüssel ggf.
   `GeckoLibResources.stripPrefixAndSuffix(id)`), `isMissingno()`; Bone: `name()`, `children()`, `pivotX()`,

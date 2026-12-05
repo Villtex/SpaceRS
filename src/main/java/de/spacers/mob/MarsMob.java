@@ -117,6 +117,12 @@ public final class MarsMob {
         }
 
         @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && this.walkAnimation.isMoving() && this.random.nextInt(3) == 0) this.spawnSprintParticle();
+        }
+
+        @Override
         protected SoundEvent getHurtSound(DamageSource source) {
             return SoundEvents.SILVERFISH_HURT;
         }
@@ -200,6 +206,7 @@ public final class MarsMob {
             this.getNavigation().stop();
             if (target != null) this.getLookControl().setLookAt(target);
             if (target != null && dist < 3 && cooldown == 0) {
+                this.swingForAttack(InteractionHand.MAIN_HAND);
                 if (this.doHurtTarget(level, target)) {
                     // grab: pull the victim towards the worm
                     Vec3 pull = this.position().subtract(target.position()).normalize().scale(0.6);
@@ -224,6 +231,15 @@ public final class MarsMob {
         }
 
         @Override
+        public void tick() {
+            super.tick();
+            // warm breath of the volcano out of the maw
+            if (this.level().isClientSide() && !isBuried() && this.random.nextInt(25) == 0) {
+                this.level().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 2.3, this.getZ(), 0, 0.04, 0);
+            }
+        }
+
+        @Override
         protected void addAdditionalSaveData(ValueOutput out) {
             super.addAdditionalSaveData(out);
             out.putBoolean("Buried", isBuried());
@@ -237,7 +253,7 @@ public final class MarsMob {
 
         @Override
         public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-            controllers.add(new AnimationController<>("main", 10, test -> test.setAndContinue(isBuried() ? DOWN : IDLE)));
+            controllers.add(new AnimationController<>("main", 15, test -> test.setAndContinue(isBuried() ? DOWN : IDLE)));
         }
 
         @Override
@@ -296,6 +312,7 @@ public final class MarsMob {
                 // drift slowly towards the chest of the target
                 Vec3 to = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(this.position());
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.9).add(to.normalize().scale(0.02)));
+                if (to.length() < 1.3 && cooldown == 0) this.swingForAttack(InteractionHand.MAIN_HAND);
                 if (to.length() < 1.3 && cooldown == 0 && this.doHurtTarget(level, target)) {
                     target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 100));
                     this.playSound(SoundEvents.POWDER_SNOW_STEP, 1, 0.7f);
@@ -361,6 +378,12 @@ public final class MarsMob {
                 }
                 webCooldown = 160 + this.random.nextInt(80);
             }
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && this.walkAnimation.isMoving() && this.random.nextInt(4) == 0) this.spawnSprintParticle();
         }
 
         @Override
@@ -431,6 +454,9 @@ public final class MarsMob {
         protected void customServerAiStep(ServerLevel level) {
             super.customServerAiStep(level);
             if (pause > 0) pause--;
+            else if (!this.isBaby() && this.random.nextInt(60) == 0) {
+                level.sendParticles(ParticleTypes.BUBBLE_POP, this.getX(), this.getY() + 0.3, this.getZ(), 3, 0.2, 0.05, 0.2, 0.01);
+            }
         }
 
         @Override

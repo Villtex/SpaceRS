@@ -262,3 +262,11 @@ Nach Thema; erledigte Punkte löschen.
 - Mars-Gelände liegt als Höhenfeld in Java (`world/MarsTerrain`), keine Überhänge außer den Vanilla-Höhlen.
 - Polkappen-Temperatur (−120 °C laut Steckbrief) wirkt noch nicht: `Heat` kennt je Körper nur Tag/Nacht.
 - Anflug auf den Mars mit einem Schiff nicht eigens geprüft (gleicher Weg wie beim Mond über `celestial_body`).
+
+## Mars-Kreaturen (Teil 13c)
+
+- Lebendiger gemacht (Entscheidung 5 in `docs/planeten/mars-kreaturen.md`) sind nur die fünf Mars-Kreaturen
+  (`client/LivelyRenderer`, gemalte Texturen, Partikel). Die Mond-Gegner (Milbe, Wächter, Irrlicht, Schemen, Splitter)
+  und der Kern bekommen dieselbe Überarbeitung später.
+- Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
+  `swingForAttack` beim Angriff schnappen nicht.

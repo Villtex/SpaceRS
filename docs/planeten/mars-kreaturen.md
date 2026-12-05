@@ -120,3 +120,7 @@ y ≈ 283).
 3. Boss: nur einer, im großen Vulkan, der dem echten Olympus Mons nachgebaut ist: **Magmakammer-Koloss**.
    Neu rufbar.
 4. Spawnen natürlich im Dunkeln unter der Erde, die Oberfläche bleibt leer.
+5. **Lebendiger (Nutzer, 05.12.2026, nach Recherche zu Minecraft Dungeons):** Animationen (versetzte Bewegungen,
+   Atmen, Kopf folgt dem Spieler, seltene Leerlauf-Varianten, Ausholen und Zuschnappen, Treffer-Zucken, Auftauchen),
+   Texturen neu malen (gleiche Auflösung: Verläufe, helle Oberkanten, Konturen, Schatten an Gelenken, leuchtende
+   Akzente) sowie Partikel und Licht (Atem/Staub, Frostatem, glühende Augen und Kerne). Mond-Gegner später.
