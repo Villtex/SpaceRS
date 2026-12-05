@@ -3,6 +3,7 @@ package de.spacers.client;
 import java.util.Optional;
 
 import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
 import org.joml.Vector3fc;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -13,6 +14,7 @@ import de.spacers.life.Heat;
 import de.spacers.life.SpaceSuitItem;
 import de.spacers.ship.AssistPayload;
 import de.spacers.ship.CelestialBody;
+import de.spacers.ship.JumpCost;
 import de.spacers.ship.Nav;
 import de.spacers.ship.NavMenu;
 import de.spacers.ship.SteerPayload;
@@ -51,12 +53,13 @@ public final class ShipHud {
     static final KeyMapping ASSIST = new KeyMapping("key.spacers.assist", InputConstants.KEY_V, CATEGORY);
     static final KeyMapping TRAVEL = new KeyMapping("key.spacers.travel", InputConstants.KEY_B, CATEGORY);
     static final KeyMapping AUTOPILOT = new KeyMapping("key.spacers.autopilot", InputConstants.KEY_N, CATEGORY);
+    static final KeyMapping JUMP = new KeyMapping("key.spacers.jump", InputConstants.KEY_J, CATEGORY);
     static final KeyMapping NOSE_DOWN = new KeyMapping("key.spacers.nose_down", InputConstants.KEY_UP, CATEGORY);
     static final KeyMapping NOSE_UP = new KeyMapping("key.spacers.nose_up", InputConstants.KEY_DOWN, CATEGORY);
     static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
     static final KeyMapping ROLL_RIGHT = new KeyMapping("key.spacers.roll_right", InputConstants.KEY_RIGHT, CATEGORY);
 
-    private static PilotPayload last = new PilotPayload(0, 0, 0, false, Optional.empty());
+    private static PilotPayload last = new PilotPayload(0, 0, 0, false, Optional.empty(), -1);
 
     /** Fade after a dimension change ({@link TransitionPayload}): white or black, gone after this many ms. */
     private static final long FADE_MS = 1500;
@@ -102,6 +105,7 @@ public final class ShipHud {
         while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.ASSIST));
         while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.TRAVEL));
         while (AUTOPILOT.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.AUTOPILOT));
+        while (JUMP.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.JUMP));
         if (seated) ClientPacketDistributor.sendToServer(new SteerPayload((byte) ((NOSE_UP.isDown() ? SteerPayload.PITCH_UP : 0)
                 | (NOSE_DOWN.isDown() ? SteerPayload.PITCH_DOWN : 0) | (ROLL_LEFT.isDown() ? SteerPayload.ROLL_LEFT : 0)
                 | (ROLL_RIGHT.isDown() ? SteerPayload.ROLL_RIGHT : 0))));
@@ -115,7 +119,8 @@ public final class ShipHud {
         Font font = mc.font;
         Registry<CelestialBody> bodies = mc.level.registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
         CelestialBody target = bodies == null ? null : last.target().flatMap(bodies::getOptional).orElse(null);
-        int x = 6, y = 6, h = HEAD_H + (target != null ? 9 : 6) * ROW + 6;
+        boolean drive = last.jumpEnergy() >= 0;
+        int x = 6, y = 6, h = HEAD_H + (target != null ? 9 : 6) * ROW + (drive ? ROW : 0) + 6;
 
         g.fill(x, y, x + W, y + h, EDGE);
         g.fill(x + 1, y + 1, x + W - 1, y + h - 1, BG);
@@ -135,12 +140,13 @@ public final class ShipHud {
         row(g, font, x, ry += ROW, "hud.spacers.twr", Float.isInfinite(twr) ? "∞" : String.format("%.2f", twr), twr > 1 ? GREEN : RED);
 
         // switched on (the autopilot switches it on too) but out of open system space: the drive waits
-        boolean drive = e.ship.travel() || e.ship.autopilot();
-        String travel = !drive ? "hud.spacers.off" : last.travelling() ? "hud.spacers.on" : "hud.spacers.standby";
+        boolean travelOn = e.ship.travel() || e.ship.autopilot();
+        String travel = !travelOn ? "hud.spacers.off" : last.travelling() ? "hud.spacers.on" : "hud.spacers.standby";
         row(g, font, x, ry += ROW, "hud.spacers.travel", Component.translatable(travel).getString(),
-                !drive ? MUTED : last.travelling() ? GREEN : AMBER);
+                !travelOn ? MUTED : last.travelling() ? GREEN : AMBER);
         row(g, font, x, ry += ROW, "hud.spacers.autopilot", Component.translatable(e.ship.autopilot() ? "hud.spacers.on" : "hud.spacers.off").getString(),
                 e.ship.autopilot() ? GREEN : MUTED);
+        if (drive) jump(g, font, x, ry += ROW, e, bodies, target, delta);
 
         ry += ROW;
         g.text(font, Component.translatable("hud.spacers.fuel"), x + 5, ry, MUTED, false);
@@ -157,7 +163,7 @@ public final class ShipHud {
                 o.keySprint.getTranslatedKeyMessage());
         Component keys2 = Component.translatable("hud.spacers.keys2", NOSE_UP.getTranslatedKeyMessage(), NOSE_DOWN.getTranslatedKeyMessage(),
                 ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(), TRAVEL.getTranslatedKeyMessage(),
-                AUTOPILOT.getTranslatedKeyMessage(), o.keyShift.getTranslatedKeyMessage());
+                AUTOPILOT.getTranslatedKeyMessage(), JUMP.getTranslatedKeyMessage(), o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
         g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);
     }
@@ -194,6 +200,28 @@ public final class ShipHud {
         row(g, font, x, ry + ROW, label, metres(distance), TEXT);
         double eta = Nav.eta(distance, closing);
         row(g, font, x, ry + 2 * ROW, "hud.spacers.eta", clock(eta), Double.isNaN(eta) ? MUTED : TEXT);
+    }
+
+    /**
+     * Jump drive row (Teil 14c): in system space with a target what the jump costs, green when the drives and the
+     * pilot's crystals cover it; otherwise the power stored.
+     */
+    private static void jump(GuiGraphicsExtractor g, Font font, int x, int ry, ClientShips.Entry e, @Nullable Registry<CelestialBody> bodies,
+            @Nullable CelestialBody target, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (target == null || mc.level.dimension() != CelestialBody.SYSTEM) {
+            row(g, font, x, ry, "hud.spacers.jump", power(last.jumpEnergy()), MUTED);
+            return;
+        }
+        Vector3d centre = target.centre(bodies, mc.level.getGameTime() + delta.getGameTimeDeltaPartialTick(false));
+        double d = JumpCost.distance(new Vector3d(e.cur.x(), e.cur.y(), e.cur.z()), centre, NavMenu.reach(target));
+        int fe = JumpCost.energy(d), n = JumpCost.crystals(d);
+        boolean ready = last.jumpEnergy() >= fe && (mc.player.hasInfiniteMaterials() || mc.player.getInventory().countItem(Content.JUMP_CRYSTAL.get()) >= n);
+        row(g, font, x, ry, "hud.spacers.jump", Component.translatable("hud.spacers.jump_cost", power(fe), n).getString(), ready ? GREEN : AMBER);
+    }
+
+    static String power(int fe) {
+        return fe < 1000 ? fe + " FE" : fe < 1_000_000 ? String.format("%.0fk FE", fe / 1000.0) : String.format("%.1fM FE", fe / 1e6);
     }
 
     static String metres(double d) {

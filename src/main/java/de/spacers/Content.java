@@ -20,6 +20,8 @@ import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
+import de.spacers.ship.JumpDriveBlock;
+import de.spacers.ship.JumpDriveBlockEntity;
 import de.spacers.ship.NavComputerBlock;
 import de.spacers.ship.NavComputerBlockEntity;
 import de.spacers.ship.NavMenu;
@@ -123,6 +125,9 @@ public final class Content {
 
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
     public static final DeferredBlock<NavComputerBlock> NAV_COMPUTER = BLOCKS.registerBlock("nav_computer", NavComputerBlock::new, () -> metal().noOcclusion());
+    public static final DeferredBlock<JumpDriveBlock> JUMP_DRIVE = BLOCKS.registerBlock("jump_drive", JumpDriveBlock::new, Content::metal);
+    // shortcut: no recipe yet, like the drive (Teil 14c); creative and commands only
+    public static final DeferredItem<Item> JUMP_CRYSTAL = ITEMS.registerSimpleItem("jump_crystal");
     public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2), Content::metal);
     public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), Content::metal);
     // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank
@@ -264,6 +269,7 @@ public final class Content {
     static {
         ITEMS.registerSimpleBlockItem(COCKPIT);
         ITEMS.registerSimpleBlockItem(NAV_COMPUTER);
+        ITEMS.registerSimpleBlockItem(JUMP_DRIVE);
         ITEMS.registerSimpleBlockItem(ENGINE);
         ITEMS.registerSimpleBlockItem(FUEL_TANK);
         ITEMS.registerSimpleBlockItem(REGOLITH);
@@ -311,6 +317,8 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NavComputerBlockEntity>> NAV_COMPUTER_BE = BLOCK_ENTITIES.register("nav_computer",
             () -> new BlockEntityType<>(NavComputerBlockEntity::new, NAV_COMPUTER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JumpDriveBlockEntity>> JUMP_DRIVE_BE = BLOCK_ENTITIES.register("jump_drive",
+            () -> new BlockEntityType<>(JumpDriveBlockEntity::new, JUMP_DRIVE.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<NavMenu>> NAV_MENU = MENUS.register("nav_computer",
             () -> new MenuType<>(NavMenu::new, FeatureFlags.VANILLA_SET));
 
@@ -455,6 +463,7 @@ public final class Content {
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
+            e.registerBlockEntity(Capabilities.Energy.BLOCK, JUMP_DRIVE_BE.get(), (be, side) -> be.energy);
             ElectrolyzerBlockEntity.registerPorts(e);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BE.get(), BatteryBlockEntity::handler);
             e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> CableBlock.net(level, pos), CABLE.get());

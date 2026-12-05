@@ -49,6 +49,13 @@ public final class ShipCommands {
                         // for RCON tests; switches itself off next tick outside system space or without a target
                         .then(Commands.literal("autopilot").then(id().then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c ->
                                 update(c, ship(c).withAutopilot(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on")))))))
+                        // for RCON tests: without a player only power is paid
+                        .then(Commands.literal("jump").then(id().executes(c -> {
+                            Ship ship = ship(c);
+                            Component said = Jump.jump(c.getSource().getLevel(), ship, c.getSource().getPlayer());
+                            c.getSource().sendSuccess(() -> said, false);
+                            return 1;
+                        })))
                         .then(Commands.literal("hold").then(id().executes(c -> update(c, ship(c).withHeld(true)))))
                         .then(Commands.literal("release").then(id().executes(c -> update(c, ship(c).withHeld(false)))))
                         .then(Commands.literal("list").executes(c -> {

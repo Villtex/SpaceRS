@@ -78,7 +78,7 @@ public final class ShipPhysics {
      * the navigation computers.
      */
     record Body(RigidBody rigid, List<AABB> boxes, List<Engine> engines, List<BlockPos> tanks, int cockpits, @Nullable Direction facing,
-            List<BlockPos> navs) {
+            List<BlockPos> navs, List<BlockPos> drives) {
         /** Full thrust of the engines pushing along each ship-local direction, N. */
         double[] thrust() {
             double[] cap = new double[6];
@@ -111,7 +111,7 @@ public final class ShipPhysics {
         RigidBody rigid = new RigidBody();
         List<AABB> boxes = new ArrayList<>();
         List<Engine> engines = new ArrayList<>();
-        List<BlockPos> tanks = new ArrayList<>(), navs = new ArrayList<>();
+        List<BlockPos> tanks = new ArrayList<>(), navs = new ArrayList<>(), drives = new ArrayList<>();
         int cockpits = 0;
         Direction facing = null;
         BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
@@ -125,11 +125,12 @@ public final class ShipPhysics {
             else if (state.getBlock() instanceof FuelTankBlock) tanks.add(p.immutable());
             else if (state.getBlock() instanceof CockpitBlock && cockpits++ == 0) facing = state.getValue(CockpitBlock.FACING);
             else if (state.getBlock() instanceof NavComputerBlock) navs.add(p.immutable());
+            else if (state.getBlock() instanceof JumpDriveBlock) drives.add(p.immutable());
             VoxelShape shape = state.getCollisionShape(level, p);
             if (shape.isEmpty() || !exposed(level, p, n)) continue;
             for (AABB box : shape.toAabbs()) boxes.add(box.move(l.x - 0.5, l.y - 0.5, l.z - 0.5));
         }
-        return new Body(rigid, boxes, engines, tanks, cockpits, facing, navs);
+        return new Body(rigid, boxes, engines, tanks, cockpits, facing, navs, drives);
     }
 
     /** Terrain can only reach a block with a neighbour that does not fill its whole block. */
@@ -144,6 +145,14 @@ public final class ShipPhysics {
         for (BlockPos p : body.navs())
             if (level.getBlockEntity(p) instanceof NavComputerBlockEntity nav && nav.target() != null) return Optional.of(nav.target());
         return Optional.empty();
+    }
+
+    /** Power in all jump drives of the ship, FE; -1 without one (Teil 14c). */
+    static int jumpEnergy(ServerLevel level, Body body) {
+        if (body.drives().isEmpty()) return -1;
+        int sum = 0;
+        for (BlockPos p : body.drives()) if (level.getBlockEntity(p) instanceof JumpDriveBlockEntity d) sum += (int) d.energy.getAmountAsLong();
+        return sum;
     }
 
     /** Fuel in all tanks of the ship, mB. */

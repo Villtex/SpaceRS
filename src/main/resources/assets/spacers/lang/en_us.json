@@ -32,7 +32,7 @@
   "key.spacers.nose_up": "Nose Up",
   "key.spacers.roll_left": "Roll Left",
   "key.spacers.roll_right": "Roll Right",
-  "hud.spacers.keys2": "%s/%s pitch  %s/%s roll  %s assist  %s travel  %s autopilot  %s leave",
+  "hud.spacers.keys2": "%s/%s pitch  %s/%s roll  %s assist  %s travel  %s autopilot  %s jump  %s leave",
   "key.spacers.travel": "Travel Drive",
   "hud.spacers.travel": "TRAVEL",
   "key.spacers.autopilot": "Autopilot",
@@ -215,5 +215,16 @@
   "gui.spacers.radius": "Radius",
   "gui.spacers.legend_ship": "Ship",
   "gui.spacers.legend_course": "Course target",
-  "gui.spacers.air": "Air"
+  "gui.spacers.air": "Air",
+  "block.spacers.jump_drive": "Jump Drive",
+  "item.spacers.jump_crystal": "Jump Crystal",
+  "key.spacers.jump": "Jump",
+  "hud.spacers.jump": "JUMP",
+  "hud.spacers.jump_cost": "%s, %s cr.",
+  "message.spacers.jump.space": "The jump drive works only in open space",
+  "message.spacers.jump.drive": "No jump drive on this ship",
+  "message.spacers.jump.target": "Choose a target on the navigation computer",
+  "message.spacers.jump.energy": "The jump needs %s FE, the jump drives hold %s FE",
+  "message.spacers.jump.crystals": "The jump needs %s jump crystals",
+  "message.spacers.jump.done": "Jumped %s blocks"
 }

@@ -48,7 +48,7 @@ final class Autopilot {
     }
 
     /** Where the ship at {@code at} stops: the point {@link #standoff} from the target's centre nearest to it. */
-    private static Vector3d point(ServerLevel level, Vector3d at, CelestialBody target) {
+    static Vector3d point(ServerLevel level, Vector3d at, CelestialBody target) {
         Vector3d centre = target.centre(CelestialBody.all(level), level.getGameTime());
         return at.sub(centre, new Vector3d()).normalize(Approach.standoff(NavMenu.reach(target))).add(centre);
     }

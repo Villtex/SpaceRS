@@ -91,6 +91,7 @@ public class SpaceRSClient {
             e.register(ShipHud.ASSIST);
             e.register(ShipHud.TRAVEL);
             e.register(ShipHud.AUTOPILOT);
+            e.register(ShipHud.JUMP);
             e.register(ShipHud.NOSE_DOWN);
             e.register(ShipHud.NOSE_UP);
             e.register(ShipHud.ROLL_LEFT);

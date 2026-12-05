@@ -32,7 +32,7 @@
   "key.spacers.nose_up": "Nase hoch",
   "key.spacers.roll_left": "Rollen links",
   "key.spacers.roll_right": "Rollen rechts",
-  "hud.spacers.keys2": "%s/%s nicken  %s/%s rollen  %s Assistent  %s Reiseantrieb  %s Autopilot  %s aussteigen",
+  "hud.spacers.keys2": "%s/%s nicken  %s/%s rollen  %s Assistent  %s Reiseantrieb  %s Autopilot  %s Sprung  %s aussteigen",
   "key.spacers.travel": "Reiseantrieb",
   "hud.spacers.travel": "REISE",
   "key.spacers.autopilot": "Autopilot",
@@ -215,5 +215,16 @@
   "gui.spacers.radius": "Radius",
   "gui.spacers.legend_ship": "Schiff",
   "gui.spacers.legend_course": "Kursziel",
-  "gui.spacers.air": "Luft"
+  "gui.spacers.air": "Luft",
+  "block.spacers.jump_drive": "Sprungantrieb",
+  "item.spacers.jump_crystal": "Sprungkristall",
+  "key.spacers.jump": "Sprung",
+  "hud.spacers.jump": "SPRUNG",
+  "hud.spacers.jump_cost": "%s, %s Kr.",
+  "message.spacers.jump.space": "Der Sprungantrieb arbeitet nur im offenen Weltraum",
+  "message.spacers.jump.drive": "Kein Sprungantrieb auf diesem Schiff",
+  "message.spacers.jump.target": "Wähle am Navigationscomputer ein Ziel",
+  "message.spacers.jump.energy": "Der Sprung braucht %s FE, die Sprungantriebe haben %s FE",
+  "message.spacers.jump.crystals": "Der Sprung braucht %s Sprungkristalle",
+  "message.spacers.jump.done": "%s Blöcke gesprungen"
 }

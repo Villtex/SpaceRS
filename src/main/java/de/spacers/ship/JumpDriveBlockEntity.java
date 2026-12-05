@@ -1,0 +1,52 @@
+package de.spacers.ship;
+
+import de.spacers.Content;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+
+/** Holds {@link #CAPACITY} FE, enough for the longest jump in the system; filled by cables, only {@link Jump} takes it out. */
+public class JumpDriveBlockEntity extends BlockEntity {
+    static final int CAPACITY = 2_000_000, RATE = 1_000;
+
+    public final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, RATE, 0) {
+        @Override
+        protected void onEnergyChanged(int previous) {
+            setChanged();
+        }
+    };
+
+    public JumpDriveBlockEntity(BlockPos pos, BlockState state) {
+        super(Content.JUMP_DRIVE_BE.get(), pos, state);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        energy.deserialize(in);
+    }
+
+    /** Broken, it keeps its charge in the dropped item (loot copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter in) {
+        super.applyImplicitComponents(in);
+        energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        energy.serialize(out);
+    }
+}

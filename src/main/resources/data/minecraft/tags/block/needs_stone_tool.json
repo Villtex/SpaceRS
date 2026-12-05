@@ -9,6 +9,7 @@
     "spacers:titanium_engine",
     "spacers:titanium_fuel_tank",
     "spacers:heat_shield",
-    "spacers:hematite_ore"
+    "spacers:hematite_ore",
+    "spacers:jump_drive"
   ]
 }

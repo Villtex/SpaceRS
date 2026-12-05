@@ -29,6 +29,7 @@
     "spacers:polar_ice",
     "spacers:dry_ice",
     "spacers:hematite_ore",
-    "spacers:olivine_ore"
+    "spacers:olivine_ore",
+    "spacers:jump_drive"
   ]
 }

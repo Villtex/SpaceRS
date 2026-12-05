@@ -1831,6 +1831,34 @@ def planets():
     save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
 
 
+def jump_drive():
+    """Teil 14c: jump drive (field coil behind a window, blue core) and the jump crystal (violet-blue shard)."""
+    s = Tex().panel()  # side: round window onto the field coil, glowing core
+    for y in range(S):
+        for x in range(S):
+            r = math.hypot(x - 15.5, y - 15.5)
+            if r <= 11.5:
+                s.px(x, y, EDGE if r > 10.5 else RECESS if r > 8.5 else DEEP)
+            if 9 <= r <= 10.5 and (round(math.degrees(math.atan2(y - 15.5, x - 15.5))) // 30) % 2 == 0:
+                s.px(x, y, "b86b2e")  # copper windings
+            if r <= 5.5:
+                s.px(x, y, "e6f6ff" if r <= 2 else BLUE if r <= 4 else "3f6fd0")
+    s.save("block/jump_drive_side")
+    t = Tex().panel()  # top/bottom: cable gland and four status LEDs
+    t.rect(10, 10, 21, 21, EDGE).rect(11, 11, 20, 20, RECESS).rect(13, 13, 18, 18, SEAM).frame(13, 13, 18, 18, HI)
+    for x in (6, 11, 20, 25):
+        t.px(x, 25, BLUE).px(x + 1, 25, BLUE)
+    t.save("block/jump_drive_top")
+    c = Tex(fill=None)  # crystal: tall shard leaning right, light left face, dark right face
+    for y in range(4, 29):
+        w = min(y - 3, 28 - y, 6)
+        mid = 16 + (y - 16) // 6
+        c.rect(mid - w, y, mid - 1, y, "8f9cff").rect(mid, y, mid + w, y, "4b55d6")
+        c.px(mid - w, y, "3a3fb0").px(mid + w, y, "2c2f8a")
+    c.rect(13, 9, 14, 16, "d4dbff").px(13, 8, "ffffff").px(19, 22, "6f7cf0").px(18, 23, "6f7cf0")
+    c.save("item/jump_crystal")
+
+
 if __name__ == "__main__":
     cockpit()
     nav_computer()
@@ -1855,3 +1883,4 @@ if __name__ == "__main__":
     dust()
     magma_chamber()
     planets()
+    jump_drive()
