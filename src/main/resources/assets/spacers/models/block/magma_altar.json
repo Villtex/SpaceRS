@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "spacers:block/magma_altar_top",
+    "side": "spacers:block/magma_altar_side",
+    "bottom": "spacers:block/chamber_rock"
+  }
+}

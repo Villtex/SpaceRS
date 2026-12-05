@@ -944,6 +944,85 @@ MOB_ANIMS["air_newt"] = {
                                 for n, ph in (("fl", 0), ("br", 0), ("fr", 0.5), ("bl", 0.5))}}),
 }
 
+# magma chamber colossus (Teil 13c): a hunched golem of Mars rock, glowing cracks, a magma heart in the chest
+COL, COL_HI, COL_LO = "6a3a2a", "8e5640", "40201a"
+CBAS, CBAS_HI, CBAS_LO = "3c2b27", "57413a", "241815"
+MAGMA, MAGMA_HI, MAGMA_LO = "ff7a1f", "ffd070", "c2410c"
+MARS_MOBS += ("colossus",)
+_C, _D = (COL, COL_HI, COL_LO), (CBAS, CBAS_HI, CBAS_LO)
+MOBS["colossus"] = {
+    "body": ([0, 34, 0], None, [
+        ([-10, 30, -7], [20, 8, 14], _D, "cracks"),                       # pelvis
+        ([-16, 38, -10], [32, 26, 20], _C, "cracks"),                     # torso
+        ([-8, 44, -11.5], [16, 14, 2], _D, "magma_heart"),                # broken chest plate over the heart
+        ([-13, 58, 8], [26, 8, 5], _D, "cracks"),                         # hump of the back
+        ([-11, 63, 3], [5, 8, 5], _D, None, [15, 0, -12]),                # rock spikes
+        ([4, 62, 4], [6, 9, 6], _D, None, [22, 0, 14]),
+        ([-3, 64, 7], [4, 7, 4], _D, None, [32, 0, 0])]),
+    "head": ([0, 62, -8], "body", [
+        ([-7, 58, -21], [14, 13, 13], _C, "magma_face"),
+        ([-8, 67, -22], [16, 4, 5], _D, None)]),                          # brow
+    "jaw": ([0, 59, -10], "head", [([-6, 54, -20], [12, 5, 11], _D, "magma_mouth")]),
+    **{f"arm_{n}": ([sg * 18, 60, 0], "body", [
+        ([m(-30, 14), 54, -8], [14, 13, 16], _D, "cracks"),               # shoulder boulder
+        ([m(-28, 9), 36, -5], [9, 18, 10], _C, "cracks"),                 # upper arm
+        ([m(-30, 13), 12, -7], [13, 24, 14], _C, "cracks"),               # forearm and fist
+        ([m(-30, 13), 12, -8.5], [13, 5, 2], _D, None)])                  # knuckles
+       for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
+    **{f"leg_{n}": ([sg * 7, 30, 0], None, [
+        ([m(-12, 10), 14, -5], [10, 16, 10], _C, "cracks"),               # thigh
+        ([m(-13, 12), 0, -8], [12, 14, 13], _D, "cracks")])               # shin and foot
+       for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
+}
+MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3)}
+
+
+MOB_ANIMS["colossus"] = {
+    # heavy breathing, the head sways, the arms hang and swing a little; now and then it rolls its shoulders
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.015 * _b(t, 3), 1 + 0.025 * _b(t, 3), 1 + 0.015 * _b(t, 3)],
+                 "rotation": lambda t: [2 * _b(t, 3), 0, 3 * _bump(t, 4.2, 0.6) - 3 * _bump(t, 4.9, 0.6)]},
+        "head": {"rotation": lambda t: [-3 * _b(t, 3, 0.1), 6 * _s(t, 6), 0]},
+        "jaw": {"rotation": lambda t: [-4 * _b(t, 3, 0.15) - 12 * _bump(t, 2.0, 0.4), 0, 0]},
+        "arm_r": {"rotation": lambda t: [3 * _s(t, 3, 0.2), 0, 2 * _b(t, 3)]},
+        "arm_l": {"rotation": lambda t: [3 * _s(t, 3, 0.25), 0, -2 * _b(t, 3)]},
+    }, n=48),
+    # slow heavy steps: the body sinks at each footfall, arms swing against the legs, the head follows late
+    "move.walk": _anim(1.8, {
+        "leg_r": {"rotation": lambda t: [22 * _s(t, 1.8), 0, 0]},
+        "leg_l": {"rotation": lambda t: [-22 * _s(t, 1.8), 0, 0]},
+        "arm_r": {"rotation": lambda t: [-16 * _s(t, 1.8, 0.05), 0, 0]},
+        "arm_l": {"rotation": lambda t: [16 * _s(t, 1.8, 0.05), 0, 0]},
+        "body": {"rotation": lambda t: [4, 4 * _s(t, 1.8), 3 * _s(t, 1.8, 0.1)],
+                 "position": lambda t: [0, -1.2 * (1 - abs(_s(t, 1.8))), 0]},
+        "head": {"rotation": lambda t: [-4, -3 * _s(t, 1.8, 0.2), -2 * _s(t, 1.8, 0.25)]},
+    }, n=36),
+    # stamp: rears back and lifts the right foot, slams it down at 0.8 s (Colossus.STAMP_WINDUP)
+    "attack.stamp": _anim(1.2, {
+        "body": {"rotation": lambda t: [-10 * _bump(t, 0.5, 0.35) + 12 * _bump(t, 0.85, 0.2), 0, 0],
+                 "position": lambda t: [0, 2 * _bump(t, 0.5, 0.35) - 2 * _bump(t, 0.85, 0.15), 0]},
+        "leg_r": {"rotation": lambda t: [50 * _bump(t, 0.5, 0.3), 0, 0]},
+        # GeckoLib turns z the other way on these bones: arm_r spreads with -z, arm_l with +z
+        "arm_r": {"rotation": lambda t: [45 * _bump(t, 0.5, 0.35), 0, -25 * _bump(t, 0.5, 0.35)]},
+        "arm_l": {"rotation": lambda t: [45 * _bump(t, 0.5, 0.35), 0, 25 * _bump(t, 0.5, 0.35)]},
+        "head": {"rotation": lambda t: [15 * _bump(t, 0.5, 0.35) - 10 * _bump(t, 0.85, 0.2), 0, 0]},
+    }),
+    # throw: the right arm winds up behind and over the shoulder, then hurls forward
+    "attack.throw": _anim(1.0, {
+        "arm_r": {"rotation": lambda t: [-130 * _bump(t, 0.35, 0.3) + 70 * _bump(t, 0.6, 0.15), 0, 10 * _bump(t, 0.35, 0.3)]},
+        "body": {"rotation": lambda t: [-6 * _bump(t, 0.35, 0.3) + 10 * _bump(t, 0.6, 0.2), 15 * _bump(t, 0.35, 0.3) - 15 * _bump(t, 0.6, 0.2), 0]},
+        "head": {"rotation": lambda t: [5 * _bump(t, 0.6, 0.2), 0, 0]},
+    }),
+    # roar: head thrown back, jaw wide, arms spread
+    "misc.roar": _anim(1.6, {
+        "body": {"rotation": lambda t: [-12 * _bump(t, 0.8, 0.7), 0, 0]},
+        "head": {"rotation": lambda t: [30 * _bump(t, 0.8, 0.7) + 3 * _s(t, 0.1) * _bump(t, 0.8, 0.5), 0, 0]},
+        "jaw": {"rotation": lambda t: [-35 * _bump(t, 0.8, 0.6), 0, 0]},
+        "arm_r": {"rotation": lambda t: [-20 * _bump(t, 0.8, 0.7), 0, -45 * _bump(t, 0.8, 0.7)]},
+        "arm_l": {"rotation": lambda t: [-20 * _bump(t, 0.8, 0.7), 0, 45 * _bump(t, 0.8, 0.7)]},
+    }),
+}
+
 
 def _mix(a, b, t):
     """Hex colour between a and b."""
@@ -995,8 +1074,8 @@ def mobs():
                 b["parent"] = parent
             geo_bones.append(b)
         geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
-            "identifier": f"geometry.{name}", "texture_width": grid, "texture_height": height, "visible_bounds_width": 4 if name != "core" else 9,
-            "visible_bounds_height": 4 if name != "core" else 9, "visible_bounds_offset": [0, 1.5 if name != "core" else 2.5, 0]}, "bones": geo_bones}]}
+            "identifier": f"geometry.{name}", "texture_width": grid, "texture_height": height, "visible_bounds_width": MOB_BOUNDS.get(name, (4, 1.5))[0],
+            "visible_bounds_height": MOB_BOUNDS.get(name, (4, 1.5))[0], "visible_bounds_offset": [0, MOB_BOUNDS.get(name, (4, 1.5))[1], 0]}, "bones": geo_bones}]}
         folder = MOB_FOLDER.get(name, "entity")
         model = OUT.parent / f"geckolib/models/{folder}/{name}.geo.json"
         model.parent.mkdir(parents=True, exist_ok=True)
@@ -1239,6 +1318,47 @@ def mobs():
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1, 2):
                         t.px(x, y1, "f0e6d2").px(x, y1 - 1, "f0e6d2")
+            elif detail in ("cracks", "magma_face", "magma_mouth", "magma_heart"):
+                def crack(x0, y0, x1, y1, n):
+                    """A glowing fissure: wanders mostly downwards, dark lips beside the hot core."""
+                    x, y = rnd.randint(x0 + 1, max(x0 + 1, x1 - 1)), rnd.randint(y0, max(y0, (y0 + y1) // 2))
+                    for i in range(n):
+                        if not (x0 <= x <= x1 and y0 <= y <= y1):
+                            break
+                        if x + 1 <= x1:
+                            t.px(x + 1, y, "2a120c")
+                        glow(x, y, MAGMA_HI if i % 5 == 2 else MAGMA if i % 3 else MAGMA_LO)
+                        x, y = x + rnd.choice((-1, 0, 0, 1)), y + rnd.choice((0, 1, 1))
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for _ in range(max(1, (x1 - x0) * (y1 - y0) // 180)):
+                        crack(x0, y0, x1, y1, rnd.randint(6, 16))
+                if detail == "magma_face":  # deep sockets with slit eyes, a crack down the brow
+                    x0, y0, x1, y1 = f["front"]
+                    cx = (x0 + x1) // 2
+                    for ex in (cx - 9, cx + 4):
+                        t.rect(ex - 1, y0 + 9, ex + 6, y0 + 13, "1a0c08")
+                        for x in range(ex, ex + 5):
+                            glow(x, y0 + 11, MAGMA_HI if ex + 1 <= x <= ex + 3 else MAGMA)
+                        glow(ex + 2, y0 + 10, MAGMA)
+                elif detail == "magma_mouth":  # a glowing gap between broken teeth
+                    x0, y0, x1, y1 = f["front"]
+                    t.rect(x0 + 2, y0, x1 - 2, y0 + 3, "1a0c08")
+                    for x in range(x0 + 3, x1 - 2):
+                        glow(x, y0 + 2, MAGMA if x % 3 else MAGMA_HI)
+                    for x in range(x0 + 3, x1 - 2, 3):
+                        t.px(x, y0, "8a7a6a").px(x, y0 + 1, "6e5e50")
+                elif detail == "magma_heart":  # molten core showing through the broken plate
+                    x0, y0, x1, y1 = f["front"]
+                    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            d = ((x - cx) ** 2 + ((y - cy) * 1.2) ** 2) ** 0.5 + rnd.random() * 2.5
+                            if d < 5:
+                                glow(x, y, "fff2c0" if d < 2 else MAGMA_HI)
+                            elif d < 9:
+                                glow(x, y, MAGMA if rnd.random() < 0.8 else MAGMA_LO)
+                            elif d < 10.5:
+                                t.px(x, y, "2a120c")
             elif detail in ("rags", "hood"):
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1):
@@ -1484,6 +1604,83 @@ def dust():
     c.save("item/oxygen_candle")
 
 
+def magma_chamber():
+    """Teil 13c: chamber rock (basalt with faint glowing seams), magma altar, colossus trophy, magma core, glowing rock."""
+    import json
+    rnd = random.Random(41)
+    rock("chamber_rock", "2e2523", 5, 42, ("231b19", "3d302c"))
+    r = Tex()
+    r.im = Image.open(OUT / "block/chamber_rock.png").convert("RGBA")
+    for x0, y0, n in ((3, 2, 12), (20, 9, 14), (9, 19, 10)):  # thin seams of dull glow
+        x, y = x0, y0
+        for _ in range(n):
+            r.px(x % S, y % S, "8a3a14").px((x + 1) % S, y % S, "1a1210")
+            x, y = x + rnd.choice((-1, 0, 1)), y + 1
+    r.save("block/chamber_rock")
+    top = Tex(fill=None)  # altar top: basalt rim around a pool of magma with an olivine socket in its middle
+    top.im = Image.open(OUT / "block/chamber_rock.png").convert("RGBA")
+    for y in range(S):
+        for x in range(S):
+            d = ((x - 15.5) ** 2 + (y - 15.5) ** 2) ** 0.5
+            if d < 11:
+                top.px(x, y, "fff2c0" if d < 2.5 else "ffd070" if d < 5 + rnd.random() * 2 else "ff7a1f" if d < 9 + rnd.random() else "c2410c")
+            elif d < 12.5:
+                top.px(x, y, "1a1210")
+    top.rect(14, 14, 17, 17, "6b8e23").rect(14, 14, 15, 15, "a9c94f")  # where the olivine goes
+    top.save("block/magma_altar_top")
+    side = Tex(fill=None)
+    side.im = Image.open(OUT / "block/chamber_rock.png").convert("RGBA")
+    side.rect(0, 0, S - 1, 2, "57413a").rect(0, 3, S - 1, 3, "1a1210").rect(0, S - 3, S - 1, S - 1, "241815")
+    for x in range(3, S - 3, 7):  # glowing runnels down the sides
+        for y in range(4, S - 4):
+            side.px(x + (y // 6) % 2, y, "ff7a1f" if y % 4 else "ffd070")
+    side.save("block/magma_altar_side")
+    a = OUT.parent
+    (a / "models/block/magma_altar.json").write_text(json.dumps({"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": "spacers:block/magma_altar_top", "side": "spacers:block/magma_altar_side", "bottom": "spacers:block/chamber_rock"}}, indent=2) + "\n")
+    # trophy: the colossus' head and shoulders on a basalt plinth
+    t = Tex(fill=None)
+    for y in range(S):
+        for x in range(S):
+            c = _mix(COL_HI, COL_LO, y / S)
+            n = rnd.random()
+            t.px(x, y, _mix(c, COL_HI, 0.3) if n < 0.1 else _mix(c, COL_LO, 0.4) if n < 0.2 else c)
+    for x0, n in ((4, 9), (13, 12), (24, 8)):
+        x, y = x0, rnd.randint(0, 8)
+        for _ in range(n):
+            t.px(x, y, MAGMA).px(min(S - 1, x + 1), y, "2a120c")
+            x, y = min(S - 2, max(0, x + rnd.choice((-1, 0, 1)))), min(S - 1, y + 1)
+    t.rect(0, 24, S - 1, S - 1, CBAS).rect(0, 24, S - 1, 24, CBAS_HI)  # plinth rows (lower part of the sheet)
+    t.rect(9, 6, 13, 7, "1a0c08").rect(18, 6, 22, 7, "1a0c08").rect(10, 7, 12, 7, MAGMA_HI).rect(19, 7, 21, 7, MAGMA_HI)  # eyes
+    t.save("block/colossus_trophy")
+    box = lambda f, to, uv: {"from": f, "to": to, "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}}
+    (a / "models/block/colossus_trophy.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {"t": "spacers:block/colossus_trophy",
+        "particle": "spacers:block/colossus_trophy"}, "elements": [
+        box([2, 0, 2], [14, 3, 14], [0, 12, 16, 16]),        # plinth
+        box([3, 3, 4], [13, 8, 11], [0, 6, 16, 12]),         # shoulders
+        box([5, 8, 3], [11, 14, 9], [3, 0, 13, 8])]}, indent=2) + "\n")   # head, a little forward (north)
+    (a / "models/item/colossus_trophy.json").write_text(json.dumps({"parent": "spacers:block/colossus_trophy"}, indent=2) + "\n")
+    # magma core: molten sphere in a crust of dark rock; glowing rock: lumpy rock with hot cracks
+    m = Tex(fill=None)
+    g = Tex(fill=None)
+    for y in range(S):
+        for x in range(S):
+            d = ((x + 0.5 - 16) ** 2 + (y + 0.5 - 16) ** 2) ** 0.5
+            if d < 12:
+                m.px(x, y, "fff2c0" if d < 3 else MAGMA_HI if d < 6 else MAGMA if d < 9 else "2a1a16" if (x * 3 + y) % 5 else MAGMA_LO)
+            dr = ((x + 0.5 - 16) ** 2 + ((y + 0.5 - 17) * 1.3) ** 2) ** 0.5 + 2 * math.sin(x * 0.9) * math.cos(y * 0.7)
+            if dr < 9:
+                g.px(x, y, CBAS_HI if x + y < 28 else CBAS if dr < 7.5 else CBAS_LO)
+    m.px(11, 10, "ffffff").px(12, 11, "fff2c0")
+    for x, y in ((12, 13), (13, 14), (14, 14), (15, 15), (16, 16), (17, 16), (18, 17), (16, 18), (15, 19), (19, 15), (20, 14)):
+        g.px(x, y, MAGMA_HI if (x + y) % 3 == 0 else MAGMA)
+    m.save("item/magma_core")
+    g.save("item/glowing_rock")
+    for name in ("magma_core", "glowing_rock"):
+        (a / f"items/{name}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"spacers:item/{name}"}}, indent=2) + "\n")
+        (a / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{name}"}}, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -1505,3 +1702,4 @@ if __name__ == "__main__":
     core_items()
     mars()
     dust()
+    magma_chamber()

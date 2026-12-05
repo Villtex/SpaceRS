@@ -143,5 +143,14 @@
   "item.spacers.rime_drifter_spawn_egg": "Rime Drifter Spawn Egg",
   "entity.spacers.air_newt": "Air Newt",
   "item.spacers.air_newt_spawn_egg": "Air Newt Spawn Egg",
-  "block.spacers.dust_web": "Dust Web"
+  "block.spacers.dust_web": "Dust Web",
+  "entity.spacers.colossus": "Magma Chamber Colossus",
+  "entity.spacers.ember": "Glowing Rock",
+  "block.spacers.chamber_rock": "Chamber Rock",
+  "block.spacers.magma_altar": "Magma Altar",
+  "block.spacers.colossus_trophy": "Colossus Trophy",
+  "item.spacers.magma_core": "Magma Core",
+  "item.spacers.glowing_rock": "Glowing Rock",
+  "advancements.spacers.eruption.title": "Eruption",
+  "advancements.spacers.eruption.description": "Defeat the colossus in the magma chamber of the great Martian volcano"
 }

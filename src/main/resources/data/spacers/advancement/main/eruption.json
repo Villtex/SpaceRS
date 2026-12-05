@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "colossus": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:colossus"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:magma_core"
+    },
+    "title": {
+      "translate": "advancements.spacers.eruption.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.eruption.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "colossus"
+    ]
+  ],
+  "parent": "spacers:main/eclipse"
+}

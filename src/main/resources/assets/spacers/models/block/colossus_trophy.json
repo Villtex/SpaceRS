@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "t": "spacers:block/colossus_trophy",
+    "particle": "spacers:block/colossus_trophy"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#t"
+        },
+        "up": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#t"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#t"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        4
+      ],
+      "to": [
+        13,
+        8,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#t"
+        },
+        "up": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#t"
+        },
+        "down": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#t"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        8,
+        3
+      ],
+      "to": [
+        11,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            0,
+            13,
+            8
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            3,
+            0,
+            13,
+            8
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            13,
+            8
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            3,
+            0,
+            13,
+            8
+          ],
+          "texture": "#t"
+        },
+        "up": {
+          "uv": [
+            3,
+            0,
+            13,
+            8
+          ],
+          "texture": "#t"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            13,
+            8
+          ],
+          "texture": "#t"
+        }
+      }
+    }
+  ]
+}

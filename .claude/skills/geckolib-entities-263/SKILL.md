@@ -152,6 +152,16 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
 `GeckoLibUtil.createInstanceCache(this)`) bleiben; Controller `new AnimationController<>("name", transitionTicks,
 test -> …)`, Rückgabe `PlayState`. Vorgefertigt: `com.geckolib.constant.DefaultAnimations`.
 
+### Ausgelöste Animationen und Drehrichtung (Teil 13c, am Testclient gesehen)
+
+- Einmal-Animationen vom Server (Angriff, Brüllen): eigener Controller
+  `new AnimationController<>("action", 2, test -> PlayState.STOP).triggerableAnim("stamp", RawAnimation.begin().thenPlay("attack.stamp"))`
+  (`com.geckolib.animation.object.PlayState`), am Server `triggerAnim("action", "stamp")`; der Walk/Idle-Controller
+  läuft daneben weiter. Beispiel `mob/Colossus`.
+- **z-Drehung an seitlichen Bones:** Ein Bone auf der −x-Seite des Modells (Name `arm_r` im Generator) breitet den
+  Arm mit **−z** aus, der auf +x mit **+z**. Mit vertauschtem Vorzeichen klappen die Arme vor dem Bauch zusammen.
+  +x schwingt einen hängenden Arm/Bein nach vorn (und hebt eine nach −z zeigende Nase).
+
 ## Entities (Drohnen, Mobs, Geschosse)
 
 - `DeferredRegister.createEntities(MODID)`, `ENTITIES.registerEntityType(name, Klasse::new, MobCategory, b -> b.sized(w, h))`.

@@ -143,5 +143,14 @@
   "item.spacers.rime_drifter_spawn_egg": "Reifschweber-Spawn-Ei",
   "entity.spacers.air_newt": "Luftmolch",
   "item.spacers.air_newt_spawn_egg": "Luftmolch-Spawn-Ei",
-  "block.spacers.dust_web": "Staubnetz"
+  "block.spacers.dust_web": "Staubnetz",
+  "entity.spacers.colossus": "Magmakammer-Koloss",
+  "entity.spacers.ember": "Glühender Gesteinsbrocken",
+  "block.spacers.chamber_rock": "Kammergestein",
+  "block.spacers.magma_altar": "Magma-Altar",
+  "block.spacers.colossus_trophy": "Koloss-Trophäe",
+  "item.spacers.magma_core": "Magmakern",
+  "item.spacers.glowing_rock": "Glühender Gesteinsbrocken",
+  "advancements.spacers.eruption.title": "Ausbruch",
+  "advancements.spacers.eruption.description": "Besiege den Koloss in der Magmakammer des großen Marsvulkans"
 }

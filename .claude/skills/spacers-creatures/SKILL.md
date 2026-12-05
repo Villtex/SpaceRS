@@ -51,3 +51,14 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 6. **Prüfen am Testclient** (Skill `headless-client`): Bühne mit `NoAI`-Mobs bei Nacht, Screenshot von vorn und von
    der Seite; Kopfneigung mit `Rotation:[yaw,-40f]` prüfen (Kopf muss sich heben). Angriff im Überlebensmodus mit
    Resistenz als Bildserie. Nach `kill` liegt Beute herum – die ist kein Darstellungsfehler.
+
+## Bosse (Koloss, Teil 13c)
+
+- Muster `mob/Colossus` (wie `mob/Core`): Phase aus Lebenspunkten, `ServerBossEvent`, Heimat = Altar-Block, `inArena`
+  aus der Rechnung der Kammer, Treffer von außen und ohne Angreifer zählen nicht, höchstens 20 je Treffer, heilt ohne
+  Spieler; Rufen über einen Altar-Block (frisch: ruft beim Betreten per geplantem Tick; danach Opfergabe).
+- **Arena auf die Bewegung abstimmen:** Mars-Sprung 1,6 Blöcke (Säulen höchstens 1–2 über dem Boden), Stufenhöhe des
+  Bosses (`Attributes.STEP_HEIGHT` 1,1) – ein zwei Blöcke tiefer Lavaring hielt ihn gefangen. Lava-feste Bosse:
+  `fireImmune()` im Typ und `setPathfindingMalus(PathType.LAVA, 0)`.
+- Phasen am Testclient: Spieler in die Kammer (Kreativ zählt als anwesend, wird aber nicht angegriffen), Phase mit
+  `data merge entity … {Health:…}` wechseln, Tod mit `damage … minecraft:player_attack by Dev`.

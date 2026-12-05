@@ -268,5 +268,10 @@ Nach Thema; erledigte Punkte löschen.
 - Lebendiger gemacht (Entscheidung 5 in `docs/planeten/mars-kreaturen.md`) sind nur die fünf Mars-Kreaturen
   (`client/LivelyRenderer`, gemalte Texturen, Partikel). Die Mond-Gegner (Milbe, Wächter, Irrlicht, Schemen, Splitter)
   und der Kern bekommen dieselbe Überarbeitung später.
+- Koloss: Die Risse glühen in allen Phasen gleich (eine Leuchtmaske); stärkeres Glühen je Phase bräuchte je Phase
+  eine Textur mit Maske und einen eigenen Renderer (`getRenderType` plus `AutoGlowingGeoLayer#getTextureResource`).
+- Koloss: ganzer Kampf im Überleben ohne Befehle nicht durchgespielt (Phasen am Testclient per `data merge` gesetzt);
+  Balance (300 Leben, Fontänen 8 Schaden, Stampfen 5) offen.
+- Magmakern ist nur ein Item; sein Rezept kommt mit dem nächsten Planeten (wie beim Olivin).
 - Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
   `swingForAttack` beim Angriff schnappen nicht.

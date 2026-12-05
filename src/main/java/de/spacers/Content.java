@@ -21,10 +21,15 @@ import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
 import de.spacers.ship.Seat;
+import de.spacers.mob.Colossus;
 import de.spacers.mob.Core;
+import de.spacers.mob.Ember;
 import de.spacers.mob.DungeonMob;
 import de.spacers.mob.Shard;
+import de.spacers.world.BustBlock;
 import de.spacers.world.CoreSummonerBlock;
+import de.spacers.world.MagmaAltarBlock;
+import de.spacers.world.MagmaChamberFeature;
 import de.spacers.world.CoreTrophyBlock;
 import de.spacers.world.SeleniteBlock;
 import de.spacers.world.CraterDensity;
@@ -84,6 +89,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -96,6 +102,7 @@ public final class Content {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES = DeferredRegister.create(Registries.FEATURE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends PlacementModifier>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, SpaceRS.MODID);
@@ -186,6 +193,18 @@ public final class Content {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.AMETHYST).lightLevel(s -> 9).noOcclusion());
     /** Reward of the core (Teil 12b): part of the gravity generator (Entwurf 7). */
     public static final DeferredItem<Item> MOON_CORE = ITEMS.registerItem("moon_core", Item::new, p -> p.rarity(Rarity.EPIC).fireResistant());
+    // magma chamber under the big volcano (docs/planeten/mars-kreaturen.md, Teil 13c)
+    /** Shell of the magma chamber: unbreakable while the colossus lives, then smooth basalt (Colossus#die). */
+    public static final DeferredBlock<Block> CHAMBER_ROCK = BLOCKS.registerSimpleBlock("chamber_rock",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 2));
+    public static final DeferredBlock<MagmaAltarBlock> MAGMA_ALTAR = BLOCKS.registerBlock("magma_altar", MagmaAltarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.NETHER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 12));
+    public static final DeferredBlock<BustBlock> COLOSSUS_TROPHY = BLOCKS.registerBlock("colossus_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_RED).strength(1.5f).lightLevel(s -> 7).noOcclusion());
+    /** Reward of the colossus: part of a machine with the next planet (like olivine). */
+    public static final DeferredItem<Item> MAGMA_CORE = ITEMS.registerItem("magma_core", Item::new, p -> p.rarity(Rarity.EPIC).fireResistant());
+    /** Only the look of the colossus' thrown rocks (Ember). */
+    public static final DeferredItem<Item> GLOWING_ROCK = ITEMS.registerItem("glowing_rock", Item::new, p -> p.fireResistant());
     public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
@@ -274,6 +293,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(OLIVINE_ORE);
         ITEMS.registerSimpleBlockItem(DUST_WEB);
         ITEMS.registerSimpleBlockItem(PERCHLORATE_SAND);
+        ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
+        ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
+        ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
@@ -317,6 +339,12 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<Core.Satellite>> SATELLITE = ENTITIES.register("satellite",
             id -> EntityType.Builder.of(Core.Satellite::new, MobCategory.MONSTER).sized(0.9f, 0.9f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<Colossus>> COLOSSUS = ENTITIES.register("colossus",
+            id -> EntityType.Builder.of(Colossus::new, MobCategory.MONSTER).sized(2.6f, 5f).fireImmune().clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<Ember>> EMBER = ENTITIES.register("ember",
+            id -> EntityType.Builder.<Ember>of(Ember::new, MobCategory.MISC).sized(0.5f, 0.5f).fireImmune().clientTrackingRange(6).updateInterval(5)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Shard>> SHARD = ENTITIES.register("shard",
             id -> EntityType.Builder.<Shard>of(Shard::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -353,6 +381,7 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_region", () -> MarsDensity.REGION_CODEC);
         DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
+        FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
@@ -379,6 +408,7 @@ public final class Content {
         BLOCK_ENTITIES.register(modBus);
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
+        FEATURE_TYPES.register(modBus);
         PLACEMENT_MODIFIERS.register(modBus);
         STRUCTURE_TYPES.register(modBus);
         STRUCTURE_PIECES.register(modBus);
@@ -399,6 +429,7 @@ public final class Content {
             e.put(DUST_WEAVER.get(), MarsMob.Weaver.attributes().build());
             e.put(RIME_DRIFTER.get(), MarsMob.Drifter.attributes().build());
             e.put(AIR_NEWT.get(), MarsMob.Newt.attributes().build());
+            e.put(COLOSSUS.get(), Colossus.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

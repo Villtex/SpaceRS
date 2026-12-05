@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "fresh=true": {
+      "model": "spacers:block/magma_altar"
+    },
+    "fresh=false": {
+      "model": "spacers:block/magma_altar"
+    }
+  }
+}

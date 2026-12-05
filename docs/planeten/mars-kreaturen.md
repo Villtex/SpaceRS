@@ -1,6 +1,6 @@
 # Entwurf: Mars-Kreaturen und Lavaröhren
 
-Status: **freigegeben** (Nutzer, 05.12.2026; alle vier Feinde, Luftmolch, Boss im großen Vulkan, Spawnen im Dunkeln). Gebaut in Teil 13c. Ergänzt den Steckbrief [`mars.md`](mars.md) (Entscheidung C:
+Status: **freigegeben** (Nutzer, 05.12.2026; alle vier Feinde, Luftmolch, Boss im großen Vulkan, Spawnen im Dunkeln). Gebaut in Teil 13c (erledigt 05.12.2026). Ergänzt den Steckbrief [`mars.md`](mars.md) (Entscheidung C:
 eigenes Höhlenleben mit mehreren Arten).
 
 ## Idee in einem Satz

@@ -68,6 +68,22 @@ Vorlage: Lavaröhre `de.spacers.world.LavaTube` (Struktur + Writer) und `LavaTub
 - Rätsel mit Redstone: Drahtzustände (`EAST_REDSTONE` …) beim Setzen selbst angeben; Holz-Druckplatte → Draht →
   Eisentür funktioniert, eine Platte direkt neben der Tür wäre zu einfach.
 
+## Feste Anlage an einem Ort als Feature (Magmakammer, Teil 13c)
+
+Ein Ort, keine Wiederholung, kein Struktur-Block: ein **Feature**, das nur den Teil des eigenen Chunks schreibt.
+- 26.3: `Feature` ist ein **Interface** (`codec()`, `place(WorldGenLevel, ChunkGenerator, RandomSource, BlockPos)`),
+  ein Record mit `MapCodec.unit(...)`; registriert in `Registries.FEATURE_TYPE` (`DeferredRegister<MapCodec<? extends Feature>>`).
+  Daten: `worldgen/feature/<id>.json` = `{"type": "spacers:<id>"}`, `worldgen/placed_feature/<id>.json` mit
+  `"placement": []` (einmal je Chunk, Ursprung = Chunk-Ecke), Biom-Modifikator `neoforge:add_features` mit
+  `"step": "top_layer_modification"` (läuft nach Erzen und Höhlen).
+- Chunk aus dem Ursprung: `ChunkPos.containing(origin)`, früh abbrechen, wenn der Chunk die Anlage nicht berührt.
+- Höhe einer fremden Säule (noch nicht erzeugter Chunk) aus der Geländerechnung mit dem Seed der Welt:
+  `level.getLevel().getChunkSource().randomState().sampleBlockValueUncached(MarsDensity.HEIGHT, x, 0, z)`; für die
+  eigene Säule reicht `level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z)`.
+- Geplante Ticks (Rufer, Altar) mit `level.scheduleTick(pos, block, 20)` im Feature; `onPlace` läuft dort nicht.
+- Prüfen: Rechnung `kind(dx, y, dz, boden, oben)` mit JUnit (Hülle dicht: keine Luft neben `NONE`; Rampe ablaufen),
+  am Server Stichproben mit `execute in <dim> if block …`. Stichproben nicht genau auf den Rand legen.
+
 ## Platzierung
 
 - `random_spread`: Abstand nach Biom-Anteil wählen (nur Startpunkte im passenden Biom werden gebaut: bei 30 % Mare

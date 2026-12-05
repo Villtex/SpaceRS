@@ -3,7 +3,13 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 13b (Mars-Wetter und -Himmel) erledigt: Auf dem Mars ist Regen ein Staubsturm – Sicht 32 Blöcke im
+**Stand:** Teil 13c (Mars-Kreaturen) erledigt: Unter den Grubenketten der Vulkane ziehen sich Lavaröhren mit
+Olivin an den Wänden, in der Nordkappe liegen Eishöhlen. Im Dunkeln leben Rostkriecher, Röhrenwurm, Staubweber,
+Reifschweber und der friedliche Luftmolch (gibt Sauerstoff in die Flasche). 100 Blöcke unter der Caldera des großen
+Vulkans liegt die Magmakammer mit dem **Magmakammer-Koloss** ([Kammer](docs/bilder/teil13c-magmakammer.png),
+[Koloss](docs/bilder/teil13c-koloss.png)): Er wirft Glutbrocken und stampft, lässt die Lava steigen und bricht am Ende
+in Fontänen aus. Er lässt sich mit Olivin am Magma-Altar erneut rufen; als Beute gibt es Magmakern und Trophäe.
+Teil 13b (Mars-Wetter und -Himmel) erledigt: Auf dem Mars ist Regen ein Staubsturm – Sicht 32 Blöcke im
 rostbraunen Nebel, Sandkörner als Schlieren im böigen Ostwind, große weiche Staubwolken, Staubteufel (auch einzeln an
 klaren Tagen), Staubschleier und Schlieren auf dem Visier, heulender Wind ([Sturm](docs/bilder/teil13b-staubsturm.png),
 [Rückenwind](docs/bilder/teil13b-staubsturm-rueckenwind.png)). Im Sturm liefern Solarpanele ¼ (auf dem Mars ohnehin

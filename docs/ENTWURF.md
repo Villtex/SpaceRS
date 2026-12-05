@@ -476,3 +476,11 @@ gebaut wird; korrigierbar.
   Gestein, eine Höhle hätte dort Gesteinswände. Die erste Caldera des großen Vulkans liegt genau auf seiner Mitte
   (3.500, 3.500), darunter kommt der Schlot zur Magmakammer. Olivin an den Röhrenwänden über den Filter
   `spacers:near_lava_tube` (liest die Dichtefunktion über `RandomState.sampleBlockValueUncached`, weil nur sie das Salz kennt).
+- **05.12.2026, Teil 13c (Magmakammer und Koloss):** Kammer und Schlot sind ein Feature `spacers:magma_chamber`
+  (`world/MagmaChamber` als Rechnung mit JUnit, `MagmaChamberFeature` schreibt den Teil des eigenen Chunks), nicht Teil
+  der Dichtefunktion: Lava, Säulen, Rampe und Altar brauchen ohnehin Blöcke. Kammerboden 100 unter dem Calderaboden
+  (am Server y 169 unter 269). Lavaring nur **einen** Block tief (zwei tief kam der Koloss mit Stufenhöhe 1,1 nicht
+  heraus). Säulen 1 und 2 Blöcke über dem Boden, weil der Mars-Sprung nur 1,6 hoch ist; die Lava steigt in Phase 2 in
+  zwei Stufen (Boden, dann +1), so dass am Ende nur die vier hohen Säulen trocken sind. Kammergestein wird nach dem
+  Sieg zu Glattem Basalt. Der Altar ruft beim ersten Betreten selbst (wie der Kern-Rufer), danach mit Olivin. Die
+  Risse glühen in allen Phasen gleich hell (eine Leuchtmaske); die Phase zeigen Partikel (Rauch → Flammen → Lava).
