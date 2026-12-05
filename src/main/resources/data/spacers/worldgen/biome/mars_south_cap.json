@@ -8,7 +8,26 @@
           "axolotls": [],
           "creature": [],
           "misc": [],
-          "monster": [],
+          "monster": [
+            {
+              "type": "spacers:rime_drifter",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 100
+            },
+            {
+              "type": "spacers:dust_weaver",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 30
+            }
+          ],
           "underground_water_creature": [],
           "water_ambient": [],
           "water_creature": []

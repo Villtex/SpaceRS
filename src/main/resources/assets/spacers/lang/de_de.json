@@ -132,5 +132,16 @@
   "biome.spacers.mars_yardangs": "Windrücken",
   "biome.spacers.mars_debris_aprons": "Schuttfächer",
   "item.spacers.oxygen_candle": "Sauerstoffkerze",
-  "subtitles.spacers.dust_storm": "Staubsturm heult"
+  "subtitles.spacers.dust_storm": "Staubsturm heult",
+  "entity.spacers.rust_crawler": "Rostkriecher",
+  "item.spacers.rust_crawler_spawn_egg": "Rostkriecher-Spawn-Ei",
+  "entity.spacers.tube_worm": "Röhrenwurm",
+  "item.spacers.tube_worm_spawn_egg": "Röhrenwurm-Spawn-Ei",
+  "entity.spacers.dust_weaver": "Staubweber",
+  "item.spacers.dust_weaver_spawn_egg": "Staubweber-Spawn-Ei",
+  "entity.spacers.rime_drifter": "Reifschweber",
+  "item.spacers.rime_drifter_spawn_egg": "Reifschweber-Spawn-Ei",
+  "entity.spacers.air_newt": "Luftmolch",
+  "item.spacers.air_newt_spawn_egg": "Luftmolch-Spawn-Ei",
+  "block.spacers.dust_web": "Staubnetz"
 }

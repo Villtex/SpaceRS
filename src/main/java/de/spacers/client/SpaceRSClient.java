@@ -15,6 +15,7 @@ import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.geckolib.animatable.GeoAnimatable;
 import de.spacers.mob.DungeonMob;
+import de.spacers.mob.MarsMob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -75,6 +76,12 @@ public class SpaceRSClient {
                     return RenderTypes.entityTranslucent(texture);
                 }
             });
+            // Mars cave life (Teil 13c); the rime drifter is see-through ice with a glowing heart
+            e.registerEntityRenderer(Content.RUST_CRAWLER.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.RUST_CRAWLER.get()));
+            e.registerEntityRenderer(Content.TUBE_WORM.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.TUBE_WORM.get()));
+            e.registerEntityRenderer(Content.DUST_WEAVER.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.DUST_WEAVER.get()));
+            e.registerEntityRenderer(Content.AIR_NEWT.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.AIR_NEWT.get()));
+            e.registerEntityRenderer(Content.RIME_DRIFTER.get(), SpaceRSClient::drifter);
         });
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
@@ -133,6 +140,17 @@ public class SpaceRSClient {
      * GeckoLib mob whose glow mask (textures/entity/<id>_glowmask.png) is drawn full bright: guardian, core, satellite.
      * Self-lit ones get block light 15 everywhere (like the blaze).
      */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static GeoEntityRenderer<MarsMob.Drifter, EntityRenderState> drifter(EntityRendererProvider.Context ctx) {
+        var r = new GeoEntityRenderer<MarsMob.Drifter, EntityRenderState>(ctx, Content.RIME_DRIFTER.get()) {
+            @Override
+            public RenderType getRenderType(EntityRenderState state, Identifier texture) {
+                return RenderTypes.entityTranslucent(texture);
+            }
+        };
+        return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <T extends Entity & GeoAnimatable> GeoEntityRenderer<T, EntityRenderState> glowing(EntityRendererProvider.Context ctx, EntityType<T> type, boolean lit) {
         var r = new GeoEntityRenderer<T, EntityRenderState>(ctx, type) {

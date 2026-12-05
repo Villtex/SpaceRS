@@ -6,6 +6,11 @@
     "spacers:dust_wraith",
     "spacers:core",
     "spacers:satellite",
-    "spacers:shadow_shard"
+    "spacers:shadow_shard",
+    "spacers:rust_crawler",
+    "spacers:tube_worm",
+    "spacers:dust_weaver",
+    "spacers:rime_drifter",
+    "spacers:air_newt"
   ]
 }

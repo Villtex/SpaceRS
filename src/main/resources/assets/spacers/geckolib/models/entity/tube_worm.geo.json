@@ -1,0 +1,236 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.tube_worm",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "base",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                0,
+                -5
+              ],
+              "size": [
+                10,
+                6,
+                10
+              ],
+              "uv": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "name": "seg1",
+          "pivot": [
+            0,
+            6,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                6,
+                -4
+              ],
+              "size": [
+                8,
+                9,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ],
+          "parent": "base"
+        },
+        {
+          "name": "seg2",
+          "pivot": [
+            0,
+            15,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.5,
+                15,
+                -3.5
+              ],
+              "size": [
+                7,
+                8,
+                7
+              ],
+              "uv": [
+                0,
+                33
+              ]
+            }
+          ],
+          "parent": "seg1"
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            23,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                23,
+                -4
+              ],
+              "size": [
+                8,
+                4,
+                8
+              ],
+              "uv": [
+                28,
+                33
+              ]
+            }
+          ],
+          "parent": "seg2"
+        },
+        {
+          "name": "jaw_n",
+          "pivot": [
+            0,
+            27,
+            -4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                27,
+                -4.5
+              ],
+              "size": [
+                6,
+                6,
+                1
+              ],
+              "uv": [
+                28,
+                48
+              ]
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "jaw_s",
+          "pivot": [
+            0,
+            27,
+            4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                27,
+                3.5
+              ],
+              "size": [
+                6,
+                6,
+                1
+              ],
+              "uv": [
+                42,
+                48
+              ]
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "jaw_e",
+          "pivot": [
+            4,
+            27,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3.5,
+                27,
+                -3
+              ],
+              "size": [
+                1,
+                6,
+                6
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "jaw_w",
+          "pivot": [
+            -4,
+            27,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                27,
+                -3
+              ],
+              "size": [
+                1,
+                6,
+                6
+              ],
+              "uv": [
+                14,
+                48
+              ]
+            }
+          ],
+          "parent": "head"
+        }
+      ]
+    }
+  ]
+}

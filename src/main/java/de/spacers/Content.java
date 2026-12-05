@@ -33,6 +33,8 @@ import de.spacers.world.SealBlock;
 import de.spacers.world.MarsDensity;
 import de.spacers.world.NearTubeFilter;
 import de.spacers.world.PolarFilter;
+import de.spacers.world.DustWebBlock;
+import de.spacers.mob.MarsMob;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
@@ -54,6 +56,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -156,6 +161,8 @@ public final class Content {
     public static final DeferredBlock<DropExperienceBlock> PERCHLORATE_SAND = BLOCKS.registerBlock("perchlorate_sand",
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SAND).mapColor(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
+    public static final DeferredBlock<DustWebBlock> DUST_WEB = BLOCKS.registerBlock("dust_web", DustWebBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB).mapColor(MapColor.COLOR_ORANGE).noLootTable());
     public static final DeferredItem<Item> PERCHLORATE = ITEMS.registerSimpleItem("perchlorate");
     // Mars weather (Teil 13b): dust storm particles (client/DustStormFx) and its wind, the oxygen candle
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_GRAIN = PARTICLES.register("dust_grain", () -> new SimpleParticleType(false));
@@ -265,6 +272,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(DRY_ICE);
         ITEMS.registerSimpleBlockItem(HEMATITE_ORE);
         ITEMS.registerSimpleBlockItem(OLIVINE_ORE);
+        ITEMS.registerSimpleBlockItem(DUST_WEB);
         ITEMS.registerSimpleBlockItem(PERCHLORATE_SAND);
     }
 
@@ -296,6 +304,13 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wisp>> SELENITE_WISP = mob("selenite_wisp", DungeonMob.Wisp::new, 0.6f, 0.9f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wraith>> DUST_WRAITH = mob("dust_wraith", DungeonMob.Wraith::new, 0.6f, 1.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Shade>> SHADOW_SHARD = mob("shadow_shard", DungeonMob.Shade::new, 0.5f, 0.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMob.Crawler>> RUST_CRAWLER = mob("rust_crawler", MarsMob.Crawler::new, 0.9f, 0.5f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMob.Worm>> TUBE_WORM = mob("tube_worm", MarsMob.Worm::new, 0.9f, 2.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMob.Weaver>> DUST_WEAVER = mob("dust_weaver", MarsMob.Weaver::new, 1.2f, 0.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMob.Drifter>> RIME_DRIFTER = mob("rime_drifter", MarsMob.Drifter::new, 0.9f, 1.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMob.Newt>> AIR_NEWT = ENTITIES.register("air_newt",
+            id -> EntityType.Builder.of(MarsMob.Newt::new, MobCategory.CREATURE).sized(0.6f, 0.4f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -317,6 +332,15 @@ public final class Content {
         egg("selenite_wisp", SELENITE_WISP);
         egg("dust_wraith", DUST_WRAITH);
         egg("shadow_shard", SHADOW_SHARD);
+        egg("rust_crawler", RUST_CRAWLER);
+        egg("tube_worm", TUBE_WORM);
+        egg("dust_weaver", DUST_WEAVER);
+        egg("rime_drifter", RIME_DRIFTER);
+        egg("air_newt", AIR_NEWT);
+    }
+
+    private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
+        e.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MarsMob::caveSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void egg(String mob, DeferredHolder<EntityType<?>, ? extends EntityType<?>> type) {
@@ -370,6 +394,18 @@ public final class Content {
             e.put(SHADOW_SHARD.get(), DungeonMob.Shade.attributes().build());
             e.put(CORE.get(), Core.attributes().build());
             e.put(SATELLITE.get(), Core.Satellite.attributes().build());
+            e.put(RUST_CRAWLER.get(), MarsMob.Crawler.attributes().build());
+            e.put(TUBE_WORM.get(), MarsMob.Worm.attributes().build());
+            e.put(DUST_WEAVER.get(), MarsMob.Weaver.attributes().build());
+            e.put(RIME_DRIFTER.get(), MarsMob.Drifter.attributes().build());
+            e.put(AIR_NEWT.get(), MarsMob.Newt.attributes().build());
+        });
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
+            caveSpawn(e, RUST_CRAWLER.get());
+            caveSpawn(e, TUBE_WORM.get());
+            caveSpawn(e, DUST_WEAVER.get());
+            caveSpawn(e, RIME_DRIFTER.get());
+            caveSpawn(e, AIR_NEWT.get());
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
