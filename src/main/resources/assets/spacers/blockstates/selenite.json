@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=true": {
       "model": "spacers:block/selenite"
+    },
+    "lit=false": {
+      "model": "spacers:block/selenite_off"
     }
   }
 }

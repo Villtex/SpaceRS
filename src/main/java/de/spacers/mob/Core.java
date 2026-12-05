@@ -12,8 +12,10 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
 import de.spacers.Content;
+import de.spacers.world.SeleniteBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -22,10 +24,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -35,33 +40,52 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * "The Core", boss of the lava tube's dome (docs/planeten/mond-dungeon.md): a floating icosahedron over the dome's
- * centre. Phase 1 (orbit): satellites circle it and shield it; when all are down it opens for a few seconds and takes
- * damage, then new satellites come (4, 4, 3, then 2). Only hits from inside the dome count, at most 20 a hit; with no
- * player in the dome it heals slowly.
+ * centre, three phases by health.
+ * <ol>
+ * <li>Orbit (100-60 %): satellites circle it and shield it; when all are down it opens for a few seconds and takes
+ * damage, then new satellites come (4, 4, 3, then 2).</li>
+ * <li>Tides (60-25 %): open for good, circles through the dome; pulls all players in every 10 s and pushes away who
+ * comes too close; twice lifts them for 3 s (levitation), announced by a bell and flashing floor rings.</li>
+ * <li>Eclipse (25-0 %): the selenite rings go out, players get darkness, shadow shards come every 15 s; takes double
+ * damage and comes after the nearest player.</li>
+ * </ol>
+ * Only hits from inside the dome count, at most 20 a hit; with no player in the dome it heals slowly and returns to the
+ * centre. On death the dome's chamber basalt turns into mare basalt.
  */
 public class Core extends Monster implements GeoEntity {
-    static final float HEALTH = 300, MAX_HIT = 20;
+    static final float HEALTH = 300, MAX_HIT = 20, TIDES = 0.6f, ECLIPSE = 0.25f;
     /** Dome radius (LavaTubeLayout.DOME_R) and height; the core hovers this high over the floor, lower while open (in reach). */
     static final double ARENA = 15, ARENA_H = 21, HOVER = 7, HOVER_OPEN = 2.5;
     /** Ticks after loading before core and satellites miss each other (their chunks may load one after the other). */
     static final int OPEN_TICKS = 160, HEAL_AFTER = 100, LOAD_GRACE = 40;
+    /** Tides: a pull of PULL_TICKS every PULL_EVERY; lifts (warning, then levitation) at these phase ticks. */
+    static final int PULL_EVERY = 200, PULL_TICKS = 40, WARN_TICKS = 40, LIFT_TICKS = 60;
+    static final int[] LIFTS = {220, 820};
+    /** Eclipse: shadow shards every SHADES_EVERY ticks, darkness renewed every 40. */
+    static final int SHADES_EVERY = 300;
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(Core.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(Core.class, EntityDataSerializers.BYTE);
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
     private static final RawAnimation CLOSED = RawAnimation.begin().thenLoop("closed");
     private static final RawAnimation OPENED = RawAnimation.begin().thenLoop("open");
+    private static final RawAnimation DARK = RawAnimation.begin().thenLoop("eclipse");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.WHITE,
             BossEvent.BossBarOverlay.PROGRESS);
     /** Floor centre of the dome; set by the summoner, else where it first ticks. */
     BlockPos home;
-    int round, openTicks, lonely;
+    int round, openTicks, lonely, phaseTicks;
+    /** Selenite blocks of the dome's floor rings (found on first use). */
+    private List<BlockPos> rings;
 
     public Core(EntityType<? extends Core> type, Level level) {
         super(type, level);
@@ -84,15 +108,27 @@ public class Core extends Monster implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(OPEN, false);
+        builder.define(PHASE, (byte) 1);
     }
 
     public boolean isOpen() {
         return this.entityData.get(OPEN);
     }
 
+    public int getPhase() {
+        return this.entityData.get(PHASE);
+    }
+
     private void setOpen(boolean open) {
+        if (open == this.isOpen()) return;
         this.entityData.set(OPEN, open);
         this.playSound(open ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.BEACON_DEACTIVATE, 3, 0.5f);
+    }
+
+    /** The phase its health puts it in. */
+    static int phaseFor(float health, float max) {
+        float f = health / max;
+        return f > TIDES ? 1 : f > ECLIPSE ? 2 : 3;
     }
 
     boolean inArena(Entity e) {
@@ -109,24 +145,66 @@ public class Core extends Monster implements GeoEntity {
         return level.getEntitiesOfClass(Satellite.class, this.getBoundingBox().inflate(16), s -> this.getUUID().equals(s.core));
     }
 
+    Vec3 centre() {
+        return this.getBoundingBox().getCenter();
+    }
+
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (this.home == null) this.home = this.blockPosition();
-        // hover over the dome's centre, bobbing slowly; sink into reach while open
-        Vec3 target = Vec3.atBottomCenterOf(this.home).add(0, (this.isOpen() ? HOVER_OPEN : HOVER) + Math.sin(this.tickCount * 0.05) * 0.6, 0);
-        this.setDeltaMovement(target.subtract(this.position()).scale(0.1));
-
         List<ServerPlayer> players = this.players(level);
         if (this.tickCount % 10 == 0) {
             for (ServerPlayer p : new ArrayList<>(this.bar.getPlayers())) if (!players.contains(p)) this.bar.removePlayer(p);
             for (ServerPlayer p : players) this.bar.addPlayer(p);
         }
         this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-        // nobody in the dome: heal slowly (1 per second)
+        // nobody in the dome: heal slowly (1 per second) and go back to the centre
         this.lonely = players.isEmpty() ? this.lonely + 1 : 0;
         if (this.lonely > HEAL_AFTER && this.tickCount % 20 == 0) this.heal(1);
 
+        int phase = phaseFor(this.getHealth(), this.getMaxHealth());
+        if (phase != this.getPhase()) this.enterPhase(level, phase);
+        this.phaseTicks++;
+        Vec3 floor = Vec3.atBottomCenterOf(this.home);
+        Vec3 target = floor.add(0, (this.isOpen() ? HOVER_OPEN : HOVER) + Math.sin(this.tickCount * 0.05) * 0.6, 0);
+        if (phase == 1) {
+            this.orbit(level);
+        } else if (this.lonely <= HEAL_AFTER) {
+            if (phase == 2) {
+                double a = this.phaseTicks * 0.015;
+                target = target.add(Math.cos(a) * 6, 1, Math.sin(a) * 6);
+                this.tides(level, players);
+            } else {
+                // come after the nearest player, but stay well inside the dome
+                Player p = level.getNearestPlayer(this, ARENA * 2);
+                if (p != null && this.inArena(p)) {
+                    Vec3 to = new Vec3(p.getX() - floor.x, 0, p.getZ() - floor.z);
+                    if (to.length() > 9) to = to.normalize().scale(9);
+                    target = target.add(to.x, 0, to.z);
+                }
+                this.eclipse(level, players);
+            }
+        }
+        this.setDeltaMovement(target.subtract(this.position()).scale(phase == 3 ? 0.04 : 0.1));
+    }
+
+    private void enterPhase(ServerLevel level, int phase) {
+        this.entityData.set(PHASE, (byte) phase);
+        this.phaseTicks = 0;
+        if (phase == 1) {
+            this.round = 0; // healed back: start over with satellites
+            this.setOpen(false);
+        } else {
+            for (Satellite s : this.satellites(level)) s.discard();
+            this.setOpen(true);
+        }
+        this.setRings(level, phase != 3);
+        if (phase == 3) level.playSound(null, this.home, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 6, 0.3f);
+    }
+
+    /** Phase 1: satellites shield it; when all are down it opens for OPEN_TICKS, then new ones come. */
+    private void orbit(ServerLevel level) {
         if (this.isOpen()) {
             if (--this.openTicks <= 0) {
                 this.setOpen(false);
@@ -139,6 +217,78 @@ public class Core extends Monster implements GeoEntity {
                 this.openTicks = OPEN_TICKS;
                 this.setOpen(true);
             }
+        }
+    }
+
+    /** Phase 2: tidal pull with contracting rings, and two lifts announced by a bell and flashing floor rings. */
+    private void tides(ServerLevel level, List<ServerPlayer> players) {
+        int t = this.phaseTicks % PULL_EVERY;
+        if (t >= PULL_EVERY - PULL_TICKS) {
+            double r = 2 + 12.0 * (PULL_EVERY - t) / PULL_TICKS;
+            if (t % 4 == 0) this.ring(level, this.centre(), r, ParticleTypes.REVERSE_PORTAL, 48);
+            for (ServerPlayer p : players) {
+                Vec3 to = this.centre().subtract(p.getEyePosition());
+                if (to.length() < 4.5) {
+                    if (t % 10 == 0) p.push(to.normalize().scale(-1.6).add(0, 0.4, 0)); // too close: pushed away
+                } else {
+                    p.push(to.normalize().scale(0.06));
+                }
+                p.syncVelocity = true; // players move themselves: without this the server-side push never reaches them
+            }
+        }
+        for (int lift : LIFTS) {
+            int dt = this.phaseTicks - lift;
+            if (dt == 0) level.playSound(null, this.home, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 4, 0.6f);
+            if (dt >= 0 && dt < WARN_TICKS && dt % 5 == 0) {
+                for (BlockPos b : this.rings(level)) level.sendParticles(ParticleTypes.GLOW, b.getX() + 0.5, b.getY() + 1.1, b.getZ() + 0.5, 1, 0.2, 0, 0.2, 0);
+            }
+            if (dt == WARN_TICKS) {
+                for (ServerPlayer p : players) p.addEffect(new MobEffectInstance(MobEffects.LEVITATION, LIFT_TICKS, 1), this);
+            }
+        }
+    }
+
+    /** Phase 3: darkness for everyone in the dome and shadow shards every SHADES_EVERY ticks. */
+    private void eclipse(ServerLevel level, List<ServerPlayer> players) {
+        if (this.phaseTicks % 40 == 1) {
+            for (ServerPlayer p : players) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, false, false), this);
+        }
+        if (this.phaseTicks % SHADES_EVERY == 60 && !players.isEmpty()) {
+            int n = 3 + this.random.nextInt(2);
+            for (int i = 0; i < n; i++) {
+                DungeonMob.Shade s = Content.SHADOW_SHARD.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+                if (s == null) continue;
+                double a = this.random.nextDouble() * 2 * Math.PI, r = 4 + this.random.nextDouble() * 5;
+                s.snapTo(this.home.getX() + 0.5 + Math.cos(a) * r, this.home.getY() + 0.1, this.home.getZ() + 0.5 + Math.sin(a) * r);
+                level.addFreshEntity(s);
+                level.sendParticles(ParticleTypes.SQUID_INK, s.getX(), s.getY() + 0.4, s.getZ(), 12, 0.2, 0.3, 0.2, 0.02);
+            }
+        }
+    }
+
+    /** A horizontal ring of particles. */
+    private void ring(ServerLevel level, Vec3 c, double r, net.minecraft.core.particles.SimpleParticleType type, int n) {
+        for (int i = 0; i < n; i++) {
+            double a = 2 * Math.PI * i / n;
+            level.sendParticles(type, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** The selenite of the dome's floor rings (LavaTube rings at radius 6 and 11, one below the floor). */
+    private List<BlockPos> rings(ServerLevel level) {
+        if (this.rings == null) {
+            this.rings = new ArrayList<>();
+            for (BlockPos b : BlockPos.betweenClosed(this.home.offset(-12, -1, -12), this.home.offset(12, -1, 12))) {
+                if (level.getBlockState(b).getBlock() instanceof SeleniteBlock) this.rings.add(b.immutable());
+            }
+        }
+        return this.rings;
+    }
+
+    private void setRings(ServerLevel level, boolean lit) {
+        for (BlockPos b : this.rings(level)) {
+            BlockState s = level.getBlockState(b);
+            if (s.getBlock() instanceof SeleniteBlock) level.setBlock(b, s.setValue(SeleniteBlock.LIT, lit), Block.UPDATE_ALL);
         }
     }
 
@@ -165,13 +315,22 @@ public class Core extends Monster implements GeoEntity {
             this.playSound(SoundEvents.SHIELD_BLOCK.value(), 2, 0.6f);
             return false;
         }
-        return super.hurtServer(level, source, Math.min(amount, MAX_HIT));
+        float hit = Math.min(amount, MAX_HIT);
+        return super.hurtServer(level, source, this.getPhase() == 3 ? hit * 2 : hit);
     }
 
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (this.level() instanceof ServerLevel level) for (Satellite s : this.satellites(level)) s.discard();
+        if (!(this.level() instanceof ServerLevel level) || this.home == null) return;
+        for (Satellite s : this.satellites(level)) s.discard();
+        for (DungeonMob.Shade s : level.getEntitiesOfClass(DungeonMob.Shade.class, this.getBoundingBox().inflate(ARENA * 2), this::inArena)) s.discard();
+        this.setRings(level, true);
+        // the dome is no longer sealed: its chamber basalt becomes plain mare basalt
+        BlockState basalt = Content.MARE_BASALT.get().defaultBlockState();
+        for (BlockPos b : BlockPos.betweenClosed(this.home.offset(-17, -3, -17), this.home.offset(17, (int) ARENA_H + 2, 17))) {
+            if (level.getBlockState(b).is(Content.CHAMBER_BASALT.get())) level.setBlock(b, basalt, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -209,6 +368,8 @@ public class Core extends Monster implements GeoEntity {
         this.home = in.read("home", BlockPos.CODEC).orElse(null);
         this.round = in.getIntOr("round", 0);
         this.openTicks = in.getIntOr("open", 0);
+        // phases 2 and 3 are entered again on the next tick (enterPhase), so the synced phase starts at 1
+        this.entityData.set(PHASE, (byte) 1);
         this.entityData.set(OPEN, this.openTicks > 0);
         if (this.hasCustomName()) this.bar.setName(this.getDisplayName());
     }
@@ -236,7 +397,8 @@ public class Core extends Monster implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>("spin", 0, test -> test.setAndContinue(SPIN)));
-        controllers.add(new AnimationController<>("plates", 10, test -> test.setAndContinue(this.isOpen() ? OPENED : CLOSED)));
+        controllers.add(new AnimationController<>("plates", 10,
+                test -> test.setAndContinue(this.getPhase() == 3 ? DARK : this.isOpen() ? OPENED : CLOSED)));
     }
 
     @Override

@@ -25,6 +25,8 @@ import de.spacers.mob.Core;
 import de.spacers.mob.DungeonMob;
 import de.spacers.mob.Shard;
 import de.spacers.world.CoreSummonerBlock;
+import de.spacers.world.CoreTrophyBlock;
+import de.spacers.world.SeleniteBlock;
 import de.spacers.world.CraterDensity;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
@@ -32,6 +34,7 @@ import de.spacers.world.PolarFilter;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -119,8 +122,9 @@ public final class Content {
     public static final DeferredBlock<Block> MOON_ICE = BLOCKS.registerSimpleBlock("moon_ice",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(1.5f).requiresCorrectToolForDrops());
     // lava tube dungeon (docs/planeten/mond-dungeon.md, Teil 12b)
-    public static final DeferredBlock<Block> SELENITE = BLOCKS.registerSimpleBlock("selenite",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f).sound(SoundType.AMETHYST).lightLevel(s -> 7).requiresCorrectToolForDrops());
+    public static final DeferredBlock<SeleniteBlock> SELENITE = BLOCKS.registerBlock("selenite", SeleniteBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f).sound(SoundType.AMETHYST)
+                    .lightLevel(s -> s.getValue(SeleniteBlock.LIT) ? 7 : 0).requiresCorrectToolForDrops());
     public static final DeferredBlock<SealBlock> SEAL_BASALT = BLOCKS.registerBlock("seal_basalt", SealBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 3));
     /** Walls and floor of the core's dome: unbreakable while the core lives (Teil 12b step 3 turns them into mare basalt). */
@@ -128,6 +132,10 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY).strength(-1, 3_600_000).noLootTable());
     public static final DeferredBlock<CoreSummonerBlock> CORE_SUMMONER = BLOCKS.registerBlock("core_summoner", CoreSummonerBlock::new,
             () -> BlockBehaviour.Properties.of().strength(-1, 3_600_000).noLootTable().noCollision().noOcclusion().replaceable());
+    public static final DeferredBlock<CoreTrophyBlock> CORE_TROPHY = BLOCKS.registerBlock("core_trophy", CoreTrophyBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.AMETHYST).lightLevel(s -> 9).noOcclusion());
+    /** Reward of the core (Teil 12b): part of the gravity generator (Entwurf 7). */
+    public static final DeferredItem<Item> MOON_CORE = ITEMS.registerItem("moon_core", Item::new, p -> p.rarity(Rarity.EPIC).fireResistant());
     public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
@@ -194,6 +202,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(BATTERY);
         ITEMS.registerSimpleBlockItem(CABLE);
         ITEMS.registerSimpleBlockItem(SELENITE);
+        ITEMS.registerSimpleBlockItem(CORE_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(SEAL_BASALT);
         ITEMS.registerSimpleBlockItem(CHAMBER_BASALT);
     }
@@ -213,6 +222,9 @@ public final class Content {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrolyzerBlockEntity>> ELECTROLYZER_BE = BLOCK_ENTITIES.register("electrolyzer",
             () -> new BlockEntityType<>(ElectrolyzerBlockEntity::new, ELECTROLYZER.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoreTrophyBlock.Entity>> CORE_TROPHY_BE = BLOCK_ENTITIES.register("core_trophy",
+            () -> new BlockEntityType<>(CoreTrophyBlock.Entity::new, CORE_TROPHY.get()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
                     .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -222,6 +234,7 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Guardian>> BASALT_GUARDIAN = mob("basalt_guardian", DungeonMob.Guardian::new, 1.4f, 2.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wisp>> SELENITE_WISP = mob("selenite_wisp", DungeonMob.Wisp::new, 0.6f, 0.9f);
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Wraith>> DUST_WRAITH = mob("dust_wraith", DungeonMob.Wraith::new, 0.6f, 1.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Shade>> SHADOW_SHARD = mob("shadow_shard", DungeonMob.Shade::new, 0.5f, 0.8f);
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -242,6 +255,7 @@ public final class Content {
         egg("basalt_guardian", BASALT_GUARDIAN);
         egg("selenite_wisp", SELENITE_WISP);
         egg("dust_wraith", DUST_WRAITH);
+        egg("shadow_shard", SHADOW_SHARD);
     }
 
     private static void egg(String mob, DeferredHolder<EntityType<?>, ? extends EntityType<?>> type) {
@@ -285,6 +299,7 @@ public final class Content {
             e.put(BASALT_GUARDIAN.get(), DungeonMob.Guardian.attributes().build());
             e.put(SELENITE_WISP.get(), DungeonMob.Wisp.attributes().build());
             e.put(DUST_WRAITH.get(), DungeonMob.Wraith.attributes().build());
+            e.put(SHADOW_SHARD.get(), DungeonMob.Shade.attributes().build());
             e.put(CORE.get(), Core.attributes().build());
             e.put(SATELLITE.get(), Core.Satellite.attributes().build());
         });

@@ -102,5 +102,11 @@
   "item.spacers.dust_wraith_spawn_egg": "Staubgeist-Spawn-Ei",
   "entity.spacers.core": "Der Kern",
   "entity.spacers.satellite": "Trabant",
-  "block.spacers.core_summoner": "Kern-Beschwörer"
+  "block.spacers.core_summoner": "Kern-Beschwörer",
+  "item.spacers.moon_core": "Mondkern",
+  "block.spacers.core_trophy": "Kern-Trophäe",
+  "entity.spacers.shadow_shard": "Schattensplitter",
+  "item.spacers.shadow_shard_spawn_egg": "Schattensplitter-Spawn-Ei",
+  "advancements.spacers.eclipse.title": "Finsternis",
+  "advancements.spacers.eclipse.description": "Besiege den Kern unter dem Mondmeer"
 }

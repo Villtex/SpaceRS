@@ -236,4 +236,33 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
             return SoundEvents.VEX_DEATH;
         }
     }
+
+    /** Small dark crystal the core calls in the eclipse phase: fast, hard to see in the dark (6 health). */
+    public static class Shade extends DungeonMob {
+        public Shade(EntityType<? extends Shade> type, Level level) {
+            super(type, level, 2);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.ATTACK_DAMAGE, 3)
+                    .add(Attributes.MOVEMENT_SPEED, 0.38).add(Attributes.FOLLOW_RANGE, 32);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.AMETHYST_BLOCK_HIT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.AMETHYST_CLUSTER_BREAK;
+        }
+    }
 }

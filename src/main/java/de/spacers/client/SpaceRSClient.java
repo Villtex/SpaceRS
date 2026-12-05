@@ -5,7 +5,11 @@ import de.spacers.SpaceRS;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.TransitionPayload;
 import net.minecraft.client.renderer.block.FluidModel;
+import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.GeoEntityRenderer;
+import de.spacers.world.CoreTrophyBlock;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -54,6 +58,8 @@ public class SpaceRSClient {
             // the core and its satellites light themselves, so their plates show shape in the dark dome
             e.registerEntityRenderer(Content.CORE.get(), ctx -> glowing(ctx, Content.CORE.get(), true));
             e.registerEntityRenderer(Content.SATELLITE.get(), ctx -> glowing(ctx, Content.SATELLITE.get(), true));
+            e.registerEntityRenderer(Content.SHADOW_SHARD.get(), ctx -> glowing(ctx, Content.SHADOW_SHARD.get(), false));
+            e.registerBlockEntityRenderer(Content.CORE_TROPHY_BE.get(), SpaceRSClient::trophy);
             // the wisp glows, the wraith is half see-through dust
             e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
                 @Override
@@ -99,6 +105,13 @@ public class SpaceRSClient {
             ShipRenderer.submit(e);
         });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
+    }
+
+    /** Trophy of the core: GeckoLib block, joints and heart drawn full bright (textures/block/core_trophy_glowmask.png). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static GeoBlockRenderer<CoreTrophyBlock.Entity, BlockEntityRenderState> trophy(BlockEntityRendererProvider.Context ctx) {
+        var r = new GeoBlockRenderer<CoreTrophyBlock.Entity, BlockEntityRenderState>(ctx, Content.CORE_TROPHY_BE.get());
+        return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
     }
 
     /**

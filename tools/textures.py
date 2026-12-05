@@ -522,6 +522,11 @@ def dungeon():
             t.px((x + 2) % S, y, "b9c4b4")
     t.rect(0, 0, S - 1, 0, "c6d0c0").rect(0, S - 1, S - 1, S - 1, "a9b3a4")
     t.save("block/selenite")
+    for y in range(S):  # put out by the core in the eclipse: the same crystal, dim and grey-blue
+        for x in range(S):
+            r_, g_, b_, a_ = t.im.getpixel((x, y))
+            t.im.putpixel((x, y), (int(r_ * 0.32), int(g_ * 0.34), int(b_ * 0.42), a_))
+    t.save("block/selenite_off")
     rock("chamber_basalt", "34343a", 4, 22, ("2a2a30", "45454c"))
     c = Tex()
     c.im = Image.open(OUT / "block/chamber_basalt.png").convert("RGBA")
@@ -607,12 +612,13 @@ MOBS = {
 }
 
 
-def _poly(normals, c, dist, w, t, heart, plate_cols):
+def _poly(normals, c, dist, w, t, heart, plate_cols, heart_cols=None):
     """Floating polyhedron (Teil 12b, the core and its satellites): one plate per face normal, each in a bone "f<i>"
     turned so its local +y is the normal, the plate itself in a child bone "p<i>" (the "open" animation slides it
     outward along local +y); a glowing heart cube in the middle. Normals: unit vectors in model space."""
     import math
-    bones = {"body": ([0, c, 0], None, [([-heart / 2, c - heart / 2, -heart / 2], [heart, heart, heart], (GLOW, GLOW_HI, GLOW), "heart")])}
+    bones = {"body": ([0, c, 0], None, [([-heart / 2, c - heart / 2, -heart / 2], [heart, heart, heart], heart_cols or (GLOW, GLOW_HI, GLOW),
+                                          "core_heart" if heart_cols else "heart")])}
     for i, (nx, ny, nz) in enumerate(normals):
         rot = [round(math.degrees(math.acos(max(-1, min(1, ny)))), 3), round(math.degrees(math.atan2(nx, nz)), 3), 0]
         bones[f"f{i}"] = ([0, c, 0], "body", [], rot)
@@ -691,6 +697,19 @@ def _core():
 
 
 MOBS["core"] = _core()
+# trophy (a block): the icosahedron small, on a chamber basalt foot
+MOBS["core_trophy"] = {**_poly(_icosahedron(), 8, 3.6, 3.6, 1, 3.6, CORE_PLATE, (PURPLE, PURPLE_HI, PURPLE_LO)),
+                       "foot": ([0, 0, 0], None, [([-4, 0, -4], [8, 1.5, 8], ("34343a", "45454c", "26262b"), "plates"),
+                                                  ([-2.5, 1.5, -2.5], [5, 1, 5], ("2a2a30", "3a3a42", "1d1d22"), None)])}
+MOB_FOLDER = {"core_trophy": "block"}
+SHADE, SHADE_HI, SHADE_LO = "241b36", "33284c", "150f20"
+# shadow shard: splinters of dark crystal with violet glowing edges, a faint eye
+MOBS["shadow_shard"] = {
+    "body": ([0, 4, 0], None, [([-1.5, 2, -1.5], [3, 9, 3], (SHADE, SHADE_HI, SHADE_LO), "shade", [8, 0, 10]),
+                               ([0.5, 1, -1], [2, 5, 2], (SHADE, SHADE_HI, SHADE_LO), "shade", [0, 20, -28]),
+                               ([-3, 1, -0.5], [2, 4, 2], (SHADE, SHADE_HI, SHADE_LO), "shade", [15, 0, 30]),
+                               ([-0.5, 6.5, -2], [1, 1, 1], (PURPLE_HI, "ffffff", PURPLE), "core_heart")]),
+}
 MOBS["satellite"] = _poly(_OCTA, 7, 3.3, 5, 1.5, 4, CORE_PLATE)
 
 # animations: name -> bone -> channel -> {time: [x, y, z]} (degrees / pixels)
@@ -743,6 +762,19 @@ MOB_ANIMS["core"] = {
                    **{f"s{i}": {"position": {"0.0": [0, 13, 0], "1.0": [0, 15, 0], "2.0": [0, 13, 0]}} for i in range(12)},
                    "heart": {"scale": {"0.0": [1.2, 1.2, 1.2], "1.0": [1.45, 1.45, 1.45], "2.0": [1.2, 1.2, 1.2]}}}),
 }
+MOB_ANIMS["core"]["eclipse"] = (1.0, {
+    **{f"p{i}": {"position": {"0.0": [0, 3, 0], "0.5": [0, 4, 0], "1.0": [0, 3, 0]}} for i in range(20)},
+    **{f"s{i}": {"position": {"0.0": [0, 6, 0], "0.5": [0, 8, 0], "1.0": [0, 6, 0]}} for i in range(12)},
+    "heart": {"scale": {"0.0": [0.8, 0.8, 0.8], "0.5": [1.05, 1.05, 1.05], "1.0": [0.8, 0.8, 0.8]}}})
+MOB_ANIMS["core_trophy"] = {"spin": (12.0, {"body": {"rotation": {"0.0": [0, 0, 0], "3.0": [10, 90, 5], "6.0": [0, 180, 0],
+                                                                   "9.0": [-10, 270, -5], "12.0": [0, 360, 0]},
+                                                      "position": {"0.0": [0, 0, 0], "6.0": [0, 1, 0], "12.0": [0, 0, 0]}}})}
+MOB_ANIMS["shadow_shard"] = {
+    "misc.idle": (2.0, {"body": {"position": {"0.0": [0, 0, 0], "1.0": [0, 1, 0], "2.0": [0, 0, 0]},
+                                 "rotation": {"0.0": [0, 0, 0], "1.0": [0, 90, 0], "2.0": [0, 180, 0]}}}),
+    "move.walk": (0.5, {"body": {"position": {"0.0": [0, 0.5, 0], "0.25": [0, 1.5, 0], "0.5": [0, 0.5, 0]},
+                                 "rotation": {"0.0": [25, 0, -6], "0.25": [25, 0, 6], "0.5": [25, 0, -6]}}}),
+}
 MOB_ANIMS["satellite"] = {"spin": (2.0, {"body": {"rotation": {"0.0": [0, 0, 0], "1.0": [45, 180, 0], "2.0": [0, 360, 0]}}})}
 
 
@@ -792,13 +824,14 @@ def mobs():
         geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
             "identifier": f"geometry.{name}", "texture_width": grid, "texture_height": height, "visible_bounds_width": 4 if name != "core" else 9,
             "visible_bounds_height": 4 if name != "core" else 9, "visible_bounds_offset": [0, 1.5 if name != "core" else 2.5, 0]}, "bones": geo_bones}]}
-        model = OUT.parent / f"geckolib/models/entity/{name}.geo.json"
+        folder = MOB_FOLDER.get(name, "entity")
+        model = OUT.parent / f"geckolib/models/{folder}/{name}.geo.json"
         model.parent.mkdir(parents=True, exist_ok=True)
         model.write_text(json.dumps(geo, indent=2) + "\n")
         anims = {a: {"loop": True, "animation_length": length,
                      "bones": {bn: {ch: dict(kf) for ch, kf in chans.items()} for bn, chans in bs.items()}}
                  for a, (length, bs) in MOB_ANIMS[name].items()}
-        anim = OUT.parent / f"geckolib/animations/entity/{name}.animation.json"
+        anim = OUT.parent / f"geckolib/animations/{folder}/{name}.animation.json"
         anim.parent.mkdir(parents=True, exist_ok=True)
         anim.write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=2) + "\n")
 
@@ -943,6 +976,12 @@ def mobs():
                     t.px(x, y, hi).px(x + 1, y + 1, "1d1d22")
                 for x0, y0, x1, y1 in sides:
                     t.rect(x0, y0, x1, y0, hi).rect(x0, y1, x1, y1, lo)
+            elif detail == "shade":  # dark crystal, only the edges glow violet
+                for x0, y0, x1, y1 in f.values():
+                    for x in range(x0, x1 + 1):
+                        glow(x, y0, "7a4fe0")
+                    for y in range(y0, y1 + 1):
+                        glow(x0, y, "5a38b0")
             elif detail == "core_light":  # solid glowing colour (orbit track, comet)
                 for x0, y0, x1, y1 in f.values():
                     g.rect(x0, y0, x1, y1, base)
@@ -978,15 +1017,15 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and (r_, g_, b_) != (0xbf, 0xe6, 0xff):
                         t.im.putpixel((x, y), (r_, g_, b_, 150))
-        t.save(f"entity/{name}")
-        mask = OUT / f"entity/{name}_glowmask.png"
+        t.save(f"{folder}/{name}")
+        mask = OUT / f"{folder}/{name}_glowmask.png"
         if g.im.getbbox():
-            g.save(f"entity/{name}_glowmask")
+            g.save(f"{folder}/{name}_glowmask")
         elif mask.exists():
             mask.unlink()
 
 # spawn eggs: (shell, light, dark, spots) per dungeon mob; 26.3 draws every egg from its own texture
-EGGS = {"regolith_mite": (MITE, MITE_HI, MITE_LO, AMBER), "basalt_guardian": (BAS, BAS_HI, BAS_LO, GLOW),
+EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": (MITE, MITE_HI, MITE_LO, AMBER), "basalt_guardian": (BAS, BAS_HI, BAS_LO, GLOW),
         "selenite_wisp": (SEL, SEL_HI, SEL_LO, "7fc9b4"), "dust_wraith": (DUST, DUST_HI, DUST_LO, "bfe6ff")}
 
 
@@ -1040,6 +1079,34 @@ def heat_shield():
     t.save("block/heat_shield")
 
 
+def core_items():
+    """Teil 12b rewards: moon core (glowing purple heart in a cage of dark plates) and the core trophy's icon."""
+    import json
+    for name, foot in (("moon_core", False), ("core_trophy", True)):
+        t = Tex(fill=None)
+        cy = 13 if foot else 16
+        r = 10 if foot else 12
+        for y in range(S):
+            for x in range(S):
+                d = ((x + 0.5 - 16) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+                if d > r:
+                    continue
+                if d < r * 0.55:  # the heart
+                    t.px(x, y, "ffffff" if d < r * 0.12 else PURPLE_HI if d < r * 0.3 else PURPLE)
+                elif (x + y) % 7 == 0 or (x - y) % 7 == 0:  # glowing joints of the plates
+                    t.px(x, y, GLOW)
+                else:
+                    t.px(x, y, "4a4b52" if x + y < 30 else "2b2b31" if d < r - 1 else "1b1b1f")
+        if foot:
+            t.rect(9, 25, 22, 26, "45454c").rect(7, 27, 24, 29, "34343a").rect(7, 29, 24, 29, "26262b")
+        else:
+            t.px(11, 9, "ffffff").px(12, 10, "f4fffb")  # gloss
+        t.save(f"item/{name}")
+        a = OUT.parent
+        (a / f"items/{name}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"spacers:item/{name}"}}, indent=2) + "\n")
+        (a / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{name}"}}, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -1058,3 +1125,4 @@ if __name__ == "__main__":
     mobs()
     eggs()
     heat_shield()
+    core_items()

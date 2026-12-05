@@ -102,5 +102,11 @@
   "item.spacers.dust_wraith_spawn_egg": "Dust Wraith Spawn Egg",
   "entity.spacers.core": "The Core",
   "entity.spacers.satellite": "Satellite",
-  "block.spacers.core_summoner": "Core Summoner"
+  "block.spacers.core_summoner": "Core Summoner",
+  "item.spacers.moon_core": "Moon Core",
+  "block.spacers.core_trophy": "Core Trophy",
+  "entity.spacers.shadow_shard": "Shadow Shard",
+  "item.spacers.shadow_shard_spawn_egg": "Shadow Shard Spawn Egg",
+  "advancements.spacers.eclipse.title": "Eclipse",
+  "advancements.spacers.eclipse.description": "Defeat the Core under the lunar mare"
 }

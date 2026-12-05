@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "core": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:core"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:moon_core"
+    },
+    "title": {
+      "translate": "advancements.spacers.eclipse.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.eclipse.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "core"
+    ]
+  ],
+  "parent": "spacers:main/moon"
+}
