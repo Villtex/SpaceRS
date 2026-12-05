@@ -3,14 +3,19 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 12b erledigt (Monddungeon, Gegner, Kern mit drei Phasen): Unter den Mare liegen Lavaröhren mit Einsturzloch,
+**Stand:** Teil 11b (Temperatur, Hitzeschild) erledigt: Der Mond ist am Tag +120 °C heiß und nachts −170 °C kalt,
+im All hängt die Temperatur vom Abstand zur Sonne ab; ohne Anzug friert oder brennt man, der Raumanzug hält −200 bis
++150 °C ([Bild](docs/bilder/teil11b-temperatur.png)). Wer aus dem All in die Erdatmosphäre einfliegt, glüht 5 s lang;
+ungeschützte Außenblöcke an der Front verbrennen, der Hitzeschild (Ziegel + Titan) nicht
+([Bild](docs/bilder/teil11b-wiedereintritt.png)).
+Teil 12b erledigt (Monddungeon, Gegner, Kern mit drei Phasen): Unter den Mare liegen Lavaröhren mit Einsturzloch,
 Spalten für den Mondsprung, Seitenkammern mit Beute und Rätsel und einer versiegelten Kuppel
 (`/locate structure spacers:lava_tube`, [Bilder](docs/bilder/teil12b-lavaroehre.png),
 [Siegelwand](docs/bilder/teil12b-siegelwand.png)). Seit dem Nachtrag ein Röhrennetz mit Kreuzungen, Hallen und wechselnder Lage der Bosskuppel. In den Spawner-Hallen erscheinen vier Gegner mit GeckoLib-Modellen: Regolith-Milbe, Basaltwächter, Selenit-Irrlicht und Staubgeist ([Bild](docs/bilder/teil12b-gegner.png), [Wächter](docs/bilder/teil12b-basaltwaechter.png)). In der Kuppel wartet der Kern, ein schwebender Ikosaeder mit Bossleiste, geschützt von kreisenden Trabanten; sind sie zerstört, öffnet er sich und nimmt Schaden ([Bild](docs/bilder/teil12b-kern.png)). Ab 60 % Leben zieht er Spieler mit Gezeiten an und hebt die Schwerkraft auf, ab 25 % erlöschen die Ringe, Schattensplitter kommen aus dem Dunkel. Sieg: Mondkern, Kern-Trophäe ([Bild](docs/bilder/teil12b-trophaee.png)) und Fortschritt „Finsternis“; die Kammer wird abbaubar.
 Teil 12c (Mondrohstoffe) erledigt: Auf dem Mond gibt es Eisenerz, Ilmenit (im Mare, → Titan), Helium-3 im
 Regolith und Mondeis im Polgebiet (Mondeis + Eimer → Wasser). Aus Titan: Titan-Triebwerk (500 kN), Titan-Tank
 (64.000 mB) und Sauerstoffflaschen (10 min mehr). Akku und Stromkabel verbinden Panels und Maschinen. JEI und Jade
-laufen mit ([Bild](docs/bilder/teil12c-titan-jei-jade.png)). Offen: 11b (Temperatur, Hitzeschild).
+laufen mit ([Bild](docs/bilder/teil12c-titan-jei-jade.png)).
 Teil 12a (Grundkette) erledigt: Alles bis zum Mondflug ist herstellbar – Rezepte für Schiffsblöcke,
 Raumanzug und Sauerstofferzeuger, stehendes Solarpanel (Strom bei Tag, [Bild](docs/bilder/teil12a-solarpanels.png)), Elektrolyseur als 3×3×3-Multiblock wie in SQ-Nuclear
 (Wasser + Strom → Raketentreibstoff, Eimer an den Anschlüssen, [Bild](docs/bilder/teil12a-elektrolyseur.png)),
@@ -18,7 +23,6 @@ Sauerstofferzeuger braucht Strom; Fortschritte von „Eisen“ bis „Ein kleine
 Teil 11a (Sauerstoff, M5) erledigt: Im Vakuum (Mond, Systemraum) erstickt man; ein Raumanzug
 (GeckoLib-Rüstung, 10 min Sauerstoff, Anzeige neben der Hotbar) oder ein dichter Raum mit Sauerstofferzeuger – auf dem
 Boden oder an Bord – hält einen am Leben ([Bild](docs/bilder/teil11a-anzug-raum.png)). Alle Texturen jetzt 32×32.
-Offen: Teil 11b (Temperatur, Hitzeschild).
 Teil 10 (Mond, M4): Der Mond ist landbar – eigene Dimension mit Hochland, Mare und Kratern aus
 Regolith, Mondgestein und Mare-Basalt, Schwerkraft 1,62 m/s² für Schiffe, für Lebewesen ein Sechstel (Sprung 2 Blöcke),
 schwarzer Himmel mit der Erde ([Bilder](docs/bilder/teil10-mond.png)); geflogen Overworld → Mond → Overworld mit Pilot.
@@ -94,6 +98,6 @@ Projekt-Skills (`.claude/skills/`):
 | `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
 | `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Erze (Biom-Modifier, Höhenkarten-Tag), Zeitleiste und Himmel, Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
 | `spacers-structures` | Eigene Strukturen (Lavaröhre, Dungeons): Wünsche des Nutzers (Abwechslung, Netz mit Kreuzungen, Räume mit Spawnern, eine Bosskammer am Röhrenende), Plan als Rechnung + Writer je Chunk, 8-Chunk-Grenze, Platzierung, Prüfen mit `tools/mca.py`/`tools/structure_map.py` |
-| `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Prüfen per RCON |
+| `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Temperatur, Wiedereintritt und Hitzeschild; Prüfen per RCON |
 | `spacers-machines` | Maschinen und Multiblöcke: Aufbau aus Layout, Anschlüsse über Block-Capabilities, Solarstrom, Akku und Kabel, Prüfen per RCON (Tanks per `data merge`), JEI/Jade am Testserver |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |

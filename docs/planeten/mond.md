@@ -11,7 +11,7 @@ Rohstoffe kommen mit Teil 12, Sauerstoff und Temperatur mit Teil 11.
 | Dimension | `spacers:moon`, Höhe wie die Overworld (−64…320), damit jede Werft-Höhe passt |
 | Schwerkraft | 1,62 m/s² für Schiffe (ein Sechstel der Erde); Lebewesen siehe unten |
 | Atmosphäre | keine: kein Luftwiderstand für Schiffe, nicht atembar (Wirkung erst Teil 11), kein Wetter, keine Wolken |
-| Temperatur | Tag +120 °C, Nacht −170 °C (nur Wert; Wirkung erst Teil 11) |
+| Temperatur | Tag +120 °C, Nacht −170 °C (Wirkung seit Teil 11b: Anzug nötig) |
 | Tag und Nacht | wie die Overworld (20 Minuten); Sonne am schwarzen Himmel, Sterne auch am Tag |
 | Himmel | schwarz, kein Nebel; die Erde steht fest am Himmel als Scheibe in Erdfarbe `#3C6FB4` (etwa 4× so groß wie der Vanilla-Mond), Mondphasen von Vanilla entfallen |
 | Weltraumgrenze | y = 600 → Systemraum (ohne Luft gibt es nichts, was dünner wird; niedriger als bei der Erde, damit Start und Landung kurz bleiben) |

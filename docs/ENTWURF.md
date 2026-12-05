@@ -395,6 +395,17 @@ gebaut wird; korrigierbar.
   Kabel ohne Speicher und Block-Entity: Strom, der in ein Kabel geht, sucht im Netz (≤ 512 Kabel) die angrenzenden
   Energie-Blöcke und verteilt der Reihe nach. Alle festen SpaceRS-Blöcke stehen im Tag
   `minecraft:blocks_motion_in_heightmap` (26.3 baut daraus die Höhenkarten `OCEAN_FLOOR`; ohne fehlten Erze).
+- **Temperatur und Wiedereintritt (05.12.2026, Teil 11b):** Körper tragen `temperature` (°C bei Tag/Nacht, Mond
+  +120/−170), dazwischen nach Vanillas Himmelsverdunklung; Systemraum nach Sonnenabstand (278 K bei 50.000 Blöcken,
+  ∝ 1/√Abstand: Venus-Abstand 59 °C, Merkur-Abstand 166 °C); Overworld und Dimensionen ohne Wert: keine Wirkung.
+  Ohne Anzug erträgt man −20…+50 °C, im vollen Anzug −200…+150 °C, im dichten Raum alles; zu kalt = Vanilla-Frost
+  (Schaden bei vollem Frost), zu heiß = Brennen. Vakuum-Kreaturen (`can_breathe_under_water`) ausgenommen. Anzeige „T“
+  über der Sauerstoffanzeige. **Wiedereintritt** = Einflug aus dem Systemraum in einen Körper mit Luft, immer
+  (unabhängig von der Geschwindigkeit, weil der Flugassistent jeden Sinkflug ohnehin bremst; harte Regel 3 „brauchen“):
+  5 s lang verbrennt je Tick der vorderste Block jeder Spalte in Flugrichtung (Schiffsachse am nächsten an der Drift,
+  ohne Drift unten) mit 1 % × Luftdichte × `reentryDamage` (Startkonfiguration `spacers-startup.toml`, 0–10, Standard 1;
+  Erde: ≈ ein Block je Spalte), außer Blöcken im Tag `spacers:heat_shield` (Hitzeschild: 3 Ziegel + 3 Titan → 4).
+  Flammen an der Front, orangefarbenes Glühen am Bildrand der Mitfahrer. Aufstieg und luftlose Körper: kein Wiedereintritt.
 - **Monddungeon, Schritt 1 (04.12.2026, Teil 12b):** Die Lavaröhre ist ein eigener Strukturtyp mit **einem** Bauteil,
   das den ganzen Plan aus Seed und Startchunk je Chunk schreibt (`LavaTube`, `LavaTubeLayout`). Weil Vanilla Bauteile nur
   8 Chunks um den Startchunk verweist, bleibt alles ≤ 116 Blöcke um das Loch: Die Röhre (120–180 Blöcke) ist ein Bogen

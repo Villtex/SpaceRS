@@ -135,8 +135,7 @@ Nach Thema; erledigte Punkte löschen.
 - Leere Chunks des Systemraums außerhalb der Werft werden nie gespeichert: ein von Hand geleerter Chunk behält seine
   zuletzt gespeicherten Blöcke (wichtig ab Asteroiden, Teil 12).
 - Elternkörper im Kreis (A → B → A): `CelestialBody.centre` bricht nach 8 Stufen ab (Teil 9), meldet es aber nicht.
-- Der Übergangseffekt ist ein weißes Ausblenden im HUD; Wolken-/Plasma-Effekt beim Wiedereintritt (Hitzeschild) in
-  Teil 11.
+- Der Übergangseffekt ist ein weißes Ausblenden im HUD (beim Wiedereintritt orange mit Glühen, Teil 11b); keine Wolken.
 - Lage und Geschwindigkeit bleiben beim Wechsel unverändert (Welt-oben bleibt oben): wer am Äquator aufsteigt, fliegt
   im Systemraum tangential zur Kugel weiter.
 
@@ -195,6 +194,16 @@ Nach Thema; erledigte Punkte löschen.
 - Overworld über y ≈ 660 ist nicht atembar (halbe Luftdichte); Mobs auf hohen Schiffen ersticken dort.
 - Raumsuche des Sauerstofferzeugers nur von Hand geprüft; GameTest (Glaskasten dicht/undicht) fehlt.
 
+## Temperatur und Wiedereintritt (Teil 11b)
+
+- Wiedereintritt ist nicht gespeichert (Neustart mitten im Glühen beendet ihn); er wirkt nur auf Blöcke, nicht auf
+  Mitfahrer an der Front.
+- Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
+- Schiffe nahe der Sonne nehmen keinen Schaden, nur Lebewesen (Temperatur); Hitze für Schiffsblöcke erst mit Merkur/Venus.
+- Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage); Wetter ändert sie nicht.
+- Kein besserer Anzug für Merkur/Venus (> 150 °C), kein Heizen/Kühlen außer dichten Räumen.
+- Der dichte Raum schützt vor Temperatur nur im RCON-ungeprüften Weg über `inSealedRoom` (wie beim Atmen).
+
 ## Grundkette (Teil 12a)
 
 - Elektrolyseur ohne GeckoLib-Modell für die fertige Maschine und ohne Bausatz-Item (SQ-Nuclear hat beides); die
@@ -215,7 +224,7 @@ Nach Thema; erledigte Punkte löschen.
 - Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
 - JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
 - Mondeis-Platzierung nutzt den festen Polwert des Mondes (|z| > 7.500), nicht den Körper.
-- Kein Titanblock, keine Titanwerkzeuge/-rüstung; Hitzeschild (Titan) in 11b.
+- Kein Titanblock, keine Titanwerkzeuge/-rüstung.
 
 ## Monddungeon (Teil 12b)
 

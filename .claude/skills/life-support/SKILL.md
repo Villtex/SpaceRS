@@ -72,3 +72,25 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   `minecraft:can_breathe_under_water`: eigene Vakuum-Gegner dort eintragen (`data/minecraft/tags/entity_type/`), kein Code.
 - Sauerstoff abziehen (Staubgeist): Komponente `Content.OXYGEN` am Brustteil (`EquipmentSlot.CHEST`) verringern;
   prüfen per RCON `data get entity Dev equipment.chest.components`.
+
+## Temperatur und Wiedereintritt (Teil 11b)
+
+- `life/Heat`: `temperature(level, pos)` – Körper mit `temperature: {day, night}` (Datapack) nach
+  `level.getSkyDarken()` (0 Mittag … 11 Nacht, auch am Mond richtig); Systemraum `CelestialBody.Temperature.space(d)`;
+  sonst `null` (keine Wirkung, keine Anzeige). Grenzen `BARE_*`/`SUIT_*`, dichter Raum schützt.
+- Wirkung im selben `LivingBreatheEvent` (zweiter Listener): Kälte über `setTicksFrozen` (Vanilla taut 2/Tick ab und
+  schadet alle 40 Ticks erst bei `>= getTicksRequiredToFreeze()` → +3/Tick, Deckel +2 darüber); Hitze `igniteForSeconds`.
+- **JUnit lädt keine Minecraft-Klassen:** Rechnungen, die getestet werden, in Klassen/Records ohne MC-Typen in
+  Signaturen und ohne Codec im statischen Init (sonst `NoClassDefFoundError` Level/`App`). Darum liegt der Codec von
+  `Temperature` in `CelestialBody`, nicht im Record.
+- `ship/Reentry`: Zähler `ShipyardData.reentry` (Plot → Ticks), gesetzt in `Space.move` beim Wechsel System → Körper
+  mit Luft; je Tick vorderster Block jeder Spalte (`frontBlocks`) brennt mit Chance; Tag `spacers:heat_shield`.
+  Konfig `ModConfig.Type.STARTUP` (`Reentry.SPEC`, `reentryDamage`). Client: `TransitionPayload(glow, reentry)` →
+  `ShipHud.renderFade` zeichnet Bänder am Rand für `Reentry.TICKS`.
+- Prüfen per RCON: zwei Wände bauen/`assemble`, `hold`, `move` auf y 995, `drift 0 1 0` → Systemraum; dort
+  `drift <id> -1 0 0` (Erdmitte bei −x) → Overworld. **Ids ändern sich beim Dimensionswechsel** (`ship list` je
+  Dimension). Danach Werftblöcke zählen: `fill <anker ±4> spruce_planks replace oak_planks` gibt die Zahl zurück.
+  Temperatur: Schweine mit `NoGravity`; `item replace` erst in einem **zweiten** RCON-Aufruf nach `summon` (sonst
+  „No entity was found“); `data get entity … TicksFrozen` / `Fire`.
+- Client: Spieler im Systemraum fällt durch ein Schiff, wenn er per `tp` direkt aufs Deck kommt, bevor die Werft-Chunks
+  da sind, und stirbt unter y −128: vorher `effect give Dev slow_falling`, dann `tp` 2 Blöcke über das Deck.
