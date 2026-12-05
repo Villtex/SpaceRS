@@ -1,5 +1,10 @@
 package de.spacers.client;
 
+import java.util.Optional;
+
+import org.joml.Vector3d;
+import org.joml.Vector3fc;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 import de.spacers.Content;
@@ -7,17 +12,22 @@ import de.spacers.SpaceRS;
 import de.spacers.life.Heat;
 import de.spacers.life.SpaceSuitItem;
 import de.spacers.ship.AssistPayload;
+import de.spacers.ship.CelestialBody;
+import de.spacers.ship.Nav;
+import de.spacers.ship.NavMenu;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.Reentry;
 import de.spacers.ship.Seat;
 import de.spacers.ship.TransitionPayload;
 import net.minecraft.util.Util;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -45,7 +55,7 @@ public final class ShipHud {
     static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
     static final KeyMapping ROLL_RIGHT = new KeyMapping("key.spacers.roll_right", InputConstants.KEY_RIGHT, CATEGORY);
 
-    private static PilotPayload last = new PilotPayload(0, 0, 0, false);
+    private static PilotPayload last = new PilotPayload(0, 0, 0, false, Optional.empty());
 
     /** Fade after a dimension change ({@link TransitionPayload}): white or black, gone after this many ms. */
     private static final long FADE_MS = 1500;
@@ -101,7 +111,9 @@ public final class ShipHud {
         ClientShips.Entry e = ClientShips.riding(mc.player.position());
         if (e == null) return;
         Font font = mc.font;
-        int x = 6, y = 6, h = HEAD_H + 5 * ROW + 6;
+        Registry<CelestialBody> bodies = mc.level.registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
+        CelestialBody target = bodies == null ? null : last.target().flatMap(bodies::getOptional).orElse(null);
+        int x = 6, y = 6, h = HEAD_H + (target != null ? 8 : 5) * ROW + 6;
 
         g.fill(x, y, x + W, y + h, EDGE);
         g.fill(x + 1, y + 1, x + W - 1, y + h - 1, BG);
@@ -132,6 +144,7 @@ public final class ShipHud {
         g.fill(bx, ry, bx + bw, ry + 7, TRACK);
         g.fill(bx, ry, bx + Mth.ceil(bw * f), ry + 7, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
         if (last.fuel() == 0) g.text(font, Component.translatable("hud.spacers.no_fuel"), bx + 2, ry, WHITE, false);
+        if (target != null) course(g, font, x, ry + ROW, e, bodies, target, delta);
 
         var o = mc.options;
         Component keys = Component.translatable("hud.spacers.keys", o.keyUp.getTranslatedKeyMessage(), o.keyDown.getTranslatedKeyMessage(),
@@ -142,6 +155,73 @@ public final class ShipHud {
                 o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
         g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);
+    }
+
+    /**
+     * Navigation rows (Teil 14a): target, distance and arrival time. In system space the distance runs to the target's
+     * atmosphere and a marker shows where it is; on another body to its space boundary (the climb out).
+     */
+    private static void course(GuiGraphicsExtractor g, Font font, int x, int ry, ClientShips.Entry e, Registry<CelestialBody> bodies,
+            CelestialBody target, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        Identifier id = bodies.getKey(target);
+        row(g, font, x, ry, "hud.spacers.target", Component.translatable("body." + id.getNamespace() + "." + id.getPath()).getString(), TEXT);
+        Vector3d pos = new Vector3d(e.cur.x(), e.cur.y(), e.cur.z()), v = new Vector3d(e.ship.drift().x, e.ship.drift().y, e.ship.drift().z).mul(20);
+        String label = "hud.spacers.distance";
+        double distance, closing;
+        if (mc.level.dimension() == CelestialBody.SYSTEM) {
+            Vector3d centre = target.centre(bodies, mc.level.getGameTime() + delta.getGameTimeDeltaPartialTick(false));
+            distance = Nav.distance(pos, centre, NavMenu.reach(target));
+            // shortcut: closing speed ignores the target's own orbit (≤ 12 m/s, travel drive 200 m/s); add it for the autopilot if arrival times jump
+            closing = v.dot(new Vector3d(centre).sub(pos).normalize());
+            marker(g, font, mc.gameRenderer.mainCamera(), centre);
+        } else {
+            CelestialBody here = CelestialBody.of(mc.level);
+            if (here == target) {
+                row(g, font, x, ry + ROW, "hud.spacers.distance", Component.translatable("hud.spacers.arrived").getString(), GREEN);
+                return;
+            }
+            if (here == null || here.spaceBoundary().isEmpty()) return;
+            label = "hud.spacers.climb";
+            distance = Math.max(0, here.spaceBoundary().get() - pos.y);
+            closing = v.y;
+        }
+        row(g, font, x, ry + ROW, label, distance < 1000 ? String.format("%.0f m", distance) : String.format("%.1f km", distance / 1000), TEXT);
+        double eta = Nav.eta(distance, closing);
+        long t = Math.round(eta);
+        row(g, font, x, ry + 2 * ROW, "hud.spacers.eta", Double.isNaN(eta) ? "–"
+                : t >= 3600 ? String.format("%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) : String.format("%d:%02d", t / 60, t % 60),
+                Double.isNaN(eta) ? MUTED : TEXT);
+    }
+
+    /** A diamond where the target's centre is on screen; off screen (or behind) pushed to the edge in its direction, amber. */
+    private static void marker(GuiGraphicsExtractor g, Font font, Camera cam, Vector3d centre) {
+        var c = cam.position();
+        Vector3d d = new Vector3d(centre).sub(c.x, c.y, c.z);
+        Vector3fc f = cam.forwardVector(), up = cam.upVector(), left = cam.leftVector();
+        double depth = d.x * f.x() + d.y * f.y() + d.z * f.z();
+        double right = -(d.x * left.x() + d.y * left.y() + d.z * left.z()), high = d.x * up.x() + d.y * up.y() + d.z * up.z();
+        int w = g.guiWidth(), h = g.guiHeight(), margin = 12;
+        double k = h / 2.0 / Math.tan(Math.toRadians(cam.getFov()) / 2), sx = 0, sy = 0;
+        if (depth > 0) {
+            sx = w / 2.0 + right / depth * k;
+            sy = h / 2.0 - high / depth * k;
+        }
+        boolean on = depth > 0 && sx >= margin && sx <= w - margin && sy >= margin && sy <= h - margin;
+        if (!on) {
+            double ax = right, ay = -high;
+            if (Math.abs(ax) + Math.abs(ay) < 1e-9) ay = 1; // straight behind: point down
+            double s = Math.min((w / 2.0 - margin) / Math.abs(ax), (h / 2.0 - margin) / Math.abs(ay));
+            sx = w / 2.0 + ax * s;
+            sy = h / 2.0 + ay * s;
+        }
+        int mx = (int) sx, my = (int) sy, color = on ? GREEN : AMBER;
+        for (int i = 0; i <= 5; i++) { // hollow diamond, 11 px
+            g.fill(mx - i, my - 5 + i, mx - i + 1, my - 4 + i, color);
+            g.fill(mx + i, my - 5 + i, mx + i + 1, my - 4 + i, color);
+            g.fill(mx - i, my + 5 - i, mx - i + 1, my + 6 - i, color);
+            g.fill(mx + i, my + 5 - i, mx + i + 1, my + 6 - i, color);
+        }
     }
 
     /** Oxygen of the worn space suit and the bottles carried, right of the hotbar: bar and time left, or that the suit is not complete. */

@@ -3,6 +3,7 @@ package de.spacers.ship;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.joml.Matrix3d;
 import org.joml.Matrix3dc;
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.world.Mars;
 import de.spacers.world.Wind;
 import de.spacers.Content;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -72,9 +74,9 @@ public final class ShipPhysics {
 
     /**
      * Mass properties and the collision boxes (ship-local, from the anchor block centre) of the outer blocks; engines,
-     * fuel tanks (shipyard positions) and the number of cockpits (each a reaction wheel).
+     * fuel tanks (shipyard positions), the number of cockpits (each a reaction wheel) and the navigation computers.
      */
-    record Body(RigidBody rigid, List<AABB> boxes, List<Engine> engines, List<BlockPos> tanks, int cockpits) {
+    record Body(RigidBody rigid, List<AABB> boxes, List<Engine> engines, List<BlockPos> tanks, int cockpits, List<BlockPos> navs) {
         /** Full thrust of the engines pushing along each ship-local direction, N. */
         double[] thrust() {
             double[] cap = new double[6];
@@ -107,7 +109,7 @@ public final class ShipPhysics {
         RigidBody rigid = new RigidBody();
         List<AABB> boxes = new ArrayList<>();
         List<Engine> engines = new ArrayList<>();
-        List<BlockPos> tanks = new ArrayList<>();
+        List<BlockPos> tanks = new ArrayList<>(), navs = new ArrayList<>();
         int cockpits = 0;
         BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
         for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) {
@@ -119,11 +121,12 @@ public final class ShipPhysics {
             if (state.getBlock() instanceof EngineBlock b) engines.add(new Engine(l, state.getValue(EngineBlock.FACING).getOpposite(), b));
             else if (state.getBlock() instanceof FuelTankBlock) tanks.add(p.immutable());
             else if (state.getBlock() instanceof CockpitBlock) cockpits++;
+            else if (state.getBlock() instanceof NavComputerBlock) navs.add(p.immutable());
             VoxelShape shape = state.getCollisionShape(level, p);
             if (shape.isEmpty() || !exposed(level, p, n)) continue;
             for (AABB box : shape.toAabbs()) boxes.add(box.move(l.x - 0.5, l.y - 0.5, l.z - 0.5));
         }
-        return new Body(rigid, boxes, engines, tanks, cockpits);
+        return new Body(rigid, boxes, engines, tanks, cockpits, navs);
     }
 
     /** Terrain can only reach a block with a neighbour that does not fill its whole block. */
@@ -131,6 +134,13 @@ public final class ShipPhysics {
         for (Direction d : Direction.values())
             if (!level.getBlockState(n.setWithOffset(p, d)).isCollisionShapeFullBlock(level, n)) return true;
         return false;
+    }
+
+    /** The target of the ship's first navigation computer that has one (Teil 14a). */
+    static Optional<Identifier> target(ServerLevel level, Body body) {
+        for (BlockPos p : body.navs())
+            if (level.getBlockEntity(p) instanceof NavComputerBlockEntity nav && nav.target() != null) return Optional.of(nav.target());
+        return Optional.empty();
     }
 
     /** Fuel in all tanks of the ship, mB. */

@@ -20,6 +20,11 @@ import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
+import de.spacers.ship.NavComputerBlock;
+import de.spacers.ship.NavComputerBlockEntity;
+import de.spacers.ship.NavMenu;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import de.spacers.ship.Seat;
 import de.spacers.mob.Colossus;
 import de.spacers.mob.Core;
@@ -100,6 +105,7 @@ public final class Content {
     private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, SpaceRS.MODID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, SpaceRS.MODID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, SpaceRS.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES = DeferredRegister.create(Registries.FEATURE_TYPE, SpaceRS.MODID);
@@ -116,6 +122,7 @@ public final class Content {
     }
 
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
+    public static final DeferredBlock<NavComputerBlock> NAV_COMPUTER = BLOCKS.registerBlock("nav_computer", NavComputerBlock::new, Content::metal);
     public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2), Content::metal);
     public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), Content::metal);
     // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank
@@ -256,6 +263,7 @@ public final class Content {
 
     static {
         ITEMS.registerSimpleBlockItem(COCKPIT);
+        ITEMS.registerSimpleBlockItem(NAV_COMPUTER);
         ITEMS.registerSimpleBlockItem(ENGINE);
         ITEMS.registerSimpleBlockItem(FUEL_TANK);
         ITEMS.registerSimpleBlockItem(REGOLITH);
@@ -300,6 +308,11 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
             () -> new BlockEntityType<>(FuelTankBlockEntity::new, FUEL_TANK.get(), TITANIUM_FUEL_TANK.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NavComputerBlockEntity>> NAV_COMPUTER_BE = BLOCK_ENTITIES.register("nav_computer",
+            () -> new BlockEntityType<>(NavComputerBlockEntity::new, NAV_COMPUTER.get()));
+    public static final DeferredHolder<MenuType<?>, MenuType<NavMenu>> NAV_MENU = MENUS.register("nav_computer",
+            () -> new MenuType<>(NavMenu::new, FeatureFlags.VANILLA_SET));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_BE = BLOCK_ENTITIES.register("battery",
             () -> new BlockEntityType<>(BatteryBlockEntity::new, BATTERY.get()));
@@ -406,6 +419,7 @@ public final class Content {
         FLUID_TYPES.register(modBus);
         FLUIDS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        MENUS.register(modBus);
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
         FEATURE_TYPES.register(modBus);

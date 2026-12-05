@@ -28,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -84,6 +85,7 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
+        modBus.addListener((RegisterMenuScreensEvent e) -> e.register(Content.NAV_MENU.get(), NavScreen::new));
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
             e.register(ShipHud.ASSIST);

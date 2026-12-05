@@ -82,6 +82,25 @@ def cockpit():
     c.save("block/cockpit_seat")
 
 
+def nav_computer():
+    t = Tex().panel()  # screen with the system map: sun, two orbits, the target planet ringed, a dotted course to it
+    t.rect(5, 5, 26, 21, RECESS).rect(6, 6, 25, 20, DEEP)
+    for r in (4, 7):
+        for a in range(0, 360, 5):
+            t.px(15 + round(r * 1.3 * math.cos(math.radians(a))), 13 + round(r * math.sin(math.radians(a))), "2e3a48")
+    t.rect(15, 12, 16, 13, AMBER)  # sun
+    t.px(20, 13, BLUE)  # inner planet
+    t.px(9, 8, ORANGE)  # target planet with a green diamond around it
+    for x, y in ((9, 6), (8, 7), (10, 7), (7, 8), (11, 8), (8, 9), (10, 9), (9, 10)):
+        t.px(x, y, GREEN)
+    for x, y in ((23, 19), (21, 18), (19, 16), (17, 15), (13, 12), (12, 11)):
+        t.px(x, y, GREEN)  # course from the ship (bottom right)
+    t.rect(23, 18, 24, 19, "e4e7ec")
+    t.rect(6, 24, 8, 26, RECESS).px(7, 25, GREEN).rect(11, 24, 13, 26, RECESS).px(12, 25, BLUE)
+    t.rect(17, 24, 26, 26, EDGE).rect(18, 25, 25, 25, SEAM)
+    t.save("block/nav_computer_front")
+
+
 def engine():
     n = Tex().panel()  # nozzle (thrust leaves here): rings, glowing centre
     n.rect(5, 5, 26, 26, EDGE).rect(6, 6, 25, 25, RECESS).rect(8, 8, 23, 23, DEEP)
@@ -1683,6 +1702,7 @@ def magma_chamber():
 
 if __name__ == "__main__":
     cockpit()
+    nav_computer()
     engine()
     fuel_tank()
     fuel()

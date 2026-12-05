@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_pane",
+    "C": "minecraft:compass",
+    "R": "minecraft:redstone",
+    "K": "minecraft:clock",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "GGG",
+    "CRK",
+    "III"
+  ],
+  "result": {
+    "id": "spacers:nav_computer"
+  }
+}

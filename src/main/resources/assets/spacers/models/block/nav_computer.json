@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/nav_computer_front",
+    "side": "spacers:block/cockpit_side",
+    "top": "spacers:block/cockpit_side"
+  }
+}

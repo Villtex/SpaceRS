@@ -1,6 +1,7 @@
 {
   "values": [
     "spacers:cockpit",
+    "spacers:nav_computer",
     "spacers:engine",
     "spacers:fuel_tank",
     "spacers:moon_stone",

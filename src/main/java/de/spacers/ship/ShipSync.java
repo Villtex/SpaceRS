@@ -46,7 +46,7 @@ public final class ShipSync {
             double lift = body.thrust()[Direction.UP.ordinal()], weight = body.rigid().mass() * ShipPhysics.gravity(level);
             PacketDistributor.sendToPlayer(c.pilot(), new PilotPayload(ShipPhysics.fuel(level, body),
                     ShipPhysics.capacity(level, body), weight > 0 ? (float) (lift / weight) : Float.POSITIVE_INFINITY,
-                    ShipPhysics.travelling(level, ship)));
+                    ShipPhysics.travelling(level, ship), ShipPhysics.target(level, body)));
         });
         data.controls.clear();
         if (data.changed) {
