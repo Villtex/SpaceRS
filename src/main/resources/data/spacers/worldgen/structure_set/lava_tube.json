@@ -3,7 +3,11 @@
     "type": "minecraft:random_spread",
     "salt": 73519421,
     "separation": 40,
-    "spacing": 88
+    "spacing": 88,
+    "exclusion_zone": {
+      "other_set": "spacers:lava_tube_first",
+      "chunk_count": 15
+    }
   },
   "structures": [
     {

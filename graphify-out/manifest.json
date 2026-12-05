@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/Core.java": {
-    "mtime": 1796467240.641091,
-    "seen": 1796467254.1395237,
-    "ast_hash": "30784cc5dd944d83228416d20e639c4d",
+    "mtime": 1796468325.1387875,
+    "seen": 1796468424.1542354,
+    "ast_hash": "9bc3334bb884333b1e9d427a14e0342b",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/CoreSummonerBlock.java": {

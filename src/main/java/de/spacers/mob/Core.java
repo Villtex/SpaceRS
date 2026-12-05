@@ -62,8 +62,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class Core extends Monster implements GeoEntity {
     static final float HEALTH = 300, MAX_HIT = 20, TIDES = 0.6f, ECLIPSE = 0.25f;
-    /** Dome radius (LavaTubeLayout.DOME_R) and height; the core hovers this high over the floor, lower while open (in reach). */
-    static final double ARENA = 15, ARENA_H = 21, HOVER = 7, HOVER_OPEN = 2.5;
+    /** Dome radius (LavaTubeLayout.DOME_R); the core hovers this high over the floor, lower while open (in reach). */
+    static final double ARENA = 15, HOVER = 7, HOVER_OPEN = 2.5;
+    /** The dome's chamber-basalt shell (LavaTube): half-ellipsoid with these radii from 2 blocks under the floor. */
+    static final double SHELL_R = 16.5, SHELL_H = 21.5;
     /** Ticks after loading before core and satellites miss each other (their chunks may load one after the other). */
     static final int OPEN_TICKS = 160, HEAL_AFTER = 100, LOAD_GRACE = 40;
     /** Tides: a pull of PULL_TICKS every PULL_EVERY; lifts (warning, then levitation) at these phase ticks. */
@@ -134,7 +136,8 @@ public class Core extends Monster implements GeoEntity {
     boolean inArena(Entity e) {
         if (this.home == null) return true;
         double dx = e.getX() - (this.home.getX() + 0.5), dz = e.getZ() - (this.home.getZ() + 0.5), dy = e.getY() - this.home.getY();
-        return dx * dx + dz * dz <= ARENA * ARENA && dy > -2 && dy < ARENA_H;
+        // inside the shell, not a cylinder: a pocket dug beside the dome's top must not count
+        return dy > -2 && (dx * dx + dz * dz) / (SHELL_R * SHELL_R) + (dy + 2) * (dy + 2) / (SHELL_H * SHELL_H) <= 1;
     }
 
     List<ServerPlayer> players(ServerLevel level) {
@@ -329,7 +332,7 @@ public class Core extends Monster implements GeoEntity {
         this.setRings(level, true);
         // the dome is no longer sealed: its chamber basalt becomes plain mare basalt
         BlockState basalt = Content.MARE_BASALT.get().defaultBlockState();
-        for (BlockPos b : BlockPos.betweenClosed(this.home.offset(-17, -3, -17), this.home.offset(17, (int) ARENA_H + 2, 17))) {
+        for (BlockPos b : BlockPos.betweenClosed(this.home.offset(-17, -3, -17), this.home.offset(17, (int) SHELL_H + 2, 17))) {
             if (level.getBlockState(b).is(Content.CHAMBER_BASALT.get())) level.setBlock(b, basalt, Block.UPDATE_CLIENTS);
         }
     }
@@ -455,8 +458,11 @@ public class Core extends Monster implements GeoEntity {
 
         @Override
         public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-            // their shards must not wear down each other
-            return !(source.getEntity() instanceof Satellite) && super.hurtServer(level, source, amount);
+            // their shards must not wear down each other; hits only from inside the dome, like on the core
+            Entity attacker = source.getEntity();
+            if (attacker instanceof Satellite || attacker != null && this.core != null
+                    && level.getEntity(this.core) instanceof Core c && !c.inArena(attacker)) return false;
+            return super.hurtServer(level, source, amount);
         }
 
         @Override

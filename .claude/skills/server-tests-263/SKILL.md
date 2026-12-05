@@ -107,3 +107,7 @@ grep -n "Done (\|ERROR\|Exception" logs/latest.log      # Mod-Liste: grep spacer
 
 Neueste NeoForge-Version: `curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml |
 grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-Zweig, nicht 26.3).
+- Selektoren mit `x=…,y=…,z=…` suchen nur in der Dimension des Ausführenden: für andere Dimensionen
+  `execute in <dim> run …` davor, sonst „No entity was found“. Zwei `/damage` hintereinander: der zweite trifft in
+  die Unverwundbarkeitszeit (10 Ticks) und meldet „invulnerable“ – zwischen Treffern ≥ 1 s warten.
+- Angreifer für `/damage … by` im Vakuum: Rüstungsständer (ersticken nicht, anders als Schweine).
