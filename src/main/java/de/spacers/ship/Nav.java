@@ -36,6 +36,18 @@ public final class Nav {
                 });
     }
 
+    /**
+     * Where a system-space point (x, z from the sun) lies on the map, as u, v in -1..1 (v = +z, south): the direction is
+     * kept, the distance shrinks to sqrt(r / outer) so the inner planets spread out; points beyond {@code outer} sit on
+     * the rim.
+     */
+    public static double[] map(double x, double z, double outer) {
+        double r = Math.hypot(x, z);
+        if (r == 0) return new double[] {0, 0};
+        double s = Math.sqrt(Math.min(r, outer) / outer) / r;
+        return new double[] {x * s, z * s};
+    }
+
     /** Blocks from {@code ship} to a sphere of radius {@code reach} around {@code centre}, 0 inside. */
     public static double distance(Vector3d ship, Vector3d centre, double reach) {
         return Math.max(0, ship.distance(centre) - reach);

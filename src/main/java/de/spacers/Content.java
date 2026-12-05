@@ -122,7 +122,7 @@ public final class Content {
     }
 
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
-    public static final DeferredBlock<NavComputerBlock> NAV_COMPUTER = BLOCKS.registerBlock("nav_computer", NavComputerBlock::new, Content::metal);
+    public static final DeferredBlock<NavComputerBlock> NAV_COMPUTER = BLOCKS.registerBlock("nav_computer", NavComputerBlock::new, () -> metal().noOcclusion());
     public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2), Content::metal);
     public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), Content::metal);
     // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank

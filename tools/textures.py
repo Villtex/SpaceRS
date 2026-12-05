@@ -83,22 +83,44 @@ def cockpit():
 
 
 def nav_computer():
-    t = Tex().panel()  # screen with the system map: sun, two orbits, the target planet ringed, a dotted course to it
-    t.rect(5, 5, 26, 21, RECESS).rect(6, 6, 25, 20, DEEP)
-    for r in (4, 7):
-        for a in range(0, 360, 5):
-            t.px(15 + round(r * 1.3 * math.cos(math.radians(a))), 13 + round(r * math.sin(math.radians(a))), "2e3a48")
-    t.rect(15, 12, 16, 13, AMBER)  # sun
-    t.px(20, 13, BLUE)  # inner planet
-    t.px(9, 8, ORANGE)  # target planet with a green diamond around it
-    for x, y in ((9, 6), (8, 7), (10, 7), (7, 8), (11, 8), (8, 9), (10, 9), (9, 10)):
-        t.px(x, y, GREEN)
-    for x, y in ((23, 19), (21, 18), (19, 16), (17, 15), (13, 12), (12, 11)):
-        t.px(x, y, GREEN)  # course from the ship (bottom right)
-    t.rect(23, 18, 24, 19, "e4e7ec")
-    t.rect(6, 24, 8, 26, RECESS).px(7, 25, GREEN).rect(11, 24, 13, 26, RECESS).px(12, 25, BLUE)
-    t.rect(17, 24, 26, 26, EDGE).rect(18, 25, 25, 25, SEAM)
-    t.save("block/nav_computer_front")
+    """Monitor on a stand with a keyboard deck: glowing system map screen, dark bezel, keys, metal casing."""
+    t = Tex(fill="06161b")  # screen glass (lit model part): map of the system in phosphor colours
+    for y in range(0, S, 2):
+        t.rect(0, y, S - 1, y, "081c22")  # scan lines
+    for r in (5, 9, 13):
+        for a in range(0, 360, 4):
+            t.px(16 + round(r * math.cos(math.radians(a))), 16 + round(r * 0.55 * math.sin(math.radians(a))), "1d4a46")
+    t.rect(15, 15, 16, 16, "f0c45e").px(14, 15, "a8741f").px(17, 16, "a8741f")  # sun
+    t.px(21, 14, "7bd4ff").px(7, 18, "8cf5dc")
+    for x, y in ((24, 21), (26, 21), (24, 23), (26, 23)):
+        t.px(x, y, AMBER)  # target brackets around the outer planet
+    t.px(25, 22, ORANGE)
+    for x, y in ((10, 12), (13, 13), (19, 17), (22, 19)):
+        t.px(x, y, "3c8c7e")  # dashed course
+    t.rect(8, 11, 9, 12, "7bd4ff")  # ship
+    t.rect(1, 1, 9, 1, "3c8c7e").rect(1, 3, 6, 3, "1d4a46")  # tab and status line
+    t.rect(22, 1, 30, 1, AMBER)
+    t.rect(1, 29, 12, 29, "3c8c7e")
+    t.save("block/nav_computer_screen")
+    z = Tex().panel(rivets=False)  # bezel: dark frame around the glass with a power LED
+    z.rect(2, 2, 29, 29, "2a3038").rect(3, 3, 28, 28, DEEP)
+    z.rect(4, 4, 27, 27, "0d1013")
+    z.px(28, 29, GREEN).px(26, 29, AMBER)
+    z.save("block/nav_computer_bezel")
+    k = Tex(fill=RECESS)  # keyboard deck from above
+    k.frame(0, 0, S - 1, S - 1, EDGE).rect(1, 1, S - 2, 1, FACE2)
+    for row, y in enumerate((4, 10, 16)):
+        for x in range(3, 28, 4):
+            k.rect(x, y, x + 2, y + 3, "6c7682").rect(x, y + 3, x + 2, y + 3, EDGE).px(x, y, "8a94a0")
+    k.rect(7, 22, 22, 25, "6c7682").rect(7, 25, 22, 25, EDGE)  # space bar
+    k.rect(25, 22, 28, 25, "2e6b4d").px(26, 23, GREEN).px(27, 23, GREEN)  # glowing enter key
+    k.px(3, 28, AMBER).px(5, 28, GREEN)
+    k.save("block/nav_computer_keys")
+    c = Tex().panel(rivets=False)  # casing
+    c.rect(4, 15, 27, 15, SEAM).rect(4, 16, 27, 16, FACE2)
+    for x in range(8, 24, 3):
+        c.rect(x, 20, x + 1, 26, RECESS)  # vents
+    c.save("block/nav_computer_casing")
 
 
 def engine():
@@ -1700,6 +1722,115 @@ def magma_chamber():
         (a / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{name}"}}, indent=2) + "\n")
 
 
+def planets():
+    """Map icons of the bodies for the navigation computer (64x64, lit from the upper left), drawn from noise on the sphere."""
+    import numpy as np
+    n = 64
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2 - 1)
+    r2 = xs ** 2 + ys ** 2
+    inside = r2 < 1
+    z = np.sqrt(np.clip(1 - r2, 0, 1))
+    tilt = math.radians(20)  # poles tipped toward the viewer
+    px, py, pz = xs, -ys * math.cos(tilt) + z * math.sin(tilt), ys * math.sin(tilt) + z * math.cos(tilt)
+    lat = np.arcsin(np.clip(py, -1, 1))
+    light = np.array([-0.55, 0.5, 0.67])
+    light /= np.linalg.norm(light)
+    lit = np.clip(xs * light[0] - ys * light[1] + z * light[2], 0, 1)
+
+    def field(seed, octaves=5, scale=2.0):
+        """Smooth noise on the sphere, about -1..1: random waves in 3D, higher ones weaker."""
+        rnd = np.random.default_rng(seed)
+        out = np.zeros_like(xs)
+        for o in range(octaves):
+            for _ in range(4):
+                k = rnd.normal(size=3)
+                k = k / np.linalg.norm(k) * scale * 2 ** o
+                out += math.pow(0.55, o) * np.sin(k[0] * px + k[1] * py + k[2] * pz + rnd.uniform(0, 6.3))
+        return out / 2.2
+
+    def mix(a, b, t):
+        t = np.clip(t, 0, 1)[..., None]
+        return np.array(a) * (1 - t) + np.array(b) * t
+
+    def hexc(c):
+        return [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+
+    def craters(col, seed, count, dark=0.75, size=0.18):
+        rnd = np.random.default_rng(seed)
+        for _ in range(count):
+            c = rnd.normal(size=3)
+            c /= np.linalg.norm(c)
+            rad = size * rnd.uniform(0.3, 1)
+            d = np.sqrt((px - c[0]) ** 2 + (py - c[1]) ** 2 + (pz - c[2]) ** 2)
+            col *= np.where(d < rad, dark, 1)[..., None]
+            col *= np.where((d >= rad) & (d < rad * 1.25), 1.12, 1)[..., None]
+        return col
+
+    def rocky(a, b, seed, crater_count=26):
+        col = mix(hexc(a), hexc(b), field(seed) * 0.8 + 0.5)
+        return craters(col, seed + 1, crater_count)
+
+    def gas(colors, seed, turbulence=0.25, spot=None):
+        t = (lat / (math.pi / 2) + 1) / 2 * (len(colors) - 1) + field(seed, 4, 1.5) * turbulence
+        t = np.clip(t, 0, len(colors) - 1.001)
+        lo = np.floor(t).astype(int)
+        cs = np.array([hexc(c) for c in colors], dtype=float)
+        f = (t - lo)[..., None]
+        col = cs[lo] * (1 - f) + cs[lo + 1] * f
+        col *= (1 + 0.08 * np.sin(lat * 38 + field(seed + 5, 3, 2) * 2))[..., None]  # fine bands
+        if spot:
+            d = ((px - spot[0]) / 0.28) ** 2 + ((py - spot[1]) / 0.14) ** 2
+            col = mix(col, hexc(spot[2]), (1 - d) * 3) if pz.any() else col
+            col = np.where(((d < 1) & (pz > 0))[..., None], mix(col, hexc(spot[2]), 1 - d), col)
+        return col
+
+    def earth(seed):
+        land = field(seed, 5, 1.6) > -0.12
+        col = np.where(land[..., None], mix(hexc("4f8a3a"), hexc("a08a58"), field(seed + 2) + 0.5), mix(hexc("1d4f9a"), hexc("2a6cc0"), field(seed + 3) + 0.5))
+        ice = np.abs(lat) > 1.2
+        col = np.where(ice[..., None], np.array(hexc("f2f6fa"), dtype=float), col)
+        clouds = np.clip(field(seed + 7, 5, 2.5) * 1.6 - 0.2, 0, 0.9)
+        return mix(col, [250, 252, 255], clouds)
+
+    def mars(seed):
+        col = mix(hexc("b6532d"), hexc("d98a52"), field(seed) * 0.9 + 0.5)
+        col = mix(col, hexc("5e2c1c"), (field(seed + 4, 4, 1.4) - 0.25) * 2.5)  # dark plains
+        col = craters(col, seed + 1, 14, 0.85, 0.12)
+        return np.where((lat > 1.28)[..., None], np.array(hexc("f4efe8"), dtype=float), col)
+
+    def save(name, col, glow=False):
+        col = col * (0.22 + 0.78 * lit)[..., None] if not glow else col
+        limb = np.clip((1 - np.sqrt(r2)) * (n / 2), 0, 1)
+        col = col * (0.75 + 0.25 * z)[..., None]  # darker towards the rim
+        a = np.where(inside, limb, 0)
+        im = np.dstack([np.clip(col, 0, 255), a * 255]).astype(np.uint8)
+        out = OUT / "gui" / "body" / f"{name}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(im, "RGBA").save(out)
+
+    sun = mix(hexc("ffb43a"), hexc("fff1b0"), field(1, 6, 4) * 0.7 + 0.6)
+    save("sun", sun * (0.8 + 0.25 * z)[..., None], glow=True)
+    save("mercury", rocky("6f6863", "a39a92", 10, 40))
+    save("venus", mix(hexc("d9b56a"), hexc("f3e3b5"), field(20, 4, 1.2) * 0.8 + 0.5 + 0.2 * np.sin(lat * 6)))
+    save("earth", earth(30))
+    save("moon", rocky("7c7c7c", "b9b9b6", 40, 34))
+    save("mars", mars(50))
+    save("phobos", rocky("4f4741", "7a6e63", 60, 18))
+    save("deimos", rocky("6a5f55", "8f8376", 70, 12))
+    save("jupiter", gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a")))
+    save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
+    europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
+    cracks = np.abs(field(101, 4, 3)) < 0.05
+    save("europa", np.where(cracks[..., None], np.array(hexc("8a5a3a"), dtype=float), europa))
+    save("ganymede", rocky("6c645b", "a59c8f", 110, 22))
+    save("callisto", rocky("3f3a35", "6d655c", 120, 50))
+    save("saturn", gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15))
+    save("titan", mix(hexc("c98a3a"), hexc("e8b45e"), field(140, 3, 1) * 0.5 + 0.5 + 0.15 * np.sin(lat * 4)))
+    save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
+    save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
+    save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
+
+
 if __name__ == "__main__":
     cockpit()
     nav_computer()
@@ -1723,3 +1854,4 @@ if __name__ == "__main__":
     mars()
     dust()
     magma_chamber()
+    planets()

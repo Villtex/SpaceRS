@@ -1,5 +1,6 @@
 package de.spacers.ship;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,6 +32,14 @@ class NavTest {
         Vector3d centre = new Vector3d(1000, 0, 0);
         assertEquals(700, Nav.distance(new Vector3d(), centre, 300), 1e-9);
         assertEquals(0, Nav.distance(new Vector3d(900, 0, 0), centre, 300), 1e-9);
+    }
+
+    @Test
+    void mapSpreadsTheInnerSystemAndClampsAtTheRim() {
+        assertArrayEquals(new double[] {1, 0}, Nav.map(200_000, 0, 200_000), 1e-9);
+        assertArrayEquals(new double[] {0, -0.5}, Nav.map(0, -50_000, 200_000), 1e-9);
+        assertArrayEquals(new double[] {-1, 0}, Nav.map(-900_000, 0, 200_000), 1e-9);
+        assertArrayEquals(new double[] {0, 0}, Nav.map(0, 0, 200_000), 1e-9);
     }
 
     @Test

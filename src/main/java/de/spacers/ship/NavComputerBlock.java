@@ -1,5 +1,7 @@
 package de.spacers.ship;
 
+import java.util.Map;
+
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -10,6 +12,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -18,9 +21,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Navigation computer (Teil 14a): using it picks the ship's target body ({@link NavMenu}); the pilot's HUD shows the course. */
 public class NavComputerBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    /** Keyboard deck and base, and the monitor (upright, ignoring its tilt), for a north-facing computer; turned with FACING. */
+    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Shapes.or(Block.box(1, 0, 1, 15, 4, 14),
+            Block.box(0, 4, 7, 16, 16, 14)));
+
     public NavComputerBlock(Properties p) {
         super(p);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
@@ -35,6 +45,11 @@ public class NavComputerBlock extends HorizontalDirectionalBlock implements Enti
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override
