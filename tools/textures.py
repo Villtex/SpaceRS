@@ -1859,6 +1859,35 @@ def jump_drive():
     c.save("item/jump_crystal")
 
 
+def heat_shield_machine():
+    """Heat shield multiblock: controller front (shield arc on a screen), emitter mast, dish and crystal."""
+    for name, led, arc in (("formed", GREEN, BLUE), ("unformed", RED, "3a5f80")):
+        f = Tex().panel()  # screen: a ship under a glowing arc
+        f.rect(5, 5, 26, 20, RECESS).rect(6, 6, 25, 19, DEEP)
+        for x in range(7, 25):
+            y = round(17 - 9 * math.sqrt(max(0.0, 1 - ((x - 15.5) / 9) ** 2)))
+            f.px(x, y, arc).px(x, y + 1, arc if name == "formed" and 10 < x < 21 else DEEP)
+        f.rect(13, 15, 18, 17, HI).rect(14, 14, 17, 14, HI)
+        f.rect(6, 23, 25, 23, SEAM).rect(6, 24, 25, 24, FACE2)
+        f.rect(22, 25, 26, 27, EDGE).rect(23, 26, 25, 26, led)
+        f.save(f"block/heat_shield_controller_front_{name}")
+    m = Tex(fill="8a929c")  # mast: titanium with copper coil bands
+    for y in range(2, S - 2, 6):
+        m.rect(0, y, S - 1, y + 2, "b86b2e").rect(0, y, S - 1, y, "d88a4a").rect(0, y + 2, S - 1, y + 2, "7a4520")
+    m.rect(0, 0, 0, S - 1, "a9b1ba").rect(S - 1, 0, S - 1, S - 1, "5d656e")
+    m.save("block/heat_shield_emitter_mast")
+    for name, inner, mid, outer in (("on", "ffffff", "bff0ff", BLUE), ("off", "6f8796", "4c6272", "34444f")):
+        c = Tex(fill=outer)  # crystal: bright core fading out to the edges
+        for y in range(S):
+            for x in range(S):
+                r = abs(x - 15.5) / 16 + abs(y - 15.5) / 40
+                if r < 0.25:
+                    c.px(x, y, inner)
+                elif r < 0.55:
+                    c.px(x, y, mid)
+        c.save(f"block/heat_shield_emitter_core_{name}")
+
+
 if __name__ == "__main__":
     cockpit()
     nav_computer()
@@ -1884,3 +1913,4 @@ if __name__ == "__main__":
     magma_chamber()
     planets()
     jump_drive()
+    heat_shield_machine()

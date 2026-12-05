@@ -404,7 +404,8 @@ gebaut wird; korrigierbar.
   (unabhängig von der Geschwindigkeit, weil der Flugassistent jeden Sinkflug ohnehin bremst; harte Regel 3 „brauchen“):
   5 s lang verbrennt je Tick der vorderste Block jeder Spalte in Flugrichtung (Schiffsachse am nächsten an der Drift,
   ohne Drift unten) mit 1 % × Luftdichte × `reentryDamage` (Startkonfiguration `spacers-startup.toml`, 0–10, Standard 1;
-  Erde: ≈ ein Block je Spalte), außer Blöcken im Tag `spacers:heat_shield` (Hitzeschild: 3 Ziegel + 3 Titan → 4).
+  Erde: ≈ ein Block je Spalte), außer das Schiff trägt einen geladenen Hitzeschild-Multiblock (siehe Eintrag
+  „Hitzeschild als Multiblock“ unten; ersetzt den Tag `spacers:heat_shield`).
   Flammen an der Front, orangefarbenes Glühen am Bildrand der Mitfahrer. Aufstieg und luftlose Körper: kein Wiedereintritt.
 - **Review-Fixes Teil 12 (05.12.2026):** Tanks, Akku, Sauerstofferzeuger und Elektrolyseur behalten beim Abbauen
   ihren Inhalt (Komponenten `spacers:stored_fuel`, `stored_water`, `stored_energy`, Beutefunktion `copy_components`).
@@ -516,3 +517,16 @@ gebaut wird; korrigierbar.
   Kristalle zahlt der Pilot aus seinem Inventar (kein Slot, kein Menü am Antrieb); Kreativ frei, der Testbefehl ohne
   Spieler zahlt nur Strom. Sofortiger Sprung mit schwarzer Abblende und Teleport-Ton, ohne Aufladezeit. Der Sprung
   nutzt `Space.move` im selben Level (Schiff wird in einen neuen Werftplatz kopiert).
+- **05.12.2026, Hitzeschild als Multiblock** (Nutzer: Hitzeschild als Multiblock mit passendem Modell, beim Eintritt
+  Strom verbrauchen und eine Animation ums Schiff zeichnen): Die Kacheln (`spacers:heat_shield`, Rezept unverändert)
+  schützen nicht mehr allein, sie sind das Gehäuse. Multiblock 3×3×2 wie der Elektrolyseur: unten 3×3 Kacheln mit
+  Steuerung `heat_shield_controller` vorn in der Mitte und Energieanschluss links davon (von vorn gesehen), oben in der
+  Mitte der Emitter `heat_shield_emitter` (Keramikteller auf Kupferspulen-Mast mit Kristall, leuchtet, solange der
+  Multiblock vollständig ist). Speicher 100.000 FE, Eingang 1.000 FE/Tick. Beim Wiedereintritt nimmt ein vollständiger
+  Hitzeschild irgendwo auf dem Schiff 20 FE je Tick und frontaler Spalte (5×5-Front, 5 s: 50.000 FE) und schützt dann
+  das **ganze** Schiff; reicht der Strom nicht, verbrennt die Front wie ohne Schild. Mehrere Schilde: der erste mit
+  genug Strom zahlt. Darstellung am Client (`client/ShieldFx`, Paket `HeatShieldPayload` je Tick): bläuliche
+  Schildblase um das Schiff (vorn hell, Wellen nach hinten), davor eine Bugstoßwelle aus Plasma (weiß-gelb → orange →
+  rot), die am Schiff vorbei nach hinten strömt, Funken; additiv gezeichnet, ein- und ausgeblendet; dazu ein Summen.
+  Gemeinsame Multiblock-Hilfe `power/Multiblock` (Layout, Prüfung, Anschlüsse) für Elektrolyseur und Hitzeschild.
+  Bilder: [Multiblock](bilder/hitzeschild-multiblock.png), [Plasma](bilder/hitzeschild-plasma.png).

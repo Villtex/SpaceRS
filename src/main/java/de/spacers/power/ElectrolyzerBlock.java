@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Controller of the electrolyzer multiblock ({@link ElectrolyzerBlockEntity#LAYOUT}): faces the player who placed it,
+ * Controller of the electrolyzer multiblock ({@link ElectrolyzerBlockEntity#SHAPE}): faces the player who placed it,
  * the machine extends behind it. Its light shows whether the structure is complete; using it shows what is inside.
  */
 public class ElectrolyzerBlock extends Block implements EntityBlock {
@@ -63,7 +63,7 @@ public class ElectrolyzerBlock extends Block implements EntityBlock {
             player.sendOverlayMessage(state.getValue(FORMED)
                     ? Component.translatable("block.spacers.electrolyzer.status",
                             be.water.getAmountAsLong(0), be.fuel.getAmountAsLong(0), be.energy.getAmountAsLong())
-                    : Component.translatable("block.spacers.electrolyzer.incomplete", ElectrolyzerBlockEntity.missing(level, pos, state.getValue(FACING))));
+                    : Component.translatable("block.spacers.electrolyzer.incomplete", ElectrolyzerBlockEntity.SHAPE.missing(level, pos, state.getValue(FACING))));
         return InteractionResult.SUCCESS;
     }
 }

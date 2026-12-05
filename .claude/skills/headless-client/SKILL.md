@@ -100,6 +100,15 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   `execute in spacers:system run spacers ship list`; Bahnpositionen aus `celestial_body/*.json` und `time query gametime`
   nachrechnen (`SphereMap.orbit`).
 
+- **Effekte beim Wiedereintritt ansehen** (Hitzeschild-Plasma): den echten Flug mit Spieler an Bord vermeiden (Spieler
+  bleibt bei schneller Drift zurück, landet im Systemraum, stirbt). Besser einen **temporären** Befehl in
+  `ShipCommands`, der `ShipyardData.get(level).reentry.put(plot, Reentry.TICKS)` setzt (nie committen), Schiff in der
+  Overworld bauen, `hold`, Drift ≥ 0,11 Blöcke/Tick (darunter gilt „nach unten“), Spieler auf Barrieren daneben.
+  `tp` per RCON bleibt in der Dimension des Spielers: `execute in minecraft:overworld run tp Dev …`; nach dem Tod
+  „Respawn“ bei (644, 346) im 1280×720-Bild.
+- Client neu starten, während der Server läuft: `setsid nohup ./gradlew runClient …` (sonst beendet das Stoppen der
+  aufrufenden Shell den Client mit).
+
 ## Zweiter Client (Mehrspieler-Prüfung)
 
 - `./gradlew runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus

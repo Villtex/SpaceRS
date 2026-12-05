@@ -89,7 +89,7 @@
   "item.spacers.oxygen_tank": "Oxygen Bottle",
   "block.spacers.titanium_engine": "Titanium Rocket Engine",
   "block.spacers.titanium_fuel_tank": "Titanium Fuel Tank",
-  "block.spacers.heat_shield": "Heat Shield",
+  "block.spacers.heat_shield": "Heat Shield Tile",
   "block.spacers.battery": "Battery",
   "block.spacers.battery.status": "Battery %s / %s FE",
   "block.spacers.cable": "Power Cable",
@@ -227,5 +227,9 @@
   "message.spacers.jump.energy": "The jump needs %s FE, the jump drives hold %s FE",
   "message.spacers.jump.crystals": "The jump needs jump crystals: %s",
   "message.spacers.jump.done": "Jumped %s blocks",
-  "message.spacers.jump.there": "The ship is already at its target"
+  "message.spacers.jump.there": "The ship is already at its target",
+  "block.spacers.heat_shield_controller": "Heat Shield Controller",
+  "block.spacers.heat_shield_emitter": "Heat Shield Emitter",
+  "block.spacers.heat_shield_controller.status": "Heat shield ready · Energy %s / %s FE",
+  "block.spacers.heat_shield_controller.incomplete": "Heat shield incomplete: %s blocks missing (3×3 tiles behind the controller, energy port on its left, emitter on top in the middle)"
 }

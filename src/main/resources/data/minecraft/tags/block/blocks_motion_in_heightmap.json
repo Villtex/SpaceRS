@@ -35,6 +35,8 @@
     "spacers:dry_ice",
     "spacers:hematite_ore",
     "spacers:olivine_ore",
-    "spacers:perchlorate_sand"
+    "spacers:perchlorate_sand",
+    "spacers:heat_shield_controller",
+    "spacers:heat_shield_emitter"
   ]
 }

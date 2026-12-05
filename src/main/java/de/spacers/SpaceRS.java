@@ -11,6 +11,7 @@ import de.spacers.ship.AssistPayload;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.SteerPayload;
 import de.spacers.ship.PilotPayload;
+import de.spacers.ship.HeatShieldPayload;
 import de.spacers.ship.Reentry;
 import de.spacers.ship.ShipCommands;
 import de.spacers.ship.Space;
@@ -49,6 +50,7 @@ public class SpaceRS {
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
                 .playToClient(PilotPayload.TYPE, PilotPayload.CODEC)
                 .playToClient(TransitionPayload.TYPE, TransitionPayload.CODEC)
+                .playToClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)
                 .playToServer(SteerPayload.TYPE, SteerPayload.CODEC, SteerPayload::handle));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ShipCommands.register(e.getDispatcher()));

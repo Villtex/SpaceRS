@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spacers:block/heat_shield_emitter"
+    },
+    "lit=true": {
+      "model": "spacers:block/heat_shield_emitter_on"
+    }
+  }
+}

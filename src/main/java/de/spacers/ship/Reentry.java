@@ -5,34 +5,30 @@ import java.util.Map;
 
 import org.joml.Vector3d;
 
-import de.spacers.SpaceRS;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Re-entry (docs/ENTWURF.md 5, rule 3): a ship coming down from system space into a body with air glows for
  * {@link #TICKS}. Each tick the frontmost block of every column along its flight burns away with a chance that grows
- * with the air's density, unless it is a heat shield (block tag {@code spacers:heat_shield}); a burnt block bares the
- * one behind it.
+ * with the air's density, unless a powered heat shield multiblock on the ship ({@link HeatShieldBlockEntity}) holds the
+ * heat off; a burnt block bares the one behind it.
  */
 public final class Reentry {
     /** How long re-entry lasts after arrival (5 s). */
     public static final int TICKS = 100;
     /** Chance per tick and exposed block in Earth's air at damage 1: about 63 % of the front loses a block, 26 % two. */
     static final double BURN = 0.01;
-    static final TagKey<Block> HEAT_SHIELD = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "heat_shield"));
 
     // docs/ENTWURF.md 5: how much re-entry burns is configurable
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -57,14 +53,23 @@ public final class Reentry {
         });
     }
 
-    /** Glow at, and maybe burn, the front block of each column of the ship. */
+    /** Shield the ship with its heat shield, or glow at and maybe burn the front block of each column. */
     private static void heat(ServerLevel level, Ship ship, double chance) {
         Direction d = front(ship);
+        Map<Long, BlockPos> front = frontBlocks(level, ship, d);
+        if (HeatShieldBlockEntity.shield(level, ship, front.size())) {
+            PacketDistributor.sendToPlayersInDimension(level, new HeatShieldPayload(ship.plot()));
+            if (level.getGameTime() % 20 == 0) {
+                Vec3 at = ship.toWorld(ship.pose(), Vec3.atCenterOf(ship.anchor()));
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 2f, 0.6f);
+            }
+            return;
+        }
         Vec3 out = new Vec3(d.getStepX(), d.getStepY(), d.getStepZ()).scale(0.6);
-        for (BlockPos p : frontBlocks(level, ship, d).values()) {
+        for (BlockPos p : front.values()) {
             Vec3 at = ship.toWorld(ship.pose(), Vec3.atCenterOf(p).add(out));
             if (level.getRandom().nextInt(3) == 0) level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 1, 0.3, 0.3, 0.3, 0.02);
-            if (level.getBlockState(p).is(HEAT_SHIELD) || level.getRandom().nextDouble() >= chance) continue;
+            if (level.getRandom().nextDouble() >= chance) continue;
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 3, 0.3, 0.3, 0.3, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 0.8f);

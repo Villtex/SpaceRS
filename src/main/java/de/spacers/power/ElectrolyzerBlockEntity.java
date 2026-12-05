@@ -6,9 +6,7 @@ import de.spacers.Content;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,15 +29,20 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 public class ElectrolyzerBlockEntity extends BlockEntity {
     static final int RATE = 1, COST = 40, CAPACITY = 8_000;
 
-    /**
-     * Layers bottom to top; rows front (the controller's side) to back; columns left to right seen from the front.
-     * @ controller, C casing, G glass, E energy port, W water port, F fuel port, space = anything.
-     */
-    static final String[][] LAYOUT = {
+    /** @ controller, C casing, G glass, E energy port, W water port, F fuel port. */
+    static final Multiblock SHAPE = new Multiblock(new String[][]{
             {"E@F", "CCC", "CCC"},
             {"CGC", "G G", "CGC"},
             {"CCC", "CWC", "CCC"},
-    };
+    }, c -> switch (c) {
+        case '@' -> Content.ELECTROLYZER.get();
+        case 'C' -> Content.MACHINE_CASING.get();
+        case 'G' -> Blocks.GLASS;
+        case 'E' -> Content.ENERGY_PORT.get();
+        case 'W' -> Content.WATER_PORT.get();
+        case 'F' -> Content.FUEL_PORT.get();
+        default -> null;
+    });
 
     final SimpleEnergyHandler energy = new SimpleEnergyHandler(20_000, 200, 0) {
         @Override
@@ -68,51 +71,10 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         };
     }
 
-    /** World position of layout cell (column {@code x}, layer {@code y}, row {@code z}) for a controller at {@code pos}. */
-    static BlockPos cell(BlockPos pos, Direction facing, int x, int y, int z) {
-        // seen from the front the viewer's right is the controller's counter-clockwise side; rows go away from the front
-        return pos.relative(facing.getCounterClockWise(), x - 1).above(y).relative(facing.getOpposite(), z);
-    }
-
-    private static @Nullable Block block(char c) {
-        return switch (c) {
-            case '@' -> Content.ELECTROLYZER.get();
-            case 'C' -> Content.MACHINE_CASING.get();
-            case 'G' -> Blocks.GLASS;
-            case 'E' -> Content.ENERGY_PORT.get();
-            case 'W' -> Content.WATER_PORT.get();
-            case 'F' -> Content.FUEL_PORT.get();
-            default -> null;
-        };
-    }
-
-    /** Number of layout cells around the controller at {@code pos} that do not hold their block. */
-    static int missing(Level level, BlockPos pos, Direction facing) {
-        int n = 0;
-        for (int y = 0; y < LAYOUT.length; y++)
-            for (int z = 0; z < 3; z++)
-                for (int x = 0; x < 3; x++) {
-                    Block b = block(LAYOUT[y][z].charAt(x));
-                    if (b != null && !level.getBlockState(cell(pos, facing, x, y, z)).is(b)) n++;
-                }
-        return n;
-    }
-
     /** The complete electrolyzer whose {@code port} (a layout letter) is at {@code pos}, or null. */
     static @Nullable ElectrolyzerBlockEntity at(Level level, BlockPos pos, char port) {
-        for (int y = 0; y < LAYOUT.length; y++)
-            for (int z = 0; z < 3; z++) {
-                int x = LAYOUT[y][z].indexOf(port);
-                if (x < 0) continue;
-                for (Direction facing : Direction.Plane.HORIZONTAL) {
-                    // the controller sits at layout (1, 0, 0): step back from the port's cell
-                    BlockPos c = cell(pos, facing, 2 - x, -y, -z);
-                    BlockState s = level.getBlockState(c);
-                    if (s.is(Content.ELECTROLYZER.get()) && s.getValue(ElectrolyzerBlock.FACING) == facing && s.getValue(ElectrolyzerBlock.FORMED)
-                            && level.getBlockEntity(c) instanceof ElectrolyzerBlockEntity be) return be;
-                }
-            }
-        return null;
+        BlockPos c = SHAPE.controller(level, pos, port);
+        return c != null && level.getBlockEntity(c) instanceof ElectrolyzerBlockEntity be ? be : null;
     }
 
     /** Ports: energy in, water in, fuel out, through whichever machine they belong to. */
@@ -132,16 +94,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, ElectrolyzerBlockEntity be) {
-        if ((level.getGameTime() + pos.hashCode()) % 20 == 0) {
-            boolean formed = missing(level, pos, state.getValue(ElectrolyzerBlock.FACING)) == 0;
-            if (state.getValue(ElectrolyzerBlock.FORMED) != formed) {
-                level.setBlock(pos, state = state.setValue(ElectrolyzerBlock.FORMED, formed), 3);
-                // ports hand out this machine's storage only while formed: neighbours must ask again
-                Direction facing = state.getValue(ElectrolyzerBlock.FACING);
-                for (int y = 0; y < LAYOUT.length; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 3; x++)
-                    if ("EWF".indexOf(LAYOUT[y][z].charAt(x)) >= 0) level.invalidateCapabilities(cell(pos, facing, x, y, z));
-            }
-        }
+        state = SHAPE.update(level, pos, state, "EWF");
         if (!state.getValue(ElectrolyzerBlock.FORMED)) return;
         int w = (int) be.water.getAmountAsLong(0), f = (int) be.fuel.getAmountAsLong(0);
         int e = (int) be.energy.getAmountAsLong();

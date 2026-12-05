@@ -207,6 +207,10 @@ Nach Thema; erledigte Punkte löschen.
 - Wiedereintritt ist nicht gespeichert (Neustart mitten im Glühen beendet ihn); er wirkt nur auf Blöcke, nicht auf
   Mitfahrer an der Front.
 - Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
+- Hitzeschild-Multiblock: Kosten hängen nicht von der Luftdichte ab (Mars kostet so viel wie die Erde); die
+  Steuerung zeigt nur Energie, kein Menü. Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz).
+- Der Testflug mit Spieler an Bord (Drift 3 Blöcke/Tick hinauf, dann in die Erde) nahm den Spieler beim Wechsel in den
+  Systemraum und zurück nicht mit; bei Drift 1 (Teil 11b) ging es. Ursache nicht untersucht.
 - Schiffe nahe der Sonne nehmen keinen Schaden, nur Lebewesen (Temperatur); Hitze für Schiffsblöcke erst mit Merkur/Venus.
 - Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage); Wetter ändert sie nicht.
 - Kein besserer Anzug für Merkur/Venus (> 150 °C), kein Heizen/Kühlen außer dichten Räumen.

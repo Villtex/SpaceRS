@@ -109,6 +109,18 @@ RenderPipeline P = RenderPipeline.builder(RenderPipelines.X_SNIPPET).withLocatio
   `v_d = sign(p.z)·v.z` und `extractRotatedQuad(...)` – so fliegen Körner auf die Kamera zu aus der Bildmitte heraus.
 - Kamera am Client: `mc.gameRenderer.mainCamera()` (nicht `getMainCamera()`), Position `camera.position()`.
 
+## Leuchtende Hüllen um etwas (Schildblase, Plasma; `client/ShieldFx`)
+
+- Pipeline: `RenderPipeline.builder(RenderPipelines.LIGHTNING_SNIPPET)` (POSITION_COLOR, Quads) mit
+  `new ColorTargetState(BlendFunction.LIGHTNING)` (additiv, Alpha = Stärke), `new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)`
+  (Welt verdeckt, schreibt keine Tiefe) und `withCull(false)` (von innen sichtbar); `RenderType.create(name,
+  RenderSetup.builder(P).sortOnUpload().createRenderSetup())`, Pipeline in `RegisterRenderPipelinesEvent` registrieren.
+  Vanillas `RenderPipelines.LIGHTNING` schreibt Tiefe und cullt – nicht direkt nehmen.
+- Gezeichnet im `SubmitCustomGeometryEvent` mit `submitCustomGeometry`, Fläche als Gitter (Ringe × Segmente) in einem
+  eigenen Rahmen (Flugrichtung + zwei Seiten); Bewegung über `sin(k·s − ω·t)` in der Vertexfarbe.
+- **Additiv sättigt vor hellem Himmel:** alle Ebenen (Vorder- und Rückseite zählen doppelt) addieren sich. Alpha
+  klein halten (Grundwert ≈ 0,02–0,05, Spitzen ≈ 0,2–0,4) und mit `x³` für Kontrast; tags und nachts ansehen.
+
 ## Vertices
 
 - Linien: Format `POSITION_COLOR_NORMAL_LINE_WIDTH`, Breite je Vertex `setLineWidth(f)` (Standard früher ≈ 2.5).

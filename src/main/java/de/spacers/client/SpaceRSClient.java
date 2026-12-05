@@ -2,6 +2,7 @@ package de.spacers.client;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.ship.HeatShieldPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.TransitionPayload;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -52,6 +53,7 @@ public class SpaceRSClient {
             e.register(ShipsPayload.TYPE, ClientShips::receive);
             e.register(PilotPayload.TYPE, ShipHud::receive);
             e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
+            e.register(HeatShieldPayload.TYPE, ShieldFx::receive);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
@@ -105,6 +107,7 @@ public class SpaceRSClient {
         });
         modBus.addListener((RegisterRenderPipelinesEvent e) -> {
             e.registerPipeline(DustParticles.PIPELINE);
+            e.registerPipeline(ShieldFx.PIPELINE);
             e.registerOitPipelineSet(DustParticles.OIT);
         });
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -120,16 +123,19 @@ public class SpaceRSClient {
             ClientShips.tick();
             ShipHud.tick();
             DustStormFx.tick();
+            ShieldFx.tick();
         });
         NeoForge.EVENT_BUS.addListener(DustStormFx::fog);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
             ShipRenderer.extract(e);
             SystemRenderer.extract(e);
+            ShieldFx.extract(e);
         });
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> {
             SystemRenderer.submit(e);
             ShipRenderer.submit(e);
+            ShieldFx.submit(e);
         });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
     }

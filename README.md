@@ -44,8 +44,10 @@ Sand, Bodeneis in hohen Breiten.
 Teil 11b (Temperatur, Hitzeschild) erledigt: Der Mond ist am Tag +120 °C heiß und nachts −170 °C kalt,
 im All hängt die Temperatur vom Abstand zur Sonne ab; ohne Anzug friert oder brennt man, der Raumanzug hält −200 bis
 +150 °C ([Bild](docs/bilder/teil11b-temperatur.png)). Wer aus dem All in die Erdatmosphäre einfliegt, glüht 5 s lang;
-ungeschützte Außenblöcke an der Front verbrennen, der Hitzeschild (Ziegel + Titan) nicht
-([Bild](docs/bilder/teil11b-wiedereintritt.png)).
+ungeschützte Außenblöcke an der Front verbrennen ([Bild](docs/bilder/teil11b-wiedereintritt.png)). Der Hitzeschild
+ist ein Multiblock (3×3 Kacheln, Steuerung, Energieanschluss, Emitter obendrauf): geladen schützt er beim Eintritt das
+ganze Schiff, verbraucht Strom und hüllt es in eine Schildblase mit Plasma-Bugwelle
+([Multiblock](docs/bilder/hitzeschild-multiblock.png), [Plasma](docs/bilder/hitzeschild-plasma.png)).
 Teil 12b erledigt (Monddungeon, Gegner, Kern mit drei Phasen): Unter den Mare liegen Lavaröhren mit Einsturzloch,
 Spalten für den Mondsprung, Seitenkammern mit Beute und Rätsel und einer versiegelten Kuppel
 (`/locate structure spacers:lava_tube`, [Bilder](docs/bilder/teil12b-lavaroehre.png),

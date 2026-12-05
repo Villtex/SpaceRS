@@ -84,7 +84,9 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   Signaturen und ohne Codec im statischen Init (sonst `NoClassDefFoundError` Level/`App`). Darum liegt der Codec von
   `Temperature` in `CelestialBody`, nicht im Record.
 - `ship/Reentry`: Zähler `ShipyardData.reentry` (Plot → Ticks), gesetzt in `Space.move` beim Wechsel System → Körper
-  mit Luft; je Tick vorderster Block jeder Spalte (`frontBlocks`) brennt mit Chance; Tag `spacers:heat_shield`.
+  mit Luft; je Tick vorderster Block jeder Spalte (`frontBlocks`) brennt mit Chance, außer ein geladener
+  Hitzeschild-Multiblock auf dem Schiff zahlt (`HeatShieldBlockEntity.shield`, 20 FE je Spalte und Tick); dann
+  `HeatShieldPayload` an alle in der Dimension → `client/ShieldFx` (Schildblase + Plasma, Skill `render-api-263`).
   Konfig `ModConfig.Type.STARTUP` (`Reentry.SPEC`, `reentryDamage`). Client: `TransitionPayload(glow, reentry)` →
   `ShipHud.renderFade` zeichnet Bänder am Rand für `Reentry.TICKS`.
 - Prüfen per RCON: zwei Wände bauen/`assemble`, `hold`, `move` auf y 995, `drift 0 1 0` → Systemraum; dort

@@ -20,6 +20,8 @@ import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.EngineBlock;
 import de.spacers.ship.FuelTankBlock;
 import de.spacers.ship.FuelTankBlockEntity;
+import de.spacers.ship.HeatShieldBlock;
+import de.spacers.ship.HeatShieldBlockEntity;
 import de.spacers.ship.JumpDriveBlock;
 import de.spacers.ship.JumpDriveBlockEntity;
 import de.spacers.ship.NavComputerBlock;
@@ -85,6 +87,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
@@ -133,9 +136,12 @@ public final class Content {
     // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank
     public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine", p -> new EngineBlock(p, 500_000, 4), Content::metal);
     public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), Content::metal);
-    /** Ceramic tiles on a titanium frame: does not burn on re-entry (block tag spacers:heat_shield, Teil 11b). */
+    /** Ceramic tiles on a titanium frame: the body of the heat shield multiblock ({@link HeatShieldBlockEntity}). */
     public static final DeferredBlock<Block> HEAT_SHIELD = BLOCKS.registerSimpleBlock("heat_shield", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK).strength(3, 6).sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops());
+    public static final DeferredBlock<HeatShieldBlock> HEAT_SHIELD_CONTROLLER = BLOCKS.registerBlock("heat_shield_controller", HeatShieldBlock::new, Content::metal);
+    public static final DeferredBlock<HeatShieldBlock.Emitter> HEAT_SHIELD_EMITTER = BLOCKS.registerBlock("heat_shield_emitter", HeatShieldBlock.Emitter::new,
+            () -> metal().noOcclusion().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 10 : 0));
 
     // moon surface (docs/planeten/mond.md)
     public static final DeferredBlock<Block> REGOLITH = BLOCKS.registerSimpleBlock("regolith",
@@ -285,6 +291,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
         ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
+        ITEMS.registerSimpleBlockItem(HEAT_SHIELD_CONTROLLER);
+        ITEMS.registerSimpleBlockItem(HEAT_SHIELD_EMITTER);
         ITEMS.registerSimpleBlockItem(MOON_IRON_ORE);
         ITEMS.registerSimpleBlockItem(ILMENITE_ORE);
         ITEMS.registerSimpleBlockItem(HELIUM3_REGOLITH);
@@ -330,6 +338,9 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatShieldBlockEntity>> HEAT_SHIELD_BE = BLOCK_ENTITIES.register("heat_shield_controller",
+            () -> new BlockEntityType<>(HeatShieldBlockEntity::new, HEAT_SHIELD_CONTROLLER.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrolyzerBlockEntity>> ELECTROLYZER_BE = BLOCK_ENTITIES.register("electrolyzer",
             () -> new BlockEntityType<>(ElectrolyzerBlockEntity::new, ELECTROLYZER.get()));
@@ -465,6 +476,7 @@ public final class Content {
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, JUMP_DRIVE_BE.get(), (be, side) -> be.energy);
             ElectrolyzerBlockEntity.registerPorts(e);
+            HeatShieldBlockEntity.registerPort(e);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BE.get(), BatteryBlockEntity::handler);
             e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> CableBlock.net(level, pos), CABLE.get());
         });

@@ -30,6 +30,8 @@
     "spacers:dry_ice",
     "spacers:hematite_ore",
     "spacers:olivine_ore",
-    "spacers:jump_drive"
+    "spacers:jump_drive",
+    "spacers:heat_shield_controller",
+    "spacers:heat_shield_emitter"
   ]
 }

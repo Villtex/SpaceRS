@@ -89,7 +89,7 @@
   "item.spacers.oxygen_tank": "Sauerstoffflasche",
   "block.spacers.titanium_engine": "Titan-Raketentriebwerk",
   "block.spacers.titanium_fuel_tank": "Titan-Treibstofftank",
-  "block.spacers.heat_shield": "Hitzeschild",
+  "block.spacers.heat_shield": "Hitzeschild-Kachel",
   "block.spacers.battery": "Akku",
   "block.spacers.battery.status": "Akku %s / %s FE",
   "block.spacers.cable": "Stromkabel",
@@ -227,5 +227,9 @@
   "message.spacers.jump.energy": "Der Sprung braucht %s FE, die Sprungantriebe haben %s FE",
   "message.spacers.jump.crystals": "Der Sprung braucht Sprungkristalle: %s",
   "message.spacers.jump.done": "%s Blöcke gesprungen",
-  "message.spacers.jump.there": "Das Schiff ist schon am Ziel"
+  "message.spacers.jump.there": "Das Schiff ist schon am Ziel",
+  "block.spacers.heat_shield_controller": "Hitzeschild-Steuerung",
+  "block.spacers.heat_shield_emitter": "Hitzeschild-Emitter",
+  "block.spacers.heat_shield_controller.status": "Hitzeschild bereit · Energie %s / %s FE",
+  "block.spacers.heat_shield_controller.incomplete": "Hitzeschild unvollständig: %s Blöcke fehlen (3×3 Kacheln hinter der Steuerung, Energieanschluss links daneben, Emitter oben in der Mitte)"
 }

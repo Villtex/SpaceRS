@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/heat_shield_controller_front_unformed",
+    "side": "spacers:block/machine_casing",
+    "top": "spacers:block/heat_shield"
+  }
+}

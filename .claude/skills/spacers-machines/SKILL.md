@@ -18,6 +18,12 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
   Leerzeichen = beliebig. Zelle → Welt:
   `pos.relative(facing.getCounterClockWise(), x - 1).above(y).relative(facing.getOpposite(), z)`
   (von vorn gesehen ist rechts die Gegen-Uhrzeigerseite der Blickrichtung).
+- **Gemeinsame Hilfe `power/Multiblock`** (Record aus Layout + Buchstabe→Block): `missing`, `controller(level, pos,
+  buchstabe)` (formierte Steuerung zu einem Anschluss), `update(level, pos, state, "EWF")` (Prüfung alle 20 Ticks,
+  setzt `FORMED`, invalidiert die Anschlüsse), `Multiblock.cell(...)`. Steuerungen nutzen
+  `ElectrolyzerBlock.FACING/FORMED`. Nutzer: Elektrolyseur (`power/`), Hitzeschild (`ship/HeatShieldBlockEntity`).
+- **Ein Anschlussblock für mehrere Maschinen** (`energy_port`): je Maschine ein eigenes `registerBlock` für denselben
+  Block; NeoForge fragt die Provider der Reihe nach und nimmt den ersten Nicht-null-Wert (`BlockCapability.getCapability`).
 - **Anschlüsse ohne Block-Entity:** `RegisterCapabilitiesEvent.registerBlock(cap, (level, pos, state, be, side) -> …, block)`.
   Der Provider rechnet für jede der 4 Richtungen die Steuerung zurück (Zelle des Anschlussbuchstabens:
   `cell(pos, facing, 2 - x, -y, -z)`), prüft Block, `FACING`, `FORMED` und gibt deren Speicher – sonst `null`.
@@ -75,6 +81,8 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Form (`getShape`) grob aus wenigen `Block.column`-Kästen, nicht genau dem geneigten Teil nach.
 
 ## Prüfen per RCON (Skill `server-tests-263`)
+
+- Energie einer Steuerung mit Speicher in Feld `energy`: `data merge block … {energy:{energy:100000}}`.
 
 - Aufbau mit einem kleinen Python-Skript erzeugen (Layout → `setblock`-Zeilen), in Bash `mapfile -t C < cmds;
   python3 tools/rcon.py "${C[@]}"` (Befehle mit Blockzuständen sonst falsch zerlegt).
