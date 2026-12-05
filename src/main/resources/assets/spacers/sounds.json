@@ -1,0 +1,11 @@
+{
+  "dust_storm": {
+    "subtitle": "subtitles.spacers.dust_storm",
+    "sounds": [
+      {
+        "name": "spacers:dust_storm",
+        "stream": true
+      }
+    ]
+  }
+}

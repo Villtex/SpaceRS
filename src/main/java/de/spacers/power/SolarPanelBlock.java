@@ -3,6 +3,8 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.ship.CelestialBody;
+import de.spacers.world.Mars;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -54,12 +56,23 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         return SHAPE;
     }
 
+    /** Share of the light a Mars dust storm lets through on top of vanilla's rain dimming (to about 64 %): a quarter in all. */
+    static final double STORM = 0.4;
+
     /**
-     * FE this tick: full at noon under open sky, none at night (sky light minus darkening, like the daylight detector).
-     * shortcut: no 1/d² falloff with distance to the sun; Earth and Moon are the only reachable bodies, add it with Mars (Teil 13).
+     * FE this tick: full at noon under open sky at Earth's distance from the sun, none at night (sky light minus
+     * darkening, like the daylight detector), falling with 1/d² further out (Mars: half) and in a dust storm.
      */
     public static int output(Level level, BlockPos pos) {
-        return Math.max(0, level.getEffectiveSkyBrightness(pos.above()) - 4) * PEAK / 11;
+        int sky = Math.max(0, level.getEffectiveSkyBrightness(pos.above()) - 4);
+        if (sky == 0) return 0;
+        double sun = 1;
+        CelestialBody body = CelestialBody.of(level);
+        if (body != null) {
+            double d = body.centre(CelestialBody.all(level), level.getGameTime()).length();
+            sun = Math.min(1, CelestialBody.Temperature.EARTH_DISTANCE * CelestialBody.Temperature.EARTH_DISTANCE / (d * d));
+        }
+        return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, BlockEntity be) {

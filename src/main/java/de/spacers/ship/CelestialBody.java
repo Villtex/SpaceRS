@@ -61,7 +61,8 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
     /** Surface temperature in °C at noon ({@code day}) and at midnight ({@code night}). */
     public record Temperature(double day, double night) {
         /** System space at Earth's distance from the sun is this warm, kelvin; closer in it rises with 1/sqrt(distance). */
-        static final double EARTH_KELVIN = 278, EARTH_DISTANCE = 50_000;
+        static final double EARTH_KELVIN = 278;
+        public static final double EARTH_DISTANCE = 50_000;
 
         /** At {@code daylight} 0 (night) to 1 (full day). */
         public double at(double daylight) {

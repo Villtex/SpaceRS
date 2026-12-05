@@ -41,7 +41,11 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import de.spacers.life.OxygenCandleItem;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.network.chat.Component;
@@ -90,6 +94,8 @@ public final class Content {
     private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, SpaceRS.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, SpaceRS.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
 
     private static BlockBehaviour.Properties metal() {
@@ -150,6 +156,13 @@ public final class Content {
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SAND).mapColor(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
     public static final DeferredItem<Item> PERCHLORATE = ITEMS.registerSimpleItem("perchlorate");
+    // Mars weather (Teil 13b): dust storm particles (client/DustStormFx) and its wind, the oxygen candle
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_GRAIN = PARTICLES.register("dust_grain", () -> new SimpleParticleType(false));
+    /** Clouds and whirls are big: drawn further out than vanilla's 32 blocks. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_SWIRL = PARTICLES.register("dust_swirl", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUST_STORM_SOUND = SOUNDS.register("dust_storm", SoundEvent::createVariableRangeEvent);
+    public static final DeferredItem<OxygenCandleItem> OXYGEN_CANDLE = ITEMS.registerItem("oxygen_candle", OxygenCandleItem::new, p -> p.stacksTo(16));
     // lava tube dungeon (docs/planeten/mond-dungeon.md, Teil 12b)
     public static final DeferredBlock<SeleniteBlock> SELENITE = BLOCKS.registerBlock("selenite", SeleniteBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f).sound(SoundType.AMETHYST)
@@ -342,6 +355,8 @@ public final class Content {
         STRUCTURE_TYPES.register(modBus);
         STRUCTURE_PIECES.register(modBus);
         COMPONENTS.register(modBus);
+        PARTICLES.register(modBus);
+        SOUNDS.register(modBus);
         TABS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(REGOLITH_MITE.get(), DungeonMob.Mite.attributes().build());

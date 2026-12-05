@@ -10,6 +10,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import de.spacers.ship.CelestialBody;
+import de.spacers.world.Mars;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -34,6 +37,8 @@ final class SystemRenderer {
     private static final float AMBIENT = 0.08f;
     /** Star quads on the unit sphere (4 corners x, y, z each), fixed for every world. */
     private static final float[] STAR_DATA = stars();
+    /** Width in the sky of a planet's moon 3,000 blocks out, degrees (further ones look smaller): Phobos 3°, Deimos 2.3°. */
+    private static final double MOON_SIZE = 3;
 
     private record Body(Vector3d centre, double radius, int color, double ring, boolean sun) {}
 
@@ -66,19 +71,36 @@ final class SystemRenderer {
 
     /**
      * On a moon, its planet stands still in the sky (docs/planeten/mond.md): 55° above the southern horizon, 20° wide,
-     * lit from vanilla's sun, so it shows phases over the day. Vanilla draws sun and stars there.
+     * lit from vanilla's sun, so it shows phases over the day. On a planet, its own moons cross the sky
+     * (docs/planeten/mars.md: Phobos and Deimos), hidden by a dust storm. Vanilla draws sun and stars there.
      */
     private static void planetInSky(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies) {
         CelestialBody body = CelestialBody.of(e.getLevel());
-        CelestialBody planet = body == null ? null : body.parent().flatMap(bodies::getOptional).orElse(null);
-        if (planet == null || planet.parent().isEmpty()) return; // a planet's parent is the sun, which vanilla draws
-        double d = 100_000, up = Math.toRadians(55);
-        Vector3d c = new Vector3d(0, Math.sin(up), Math.cos(up)).mul(d);
-        BODIES.add(new Body(c, d * Math.sin(Math.toRadians(10)), planet.color(), 0, false));
+        if (body == null) return;
+        float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         // vanilla sun: angle 0 at noon overhead, rising in the east (+x)
-        double a = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE,
-                e.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+        double a = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
         sun = new Vector3d(-Math.sin(a), Math.cos(a), 0).mul(1e9);
+        double d = 100_000;
+        CelestialBody planet = body.parent().flatMap(bodies::getOptional).orElse(null);
+        if (planet != null && planet.parent().isPresent()) { // a moon: its planet (a planet's parent is the sun)
+            double up = Math.toRadians(55);
+            BODIES.add(new Body(new Vector3d(0, Math.sin(up), Math.cos(up)).mul(d), d * Math.sin(Math.toRadians(10)), planet.color(), 0, false));
+        }
+        // the overworld's moon is vanilla's; a dust storm hides the sky
+        if (e.getLevel().dimension() == Level.OVERWORLD || Mars.storm(e.getLevel()) > 0.3f) return;
+        double time = e.getLevel().getGameTime() + partial;
+        int i = 0;
+        for (CelestialBody moon : bodies) {
+            if (!moon.parent().equals(bodies.getResourceKey(body).map(ResourceKey::identifier))) continue;
+            // the moon runs ahead of the sky along its orbit, so it lags behind the sun's daily path; the orbits are
+            // tilted to the south so the moons do not keep crossing the sun
+            double m = a - 2 * Math.PI * time / moon.period() - Math.toRadians(moon.phase()), tilt = Math.toRadians(15 + 10 * i);
+            Vector3d c = new Vector3d(-Math.sin(m), Math.cos(m) * Math.cos(tilt), Math.cos(m) * Math.sin(tilt)).mul(d);
+            BODIES.add(new Body(c, d * Math.sin(Math.toRadians(MOON_SIZE / Math.sqrt(moon.distance() / 3000) / 2)), moon.color(), 0, false));
+            i++;
+        }
+        BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
 
     static void submit(SubmitCustomGeometryEvent e) {

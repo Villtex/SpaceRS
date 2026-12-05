@@ -130,5 +130,7 @@
   "biome.spacers.mars_north_cap": "Nordpolkappe",
   "biome.spacers.mars_south_cap": "Südpolkappe",
   "biome.spacers.mars_yardangs": "Windrücken",
-  "biome.spacers.mars_debris_aprons": "Schuttfächer"
+  "biome.spacers.mars_debris_aprons": "Schuttfächer",
+  "item.spacers.oxygen_candle": "Sauerstoffkerze",
+  "subtitles.spacers.dust_storm": "Staubsturm heult"
 }

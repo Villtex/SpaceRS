@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "spacers:perchlorate",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " P ",
+    "PIP",
+    " P "
+  ],
+  "result": {
+    "id": "spacers:oxygen_candle",
+    "count": 2
+  }
+}

@@ -28,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -87,6 +88,12 @@ public class SpaceRSClient {
             e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ship_hud"), ShipHud::render);
             e.registerAbove(VanillaGuiLayers.EFFECTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "oxygen"), ShipHud::renderOxygen);
             e.registerAboveAll(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "transition"), ShipHud::renderFade);
+            e.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "dust_storm"), DustStormFx::overlay);
+        });
+        modBus.addListener((RegisterParticleProvidersEvent e) -> {
+            e.registerSpriteSet(Content.DUST_GRAIN.get(), DustParticles::grain);
+            e.registerSpriteSet(Content.DUST_CLOUD.get(), DustParticles::cloud);
+            e.registerSpriteSet(Content.DUST_SWIRL.get(), DustParticles::swirl);
         });
         modBus.addListener((RegisterFluidModelsEvent e) -> e.register(new FluidModel.Unbaked(
                 new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_still"), false),
@@ -95,7 +102,10 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             ClientShips.tick();
             ShipHud.tick();
+            DustStormFx.tick();
         });
+        NeoForge.EVENT_BUS.addListener(DustStormFx::fog);
+        NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
             ShipRenderer.extract(e);
             SystemRenderer.extract(e);

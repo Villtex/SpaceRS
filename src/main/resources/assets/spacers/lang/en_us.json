@@ -130,5 +130,7 @@
   "biome.spacers.mars_north_cap": "North Polar Cap",
   "biome.spacers.mars_south_cap": "South Polar Cap",
   "biome.spacers.mars_yardangs": "Yardangs",
-  "biome.spacers.mars_debris_aprons": "Debris Aprons"
+  "biome.spacers.mars_debris_aprons": "Debris Aprons",
+  "item.spacers.oxygen_candle": "Oxygen Candle",
+  "subtitles.spacers.dust_storm": "Dust storm howls"
 }

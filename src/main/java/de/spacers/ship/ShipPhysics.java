@@ -11,6 +11,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.world.Mars;
+import de.spacers.world.Wind;
 import de.spacers.Content;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,6 +43,8 @@ public final class ShipPhysics {
     static final double GROUND_FRICTION = 0.5;
     /** Slower than this (blocks or degrees per tick) counts as standing still, so a resting pose stays exactly equal. */
     static final double REST = 1e-4;
+    /** Push of a full Mars dust storm at mean gust, m/s² (a quarter of Mars gravity). */
+    static final double WIND = 0.9;
 
     // shortcut: density by sound type, kg per full block; a table by block or tag when mass starts to matter (Teil 6)
     private static final Map<SoundType, Double> DENSITY = Map.ofEntries(
@@ -252,6 +256,17 @@ public final class ShipPhysics {
         else if (f < 0) force[d.getOpposite().ordinal()] = -f;
     }
 
+    /**
+     * Side wind of a Mars dust storm (docs/planeten/mars.md): a gusting push towards the west on ships in the air, up to
+     * {@link #WIND} m/s² (flight assist steers against it). Ships resting on the ground stay put.
+     */
+    private static void wind(ServerLevel level, Ship ship, Body body) {
+        float storm = Mars.storm(level);
+        if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05) return;
+        double t = level.getGameTime(), f = WIND * storm * body.rigid().mass();
+        body.rigid().applyForce(new Vector3d(Wind.x(t) * f, 0, Wind.z(t) * f), new Vector3d());
+    }
+
     /** The ship one tick later; {@code control} is its pilot this tick, if any. */
     static Ship step(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
         RigidBody rigid = body.rigid();
@@ -259,6 +274,7 @@ public final class ShipPhysics {
         Vector3dc com = rigid.centreOfMass();
         rigid.clearForces();
         rigid.applyForce(new Vector3d(0, -gravity(level) * rigid.mass(), 0), new Vector3d());
+        wind(level, ship, body);
         double drag = drag(level, ship.pose().y());
         if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, control);
         Vector3d a = rigid.acceleration().mul(TICK * TICK);

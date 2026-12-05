@@ -1153,6 +1153,76 @@ def mars():
     q.save("item/perchlorate")
 
 
+def dust():
+    """Mars dust storm (Teil 13b): white, soft-edged particle sprites (tinted in game), the dusty veil and streaks laid over
+    the screen in a storm, and the oxygen candle."""
+    import numpy as np
+    rnd = np.random.default_rng(31)
+
+    def save_alpha(a, name, lum=None):
+        a = np.clip(a, 0, 1)
+        l = np.ones_like(a) if lum is None else np.clip(lum, 0, 1)
+        im = np.dstack([l * 255, l * 255, l * 255, a * 255]).astype(np.uint8)
+        p = OUT / f"{name}.png"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(im, "RGBA").save(p)
+
+    def noise(n, octaves, wrap_x=False):
+        """Value noise summed over octaves, 0..1; tileable along x if asked."""
+        out = np.zeros((n, n))
+        for o in range(octaves):
+            k = 2 ** (o + 2)
+            g = rnd.random((k + 1, k + 1))
+            if wrap_x:
+                g[:, -1] = g[:, 0]
+            ys, xs = np.mgrid[0:n, 0:n] * (k / n)
+            x0, y0 = xs.astype(int), ys.astype(int)
+            fx, fy = xs - x0, ys - y0
+            fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+            v = (g[y0, x0] * (1 - fx) + g[y0, x0 + 1] * fx) * (1 - fy) + (g[y0 + 1, x0] * (1 - fx) + g[y0 + 1, x0 + 1] * fx) * fy
+            out += v / 2 ** o
+        return out / (2 - 2 ** (1 - octaves))
+
+    # grains: soft round, stretched and broken specks
+    n = 8
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2)
+    save_alpha(np.exp(-(xs ** 2 + ys ** 2) * 3.0), "particle/dust_grain_0")
+    save_alpha(np.exp(-(xs ** 2 * 1.2 + ys ** 2 * 5.0)), "particle/dust_grain_1")
+    save_alpha(np.exp(-(xs ** 2 + ys ** 2) * 2.2) * (0.55 + 0.45 * rnd.random((n, n))), "particle/dust_grain_2")
+    # billows: lumps of dust in a soft round cloud, with wispy noise and a darker underside
+    n = 32
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2)
+    for k in range(4):
+        a = np.zeros((n, n))
+        for _ in range(7):
+            cx, cy, r = rnd.uniform(-0.45, 0.45), rnd.uniform(-0.35, 0.45), rnd.uniform(0.25, 0.5)
+            a += np.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (r * r))
+        a = np.tanh(a * 0.8) * np.clip(1 - np.hypot(xs, ys) ** 3, 0, 1) * (0.55 + 0.45 * noise(n, 4))
+        save_alpha(a * 0.95, f"particle/dust_cloud_{k}", lum=0.82 + 0.18 * (1 - (ys + 1) / 2) + 0.05 * noise(n, 3))
+    # veil over the screen: clear in the middle, thick dust at the edges and corners, cloudy
+    n = 256
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2)
+    edge = np.clip((np.hypot(xs * 0.9, ys) - 0.45) / 0.75, 0, 1)
+    save_alpha(edge ** 1.6 * (0.45 + 0.55 * noise(n, 5)), "misc/dust_veil")
+    # streaks blowing across: thin horizontal lines of uneven length, tapering, tileable along x
+    a = np.zeros((n, n))
+    for _ in range(260):
+        y, x, length = rnd.integers(0, n), rnd.integers(0, n), rnd.integers(12, 70)
+        strength = rnd.uniform(0.15, 0.6)
+        for i in range(length):
+            t = i / length
+            a[y, (x + i) % n] = max(a[y, (x + i) % n], strength * np.sin(np.pi * t) ** 0.7)
+    save_alpha(a, "misc/dust_streaks")
+
+    c = Tex(fill=None)  # oxygen candle: steel canister with an orange O2 band and a striker cap
+    c.rect(11, 9, 20, 27, "8e98a5").rect(11, 9, 12, 27, "b8c1cc").rect(19, 9, 20, 27, "5d6570")
+    c.rect(11, 14, 20, 18, ORANGE).rect(11, 14, 12, 18, "f09a63").rect(19, 14, 20, 18, "a85a2e")
+    c.rect(14, 15, 15, 17, "fff3e6").rect(17, 16, 17, 17, "fff3e6")  # "O2"
+    c.rect(10, 26, 21, 28, EDGE).rect(10, 8, 21, 9, EDGE)
+    c.rect(13, 5, 18, 7, "4a525c").rect(13, 5, 18, 5, HI).rect(15, 3, 16, 4, RED)
+    c.save("item/oxygen_candle")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -1173,3 +1243,4 @@ if __name__ == "__main__":
     heat_shield()
     core_items()
     mars()
+    dust()

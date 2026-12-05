@@ -1,0 +1,58 @@
+package de.spacers.world;
+
+import de.spacers.SpaceRS;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/** Rules of the Mars dimension (docs/planeten/mars.md, Teil 13b): dust storms and freezing water. */
+public final class Mars {
+    public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "mars"));
+
+    private Mars() {}
+
+    /**
+     * How strong the dust storm is here, 0 to 1. The storm is vanilla's rain: 26.3 keeps one weather for the server and
+     * every dimension with sky light fades its own rain level from it; the Mars biomes have no precipitation, so no rain shows.
+     */
+    public static float storm(Level level) {
+        return level.dimension() == DIMENSION ? level.getRainLevel(1) : 0;
+    }
+
+    /**
+     * A water bucket emptied on Mars leaves ice (cold, but unlike the moon there is air pressure to keep it). The
+     * dimension otherwise lets water evaporate like the moon, so broken or melting ice leaves nothing behind (else
+     * broken ice would turn to water and freeze again for ever).
+     */
+    public static void pourWater(PlayerInteractEvent.RightClickItem e) {
+        Level level = e.getLevel();
+        if (level.dimension() != DIMENSION || !e.getItemStack().is(Items.WATER_BUCKET)) return;
+        Player player = e.getEntity();
+        BlockHitResult hit = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
+        if (hit.getType() != HitResult.Type.BLOCK) return;
+        BlockPos pos = level.getBlockState(hit.getBlockPos()).canBeReplaced() ? hit.getBlockPos() : hit.getBlockPos().relative(hit.getDirection());
+        if (!level.getBlockState(pos).canBeReplaced() || !level.mayInteract(player, pos)
+                || !player.mayUseItemAt(pos, hit.getDirection(), e.getItemStack())) return;
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        if (level.isClientSide()) return;
+        level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
+        level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 0.8f);
+        level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 1, 1.4f);
+        player.setItemInHand(e.getHand(), BucketItem.getEmptySuccessItem(e.getItemStack(), player));
+    }
+}
