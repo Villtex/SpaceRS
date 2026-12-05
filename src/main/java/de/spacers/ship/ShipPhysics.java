@@ -207,8 +207,13 @@ public final class ShipPhysics {
         double weight = grounded ? 0 : gravity(level) * mass;
         double[] force = new double[6];
         // each ship axis holds its share of the weight (all of it on the up axis while level)
-        axis(force, fwd, Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), assist, dot(rel, fwd),
-                weight * dot(up, fwd), mass, cap[fwd.ordinal()], cap[fwd.getOpposite().ordinal()]));
+        double along = Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), assist, dot(rel, fwd),
+                weight * dot(up, fwd), mass, cap[fwd.ordinal()], cap[fwd.getOpposite().ordinal()]);
+        // autopilot: the long axis pushes only once the ship has turned to within 45° of the push it lacks; pushing
+        // while turning would swing the lack round with the ship
+        Vector3d lack = new Vector3d(-rel.x, 0, -rel.z);
+        if (auto && along != 0 && dot(lack, along > 0 ? fwd : fwd.getOpposite()) < Math.sqrt(0.5) * lack.length()) along = 0;
+        axis(force, fwd, along);
         axis(force, side, Thrust.axis(0, assist, dot(rel, side), weight * dot(up, side), mass,
                 cap[side.ordinal()], cap[side.getOpposite().ordinal()]));
         if (!grounded) axis(force, Direction.UP, Thrust.axis(lift, assist, rel.y, weight * up.y, mass,
@@ -247,8 +252,7 @@ public final class ShipPhysics {
         Vector3d[] axes = {vec(side), new Vector3d(0, -1, 0), vec(fwd)};
         // autopilot: yaw the stronger end towards the (level) push it lacks; hold the heading while it is on course
         double yaw = 0;
-        Vector3d lack = new Vector3d(-rel.x, 0, -rel.z);
-        if (auto && lack.length() > 0.01 / TICK) {
+        if (auto && lack.length() > Autopilot.STILL / TICK) {
             Vector3d s = vec(strong);
             yaw = Math.clamp(Math.toDegrees(Math.atan2(-s.cross(lack, new Vector3d()).y, s.dot(lack))) * LEVEL_RATE, -MAX_TURN, MAX_TURN);
         }

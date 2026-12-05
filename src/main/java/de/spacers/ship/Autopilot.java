@@ -14,7 +14,9 @@ import net.minecraft.world.entity.player.Input;
  */
 final class Autopilot {
     /** Arrived this close to the stop point, blocks, and slower than {@link #STILL}, blocks per tick. */
-    static final double ARRIVED = 3, STILL = 0.05;
+    static final double ARRIVED = 5, STILL = 0.05;
+    /** Climbs out of another body's standoff this fast, blocks per tick. */
+    static final double CLIMB = 0.2;
 
     private Autopilot() {}
 
@@ -65,6 +67,23 @@ final class Autopilot {
         double reach = NavMenu.reach(target), influence = Space.INFLUENCE * reach;
         double inner = target.centre(CelestialBody.all(level), level.getGameTime()).distance(at) > influence ? influence - Approach.standoff(reach) : 0;
         double d = way.length();
-        return d < 1e-6 ? way : way.normalize(Approach.speed(d, inner, ship.drift().length(), nearAccel, farAccel));
+        Vector3d want = d < 1e-6 ? way : way.normalize(Approach.speed(d, inner, ship.drift().length(), nearAccel, farAccel));
+        // keep out of other bodies' atmospheres (the one it leaves, any on the way): within their standoff, climb out
+        // instead of in, so the ship slides round the body until the way to the target is clear
+        var bodies = CelestialBody.all(level);
+        for (CelestialBody other : bodies) {
+            if (other == target) continue;
+            Vector3d out = at.sub(other.centre(bodies, level.getGameTime()), new Vector3d());
+            if (out.length() >= Approach.standoff(NavMenu.reach(other))) continue;
+            out.normalize();
+            double radial = want.dot(out), speed = want.length();
+            if (radial >= CLIMB) continue;
+            want.fma(-radial, out); // round the body at full speed
+            if (want.length() > 1e-9) want.normalize(speed);
+            want.fma(CLIMB, out);
+        }
+        // no faster than the physics lets the ship fly here, or the engines burn at full thrust for nothing
+        double max = ShipPhysics.travelling(level, ship) ? ShipPhysics.TRAVEL_SPEED : ShipPhysics.MAX_SPEED;
+        return want.length() > max ? want.normalize(max) : want;
     }
 }
