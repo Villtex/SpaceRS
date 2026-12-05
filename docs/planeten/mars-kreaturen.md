@@ -15,7 +15,7 @@ muss hinunter.
 |---|---|---|
 | **Höhlen** | wenige flache Vanilla-Höhlen überall unter dem Mars | Rostkriecher, Staubweber |
 | **Lavaröhren** | unter jeder Grubenkette der Vulkanflanken (je Vulkan 1–3 Ketten, je Kette ≈ 800–1.400 Blöcke lang) | Röhrenwurm, Staubweber, Luftmolch |
-| **Eishöhlen** | unter Polareis der Kappen und im Bodeneis der mittleren Breiten (\|z\| > 10.000) | Reifschweber |
+| **Eishöhlen** | in der Eiskuppel der Nordkappe (y ≈ 74–92, Tröge schneiden manche an) | Reifschweber |
 
 Alle Arten erscheinen nur **ohne Himmel über sich** (unter der Erde, im Dunkeln wie Vanilla-Höhlenmonster); die
 Oberfläche bleibt leer, auch nachts. Sie atmen die dünne Marsluft, frieren nicht und brauchen keinen Anzug.
@@ -34,7 +34,7 @@ Echtes Vorbild: die Grubenketten an Arsia und Pavonis Mons, eingestürzte Decken
 
 - Die Röhre folgt der Grubenkette den Hang hinunter in gleicher Tiefe unter der Flanke (≈ 30 Blöcke), leicht
   gewunden; ihr Boden liegt auf Höhe der Schachtböden. Jeder Schacht ist ein Ein- und Ausgang mit Licht.
-- Wände aus **Marsgestein**, Boden aus erkalteter Lava (Basalt), keine flüssige Lava (der Mars ist erloschen).
+- Wände aus **Marsgestein**, Boden aus Mars- und Basaltsand, keine flüssige Lava (der Mars ist erloschen).
   **Olivin-Erz** an den Röhrenwänden deutlich häufiger als im Vulkan sonst: der Grund, hinunterzugehen.
 - Ab und zu Seitenkammern (Ausbuchtungen 15–20 Blöcke) und Verzweigungen, in denen sich Kreaturen sammeln.
 - Technisch: Teil der Geländeberechnung (wie die Schächte, `MarsTerrain`, JUnit), keine Vanilla-Struktur; daher

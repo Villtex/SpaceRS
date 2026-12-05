@@ -31,6 +31,7 @@ import de.spacers.world.CraterDensity;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
 import de.spacers.world.MarsDensity;
+import de.spacers.world.NearTubeFilter;
 import de.spacers.world.PolarFilter;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -326,7 +327,10 @@ public final class Content {
         DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
         DENSITY_FUNCTIONS.register("mars_height", () -> MarsDensity.HEIGHT_CODEC);
         DENSITY_FUNCTIONS.register("mars_region", () -> MarsDensity.REGION_CODEC);
+        DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);
+        DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
+        PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
         LavaTube.MOBS = List.of(REGOLITH_MITE, BASALT_GUARDIAN, SELENITE_WISP, DUST_WRAITH);
         LavaTube.PIECE = STRUCTURE_PIECES.register("lava_tube", () -> (StructurePieceType.ContextlessType) LavaTube.Piece::new);

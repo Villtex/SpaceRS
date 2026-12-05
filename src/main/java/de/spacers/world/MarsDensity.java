@@ -12,11 +12,16 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
-/** Density functions {@code spacers:mars_height} (the {@link MarsTerrain} height in blocks) and {@code spacers:mars_region} (region code / 10, for the biomes). */
+/**
+ * Density functions {@code spacers:mars_height} (the {@link MarsTerrain} height in blocks), {@code spacers:mars_region}
+ * (region code / 10, for the biomes), {@code spacers:mars_caves} (-1 inside the {@link MarsCaves}, else 1) and
+ * {@code spacers:mars_near_tube} (1 in rock next to a lava tube, else 0; read by {@link NearTubeFilter}).
+ */
 public enum MarsDensity implements DensityFunction {
-    HEIGHT, REGION;
+    HEIGHT, REGION, CAVES, NEAR_TUBE;
 
-    public static final MapCodec<MarsDensity> HEIGHT_CODEC = MapCodec.unit(HEIGHT), REGION_CODEC = MapCodec.unit(REGION);
+    public static final MapCodec<MarsDensity> HEIGHT_CODEC = MapCodec.unit(HEIGHT), REGION_CODEC = MapCodec.unit(REGION), CAVES_CODEC = MapCodec.unit(CAVES),
+            NEAR_TUBE_CODEC = MapCodec.unit(NEAR_TUBE);
 
     @Override
     public DensitySampler compileSampler(CompileContext context) {
@@ -30,17 +35,27 @@ public enum MarsDensity implements DensityFunction {
 
     @Override
     public Interval range() {
-        return this == HEIGHT ? Interval.of(MarsTerrain.MIN, MarsTerrain.MAX) : Interval.of(0, 0.8f);
+        return switch (this) {
+            case HEIGHT -> Interval.of(MarsTerrain.MIN, MarsTerrain.MAX);
+            case REGION -> Interval.of(0, 0.8f);
+            case CAVES -> Interval.of(-1, 1);
+            case NEAR_TUBE -> Interval.of(0, 1);
+        };
     }
 
     @Override
     public @Axes int domainAxes() {
-        return AXIS_X | AXIS_Z;
+        return this == CAVES || this == NEAR_TUBE ? AXIS_X | AXIS_Y | AXIS_Z : AXIS_X | AXIS_Z;
     }
 
     @Override
     public MapCodec<MarsDensity> codec() {
-        return this == HEIGHT ? HEIGHT_CODEC : REGION_CODEC;
+        return switch (this) {
+            case HEIGHT -> HEIGHT_CODEC;
+            case REGION -> REGION_CODEC;
+            case CAVES -> CAVES_CODEC;
+            case NEAR_TUBE -> NEAR_TUBE_CODEC;
+        };
     }
 
     private record Sampler(MarsDensity kind, long salt) implements DensitySampler {
@@ -53,7 +68,14 @@ public enum MarsDensity implements DensityFunction {
             int index = 0; // z, then x, then y, like the vanilla samplers
             for (int z = 0; z < volume.sizeZ(); z++) {
                 for (int x = 0; x < volume.sizeX(); x++) {
-                    out.setRange(index, volume.sizeY(), value(volume.blockX(x), volume.blockZ(z)));
+                    if (kind == NEAR_TUBE) {
+                        for (int y = 0; y < volume.sizeY(); y++) out.set(index + y, sampleValue(context, volume.blockX(x), volume.blockY(y), volume.blockZ(z)));
+                    } else if (kind == CAVES) {
+                        double[] cave = MarsCaves.cave(volume.blockX(x), volume.blockZ(z), salt);
+                        for (int y = 0; y < volume.sizeY(); y++) out.set(index + y, inside(cave, volume.blockY(y)));
+                    } else {
+                        out.setRange(index, volume.sizeY(), value(volume.blockX(x), volume.blockZ(z)));
+                    }
                     index += volume.sizeY();
                 }
             }
@@ -61,7 +83,15 @@ public enum MarsDensity implements DensityFunction {
 
         @Override
         public float sampleValue(SamplerContext context, int x, int y, int z) {
-            return value(x, z);
+            return switch (kind) {
+                case CAVES -> inside(MarsCaves.cave(x, z, salt), y);
+                case NEAR_TUBE -> MarsCaves.nearTube(x, y, z, salt) ? 1 : 0;
+                default -> value(x, z);
+            };
+        }
+
+        private static float inside(double[] cave, int y) {
+            return cave != null && y >= cave[0] && y < cave[1] ? -1 : 1;
         }
     }
 }

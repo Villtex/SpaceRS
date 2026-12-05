@@ -17,6 +17,8 @@ public final class MarsTerrain {
     static final double CANYON_CELL = 14_000, VOLCANO_CELL = 10_000;
     /** Lowest and highest possible height, for the density function's range. */
     public static final float MIN = -64, MAX = 320;
+    /** Centre of the big volcano; its first caldera sits right on it, above the magma chamber. */
+    public static final int BIG_VOLCANO_X = 3500, BIG_VOLCANO_Z = 3500;
 
     private MarsTerrain() {}
 
@@ -109,20 +111,27 @@ public final class MarsTerrain {
         return best;
     }
 
-    /** {height to add, mask}: one shield volcano per cell, the first and largest near the origin. */
-    static double[] volcano(double x, double z, long salt) {
+    /** Centre, radius and seed of a shield volcano. */
+    record Volcano(double px, double pz, double r, long s) {}
+
+    /** The shield volcano of the cell around (x, z), or null: the first and largest near the origin. */
+    static Volcano volcanoSite(double x, double z, long salt) {
         int i = (int) Math.floor(x / VOLCANO_CELL), k = (int) Math.floor(z / VOLCANO_CELL);
         long s = hash(salt ^ 0x7015, i, k);
-        double px, pz, r;
-        if (i == 0 && k == 0) {
-            px = 3500; pz = 3500; r = 2800;
-        } else {
-            if (unit(s) > 0.35) return new double[] {0, 0}; // few giants, as on Mars
-            px = (i + 0.3 + 0.4 * unit(s = mix(s))) * VOLCANO_CELL;
-            pz = (k + 0.3 + 0.4 * unit(s = mix(s))) * VOLCANO_CELL;
-            r = 1200 + 1400 * unit(s = mix(s));
-        }
-        if (Math.abs(pz) > MID_Z) return new double[] {0, 0}; // none in the high latitudes
+        if (i == 0 && k == 0) return new Volcano(BIG_VOLCANO_X, BIG_VOLCANO_Z, 2800, s);
+        if (unit(s) > 0.35) return null; // few giants, as on Mars
+        double px = (i + 0.3 + 0.4 * unit(s = mix(s))) * VOLCANO_CELL;
+        double pz = (k + 0.3 + 0.4 * unit(s = mix(s))) * VOLCANO_CELL;
+        double r = 1200 + 1400 * unit(s = mix(s));
+        return Math.abs(pz) > MID_Z ? null : new Volcano(px, pz, r, s); // none in the high latitudes
+    }
+
+    /** {height to add, mask}: one shield volcano per cell, the first and largest near the origin. */
+    static double[] volcano(double x, double z, long salt) {
+        Volcano v = volcanoSite(x, z, salt);
+        if (v == null) return new double[] {0, 0};
+        double px = v.px, pz = v.pz, r = v.r;
+        long s = v.s;
         double top = 200 * r / 2800, cliff = 0.2 * top;
         double dx = x - px, dz = z - pz, dist = Math.hypot(dx, dz);
         double angle = Math.atan2(dz, dx);
@@ -137,18 +146,19 @@ public final class MarsTerrain {
             // lava channels: ridged radial texture on the flanks
             double n = fbm(angle * edge / 60, dist / 250, 2, s ^ 2);
             h += 3 * (1 - Math.abs(n)) * (1 - Math.abs(n)) * smooth(0.1, 0.3, q);
-            h -= calderas(dx, dz, r, top, s);
+            h -= calderas(dx, dz, r, top, s, px == BIG_VOLCANO_X && pz == BIG_VOLCANO_Z);
             h -= pitChains(dx, dz, dist, angle, r, s);
         }
         return new double[] {h, dist < edge ? 1 : 0};
     }
 
     /** Two to four overlapping summit calderas with steep walls, each with its own floor depth. */
-    static double calderas(double dx, double dz, double r, double top, long s) {
+    static double calderas(double dx, double dz, double r, double top, long s, boolean centred) {
         int n = 2 + (int) (3 * unit(s = mix(s ^ 3)));
         double cut = 0;
         for (int j = 0; j < n; j++) {
             double ox = (unit(s = mix(s)) - 0.5) * 0.12 * r, oz = (unit(s = mix(s)) - 0.5) * 0.12 * r;
+            if (centred && j == 0) ox = oz = 0; // the vent down to the magma chamber starts here
             double rc = r * (0.04 + 0.05 * unit(s = mix(s)));
             double depth = Math.min(30, top * (0.08 + 0.07 * unit(s = mix(s))));
             cut = Math.max(cut, depth * clamp((rc - Math.hypot(dx - ox, dz - oz)) / 6));
@@ -160,16 +170,33 @@ public final class MarsTerrain {
     static double pitChains(double dx, double dz, double dist, double angle, double r, long s) {
         double cut = 0;
         for (int j = 0; j < 3; j++) {
-            double a = 2 * Math.PI * unit(s = mix(s ^ (17 + j)));
+            long cs = chainSeed(s, j);
+            double a = 2 * Math.PI * unit(cs);
             double along = dx * Math.cos(a) + dz * Math.sin(a), across = -dx * Math.sin(a) + dz * Math.cos(a);
             if (Math.abs(across) > 14 || along < 0.3 * r || along > 0.8 * r) continue;
-            long ps = mix(s ^ (long) Math.floor(along / 60));
+            long ps = pitSeed(cs, along);
             if (unit(ps) > 0.7) continue;
-            double centre = (Math.floor(along / 60) + 0.5) * 60, rp = 5 + 5 * unit(mix(ps));
+            double centre = (Math.floor(along / 60) + 0.5) * 60, rp = pitRadius(ps);
             double d = Math.hypot(along - centre, across);
-            cut = Math.max(cut, (25 + 15 * unit(mix(ps ^ 1))) * clamp((rp - d) / 1.5));
+            // deep enough to open into the lava tube below (MarsCaves.TUBE_DEPTH)
+            cut = Math.max(cut, (30 + 6 * unit(mix(ps ^ 1))) * clamp((rp - d) / 1.5));
         }
         return cut;
+    }
+
+    /** Seed of pit chain j (0..2) of a volcano with seed s; the chain runs from the summit in direction 2*pi*unit(seed). */
+    static long chainSeed(long s, int j) {
+        for (int i = 0; i <= j; i++) s = mix(s ^ (17 + i));
+        return s;
+    }
+
+    /** Seed of the 60-block segment of a chain at distance {@code along}; a pit sits in its middle if unit(seed) <= 0.7. */
+    static long pitSeed(long chainSeed, double along) {
+        return mix(chainSeed ^ (long) Math.floor(along / 60));
+    }
+
+    static double pitRadius(long pitSeed) {
+        return 5 + 5 * unit(mix(pitSeed));
     }
 
     /**
@@ -436,22 +463,22 @@ public final class MarsTerrain {
         return t * t * (3 - 2 * t);
     }
 
-    private static double clamp(double t) {
+    static double clamp(double t) {
         return t < 0 ? 0 : t > 1 ? 1 : t;
     }
 
-    private static long hash(long salt, long i, long k) {
+    static long hash(long salt, long i, long k) {
         return mix(salt ^ i * 0x9E3779B97F4A7C15L ^ k * 0xC2B2AE3D27D4EB4FL);
     }
 
     /** SplitMix64 finaliser (as in {@link Craters}). */
-    private static long mix(long z) {
+    static long mix(long z) {
         z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
         return z ^ (z >>> 31);
     }
 
-    private static double unit(long s) {
+    static double unit(long s) {
         return (s >>> 11) * 0x1.0p-53;
     }
 }

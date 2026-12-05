@@ -469,3 +469,10 @@ gebaut wird; korrigierbar.
   sonst würde zerbrochenes Eis wieder zu Wasser und sofort wieder zu Eis. Sauerstoffkerze: 4 Perchlorat + Eisenbarren
   → 2 Kerzen, Rechtsklick füllt die erste nicht volle Flasche ganz. Phobos und Deimos: Scheiben 3° bzw. 2,3° breit,
   Bahnen 15°/25° nach Süden geneigt, laufen mit ihrer Umlaufzeit gegen den Tageslauf, im Sturm (> 0,3) unsichtbar.
+- **05.12.2026, Teil 13c (Mars-Höhlen):** Lavaröhren als 3D-Dichtefunktion `spacers:mars_caves` (`world/MarsCaves`,
+  im Router `min(Gelände, Höhlen)`), nicht als Vanilla-Struktur: beliebig lang, 36 Blöcke unter der Flanke, die
+  Grubenschächte sind dafür 30–36 tief. Boden kommt aus den Oberflächenregeln (Mars- und Basaltsand), nicht Basalt.
+  Eishöhlen nur in der Nordkappe (dicke Eiskuppel, y ≈ 74–92); in den mittleren Breiten liegt das Eis nur als Erz im
+  Gestein, eine Höhle hätte dort Gesteinswände. Die erste Caldera des großen Vulkans liegt genau auf seiner Mitte
+  (3.500, 3.500), darunter kommt der Schlot zur Magmakammer. Olivin an den Röhrenwänden über den Filter
+  `spacers:near_lava_tube` (liest die Dichtefunktion über `RandomState.sampleBlockValueUncached`, weil nur sie das Salz kennt).

@@ -19,20 +19,24 @@
     "depth": 0.0,
     "erosion": 0.0,
     "final_density": {
-      "type": "minecraft:add",
+      "type": "minecraft:min",
       "left": {
-        "type": "minecraft:gradient",
-        "axis": "y",
-        "from_coordinate": -64,
-        "to_coordinate": 320,
-        "from_value": 2.0,
-        "to_value": -10.0
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:gradient",
+          "axis": "y",
+          "from_coordinate": -64,
+          "to_coordinate": 320,
+          "from_value": 2.0,
+          "to_value": -10.0
+        },
+        "right": {
+          "type": "minecraft:mul",
+          "left": "spacers:mars/height",
+          "right": 0.03125
+        }
       },
-      "right": {
-        "type": "minecraft:mul",
-        "left": "spacers:mars/height",
-        "right": 0.03125
-      }
+      "right": {"type": "spacers:mars_caves"}
     },
     "ridges": 0.0,
     "temperature": 0.0,
