@@ -225,6 +225,7 @@
   "message.spacers.jump.drive": "No jump drive on this ship",
   "message.spacers.jump.target": "Choose a target on the navigation computer",
   "message.spacers.jump.energy": "The jump needs %s FE, the jump drives hold %s FE",
-  "message.spacers.jump.crystals": "The jump needs %s jump crystals",
-  "message.spacers.jump.done": "Jumped %s blocks"
+  "message.spacers.jump.crystals": "The jump needs jump crystals: %s",
+  "message.spacers.jump.done": "Jumped %s blocks",
+  "message.spacers.jump.there": "The ship is already at its target"
 }

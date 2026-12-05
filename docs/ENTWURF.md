@@ -508,3 +508,11 @@ gebaut wird; korrigierbar.
   Autopilot fliegt weiter, wenn der Pilot aufsteht (vorwärts dann aus dem ersten Steuerstand). Aus bei Ankunft (≤ 5
   Blöcke, < 0,05 Blöcke/Tick, dann Flugassistent an), Flug-/Drehtaste, Treibstoff leer, kein Ziel/Navigationscomputer,
   außerhalb des Systemraums; der Pilot liest den Grund in der Aktionsleiste.
+- **05.12.2026, Teil 14c Sprungantrieb** (Nutzer: neuer Gegenstand Sprungkristall, Ankunft im Orbit, nur aus dem
+  Systemraum; Antrieb und Kristall vorerst ohne Rezept): Taste J im Steuerstand. Ziel ist das des Navigationscomputers,
+  Ankunft am Haltepunkt des Autopiloten (auf der Seite, von der das Schiff kommt), still, Flugassistent an, Autopilot aus.
+  Kosten nur aus der geraden Strecke, nicht aus der Masse: 5 FE je Block, 1 Kristall je angefangene 10.000 Blöcke
+  (mindestens 1); unter 50 Blöcken vor dem Haltepunkt kein Sprung. Ein Antrieb speichert 2 MFE (reicht für den weitesten Sprung im System), mehrere zählen zusammen.
+  Kristalle zahlt der Pilot aus seinem Inventar (kein Slot, kein Menü am Antrieb); Kreativ frei, der Testbefehl ohne
+  Spieler zahlt nur Strom. Sofortiger Sprung mit schwarzer Abblende und Teleport-Ton, ohne Aufladezeit. Der Sprung
+  nutzt `Space.move` im selben Level (Schiff wird in einen neuen Werftplatz kopiert).

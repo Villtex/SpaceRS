@@ -18,6 +18,9 @@ import net.minecraft.world.phys.Vec3;
  * growing with the distance ({@link JumpCost}).
  */
 final class Jump {
+    /** Closer than this to the stop point, blocks, there is nothing to jump. */
+    static final double NEAR = 50;
+
     private Jump() {}
 
     /**
@@ -33,6 +36,7 @@ final class Jump {
         Vector3d at = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z());
         Vector3d point = Autopilot.point(level, at, target);
         double d = at.distance(point);
+        if (d < NEAR) return Component.translatable("message.spacers.jump.there"); // a second press would cost a crystal for nothing
         int fe = JumpCost.energy(d), n = JumpCost.crystals(d), have = ShipPhysics.jumpEnergy(level, body);
         if (have < fe) return Component.translatable("message.spacers.jump.energy", fe, have);
         boolean pays = pilot != null && !pilot.hasInfiniteMaterials();

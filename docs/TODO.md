@@ -300,3 +300,14 @@ Nach Thema; erledigte Punkte löschen.
   (Erdseite gegenüber dem Mond) ~7.300 Ticks (6 min), 14.300 mB; Halt 763–765 vom Mondmittelpunkt (Soll 760).
 - Ein Schiff ohne Längstriebwerke (nur Hoch/Runter) nimmt den Autopiloten an, bewegt sich aber nicht (Bremskraft 0 →
   Soll 0) und meldet nichts. Bei Bedarf in `Autopilot.stop` abschalten.
+
+## Sprungantrieb (Teil 14c)
+
+- Sprungantrieb und Sprungkristall haben noch kein Rezept (Wunsch des Nutzers: vorerst ohne); Herkunft des Kristalls
+  festlegen (Teil 15 oder später).
+- Kein Aufladen, keine Effekte am Antrieb (Partikel, Leuchten bei voller Ladung); nur Abblende und Ton.
+- Ladestand nur in der HUD-Zeile (als Pilot) oder per `data get`; Jade/Tooltip zeigen ihn nicht.
+- Unter 50 Blöcken vor dem Haltepunkt wird nicht gesprungen („schon am Ziel“); darüber kostet jeder Sprung
+  mindestens einen Kristall.
+- Der Haltepunkt liegt auf der Linie Ziel → Schiff; liegt dort ausnahmsweise ein anderer Körper, landet das Schiff
+  trotzdem dort (bei den heutigen Bahnen nicht möglich: Monde sind weit genug von ihren Planeten).

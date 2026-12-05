@@ -101,6 +101,13 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   der Atmosphäre. Reine Rechnung in `Approach` (JUnit) – **JUnit hat keine Minecraft-Klassen**: Eine Klasse, die
   `Component` o. Ä. benutzt, lässt sich im Test nicht laden (`NoClassDefFoundError`), darum Rechnung immer in eigener
   Klasse wie `Thrust`/`Approach`.
+- **Sprungantrieb (Teil 14c):** `Jump.jump(level, ship, pilot)` (Taste J → `AssistPayload(JUMP)`; Befehl
+  `spacers ship jump <id>`, ohne Spieler nur Strom). Ziel/Haltepunkt wie der Autopilot (`Autopilot.target`/`point`),
+  Kosten in `JumpCost` (JUnit). Antriebe stehen in `Body.drives`, Strom über `ShipPhysics.jumpEnergy` (−1 ohne Antrieb,
+  geht per `PilotPayload` ans HUD). Versetzen mit `Space.move(level, ship, level, pose)`: klappt auch im selben Level
+  (neuer Werftplatz, neue Schiffs-ID, Pilot wird neu gesetzt). Gegenstände aus dem Inventar nehmen (26.3, javap):
+  `inventory.clearOrCountMatchingItems(pred, false /*countOnly*/, n, player.inventoryMenu.getCraftSlots())`;
+  zählen `inventory.countItem(item)`; Kreativ `player.hasInfiniteMaterials()`.
 - Chunk-Last messen: vorübergehend in `ShipSync.tick` alle 20 Ticks `getChunkSource().getLoadedChunksCount()`,
   `getServer().getCurrentSmoothedTickTime()` loggen (nie committen), `grep MEASURE` im Server-Log. Teil 9: Ruhe
   ≈ 3.445 Chunks/3 ms, 10 Blöcke/Tick mit Pilot ≈ 5.070 Chunks/6,5–10 ms (Sichtweite 8).
@@ -118,6 +125,9 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   `drift <id> 0 0 0`. Bahnlagen aus `time query gametime` und `SphereMap.orbit` nachrechnen. Flags (`autopilot`,
   `assist` …) stehen nur mit Nicht-Standardwert in `world/dimensions/spacers/system/data/spacers/shipyard.dat` (gzip,
   nach `save-all`). Wiedereintritt ohne Hitzeschild verbrennt Tank/Navigationscomputer.
+  `held` bleibt über `move`/Dimensionswechsel/Sprung erhalten: nach dem Hinbringen `release`, sonst steht das Schiff
+  und wird nicht mit dem Körper mitgeführt. Yard-Position eines Blocks nach dem Wechsel = neuer Anker (aus `list`) +
+  Abstand zum Zusammensetz-Punkt.
 - Client (Skill `headless-client`): Spieler über den Steuerstand `tp Dev x y z 0 89`, Fokus (Escape, „Back to Game“),
   `xdotool mousedown 3; mouseup 3` → sitzt. Fliegen mit `xdotool keydown space` / `w` / `a` / `ctrl` … `keyup`,
   dazwischen `spacers ship list`. `F5` für die Außenansicht. Schweben verbraucht ≈ 6 mB/Tick (52-t-Testschiff):
