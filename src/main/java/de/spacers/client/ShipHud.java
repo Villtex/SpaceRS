@@ -186,12 +186,20 @@ public final class ShipHud {
             distance = Math.max(0, here.spaceBoundary().get() - pos.y);
             closing = v.y;
         }
-        row(g, font, x, ry + ROW, label, distance < 1000 ? String.format("%.0f m", distance) : String.format("%.1f km", distance / 1000), TEXT);
+        row(g, font, x, ry + ROW, label, metres(distance), TEXT);
         double eta = Nav.eta(distance, closing);
-        long t = Math.round(eta);
-        row(g, font, x, ry + 2 * ROW, "hud.spacers.eta", Double.isNaN(eta) ? "–"
-                : t >= 3600 ? String.format("%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) : String.format("%d:%02d", t / 60, t % 60),
-                Double.isNaN(eta) ? MUTED : TEXT);
+        row(g, font, x, ry + 2 * ROW, "hud.spacers.eta", clock(eta), Double.isNaN(eta) ? MUTED : TEXT);
+    }
+
+    static String metres(double d) {
+        return d < 1000 ? String.format("%.0f m", d) : String.format("%.1f km", d / 1000);
+    }
+
+    /** Seconds as m:ss or h:mm:ss, NaN (never) as a dash. */
+    static String clock(double seconds) {
+        if (Double.isNaN(seconds)) return "–";
+        long t = Math.round(seconds);
+        return t >= 3600 ? String.format("%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) : String.format("%d:%02d", t / 60, t % 60);
     }
 
     /** A diamond where the target's centre is on screen; off screen (or behind) pushed to the edge in its direction, amber. */

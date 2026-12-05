@@ -42,6 +42,12 @@ Client-Fehler zeigen sich oft nur im echten Client (Skill `headless-client`).
    - `imageHeight` final, Höhe dynamisch: eigenes Feld, `getImageHeight()` und `hasClickedOutside` überschreiben, in
      `init()` `topPos` neu (nur diese drei lesen das Feld im Basis-Screen).
    - Freies Viereck/schräge Linie: eigener `GuiElementRenderState`, abgegeben über `submitGuiElementRenderState`.
+   - **Hochauflösend zeichnen (Bildschirmpixel statt GUI-Pixel)**, ohne eigene Render-States (Vorlage `client/NavScreen.java`):
+     `s = minecraft.getWindow().getGuiScale()`, `pose().pushMatrix(); pose().scale(1/s, 1/s)`, dann in Koordinaten ×s;
+     schräge Linie = `translate`, `rotate(atan2)`, `scale(länge, breite)`, `fill(0, 0, 1, 1, c)`; Kreis/Scheibe aus Linien bzw.
+     Zeilen-`fill`; Bild (z. B. 64×64) über `translate` + `scale(größe/64)` + `blit(..., 64, 64, 64, 64)`.
+     `enableScissor(x0, y0, x1, y1)` nimmt die aktuelle Pose mit: **vor** dem `scale` in GUI-Koordinaten setzen.
+     Vorhanden: `fillGradient` (senkrecht), `outline`, `centeredText`; Text doppelt groß über `pose().scale(2, 2)`.
    - Bilder: `new DynamicTexture(() -> name, img)`, Filter über `sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)`.
    - Item-Eigenschaften (`ItemProperties.register`) → `RegisterConditionalItemModelPropertyEvent` /
      `RegisterRangeSelectItemModelPropertyEvent` (Record + `MapCodec.unit`), Farben `RegisterColorHandlersEvent.ItemTintSources`.
@@ -124,6 +130,8 @@ Items an Entities: `ItemModelResolver.updateForNonLiving` + `ItemStackRenderStat
 
 ## Blöcke und Item-Modelle
 
+- Modell-Elemente dürfen beliebig gedreht sein (`"rotation": {"origin": [...], "axis": "x", "angle": -15}`, nicht nur
+  22,5er-Schritte) und einzeln leuchten (`"light_emission": 15` am Element), z. B. ein Bildschirm (Vorlage `models/block/nav_computer.json`).
 - Durchscheinend: im Modell-JSON `"textures": {"x": {"sprite": "...", "force_translucent": true}}`, Alpha je Fläche
   `"neoforge_data": {"color": "AARRGGBB"}`.
 - Item mit eigenem Renderer (früher BEWLR/`IClientItemExtensions.getCustomRenderer`): Item-JSON
