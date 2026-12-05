@@ -448,3 +448,11 @@ gebaut wird; korrigierbar.
   alle 2 s erneuert, Schattensplitter alle 15 s, höchstens 6 gleichzeitig; doppelter Schaden nach der 20er-Kappe
   (also bis 40 je Treffer); der Kern folgt dem nächsten Spieler, bleibt aber 9 Blöcke um die Mitte. Beute: Mondkern,
   Trophäe (Block, GeckoLib), 4–8 Selenit. Nach dem Sieg wird nur Kammerbasalt der Kuppel zu Mare-Basalt.
+- **05.12.2026, Teil 13a Mars-Gelände:** Das Mars-Gelände ist ein Höhenfeld in Java (`world/MarsTerrain`) statt
+  Vanillas Rauschfunktionen, weil Vulkane, Gräben, Tafelberge und Polkappen feste Formen brauchen; zwei
+  Dichtefunktionen liefern Höhe (`spacers:mars_height`) und Gebiet (`spacers:mars_region`, als `continents` an die
+  Biomquelle). Höhen gestaucht: Tiefland y 62, Hochland y 100, Olympus-artiger Vulkan bis y ≈ 285 (Radius 2.800,
+  bei 3.500/3.500), weitere Vulkane in 35 % der 10.000er-Zellen, Gräben nur in einer Reihe um den Äquator
+  (14.000er-Zellen, 85 %), 6.000–10.000 lang, bis 85 tief. Oberfläche: Fels an Steilhängen (`minecraft:steep`),
+  Gesteinsflecken und dunkle Sandstreifen über Vanillas `minecraft:surface`-Rauschen. Perchlorat liegt an der
+  Oberfläche (Platzierung per Höhenkarte), Bodeneis über `spacers:polar` mit `min_z` 10.000.

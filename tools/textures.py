@@ -1107,6 +1107,52 @@ def core_items():
         (a / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{name}"}}, indent=2) + "\n")
 
 
+def mars():
+    """Mars surface (docs/planeten/mars.md): rust-red dust, dark basalt sand, red-brown basalt, pale layered mudstone, polar ices."""
+    rock("mars_sand", "b5603a", 8, 21, ("9c4e2e", "c9774f"))
+    rock("basalt_sand", "3d3a3a", 6, 22, ("2c2a2a", "565151"))
+    rock("mars_stone", "8a4a33", 8, 23, ("6f3a28", "a35d42"))
+    rock("polar_ice", "dce8ef", 5, 24, ("c4d6e2", "f2f7fa"))
+    rock("dry_ice", "eef3f7", 4, 25, ("ffffff", "d4dee8", "e2ebf2"))
+    rnd = random.Random(26)
+    m = Tex()  # mudstone: thin pale layers
+    for y in range(S):
+        base = rgb(("c4926b", "b07e58", "caa07c", "a8744f")[(y // 3 + (y // 7)) % 4])
+        for x in range(S):
+            d = rnd.randint(-5, 5)
+            m.im.putpixel((x, y), (base[0] + d, base[1] + d, base[2] + d, 255))
+    m.save("block/mars_mudstone")
+    c = Tex()  # cobblestone: rounded stones with dark joints, rows offset
+    c.im = Image.open(OUT / "block/mars_stone.png").convert("RGBA")
+    for row in range(4):
+        y0, off = row * 8, (row % 2) * 5
+        c.rect(0, y0, S - 1, y0, "4f2a1d")
+        for k in range(4):
+            x = (k * 9 + off + rnd.randint(-1, 1)) % S
+            c.rect(x, y0, x, y0 + 7, "4f2a1d")
+            c.px((x + 1) % S, y0 + 1, "b56d50")
+    c.save("block/mars_cobblestone")
+    b = Tex(fill="7d4430")  # bricks
+    for row in range(4):
+        y0, off = row * 8, (row % 2) * 8
+        b.rect(0, y0, S - 1, y0, "4a261a").rect(0, y0 + 1, S - 1, y0 + 1, "96563d")
+        for k in range(2):
+            x = (k * 16 + off) % S
+            b.rect(x, y0, x, y0 + 7, "4a261a")
+    b.save("block/mars_bricks")
+    ore("hematite_ore", "mars_stone", ("3b3b45", "5a5a66", "8a8a99"), 27)
+    ore("olivine_ore", "mars_stone", ("6b8e23", "8fae3a", "4f6b1a"), 28)
+    ore("perchlorate_sand", "mars_sand", ("f2f2e6", "dcdcd0", "ffffff"), 29)
+    g = Tex(fill=None)  # olivine: green gem
+    g.rect(11, 8, 20, 23, "6b8e23").rect(8, 11, 23, 20, "6b8e23").rect(12, 9, 15, 12, "a9c94f").rect(9, 12, 11, 15, "8fae3a")
+    g.rect(19, 19, 22, 20, "4f6b1a").rect(17, 21, 20, 22, "4f6b1a").px(13, 10, "e6f5b0")
+    g.save("item/olivine")
+    q = Tex(fill=None)  # perchlorate: small white crystals
+    for x, y, h in ((9, 14, 9), (14, 10, 13), (19, 13, 10), (12, 18, 6), (21, 19, 5)):
+        q.rect(x, y, x + 2, y + h, "e8e8dc").rect(x, y, x, y + h, "ffffff").rect(x + 2, y + 1, x + 2, y + h, "c4c4b6")
+    q.save("item/perchlorate")
+
+
 if __name__ == "__main__":
     cockpit()
     engine()
@@ -1126,3 +1172,4 @@ if __name__ == "__main__":
     eggs()
     heat_shield()
     core_items()
+    mars()

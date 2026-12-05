@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:mars_lowlands",
+    "spacers:mars_highlands",
+    "spacers:mars_canyon",
+    "spacers:mars_volcano",
+    "spacers:mars_dunes",
+    "spacers:mars_north_cap",
+    "spacers:mars_south_cap"
+  ],
+  "features": [
+    "spacers:ore_hematite",
+    "spacers:ore_perchlorate",
+    "spacers:mars_ground_ice"
+  ],
+  "step": "underground_ores"
+}

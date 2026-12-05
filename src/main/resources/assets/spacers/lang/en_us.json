@@ -108,5 +108,18 @@
   "entity.spacers.shadow_shard": "Shadow Shard",
   "item.spacers.shadow_shard_spawn_egg": "Shadow Shard Spawn Egg",
   "advancements.spacers.eclipse.title": "Eclipse",
-  "advancements.spacers.eclipse.description": "Defeat the Core under the lunar mare"
+  "advancements.spacers.eclipse.description": "Defeat the Core under the lunar mare",
+  "block.spacers.mars_sand": "Mars Sand",
+  "block.spacers.basalt_sand": "Basalt Sand",
+  "block.spacers.mars_stone": "Mars Stone",
+  "block.spacers.mars_cobblestone": "Mars Cobblestone",
+  "block.spacers.mars_bricks": "Mars Bricks",
+  "block.spacers.mars_mudstone": "Mars Mudstone",
+  "block.spacers.polar_ice": "Polar Ice",
+  "block.spacers.dry_ice": "Dry Ice",
+  "block.spacers.hematite_ore": "Hematite Ore",
+  "block.spacers.olivine_ore": "Olivine Ore",
+  "block.spacers.perchlorate_sand": "Perchlorate Sand",
+  "item.spacers.olivine": "Olivine",
+  "item.spacers.perchlorate": "Perchlorate"
 }

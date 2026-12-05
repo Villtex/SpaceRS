@@ -3,10 +3,10 @@ name: planet-datapack
 description: Beim Bauen eines landbaren Himmelskörpers von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper am Himmel), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 10, Mond)
+# Landbaren Himmelskörper bauen (Stand Teil 13a, Mond und Mars)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
-`space-dimensions`. Vorlage für alles hier: der Mond (`data/spacers/**/moon*`, `worldgen/**/moon*`).
+`space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
 
 ## Dateien je Körper
 
@@ -43,6 +43,33 @@ Vanilla-Vorlagen: `unzip -q -o /root/.gradle/caches/neoformruntime/artifacts/min
   `domainAxes()` = `AXIS_X | AXIS_Z` für 2D, `codec()` = `MapCodec.unit(...)`. Registrieren:
   `DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, MODID)`. Seed: `context.createRandom(id).nextLong()`.
   Die Mathematik in eine Klasse ohne Minecraft-Importe legen (JUnit, sonst `NoClassDefFoundError`).
+
+## Gelände als Höhenfeld in Java (Mars, Teil 13a)
+
+Für feste Formen (Vulkane, Gräben, Tafelberge, Polkappen) die ganze Höhe in einer reinen Java-Klasse rechnen
+(`world/MarsTerrain`: eigenes Wertrauschen + Zellen mit je höchstens einer Form, SplitMix-Hash, JUnit) und über eine
+Enum-Dichtefunktion mit zwei Konstanten ausgeben (`world/MarsDensity`: `HEIGHT`, `REGION`, je ein `MapCodec.unit`,
+zweimal registriert). Router: `chunk_surface_level` und `final_density` aus der Höhe, `continents` = Gebietscode / 10;
+Biomquelle `multi_noise` mit `continentalness [k/10 − 0,05, k/10 + 0,05]` je Gebiet.
+- **Nahtfrei:** Jede Form muss samt Rand in ihrer Zelle bleiben (Mitte mit Abstand ≥ Reichweite vom Zellrand), sonst
+  Kanten an Zellgrenzen. Formen, die über mehrere Zellen reichen, über die 3×3 Nachbarzellen summieren.
+- **Vorher als Karte ansehen:** kleine Java-Klasse im Scratchpad gegen `build/classes/java/main` (JDK 25 aus
+  `/root/.gradle/jdks/*/bin`, das System-`java` ist zu alt), Höhe schattiert + Gebiet eingefärbt als PNG → schneller als
+  jeder Client-Test. Maßstab: 50 Blöcke/Pixel für den ganzen Körper, 4–7 für eine Form.
+- Höhe am Server je Säule: Binärsuche mit `execute in spacers:<id> if block x y z minecraft:air` über eine offene
+  RCON-Verbindung (`tools/rcon.py` als Modul, `packet(sock, id, 2, cmd)[1]`), nach `forceload add` ein paar Sekunden
+  warten, sonst „No blocks were filled“/Luft.
+
+## Oberflächenregeln (26.3, javap-geprüft)
+
+Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder ein Biom), `minecraft:y_above`
+(`anchor {absolute}`, `surface_depth_multiplier`, `add_stone_depth`), `minecraft:not` (`invert`),
+`minecraft:steep` (ohne Felder; Fels an Steilhängen), `minecraft:noise_threshold` (`noise` z. B. `minecraft:surface`,
+`min_threshold`, `max_threshold`, `is_3d`). Gesteinsbänder (Schluchtwände, Polschichten): Folge aus
+`y_above y+dicke → andere`, `y_above y → Bandblock` je Band, per Skript erzeugt. Vanilla-Höhlen: Biom
+`"carvers": ["minecraft:cave"]` reicht (schnitzt auch eigene Blöcke).
+- Erz nur an der Oberfläche (dünne Sandschicht): Platzierung `minecraft:heightmap` (`WORLD_SURFACE_WG`) statt
+  `height_range`. Eigener Pol-Filter: `spacers:polar` mit `min_z`.
 
 ## Erze und Features (Teil 12c)
 

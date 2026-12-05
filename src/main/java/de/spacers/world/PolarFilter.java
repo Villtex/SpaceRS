@@ -1,5 +1,6 @@
 package de.spacers.world;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
@@ -7,18 +8,18 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 
-/** Placement filter {@code spacers:polar}: only in the polar regions of a body (|z| beyond the arrival latitudes, docs/planeten/mond.md). */
+/** Placement filter {@code spacers:polar}: only where |z| is beyond {@code min_z} (default: the moon's polar ice, docs/planeten/mond.md; Mars ground ice uses 10,000). */
 public final class PolarFilter implements PlacementFilter {
-    public static final PolarFilter INSTANCE = new PolarFilter();
-    public static final MapCodec<PolarFilter> CODEC = MapCodec.unit(INSTANCE);
-    /** Half the moon's z range of latitudes (circumference / 4). shortcut: the moon's value; read it from the body when a second landable body gets ice. */
-    static final int POLE_Z = 7_500;
+    public static final MapCodec<PolarFilter> CODEC = Codec.INT.optionalFieldOf("min_z", 7_500).xmap(PolarFilter::new, f -> f.minZ);
+    private final int minZ;
 
-    private PolarFilter() {}
+    private PolarFilter(int minZ) {
+        this.minZ = minZ;
+    }
 
     @Override
     public boolean shouldPlace(PlacementContext ctx, RandomSource random, BlockPos pos) {
-        return Math.abs(pos.getZ()) > POLE_Z;
+        return Math.abs(pos.getZ()) > minZ;
     }
 
     @Override

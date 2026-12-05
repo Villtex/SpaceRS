@@ -30,6 +30,7 @@ import de.spacers.world.SeleniteBlock;
 import de.spacers.world.CraterDensity;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
+import de.spacers.world.MarsDensity;
 import de.spacers.world.PolarFilter;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -53,7 +54,9 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -121,6 +124,32 @@ public final class Content {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.6f).sound(SoundType.SAND));
     public static final DeferredBlock<Block> MOON_ICE = BLOCKS.registerSimpleBlock("moon_ice",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(1.5f).requiresCorrectToolForDrops());
+    // mars surface and resources (docs/planeten/mars.md, Teil 13a)
+    public static final DeferredBlock<ColoredFallingBlock> MARS_SAND = BLOCKS.registerBlock("mars_sand", p -> new ColoredFallingBlock(new ColorRGBA(0xFFB5603A), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SAND).mapColor(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<ColoredFallingBlock> BASALT_SAND = BLOCKS.registerBlock("basalt_sand", p -> new ColoredFallingBlock(new ColorRGBA(0xFF3D3A3A), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<Block> MARS_STONE = BLOCKS.registerSimpleBlock("mars_stone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_RED));
+    public static final DeferredBlock<Block> MARS_COBBLESTONE = BLOCKS.registerSimpleBlock("mars_cobblestone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).mapColor(MapColor.TERRACOTTA_RED));
+    public static final DeferredBlock<Block> MARS_BRICKS = BLOCKS.registerSimpleBlock("mars_bricks",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.TERRACOTTA_RED));
+    public static final DeferredBlock<Block> MARS_MUDSTONE = BLOCKS.registerSimpleBlock("mars_mudstone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_YELLOW).strength(1.2f, 4));
+    public static final DeferredBlock<Block> POLAR_ICE = BLOCKS.registerSimpleBlock("polar_ice",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_ICE).strength(1.5f).requiresCorrectToolForDrops());
+    /** Frozen CO2: sublimates when broken (no drops), never melts. */
+    public static final DeferredBlock<Block> DRY_ICE = BLOCKS.registerSimpleBlock("dry_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.8f).sound(SoundType.SNOW).noLootTable());
+    public static final DeferredBlock<DropExperienceBlock> HEMATITE_ORE = BLOCKS.registerBlock("hematite_ore",
+            p -> new DropExperienceBlock(ConstantInt.of(0), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).mapColor(MapColor.TERRACOTTA_RED));
+    public static final DeferredBlock<DropExperienceBlock> OLIVINE_ORE = BLOCKS.registerBlock("olivine_ore",
+            p -> new DropExperienceBlock(UniformInt.of(2, 5), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.EMERALD_ORE).mapColor(MapColor.TERRACOTTA_RED));
+    public static final DeferredBlock<DropExperienceBlock> PERCHLORATE_SAND = BLOCKS.registerBlock("perchlorate_sand",
+            p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SAND).mapColor(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
+    public static final DeferredItem<Item> PERCHLORATE = ITEMS.registerSimpleItem("perchlorate");
     // lava tube dungeon (docs/planeten/mond-dungeon.md, Teil 12b)
     public static final DeferredBlock<SeleniteBlock> SELENITE = BLOCKS.registerBlock("selenite", SeleniteBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f).sound(SoundType.AMETHYST)
@@ -212,6 +241,17 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(CORE_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(SEAL_BASALT);
         ITEMS.registerSimpleBlockItem(CHAMBER_BASALT);
+        ITEMS.registerSimpleBlockItem(MARS_SAND);
+        ITEMS.registerSimpleBlockItem(BASALT_SAND);
+        ITEMS.registerSimpleBlockItem(MARS_STONE);
+        ITEMS.registerSimpleBlockItem(MARS_COBBLESTONE);
+        ITEMS.registerSimpleBlockItem(MARS_BRICKS);
+        ITEMS.registerSimpleBlockItem(MARS_MUDSTONE);
+        ITEMS.registerSimpleBlockItem(POLAR_ICE);
+        ITEMS.registerSimpleBlockItem(DRY_ICE);
+        ITEMS.registerSimpleBlockItem(HEMATITE_ORE);
+        ITEMS.registerSimpleBlockItem(OLIVINE_ORE);
+        ITEMS.registerSimpleBlockItem(PERCHLORATE_SAND);
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK_BE = BLOCK_ENTITIES.register("fuel_tank",
@@ -271,6 +311,8 @@ public final class Content {
 
     static {
         DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
+        DENSITY_FUNCTIONS.register("mars_height", () -> MarsDensity.HEIGHT_CODEC);
+        DENSITY_FUNCTIONS.register("mars_region", () -> MarsDensity.REGION_CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
         LavaTube.MOBS = List.of(REGOLITH_MITE, BASALT_GUARDIAN, SELENITE_WISP, DUST_WRAITH);

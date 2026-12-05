@@ -1,0 +1,321 @@
+package de.spacers.world;
+
+/**
+ * Mars terrain as a height field in blocks plus a region code for the biomes (docs/planeten/mars.md, "Gelände"):
+ * lowland north / highland south with mesas along the boundary, weathered rampart craters, rift canyons with stepped
+ * walls, shield volcanoes with calderas and pit chains, dune fields, scalloped mid latitudes and two polar caps.
+ * North is -z. Pure math, so it is testable without Minecraft classes.
+ */
+public final class MarsTerrain {
+    /** Region codes, also the biome parameter (continentalness = code / 10). */
+    public static final int LOWLANDS = 0, HIGHLANDS = 1, CANYON = 2, VOLCANO = 3, DUNES = 4, NORTH_CAP = 5, SOUTH_CAP = 6;
+    static final double LOW = 62, HIGH = 100;
+    /** Polar caps start here (|z|), the map ends at 17,500; mid-latitude scallops and ground ice from MID_Z. */
+    static final double CAP_Z = 15_000, MID_Z = 10_000;
+    static final double CANYON_CELL = 14_000, VOLCANO_CELL = 10_000;
+    /** Lowest and highest possible height, for the density function's range. */
+    public static final float MIN = -64, MAX = 320;
+
+    private MarsTerrain() {}
+
+    public static double height(int x, int z, long salt) {
+        return sample(x, z, salt, false);
+    }
+
+    public static int region(int x, int z, long salt) {
+        return (int) sample(x, z, salt, true);
+    }
+
+    private static double sample(double x, double z, long salt, boolean wantRegion) {
+        // hemispheric dichotomy: b < 0 lowland, b > 0 highland, boundary wanders around z = 0
+        double b = z + 1500 * fbm(x / 6000, z / 6000, 3, salt ^ 1);
+        double t = smooth(100, 400, b);
+        double low = LOW + 3 * fbm(x / 500, z / 500, 3, salt ^ 2);
+        double high = HIGH + 16 * fbm(x / 400, z / 400, 4, salt ^ 3) + 10 * fbm(x / 2500, z / 2500, 2, salt ^ 4);
+        double h = low + (high - low) * t;
+        double mesa = mesas(x, z, b, salt);
+        h = Math.max(h, low + (high - low) * mesa);
+        boolean highland = h > (LOW + HIGH) / 2;
+
+        // polar caps (z beyond +-CAP_Z, edge wobbles)
+        double zc = z + 300 * fbm(x / 1200, 0.5, 2, salt ^ 5);
+        double north = smooth(-CAP_Z, -CAP_Z - 700, zc), south = smooth(CAP_Z, CAP_Z + 500, zc);
+
+        double[] v = volcano(x, z, salt), c = canyon(x, z, salt);
+        h += v[0] - c[0];
+        double volcanoMask = v[1], canyonMask = c[1];
+
+        double craterAmount = (1 - volcanoMask) * (1 - north) * (1 - south);
+        if (craterAmount > 0) h += craterAmount * craters(x, z, salt, 0.35 + 0.65 * t);
+
+        // dune fields: patches in the lowland plus a belt in front of the north cap (Olympia Undae)
+        double belt = smooth(-12_800, -13_400, zc) * (1 - smooth(-14_600, -15_000, zc));
+        double dunes = Math.max(smooth(0.4, 0.55, fbm(x / 1800, z / 1800, 2, salt ^ 6)) * (1 - t), belt)
+                * (1 - volcanoMask) * (1 - canyonMask) * (1 - north);
+        if (dunes > 0) h += dunes * dunes(x, z, salt);
+
+        double mid = smooth(MID_Z, MID_Z + 600, Math.abs(zc)) * (1 - smooth(CAP_Z - 600, CAP_Z, Math.abs(zc)));
+        if (mid > 0) h -= mid * (1 - volcanoMask) * pits(x, z, 40, 0.4, 6, 16, 2.5, 4, salt ^ 7);
+
+        if (north > 0) h += north * (40 - troughs(x, z, salt));
+        if (south > 0) h += south * (20 - pits(x, z, 30, 0.5, 5, 12, 3, 1.5, salt ^ 8));
+
+        if (!wantRegion) return Math.max(MIN + 8, Math.min(MAX - 4, h));
+        if (north > 0.5) return NORTH_CAP;
+        if (south > 0.5) return SOUTH_CAP;
+        if (volcanoMask > 0.5) return VOLCANO;
+        if (canyonMask > 0.5) return CANYON;
+        if (dunes > 0.5) return DUNES;
+        return highland ? HIGHLANDS : LOWLANDS;
+    }
+
+    /** Fretted terrain: flat-topped mesas with steep sides in a band along the dichotomy boundary; 0..1 of the highland step. */
+    static double mesas(double x, double z, double b, long salt) {
+        if (b < -900 || b > 450) return 0;
+        double p = smooth(-800, 300, b); // chance of a mesa per cell
+        double cell = 140, best = 0, wobble = 18 * fbm(x / 40, z / 40, 2, salt ^ 9);
+        int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
+        for (int i = cx - 1; i <= cx + 1; i++) {
+            for (int k = cz - 1; k <= cz + 1; k++) {
+                long s = hash(salt ^ 0x51ED, i, k);
+                if (unit(s) >= p) continue;
+                double px = (i + 0.3 + 0.4 * unit(s = mix(s))) * cell, pz = (k + 0.3 + 0.4 * unit(s = mix(s))) * cell;
+                double r = cell * (0.45 + 0.35 * unit(mix(s)));
+                double d = Math.hypot(x - px, z - pz) + wobble;
+                best = Math.max(best, clamp((r - d) / 6));
+            }
+        }
+        return best;
+    }
+
+    /** {height to add, mask}: one shield volcano per cell, the first and largest near the origin. */
+    static double[] volcano(double x, double z, long salt) {
+        int i = (int) Math.floor(x / VOLCANO_CELL), k = (int) Math.floor(z / VOLCANO_CELL);
+        long s = hash(salt ^ 0x7015, i, k);
+        double px, pz, r;
+        if (i == 0 && k == 0) {
+            px = 3500; pz = 3500; r = 2800;
+        } else {
+            if (unit(s) > 0.35) return new double[] {0, 0}; // few giants, as on Mars
+            px = (i + 0.3 + 0.4 * unit(s = mix(s))) * VOLCANO_CELL;
+            pz = (k + 0.3 + 0.4 * unit(s = mix(s))) * VOLCANO_CELL;
+            r = 1200 + 1400 * unit(s = mix(s));
+        }
+        if (Math.abs(pz) > MID_Z) return new double[] {0, 0}; // none in the high latitudes
+        double top = 200 * r / 2800, cliff = 0.2 * top;
+        double dx = x - px, dz = z - pz, dist = Math.hypot(dx, dz);
+        double angle = Math.atan2(dz, dx);
+        double edge = r * (1 + 0.08 * fbm(Math.cos(angle) * 3, Math.sin(angle) * 3, 2, s ^ 1)); // irregular outline
+        if (dist > edge + 12) return new double[] {0, 0};
+        double h;
+        if (dist > edge) {
+            h = cliff * (edge + 12 - dist) / 12; // the scarp at the foot (Olympus Rupes)
+        } else {
+            double q = dist / edge;
+            h = cliff + (top - cliff) * 0.5 * (1 + Math.cos(Math.PI * q));
+            // lava channels: ridged radial texture on the flanks
+            double n = fbm(angle * edge / 60, dist / 250, 2, s ^ 2);
+            h += 3 * (1 - Math.abs(n)) * (1 - Math.abs(n)) * smooth(0.1, 0.3, q);
+            h -= calderas(dx, dz, r, top, s);
+            h -= pitChains(dx, dz, dist, angle, r, s);
+        }
+        return new double[] {h, dist < edge ? 1 : 0};
+    }
+
+    /** Two to four overlapping summit calderas with steep walls, each with its own floor depth. */
+    static double calderas(double dx, double dz, double r, double top, long s) {
+        int n = 2 + (int) (3 * unit(s = mix(s ^ 3)));
+        double cut = 0;
+        for (int j = 0; j < n; j++) {
+            double ox = (unit(s = mix(s)) - 0.5) * 0.12 * r, oz = (unit(s = mix(s)) - 0.5) * 0.12 * r;
+            double rc = r * (0.04 + 0.05 * unit(s = mix(s)));
+            double depth = Math.min(30, top * (0.08 + 0.07 * unit(s = mix(s))));
+            cut = Math.max(cut, depth * clamp((rc - Math.hypot(dx - ox, dz - oz)) / 6));
+        }
+        return cut;
+    }
+
+    /** Lines of deep round pits on the flanks, running down from the summit (collapsed lava tubes, Arsia Mons). */
+    static double pitChains(double dx, double dz, double dist, double angle, double r, long s) {
+        double cut = 0;
+        for (int j = 0; j < 3; j++) {
+            double a = 2 * Math.PI * unit(s = mix(s ^ (17 + j)));
+            double along = dx * Math.cos(a) + dz * Math.sin(a), across = -dx * Math.sin(a) + dz * Math.cos(a);
+            if (Math.abs(across) > 14 || along < 0.3 * r || along > 0.8 * r) continue;
+            long ps = mix(s ^ (long) Math.floor(along / 60));
+            if (unit(ps) > 0.7) continue;
+            double centre = (Math.floor(along / 60) + 0.5) * 60, rp = 5 + 5 * unit(mix(ps));
+            double d = Math.hypot(along - centre, across);
+            cut = Math.max(cut, (25 + 15 * unit(mix(ps ^ 1))) * clamp((rp - d) / 1.5));
+        }
+        return cut;
+    }
+
+    /** {depth to subtract, mask}: in a row along the equator, per cell at most one long east-west rift (with a shorter parallel companion, like Ius and Tithonium Chasma). */
+    static double[] canyon(double x, double z, long salt) {
+        int i = (int) Math.floor(x / CANYON_CELL), k = (int) Math.floor((z + CANYON_CELL / 2) / CANYON_CELL);
+        if (k != 0) return new double[] {0, 0};
+        long s = hash(salt ^ 0xCA1, i, k);
+        if (unit(s) > 0.85) return new double[] {0, 0};
+        double len = 6000 + 4000 * unit(s = mix(s)), half = 200 + 200 * unit(s = mix(s)), depth = 65 + 20 * unit(s = mix(s));
+        double a = (unit(s = mix(s)) - 0.5) * 0.5; // within ~15 degrees of east-west
+        double margin = len / 2 + half + 200;
+        double px = i * CANYON_CELL + margin + (CANYON_CELL - 2 * margin) * unit(s = mix(s));
+        double pz = (unit(s = mix(s)) - 0.5) * 0.4 * CANYON_CELL;
+        double dx = x - px, dz = z - pz;
+        double u = dx * Math.cos(a) + dz * Math.sin(a), v = -dx * Math.sin(a) + dz * Math.cos(a);
+        if (Math.abs(u) > len / 2) return new double[] {0, 0};
+        double side = unit(mix(s ^ 5)) < 0.5 ? -1 : 1, shift = (unit(mix(s ^ 6)) - 0.5) * 0.4 * len;
+        double[] main = chasma(u, v, len, half, depth, s);
+        double[] companion = chasma(u - shift, v - side * (2.6 * half + 150), 0.55 * len, 0.7 * half, 0.8 * depth, mix(s ^ 7));
+        return main[0] >= companion[0] ? main : companion;
+    }
+
+    /** One rift in its own frame (u along, v across): stepped walls, landslide fans, a layered mound on the floor. */
+    static double[] chasma(double u, double v, double len, double half, double depth, long s) {
+        if (Math.abs(u) > len / 2 || Math.abs(v) > 2 * half + 200) return new double[] {0, 0};
+        v -= 120 * fbm(u / 1500, 0.5, 2, s ^ 1);
+        double width = half * Math.sqrt(Math.max(0, 1 - Math.pow(2 * u / len, 4))) * (1 + 0.25 * fbm(u / 400, 1.5, 2, s ^ 2));
+        if (width <= 1) return new double[] {0, 0};
+        double q = Math.abs(v) / width;
+        if (q >= 1) return new double[] {0, 0};
+        double d = depth * smooth(1, 0.55, q);
+        double step = 12; // stepped walls: flat benches, steep risers
+        d = step * (Math.floor(d / step) + smooth(0.6, 1, d / step - Math.floor(d / step)));
+        // landslide fans at the foot of the walls
+        long fs = mix(s ^ (long) Math.floor(u / 400));
+        if (unit(fs) < 0.5) {
+            double side = unit(mix(fs)) < 0.5 ? -1 : 1, centre = (Math.floor(u / 400) + 0.5) * 400;
+            double lobe = Math.exp(-Math.pow((u - centre) / 90, 2));
+            if (v * side > 0) d -= depth * 0.35 * lobe * smooth(0.15, 0.6, q) * smooth(1, 0.8, q);
+        }
+        // a layered mound on the floor (like Mount Sharp)
+        double mu = (unit(mix(s ^ 9)) - 0.5) * 0.5 * len;
+        double mound = 1 - Math.pow((u - mu) / (0.12 * len), 2) - Math.pow(v / (0.35 * half), 2);
+        if (mound > 0) d -= depth * 0.55 * Math.sqrt(mound);
+        return new double[] {Math.max(0, d), q < 0.9 ? 1 : 0};
+    }
+
+    /** Weathered craters: shallow (depth ~ diameter / 10), filled floors, central peaks in big ones, rampart ejecta. */
+    static double craters(double x, double z, long salt, double density) {
+        double[][] layers = {{64, 0.35, 4, 14}, {256, 0.3, 14, 45}, {1024, 0.3, 45, 180}, {3000, 0.3, 180, 450}};
+        double h = 0;
+        for (int layer = 0; layer < layers.length; layer++) {
+            double[] l = layers[layer];
+            double cell = l[0];
+            int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
+            for (int i = cx - 1; i <= cx + 1; i++) {
+                for (int k = cz - 1; k <= cz + 1; k++) {
+                    long s = hash(salt ^ (0xC2A7 + layer), i, k);
+                    if (unit(s) >= l[1] * density) continue;
+                    double px = (i + unit(s = mix(s))) * cell, pz = (k + unit(s = mix(s))) * cell;
+                    double r = l[2] + (l[3] - l[2]) * Math.pow(unit(s = mix(s)), 2);
+                    if (Math.abs(x - px) > 2 * r || Math.abs(z - pz) > 2 * r) continue;
+                    boolean rampart = unit(mix(s)) < 0.6;
+                    h += r * crater(Math.hypot(x - px, z - pz) / r, r, rampart);
+                }
+            }
+        }
+        return h;
+    }
+
+    /** Height of a crater of radius 1 at distance t (radius r in blocks only decides the central peak). */
+    static double crater(double t, double r, boolean rampart) {
+        if (t >= 2) return 0;
+        if (t >= 1) {
+            double rim = 0.06 * (2 - t) * (2 - t);
+            // rampart ejecta: a flat lobe out to ~1.7 r ending in a low ridge
+            return rampart ? Math.max(rim, 0.035 * smooth(1.85, 1.65, t)) : rim;
+        }
+        double bowl = Math.max(0.2 * (t * t - 1), -0.2 * 0.6) + 0.06 * t * t * t * t;
+        if (r > 40) bowl += 0.1 * smooth(0.18, 0, t); // central peak
+        return bowl;
+    }
+
+    /** Transverse dunes across an east wind: gentle stoss side, steep lee side, crests broken up by noise. */
+    static double dunes(double x, double z, long salt) {
+        double p = (x + 60 * fbm(z / 300, x / 300, 2, salt ^ 10)) / 45;
+        double f = p - Math.floor(p);
+        double shape = f < 0.75 ? f / 0.75 : (1 - f) / 0.25;
+        double amp = 7 * smooth(-0.3, 0.3, fbm(x / 160, z / 90, 2, salt ^ 11));
+        return amp * shape * shape * (3 - 2 * shape);
+    }
+
+    /** North cap troughs: curved bands, steep on the equator side, gentle on the pole side, up to 14 blocks deep. */
+    static double troughs(double x, double z, long salt) {
+        double q = (z + 500 * Math.sin(x / 2300 + 2 * fbm(x / 4000, 0.5, 2, salt ^ 12))) / 900;
+        double f = q - Math.floor(q);
+        double cut = f < 0.06 ? f / 0.06 : f < 0.3 ? 1 - (f - 0.06) / 0.24 : 0;
+        return 14 * cut * smooth(-0.4, 0.2, fbm(x / 1500, z / 1500, 2, salt ^ 13));
+    }
+
+    /** Round pits with a flat floor: cell size, chance, radius range, depth and wall width in blocks. */
+    static double pits(double x, double z, double cell, double chance, double rMin, double rMax, double depth, double wall, long salt) {
+        int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
+        double cut = 0;
+        for (int i = cx - 1; i <= cx + 1; i++) {
+            for (int k = cz - 1; k <= cz + 1; k++) {
+                long s = hash(salt, i, k);
+                if (unit(s) >= chance) continue;
+                double px = (i + unit(s = mix(s))) * cell, pz = (k + unit(s = mix(s))) * cell;
+                double r = rMin + (rMax - rMin) * unit(mix(s));
+                cut = Math.max(cut, depth * clamp((r - Math.hypot(x - px, z - pz)) / wall));
+            }
+        }
+        return cut;
+    }
+
+    /** Fractal value noise in about -1..1. */
+    static double fbm(double x, double z, int octaves, long salt) {
+        double sum = 0, amp = 1, norm = 0;
+        for (int o = 0; o < octaves; o++) {
+            sum += amp * noise(x, z, salt + o);
+            norm += amp;
+            amp *= 0.5;
+            x *= 2.03;
+            z *= 2.03;
+        }
+        return sum / norm;
+    }
+
+    static double noise(double x, double z, long salt) {
+        int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
+        double fx = fade(x - ix), fz = fade(z - iz);
+        double a = lattice(salt, ix, iz), b = lattice(salt, ix + 1, iz);
+        double c = lattice(salt, ix, iz + 1), d = lattice(salt, ix + 1, iz + 1);
+        return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+    }
+
+    private static double lattice(long salt, int x, int z) {
+        return unit(hash(salt, x, z)) * 2 - 1;
+    }
+
+    private static double fade(double t) {
+        return t * t * t * (t * (t * 6 - 15) + 10);
+    }
+
+    /** 0 at a, 1 at b (either order), smooth in between. */
+    static double smooth(double a, double b, double x) {
+        double t = clamp((x - a) / (b - a));
+        return t * t * (3 - 2 * t);
+    }
+
+    private static double clamp(double t) {
+        return t < 0 ? 0 : t > 1 ? 1 : t;
+    }
+
+    private static long hash(long salt, long i, long k) {
+        return mix(salt ^ i * 0x9E3779B97F4A7C15L ^ k * 0xC2B2AE3D27D4EB4FL);
+    }
+
+    /** SplitMix64 finaliser (as in {@link Craters}). */
+    private static long mix(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
+    private static double unit(long s) {
+        return (s >>> 11) * 0x1.0p-53;
+    }
+}

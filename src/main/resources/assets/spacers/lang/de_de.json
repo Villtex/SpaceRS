@@ -108,5 +108,18 @@
   "entity.spacers.shadow_shard": "Schattensplitter",
   "item.spacers.shadow_shard_spawn_egg": "Schattensplitter-Spawn-Ei",
   "advancements.spacers.eclipse.title": "Finsternis",
-  "advancements.spacers.eclipse.description": "Besiege den Kern unter dem Mondmeer"
+  "advancements.spacers.eclipse.description": "Besiege den Kern unter dem Mondmeer",
+  "block.spacers.mars_sand": "Marssand",
+  "block.spacers.basalt_sand": "Basaltsand",
+  "block.spacers.mars_stone": "Marsgestein",
+  "block.spacers.mars_cobblestone": "Mars-Bruchstein",
+  "block.spacers.mars_bricks": "Mars-Ziegel",
+  "block.spacers.mars_mudstone": "Marston",
+  "block.spacers.polar_ice": "Polareis",
+  "block.spacers.dry_ice": "Trockeneis",
+  "block.spacers.hematite_ore": "Hämatit-Erz",
+  "block.spacers.olivine_ore": "Olivin-Erz",
+  "block.spacers.perchlorate_sand": "Perchlorat-Sand",
+  "item.spacers.olivine": "Olivin",
+  "item.spacers.perchlorate": "Perchlorat"
 }

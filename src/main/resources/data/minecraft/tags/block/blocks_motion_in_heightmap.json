@@ -24,6 +24,17 @@
     "spacers:selenite",
     "spacers:seal_basalt",
     "spacers:chamber_basalt",
-    "spacers:heat_shield"
+    "spacers:heat_shield",
+    "spacers:mars_sand",
+    "spacers:basalt_sand",
+    "spacers:mars_stone",
+    "spacers:mars_cobblestone",
+    "spacers:mars_bricks",
+    "spacers:mars_mudstone",
+    "spacers:polar_ice",
+    "spacers:dry_ice",
+    "spacers:hematite_ore",
+    "spacers:olivine_ore",
+    "spacers:perchlorate_sand"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "spacers:mars_volcano",
+  "features": [
+    "spacers:ore_olivine"
+  ],
+  "step": "underground_ores"
+}

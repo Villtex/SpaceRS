@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 16,
+  "targets": [
+    {
+      "state": "spacers:polar_ice",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "spacers:mars_stone"
+      }
+    },
+    {
+      "state": "spacers:polar_ice",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "spacers:mars_sand"
+      }
+    }
+  ]
+}

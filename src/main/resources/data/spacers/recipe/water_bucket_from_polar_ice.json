@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "spacers:polar_ice",
+    "minecraft:bucket"
+  ],
+  "result": {
+    "id": "minecraft:water_bucket"
+  }
+}

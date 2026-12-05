@@ -252,3 +252,15 @@ Nach Thema; erledigte Punkte löschen.
   ausgehen; dann ist der nächste Dungeon der aus `random_spread`.
 - Siegelwand: wer sie mit Befehlen nachbaut, bekommt keine wachende Wand (nur die generierte hat den geplanten Tick).
 
+
+## Mars-Gelände (Teil 13a)
+
+- Weitere Landformen aus der Recherche, bewusst weggelassen: Windrücken („Yardangs“, Medusae Fossae), Abflusskanäle
+  mit Stromlinien-Inseln (Kasei Valles), Chaos-Gelände am Ostende der Schluchten, Schuttfächer auf Eis („lobate
+  debris aprons“), Hellas-großes Einschlagbecken, Chasma Boreale in der Nordkappe.
+- Die Grubenketten auf den Vulkanflanken sind nur Schächte (Höhenfeld); die Lavaröhren darunter und die Lava am Grund
+  kommen mit den Kreaturen (Teil 13c).
+- Dünen nur als Querdünen; echte Barchane (Sicheln) wären eine eigene Zellen-Form.
+- Mars-Gelände liegt als Höhenfeld in Java (`world/MarsTerrain`), keine Überhänge außer den Vanilla-Höhlen.
+- Polkappen-Temperatur (−120 °C laut Steckbrief) wirkt noch nicht: `Heat` kennt je Körper nur Tag/Nacht.
+- Anflug auf den Mars mit einem Schiff nicht eigens geprüft (gleicher Weg wie beim Mond über `celestial_body`).

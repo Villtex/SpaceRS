@@ -1,7 +1,7 @@
 # Steckbrief: Mars
 
-Status: **Entwurf für Teil 13a, wartet auf Freigabe** (vorgeschlagen 04.12.2026). Als sichtbarer Körper freigegeben
-(Nutzer, 04.12.2026, Teil 9) – Lage, Umlauf und Farbe unten unverändert. Offene Wahlen: Abschnitt „Zu entscheiden“.
+Status: **freigegeben** (Nutzer, 05.12.2026, Teil 13; Entscheidungen unten). Gelände auf Wunsch des Nutzers nach
+Recherche zum echten Mars ausgearbeitet (05.12.2026). Kreaturen: eigener Entwurf, wartet auf Freigabe (Teil 13c).
 
 Der Mars ist der zweite landbare Körper und das Ziel von M6: eine rote, kalte Wüste mit dünner Luft, Schluchten, einem
 Riesenvulkan und Eiskappen. Anders als der Mond hat er eine (dünne) Atmosphäre, Wetter (Staubstürme) und eigene
@@ -22,21 +22,57 @@ Rohstoffe für die nächste Stufe.
 
 ## Gelände
 
-Vanillas Rauschgenerator wie beim Mond, Krater mit `spacers:craters` (weniger und flacher als auf dem Mond, verwittert).
+Nachgebaut nach der Recherche vom 05.12.2026 (Quellen unten). Höhen sind gestaucht: echte Kilometer werden zu
+Blöcken so, dass der höchste Vulkan die Bauhöhe erreicht. Gelände als Höhenfeld in Java (`world/MarsTerrain`, rein
+rechnerisch, mit JUnit), dazu Vanilla-Höhlen. Nord = −z, wie auf der Erde.
 
-- **Rote Ebenen** (Hauptbiom): sanft wellig um y 70, rötlicher Marssand über Marsgestein, verstreute Felsbrocken,
-  wenige mittlere Krater.
-- **Hochland** (Süden, z > 0): y 80–140, rauer, dichter verkratert, dunkleres Gestein.
-- **Schluchten**: wenige sehr lange, bis 80 Blöcke tiefe Canyons mit Stufenwänden (eigene Dichtefunktion, wie
-  Krater ein Raster mit höchstens einer Schlucht je großer Zelle).
-- **Vulkan**: ein Schildvulkan je 10.000 × 10.000 Blöcke, flach ansteigend bis an die Bauhöhe (y ≈ 300) mit
-  Gipfelkrater; der erste nahe am Nullpunkt, damit man ihn findet.
-- **Polkappen** (|z| > 15.000): Wassereis-Schichten unter Trockeneis-Reif (Trockeneis = neuer Block, verdampft bei
-  Abbau, nicht schmelzbar).
-- Schichten: oben 1–3 Blöcke **Marssand** (fällt wie Sand), darunter **Marsgestein**, in Ebenen gelegentlich alte,
-  trockene Flussrinnen aus **Marston**-Lagen. Höhlen: wenige, flache Vanilla-artige Höhlen (der Mond hat keine). Kein
-  flüssiges Wasser, keine Pflanzen.
-- Neue Blöcke: Marssand, Marsgestein (mit Bruchstein und Ziegeln), Marston, Trockeneis (Texturen `spacers-style`).
+- **Zweiteilung (Dichotomie):** Der Norden ist glattes Tiefland (echt 3–6 km tiefer), der Süden altes, dicht
+  verkratertes Hochland. Im Spiel: **Tiefland** (z < 0, um y 62, sehr flach, wenige verwitterte Krater, kleine
+  Windrippen) und **Hochland** (z > 0, y 90–130, rau, viele Krater). Die Grenze schlängelt sich um z ≈ 0.
+- **Tafelberge an der Grenze** (echt: „fretted terrain“, Chaos-Gelände): In einem Streifen von ≈ 600 Blöcken bricht
+  das Hochland in flache Tafelberge mit Steilwänden auf, dazwischen Tiefland-Täler.
+- **Krater:** Hochland dicht, Tiefland spärlich. Verwittert (flacher als auf dem Mond: Tiefe ≈ 1/10 des Durchmessers,
+  Böden aufgefüllt), große Krater mit Zentralberg, viele mit **Wallauswurf** (echt: „rampart craters“, fließender
+  Auswurf mit flachem Lappenrand außerhalb des Walls).
+- **Schluchten** (echt: Valles Marineris, Grabenbruch, bis 7–8 km tief): wenige sehr lange Gräben in Ost-West-Richtung
+  (je Zelle 9.000 × 9.000 höchstens einer), 2.000–5.000 Blöcke lang, 150–400 breit, bis 80 Blöcke tief.
+  **Stufenwände** aus wechselnden Gesteinsschichten (Marsgestein, Marston), Rutschungsfächer am Wandfuß, am Boden
+  Schichtberge (echt: Mt. Sharp, geschichtete Ablagerungen), Dünen aus dunklem Sand.
+- **Schildvulkane** (echt: Olympus Mons, 22 km hoch, 600 km breit, Flanken nur ≈ 5 % steil, außen bis 8 km hohe
+  Steilwand, Gipfel aus mehreren ineinandergreifenden Calderen, bis 3 km tief): je Zelle 10.000 × 10.000 einer, der
+  erste nahe am Nullpunkt und der größte (Gipfel ≈ y 300, Radius ≈ 2.800). Flach ansteigende Flanken mit
+  Lavarinnen, **Steilwand am Fuß** (≈ 40 Blöcke), **Gipfel mit 2–4 Calderen** (bis 30 Blöcke tief, steile Wände).
+  Auf den Flanken **Grubenketten** (echt: Arsia Mons, eingestürzte Lavaröhren, „Skylights“): Reihen runder,
+  tiefer Schächte. Die Röhren darunter und ihre Bewohner kommen mit den Kreaturen (Teil 13c).
+- **Dünenfelder** (echt: dunkler Basaltsand, Barchane und Querdünen, oft in Kraterböden und als Gürtel um die
+  Nordkappe, „Olympia Undae“): Felder aus **dunklem Basaltsand** mit Querdünen bis ≈ 8 Blöcke hoch; ein breiter
+  Dünengürtel vor der Nordkappe.
+- **Mittlere Breiten** (|z| 10.000–15.000; echt: Eis unter dem Boden, „scalloped terrain“): flache, muschelförmige
+  Senken durch verdampftes Bodeneis; darunter Wassereis (y 40–65).
+- **Nordkappe** (z < −15.000; echt: Wassereis-Kuppel ≈ 1.000 km, Schichten aus Eis und Staub, spiralförmige Tröge):
+  Kuppel aus **Polareis** bis ≈ 40 Blöcke über dem Tiefland, durchzogen von gebogenen, einseitig steilen Trögen, in
+  deren Wänden helle Eis- und dunkle Staubschichten wechseln.
+- **Südkappe** (z > 15.000; echt: dünne Trockeneis-Decke mit „Schweizer-Käse“-Gruben über Wassereis): auf dem
+  Hochland eine Decke aus **Trockeneis** (≈ 4 Blöcke) mit runden, flachen Gruben, darunter Polareis.
+- **Farben und Schichten:** Oben 1–3 Blöcke **Marssand** (rostroter Staub, fällt wie Sand), darunter
+  **Marsgestein** (Basalt, rotbraun); in Schluchtwänden und Kraterböden Lagen aus **Marston** (heller, geschichtet).
+  Höhlen: wenige, flache Vanilla-Höhlen. Kein flüssiges Wasser, keine Pflanzen.
+- Neue Blöcke: Marssand, Basaltsand (dunkel, fällt), Marsgestein (mit Bruchstein und Ziegeln), Marston,
+  Polareis, Trockeneis, Hämatit-Erz, Olivin-Erz, Perchlorat-Sand (Texturen `spacers-style`).
+- Für später (`docs/TODO.md`): Windrücken („Yardangs“, Medusae Fossae), Abflusskanäle mit Stromlinien-Inseln,
+  Schuttfächer auf Eis („lobate debris aprons“).
+
+Quellen: [Valles Marineris (THEMIS/ASU)](https://themis.asu.edu/vallesspecial),
+[Ius/Tithonium Chasma (JPL)](https://www.jpl.nasa.gov/images/pia22280-investigating-mars-ius-chasma/),
+[Olympus Mons](https://en.wikipedia.org/wiki/Olympus_Mons), [Olympus Rupes (THEMIS)](https://themis.asu.edu/zoom-20260409a),
+[Dichotomie](https://en.wikipedia.org/wiki/Martian_dichotomy),
+[Nordkappe (ESA)](https://esa.int/Science_Exploration/Space_Science/Mars_Express/Swirling_spirals_at_the_north_pole_of_Mars),
+[Pole, Schweizer Käse (JPL)](https://www.jpl.nasa.gov/news/the-difference-between-the-martian-poles-its-the-cheese/),
+[Rampart-Krater](https://en.wikipedia.org/wiki/Rampart_crater), [Dünen (ASU)](https://marsed.asu.edu/mep/dunes),
+[Chaos-Gelände (ESA)](https://www.esa.int/Science_Exploration/Space_Science/A_chaos_found_only_on_Mars),
+[Scalloped terrain](https://en.wikipedia.org/wiki/Scalloped_topography),
+[Grubenketten Arsia Mons (JPL)](https://www.jpl.nasa.gov/images/pia24149-pit-craters-and-giant-volcanoes/),
+[Gale-Krater (JPL)](https://www.jpl.nasa.gov/images/pia19674-gale-craters-surface-materials).
 
 ## Lebewesen-Schwerkraft
 
@@ -54,16 +90,15 @@ gleichen Verhältnis kleiner.
 |---|---|
 | Rohstoffe | **Hämatit** im Marsgestein (gibt viel Eisen: 2 Roheisen je Erz); **Wassereis** in den Polkappen und unter dem Sand in mittleren Breiten (|z| > 10.000, y 40–65) → Wasser wie Mondeis; **Perchlorat** im Marssand (Schaufel, kleine Kristalle) → Sauerstoff ohne Strom: Sauerstoffkerze für Flaschen; **Olivin** in den Vulkanen → neue Stufe (siehe Rolle) |
 | Gefahren | Kälte und dünne Luft (11b/11a), Staubstürme (Sicht, wenig Strom), Schluchtwände, Fallen in Vulkan-Lavaschächte |
-| Kreaturen | zu entscheiden (siehe unten) |
+| Kreaturen | mehrere Höhlenarten (Entscheidung C), eigener Entwurf in Teil 13c |
 | Bauwerke | Idee für später, eigener Entwurf wie das Monddungeon: z. B. verschütteter Außenposten in einer Schlucht |
 | Rolle im Fortschritt | zweites Ziel nach dem Mond (M6); braucht Titan-Stufe (Mondflug + Rückflug ohne Tanken ist knapp – Wasser zum Tanken gibt es an den Polen und unter dem Sand); Perchlorat macht längere Ausflüge ohne Strom möglich; Olivin + Titan → nächste Stufe (stärkeres Triebwerk für die äußeren Planeten), Rezepte erst mit dem nächsten Planeten |
 
-## Zu entscheiden
+## Entschieden (Nutzer, 05.12.2026)
 
-1. **Atmosphäre:** Dichte 0,02 (Vorschlag, Luft bremst ein wenig) oder echt 0,006 (praktisch Vakuum für Schiffe)?
-2. **Kreaturen:** (A) keine, wie der Mond; (B) **Vorschlag:** eine Höhlenkreatur in den Lavaschächten des Vulkans
-   (z. B. „Staubkriecher“, nur im Dunkeln, droppt Perchlorat), sonst leer; (C) eigenes Höhlenleben mit mehreren Arten.
-3. **Staubsturm:** mit Seitenwind für Schiffe (Vorschlag) oder nur Sicht und Strom?
-4. **Vulkan an der Bauhöhe:** ja (Vorschlag, eindrucksvoll aus dem Anflug) oder kleiner (bis y 200)?
-5. **Neue Stufe „Olivin“:** jetzt nur abbaubar, Rezepte mit dem nächsten Planeten (Vorschlag) – oder Mars schon mit
-   eigener Stufe?
+1. **Atmosphäre:** Dichte 0,02.
+2. **Kreaturen:** (C) eigenes Höhlenleben mit mehreren Arten – eigener Entwurf `mars-kreaturen.md` (Teil 13c), vorher
+   freigeben.
+3. **Staubsturm:** Sicht, Strom und Seitenwind für Schiffe.
+4. **Vulkan:** bis an die Bauhöhe.
+5. **Olivin:** jetzt nur abbaubar, Rezepte mit dem nächsten Planeten.

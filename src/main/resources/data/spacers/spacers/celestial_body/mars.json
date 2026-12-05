@@ -1,7 +1,18 @@
 {
+  "dimension": "spacers:mars",
   "parent": "spacers:sun",
   "distance": 70000,
   "radius": 1400,
+  "atmosphere": 1500,
+  "gravity": 3.71,
+  "air_density": 0.02,
+  "space_boundary": 800,
+  "circumference": 70000,
+  "jump_height": 1.6,
+  "temperature": {
+    "day": -10,
+    "night": -80
+  },
   "period": 1440000,
   "phase": 300,
   "color": "#B4532F"

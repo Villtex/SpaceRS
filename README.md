@@ -3,7 +3,16 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 11b (Temperatur, Hitzeschild) erledigt: Der Mond ist am Tag +120 °C heiß und nachts −170 °C kalt,
+**Stand:** Teil 13a (Mars-Gelände) erledigt: Der Mars ist eine eigene Dimension (`spacers:mars`, Anflug über die
+Atmosphärenkugel, 0,38 g, −10/−80 °C, blassbrauner Himmel, bläulicher Sonnenuntergang). Das Gelände ist nach einer
+Recherche zum echten Mars gebaut: glattes Tiefland im Norden, verkratertes Hochland im Süden mit Tafelbergen an der
+Grenze, Schildvulkane bis zur Bauhöhe mit Calderen, Steilwand am Fuß und Grubenketten, lange Grabenbrüche mit
+Stufenwänden aus Marston-Schichten, dunkle Basaltdünen, Polkappen aus Polar- und Trockeneis
+([Karte](docs/bilder/teil13a-karte.png), [Schlucht](docs/bilder/teil13a-schlucht.png),
+[Caldera](docs/bilder/teil13a-caldera.png), [Dünen](docs/bilder/teil13a-duenen.png),
+[Nordkappe](docs/bilder/teil13a-nordkappe.png)). Rohstoffe: Hämatit (2 Roheisen), Olivin im Vulkan, Perchlorat im
+Sand, Bodeneis in hohen Breiten.
+Teil 11b (Temperatur, Hitzeschild) erledigt: Der Mond ist am Tag +120 °C heiß und nachts −170 °C kalt,
 im All hängt die Temperatur vom Abstand zur Sonne ab; ohne Anzug friert oder brennt man, der Raumanzug hält −200 bis
 +150 °C ([Bild](docs/bilder/teil11b-temperatur.png)). Wer aus dem All in die Erdatmosphäre einfliegt, glüht 5 s lang;
 ungeschützte Außenblöcke an der Front verbrennen, der Hitzeschild (Ziegel + Titan) nicht
