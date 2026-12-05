@@ -1,7 +1,7 @@
 # Steckbrief: Mars
 
 Status: **freigegeben** (Nutzer, 05.12.2026, Teil 13; Entscheidungen unten). Gelände auf Wunsch des Nutzers nach
-Recherche zum echten Mars ausgearbeitet (05.12.2026). Kreaturen: eigener Entwurf, wartet auf Freigabe (Teil 13c).
+Recherche zum echten Mars ausgearbeitet (05.12.2026). Kreaturen: Entwurf [`mars-kreaturen.md`](mars-kreaturen.md), freigegeben 05.12.2026 (Teil 13c).
 
 Der Mars ist der zweite landbare Körper und das Ziel von M6: eine rote, kalte Wüste mit dünner Luft, Schluchten, einem
 Riesenvulkan und Eiskappen. Anders als der Mond hat er eine (dünne) Atmosphäre, Wetter (Staubstürme) und eigene
