@@ -13,7 +13,7 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /spacers ship assemble|disassemble|move|rotate|spin|drift|assist|hold|release|list} - ships in the dimension of the command source. */
+/** {@code /spacers ship assemble|disassemble|move|rotate|spin|drift|assist|autopilot|hold|release|list} - ships in the dimension of the command source. */
 public final class ShipCommands {
     private ShipCommands() {}
 
@@ -46,6 +46,9 @@ public final class ShipCommands {
                                 update(c, ship(c).withDrift(Vec3Argument.getVec3(c, "blocksPerTick")))))))
                         .then(Commands.literal("assist").then(id().then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c ->
                                 update(c, ship(c).withAssist(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on")))))))
+                        // for RCON tests; switches itself off next tick outside system space or without a target
+                        .then(Commands.literal("autopilot").then(id().then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c ->
+                                update(c, ship(c).withAutopilot(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on")))))))
                         .then(Commands.literal("hold").then(id().executes(c -> update(c, ship(c).withHeld(true)))))
                         .then(Commands.literal("release").then(id().executes(c -> update(c, ship(c).withHeld(false)))))
                         .then(Commands.literal("list").executes(c -> {

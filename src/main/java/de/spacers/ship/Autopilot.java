@@ -1,37 +1,70 @@
 package de.spacers.ship;
 
+import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Input;
+
 /**
  * Autopilot in system space (Teil 14b): flies the ship with its own engines to a stop just outside the atmosphere of the
- * navigation computer's target. The maths here is pure (JUnit {@code AutopilotTest}).
+ * navigation computer's target. {@link ShipPhysics} steers its engines to {@link #velocity} like flight assist steers
+ * to standing still; the maths of the approach is in {@link Approach}.
  */
 final class Autopilot {
-    /** Plans with this share of the engines' braking, the rest is reserve (turning, weaker side engines). */
-    static final double BRAKE = 0.5;
-    /** Ticks a half turn takes at the reaction wheel's top rate. */
-    static final double TURN_TICKS = 180 / ShipPhysics.MAX_TURN;
+    /** Arrived this close to the stop point, blocks, and slower than {@link #STILL}, blocks per tick. */
+    static final double ARRIVED = 3, STILL = 0.05;
 
     private Autopilot() {}
 
-    /** Stop this far from the centre of a body with {@link NavMenu#reach} {@code reach}: outside the atmosphere, inside its influence. */
-    static double standoff(double reach) {
-        return reach + Math.min(100, reach / 2);
+    /** The body the ship's navigation computer points at, if it is still in the registry. */
+    static @Nullable CelestialBody target(ServerLevel level, ShipPhysics.Body body) {
+        return ShipPhysics.target(level, body).map(id -> CelestialBody.all(level).getValue(id)).orElse(null);
     }
 
     /**
-     * Wanted speed towards the stop point, blocks per tick: as fast as braking still stops the ship there.
-     *
-     * @param distance  to the stop point, blocks
-     * @param inner     from the edge of the target's influence (where speed is capped, no travel drive) to the stop
-     *                  point; 0 once inside
-     * @param speed     the ship's speed now, blocks per tick (it flies on while turning round to brake)
-     * @param nearAccel braking without the travel drive, blocks per tick²
-     * @param farAccel  braking with the travel drive, blocks per tick²
+     * The ship with the autopilot off once it cannot fly on, telling the pilot why; on arrival flight assist holds the
+     * ship. Unchanged while it flies on.
      */
-    static double speed(double distance, double inner, double speed, double nearAccel, double farAccel) {
-        double turn = speed * TURN_TICKS;
-        // inside the influence the physics caps the speed anyway
-        if (inner == 0 || distance <= inner) return Math.min(ShipPhysics.MAX_SPEED, Math.sqrt(2 * BRAKE * nearAccel * Math.max(0, distance - turn)));
-        double edge = Math.min(ShipPhysics.MAX_SPEED, Math.sqrt(2 * BRAKE * nearAccel * inner));
-        return Math.min(ShipPhysics.TRAVEL_SPEED, Math.sqrt(edge * edge + 2 * BRAKE * farAccel * Math.max(0, distance - inner - turn)));
+    static Ship update(ServerLevel level, Ship ship, ShipPhysics.Body body, ShipyardData.@Nullable Control control) {
+        String why = stop(level, ship, body, control);
+        if (why == null) return ship;
+        if (control != null) control.pilot().sendOverlayMessage(Component.translatable("message.spacers.autopilot." + why));
+        return why.equals("arrived") ? ship.withAutopilot(false).withAssist(true) : ship.withAutopilot(false);
+    }
+
+    private static @Nullable String stop(ServerLevel level, Ship ship, ShipPhysics.Body body, ShipyardData.@Nullable Control control) {
+        if (level.dimension() != CelestialBody.SYSTEM) return "space";
+        if (control != null) {
+            Input in = control.pilot().getLastClientInput();
+            if (control.keys() != 0 || in.forward() || in.backward() || in.left() || in.right() || in.jump() || in.sprint()) return "manual";
+        }
+        CelestialBody target = target(level, body);
+        if (target == null || body.facing() == null) return "target"; // the cockpit tells forward from back
+        if (ShipPhysics.fuel(level, body) <= 0) return "fuel";
+        Vector3d at = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z());
+        return at.distance(point(level, at, target)) <= ARRIVED && ship.drift().length() < STILL ? "arrived" : null;
+    }
+
+    /** Where the ship at {@code at} stops: the point {@link #standoff} from the target's centre nearest to it. */
+    private static Vector3d point(ServerLevel level, Vector3d at, CelestialBody target) {
+        Vector3d centre = target.centre(CelestialBody.all(level), level.getGameTime());
+        return at.sub(centre, new Vector3d()).normalize(Approach.standoff(NavMenu.reach(target))).add(centre);
+    }
+
+    /**
+     * Velocity the autopilot wants, world, blocks per tick: straight to the stop point, as fast as braking with
+     * {@code nearAccel} (inside the target's influence) and {@code farAccel} (with the travel drive) allows.
+     */
+    static Vector3d velocity(ServerLevel level, Ship ship, ShipPhysics.Body body, double nearAccel, double farAccel) {
+        CelestialBody target = target(level, body);
+        if (target == null) return new Vector3d();
+        Vector3d at = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z());
+        Vector3d way = point(level, at, target).sub(at);
+        double reach = NavMenu.reach(target), influence = Space.INFLUENCE * reach;
+        double inner = target.centre(CelestialBody.all(level), level.getGameTime()).distance(at) > influence ? influence - Approach.standoff(reach) : 0;
+        double d = way.length();
+        return d < 1e-6 ? way : way.normalize(Approach.speed(d, inner, ship.drift().length(), nearAccel, farAccel));
     }
 }

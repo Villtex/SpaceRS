@@ -74,9 +74,11 @@ public final class ShipPhysics {
 
     /**
      * Mass properties and the collision boxes (ship-local, from the anchor block centre) of the outer blocks; engines,
-     * fuel tanks (shipyard positions), the number of cockpits (each a reaction wheel) and the navigation computers.
+     * fuel tanks (shipyard positions), the number of cockpits (each a reaction wheel), the forward of the first one and
+     * the navigation computers.
      */
-    record Body(RigidBody rigid, List<AABB> boxes, List<Engine> engines, List<BlockPos> tanks, int cockpits, List<BlockPos> navs) {
+    record Body(RigidBody rigid, List<AABB> boxes, List<Engine> engines, List<BlockPos> tanks, int cockpits, @Nullable Direction facing,
+            List<BlockPos> navs) {
         /** Full thrust of the engines pushing along each ship-local direction, N. */
         double[] thrust() {
             double[] cap = new double[6];
@@ -111,6 +113,7 @@ public final class ShipPhysics {
         List<Engine> engines = new ArrayList<>();
         List<BlockPos> tanks = new ArrayList<>(), navs = new ArrayList<>();
         int cockpits = 0;
+        Direction facing = null;
         BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
         for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) {
             BlockState state = level.getBlockState(p);
@@ -120,13 +123,13 @@ public final class ShipPhysics {
             rigid.addBlock(l.x, l.y, l.z, density(state));
             if (state.getBlock() instanceof EngineBlock b) engines.add(new Engine(l, state.getValue(EngineBlock.FACING).getOpposite(), b));
             else if (state.getBlock() instanceof FuelTankBlock) tanks.add(p.immutable());
-            else if (state.getBlock() instanceof CockpitBlock) cockpits++;
+            else if (state.getBlock() instanceof CockpitBlock && cockpits++ == 0) facing = state.getValue(CockpitBlock.FACING);
             else if (state.getBlock() instanceof NavComputerBlock) navs.add(p.immutable());
             VoxelShape shape = state.getCollisionShape(level, p);
             if (shape.isEmpty() || !exposed(level, p, n)) continue;
             for (AABB box : shape.toAabbs()) boxes.add(box.move(l.x - 0.5, l.y - 0.5, l.z - 0.5));
         }
-        return new Body(rigid, boxes, engines, tanks, cockpits, navs);
+        return new Body(rigid, boxes, engines, tanks, cockpits, facing, navs);
     }
 
     /** Terrain can only reach a block with a neighbour that does not fill its whole block. */
@@ -174,7 +177,9 @@ public final class ShipPhysics {
     /**
      * Engine forces and reaction wheel torque for this tick (docs/ENTWURF.md 5: thrust must beat weight to lift, no
      * fuel = no thrust). Keys of the pilot ({@code control}, may be null) push with all engines of that direction;
-     * flight assist stops the motion along the other axes and holds the weight, unless the ship rests on the ground.
+     * flight assist stops the motion along the other axes and holds the weight, unless the ship rests on the ground. The
+     * {@link Autopilot} steers like flight assist, but to its wanted velocity instead of standing still, and yaws the
+     * stronger end of the ship's engines towards the push it needs.
      */
     private static void thrust(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
         RigidBody rigid = body.rigid();
@@ -182,23 +187,31 @@ public final class ShipPhysics {
         double mass = rigid.mass();
         Input in = control == null ? Input.EMPTY : control.pilot().getLastClientInput();
         int keys = control == null ? 0 : control.keys();
-        Direction fwd = control == null ? Direction.NORTH : control.forward(), side = fwd.getClockWise();
+        Direction fwd = control != null ? control.forward() : body.facing() != null ? body.facing() : Direction.NORTH, side = fwd.getClockWise();
         Vector3d v = rot.transformInverse(new Vector3d(ship.drift().x, ship.drift().y, ship.drift().z)).div(TICK); // ship-local, m/s
         Vector3d up = rot.transformInverse(new Vector3d(0, 1, 0)); // world up, ship-local
         double boost = travelling(level, ship) ? TRAVEL_BOOST : 1;
-        double[] cap = body.thrust().clone();
+        double[] cap = body.thrust();
+        Direction strong = cap[fwd.ordinal()] >= cap[fwd.getOpposite().ordinal()] ? fwd : fwd.getOpposite();
+        boolean auto = ship.autopilot(), assist = ship.assist() || auto;
+        Vector3d rel = v; // velocity the engines steer to zero: the ship's own, or how far it is off the autopilot's
+        if (auto) {
+            double near = cap[strong.ordinal()] / mass * TICK * TICK; // blocks/tick²
+            Vector3d want = Autopilot.velocity(level, ship, body, near, near * TRAVEL_BOOST);
+            rel = v.sub(rot.transformInverse(want).div(TICK), new Vector3d());
+        }
         for (int i = 0; i < cap.length; i++) cap[i] *= boost;
         int lift = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
-        boolean grounded = lift == 0 && ship.assist() && ship.drift().y == 0
+        boolean grounded = !auto && lift == 0 && ship.assist() && ship.drift().y == 0
                 && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05;
         double weight = grounded ? 0 : gravity(level) * mass;
         double[] force = new double[6];
         // each ship axis holds its share of the weight (all of it on the up axis while level)
-        axis(force, fwd, Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), ship.assist(), dot(v, fwd),
+        axis(force, fwd, Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), assist, dot(rel, fwd),
                 weight * dot(up, fwd), mass, cap[fwd.ordinal()], cap[fwd.getOpposite().ordinal()]));
-        axis(force, side, Thrust.axis(0, ship.assist(), dot(v, side), weight * dot(up, side), mass,
+        axis(force, side, Thrust.axis(0, assist, dot(rel, side), weight * dot(up, side), mass,
                 cap[side.ordinal()], cap[side.getOpposite().ordinal()]));
-        if (!grounded) axis(force, Direction.UP, Thrust.axis(lift, ship.assist(), v.y, weight * up.y, mass,
+        if (!grounded) axis(force, Direction.UP, Thrust.axis(lift, assist, rel.y, weight * up.y, mass,
                 cap[Direction.UP.ordinal()], cap[Direction.DOWN.ordinal()]));
 
         double demand = 0;
@@ -232,11 +245,18 @@ public final class ShipPhysics {
         int[] input = {key(keys, SteerPayload.PITCH_UP, SteerPayload.PITCH_DOWN), (in.right() ? 1 : 0) - (in.left() ? 1 : 0),
                 key(keys, SteerPayload.ROLL_RIGHT, SteerPayload.ROLL_LEFT)};
         Vector3d[] axes = {vec(side), new Vector3d(0, -1, 0), vec(fwd)};
+        // autopilot: yaw the stronger end towards the (level) push it lacks; hold the heading while it is on course
+        double yaw = 0;
+        Vector3d lack = new Vector3d(-rel.x, 0, -rel.z);
+        if (auto && lack.length() > 0.01 / TICK) {
+            Vector3d s = vec(strong);
+            yaw = Math.clamp(Math.toDegrees(Math.atan2(-s.cross(lack, new Vector3d()).y, s.dot(lack))) * LEVEL_RATE, -MAX_TURN, MAX_TURN);
+        }
         Matrix3dc inertia = rigid.inertia();
         for (int i = 0; i < 3; i++) {
-            if (input[i] == 0 && !ship.assist()) continue;
+            if (input[i] == 0 && !assist) continue;
             Vector3d a = axes[i];
-            double target = input[i] != 0 ? input[i] * MAX_TURN : i == 1 || grounded ? 0 : upright.dot(a);
+            double target = input[i] != 0 ? input[i] * MAX_TURN : i == 1 ? yaw : grounded ? 0 : upright.dot(a);
             double alpha = Math.toRadians(target - spin.dot(a)) / (TICK * TICK);
             torque.fma(Math.clamp(inertia.transform(new Vector3d(a)).dot(a) * alpha - engineTorque.dot(a), -torqueCap, torqueCap), a);
         }
@@ -251,9 +271,9 @@ public final class ShipPhysics {
         return new Vector3d(d.getStepX(), d.getStepY(), d.getStepZ());
     }
 
-    /** Travel drive on and in open system space, away from every body (near one it would overshoot arrivals). */
+    /** Travel drive (or autopilot) on and in open system space, away from every body (near one it would overshoot arrivals). */
     static boolean travelling(ServerLevel level, Ship ship) {
-        return ship.travel() && level.dimension() == CelestialBody.SYSTEM && Space.bodyMotion(level, ship.pose()) == null;
+        return (ship.travel() || ship.autopilot()) && level.dimension() == CelestialBody.SYSTEM && Space.bodyMotion(level, ship.pose()) == null;
     }
 
     private static double dot(Vector3d v, Direction d) {
@@ -281,6 +301,7 @@ public final class ShipPhysics {
     static Ship step(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
         RigidBody rigid = body.rigid();
         if (rigid.mass() <= 0 || body.boxes().isEmpty()) return ship;
+        if (ship.autopilot()) ship = Autopilot.update(level, ship, body, control);
         Vector3dc com = rigid.centreOfMass();
         rigid.clearForces();
         rigid.applyForce(new Vector3d(0, -gravity(level) * rigid.mass(), 0), new Vector3d());

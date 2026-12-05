@@ -50,6 +50,7 @@ public final class ShipHud {
     static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "spacers"));
     static final KeyMapping ASSIST = new KeyMapping("key.spacers.assist", InputConstants.KEY_V, CATEGORY);
     static final KeyMapping TRAVEL = new KeyMapping("key.spacers.travel", InputConstants.KEY_B, CATEGORY);
+    static final KeyMapping AUTOPILOT = new KeyMapping("key.spacers.autopilot", InputConstants.KEY_N, CATEGORY);
     static final KeyMapping NOSE_DOWN = new KeyMapping("key.spacers.nose_down", InputConstants.KEY_UP, CATEGORY);
     static final KeyMapping NOSE_UP = new KeyMapping("key.spacers.nose_up", InputConstants.KEY_DOWN, CATEGORY);
     static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
@@ -98,8 +99,9 @@ public final class ShipHud {
 
     static void tick() {
         boolean seated = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Seat;
-        while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(false));
-        while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(true));
+        while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.ASSIST));
+        while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.TRAVEL));
+        while (AUTOPILOT.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.AUTOPILOT));
         if (seated) ClientPacketDistributor.sendToServer(new SteerPayload((byte) ((NOSE_UP.isDown() ? SteerPayload.PITCH_UP : 0)
                 | (NOSE_DOWN.isDown() ? SteerPayload.PITCH_DOWN : 0) | (ROLL_LEFT.isDown() ? SteerPayload.ROLL_LEFT : 0)
                 | (ROLL_RIGHT.isDown() ? SteerPayload.ROLL_RIGHT : 0))));
@@ -113,7 +115,7 @@ public final class ShipHud {
         Font font = mc.font;
         Registry<CelestialBody> bodies = mc.level.registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
         CelestialBody target = bodies == null ? null : last.target().flatMap(bodies::getOptional).orElse(null);
-        int x = 6, y = 6, h = HEAD_H + (target != null ? 8 : 5) * ROW + 6;
+        int x = 6, y = 6, h = HEAD_H + (target != null ? 9 : 6) * ROW + 6;
 
         g.fill(x, y, x + W, y + h, EDGE);
         g.fill(x + 1, y + 1, x + W - 1, y + h - 1, BG);
@@ -132,10 +134,13 @@ public final class ShipHud {
         float twr = last.thrustToWeight();
         row(g, font, x, ry += ROW, "hud.spacers.twr", Float.isInfinite(twr) ? "∞" : String.format("%.2f", twr), twr > 1 ? GREEN : RED);
 
-        // switched on but out of open system space: the drive waits
-        String travel = !e.ship.travel() ? "hud.spacers.off" : last.travelling() ? "hud.spacers.on" : "hud.spacers.standby";
+        // switched on (the autopilot switches it on too) but out of open system space: the drive waits
+        boolean drive = e.ship.travel() || e.ship.autopilot();
+        String travel = !drive ? "hud.spacers.off" : last.travelling() ? "hud.spacers.on" : "hud.spacers.standby";
         row(g, font, x, ry += ROW, "hud.spacers.travel", Component.translatable(travel).getString(),
-                !e.ship.travel() ? MUTED : last.travelling() ? GREEN : AMBER);
+                !drive ? MUTED : last.travelling() ? GREEN : AMBER);
+        row(g, font, x, ry += ROW, "hud.spacers.autopilot", Component.translatable(e.ship.autopilot() ? "hud.spacers.on" : "hud.spacers.off").getString(),
+                e.ship.autopilot() ? GREEN : MUTED);
 
         ry += ROW;
         g.text(font, Component.translatable("hud.spacers.fuel"), x + 5, ry, MUTED, false);
@@ -152,7 +157,7 @@ public final class ShipHud {
                 o.keySprint.getTranslatedKeyMessage());
         Component keys2 = Component.translatable("hud.spacers.keys2", NOSE_UP.getTranslatedKeyMessage(), NOSE_DOWN.getTranslatedKeyMessage(),
                 ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(), ASSIST.getTranslatedKeyMessage(), TRAVEL.getTranslatedKeyMessage(),
-                o.keyShift.getTranslatedKeyMessage());
+                AUTOPILOT.getTranslatedKeyMessage(), o.keyShift.getTranslatedKeyMessage());
         g.text(font, keys, x, y + h + 3, MUTED, true);
         g.text(font, keys2, x, y + h + 3 + ROW, MUTED, true);
     }

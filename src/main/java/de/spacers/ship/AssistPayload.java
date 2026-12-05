@@ -2,6 +2,7 @@ package de.spacers.ship;
 
 import de.spacers.SpaceRS;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -9,10 +10,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** From a pilot: switch flight assist (or, with {@code travel}, the travel drive) of the ship they sit in on or off. */
-public record AssistPayload(boolean travel) implements CustomPacketPayload {
+/** From a pilot: switch flight assist, the travel drive or the autopilot ({@code mode}) of the ship they sit in on or off. */
+public record AssistPayload(int mode) implements CustomPacketPayload {
+    public static final int ASSIST = 0, TRAVEL = 1, AUTOPILOT = 2;
     public static final Type<AssistPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "assist"));
-    public static final StreamCodec<ByteBuf, AssistPayload> CODEC = ByteBufCodecs.BOOL.map(AssistPayload::new, AssistPayload::travel);
+    public static final StreamCodec<ByteBuf, AssistPayload> CODEC = ByteBufCodecs.VAR_INT.map(AssistPayload::new, AssistPayload::mode);
 
     @Override
     public Type<AssistPayload> type() {
@@ -22,6 +24,20 @@ public record AssistPayload(boolean travel) implements CustomPacketPayload {
     public static void handle(AssistPayload payload, IPayloadContext context) {
         if (!(context.player().getVehicle() instanceof Seat seat) || !(seat.level() instanceof ServerLevel level)) return;
         Ship ship = seat.ship();
-        if (ship != null) ShipyardData.get(level).put(payload.travel ? ship.withTravel(!ship.travel()) : ship.withAssist(!ship.assist()));
+        if (ship == null) return;
+        if (payload.mode == AUTOPILOT && !ship.autopilot()) {
+            // checked here so the pilot learns why; the autopilot itself stops for these too
+            String why = level.dimension() != CelestialBody.SYSTEM ? "space"
+                    : Autopilot.target(level, ShipyardData.get(level).body(level, ship)) == null ? "target" : null;
+            if (why != null) {
+                context.player().sendOverlayMessage(Component.translatable("message.spacers.autopilot." + why));
+                return;
+            }
+        }
+        ShipyardData.get(level).put(switch (payload.mode) {
+            case TRAVEL -> ship.withTravel(!ship.travel());
+            case AUTOPILOT -> ship.withAutopilot(!ship.autopilot());
+            default -> ship.withAssist(!ship.assist());
+        });
     }
 }
