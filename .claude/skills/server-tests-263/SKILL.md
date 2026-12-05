@@ -74,6 +74,11 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
 
 ## Stolperfallen
 
+- `data merge entity … {Health:…}` ist ein Laden: Es ruft `readAdditionalSaveData`. Was dort synchronisierte Daten
+  setzt, umgeht die Logik des Tick (z. B. Boss-Phase ohne `enterPhase`). Beim Laden auf den Ausgangswert setzen und den
+  Tick den Wechsel machen lassen. Bosse prüfen: Leben setzen → Phase wechselt; `damage @e[…] N minecraft:player_attack by Dev`.
+- Blockzustand per RCON: `execute in <dim> if block x y z <id>[prop=wert]` → „Test passed/failed“.
+
 - Vor `runServer` mit `pgrep -af "net.neoforged"` prüfen, ob noch ein Server (z. B. eines abgebrochenen Agents) läuft;
   beenden mit `python3 tools/rcon.py stop`. `./gradlew --stop` beendet laufende Server und Clients mit.
 - Neue Welt: `rm -rf run/server/world` (nur bei gestopptem Server).

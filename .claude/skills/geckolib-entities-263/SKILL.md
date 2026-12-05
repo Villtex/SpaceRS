@@ -65,6 +65,13 @@ Quelltext/Wiki: https://github.com/bernie-g/geckolib (Zweig für 26.3), Wiki „
   `baseRotX()` (keine Ausgangs-Schnappschüsse/Skalierung mehr), Würfel nur an `CuboidGeoBone.cubes`,
   `GeoVertex.posX()/texU()`.
 
+### Einfacher GeckoLib-Block (Kern-Trophäe, Teil 12b)
+
+- `Block implements EntityBlock` (`RenderShape.INVISIBLE`), BE `implements GeoBlockEntity` mit einem Loop-Controller;
+  Renderer `new GeoBlockRenderer<>(ctx, BE_TYPE.get())` ohne eigenen State, Glühen wie bei Mobs per `AutoGlowingGeoLayer`
+  (roher Cast). Pfade: `geckolib/models/block/<id>`, `geckolib/animations/block/<id>`, `textures/block/<id>.png`.
+  Blockstate-Modell nur mit `particle`-Textur. Vorlage `de.spacers.world.CoreTrophyBlock`.
+
 ### Geo-Rüstung (geprüft mit 5.5.7, Raumanzug in Teil 11a)
 
 - Item: `extends Item implements GeoItem`, Properties `p.humanoidArmor(ArmorMaterial, ArmorType)`; `ArmorMaterial` ist
@@ -140,6 +147,8 @@ test -> …)`, Rückgabe `PlayState`. Vorgefertigt: `com.geckolib.constant.Defau
 - Synch-Daten: `defineSynchedData(SynchedEntityData.Builder)`; Speichern `addAdditionalSaveData(ValueOutput)` /
   `readAdditionalSaveData(ValueInput)`.
 - Schaden: `hurtServer(ServerLevel, DamageSource, float)` überschreiben; `hurt` ist final/void.
+- **Spieler schieben** (Sog, Stoß, javap-geprüft): `player.push(vec)` setzt nur `needsSync`; Spieler bewegt der Client,
+  erst `player.syncVelocity = true` (alt `hurtMarked`) schickt die Bewegung hin. Mobs brauchen das nicht.
 - Nie `move()` auf dem Client (Absturz „Attempted to move entity on a logical side not permitted“).
 - `registerGoals` läuft im `Mob`-Konstruktor vor den eigenen Feldern – Ziele, die Felder brauchen, im eigenen
   Konstruktor nach `super(...)` anlegen.

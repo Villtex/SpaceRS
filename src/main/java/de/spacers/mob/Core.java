@@ -70,7 +70,7 @@ public class Core extends Monster implements GeoEntity {
     static final int PULL_EVERY = 200, PULL_TICKS = 40, WARN_TICKS = 40, LIFT_TICKS = 60;
     static final int[] LIFTS = {220, 820};
     /** Eclipse: shadow shards every SHADES_EVERY ticks, darkness renewed every 40. */
-    static final int SHADES_EVERY = 300;
+    static final int SHADES_EVERY = 300, MAX_SHADES = 6;
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(Core.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(Core.class, EntityDataSerializers.BYTE);
     private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
@@ -254,7 +254,8 @@ public class Core extends Monster implements GeoEntity {
             for (ServerPlayer p : players) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, false, false), this);
         }
         if (this.phaseTicks % SHADES_EVERY == 60 && !players.isEmpty()) {
-            int n = 3 + this.random.nextInt(2);
+            int alive = level.getEntitiesOfClass(DungeonMob.Shade.class, this.getBoundingBox().inflate(ARENA * 2), this::inArena).size();
+            int n = Math.min(3 + this.random.nextInt(2), MAX_SHADES - alive);
             for (int i = 0; i < n; i++) {
                 DungeonMob.Shade s = Content.SHADOW_SHARD.get().create(level, EntitySpawnReason.MOB_SUMMONED);
                 if (s == null) continue;

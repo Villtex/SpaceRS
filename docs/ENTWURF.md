@@ -425,3 +425,9 @@ gebaut wird; korrigierbar.
   an den 12 Ecken, drei geneigte, unsichtbare Umlaufbahnen, auf denen Kometen mit hellem Kopf und auslaufendem Schweif kreisen (3 türkis, 2 lila, 2 weiß; Nutzerwunsch: Ringe sollen sich sichtbar bewegen, ohne gestrichelte Bahn), Herz **lila** aus zwei gekreuzten Würfeln.
   Offen fahren Platten und Stacheln weit aus, das Herz pulsiert. Kern und Trabanten leuchten selbst (Blocklicht 15 wie
   die Lohe), damit man die Platten in der dunklen Kuppel sieht. Trabanten kreisen jetzt in Radius 7 (außerhalb der Ringe).
+- **Kern Phase 2 und 3 (05.12.2026):** Phase 2 ab 60 %, Phase 3 ab 25 % Leben. Gezeiten: Sog alle 10 s für 2 s
+  (0,06 Blöcke/Tick² zur Mitte, unter 4,5 Blöcken Stoß nach außen), Schwerkraft-Umkehr als Vanilla-Schwebe (3 s, Stufe 2)
+  nach 2 s Warnung (Glocke, glimmende Ringe), zweimal je Phase-2-Durchgang (11 s, 41 s). Finsternis: Dunkelheit wird
+  alle 2 s erneuert, Schattensplitter alle 15 s, höchstens 6 gleichzeitig; doppelter Schaden nach der 20er-Kappe
+  (also bis 40 je Treffer); der Kern folgt dem nächsten Spieler, bleibt aber 9 Blöcke um die Mitte. Beute: Mondkern,
+  Trophäe (Block, GeckoLib), 4–8 Selenit. Nach dem Sieg wird nur Kammerbasalt der Kuppel zu Mare-Basalt.

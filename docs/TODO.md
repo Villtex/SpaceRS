@@ -223,7 +223,9 @@ Nach Thema; erledigte Punkte löschen.
 - Kern: Die Geschosse der Trabanten stoßen Spieler in Mondschwerkraft weit weg (bis an die Kuppelwand); prüfen, ob das
   im echten Kampf zu stark ist (Rückstoß des `Shard` ggf. abschwächen).
 - Kern: Die dunklen Platten sind ohne Nachtsicht kaum zu sehen, nur die leuchtenden Fugen (gewollt? Nutzer fragen).
-- Selenit-Ringe sollen in Phase 3 erlöschen: Selenit braucht dann einen Zustand „aus“ (Lichtstufe 0).
+- Kern: Phasenwechsel und Sieg nur mit Befehlen geprüft (Leben gesetzt, `damage … by Dev`); ein ganzer Kampf mit
+  dem Schwert von 300 bis 0 steht aus (Balance: Dauer, Schaden der Splitter, Sog-Stärke).
+- Mondkern hat noch keine Verwendung (Schwerkraftgenerator, Teil 14).
 - Räume sind achsparallel; läuft eine Röhre schräg hinein, ist die Öffnung etwas unregelmäßig.
 - Staubgeist zieht nur den Sauerstoff des Anzugs ab, nicht den der Flaschen im Inventar.
 - Irrlicht schwebt über dem Boden, hält aber keinen Abstand nach hinten (Vanillas `RangedAttackGoal` bleibt in Reichweite stehen).
