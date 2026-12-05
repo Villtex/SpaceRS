@@ -121,5 +121,14 @@
   "block.spacers.olivine_ore": "Olivine Ore",
   "block.spacers.perchlorate_sand": "Perchlorate Sand",
   "item.spacers.olivine": "Olivine",
-  "item.spacers.perchlorate": "Perchlorate"
+  "item.spacers.perchlorate": "Perchlorate",
+  "biome.spacers.mars_lowlands": "Martian Lowlands",
+  "biome.spacers.mars_highlands": "Martian Highlands",
+  "biome.spacers.mars_canyon": "Martian Canyon",
+  "biome.spacers.mars_volcano": "Martian Shield Volcano",
+  "biome.spacers.mars_dunes": "Martian Dunes",
+  "biome.spacers.mars_north_cap": "North Polar Cap",
+  "biome.spacers.mars_south_cap": "South Polar Cap",
+  "biome.spacers.mars_yardangs": "Yardangs",
+  "biome.spacers.mars_debris_aprons": "Debris Aprons"
 }

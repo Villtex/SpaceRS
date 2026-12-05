@@ -59,9 +59,15 @@ rechnerisch, mit JUnit), dazu Vanilla-Höhlen. Nord = −z, wie auf der Erde.
   Höhlen: wenige, flache Vanilla-Höhlen. Kein flüssiges Wasser, keine Pflanzen.
 - Neue Blöcke: Marssand, Basaltsand (dunkel, fällt), Marsgestein (mit Bruchstein und Ziegeln), Marston,
   Polareis, Trockeneis, Hämatit-Erz, Olivin-Erz, Perchlorat-Sand (Texturen `spacers-style`).
-- Für später (`docs/TODO.md`): Windrücken („Yardangs“, Medusae Fossae), Abflusskanäle mit Stromlinien-Inseln,
-  Schuttfächer auf Eis („lobate debris aprons“).
-
+- **Chaos-Gelände und Abflusskanäle** (echt: Chaos östlich der Valles Marineris, Ares/Simud/Kasei Valles): Die meisten
+  Gräben enden im Osten in einem abgesenkten Oval aus zerbrochenen Blöcken; von dort läuft ein flacher, breiter Kanal
+  5.000–8.000 Blöcke nach Norden ins Tiefland, mit tropfenförmigen **Stromlinien-Inseln** (stumpf flussauf).
+- **Windrücken** (echt: Yardangs der Medusae Fossae): in Feldern nahe dem Äquator eine weiche, helle, geschichtete
+  Ablagerung (Marston mit Gesteinsbändern), vom Ostwind in lange Rücken geschliffen – stumpf im Osten, spitz im Westen.
+- **Schuttfächer** (echt: „lobate debris aprons“ mit „brain terrain“): in mittleren Breiten einzelne Tafelberge, um die
+  ein gelappter Fächer aus Bruchstein über Polareis liegt, mit welligen Rippen.
+- **Chasma Boreale** (echt: 500 km lang, 2 km tief): eine gebogene Schlucht vom Rand der Nordkappe fast bis zum Pol,
+  durch die geschichtete Eiskuppel bis auf den Grund, mit Dünen am Boden.
 Quellen: [Valles Marineris (THEMIS/ASU)](https://themis.asu.edu/vallesspecial),
 [Ius/Tithonium Chasma (JPL)](https://www.jpl.nasa.gov/images/pia22280-investigating-mars-ius-chasma/),
 [Olympus Mons](https://en.wikipedia.org/wiki/Olympus_Mons), [Olympus Rupes (THEMIS)](https://themis.asu.edu/zoom-20260409a),

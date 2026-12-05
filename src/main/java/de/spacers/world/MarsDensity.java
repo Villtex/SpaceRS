@@ -30,7 +30,7 @@ public enum MarsDensity implements DensityFunction {
 
     @Override
     public Interval range() {
-        return this == HEIGHT ? Interval.of(MarsTerrain.MIN, MarsTerrain.MAX) : Interval.of(0, 0.6f);
+        return this == HEIGHT ? Interval.of(MarsTerrain.MIN, MarsTerrain.MAX) : Interval.of(0, 0.8f);
     }
 
     @Override

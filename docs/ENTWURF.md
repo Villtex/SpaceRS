@@ -456,3 +456,6 @@ gebaut wird; korrigierbar.
   (14.000er-Zellen, 85 %), 6.000–10.000 lang, bis 85 tief. Oberfläche: Fels an Steilhängen (`minecraft:steep`),
   Gesteinsflecken und dunkle Sandstreifen über Vanillas `minecraft:surface`-Rauschen. Perchlorat liegt an der
   Oberfläche (Platzierung per Höhenkarte), Bodeneis über `spacers:polar` mit `min_z` 10.000.
+  Nachtrag: Chaos (Oval 1.600 × 1.200 am Ostende von 65 % der Gräben, Voronoi-Blöcke) mit Abflusskanal nach Norden,
+  Windrücken in Feldern bei |z| < 7.000, Schuttfächer um Tafelberge in 30 % der 1.100er-Zellen der mittleren Breiten,
+  eine Chasma Boreale je Welt; Gebiete 7 und 8 als eigene Biome.

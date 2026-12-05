@@ -121,5 +121,14 @@
   "block.spacers.olivine_ore": "Olivin-Erz",
   "block.spacers.perchlorate_sand": "Perchlorat-Sand",
   "item.spacers.olivine": "Olivin",
-  "item.spacers.perchlorate": "Perchlorat"
+  "item.spacers.perchlorate": "Perchlorat",
+  "biome.spacers.mars_lowlands": "Mars-Tiefland",
+  "biome.spacers.mars_highlands": "Mars-Hochland",
+  "biome.spacers.mars_canyon": "Mars-Schlucht",
+  "biome.spacers.mars_volcano": "Mars-Schildvulkan",
+  "biome.spacers.mars_dunes": "Mars-Dünen",
+  "biome.spacers.mars_north_cap": "Nordpolkappe",
+  "biome.spacers.mars_south_cap": "Südpolkappe",
+  "biome.spacers.mars_yardangs": "Windrücken",
+  "biome.spacers.mars_debris_aprons": "Schuttfächer"
 }

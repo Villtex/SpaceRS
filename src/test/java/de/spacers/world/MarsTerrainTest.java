@@ -32,7 +32,7 @@ class MarsTerrainTest {
 
     @Test
     void heightsInRangeAndEveryRegionOccurs() {
-        boolean[] seen = new boolean[7];
+        boolean[] seen = new boolean[9];
         for (int x = -35_000; x < 35_000; x += 211) {
             for (int z = -17_500; z < 17_500; z += 211) {
                 double h = MarsTerrain.height(x, z, SALT);
@@ -50,5 +50,24 @@ class MarsTerrainTest {
         }
         assertTrue(MarsTerrain.crater(0.5, 10, false) < 0);
         assertTrue(MarsTerrain.crater(1.5, 10, true) > MarsTerrain.crater(1.5, 10, false)); // rampart lobe
+    }
+
+    @Test
+    void outflowChannelRunsNorthAndFades() {
+        double[] start = MarsTerrain.outflow(1000, -50, 1000, 0, 7);
+        assertTrue(start[0] > 15, "deep near the chaos: " + start[0]);
+        assertEquals(0, MarsTerrain.outflow(1000, 50, 1000, 0, 7)[0]); // nothing upstream (south) of the start
+        assertEquals(0, MarsTerrain.outflow(1000, -9000, 1000, 0, 7)[0]); // ends in the lowland
+    }
+
+    @Test
+    void chasmaBorealeCutsThroughTheCap() {
+        double x0 = -100_000, best = 0;
+        for (int x = -25_000; x < 25_000; x += 20) {
+            double cut = MarsTerrain.chasmaBoreale(x, -16_000, 1, SALT)[0];
+            if (cut > best) { best = cut; x0 = x; }
+        }
+        assertTrue(best > 40, "deeper than the cap: " + best);
+        assertTrue(MarsTerrain.height((int) x0, -16_000, SALT) < MarsTerrain.LOW + 15, "floor near the ground below the ice");
     }
 }

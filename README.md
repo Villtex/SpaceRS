@@ -7,7 +7,7 @@ ins All und zu anderen Planeten fliegen.
 Atmosphärenkugel, 0,38 g, −10/−80 °C, blassbrauner Himmel, bläulicher Sonnenuntergang). Das Gelände ist nach einer
 Recherche zum echten Mars gebaut: glattes Tiefland im Norden, verkratertes Hochland im Süden mit Tafelbergen an der
 Grenze, Schildvulkane bis zur Bauhöhe mit Calderen, Steilwand am Fuß und Grubenketten, lange Grabenbrüche mit
-Stufenwänden aus Marston-Schichten, dunkle Basaltdünen, Polkappen aus Polar- und Trockeneis
+Stufenwänden aus Marston-Schichten, an deren Ostende Chaos-Gelände und Abflusskanäle mit Stromlinien-Inseln, vom Wind geschliffene Rücken ([Bild](docs/bilder/teil13a-windruecken.png)), Schuttfächer über Eis, dunkle Basaltdünen, Polkappen aus Polar- und Trockeneis mit Chasma Boreale
 ([Karte](docs/bilder/teil13a-karte.png), [Schlucht](docs/bilder/teil13a-schlucht.png),
 [Caldera](docs/bilder/teil13a-caldera.png), [Dünen](docs/bilder/teil13a-duenen.png),
 [Nordkappe](docs/bilder/teil13a-nordkappe.png)). Rohstoffe: Hämatit (2 Roheisen), Olivin im Vulkan, Perchlorat im

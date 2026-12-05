@@ -255,9 +255,7 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Mars-Gelände (Teil 13a)
 
-- Weitere Landformen aus der Recherche, bewusst weggelassen: Windrücken („Yardangs“, Medusae Fossae), Abflusskanäle
-  mit Stromlinien-Inseln (Kasei Valles), Chaos-Gelände am Ostende der Schluchten, Schuttfächer auf Eis („lobate
-  debris aprons“), Hellas-großes Einschlagbecken, Chasma Boreale in der Nordkappe.
+- Nach der Recherche noch nicht gebaut: Hellas-großes Einschlagbecken, Rinnen an Kraterwänden (Gullies).
 - Die Grubenketten auf den Vulkanflanken sind nur Schächte (Höhenfeld); die Lavaröhren darunter und die Lava am Grund
   kommen mit den Kreaturen (Teil 13c).
 - Dünen nur als Querdünen; echte Barchane (Sicheln) wären eine eigene Zellen-Form.

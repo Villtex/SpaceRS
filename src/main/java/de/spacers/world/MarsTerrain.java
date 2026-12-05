@@ -3,12 +3,14 @@ package de.spacers.world;
 /**
  * Mars terrain as a height field in blocks plus a region code for the biomes (docs/planeten/mars.md, "Gelände"):
  * lowland north / highland south with mesas along the boundary, weathered rampart craters, rift canyons with stepped
- * walls, shield volcanoes with calderas and pit chains, dune fields, scalloped mid latitudes and two polar caps.
+ * walls, chaos terrain and outflow channels with streamlined islands, shield volcanoes with calderas and pit chains,
+ * wind-carved yardangs, dune fields, mid-latitude massifs with ice-rich debris aprons, scalloped mid latitudes and two
+ * polar caps, the north one cut by Chasma Boreale.
  * North is -z. Pure math, so it is testable without Minecraft classes.
  */
 public final class MarsTerrain {
     /** Region codes, also the biome parameter (continentalness = code / 10). */
-    public static final int LOWLANDS = 0, HIGHLANDS = 1, CANYON = 2, VOLCANO = 3, DUNES = 4, NORTH_CAP = 5, SOUTH_CAP = 6;
+    public static final int LOWLANDS = 0, HIGHLANDS = 1, CANYON = 2, VOLCANO = 3, DUNES = 4, NORTH_CAP = 5, SOUTH_CAP = 6, YARDANGS = 7, APRONS = 8;
     static final double LOW = 62, HIGH = 100;
     /** Polar caps start here (|z|), the map ends at 17,500; mid-latitude scallops and ground ice from MID_Z. */
     static final double CAP_Z = 15_000, MID_Z = 10_000;
@@ -45,26 +47,45 @@ public final class MarsTerrain {
         h += v[0] - c[0];
         double volcanoMask = v[1], canyonMask = c[1];
 
-        double craterAmount = (1 - volcanoMask) * (1 - north) * (1 - south);
+        double[] y = yardangs(x, z, salt);
+        double yardangMask = y[1] * (1 - volcanoMask) * (1 - canyonMask);
+        h += yardangMask * y[0];
+
+        double craterAmount = (1 - volcanoMask) * (1 - north) * (1 - south) * (1 - yardangMask);
         if (craterAmount > 0) h += craterAmount * craters(x, z, salt, 0.35 + 0.65 * t);
 
         // dune fields: patches in the lowland plus a belt in front of the north cap (Olympia Undae)
         double belt = smooth(-12_800, -13_400, zc) * (1 - smooth(-14_600, -15_000, zc));
         double dunes = Math.max(smooth(0.4, 0.55, fbm(x / 1800, z / 1800, 2, salt ^ 6)) * (1 - t), belt)
-                * (1 - volcanoMask) * (1 - canyonMask) * (1 - north);
+                * (1 - volcanoMask) * (1 - canyonMask) * (1 - north) * (1 - yardangMask);
         if (dunes > 0) h += dunes * dunes(x, z, salt);
 
         double mid = smooth(MID_Z, MID_Z + 600, Math.abs(zc)) * (1 - smooth(CAP_Z - 600, CAP_Z, Math.abs(zc)));
-        if (mid > 0) h -= mid * (1 - volcanoMask) * pits(x, z, 40, 0.4, 6, 16, 2.5, 4, salt ^ 7);
+        double apronMask = 0;
+        if (mid > 0) {
+            h -= mid * (1 - volcanoMask) * pits(x, z, 40, 0.4, 6, 16, 2.5, 4, salt ^ 7);
+            double[] a = massif(x, z, salt);
+            h += mid * a[0];
+            apronMask = mid * a[1];
+        }
 
-        if (north > 0) h += north * (40 - troughs(x, z, salt));
+        double boreale = 0;
+        if (north > 0) {
+            double[] cb = chasmaBoreale(x, z, north, salt);
+            h += north * (40 - troughs(x, z, salt) * (1 - cb[1])) - cb[0];
+            if (cb[1] > 0.5) h += 0.6 * dunes(x, z, salt); // dunes on the floor, as in the real one
+            boreale = cb[1];
+        }
         if (south > 0) h += south * (20 - pits(x, z, 30, 0.5, 5, 12, 3, 1.5, salt ^ 8));
 
         if (!wantRegion) return Math.max(MIN + 8, Math.min(MAX - 4, h));
+        if (boreale > 0.5) return DUNES;
         if (north > 0.5) return NORTH_CAP;
         if (south > 0.5) return SOUTH_CAP;
         if (volcanoMask > 0.5) return VOLCANO;
         if (canyonMask > 0.5) return CANYON;
+        if (yardangMask > 0.5) return YARDANGS;
+        if (apronMask > 0.5) return APRONS;
         if (dunes > 0.5) return DUNES;
         return highland ? HIGHLANDS : LOWLANDS;
     }
@@ -151,24 +172,83 @@ public final class MarsTerrain {
         return cut;
     }
 
-    /** {depth to subtract, mask}: in a row along the equator, per cell at most one long east-west rift (with a shorter parallel companion, like Ius and Tithonium Chasma). */
+    /**
+     * {depth to subtract, mask}: in a row along the equator, per cell at most one long east-west rift (with a shorter
+     * parallel companion, like Ius and Tithonium Chasma); most rifts end in chaos terrain in the east, from which an
+     * outflow channel runs north into the lowland (like the chaos and Ares/Simud Valles east of Valles Marineris).
+     */
     static double[] canyon(double x, double z, long salt) {
-        int i = (int) Math.floor(x / CANYON_CELL), k = (int) Math.floor((z + CANYON_CELL / 2) / CANYON_CELL);
-        if (k != 0) return new double[] {0, 0};
-        long s = hash(salt ^ 0xCA1, i, k);
-        if (unit(s) > 0.85) return new double[] {0, 0};
-        double len = 6000 + 4000 * unit(s = mix(s)), half = 200 + 200 * unit(s = mix(s)), depth = 65 + 20 * unit(s = mix(s));
-        double a = (unit(s = mix(s)) - 0.5) * 0.5; // within ~15 degrees of east-west
-        double margin = len / 2 + half + 200;
-        double px = i * CANYON_CELL + margin + (CANYON_CELL - 2 * margin) * unit(s = mix(s));
-        double pz = (unit(s = mix(s)) - 0.5) * 0.4 * CANYON_CELL;
-        double dx = x - px, dz = z - pz;
-        double u = dx * Math.cos(a) + dz * Math.sin(a), v = -dx * Math.sin(a) + dz * Math.cos(a);
-        if (Math.abs(u) > len / 2) return new double[] {0, 0};
-        double side = unit(mix(s ^ 5)) < 0.5 ? -1 : 1, shift = (unit(mix(s ^ 6)) - 0.5) * 0.4 * len;
-        double[] main = chasma(u, v, len, half, depth, s);
-        double[] companion = chasma(u - shift, v - side * (2.6 * half + 150), 0.55 * len, 0.7 * half, 0.8 * depth, mix(s ^ 7));
-        return main[0] >= companion[0] ? main : companion;
+        if (z > 4_500 || z < -12_500) return new double[] {0, 0};
+        int ci = (int) Math.floor(x / CANYON_CELL);
+        double[] best = {0, 0};
+        for (int i = ci - 1; i <= ci + 1; i++) { // chaos and channel may reach into the next cell
+            long s = hash(salt ^ 0xCA1, i, 0);
+            if (unit(s) > 0.85) continue;
+            double len = 6000 + 4000 * unit(s = mix(s)), half = 200 + 200 * unit(s = mix(s)), depth = 65 + 20 * unit(s = mix(s));
+            double a = (unit(s = mix(s)) - 0.5) * 0.5; // within ~15 degrees of east-west
+            double margin = len / 2 + half + 200;
+            double px = i * CANYON_CELL + margin + (CANYON_CELL - 2 * margin) * unit(s = mix(s));
+            double pz = (unit(s = mix(s)) - 0.5) * 0.4 * CANYON_CELL;
+            double dx = x - px, dz = z - pz;
+            double u = dx * Math.cos(a) + dz * Math.sin(a), v = -dx * Math.sin(a) + dz * Math.cos(a);
+            if (i == ci && Math.abs(u) <= len / 2) {
+                double side = unit(mix(s ^ 5)) < 0.5 ? -1 : 1, shift = (unit(mix(s ^ 6)) - 0.5) * 0.4 * len;
+                best = deeper(best, chasma(u, v, len, half, depth, s));
+                best = deeper(best, chasma(u - shift, v - side * (2.6 * half + 150), 0.55 * len, 0.7 * half, 0.8 * depth, mix(s ^ 7)));
+            }
+            if (unit(mix(s ^ 11)) < 0.65) {
+                double end = len / 2 + 300;
+                best = deeper(best, chaos(x, z, u - end, v, 0.7 * depth, s));
+                best = deeper(best, outflow(x, z, px + end * Math.cos(a), pz + end * Math.sin(a), s));
+            }
+        }
+        return best;
+    }
+
+    private static double[] deeper(double[] a, double[] b) {
+        return b[0] > a[0] ? b : a;
+    }
+
+    /** Chaos terrain: an oval sunk below the plain, broken into tilted-looking blocks with valleys between them. */
+    static double[] chaos(double x, double z, double cu, double v, double depth, long s) {
+        double e = (cu / 800) * (cu / 800) + (v / 600) * (v / 600);
+        if (e >= 1) return new double[] {0, 0};
+        double fade = smooth(1, 0.7, e), cell = 70;
+        // distance to the nearest Voronoi edge decides block or valley
+        int gx = (int) Math.floor(x / cell), gz = (int) Math.floor(z / cell);
+        double d1 = 1e9, d2 = 1e9;
+        long nearest = 0;
+        for (int i = gx - 1; i <= gx + 1; i++) {
+            for (int k = gz - 1; k <= gz + 1; k++) {
+                long c = hash(s ^ 0xC4A05, i, k);
+                double d = Math.hypot(x - (i + unit(mix(c))) * cell, z - (k + unit(mix(mix(c)))) * cell);
+                if (d < d1) { d2 = d1; d1 = d; nearest = c; } else if (d < d2) d2 = d;
+            }
+        }
+        double edge = (d2 - d1) / 2;
+        boolean block = unit(nearest) < 0.75 - 0.4 * e; // fewer blocks towards the rim
+        double keep = block ? smooth(3, 8, edge) * (1 - 0.35 * unit(mix(nearest ^ 3))) : 0;
+        return new double[] {depth * fade * (1 - keep), fade > 0.5 ? 1 : 0};
+    }
+
+    /** Outflow channel from (sx, sz) north into the lowland: flat floor, widening and shallowing, teardrop islands. */
+    static double[] outflow(double x, double z, double sx, double sz, long s) {
+        double t = sz - z, lenC = 5000 + 3000 * unit(mix(s ^ 12));
+        if (t < 0 || t > lenC) return new double[] {0, 0};
+        double centre = sx + 500 * Math.sin(t / 1800 + 6 * unit(mix(s ^ 13))) * smooth(0, 600, t) + 300 * fbm(t / 2500, 3.5, 2, s ^ 14);
+        double w = 180 + 200 * t / lenC, g = x - centre;
+        double q = Math.abs(g) / w;
+        if (q >= 1) return new double[] {0, 0};
+        double cut = 28 * (1 - 0.7 * t / lenC) * smooth(1, 0.75, q) * smooth(lenC, lenC - 800, t);
+        // streamlined islands: blunt upstream (south), tail pointing downstream (north)
+        for (int k = (int) Math.floor(t / 700) - 1; k <= (int) Math.floor(t / 700); k++) {
+            long is = mix(s ^ 0x15 ^ k * 0x9E3779B9L);
+            if (unit(is) > 0.55) continue;
+            double r = 40 + 60 * unit(is = mix(is)), f = t - (k + 0.5) * 700, o = g - (unit(mix(is)) - 0.5) * 0.6 * w;
+            double inside = f < 0 ? r - Math.hypot(f, o) : r * (1 - f / (3 * r)) - Math.abs(o);
+            cut *= 1 - clamp(inside / 3);
+        }
+        return new double[] {cut, cut > 6 ? 1 : 0};
     }
 
     /** One rift in its own frame (u along, v across): stepped walls, landslide fans, a layered mound on the floor. */
@@ -194,6 +274,62 @@ public final class MarsTerrain {
         double mound = 1 - Math.pow((u - mu) / (0.12 * len), 2) - Math.pow(v / (0.35 * half), 2);
         if (mound > 0) d -= depth * 0.55 * Math.sqrt(mound);
         return new double[] {Math.max(0, d), q < 0.9 ? 1 : 0};
+    }
+
+    /**
+     * {height to add, mask}: yardangs (Medusae Fossae): a soft deposit near the equator carved by the east wind into
+     * long streamlined ridges, blunt at the upwind (east) end, tapering downwind.
+     */
+    static double[] yardangs(double x, double z, long salt) {
+        double m = smooth(0.42, 0.55, fbm(x / 4000, z / 4000, 2, salt ^ 20)) * (1 - smooth(5000, 7000, Math.abs(z)));
+        if (m <= 0) return new double[] {0, 0};
+        double cw = 200, cl = 30, ridge = 0;
+        int ci = (int) Math.floor(x / cw), ck = (int) Math.floor(z / cl);
+        for (int i = ci - 1; i <= ci + 1; i++) {
+            for (int k = ck - 1; k <= ck + 1; k++) {
+                long s = hash(salt ^ 0x7A2D, i, k);
+                if (unit(s) > 0.8) continue;
+                double hx = (i + unit(s = mix(s))) * cw, hz = (k + 0.3 + 0.4 * unit(s = mix(s))) * cl;
+                double len = 80 + 100 * unit(s = mix(s)), wid = 6 + 6 * unit(s = mix(s)), top = 8 + 10 * unit(mix(s));
+                double f = hx - x, g = z - hz; // f: 0 at the head, growing downwind (west)
+                if (f < -wid || f > len) continue;
+                double w = f < 0 ? Math.sqrt(wid * wid - f * f) : wid * Math.sqrt(1 - f / len);
+                if (w <= 0 || Math.abs(g) >= w) continue;
+                double along = f < 0 ? 1 : Math.pow(1 - f / len, 0.7);
+                ridge = Math.max(ridge, top * along * Math.sqrt(1 - (g / w) * (g / w)));
+            }
+        }
+        return new double[] {m * (4 + ridge), m};
+    }
+
+    /** {height to add, apron mask}: mid-latitude massifs, each in an ice-rich, lobate debris apron with brain-terrain ridges. */
+    static double[] massif(double x, double z, long salt) {
+        double cell = 1100;
+        int i = (int) Math.floor(x / cell), k = (int) Math.floor(z / cell);
+        long s = hash(salt ^ 0x3A55, i, k);
+        if (unit(s) > 0.3) return new double[] {0, 0};
+        double px = (i + 0.35 + 0.3 * unit(s = mix(s))) * cell, pz = (k + 0.35 + 0.3 * unit(s = mix(s))) * cell;
+        double r = 50 + 70 * unit(s = mix(s)), top = 25 + 20 * unit(s = mix(s));
+        double dx = x - px, dz = z - pz, d = Math.hypot(dx, dz), angle = Math.atan2(dz, dx);
+        double reach = 2.6 * r * (1 + 0.15 * fbm(Math.cos(angle) * 2, Math.sin(angle) * 2, 2, s)); // lobate outline
+        if (d >= reach) return new double[] {0, 0};
+        double rock = top * clamp((r - d) / 8);
+        double q = Math.max(0, (d - r) / (reach - r));
+        double apron = 0.35 * top * Math.sqrt(1 - q) * (1 + 0.08 * Math.sin(d / 5 + 3 * fbm(dx / 60, dz / 60, 2, s ^ 1)));
+        return new double[] {Math.max(rock, apron), d > r - 2 ? 1 : 0};
+    }
+
+    /** Chasma Boreale: one wide canyon cutting from the edge of the north cap almost to the pole, through the layered ice. */
+    static double[] chasmaBoreale(double x, double z, double north, long salt) {
+        double x0 = (unit(hash(salt ^ 0xB0, 0, 0)) - 0.5) * 50_000;
+        double along = -(z + CAP_Z) + 300; // 0 a little outside the cap edge, growing towards the pole
+        if (along < 0 || along > 2_600) return new double[] {0, 0};
+        double across = x - x0 - 600 * Math.sin(along / 900);
+        double half = 450 - 250 * along / 2_600;
+        double q = Math.abs(across) / half;
+        if (q >= 1) return new double[] {0, 0};
+        double cut = (40 * north + 8) * smooth(1, 0.6, q) * smooth(2_600, 2_200, along);
+        return new double[] {cut, cut > 20 ? 1 : 0};
     }
 
     /** Weathered craters: shallow (depth ~ diameter / 10), filled floors, central peaks in big ones, rampart ejecta. */
