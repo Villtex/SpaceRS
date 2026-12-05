@@ -3,12 +3,17 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 14a (Navigationscomputer) erledigt: Ein Navigationscomputer auf dem Schiff (Monitor mit Tastatur)
+**Stand:** Teil 14b (Autopilot) erledigt: Im Systemraum schaltet Taste N im Steuerstand den Autopiloten ein. Er fliegt
+das Schiff mit dessen eigenen Triebwerken und Treibstoff zum Ziel des Navigationscomputers, umfliegt dabei andere Körper
+(auch den, von dem es abfliegt), wendet zum Bremsen und hält gut 100 Blöcke vor der Atmosphäre an; Eintritt und Landung
+fliegt der Spieler ([HUD](docs/bilder/teil14b-autopilot.png)). Abbruch durch jede Flugtaste. Als Nächstes: 14c
+Sprungantrieb.
+Teil 14a (Navigationscomputer) erledigt: Ein Navigationscomputer auf dem Schiff (Monitor mit Tastatur)
 öffnet einen Bildschirm mit zwei Tabs – „Ziele“ (alle Himmelskörper mit Steckbrief) und „Systemkarte“ (das
 Sonnensystem schräg von oben wie in Galacticraft, mit Schiff, Kurslinie und Zoom in die Monde)
 ([Bildschirm](docs/bilder/teil14a-navigationscomputer.png)). Der gesetzte Kurs steht im Piloten-HUD mit Ziel,
 Entfernung und Ankunftszeit, im Systemraum zeigt ein Marker die Richtung zum Ziel
-([HUD](docs/bilder/teil14a-hud-systemraum.png)). Als Nächstes: 14b Autopilot, 14c Sprungantrieb.
+([HUD](docs/bilder/teil14a-hud-systemraum.png)).
 Teil 13c (Mars-Kreaturen) erledigt: Unter den Grubenketten der Vulkane ziehen sich Lavaröhren mit
 Olivin an den Wänden, in der Nordkappe liegen Eishöhlen. Im Dunkeln leben Rostkriecher, Röhrenwurm, Staubweber,
 Reifschweber und der friedliche Luftmolch (gibt Sauerstoff in die Flasche). 100 Blöcke unter der Caldera des großen
@@ -122,7 +127,7 @@ Projekt-Skills (`.claude/skills/`):
 | `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
-| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Sitz; Chunk-Last messen |
+| `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Autopilot, Sitz; Chunk-Last messen |
 | `space-dimensions` | Systemraum, Himmelskörper-Datapack, Umläufe und Mitnahme, Darstellung der Körper, dunkler Himmel, Weltraumgrenze, Dimensionswechsel mit Schiff und Passagieren |
 | `planet-datapack` | Landbaren Himmelskörper bauen: Dimension, Gelände (Rauschgenerator, eigene Dichtefunktion, Oberflächenregeln, Biome), Erze (Biom-Modifier, Höhenkarten-Tag), Zeitleiste und Himmel (auch Monde), Wetter (Staubsturm, Nebel, Wind, Ton), Schwerkraft für Lebewesen, Weltgrenze, Prüfen |
 | `spacers-structures` | Eigene Strukturen (Lavaröhre, Dungeons): Wünsche des Nutzers (Abwechslung, Netz mit Kreuzungen, Räume mit Spawnern, eine Bosskammer am Röhrenende), Plan als Rechnung + Writer je Chunk, 8-Chunk-Grenze, Platzierung, Prüfen mit `tools/mca.py`/`tools/structure_map.py` |

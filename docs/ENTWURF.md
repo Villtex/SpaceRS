@@ -492,3 +492,19 @@ gebaut wird; korrigierbar.
   Bahnbewegung des Ziels zählt nicht mit (≤ 12 m/s). Marker nur im Systemraum. Die Karte folgt Galacticraft nur im
   Aussehen (schräger Blick 45°/55°, Ringe, Gitter), Code und Bilder sind eigen; Abstände wurzelskaliert, damit innere
   Bahnen nicht zusammenfallen.
+- **05.12.2026, Teil 14b Autopilot:** Taste N im Steuerstand; nur im Systemraum mit Ziel am Navigationscomputer. Der
+  Autopilot rechnet jeden Tick eine Soll-Geschwindigkeit (gerade auf den Haltepunkt zu, so schnell, dass die halbe
+  Bremskraft der stärkeren Längsseite und eine Wende von 180° noch reichen) und lässt die Triebwerke wie den
+  Flugassistenten darauf regeln; dieselben Triebwerke, derselbe Treibstoff, Reiseantrieb inklusive. Haltepunkt
+  `reach + min(100, reach/2)` vom Mittelpunkt (`ship/Approach`), immer innerhalb des Mitnahme-Bereichs. **Kein Vorhalt**
+  auf die Bahn (weicht vom Entwurf ab, Wirkung gleich): Der Haltepunkt wird jeden Tick aus der aktuellen Lage des Körpers
+  bestimmt, im Mitnahme-Bereich ist die Geschwindigkeit ohnehin relativ zum Körper. **Nur Gieren**, das Schiff bleibt
+  waagrecht; Höhe fliegen die Hoch/Runter-Triebwerke. Die stärkere Längsseite wird in die fehlende Schubrichtung gedreht
+  (Wende zum Bremsen), sie schiebt erst, wenn sie auf 45° ausgerichtet ist; Abweichungen unter 0,05 Blöcke/Tick lösen
+  keine Wende aus. **Andere Körper werden umflogen** (nötig schon beim Abflug: Ankunft im Systemraum nur 30 über der
+  Atmosphäre, die gerade Linie zum Mond schneidet oft die Erde): Innerhalb des Haltepunkt-Abstands eines anderen Körpers
+  wird der einwärts gerichtete Anteil durch 0,2 Blöcke/Tick auswärts ersetzt, der Rest behält die volle Geschwindigkeit.
+  Die Soll-Geschwindigkeit ist auf die Grenze der Physik an der Stelle gekappt (sonst Vollschub ohne Wirkung). Der
+  Autopilot fliegt weiter, wenn der Pilot aufsteht (vorwärts dann aus dem ersten Steuerstand). Aus bei Ankunft (≤ 5
+  Blöcke, < 0,05 Blöcke/Tick, dann Flugassistent an), Flug-/Drehtaste, Treibstoff leer, kein Ziel/Navigationscomputer,
+  außerhalb des Systemraums; der Pilot liest den Grund in der Aktionsleiste.

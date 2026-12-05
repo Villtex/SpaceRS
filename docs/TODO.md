@@ -284,3 +284,19 @@ Nach Thema; erledigte Punkte löschen.
   Gewollt, aber für Spieler überraschend – eventuell Hinweis im HUD oder Ziel im Schiff statt im Block speichern.
 - Kein Weg für Trichter oder Computer (CC:Tweaked ist abgewählt), das Ziel nur über den Bildschirm.
 
+
+## Autopilot (Teil 14b)
+
+- `ShipPhysics.step` ruft `thrust` (verbrennt Treibstoff) vor der Prüfung, ob die Chunks am Schiff laden; wartet ein
+  Schiff auf Chunks, verbraucht es Treibstoff ohne Bewegung. Fiel beim RCON-Test mit `tick sprint` auf (Tank in
+  30.000 Ticks leer); mit Spieler selten. Prüfung vor `thrust` ziehen, falls es im Spiel auffällt.
+- Ein Schiff ohne Seitentriebwerke taucht beim Abflug aus 30 Blöcken über der Atmosphäre kurz ein paar Blöcke ab (es
+  muss erst gieren, um auswärts zu schieben); gemessen 5 Blöcke. Wird es bei schweren Schiffen zu knapp: den
+  Ankunftsabstand `Space.MARGIN` vergrößern.
+- Nach der Ankunft hält der Flugassistent nur mit Gegenschub; ein Schiff nur mit Heck-Triebwerken treibt mit dem Rest
+  (< 0,05 Blöcke/Tick) weiter, bei 100 Blöcken Abstand frühestens nach ~100 s in die Atmosphäre.
+- Ohne Spieler auf dem Schiff laden keine Chunks: Der Autopilot fliegt dann nicht (wie jedes freie Schiff).
+- Gemessen (63-t-Testschiff, 2 Heck-, je 1 Hoch-/Runter-Triebwerk): Erde → Mond vom ungünstigsten Startpunkt
+  (Erdseite gegenüber dem Mond) ~7.300 Ticks (6 min), 14.300 mB; Halt 763–765 vom Mondmittelpunkt (Soll 760).
+- Ein Schiff ohne Längstriebwerke (nur Hoch/Runter) nimmt den Autopiloten an, bewegt sich aber nicht (Bremskraft 0 →
+  Soll 0) und meldet nichts. Bei Bedarf in `Autopilot.stop` abschalten.

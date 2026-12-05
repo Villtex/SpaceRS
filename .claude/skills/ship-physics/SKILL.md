@@ -91,6 +91,16 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   Triebwerksschub **und** Kreisel-Drehmoment (sonst reißt der verstärkte Schub das Schiff um ≈ 70° hoch), Verbrauch
   durch denselben Faktor geteilt (sonst 32.000 mB in 20 s leer); Grenze `TRAVEL_SPEED` 10 statt `MAX_SPEED`. Am Rand
   eines Mitnahme-Bereichs kappt der normale `MAX_SPEED` sofort. Über 10 bleibt der Pilot zurück (`docs/TODO.md`).
+- **Autopilot (Teil 14b):** `Ship.autopilot` (Taste N → `AssistPayload(AUTOPILOT)`; Befehl `spacers ship autopilot <id> <an>`).
+  `Autopilot.update` am Anfang von `step` schaltet ab (Grund in der Aktionsleiste, `message.spacers.autopilot.*`);
+  `Autopilot.velocity` = Soll-Geschwindigkeit (Welt, Blöcke/Tick), in `thrust` regelt `Thrust.axis` mit `assist=true`
+  auf `v − soll` statt `v`. Gieren der stärkeren Längsseite in die fehlende Richtung, Längsschub erst ab 45° Ausrichtung
+  (sonst dreht die Abweichung mit der Wende mit → Endlos-Drehen am Ziel). Soll immer auf die Physik-Grenze kappen
+  (`travelling` ? `TRAVEL_SPEED` : `MAX_SPEED`), sonst Vollschub ohne Wirkung. Andere Körper im Haltepunkt-Abstand
+  umfliegen (Einwärts-Anteil weg, Tangente mit voller Geschwindigkeit, 0,2 auswärts): Der Abflugpunkt liegt nur 30 über
+  der Atmosphäre. Reine Rechnung in `Approach` (JUnit) – **JUnit hat keine Minecraft-Klassen**: Eine Klasse, die
+  `Component` o. Ä. benutzt, lässt sich im Test nicht laden (`NoClassDefFoundError`), darum Rechnung immer in eigener
+  Klasse wie `Thrust`/`Approach`.
 - Chunk-Last messen: vorübergehend in `ShipSync.tick` alle 20 Ticks `getChunkSource().getLoadedChunksCount()`,
   `getServer().getCurrentSmoothedTickTime()` loggen (nie committen), `grep MEASURE` im Server-Log. Teil 9: Ruhe
   ≈ 3.445 Chunks/3 ms, 10 Blöcke/Tick mit Pilot ≈ 5.070 Chunks/6,5–10 ms (Sichtweite 8).
@@ -101,6 +111,13 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
 - Server (RCON): Schiff frei schwebend bauen (Deck, `spacers:engine[facing=down]` darunter, `spacers:cockpit[facing=north]`,
   `spacers:fuel_tank`), Tank füllen: `data merge block <werft-pos> {stacks:[{id:"spacers:fuel",amount:16000}]}`
   (Werft-Position = Anker + Abstand zur Mitte beim Zusammensetzen), `assemble`, `spacers ship list` / `data get block … stacks`.
+- **Fliegen im Systemraum ohne Spieler:** Freie Schiffe bleiben stehen, wo keine Chunks laden. Zum Testen vorübergehend in
+  `ShipyardData.tickMotion` vor `step` `addTicketWithRadius(TicketType.PORTAL, <Chunk der Pose>, 3)` (nie committen) und
+  in **Echtzeit** messen: Mit `tick sprint` kommt das Laden nicht hinterher, das Schiff wartet und verbrennt trotzdem
+  Treibstoff. Schiff hinbringen: im Overworld `hold`, `move <id> x 1001 z` → Systemraum (Erdseite), dort `release`,
+  `drift <id> 0 0 0`. Bahnlagen aus `time query gametime` und `SphereMap.orbit` nachrechnen. Flags (`autopilot`,
+  `assist` …) stehen nur mit Nicht-Standardwert in `world/dimensions/spacers/system/data/spacers/shipyard.dat` (gzip,
+  nach `save-all`). Wiedereintritt ohne Hitzeschild verbrennt Tank/Navigationscomputer.
 - Client (Skill `headless-client`): Spieler über den Steuerstand `tp Dev x y z 0 89`, Fokus (Escape, „Back to Game“),
   `xdotool mousedown 3; mouseup 3` → sitzt. Fliegen mit `xdotool keydown space` / `w` / `a` / `ctrl` … `keyup`,
   dazwischen `spacers ship list`. `F5` für die Außenansicht. Schweben verbraucht ≈ 6 mB/Tick (52-t-Testschiff):

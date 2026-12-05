@@ -15,8 +15,6 @@ import net.minecraft.world.entity.player.Input;
 final class Autopilot {
     /** Arrived this close to the stop point, blocks, and slower than {@link #STILL}, blocks per tick. */
     static final double ARRIVED = 5, STILL = 0.05;
-    /** Climbs out of another body's standoff this fast, blocks per tick. */
-    static final double CLIMB = 0.2;
 
     private Autopilot() {}
 
@@ -75,12 +73,7 @@ final class Autopilot {
             if (other == target) continue;
             Vector3d out = at.sub(other.centre(bodies, level.getGameTime()), new Vector3d());
             if (out.length() >= Approach.standoff(NavMenu.reach(other))) continue;
-            out.normalize();
-            double radial = want.dot(out), speed = want.length();
-            if (radial >= CLIMB) continue;
-            want.fma(-radial, out); // round the body at full speed
-            if (want.length() > 1e-9) want.normalize(speed);
-            want.fma(CLIMB, out);
+            Approach.round(want, out.normalize());
         }
         // no faster than the physics lets the ship fly here, or the engines burn at full thrust for nothing
         double max = ShipPhysics.travelling(level, ship) ? ShipPhysics.TRAVEL_SPEED : ShipPhysics.MAX_SPEED;

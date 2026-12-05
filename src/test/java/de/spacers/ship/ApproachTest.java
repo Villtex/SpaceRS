@@ -3,6 +3,7 @@ package de.spacers.ship;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
 class ApproachTest {
@@ -43,5 +44,16 @@ class ApproachTest {
     @Test
     void turnCountsWhenFast() {
         assertTrue(Approach.speed(1000, 0, 10, 0.01, 0.1) < Approach.speed(1000, 0, 0, 0.01, 0.1));
+    }
+
+    @Test
+    void roundsBodyInsteadOfDiving() {
+        Vector3d out = new Vector3d(1, 0, 0);
+        // straight at the body's centre, a little sideways: no way in, climbs out, full speed round
+        Vector3d w = Approach.round(new Vector3d(-1, 0, 0.1), out);
+        assertEquals(Approach.CLIMB, w.x, 1e-9);
+        assertEquals(Math.sqrt(1.01), w.z, 1e-9);
+        // already leaving fast enough: unchanged
+        assertEquals(new Vector3d(0.5, 0, 1), Approach.round(new Vector3d(0.5, 0, 1), out));
     }
 }
