@@ -66,3 +66,11 @@ Zeichnen im Screen (GuiGraphicsExtractor, Tooltips, Textfarben): Skill `client-r
 - Rezepte zum Client: `OnDatapackSyncEvent` → `event.sendRecipes(TYPE)`; Client: `RecipesReceivedEvent`
   (Priorität HIGHEST, vor JEI) zwischenspeichern. JEI-Kategorie mit `IRecipeHolderType`.
 - Vom Server berechnete Werte über `ContainerData`, Knopf über `clickMenuButton` – oft keine eigenen Pakete nötig.
+
+## Bildschirm ohne Menü, per Paket geöffnet (Seismik-Station, 06.12.2026)
+
+- Reine Anzeige ohne Slots: Server schickt ein Paket (`playToClient`), Client-Handler öffnet `Screen` mit
+  `Minecraft.getInstance().gui.setScreen(...)` (in 26.3 nicht mehr `mc.setScreen`; der offene ist `gui.screen()`).
+  Aktualisieren: dasselbe Paket mit `open=false` an Spieler in der Nähe, der Handler ersetzt die Daten, wenn der
+  offene Bildschirm zur selben Position gehört. Vorlage `client/SurveyScreen`, `oil/SurveyPayload`.
+- Zeichnen in `extractRenderState(GuiGraphicsExtractor, mx, my, partial)` nach `super`; `isPauseScreen()` → false.

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/seismic_station"
+    },
+    "facing=east": {
+      "model": "spacers:block/seismic_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/seismic_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/seismic_station",
+      "y": 270
+    }
+  }
+}

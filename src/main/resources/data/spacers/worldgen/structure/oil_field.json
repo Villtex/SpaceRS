@@ -1,0 +1,6 @@
+{
+  "type": "spacers:oil_field",
+  "biomes": "#spacers:has_structure/oil_field",
+  "spawn_overrides": {},
+  "step": "lakes"
+}

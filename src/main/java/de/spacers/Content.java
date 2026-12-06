@@ -13,7 +13,14 @@ import de.spacers.power.BatteryBlock;
 import de.spacers.power.BatteryBlockEntity;
 import de.spacers.oil.GeneratorBlock;
 import de.spacers.oil.GeneratorBlockEntity;
-import de.spacers.oil.OilFieldFeature;
+import de.spacers.oil.CrudeOilBlock;
+import de.spacers.oil.SeismicBlockEntity;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.MapDecorations;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import de.spacers.oil.OilField;
 import de.spacers.oil.PumpjackBlockEntity;
 import de.spacers.oil.RefineryBlockEntity;
 import de.spacers.oil.RigBlock;
@@ -128,6 +135,7 @@ public final class Content {
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, SpaceRS.MODID);
+    private static final DeferredRegister<MapDecorationType> MAP_DECORATIONS = DeferredRegister.create(Registries.MAP_DECORATION_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SpaceRS.MODID);
 
     private static BlockBehaviour.Properties metal() {
@@ -276,19 +284,31 @@ public final class Content {
     // makes hydrogen for the titanium tier
     public static final DeferredBlock<Block> OIL_SAND = BLOCKS.registerSimpleBlock("oil_sand",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(0.6f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> OIL_SOAKED_DIRT = BLOCKS.registerSimpleBlock("oil_soaked_dirt",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<de.spacers.oil.OilSlickBlock> OIL_SLICK = BLOCKS.registerBlock("oil_slick", de.spacers.oil.OilSlickBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollision().instabreak().replaceable()
+                    .sound(SoundType.SLIME_BLOCK).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     public static final DeferredBlock<PortBlock> OIL_PORT = BLOCKS.registerBlock("oil_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<RigBlock> PUMPJACK = BLOCKS.registerBlock("pumpjack",
             p -> new RigBlock(p, PumpjackBlockEntity::new, PumpjackBlockEntity.SHAPE), Content::metal);
     public static final DeferredBlock<RigBlock> REFINERY = BLOCKS.registerBlock("refinery",
             p -> new RigBlock(p, RefineryBlockEntity::new, RefineryBlockEntity.SHAPE), Content::metal);
+    public static final DeferredBlock<RigBlock> SEISMIC_STATION = BLOCKS.registerBlock("seismic_station",
+            p -> new RigBlock(p, SeismicBlockEntity::new, SeismicBlockEntity.SHAPE), Content::metal);
     public static final DeferredBlock<GeneratorBlock> GENERATOR = BLOCKS.registerBlock("generator", GeneratorBlock::new,
             () -> metal().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 9 : 0));
     public static final DeferredHolder<FluidType, FluidType> CRUDE_OIL_TYPE = FLUID_TYPES.register("crude_oil",
             () -> new FluidType(FluidType.Properties.create().density(900).viscosity(6000).canSwim(false).supportsBoating(false)));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CRUDE_OIL = FLUIDS.register("crude_oil", () -> new BaseFlowingFluid.Source(oilProperties()));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_CRUDE_OIL = FLUIDS.register("flowing_crude_oil", () -> new BaseFlowingFluid.Flowing(oilProperties()));
-    public static final DeferredBlock<LiquidBlock> CRUDE_OIL_BLOCK = BLOCKS.registerBlock("crude_oil", p -> new LiquidBlock(CRUDE_OIL.get(), p),
+    public static final DeferredBlock<LiquidBlock> CRUDE_OIL_BLOCK = BLOCKS.registerBlock("crude_oil", p -> new CrudeOilBlock(CRUDE_OIL.get(), p),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BLACK));
+    /** Sold by cartographers: leads to the nearest oil field (data/spacers/villager_trade/cartographer/oil_field_map.json). */
+    public static final DeferredItem<MapItem> OIL_FIELD_MAP = ITEMS.registerItem("oil_field_map",
+            p -> new MapItem(p.component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY)));
+    public static final DeferredHolder<MapDecorationType, MapDecorationType> OIL_FIELD_MARKER = MAP_DECORATIONS.register("oil_field",
+            () -> new MapDecorationType(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "oil_field"), true, false));
     public static final DeferredItem<BucketItem> CRUDE_OIL_BUCKET = ITEMS.registerItem("crude_oil_bucket",
             p -> new BucketItem(CRUDE_OIL.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredHolder<FluidType, FluidType> HYDROGEN_TYPE = FLUID_TYPES.register("hydrogen",
@@ -331,7 +351,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(FUEL_PORT);
         ITEMS.registerSimpleBlockItem(OIL_PORT);
         ITEMS.registerSimpleBlockItem(OIL_SAND);
+        ITEMS.registerSimpleBlockItem(OIL_SOAKED_DIRT);
         ITEMS.registerSimpleBlockItem(PUMPJACK);
+        ITEMS.registerSimpleBlockItem(SEISMIC_STATION);
         ITEMS.registerSimpleBlockItem(REFINERY);
         ITEMS.registerSimpleBlockItem(GENERATOR);
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
@@ -391,6 +413,8 @@ public final class Content {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrolyzerBlockEntity>> ELECTROLYZER_BE = BLOCK_ENTITIES.register("electrolyzer",
             () -> new BlockEntityType<>(ElectrolyzerBlockEntity::new, ELECTROLYZER.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeismicBlockEntity>> SEISMIC_STATION_BE = BLOCK_ENTITIES.register("seismic_station",
+            () -> new BlockEntityType<>(SeismicBlockEntity::new, SEISMIC_STATION.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpjackBlockEntity>> PUMPJACK_BE = BLOCK_ENTITIES.register("pumpjack",
             () -> new BlockEntityType<>(PumpjackBlockEntity::new, PUMPJACK.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY_BE = BLOCK_ENTITIES.register("refinery",
@@ -467,12 +491,13 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
-        FEATURE_TYPES.register("oil_field", () -> OilFieldFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
         LavaTube.MOBS = List.of(REGOLITH_MITE, BASALT_GUARDIAN, SELENITE_WISP, DUST_WRAITH);
         LavaTube.PIECE = STRUCTURE_PIECES.register("lava_tube", () -> (StructurePieceType.ContextlessType) LavaTube.Piece::new);
+        OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
+        OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }
 
     static {
@@ -498,6 +523,7 @@ public final class Content {
 
     static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
+        MAP_DECORATIONS.register(modBus);
         ITEMS.register(modBus);
         FLUID_TYPES.register(modBus);
         FLUIDS.register(modBus);

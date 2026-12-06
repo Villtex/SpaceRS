@@ -103,3 +103,11 @@ Ein Ort, keine Wiederholung, kein Struktur-Block: ein **Feature**, das nur den T
 3. Client (Skill `headless-client`): Überleben mit Anzug, Bilder von Eingang, Röhre, Räumen; Mechaniken wie Sprung über
    Spalten mit `xdotool keydown ctrl w … space` und Gegenprobe (Mond-Modifikatoren per `attribute … modifier remove`).
    Nachtsicht (`effect give … night_vision`) für Formbilder, ohne für Licht.
+
+## Kleine Strukturen für `/locate` und Karten (Ölfeld, 06.12.2026)
+
+- Was eine Karte oder `/locate` finden soll, als Struktur statt Feature bauen; reicht ein Chunk, genügt ein
+  `StructurePiece` (Vorlage `oil/OilField`: Mitte, Tiefe, Höhe, Seed im NBT; alles in `postProcess` aus dem Seed).
+- In `postProcess` die `_WG`-Höhenkarten nehmen; Land/Wasser über `getFluidState` an der Oberfläche unterscheiden.
+- Bestehende Welten bekommen in schon erzeugten Chunks keine neue Struktur: zum Testen Welt löschen (nach `stop`).
+  `place structure` auf fertigen Chunks loggt „Unprimed heightmap … _WG“ (harmlos, nur beim Befehl).

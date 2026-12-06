@@ -8,7 +8,9 @@ ins All und zu anderen Planeten fliegen.
 Raffinerie mit Destillationssäule macht daraus Kerosin, den Treibstoff des Raketentriebwerks; Strom kommt vom
 Verbrennungsgenerator (Kohle, Holz oder Rohöl) oder Solarpanels. Der Elektrolyseur macht jetzt Wasserstoff für das
 Titan-Triebwerk. Pumpe und Raffinerie sind GeckoLib-Modelle im neuen Maschinenstil (aus SQ-Nuclear und Immersive
-Engineering abgeleitet).
+Engineering abgeleitet). Ölfelder finden: Teertümpel rauchen, die Erde darum ist ölgetränkt, über Feldern im Meer
+treibt ein Ölteppich; die Seismik-Station (Multiblock mit Fallgewicht) zeigt eine Karte mit dem Öl je Chunk im
+Umkreis, der Kartograf verkauft Ölfeldkarten.
 Teil 14c (Sprungantrieb) erledigt: Ein Sprungantrieb auf dem Schiff (Block, per Kabel aufgeladen, 2 MFE)
 bringt das Schiff im Systemraum mit Taste J sofort zum Haltepunkt am Ziel des Navigationscomputers, samt Pilot und
 Mitfahrern. Kosten wachsen mit der Entfernung: 5 FE je Block und ein Sprungkristall je angefangene 10.000 Blöcke aus

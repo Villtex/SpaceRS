@@ -36,6 +36,7 @@
     "spacers:oil_port",
     "spacers:pumpjack",
     "spacers:refinery",
-    "spacers:generator"
+    "spacers:generator",
+    "spacers:seismic_station"
   ]
 }

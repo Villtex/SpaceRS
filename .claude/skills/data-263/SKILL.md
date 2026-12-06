@@ -60,3 +60,21 @@ Neue feste Blöcke ins Tag `minecraft:blocks_motion_in_heightmap` eintragen (son
 - `logoFile` ist veraltet und bricht das Laden ab → `iconFile` (quadratisch) bzw. `bannerFile`.
 - Client: `new RecipeManager(registryAccess)` scheitert (Client hat keine Rezept-Registry) → leere eingefrorene
   `MappedRegistry` übergeben.
+
+## Tags, Händler, Karten (geprüft 06.12.2026, Ölfelder finden)
+
+- `#minecraft:dirt` hat in 26.3 nur `dirt`, `coarse_dirt`, `rooted_dirt`. Gras, Podsol, Myzel: `#minecraft:grass_blocks`;
+  „Boden der Oberwelt“ samt Schlamm und Moos: `BlockTags.SUBSTRATE_OVERWORLD`. Vanilla-Tags im Jar nachsehen:
+  `unzip -p /root/.gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar data/minecraft/tags/block/<tag>.json`.
+- Tote Büsche bleiben nur auf `#minecraft:supports_dry_vegetation` stehen (eigene Blöcke dort eintragen).
+- Händler-Angebote sind Daten: `data/<ns>/villager_trade/<pfad>.json` (`wants`, `additional_wants`, `gives`,
+  `given_item_modifier`, `max_uses`, `reputation_discount`, `xp`, optional `merchant_predicate`), ins Angebot über
+  den Tag `data/minecraft/tags/villager_trade/<beruf>/level_<n>.json`; das `trade_set` zieht `amount` zufällige davon.
+  Vorlage: `data/minecraft/villager_trade/cartographer/3/emerald_and_compass_ocean_monument_map.json` im Jar.
+- Eigene Erkundungskarte: eigenes `MapItem` mit `DataComponents.MAP_DECORATIONS = MapDecorations.EMPTY`, eigener
+  `MapDecorationType(assetId, true, false)` (Registry `MAP_DECORATION_TYPE`), Bild `textures/map/decorations/<id>.png`
+  (8×8), Struktur-Tag als `destination`. Modifier wie bei Monumentkarten (`exploration_map` + `filtered` auf
+  `map_id`). Sucht nur in **noch nicht erzeugten** Chunks. Test ohne Händler: Karte in eine Kiste,
+  `item modify block x y z container.0 {type:"minecraft:exploration_map",decoration:…,destination:…,search_radius:100}`
+  (inline heißt der Schlüssel `type`, nicht `function`), dann `data get block … Items`.
+- Kleinkram: `PushReaction` hat kein `DESTROY` mehr → `POPPED`; `Block.codec()` muss nicht überschrieben werden.

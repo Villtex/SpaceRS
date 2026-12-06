@@ -320,7 +320,11 @@ Nach Thema; erledigte Punkte löschen.
 
 - Ölsand nur per Rechtsklick auf die Raffinerie-Steuerung (kein Trichter, kein Item-Anschluss).
 - Versteckte Gehäuse behalten ihre volle Kollision: Man steht auf unsichtbaren Kanten, wo das Modell tiefer ist.
-- Teertümpel nur an Land; über Wasser oder an steilen Hängen fällt er weg.
+- Teertümpel nur an Land; an steilen Hängen fällt er weg (über Wasser liegt stattdessen ein Ölteppich).
 - Pleuel und Kurbel sind gerechnet; das Pleuel in der Animation hat eine feste Länge, kleine Abweichung zwischen den
   24 Stützstellen.
-- Kein Hinweis im Spiel, wo Öl liegt (kein Suchgerät); Ölfelder sind nur über Teertümpel zu finden.
+- Seismik-Station: vermisst nur geladene Chunks, die Messung wird nicht gespeichert (nach dem Neuladen von vorn);
+  zählt nur Rohöl-Quellblöcke, kein Ölsand.
+- Ölfeldkarte vom Kartografen nur in Stufe 2, zufällig unter den Angeboten (wie die anderen Karten), kein
+  Handwerksrezept.
+- Ölteppich hat kein Item und lässt sich nicht abschöpfen.

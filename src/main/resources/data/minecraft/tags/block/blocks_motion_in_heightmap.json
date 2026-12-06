@@ -42,6 +42,8 @@
     "spacers:pumpjack",
     "spacers:refinery",
     "spacers:generator",
-    "spacers:oil_sand"
+    "spacers:oil_sand",
+    "spacers:seismic_station",
+    "spacers:oil_soaked_dirt"
   ]
 }

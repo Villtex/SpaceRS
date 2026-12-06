@@ -51,6 +51,7 @@ public class SpaceRS {
                 .playToClient(PilotPayload.TYPE, PilotPayload.CODEC)
                 .playToClient(TransitionPayload.TYPE, TransitionPayload.CODEC)
                 .playToClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC)
+                .playToClient(de.spacers.oil.SurveyPayload.TYPE, de.spacers.oil.SurveyPayload.CODEC)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)
                 .playToServer(SteerPayload.TYPE, SteerPayload.CODEC, SteerPayload::handle));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ShipCommands.register(e.getDispatcher()));

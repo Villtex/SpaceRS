@@ -544,6 +544,16 @@ gebaut wird; korrigierbar.
   (`spacers:hydrogen`); das Titan-Triebwerk verbrennt nur Wasserstoff, das Raketentriebwerk nur Kerosin; Tanks nehmen
   beides (je Tank eine Sorte). Modelle im neuen Maschinenstil (Nutzer: aus SQ-Nuclear und Immersive Engineering
   abgeleitet, Skill `spacers-style`). Steckbrief Erde entsprechend ergänzt.
+- **06.12.2026, Ölfelder finden** (Nutzer: „etwas, dass man Ölfelder finden kann“; Auswahl: Spuren an der Oberfläche,
+  Seismik-Station, Karte vom Kartografen; nachgeschoben: „manche unter dem Ozean, darauf ein Ölleck“). Ein Ölfeld ist
+  jetzt eine Struktur `spacers:oil_field` (ein Chunk, Abstand 7/3 Chunks), damit `/locate` und Karten es finden. An
+  Land: Teertümpel, der raucht und blubbert, ölgetränkte Erde bis 6 Blöcke darum, tote Büsche. Unter Wasser: ein
+  Ölteppich `spacers:oil_slick` auf dem Wasser (Mitte geschlossen, Rand zerfranst, Gasblasen), der Meeresgrund
+  getränkt. Seismik-Station (3×3-Multiblock mit Fallgewicht-Turm, Maschinenstil): 20 FE/Tick, vermisst je Tick einen
+  Chunk im Umkreis von 8 Chunks (17×17) und zeigt eine Karte mit Rohöl je Chunk in mB (Rechtsklick auf die
+  Steuerung); nur geladene Chunks, nicht gespeichert. Kartograf (Stufe 2): Ölfeldkarte für 8 Smaragde und einen
+  Kompass, führt wie die Erkundungskarten zum nächsten noch nicht erkundeten Ölfeld (Ölfelder unter Wasser
+  eingeschlossen). Selbst festgelegt: Rezept der Station (Eisen, Kolben, Beobachter, Kompass, Gehäuse).
 - **06.12.2026, Maschinenstil** (Nutzer: „Merke dir diesen Style für Maschinen“): Der Stil von Pumpe und Raffinerie
   (aus SQ-Nuclear und Immersive Engineering abgeleitet: dunkle Stahlplatten mit Nieten ohne Körnung, Gelb nur an
   bewegten Teilen, Geländern und Warnkanten, Rundes als gestuftes Kreuz, Stahlrohre mit Kupferflanschen,

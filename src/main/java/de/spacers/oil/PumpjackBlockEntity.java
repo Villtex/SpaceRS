@@ -14,12 +14,13 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * The pumpjack: pumps crude oil from an oil field below it ({@link OilFieldFeature}). Each source block of oil within
+ * The pumpjack: pumps crude oil from an oil field below it ({@link OilField}). Each source block of oil within
  * {@link #REACH} blocks sideways anywhere under it gives {@link #PER_BLOCK} mB and turns to stone; {@link #RATE} mB a tick
  * for {@link #COST} FE (a bucket in 12.5 s).
  */
 public class PumpjackBlockEntity extends RigBlockEntity {
-    static final int RATE = 4, COST = 30, REACH = 8, PER_BLOCK = 1_000, RESCAN = 200;
+    static final int RATE = 4, COST = 30, REACH = 8, RESCAN = 200;
+    public static final int PER_BLOCK = 1_000;
 
     /** @ controller, C casing, E energy port, O oil port (out); the walking beam's post stands in the middle. */
     public static final Multiblock SHAPE = new Multiblock(new String[][]{

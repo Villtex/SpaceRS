@@ -4,6 +4,7 @@
 
 Run from the repository root: python3 tools/textures.py  (needs Pillow). Overwrites the PNGs it draws.
 """
+import colorsys
 import math
 import random
 from pathlib import Path
@@ -1077,7 +1078,7 @@ def _mix(a, b, t):
 # dark gunmetal body in clean bevelled plates with rivets and no grain, round parts as stepped cross profiles, steel
 # pipes with copper flanges, safety yellow only on moving parts, railings and hazard edges, grated decks, and light
 # only from screens, LEDs and fire.
-MACHINES = ("pumpjack", "refinery")
+MACHINES = ("pumpjack", "refinery", "seismic_station")
 GUN = ("3d434b", "5a616b", "2a2e34")
 STEEL = ("7d858f", "a2a9b2", "5a6169")
 CHROME = ("b7bcc2", "dfe3e6", "8a8f95")
@@ -1205,7 +1206,50 @@ MOBS["refinery"] = {
         ([-21, 12, 33], [3, 52, 3], STEEL, "stripes")]),                             # flare stack
     "flame": ([-19.5, 64, 34.5], "base", [([-21, 64, 33], [3, 6, 3], ("ff9a3a", "ffe08a", "ff6a2a"), "flame")]),
 }
-MOB_FOLDER.update({"pumpjack": "block", "refinery": "block"})
+MOBS["seismic_station"] = {  # a thumper: a weight dropped in a tower, the blows read by geophones (06.12.2026)
+    "base": ([0, 0, 0], None, [
+        ([-24, 0, -8], [48, 10, 48], GUN, None),                                     # housing
+        ([-21, 2, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([-6, 2, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
+        ([11, 2, -9], [10, 7, 1], GUN, "vents"),
+        ([-24, 10, -8], [3, 3, 48], GUN, None),                                      # skid
+        ([21, 10, -8], [3, 3, 48], GUN, None),
+        ([-21, 10, -8], [42, 3, 3], YELLOW, "stripes"),
+        ([-21, 10, 37], [42, 3, 3], GUN, None),
+        ([-21, 10, -5], [42, 1, 42], GRATE, "grate"),                                # deck
+        ([-6, 11, 10], [12, 2, 12], STEEL, None),                                    # strike plate
+        ([-4, 13, 12], [8, 1, 8], CHROME, None),
+        ([-8, 11, 8], [2, 36, 2], STEEL, None),                                      # tower posts
+        ([6, 11, 8], [2, 36, 2], STEEL, None),
+        ([-8, 11, 22], [2, 36, 2], STEEL, None),
+        ([6, 11, 22], [2, 36, 2], STEEL, None),
+        ([-6, 28, 8], [12, 1, 1], GUN, None),                                        # braces
+        ([-6, 28, 23], [12, 1, 1], GUN, None),
+        ([-8, 28, 10], [1, 1, 12], GUN, None),
+        ([7, 28, 10], [1, 1, 12], GUN, None),
+        ([-9, 47, 7], [18, 3, 18], GUN, None),                                       # top plate
+        ([-2.5, 50, 14], [5, 4, 4], STEEL, None),                                    # pulley block
+        *_round("x", (52, 16), 6, -1.5, 3, CHROME),                                  # pulley
+        ([-7, 18, 22], [3, 10, 3], STEEL, None),                                     # winch
+        *_round("x", (16, 32), 8, -5, 10, GUN, "vents"),                             # winch motor
+        *_pipe("y", (-5.5, 23.5), 1, 28, 18),                                        # winch rope up the post
+        ([-22, 11, 25], [12, 15, 10], GUN, None),                                    # recorder cabinet
+        ([-20, 15, 24], [8, 8, 1], DARK, "seismo"),
+        *_round("x", (16, 31), 8, 11, 8, COPPER),                                    # geophone cable reel
+        ([10, 11, 27], [1, 10, 8], GUN, None),
+        ([19, 11, 27], [1, 10, 8], GUN, None),
+        ([13, 11, 0], [2, 3, 2], YELLOW, None),                                      # geophones on the deck
+        ([17, 11, 0], [2, 3, 2], YELLOW, None),
+        ([13, 11, 4], [2, 3, 2], YELLOW, None),
+        ([18, 11, 37], [1, 22, 1], STEEL, None),                                     # antenna
+        ([17.5, 33, 36.5], [2, 2, 2], WEIGHT, "led")]),
+    "weight": ([0, 14, 16], "base", [
+        ([-4, 14, 12], [8, 9, 8], YELLOW, "stripes"),                                # drop weight
+        ([-5, 21, 11], [10, 2, 10], STEEL, None),                                    # guide collar
+        ([-1, 23, 15], [2, 2, 2], CHROME, None)]),                                   # hook
+    "cable": ([0, 52, 16], "base", [([-0.5, 25, 15.5], [1, 27, 1], CHROME, None)]),
+}
+MOB_FOLDER.update({"pumpjack": "block", "refinery": "block", "seismic_station": "block"})
 def _pumpjack_linkage(t, length=3.0):
     """Beam and pitman angles (GeckoLib x rotation, degrees) for crank angle -360 t/length, solved as a four-bar
     linkage so the pitman arms stay on the crank pins. Points are (y, z) in model pixels; rotation value a turns
@@ -1236,7 +1280,10 @@ MOB_ANIMS["pumpjack"] = {"run": _anim(3.0, {
     "crank": {"rotation": lambda t: [_pumpjack_linkage(t)[1], 0, 0]}}, n=24)}
 MOB_ANIMS["refinery"] = {"run": (0.8, {
     "flame": {"scale": {"0.0": [1, 1, 1], "0.2": [1.3, 1.6, 1.3], "0.4": [0.9, 1.1, 0.9], "0.6": [1.2, 1.8, 1.2], "0.8": [1, 1, 1]}}})}
-MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2)})
+MOB_ANIMS["seismic_station"] = {"run": (2.0, {  # slow winch up 18 px, a fast drop, a small bounce
+    "weight": {"position": {"0.0": [0, 0, 0], "1.4": [0, 18, 0], "1.6": [0, 18, 0], "1.72": [0, 0, 0], "1.8": [0, 1, 0], "1.88": [0, 0, 0], "2.0": [0, 0, 0]}},
+    "cable": {"scale": {"0.0": [1, 1, 1], "1.4": [1, 0.33, 1], "1.6": [1, 0.33, 1], "1.72": [1, 1, 1], "1.8": [1, 0.96, 1], "1.88": [1, 1, 1], "2.0": [1, 1, 1]}}})}
+MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2), "seismic_station": (5, 1.5)})
 
 
 def oil():
@@ -1246,13 +1293,17 @@ def oil():
     p.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, "4a3524").rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, "141110")
     p.rect(15, 15, 16, 16, "3a2c20")
     p.save("block/oil_port")
-    for name, icon in (("pumpjack", "4a3524"), ("refinery", FUEL)):
+    for name, icon in (("pumpjack", "4a3524"), ("refinery", FUEL), ("seismic_station", GREEN)):
         f = Tex().panel()  # controller front (shown until the machine is complete): screen with a symbol, red light
         f.rect(5, 5, 26, 20, RECESS).rect(6, 6, 25, 19, DEEP)
         if name == "pumpjack":  # nodding beam over a well
             f.rect(9, 9, 22, 10, AMBER).rect(15, 11, 16, 18, AMBER).rect(9, 11, 10, 17, "7a5a3a")
-        else:  # column with a flame
+        elif name == "refinery":  # column with a flame
             f.rect(14, 9, 17, 18, "d8dce0").rect(20, 12, 21, 18, "8f959c").rect(20, 9, 21, 11, ORANGE)
+        else:  # seismograph trace with one spike
+            for x in range(8, 24):
+                f.px(x, 14 if x % 2 else 15, icon)
+            f.rect(15, 8, 15, 18, icon).rect(16, 10, 16, 17, icon)
         f.rect(6, 23, 25, 23, SEAM).rect(6, 24, 25, 24, FACE2)
         f.rect(22, 25, 26, 27, EDGE).rect(23, 26, 25, 26, RED)
         f.save(f"block/{name}_front")
@@ -1267,6 +1318,31 @@ def oil():
             g.rect(x, 10, x, 23, "3a3d42")
         g.rect(22, 4, 26, 6, EDGE).px(24, 5, GREEN if lit else RED)
         g.save(f"block/{name}")
+    rock("oil_soaked_dirt", "2e241c", 8, 91, ("141110", "0c0a08", "4a3b2c", "1c1712"))
+    sl = Tex(fill=None)  # oil slick: a dark film on the water with a rainbow sheen in bands, edges thinner
+    for y in range(S):
+        for x in range(S):
+            u, v = 2 * math.pi * x / S, 2 * math.pi * y / S  # whole periods: the film tiles
+            band = math.sin(u + math.sin(v) * 1.2 + math.sin(u + v) * 0.8)
+            if band > 0.82:  # a thin band: rainbow from its edge to its middle, the water shimmers through
+                r, g, b = (int(c * 120) for c in colorsys.hsv_to_rgb((band - 0.82) / 0.18 * 0.8, 0.6, 1))
+                sl.im.putpixel((x, y), (r + 24, g + 20, b + 16, 170))
+            else:  # dark film, a touch lighter where it thins towards a band
+                k = int(10 * max(0.0, band))
+                sl.im.putpixel((x, y), (20 + k, 17 + k, 13 + k, 205))
+    sl.save("block/oil_slick")
+    m = Tex(fill=None)  # oil field map: a folded paper map with a black drop on it
+    m.rect(5, 6, 26, 25, "e8dcb8").frame(5, 6, 26, 25, "a8946a")
+    for x in (12, 19):
+        m.rect(x, 7, x, 24, "d2c49c")
+    for x, y in ((7, 9), (9, 12), (22, 20), (24, 11), (8, 21)):
+        m.rect(x, y, x + 1, y, "8fae6a")
+    m.rect(14, 12, 17, 19, "1a1512").rect(15, 10, 16, 11, "1a1512").rect(13, 14, 18, 18, "1a1512").px(15, 13, "4a3b2c")
+    m.save("item/oil_field_map")
+    d = Tex(8, 8, None)  # its marker on the map: an oil drop
+    d.rect(3, 0, 4, 1, "120e0b").rect(2, 2, 5, 3, "120e0b").rect(1, 4, 6, 6, "120e0b").rect(2, 7, 5, 7, "120e0b")
+    d.px(3, 3, "5a4a3a").px(2, 4, "5a4a3a")
+    d.save("map/decorations/oil_field")
     t = Tex().panel()  # generator top: exhaust
     t.rect(11, 11, 20, 20, EDGE).rect(12, 12, 19, 19, DEEP).rect(13, 13, 18, 18, "141518")
     t.save("block/generator_top")
@@ -1675,6 +1751,20 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             glow(x, y, "fff2a8" if (y - y0) > (y1 - y0) * 0.6 else "ffb347" if (x + y) % 2 else "ff7a2a")
+            elif detail == "led":  # warning light: every face glowing
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "ff6a5a" if (x + y) % 2 else "e0402a")
+            elif detail == "seismo":  # recorder screen: a green trace with one big spike
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0, y0, x1, y1, DEEP)
+                mid = (y0 + y1) // 2
+                for x in range(x0 + 1, x1):
+                    glow(x, mid + (x - x0) % 2, "46c46a")
+                    if x - x0 == 3:
+                        for y in range(y0 + 1, y1):
+                            glow(x, y, "46c46a")
             elif detail == "bands":  # horizontal tank: welded rings around it
                 for fn in ("right", "left", "top", "bottom"):
                     x0, y0, x1, y1 = f[fn]

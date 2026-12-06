@@ -57,6 +57,7 @@ public class SpaceRSClient {
             e.register(PilotPayload.TYPE, ShipHud::receive);
             e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
             e.register(HeatShieldPayload.TYPE, ShieldFx::receive);
+            e.register(de.spacers.oil.SurveyPayload.TYPE, SurveyScreen::receive);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
@@ -70,6 +71,7 @@ public class SpaceRSClient {
             e.registerBlockEntityRenderer(Content.CORE_TROPHY_BE.get(), SpaceRSClient::trophy);
             e.registerBlockEntityRenderer(Content.PUMPJACK_BE.get(), ctx -> rig(ctx, Content.PUMPJACK_BE.get()));
             e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
+            e.registerBlockEntityRenderer(Content.SEISMIC_STATION_BE.get(), ctx -> rig(ctx, Content.SEISMIC_STATION_BE.get()));
             // the wisp glows, the wraith is half see-through dust
             e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
                 @Override
@@ -153,7 +155,7 @@ public class SpaceRSClient {
     }
 
     /**
-     * Formed pumpjack or refinery: the whole machine from its controller (GeckoLib, turned by the controller's facing),
+     * Formed pumpjack, refinery or seismic station: the whole machine from its controller (GeckoLib, turned by the controller's facing),
      * lights full bright (glow mask); visible while any part of the machine is on screen.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})

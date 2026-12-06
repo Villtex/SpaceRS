@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -100,6 +101,11 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         return false;
     }
 
+    /** Used with an empty hand on the formed controller: shows what it holds. */
+    void open(ServerPlayer player) {
+        player.sendOverlayMessage(status());
+    }
+
     /** The layout letters of the ports. */
     abstract String ports();
 
@@ -153,7 +159,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
 
     /** Ports of both machines: energy in, oil in (refinery) or out (pumpjack), kerosene out (refinery). */
     public static void registerPorts(RegisterCapabilitiesEvent e) {
-        for (Multiblock shape : List.of(PumpjackBlockEntity.SHAPE, RefineryBlockEntity.SHAPE)) {
+        for (Multiblock shape : List.of(PumpjackBlockEntity.SHAPE, RefineryBlockEntity.SHAPE, SeismicBlockEntity.SHAPE)) {
             e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) ->
                     at(level, pos, 'E', shape) instanceof RigBlockEntity m ? m.energy : null, Content.ENERGY_PORT.get());
             e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->

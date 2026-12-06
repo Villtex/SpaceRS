@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:piston",
+    "C": "spacers:machine_casing",
+    "O": "minecraft:observer",
+    "M": "minecraft:compass"
+  },
+  "pattern": [
+    "IPI",
+    "OCO",
+    "IMI"
+  ],
+  "result": {
+    "id": "spacers:seismic_station"
+  }
+}

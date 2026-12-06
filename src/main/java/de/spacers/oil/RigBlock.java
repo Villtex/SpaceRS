@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -90,9 +91,10 @@ public class RigBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof RigBlockEntity be)
-            player.sendOverlayMessage(state.getValue(ElectrolyzerBlock.FORMED) ? be.status() : Component.translatable("block.spacers." + BuiltInRegistries.BLOCK.getKey(this).getPath() + ".incomplete",
-                            shape.missing(level, pos, state.getValue(ElectrolyzerBlock.FACING))));
+        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof RigBlockEntity be)) return InteractionResult.SUCCESS;
+        if (state.getValue(ElectrolyzerBlock.FORMED)) be.open((ServerPlayer) player);
+        else player.sendOverlayMessage(Component.translatable("block.spacers." + BuiltInRegistries.BLOCK.getKey(this).getPath() + ".incomplete",
+                shape.missing(level, pos, state.getValue(ElectrolyzerBlock.FACING))));
         return InteractionResult.SUCCESS;
     }
 
