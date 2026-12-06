@@ -30,7 +30,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 public class ElectrolyzerBlockEntity extends BlockEntity {
     static final int RATE = 1, COST = 40, CAPACITY = 8_000;
 
-    /** @ controller, C casing, G glass, E energy port, W water port, F fuel port. */
+    /** @ controller, C casing, G glass, E energy port, W water port, F fuel port (hydrogen out). */
     static final Multiblock SHAPE = new Multiblock(new String[][]{
             {"E@F", "CCC", "CCC"},
             {"CGC", "G G", "CGC"},
@@ -52,7 +52,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         }
     };
     final FluidStacksResourceHandler water = tank(true);
-    final FluidStacksResourceHandler fuel = tank(false);
+    final FluidStacksResourceHandler hydrogen = tank(false);
 
     public ElectrolyzerBlockEntity(BlockPos pos, BlockState state) {
         super(Content.ELECTROLYZER_BE.get(), pos, state);
@@ -78,7 +78,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         return c != null && level.getBlockEntity(c) instanceof ElectrolyzerBlockEntity be ? be : null;
     }
 
-    /** Ports: energy in, water in, fuel out, through whichever machine they belong to. */
+    /** Ports: energy in, water in, hydrogen out, through whichever machine they belong to. */
     public static void registerPorts(RegisterCapabilitiesEvent e) {
         e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> {
             ElectrolyzerBlockEntity m = at(level, pos, 'E');
@@ -90,19 +90,19 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         }, Content.WATER_PORT.get());
         e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
             ElectrolyzerBlockEntity m = at(level, pos, 'F');
-            return m == null ? null : m.fuel;
+            return m == null ? null : m.hydrogen;
         }, Content.FUEL_PORT.get());
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, ElectrolyzerBlockEntity be) {
         state = SHAPE.update(level, pos, state, "EWF");
         if (!state.getValue(ElectrolyzerBlock.FORMED)) return;
-        int w = (int) be.water.getAmountAsLong(0), f = (int) be.fuel.getAmountAsLong(0);
+        int w = (int) be.water.getAmountAsLong(0), f = (int) be.hydrogen.getAmountAsLong(0);
         int e = (int) be.energy.getAmountAsLong();
         if (w < RATE || f + RATE > CAPACITY || e < RATE * COST) return;
         be.energy.set(e - RATE * COST);
         be.water.set(0, w == RATE ? FluidResource.EMPTY : FluidResource.of(Fluids.WATER), w - RATE);
-        be.fuel.set(0, FluidResource.of(Content.HYDROGEN.get()), f + RATE);
+        be.hydrogen.set(0, FluidResource.of(Content.HYDROGEN.get()), f + RATE);
     }
 
     @Override
@@ -110,25 +110,27 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         super.loadAdditional(in);
         energy.deserialize(in.childOrEmpty("energy"));
         water.deserialize(in.childOrEmpty("water"));
-        fuel.deserialize(in.childOrEmpty("fuel"));
+        // saves from before 06.12.2026 call the tank "fuel"
+        in.child("hydrogen").or(() -> in.child("fuel")).ifPresent(hydrogen::deserialize);
     }
 
-    /** Broken, the controller keeps power, water and fuel in the dropped item (loot copy_components). */
+    /** Broken, the controller keeps power, water and hydrogen in the dropped item (loot copy_components). */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
         if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
         if (water.getAmountAsLong(0) > 0) b.set(Content.STORED_WATER.get(), (int) water.getAmountAsLong(0));
-        if (fuel.getAmountAsLong(0) > 0) b.set(Content.STORED_FUEL.get(), (int) fuel.getAmountAsLong(0));
+        if (hydrogen.getAmountAsLong(0) > 0) b.set(Content.STORED_HYDROGEN.get(), (int) hydrogen.getAmountAsLong(0));
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter in) {
         super.applyImplicitComponents(in);
         energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
-        int w = in.getOrDefault(Content.STORED_WATER.get(), 0), f = in.getOrDefault(Content.STORED_FUEL.get(), 0);
+        int w = in.getOrDefault(Content.STORED_WATER.get(), 0);
+        int f = in.getOrDefault(Content.STORED_HYDROGEN.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0)); // or an older item
         if (w > 0) water.set(0, FluidResource.of(Fluids.WATER), w);
-        if (f > 0) fuel.set(0, FluidResource.of(Content.HYDROGEN.get()), f);
+        if (f > 0) hydrogen.set(0, FluidResource.of(Content.HYDROGEN.get()), f);
     }
 
     @Override
@@ -136,6 +138,6 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         super.saveAdditional(out);
         energy.serialize(out.child("energy"));
         water.serialize(out.child("water"));
-        fuel.serialize(out.child("fuel"));
+        hydrogen.serialize(out.child("hydrogen"));
     }
 }

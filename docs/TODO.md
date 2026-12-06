@@ -320,7 +320,6 @@ Nach Thema; erledigte Punkte löschen.
 
 - Ölsand nur per Rechtsklick auf die Raffinerie-Steuerung (kein Trichter, kein Item-Anschluss).
 - Versteckte Gehäuse behalten ihre volle Kollision: Man steht auf unsichtbaren Kanten, wo das Modell tiefer ist.
-- Elektrolyseur: Feld heißt noch `fuel` (NBT `fuel`), enthält aber Wasserstoff.
 - Teertümpel nur an Land; über Wasser oder an steilen Hängen fällt er weg.
 - Pleuel und Kurbel sind gerechnet; das Pleuel in der Animation hat eine feste Länge, kleine Abweichung zwischen den
   24 Stützstellen.

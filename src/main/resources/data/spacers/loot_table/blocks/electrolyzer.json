@@ -16,7 +16,8 @@
               "include": [
                 "spacers:stored_energy",
                 "spacers:stored_water",
-                "spacers:stored_fuel"
+                "spacers:stored_fuel",
+                "spacers:stored_hydrogen"
               ]
             }
           ]

@@ -62,7 +62,7 @@ public class ElectrolyzerBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ElectrolyzerBlockEntity be)
             player.sendOverlayMessage(state.getValue(FORMED)
                     ? Component.translatable("block.spacers.electrolyzer.status",
-                            be.water.getAmountAsLong(0), be.fuel.getAmountAsLong(0), be.energy.getAmountAsLong())
+                            be.water.getAmountAsLong(0), be.hydrogen.getAmountAsLong(0), be.energy.getAmountAsLong())
                     : Component.translatable("block.spacers.electrolyzer.incomplete", ElectrolyzerBlockEntity.SHAPE.missing(level, pos, state.getValue(FACING))));
         return InteractionResult.SUCCESS;
     }
