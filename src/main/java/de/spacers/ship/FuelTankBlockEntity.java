@@ -12,7 +12,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
-/** Holds rocket fuel; all tanks of a ship feed its engines ({@link ShipPhysics}). */
+/** Holds kerosene or hydrogen (one at a time); all tanks of a ship feed its engines ({@link ShipPhysics}). */
 public class FuelTankBlockEntity extends BlockEntity {
     public final FluidStacksResourceHandler tank;
 
@@ -21,7 +21,7 @@ public class FuelTankBlockEntity extends BlockEntity {
         tank = new FluidStacksResourceHandler(1, ((FuelTankBlock) state.getBlock()).capacity) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.is(Content.FUEL.get());
+                return resource.getFluid() == Content.FUEL.get() || resource.getFluid() == Content.HYDROGEN.get();
             }
 
             @Override
@@ -35,6 +35,10 @@ public class FuelTankBlockEntity extends BlockEntity {
         return (int) tank.getAmountAsLong(0);
     }
 
+    boolean hydrogen() {
+        return tank.getResource(0).getFluid() == Content.HYDROGEN.get();
+    }
+
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
@@ -45,14 +49,15 @@ public class FuelTankBlockEntity extends BlockEntity {
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
-        if (fuel() > 0) b.set(Content.STORED_FUEL.get(), fuel());
+        if (fuel() > 0) b.set(hydrogen() ? Content.STORED_HYDROGEN.get() : Content.STORED_FUEL.get(), fuel());
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter in) {
         super.applyImplicitComponents(in);
-        int f = in.getOrDefault(Content.STORED_FUEL.get(), 0);
+        int f = in.getOrDefault(Content.STORED_FUEL.get(), 0), h = in.getOrDefault(Content.STORED_HYDROGEN.get(), 0);
         if (f > 0) tank.set(0, FluidResource.of(Content.FUEL.get()), f);
+        else if (h > 0) tank.set(0, FluidResource.of(Content.HYDROGEN.get()), h);
     }
 
     @Override

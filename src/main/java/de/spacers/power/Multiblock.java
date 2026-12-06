@@ -60,13 +60,29 @@ public record Multiblock(String[][] layout, Function<Character, @Nullable Block>
      * Cells of {@code ports} hand out the machine's storage only while formed, so their neighbours must ask again.
      */
     public BlockState update(Level level, BlockPos pos, BlockState state, String ports) {
+        return update(level, pos, state, ports, false);
+    }
+
+    /** As above; with {@code hide} the casings and ports are hidden while formed (the controller draws the machine). */
+    public BlockState update(Level level, BlockPos pos, BlockState state, String ports, boolean hide) {
         if ((level.getGameTime() + pos.hashCode()) % 20 != 0) return state;
         Direction facing = state.getValue(ElectrolyzerBlock.FACING);
         boolean formed = missing(level, pos, facing) == 0;
         if (state.getValue(ElectrolyzerBlock.FORMED) == formed) return state;
         level.setBlock(pos, state = state.setValue(ElectrolyzerBlock.FORMED, formed), Block.UPDATE_ALL);
+        if (hide) hide(level, pos, facing, formed);
         for (int y = 0; y < layout.length; y++) for (int z = 0; z < layout[y].length; z++) for (int x = 0; x < 3; x++)
             if (ports.indexOf(layout[y][z].charAt(x)) >= 0) level.invalidateCapabilities(cell(pos, facing, x, y, z));
         return state;
+    }
+
+    /** Hides or shows the casings and ports of the machine whose controller is at {@code pos}. */
+    public void hide(Level level, BlockPos pos, Direction facing, boolean hidden) {
+        for (int y = 0; y < layout.length; y++) for (int z = 0; z < layout[y].length; z++) for (int x = 0; x < 3; x++) {
+            BlockPos c = cell(pos, facing, x, y, z);
+            BlockState s = level.getBlockState(c);
+            if (s.getBlock() instanceof CasingBlock && s.getValue(CasingBlock.HIDDEN) != hidden)
+                level.setBlock(c, s.setValue(CasingBlock.HIDDEN, hidden), Block.UPDATE_ALL);
+        }
     }
 }

@@ -11,7 +11,15 @@ import de.spacers.life.OxygenTankItem;
 import de.spacers.life.SpaceSuitItem;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.BatteryBlockEntity;
+import de.spacers.oil.GeneratorBlock;
+import de.spacers.oil.GeneratorBlockEntity;
+import de.spacers.oil.OilFieldFeature;
+import de.spacers.oil.PumpjackBlockEntity;
+import de.spacers.oil.RefineryBlockEntity;
+import de.spacers.oil.RigBlock;
+import de.spacers.oil.RigBlockEntity;
 import de.spacers.power.CableBlock;
+import de.spacers.power.CasingBlock;
 import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import de.spacers.power.PortBlock;
@@ -131,10 +139,11 @@ public final class Content {
     public static final DeferredBlock<JumpDriveBlock> JUMP_DRIVE = BLOCKS.registerBlock("jump_drive", JumpDriveBlock::new, Content::metal);
     // shortcut: no recipe yet, like the drive (Teil 14c); creative and commands only
     public static final DeferredItem<Item> JUMP_CRYSTAL = ITEMS.registerSimpleItem("jump_crystal");
-    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2), Content::metal);
+    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2, () -> Content.FUEL.get()), Content::metal);
     public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), Content::metal);
-    // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank
-    public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine", p -> new EngineBlock(p, 500_000, 4), Content::metal);
+    // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank; burns hydrogen (06.12.2026)
+    public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine",
+            p -> new EngineBlock(p, 500_000, 4, () -> Content.HYDROGEN.get()), Content::metal);
     public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), Content::metal);
     /** Ceramic tiles on a titanium frame: the body of the heat shield multiblock ({@link HeatShieldBlockEntity}). */
     public static final DeferredBlock<Block> HEAT_SHIELD = BLOCKS.registerSimpleBlock("heat_shield", () -> BlockBehaviour.Properties.of()
@@ -254,7 +263,7 @@ public final class Content {
 
     // power and the fuel chain (docs/superpowers/plans/2026-12-04-teil12a-grundkette.md)
     public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", SolarPanelBlock::new, () -> metal().noOcclusion());
-    public static final DeferredBlock<Block> MACHINE_CASING = BLOCKS.registerSimpleBlock("machine_casing", Content::metal);
+    public static final DeferredBlock<CasingBlock> MACHINE_CASING = BLOCKS.registerBlock("machine_casing", CasingBlock::new, Content::metal);
     public static final DeferredBlock<ElectrolyzerBlock> ELECTROLYZER = BLOCKS.registerBlock("electrolyzer", ElectrolyzerBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> ENERGY_PORT = BLOCKS.registerBlock("energy_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> WATER_PORT = BLOCKS.registerBlock("water_port", PortBlock::new, Content::metal);
@@ -262,6 +271,38 @@ public final class Content {
     public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", BatteryBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
+
+    // oil (docs/ENTWURF.md 12, 06.12.2026): oil fields and oil sand → pumpjack → refinery → kerosene; the electrolyzer
+    // makes hydrogen for the titanium tier
+    public static final DeferredBlock<Block> OIL_SAND = BLOCKS.registerSimpleBlock("oil_sand",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(0.6f).sound(SoundType.SAND));
+    public static final DeferredBlock<PortBlock> OIL_PORT = BLOCKS.registerBlock("oil_port", PortBlock::new, Content::metal);
+    public static final DeferredBlock<RigBlock> PUMPJACK = BLOCKS.registerBlock("pumpjack",
+            p -> new RigBlock(p, PumpjackBlockEntity::new, PumpjackBlockEntity.SHAPE), Content::metal);
+    public static final DeferredBlock<RigBlock> REFINERY = BLOCKS.registerBlock("refinery",
+            p -> new RigBlock(p, RefineryBlockEntity::new, RefineryBlockEntity.SHAPE), Content::metal);
+    public static final DeferredBlock<GeneratorBlock> GENERATOR = BLOCKS.registerBlock("generator", GeneratorBlock::new,
+            () -> metal().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 9 : 0));
+    public static final DeferredHolder<FluidType, FluidType> CRUDE_OIL_TYPE = FLUID_TYPES.register("crude_oil",
+            () -> new FluidType(FluidType.Properties.create().density(900).viscosity(6000).canSwim(false).supportsBoating(false)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CRUDE_OIL = FLUIDS.register("crude_oil", () -> new BaseFlowingFluid.Source(oilProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_CRUDE_OIL = FLUIDS.register("flowing_crude_oil", () -> new BaseFlowingFluid.Flowing(oilProperties()));
+    public static final DeferredBlock<LiquidBlock> CRUDE_OIL_BLOCK = BLOCKS.registerBlock("crude_oil", p -> new LiquidBlock(CRUDE_OIL.get(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BLACK));
+    public static final DeferredItem<BucketItem> CRUDE_OIL_BUCKET = ITEMS.registerItem("crude_oil_bucket",
+            p -> new BucketItem(CRUDE_OIL.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredHolder<FluidType, FluidType> HYDROGEN_TYPE = FLUID_TYPES.register("hydrogen",
+            () -> new FluidType(FluidType.Properties.create().density(70).viscosity(100).temperature(20).isWaterLike(true)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HYDROGEN = FLUIDS.register("hydrogen", () -> new BaseFlowingFluid.Source(hydrogenProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_HYDROGEN = FLUIDS.register("flowing_hydrogen", () -> new BaseFlowingFluid.Flowing(hydrogenProperties()));
+    public static final DeferredBlock<LiquidBlock> HYDROGEN_BLOCK = BLOCKS.registerBlock("hydrogen", p -> new LiquidBlock(HYDROGEN.get(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.ICE));
+    public static final DeferredItem<BucketItem> HYDROGEN_BUCKET = ITEMS.registerItem("hydrogen_bucket",
+            p -> new BucketItem(HYDROGEN.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_OIL = COMPONENTS.registerComponentType("stored_oil",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_HYDROGEN = COMPONENTS.registerComponentType("stored_hydrogen",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
             () -> new FluidType(FluidType.Properties.create().density(800).viscosity(1200).isWaterLike(true)));
@@ -288,6 +329,11 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ENERGY_PORT);
         ITEMS.registerSimpleBlockItem(WATER_PORT);
         ITEMS.registerSimpleBlockItem(FUEL_PORT);
+        ITEMS.registerSimpleBlockItem(OIL_PORT);
+        ITEMS.registerSimpleBlockItem(OIL_SAND);
+        ITEMS.registerSimpleBlockItem(PUMPJACK);
+        ITEMS.registerSimpleBlockItem(REFINERY);
+        ITEMS.registerSimpleBlockItem(GENERATOR);
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
         ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
@@ -344,6 +390,13 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrolyzerBlockEntity>> ELECTROLYZER_BE = BLOCK_ENTITIES.register("electrolyzer",
             () -> new BlockEntityType<>(ElectrolyzerBlockEntity::new, ELECTROLYZER.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpjackBlockEntity>> PUMPJACK_BE = BLOCK_ENTITIES.register("pumpjack",
+            () -> new BlockEntityType<>(PumpjackBlockEntity::new, PUMPJACK.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY_BE = BLOCK_ENTITIES.register("refinery",
+            () -> new BlockEntityType<>(RefineryBlockEntity::new, REFINERY.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBlockEntity>> GENERATOR_BE = BLOCK_ENTITIES.register("generator",
+            () -> new BlockEntityType<>(GeneratorBlockEntity::new, GENERATOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoreTrophyBlock.Entity>> CORE_TROPHY_BE = BLOCK_ENTITIES.register("core_trophy",
             () -> new BlockEntityType<>(CoreTrophyBlock.Entity::new, CORE_TROPHY.get()));
@@ -414,6 +467,7 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
+        FEATURE_TYPES.register("oil_field", () -> OilFieldFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
@@ -430,6 +484,16 @@ public final class Content {
 
     private static BaseFlowingFluid.Properties fuelProperties() {
         return new BaseFlowingFluid.Properties(FUEL_TYPE, FUEL, FLOWING_FUEL).block(FUEL_BLOCK).bucket(FUEL_BUCKET);
+    }
+
+    private static BaseFlowingFluid.Properties oilProperties() {
+        // thick: spreads slowly and not far, like lava in the Overworld
+        return new BaseFlowingFluid.Properties(CRUDE_OIL_TYPE, CRUDE_OIL, FLOWING_CRUDE_OIL).block(CRUDE_OIL_BLOCK).bucket(CRUDE_OIL_BUCKET)
+                .tickRate(30).slopeFindDistance(2).levelDecreasePerBlock(2);
+    }
+
+    private static BaseFlowingFluid.Properties hydrogenProperties() {
+        return new BaseFlowingFluid.Properties(HYDROGEN_TYPE, HYDROGEN, FLOWING_HYDROGEN).block(HYDROGEN_BLOCK).bucket(HYDROGEN_BUCKET);
     }
 
     static void register(IEventBus modBus) {
@@ -476,6 +540,9 @@ public final class Content {
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, JUMP_DRIVE_BE.get(), (be, side) -> be.energy);
             ElectrolyzerBlockEntity.registerPorts(e);
+            RigBlockEntity.registerPorts(e);
+            e.registerBlockEntity(Capabilities.Energy.BLOCK, GENERATOR_BE.get(), (be, side) -> be.energy);
+            e.registerBlockEntity(Capabilities.Fluid.BLOCK, GENERATOR_BE.get(), (be, side) -> be.oil);
             HeatShieldBlockEntity.registerPort(e);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BE.get(), BatteryBlockEntity::handler);
             e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> CableBlock.net(level, pos), CABLE.get());

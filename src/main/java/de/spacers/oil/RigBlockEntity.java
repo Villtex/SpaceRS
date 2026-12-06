@@ -1,0 +1,170 @@
+package de.spacers.oil;
+
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
+
+import de.spacers.Content;
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
+import de.spacers.power.ElectrolyzerBlock;
+import de.spacers.power.Multiblock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+
+/**
+ * Pumpjack or refinery ({@link RigBlock}): power and a crude oil tank, the check of its structure, its running light and
+ * its GeckoLib animation ("run" while {@code LIT}).
+ */
+public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEntity {
+    static final int CAPACITY = 8_000;
+    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
+
+    final SimpleEnergyHandler energy = new SimpleEnergyHandler(20_000, 200, 0) {
+        @Override
+        protected void onEnergyChanged(int previous) {
+            setChanged();
+        }
+    };
+    final FluidStacksResourceHandler oil = tank(Content.CRUDE_OIL.get());
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+
+    RigBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    FluidStacksResourceHandler tank(Fluid fluid) {
+        return new FluidStacksResourceHandler(1, CAPACITY) {
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return resource.getFluid() == fluid;
+            }
+
+            @Override
+            protected void onContentsChanged(int index, FluidStack previous) {
+                setChanged();
+            }
+        };
+    }
+
+    static int amount(FluidStacksResourceHandler tank) {
+        return (int) tank.getAmountAsLong(0);
+    }
+
+    static void set(FluidStacksResourceHandler tank, Fluid fluid, int amount) {
+        tank.set(0, amount == 0 ? FluidResource.EMPTY : FluidResource.of(fluid), amount);
+    }
+
+    /** Takes {@code cost} FE if there is that much. */
+    boolean use(int cost) {
+        int e = (int) energy.getAmountAsLong();
+        if (e < cost) return false;
+        energy.set(e - cost);
+        return true;
+    }
+
+    /** One tick of work of the formed machine; whether it ran. */
+    abstract boolean work(ServerLevel level);
+
+    /** What the formed machine holds, for its controller's overlay. */
+    abstract Component status();
+
+    /** Something used on the formed controller; whether it took it. */
+    boolean insert(ItemStack stack, Player player) {
+        return false;
+    }
+
+    /** The layout letters of the ports. */
+    abstract String ports();
+
+    static void tick(Level level, BlockPos pos, BlockState state, RigBlockEntity be) {
+        state = ((RigBlock) state.getBlock()).shape.update(level, pos, state, be.ports(), true);
+        boolean on = state.getValue(ElectrolyzerBlock.FORMED) && be.work((ServerLevel) level);
+        // on at once, off only once a second: a machine short of power does not flicker
+        if (state.getValue(BlockStateProperties.LIT) != on && (on || (level.getGameTime() + pos.hashCode()) % 20 == 0))
+            level.setBlock(pos, state.setValue(BlockStateProperties.LIT, on), Block.UPDATE_CLIENTS);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<RigBlockEntity>("run", 5,
+                test -> getBlockState().getValue(BlockStateProperties.LIT) ? test.setAndContinue(RUN) : PlayState.STOP));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        energy.deserialize(in.childOrEmpty("energy"));
+        oil.deserialize(in.childOrEmpty("oil"));
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        energy.serialize(out.child("energy"));
+        oil.serialize(out.child("oil"));
+    }
+
+    /** Broken, the controller keeps its power and oil in the dropped item (loot copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+        if (amount(oil) > 0) b.set(Content.STORED_OIL.get(), amount(oil));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter in) {
+        super.applyImplicitComponents(in);
+        energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
+        set(oil, Content.CRUDE_OIL.get(), in.getOrDefault(Content.STORED_OIL.get(), 0));
+    }
+
+    /** Ports of both machines: energy in, oil in (refinery) or out (pumpjack), kerosene out (refinery). */
+    public static void registerPorts(RegisterCapabilitiesEvent e) {
+        for (Multiblock shape : List.of(PumpjackBlockEntity.SHAPE, RefineryBlockEntity.SHAPE)) {
+            e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) ->
+                    at(level, pos, 'E', shape) instanceof RigBlockEntity m ? m.energy : null, Content.ENERGY_PORT.get());
+            e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->
+                    at(level, pos, 'O', shape) instanceof RigBlockEntity m ? m.oil : null, Content.OIL_PORT.get());
+        }
+        e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->
+                at(level, pos, 'F', RefineryBlockEntity.SHAPE) instanceof RefineryBlockEntity m ? m.fuel : null, Content.FUEL_PORT.get());
+    }
+
+    private static @Nullable BlockEntity at(Level level, BlockPos pos, char port, Multiblock shape) {
+        BlockPos c = shape.controller(level, pos, port);
+        return c == null ? null : level.getBlockEntity(c);
+    }
+}

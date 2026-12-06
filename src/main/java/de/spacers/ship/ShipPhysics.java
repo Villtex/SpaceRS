@@ -1,6 +1,7 @@
 package de.spacers.ship;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -169,11 +171,11 @@ public final class ShipPhysics {
         return sum;
     }
 
-    /** Burns up to {@code amount} mB from the tanks; returns what it got. */
-    private static int burn(ServerLevel level, Body body, int amount) {
+    /** Burns up to {@code amount} mB of {@code fluid} from the tanks; returns what it got. */
+    private static int burn(ServerLevel level, Body body, int amount, Fluid fluid) {
         int got = 0;
         try (Transaction tx = Transaction.openRoot()) {
-            FluidResource fuel = FluidResource.of(Content.FUEL.get());
+            FluidResource fuel = FluidResource.of(fluid);
             for (BlockPos p : body.tanks()) {
                 if (got >= amount) break;
                 if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) got += t.tank.extract(0, fuel, amount - got, tx);
@@ -228,17 +230,21 @@ public final class ShipPhysics {
         if (!grounded) axis(force, Direction.UP, Thrust.axis(lift, assist, rel.y, weight * up.y, mass,
                 cap[Direction.UP.ordinal()], cap[Direction.DOWN.ordinal()]));
 
-        double demand = 0;
-        // each engine of a direction runs at the same throttle; the boost burns no more
-        for (Engine e : body.engines()) if (force[e.push().ordinal()] > 0) demand += force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().fuelPerTick;
-        if (demand > 0) {
+        // each engine of a direction runs at the same throttle; the boost burns no more; per fuel (kerosene, hydrogen)
+        Map<Fluid, Double> demand = new HashMap<>();
+        for (Engine e : body.engines()) if (force[e.push().ordinal()] > 0)
+            demand.merge(e.block().fuel.get(), force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().fuelPerTick, Double::sum);
+        if (!demand.isEmpty()) {
             // shortcut: whole mB per tick, rounded up; a fraction carried over if low throttles burn noticeably too much
-            int want = (int) Math.ceil(demand), got = burn(level, body, want);
-            double scale = (double) got / want;
+            Map<Fluid, Double> scale = new HashMap<>();
+            demand.forEach((fluid, d) -> {
+                int want = (int) Math.ceil(d);
+                scale.put(fluid, want == 0 ? 0 : (double) burn(level, body, want, fluid) / want);
+            });
             Vector3dc com = rigid.centreOfMass();
             for (Engine e : body.engines()) {
                 if (force[e.push().ordinal()] <= 0) continue;
-                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().thrust * boost * scale;
+                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().thrust * boost * scale.get(e.block().fuel.get());
                 Vector3d push = rot.transform(new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f));
                 rigid.applyForce(push, rot.transform(e.pos().sub(com, new Vector3d())));
             }

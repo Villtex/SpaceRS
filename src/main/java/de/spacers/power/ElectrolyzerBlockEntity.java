@@ -21,9 +21,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /**
- * The electrolyzer: a 3×3×3 multiblock (like the big machines of SQ-Nuclear) that splits water into rocket fuel with
+ * The electrolyzer: a 3×3×3 multiblock (like the big machines of SQ-Nuclear) that splits water into hydrogen (fuel of
+ * the titanium engines; kerosene comes from the refinery) with
  * power. Checks its structure every second; works only while complete. Ports reach it through {@link #at}.
- * {@link #RATE} mB water → as much fuel each tick for {@link #COST} FE a mB: two solar panels in full sun run it, a full
+ * {@link #RATE} mB water → as much hydrogen each tick for {@link #COST} FE a mB: two solar panels in full sun run it, a full
  * ship tank (16 buckets) takes ≈ 13 minutes.
  */
 public class ElectrolyzerBlockEntity extends BlockEntity {
@@ -61,7 +62,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         return new FluidStacksResourceHandler(1, CAPACITY) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.is(isWater ? Fluids.WATER.getFluidType() : Content.FUEL_TYPE.get());
+                return resource.is(isWater ? Fluids.WATER.getFluidType() : Content.HYDROGEN_TYPE.get());
             }
 
             @Override
@@ -101,7 +102,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         if (w < RATE || f + RATE > CAPACITY || e < RATE * COST) return;
         be.energy.set(e - RATE * COST);
         be.water.set(0, w == RATE ? FluidResource.EMPTY : FluidResource.of(Fluids.WATER), w - RATE);
-        be.fuel.set(0, FluidResource.of(Content.FUEL.get()), f + RATE);
+        be.fuel.set(0, FluidResource.of(Content.HYDROGEN.get()), f + RATE);
     }
 
     @Override
@@ -127,7 +128,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
         int w = in.getOrDefault(Content.STORED_WATER.get(), 0), f = in.getOrDefault(Content.STORED_FUEL.get(), 0);
         if (w > 0) water.set(0, FluidResource.of(Fluids.WATER), w);
-        if (f > 0) fuel.set(0, FluidResource.of(Content.FUEL.get()), f);
+        if (f > 0) fuel.set(0, FluidResource.of(Content.HYDROGEN.get()), f);
     }
 
     @Override
