@@ -548,7 +548,7 @@ gebaut wird; korrigierbar.
   Seismik-Station, Karte vom Kartografen; nachgeschoben: „manche unter dem Ozean, darauf ein Ölleck“). Ein Ölfeld ist
   jetzt eine Struktur `spacers:oil_field` (ein Chunk, Abstand 7/3 Chunks), damit `/locate` und Karten es finden. An
   Land: Teertümpel, der raucht und blubbert, ölgetränkte Erde bis 6 Blöcke darum, tote Büsche. Unter Wasser: ein
-  Ölteppich `spacers:oil_slick` auf dem Wasser (Mitte geschlossen, Rand zerfranst, Gasblasen), der Meeresgrund
+  Ölteppich `spacers:oil_slick` auf dem Wasser (Mitte geschlossen, Rand zerfranst, Gasblasen; **Nutzer: seltener**, nur jedes vierte Feld unter Wasser bleibt), der Meeresgrund
   getränkt. Seismik-Station (3×3-Multiblock mit Fallgewicht-Turm, Maschinenstil): 20 FE/Tick, vermisst je Tick einen
   Chunk im Umkreis von 8 Chunks (17×17) und zeigt eine Karte mit Rohöl je Chunk in mB (Rechtsklick auf die
   Steuerung); nur geladene Chunks, nicht gespeichert. Kartograf (Stufe 2): Ölfeldkarte für 8 Smaragde und einen

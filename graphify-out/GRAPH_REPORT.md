@@ -1,17 +1,17 @@
 # Graph Report - SpaceRS  (2026-12-06)
 
 ## Corpus Check
-- 140 files · ~75,637 words
+- 140 files · ~75,672 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
 ## Summary
-- 2056 nodes · 6735 edges · 92 communities (26 shown, 66 thin omitted)
+- 2056 nodes · 6732 edges · 91 communities (27 shown, 64 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 199 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3299fbe0`
+- Built from commit: `3622317d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,6 +39,7 @@
 - net.minecraft.world.phys.Vec3
 - LowGravity.java
 - Pose
+- ShipSync.java
 - net.minecraft.world.level.Level
 - Nav
 - net.minecraft.util.RandomSource
@@ -64,7 +65,6 @@
 - org.junit.jupiter.api.Test
 - CelestialBody
 - .axis
-- org.spongepowered.asm.mixin.Mixin
 - Temperature
 - .tick
 - net.minecraft.world.level.WorldGenLevel
@@ -85,7 +85,7 @@
 - PumpjackBlockEntity
 - net.minecraft.world.level.material.Fluid
 - GeneratorBlock
-- mth
+- org.spongepowered.asm.mixin.Mixin
 - MagmaChamberFeature.java
 - .temperature
 - SeismicBlockEntity
@@ -95,7 +95,7 @@
 - LavaTubeLayoutTest
 
 ## God Nodes (most connected - your core abstractions)
-1. `Content` - 143 edges
+1. `Content` - 141 edges
 2. `Ship` - 67 edges
 3. `NavScreen` - 64 edges
 4. `Colossus` - 49 edges
@@ -109,19 +109,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `Move` --calls--> `TransitionPayload`  [INFERRED]
   src/main/java/de/spacers/ship/Space.java → src/main/java/de/spacers/ship/TransitionPayload.java
-- `Content` --references--> `OxygenCandleItem`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/OxygenCandleItem.java
-- `Content` --references--> `OxygenGeneratorBlock`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/OxygenGeneratorBlock.java
-- `Content` --references--> `OxygenGeneratorBlockEntity`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/OxygenGeneratorBlockEntity.java
-- `Content` --references--> `OxygenTankItem`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/OxygenTankItem.java
+- `Piece` --references--> `LavaTubeLayout`  [EXTRACTED]
+  src/main/java/de/spacers/world/LavaTube.java → src/main/java/de/spacers/world/LavaTubeLayout.java
+- `Writer` --references--> `LavaTubeLayout`  [EXTRACTED]
+  src/main/java/de/spacers/world/LavaTube.java → src/main/java/de/spacers/world/LavaTubeLayout.java
+- `Body` --references--> `RigidBody`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/RigidBody.java
+- `Body` --references--> `Ship`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/Ship.java
 
 ## Import Cycles
 - None detected.
 
-## Communities (92 total, 66 thin omitted)
+## Communities (91 total, 64 thin omitted)
 
 ### Community 1 - "net.minecraft.core.BlockPos"
 Cohesion: 0.07
@@ -219,33 +219,37 @@ Nodes (4): Approach, RigidBody, Engine, RigidBodyTest
 Cohesion: 0.21
 Nodes (3): ApproachTest, CratersTest, MagmaChamberTest
 
-### Community 59 - "org.spongepowered.asm.mixin.Mixin"
-Cohesion: 0.16
-Nodes (4): BlockItemMixin, ContainerOpenersCounterMixin, SoundEngineMixin, WorldBorderMixin
-
 ### Community 65 - "org.spongepowered.asm.mixin.injection.Inject"
 Cohesion: 0.15
-Nodes (4): MultiPlayerGameModeMixin, PlayerMixin, ServerGamePacketListenerImplMixin, ServerPlayerGameModeMixin
+Nodes (4): MultiPlayerGameModeMixin, ServerGamePacketListenerImplMixin, ServerPlayerGameModeMixin, WorldBorderMixin
+
+### Community 69 - "Shipyard.java"
+Cohesion: 0.14
+Nodes (4): ContainerOpenersCounterMixin, PlayerMixin, ServerLevelMixin, Shipyard
+
+### Community 82 - "org.spongepowered.asm.mixin.Mixin"
+Cohesion: 0.22
+Nodes (3): EnvironmentAttributeSystemMixin, LevelExtractorMixin, SoundEngineMixin
 
 ## Knowledge Gaps
 - **18 isolated node(s):** `ICE`, `ORE`, `SPAWNER`, `SUPPLY`, `TIDAL` (+13 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 299 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **66 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 297 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **64 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Content` connect `Content.java` to `net.minecraft.core.BlockPos`, `net.minecraft.world.item.context.BlockPlaceContext`, `DustParticles.java`, `Seat`, `ShieldFx.java`, `LavaTube.java`, `net.minecraft.sounds.SoundEvent`, `net.minecraft.util.RandomSource`, `Core`, `SpaceSuitItem.java`, `MarsMob.java`, `GeneratorBlockEntity.java`, `.register`, `org.jspecify.annotations.Nullable`, `Override`, `ShipSync.java`, `net.minecraft.world.level.Level`, `net.minecraft.world.entity.LivingEntity`, `SpaceRSClient.java`, `OxygenTankItem`, `FuelTankBlockEntity`, `OxygenGeneratorBlockEntity`, `Colossus`, `net.minecraft.world.level.block.Block`, `GeneratorBlockEntity.java`, `ShipPhysics.java`, `Worm`, `Air.java`, `GeneratorBlockEntity`, `RefineryBlockEntity`, `PumpjackBlockEntity`, `net.minecraft.world.level.material.Fluid`, `ShipHud.java`, `GeneratorBlock`, `MagmaChamberFeature.java`, `SeismicBlockEntity`, `CrudeOilBlock`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+- **Why does `Content` connect `Content.java` to `net.minecraft.core.BlockPos`, `net.minecraft.world.item.context.BlockPlaceContext`, `DustParticles.java`, `Seat`, `ShieldFx.java`, `LavaTube.java`, `net.minecraft.sounds.SoundEvent`, `net.minecraft.util.RandomSource`, `Core`, `SpaceSuitItem.java`, `MarsMob.java`, `GeneratorBlockEntity.java`, `.register`, `org.jspecify.annotations.Nullable`, `Override`, `net.minecraft.world.level.Level`, `net.minecraft.world.entity.LivingEntity`, `SpaceRSClient.java`, `OxygenTankItem`, `FuelTankBlockEntity`, `OxygenGeneratorBlockEntity`, `Colossus`, `net.minecraft.world.level.block.Block`, `GeneratorBlockEntity.java`, `ShipPhysics.java`, `org.spongepowered.asm.mixin.injection.Inject`, `Worm`, `Air.java`, `GeneratorBlockEntity`, `RefineryBlockEntity`, `PumpjackBlockEntity`, `net.minecraft.world.level.material.Fluid`, `ShipHud.java`, `GeneratorBlock`, `MagmaChamberFeature.java`, `SeismicBlockEntity`, `CrudeOilBlock`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **What connects `ICE`, `ORE`, `SPAWNER` to the rest of the system?**
   _18 weakly-connected nodes found - possible missing edges._
 - **Should `net.minecraft.core.BlockPos` be split into smaller, more focused modules?**
   _Cohesion score 0.06779661016949153 - nodes in this community are weakly interconnected._
-- **Why does `Ship` connect `Ship` to `org.spongepowered.asm.mixin.injection.Inject`, `net.minecraft.core.BlockPos`, `net.minecraft.server.level.ServerLevel`, `net.minecraft.server.level.ServerPlayer`, `Seat`, `Shipyard.java`, `ShipRenderer.java`, `ClientShips.java`, `JumpCost`, `io.netty.buffer.ByteBuf`, `.register`, `net.minecraft.world.phys.Vec3`, `org.spongepowered.asm.mixin.Mixin`, `Pose`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `Ship` connect `Ship` to `org.spongepowered.asm.mixin.injection.Inject`, `net.minecraft.core.BlockPos`, `net.minecraft.server.level.ServerLevel`, `net.minecraft.server.level.ServerPlayer`, `Seat`, `Shipyard.java`, `ShipRenderer.java`, `ClientShips.java`, `JumpCost`, `io.netty.buffer.ByteBuf`, `.register`, `net.minecraft.world.phys.Vec3`, `Pose`, `ShipSync.java`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `net.minecraft.world.item.context.BlockPlaceContext` be split into smaller, more focused modules?**
   _Cohesion score 0.0815686274509804 - nodes in this community are weakly interconnected._
-- **Why does `Colossus` connect `Colossus` to `Worm`, `net.minecraft.core.BlockPos`, `Content.java`, `net.minecraft.sounds.SoundEvent`, `MarsMob.java`, `net.minecraft.world.level.Level`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `Core` connect `Core` to `Worm`, `net.minecraft.core.BlockPos`, `Content.java`, `net.minecraft.sounds.SoundEvent`, `MarsMob.java`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `net.minecraft.server.level.ServerLevel` be split into smaller, more focused modules?**
   _Cohesion score 0.14935988620199148 - nodes in this community are weakly interconnected._

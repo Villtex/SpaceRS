@@ -54,6 +54,9 @@ public final class OilField extends Structure {
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ(), y = -40 + ctx.random().nextInt(71);
         long seed = ctx.random().nextLong();
         int surface = ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
+        int floor = ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, ctx.heightAccessor(), ctx.randomState());
+        // under water only one in four: the slicks should stay a rare sight (user's wish 06.12.2026)
+        if (floor < ctx.chunkGenerator().getSeaLevel() && ctx.random().nextInt(4) != 0) return Optional.empty();
         return Optional.of(new GenerationStub(new BlockPos(x, y, z), b -> b.addPiece(new Piece(x, y, z, surface, seed))));
     }
 

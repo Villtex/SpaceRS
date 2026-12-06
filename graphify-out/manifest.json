@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/oil/OilField.java": {
-    "mtime": 1796557770.7192738,
-    "seen": 1796557974.2204092,
-    "ast_hash": "51362e9392d80a5019e7227a7a080785",
+    "mtime": 1796558015.3323367,
+    "seen": 1796558121.9387584,
+    "ast_hash": "56ce2f4e1eb6310b3e7bcc877b96c7ef",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/oil/OilSlickBlock.java": {
