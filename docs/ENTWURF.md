@@ -525,7 +525,9 @@ gebaut wird; korrigierbar.
   Multiblock vollständig ist). Speicher 100.000 FE, Eingang 1.000 FE/Tick. Beim Wiedereintritt nimmt ein vollständiger
   Hitzeschild irgendwo auf dem Schiff 20 FE je Tick und frontaler Spalte (5×5-Front, 5 s: 50.000 FE) und schützt dann
   das **ganze** Schiff; reicht der Strom nicht, verbrennt die Front wie ohne Schild. Mehrere Schilde: der erste mit
-  genug Strom zahlt. Darstellung am Client (`client/ShieldFx`, Paket `HeatShieldPayload` je Tick): bläuliche
+  genug Strom zahlt. **Nutzer 06.12.2026:** bleibt so – der Schild schützt das ganze Schiff, egal wo er steht
+  (Kraftfeld; begrenzt nur durch Strom und Frontgröße), keine Reichweite, keine Pflicht zur Lage an der Front.
+  Darstellung am Client (`client/ShieldFx`, Paket `HeatShieldPayload` je Tick): bläuliche
   Schildblase um das Schiff (vorn hell, Wellen nach hinten), davor eine Bugstoßwelle aus Plasma (weiß-gelb → orange →
   rot), die am Schiff vorbei nach hinten strömt, Funken; additiv gezeichnet, ein- und ausgeblendet; dazu ein Summen.
   Gemeinsame Multiblock-Hilfe `power/Multiblock` (Layout, Prüfung, Anschlüsse) für Elektrolyseur und Hitzeschild.
