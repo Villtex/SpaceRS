@@ -3,7 +3,13 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 14c (Sprungantrieb) erledigt: Ein Sprungantrieb auf dem Schiff (Block, per Kabel aufgeladen, 2 MFE)
+**Stand:** Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
+Ölsand in Wüsten und an Stränden. Eine Pumpe (3×3-Multiblock, nickt beim Fördern) holt Rohöl aus dem Boden, die
+Raffinerie mit Destillationssäule macht daraus Kerosin, den Treibstoff des Raketentriebwerks; Strom kommt vom
+Verbrennungsgenerator (Kohle, Holz oder Rohöl) oder Solarpanels. Der Elektrolyseur macht jetzt Wasserstoff für das
+Titan-Triebwerk. Pumpe und Raffinerie sind GeckoLib-Modelle im neuen Maschinenstil (aus SQ-Nuclear und Immersive
+Engineering abgeleitet).
+Teil 14c (Sprungantrieb) erledigt: Ein Sprungantrieb auf dem Schiff (Block, per Kabel aufgeladen, 2 MFE)
 bringt das Schiff im Systemraum mit Taste J sofort zum Haltepunkt am Ziel des Navigationscomputers, samt Pilot und
 Mitfahrern. Kosten wachsen mit der Entfernung: 5 FE je Block und ein Sprungkristall je angefangene 10.000 Blöcke aus
 dem Inventar des Piloten (Erde → Mond ≈ 39.000 FE, 1 Kristall); die HUD-Zeile „Sprung“ zeigt sie, grün wenn bezahlbar
@@ -114,6 +120,7 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
+- `tools/model_preview.py` – zeichnet ein GeckoLib- oder OBJ-Modell aus vier Richtungen als Bild (Vorschau ohne Client)
 - `.mcp.json` – MCP-Server `minecraft-dev` (Minecraft-Quellcode dekompilieren und durchsuchen)
 - `.claude/agents/log-reader.md` – Subagent (Haiku), der große Logs filtert
 
@@ -140,5 +147,5 @@ Projekt-Skills (`.claude/skills/`):
 | `spacers-structures` | Eigene Strukturen (Lavaröhre, Dungeons): Wünsche des Nutzers (Abwechslung, Netz mit Kreuzungen, Räume mit Spawnern, eine Bosskammer am Röhrenende), Plan als Rechnung + Writer je Chunk, 8-Chunk-Grenze, Platzierung, Prüfen mit `tools/mca.py`/`tools/structure_map.py` |
 | `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Temperatur, Wiedereintritt und Hitzeschild; Prüfen per RCON |
 | `spacers-machines` | Maschinen und Multiblöcke: Aufbau aus Layout, Anschlüsse über Block-Capabilities, Solarstrom, Akku und Kabel, Prüfen per RCON (Tanks per `data merge`), JEI/Jade am Testserver |
-| `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben |
+| `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben; Maschinenstil für große GeckoLib-Maschinen, Vorschau `tools/model_preview.py` |
 | `spacers-creatures` | Kreaturen: Wünsche des Nutzers (lebendig wie Minecraft Dungeons, gemalte Texturen, Leuchten, Partikel, Bosse an echten Orten), Modell/Animation in `tools/textures.py`, `LivelyRenderer`, Spawns, Prüfen |

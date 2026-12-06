@@ -315,3 +315,13 @@ Nach Thema; erledigte Punkte löschen.
   mindestens einen Kristall.
 - Der Haltepunkt liegt auf der Linie Ziel → Schiff; liegt dort ausnahmsweise ein anderer Körper, landet das Schiff
   trotzdem dort (bei den heutigen Bahnen nicht möglich: Monde sind weit genug von ihren Planeten).
+
+## Ölkette (06.12.2026)
+
+- Ölsand nur per Rechtsklick auf die Raffinerie-Steuerung (kein Trichter, kein Item-Anschluss).
+- Versteckte Gehäuse behalten ihre volle Kollision: Man steht auf unsichtbaren Kanten, wo das Modell tiefer ist.
+- Elektrolyseur: Feld heißt noch `fuel` (NBT `fuel`), enthält aber Wasserstoff.
+- Teertümpel nur an Land; über Wasser oder an steilen Hängen fällt er weg.
+- Pleuel und Kurbel sind gerechnet; das Pleuel in der Animation hat eine feste Länge, kleine Abweichung zwischen den
+  24 Stützstellen.
+- Kein Hinweis im Spiel, wo Öl liegt (kein Suchgerät); Ölfelder sind nur über Teertümpel zu finden.

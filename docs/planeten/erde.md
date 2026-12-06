@@ -2,8 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 04.12.2026)
 
-Die Erde ist die Overworld; an Gelände, Biomen, Rohstoffen, Kreaturen und Bauwerken ändert SpaceRS nichts. Der
-Steckbrief legt nur die Werte für Schiffe, den Aufstieg und die Lage im Systemraum fest (Teil 8).
+Die Erde ist die Overworld; an Gelände, Biomen, Kreaturen und Bauwerken ändert SpaceRS nichts. Einzige Ausnahme bei
+den Rohstoffen (Nutzer, 06.12.2026): Ölfelder mit Teertümpeln und Ölsand für die Ölkette (Entwurf 12). Der Steckbrief legt nur die Werte für Schiffe, den Aufstieg und die Lage im Systemraum fest (Teil 8).
 
 | | |
 |---|---|

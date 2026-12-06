@@ -1,6 +1,6 @@
 ---
 name: spacers-style
-description: Beim Zeichnen von Texturen (Blöcke, Items, Flüssigkeiten) und beim Gestalten von GUI, HUD und Bildschirmen für SpaceRS benutzen – der vom Nutzer gewünschte „Modern“-Stil von SQ-Nuclear (flache graublaue Metallplatten, LEDs; GUI wie TermKit modern), Palette, Generator tools/textures.py, HUD-Farben.
+description: Beim Zeichnen von Texturen (Blöcke, Items, Flüssigkeiten) und beim Gestalten von GUI, HUD und Bildschirmen für SpaceRS benutzen – der vom Nutzer gewünschte „Modern“-Stil von SQ-Nuclear (flache graublaue Metallplatten, LEDs; GUI wie TermKit modern), Palette, Generator tools/textures.py, HUD-Farben; Maschinenstil für große GeckoLib-Maschinen (Pumpe, Raffinerie) und Vorschau tools/model_preview.py.
 ---
 
 # Stil: „Modern“ von SQ-Nuclear (Nutzerwunsch 04.12.2026)
@@ -47,6 +47,27 @@ Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit
   bündig in Textfarbe oder Zustandsfarbe; Zustände als kleine farbige Plakette (an = grün mit dunkler Schrift `0xFF14171D`).
 - Vorlage im Projekt: `client/ShipHud.java` (Panel, Kopfzeile mit Plakette, Zeilen, Balken).
 - 26.3-GUI-API: Skill `client-render-263` (`GuiGraphicsExtractor.fill/text`, GUI-Ebenen über `RegisterGuiLayersEvent`).
+
+## Große Maschinen als GeckoLib-Modell (Nutzerwunsch 06.12.2026)
+
+Abgeleitet aus SQ-Nuclear (`geckolib/models/oil_derrick`, `distillation_column`, `coal_generator`) und Immersive
+Engineering (`refinery.obj`, `diesel_generator.obj`), nichts davon kopiert. Vorbild: Pumpe und Raffinerie in
+`tools/textures.py` (`MOBS["pumpjack"]`, `MOBS["refinery"]`, Namen in `MACHINES` → saubere Platten statt Körnung).
+
+- **Körper** dunkles Stahlgrau `GUN` (`3d434b`/`5a616b`/`2a2e34`), glatte Platten: dunkle Kontur, helle Oberkante,
+  je Block eine Plattenfuge, Nieten in den Ecken. Kein Rauschen.
+- **Gelb `YELLOW`** nur für bewegte Teile, Geländer und Warnkanten (Streifen `stripes`); **Stahl `STEEL`/`CHROME`**
+  für Rohre, Stangen, Lager; **Kupfer** für Flansche; Rot für Gegengewichte und Ventile.
+- **Rundes** als gestuftes Kreuz aus 2–3 Kästen (`_round(axis, centre, w, start, length, cols)`), keine gedrehten
+  Kästen; Rohre mit Flanschen (`_pipe`), Bühnen aus Gitterrost (`grate`) mit Geländer (`_railing`), Leitern (`ladder`,
+  durchsichtig: GeckoLib zeichnet `entityCutout`).
+- **Leuchten** nur Bildschirme (grüne Textzeilen), LEDs, Feuer und Flammen (Glowmask). Anschlüsse vorn als farbiger
+  Ring (Energie rot, Öl braun, Kerosin gelb), auch auf der Rückseite gemalt.
+- **Bewegte Gelenke** ausrechnen statt schätzen: Pumpe als Viergelenk (`_pumpjack_linkage`, Balken, Pleuel und Kurbel
+  aus einem Kurbelwinkel), sonst schweben Teile in der Luft.
+- **Ansehen ohne Client:** `python3 tools/model_preview.py <geo.json|obj> <textur.png> out.png [--bones beam=-11,0,0 …]`
+  zeichnet vier Ansichten (von vorn links, vorn rechts, hinten); mit `--bones` eine Pose der Animation. Danach einmal
+  im Testclient (Skill `headless-client`) mit Bildserie.
 
 ## Lebewesen
 

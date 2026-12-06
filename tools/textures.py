@@ -1073,62 +1073,167 @@ def _mix(a, b, t):
 
 # Oil chain (06.12.2026): the formed pumpjack and refinery are GeckoLib blocks drawn by their controller. Bedrock
 # coordinates (pixels): the controller block is x -8..8, z -8..8, y 0..16; the machine extends to +z (behind it).
-STEEL, STEEL_HI, STEEL_LO = "5c636d", "7a828d", "3e444c"
-YEL, YEL_HI, YEL_LO = "d9a23a", "f0c45e", "9c6f1f"
-CON, CON_HI, CON_LO = "8a8c8f", "a3a5a8", "6b6d70"
-WHITE, WHITE_HI, WHITE_LO = "d8dce0", "eef0f2", "a9aeb4"
+# Machine style (user's wish 06.12.2026, after SQ-Nuclear and Immersive Engineering; see skill spacers-style):
+# dark gunmetal body in clean bevelled plates with rivets and no grain, round parts as stepped cross profiles, steel
+# pipes with copper flanges, safety yellow only on moving parts, railings and hazard edges, grated decks, and light
+# only from screens, LEDs and fire.
+MACHINES = ("pumpjack", "refinery")
+GUN = ("3d434b", "5a616b", "2a2e34")
+STEEL = ("7d858f", "a2a9b2", "5a6169")
+CHROME = ("b7bcc2", "dfe3e6", "8a8f95")
+YELLOW = ("d9a23a", "f0c45e", "9c6f1f")
+COPPER = ("b0663a", "d08850", "7a4426")
+WEIGHT = ("a8372d", "c9493c", "74241d")
+GRATE = ("2a2e34", "4a5059", "1d2026")
 DARK = ("2f3338", "3e434a", "23262a")
+
+
+def _round(axis, centre, w, start, length, cols, detail=None):
+    """Cylinder along axis "x", "y" or "z" as a stepped cross of two or three boxes (a pixel-art circle).
+    centre: the other two coordinates in x, y, z order; start and length along the axis."""
+    a, b = round(w * 0.2), round(w * 0.07)
+    out = []
+    for p, q in ((w, w - 2 * a), (w - 2 * a, w)) + (((w - 2 * b, w - 2 * b),) if b else ()):
+        c0, c1 = centre[0] - p / 2, centre[1] - q / 2
+        o, s = {"x": ([start, c0, c1], [length, p, q]), "y": ([c0, start, c1], [p, length, q]),
+                "z": ([c0, c1, start], [p, q, length])}[axis]
+        out.append((o, s, cols, detail))
+    return out
+
+
+def _pipe(axis, centre, w, start, length):
+    """Steel pipe with a copper flange at both ends."""
+    out = _round(axis, centre, w, start, length, STEEL) if w >= 4 else [
+        ({"x": [start, centre[0] - w / 2, centre[1] - w / 2], "y": [centre[0] - w / 2, start, centre[1] - w / 2],
+          "z": [centre[0] - w / 2, centre[1] - w / 2, start]}[axis],
+         {"x": [length, w, w], "y": [w, length, w], "z": [w, w, length]}[axis], STEEL, None)]
+    for at in (start, start + length - 1):
+        out += _round(axis, centre, w + 2, at, 1, COPPER) if w + 2 >= 4 else []
+    return out
+
+
+def _railing(x0, z0, x1, z1, y, cols=YELLOW):
+    """Safety railing around a platform edge from (x0, z0) to (x1, z1) at deck height y: corner posts, top and mid rail."""
+    out = [([x, y, z], [1, 5, 1], cols, None) for x in (x0, x1 - 1) for z in (z0, z1 - 1)]
+    for ry in (y + 2, y + 4):
+        out += [([x0, ry, z0], [x1 - x0, 1, 1], cols, None), ([x0, ry, z0], [1, 1, z1 - z0], cols, None),
+                ([x1 - 1, ry, z0], [1, 1, z1 - z0], cols, None)]
+    return out
+
+
+LEG = -10  # samson post legs lean in by this many degrees
 MOBS["pumpjack"] = {
     "base": ([0, 0, 0], None, [
-        ([-24, 0, -8], [48, 10, 48], (CON, CON_HI, CON_LO), "concrete"),               # foundation
-        ([-23, 10, -7], [46, 2, 46], (STEEL, STEEL_HI, STEEL_LO), "stripes"),          # skid
-        ([-6, 2, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
+        ([-24, 0, -8], [48, 10, 48], GUN, None),                                     # housing
         ([-21, 2, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([-6, 2, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
         ([11, 2, -9], [10, 7, 1], DARK, "socket_oil"),                                # oil port
-        ([-4, 12, -6], [8, 3, 8], (STEEL_LO, STEEL, "2a2e33"), None),                 # wellhead flange
-        ([-2.5, 15, -4.5], [5, 6, 5], ("6e2b22", "8a3a2e", "4a1d17"), None),          # wellhead valves
-        ([-6, 12, 22], [12, 10, 12], (YEL, YEL_HI, YEL_LO), None),                    # gearbox
-        ([-9, 12, 35], [18, 8, 4], (STEEL, STEEL_HI, STEEL_LO), None),                # motor
-        ([-8, 12, 14], [3, 34, 3], (YEL, YEL_HI, YEL_LO), None),                      # samson post legs
-        ([5, 12, 14], [3, 34, 3], (YEL, YEL_HI, YEL_LO), None),
-        ([-8, 12, 8], [16, 2, 2], (YEL_LO, YEL, "6e4f16"), None),                     # brace
-        ([-6, 44, 12], [12, 4, 8], (STEEL_LO, STEEL, "2a2e33"), None)]),              # saddle bearing
+        ([-24, 10, -8], [3, 3, 48], GUN, None),                                      # skid
+        ([21, 10, -8], [3, 3, 48], GUN, None),
+        ([-21, 10, -8], [42, 3, 3], YELLOW, "stripes"),
+        ([-21, 10, 37], [42, 3, 3], GUN, None),
+        ([-21, 10, -5], [42, 1, 42], GRATE, "grate"),                                # deck
+        *_round("y", (0, -4.5), 7, 11, 2, STEEL),                                    # wellhead
+        ([-1.5, 13, -6], [3, 7, 3], STEEL, None),
+        ([1.5, 15, -5.5], [5, 2, 2], STEEL, None),
+        ([6.5, 14.5, -6], [1, 3, 3], COPPER, None),
+        ([-5.5, 14.5, -6.5], [1, 4, 4], WEIGHT, None),                               # valve wheel
+        ([-2, 20, -6.5], [4, 2, 4], CHROME, None),                                   # stuffing box
+        ([-6.5, 12, 11], [2, 34, 3], STEEL, None, [LEG, 0, 0]),                      # samson post
+        ([-6.5, 12, 18], [2, 34, 3], STEEL, None, [-LEG, 0, 0]),
+        ([4.5, 12, 11], [2, 34, 3], STEEL, None, [LEG, 0, 0]),
+        ([4.5, 12, 18], [2, 34, 3], STEEL, None, [-LEG, 0, 0]),
+        ([-4, 24, 11], [8, 2, 2], GUN, None),                                        # braces
+        ([-4, 24, 20], [8, 2, 2], GUN, None),
+        ([-6, 45, 13], [12, 3, 6], STEEL, None),                                     # saddle bearing
+        *_round("x", (48, 16), 5, -7, 14, STEEL),
+        ([-6, 12, 24], [12, 14, 12], GUN, "vents"),                                   # gearbox
+        ([-5, 26, 25], [10, 4, 10], GUN, None),
+        *_round("x", (28, 30), 4, -12, 24, CHROME),                                  # crank shaft
+        *_round("z", (0, 17), 8, 36, 4, GUN, "vents")]),                            # motor
     "beam": ([0, 48, 16], "base", [
-        ([-2, 48, -4], [4, 4, 46], (YEL, YEL_HI, YEL_LO), None),                      # walking beam
-        ([-6, 47, 36], [12, 3, 6], (YEL_LO, YEL, "6e4f16"), None),                    # equalizer
-        ([-8, 26, 37], [2, 22, 2], (STEEL, STEEL_HI, STEEL_LO), None),                # pitman arms
-        ([6, 26, 37], [2, 22, 2], (STEEL, STEEL_HI, STEEL_LO), None)]),
-    "head": ([0, 50, -2], "beam", [
-        ([-3, 36, -6], [6, 18, 6], (YEL, YEL_HI, YEL_LO), None),                      # horsehead
-        ([-0.5, 21, -3.5], [1, 15, 1], ("b7bcc2", "dfe3e6", "8a8f95"), None)]),       # polished rod
-    "crank": ([0, 24, 32], "base", [
-        ([-11, 20, 22], [2, 8, 20], (STEEL, STEEL_HI, STEEL_LO), None),               # crank arms
-        ([9, 20, 22], [2, 8, 20], (STEEL, STEEL_HI, STEEL_LO), None),
-        ([-12, 18, 20], [4, 12, 6], ("b3392e", "cf4a3e", "7d271f"), None),            # counterweights
-        ([8, 18, 20], [4, 12, 6], ("b3392e", "cf4a3e", "7d271f"), None)]),
+        ([-2.5, 47, -4], [5, 1, 42], YELLOW, None),                                  # walking beam (I-beam)
+        ([-1, 48, -4], [2, 4, 42], YELLOW, None),
+        ([-2.5, 52, -4], [5, 1, 42], YELLOW, None),
+        ([-14, 46, 32], [28, 3, 4], YELLOW, "stripes")]),                            # equalizer
+    "pitman": ([0, 47.5, 34], "beam", [
+        ([11.5, 28, 33], [2, 20, 2], STEEL, None),                                   # pitman arms
+        ([-13.5, 28, 33], [2, 20, 2], STEEL, None)]),
+    "head": ([0, 50, -4.5], "beam", [
+        ([-3, 38, -4], [6, 16, 5], YELLOW, None),                                    # horsehead
+        ([-3, 40, -5], [6, 12, 1], YELLOW, None),
+        ([-3, 43, -6], [6, 6, 1], YELLOW, None),
+        ([-2, 23, -5], [1, 15, 1], STEEL, None),                                     # bridle
+        ([1, 23, -5], [1, 15, 1], STEEL, None),
+        ([-2.5, 22, -5.5], [5, 1, 2], STEEL, None),                                  # carrier bar
+        ([-0.5, 14, -5], [1, 8, 1], CHROME, None)]),                                 # polished rod
+    "crank": ([0, 28, 30], "base", [
+        ([8, 25, 19], [2, 6, 15], STEEL, None),                                      # crank arms
+        ([-10, 25, 19], [2, 6, 15], STEEL, None),
+        ([10, 27, 33], [1.5, 2, 2], CHROME, None),                                   # crank pins
+        ([-11.5, 27, 33], [1.5, 2, 2], CHROME, None),
+        ([7, 23, 19], [4, 10, 7], WEIGHT, "stripes"),                                # counterweights
+        ([-11, 23, 19], [4, 10, 7], WEIGHT, "stripes")]),
 }
 MOBS["refinery"] = {
     "base": ([0, 0, 0], None, [
-        ([-24, 0, -8], [48, 15, 48], (STEEL, STEEL_HI, STEEL_LO), "fire"),            # heater (firebox at the front)
-        ([-6, 2, -9], [12, 8, 1], DARK, "screen"),                                    # controller panel
+        ([-24, 0, -8], [48, 12, 48], GUN, None),                                     # housing
         ([-21, 3, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([-6, 3, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
         ([11, 3, -9], [10, 7, 1], DARK, "socket_fuel"),                               # kerosene port
         ([-5, 3, 40], [10, 7, 1], DARK, "socket_oil"),                                # oil port at the back
-        ([-22, 15, 9], [44, 15, 30], (WHITE, WHITE_HI, WHITE_LO), "tank"),            # crude tank
-        ([-7, 30, 25], [14, 36, 14], (WHITE, WHITE_HI, WHITE_LO), "column"),          # distillation column
-        ([-9, 42, 23], [18, 1, 18], DARK, "stripes"),                                 # platforms
-        ([-9, 54, 23], [18, 1, 18], DARK, "stripes"),
-        ([-4, 66, 28], [8, 3, 8], (STEEL, STEEL_HI, STEEL_LO), None),                 # column cap
-        ([14, 10, -4], [3, 3, 14], (STEEL_LO, STEEL, "2a2e33"), None),                # product line to the port
-        ([7, 46, 30], [8, 3, 3], (STEEL_LO, STEEL, "2a2e33"), None),                  # vapour line to the flare
-        ([15, 15, 30], [3, 45, 3], (STEEL, STEEL_HI, STEEL_LO), "stripes")]),         # flare stack
-    "flame": ([16.5, 60, 31.5], "base", [([15, 60, 30], [3, 6, 3], ("ff9a3a", "ffe08a", "ff6a2a"), "flame")]),
+        ([-23, 12, -7], [46, 1, 15], GRATE, "grate"),                                # front deck
+        *_railing(-23, -7, 23, 8, 13),
+        ([16, 13, -4], [6, 8, 3], DARK, "screen"),                                    # control cabinet
+        ([-23, 12, 9], [17, 18, 14], GUN, "fire"),                                   # fired heater
+        *_round("y", (-14.5, 16), 4, 30, 10, GUN, "stripes"),                        # heater stack
+        *_round("z", (15, 20), 14, 9, 30, STEEL, "bands"),                           # crude tank
+        ([8, 12, 12], [14, 2, 3], GUN, None),                                        # tank saddles
+        ([8, 12, 33], [14, 2, 3], GUN, None),
+        *_round("y", (0, 32), 14, 12, 52, GUN, "rings"),                             # distillation column
+        *_round("y", (0, 32), 10, 64, 3, STEEL),
+        ([-1.5, 67, 30.5], [3, 3, 3], STEEL, None),
+        ([-2, 12, 24], [4, 52, 1], STEEL, "ladder"),
+        ([-10, 40, 22], [20, 1, 18], GRATE, "grate"),                                # platforms
+        *_railing(-10, 22, 10, 40, 41),
+        ([-10, 54, 22], [20, 1, 18], GRATE, "grate"),
+        *_railing(-10, 22, 10, 40, 55),
+        *_pipe("x", (24, 16), 2, -6, 4),                                             # heater to column
+        *_pipe("z", (-2, 24), 2, 15, 10),
+        *_pipe("z", (19, 4), 2, -4, 5),                                              # tank to kerosene port
+        *_pipe("x", (58, 34.5), 2, -18, 11),                                         # vapour line to the flare
+        ([-21, 12, 33], [3, 52, 3], STEEL, "stripes")]),                             # flare stack
+    "flame": ([-19.5, 64, 34.5], "base", [([-21, 64, 33], [3, 6, 3], ("ff9a3a", "ffe08a", "ff6a2a"), "flame")]),
 }
 MOB_FOLDER.update({"pumpjack": "block", "refinery": "block"})
-MOB_ANIMS["pumpjack"] = {"run": (3.0, {
-    "beam": {"rotation": {"0.0": [0, 0, 0], "0.75": [-11, 0, 0], "1.5": [0, 0, 0], "2.25": [11, 0, 0], "3.0": [0, 0, 0]}},
-    "head": {"rotation": {"0.0": [0, 0, 0], "0.75": [11, 0, 0], "1.5": [0, 0, 0], "2.25": [-11, 0, 0], "3.0": [0, 0, 0]}},
-    "crank": {"rotation": {"0.0": [0, 0, 0], "0.75": [-90, 0, 0], "1.5": [-180, 0, 0], "2.25": [-270, 0, 0], "3.0": [-360, 0, 0]}}})}
+def _pumpjack_linkage(t, length=3.0):
+    """Beam and pitman angles (GeckoLib x rotation, degrees) for crank angle -360 t/length, solved as a four-bar
+    linkage so the pitman arms stay on the crank pins. Points are (y, z) in model pixels; rotation value a turns
+    (dy, dz) into (dy cos a + dz sin a, -dy sin a + dz cos a), as GeckoLib does (checked in the preview)."""
+    def turn(v, a):
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        return (v[0] * c + v[1] * s_, -v[0] * s_ + v[1] * c)
+    beam_pivot, beam_pin, shaft, pin, rod = (48, 16), (-0.5, 18), (28, 30), (0, 4), 19.5
+    crank = -360 * t / length
+    p = tuple(a + b for a, b in zip(shaft, turn(pin, crank)))
+    gap = lambda a: math.dist(tuple(x + y for x, y in zip(beam_pivot, turn(beam_pin, a))), p) - rod
+    lo, hi = -40.0, 40.0  # the gap grows with the rotation value (the beam end rises): bisect
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if gap(mid) > 0 else (mid, hi)
+    beam = (lo + hi) / 2
+    e = tuple(x + y for x, y in zip(beam_pivot, turn(beam_pin, beam)))
+    d = (p[0] - e[0], p[1] - e[1])
+    absolute = math.degrees(math.atan2(d[1], -d[0]))  # turns the hanging arm (-rod, 0) onto d
+    assert abs(math.dist(turn((-rod, 0), absolute), (0, 0)) - rod) < 1e-6 and math.dist(turn((-rod, 0), absolute), d) < 1e-3
+    return beam, crank, absolute - beam
+
+
+MOB_ANIMS["pumpjack"] = {"run": _anim(3.0, {
+    "beam": {"rotation": lambda t: [_pumpjack_linkage(t)[0], 0, 0]},
+    "head": {"rotation": lambda t: [-_pumpjack_linkage(t)[0], 0, 0]},
+    "pitman": {"rotation": lambda t: [_pumpjack_linkage(t)[2], 0, 0]},
+    "crank": {"rotation": lambda t: [_pumpjack_linkage(t)[1], 0, 0]}}, n=24)}
 MOB_ANIMS["refinery"] = {"run": (0.8, {
     "flame": {"scale": {"0.0": [1, 1, 1], "0.2": [1.3, 1.6, 1.3], "0.4": [0.9, 1.1, 0.9], "0.6": [1.2, 1.8, 1.2], "0.8": [1, 1, 1]}}})}
 MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2)})
@@ -1277,6 +1382,16 @@ def mobs():
                             t.px(x, y, c)
                     if fn not in ("top", "bottom"):
                         t.rect(x0, y0, x1, y0, _mix(hi, "ffffff", 0.2)).rect(x0, y1, x1, y1, _mix(lo, "000000", 0.35))
+                    continue
+                if name in MACHINES:  # clean plates: dark outline, light upper edge, a seam per block, rivets
+                    t.rect(x0, y0, x1, y1, _mix(base, hi, 0.4) if fn == "top" else lo if fn == "bottom" else base)
+                    if x1 - x0 >= 3 and y1 - y0 >= 3:
+                        t.frame(x0, y0, x1, y1, _mix(lo, "000000", 0.35)).rect(x0 + 1, y0 + 1, x1 - 1, y0 + 1, hi)
+                    for sx in range(x0 + 32, x1 - 2, 32):
+                        t.rect(sx, y0 + 1, sx, y1 - 1, lo).rect(sx + 1, y0 + 2, sx + 1, y1 - 1, _mix(base, hi, 0.5))
+                    if x1 - x0 >= 12 and y1 - y0 >= 12:
+                        for rx, ry in ((x0 + 3, y0 + 3), (x1 - 4, y0 + 3), (x0 + 3, y1 - 4), (x1 - 4, y1 - 4)):
+                            t.px(rx, ry, hi).px(rx + 1, ry + 1, lo)
                     continue
                 t.rect(x0, y0, x1, y1, hi if fn == "top" else lo if fn in ("bottom", "left") else base)
                 for _ in range((x1 - x0 + 1) * (y1 - y0 + 1) // 6):  # grain
@@ -1518,53 +1633,69 @@ def mobs():
                                 t.px(x, y, "2a120c")
             elif detail == "screen":  # controller panel: dark screen, green running light (oil rigs)
                 x0, y0, x1, y1 = f["front"]
-                t.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 6, DEEP).rect(x0 + 3, y0 + 3, x1 - 3, y0 + 3, "2c4a3c")
+                t.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 6, DEEP)
+                for y in range(y0 + 4, y1 - 7, 2):  # lines of green text
+                    for x in range(x0 + 4, x1 - 4 - rnd.randint(0, 6)):
+                        if rnd.random() < 0.75:
+                            glow(x, y, "2fae68")
                 glow(x1 - 4, y1 - 3, GREEN)
                 glow(x1 - 5, y1 - 3, GREEN)
                 glow(x0 + 3, y1 - 3, AMBER)
             elif detail and detail.startswith("socket_"):  # port marker: coloured ring around a dark socket
                 ring, mid = {"socket_energy": (RED, "ffe27a"), "socket_oil": ("4a3524", "141110"),
                              "socket_fuel": (FUEL_LO, FUEL)}[detail]
-                x0, y0, x1, y1 = f["front"]
-                cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
-                t.rect(cx - 5, cy - 5, cx + 5, cy + 5, EDGE).rect(cx - 4, cy - 4, cx + 4, cy + 4, ring)
-                t.rect(cx - 2, cy - 2, cx + 2, cy + 2, mid)
-            elif detail == "stripes":  # hazard stripes along the sides
+                for x0, y0, x1, y1 in (f["front"], f["back"]):  # the oil port of the refinery faces back
+                    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                    t.rect(cx - 5, cy - 5, cx + 5, cy + 5, EDGE).rect(cx - 4, cy - 4, cx + 4, cy + 4, ring)
+                    t.rect(cx - 2, cy - 2, cx + 2, cy + 2, mid)
+            elif detail == "stripes":  # hazard stripes along the top of the sides
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1):
                         for y in range(y0, min(y1, y0 + 5) + 1):
                             t.px(x, y, AMBER if (x + y) // 3 % 2 else "26282c")
-            elif detail == "concrete":  # foundation: speckled grey, form joints
-                for x0, y0, x1, y1 in sides + [f["top"]]:
-                    for _ in range((x1 - x0 + 1) * (y1 - y0 + 1) // 4):
-                        t.px(rnd.randint(x0, x1), rnd.randint(y0, y1), rnd.choice(("7b7d80", "9a9c9f", "8a8c8f")))
-                    for x in range(x0 + 31, x1, 32):
-                        t.rect(x, y0, x, y1, "5c5e61")
-            elif detail == "fire":  # firebox window on the front: glowing grate
+            elif detail == "grate":  # walkway grating: light bars over dark holes
+                for x0, y0, x1, y1 in (f["top"], f["bottom"]):
+                    for y in range(y0 + 1, y1):
+                        for x in range(x0 + 1, x1):
+                            t.px(x, y, hi if x % 3 == 0 or y % 3 == 0 else lo)
+            elif detail == "vents":  # cooling slats on the sides
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0 + 4, y1 - 3, 3):
+                        t.rect(x0 + 3, y, x1 - 3, y, "1d2026")
+            elif detail == "fire":  # burner window on the front: glowing grate
                 x0, y0, x1, y1 = f["front"]
-                t.rect(x0 + 6, y0 + 4, x1 - 6, y1 - 4, DEEP)
+                t.rect(x0 + 6, y0 + 6, x1 - 6, y1 - 10, DEEP)
                 for x in range(x0 + 7, x1 - 6):
-                    for y in range(y0 + 5, y1 - 4):
+                    for y in range(y0 + 7, y1 - 10):
                         glow(x, y, "ffb347" if (x + y) % 3 else "ff6a2a")
-                for x in range(x0 + 8, x1 - 6, 4):
-                    t.rect(x, y0 + 5, x, y1 - 5, "2a2a2e")
+                for x in range(x0 + 9, x1 - 6, 4):
+                    t.rect(x, y0 + 7, x, y1 - 11, "2a2a2e")
             elif detail == "flame":  # flare flame, every face glowing
                 for x0, y0, x1, y1 in f.values():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             glow(x, y, "fff2a8" if (y - y0) > (y1 - y0) * 0.6 else "ffb347" if (x + y) % 2 else "ff7a2a")
-            elif detail == "tank":  # white tank with grey bands
-                for x0, y0, x1, y1 in sides + [f["top"]]:
-                    for x in range(x0 + 12, x1, 24):
-                        t.rect(x, y0, x + 1, y1, "8f959c")
-            elif detail == "column":  # distillation column: welded rings and a ladder
+            elif detail == "bands":  # horizontal tank: welded rings around it
+                for fn in ("right", "left", "top", "bottom"):
+                    x0, y0, x1, y1 = f[fn]
+                    for i in range(15, (x1 - x0 if fn in ("right", "left") else y1 - y0) - 4, 16):
+                        if fn in ("right", "left"):
+                            t.rect(x0 + i, y0 + 1, x0 + i, y1 - 1, lo).rect(x0 + i + 1, y0 + 1, x0 + i + 1, y1 - 1, hi)
+                        else:
+                            t.rect(x0 + 1, y0 + i, x1 - 1, y0 + i, lo).rect(x0 + 1, y0 + i + 1, x1 - 1, y0 + i + 1, hi)
+            elif detail == "rings":  # upright column: welded rings, a hazard band at the foot
                 for x0, y0, x1, y1 in sides:
-                    for y in range(y0 + 11, y1, 12):
-                        t.rect(x0, y, x1, y, "8f959c")
-                x0, y0, x1, y1 = f["front"]
-                t.rect(x0 + 4, y0, x0 + 4, y1, "3a3d42").rect(x0 + 9, y0, x0 + 9, y1, "3a3d42")
-                for y in range(y0 + 2, y1, 4):
-                    t.rect(x0 + 4, y, x0 + 9, y, "3a3d42")
+                    for y in range(y0 + 23, y1 - 4, 24):
+                        t.rect(x0 + 1, y, x1 - 1, y, lo).rect(x0 + 1, y + 1, x1 - 1, y + 1, hi)
+                    for x in range(x0, x1 + 1):
+                        for y in range(y1 - 5, y1 + 1):
+                            t.px(x, y, AMBER if (x + y) // 3 % 2 else "26282c")
+            elif detail == "ladder":  # rails and rungs, open in between
+                for x0, y0, x1, y1 in (f["front"], f["back"]):
+                    t.rect(x0, y0, x1, y1, None)
+                    t.rect(x0, y0, x0 + 1, y1, hi).rect(x1 - 1, y0, x1, y1, lo)
+                    for y in range(y0 + 2, y1, 6):
+                        t.rect(x0 + 2, y, x1 - 2, y, base)
             elif detail in ("rags", "hood"):
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1):

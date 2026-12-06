@@ -92,6 +92,20 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Rechtsklick mit Eimern nur im Client (Skill `headless-client`): **Spawnschutz** (16 Blöcke um den Weltspawn) lehnt
   Klicks ab – Aufbau mit `clone` weiter weg legen; `difficulty peaceful` gegen Zombies im Überleben.
 
+- **Tankformat für `data merge`:** `{oil:{stacks:[{id:"spacers:crude_oil",amount:8000}]}}`. Eine Liste, die nicht
+  passt (`stacks:[]`, falsche Schlüssel), wird als **leere** Liste gelesen: Der Tank hat danach 0 Plätze, der nächste
+  Tick stürzt mit `IndexOutOfBoundsException` ab – und weil das gespeichert wird, bei jedem Start wieder (Testwelt
+  löschen, erst nach dem Stoppen des Servers). Ein fehlender Schlüssel ist harmlos.
+
+## Geformte Maschine mit GeckoLib-Modell (Ölkette 06.12.2026, `oil/RigBlock*`)
+
+- Steuerung `RigBlock` (FACING, FORMED, LIT): geformt `RenderShape.INVISIBLE`, das Modell zeichnet `GeoBlockRenderer`
+  der Steuerung über alle Zellen (`getRenderBoundingBox` vergrößern). Gehäuse sind `power/CasingBlock` mit `HIDDEN`;
+  `Multiblock.update(…, true)` versteckt sie beim Formen, beim Abbau der Steuerung werden sie wieder sichtbar.
+- Versteckt: unsichtbar **und** `getOcclusionShape` leer (sonst Löcher in Nachbarflächen, kein Licht).
+- Animation „run“ nur, solange LIT (LIT sofort an, aus höchstens einmal je Sekunde gegen Flackern).
+- Modell und Textur aus `tools/textures.py` (Stil: Skill `spacers-style`, „Große Maschinen“).
+
 ## Inhalt beim Abbauen behalten
 
 - Block-Entity: `collectImplicitComponents(DataComponentMap.Builder)` setzt eine eigene Int-Komponente
