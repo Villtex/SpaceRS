@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:piston",
+    "C": "spacers:machine_casing",
+    "K": "minecraft:copper_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "IPI",
+    "RCR",
+    "IKI"
+  ],
+  "result": {
+    "id": "spacers:pumpjack"
+  }
+}

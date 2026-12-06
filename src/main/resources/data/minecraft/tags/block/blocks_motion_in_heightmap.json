@@ -37,6 +37,11 @@
     "spacers:olivine_ore",
     "spacers:perchlorate_sand",
     "spacers:heat_shield_controller",
-    "spacers:heat_shield_emitter"
+    "spacers:heat_shield_emitter",
+    "spacers:oil_port",
+    "spacers:pumpjack",
+    "spacers:refinery",
+    "spacers:generator",
+    "spacers:oil_sand"
   ]
 }

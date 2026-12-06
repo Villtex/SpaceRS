@@ -1071,6 +1071,119 @@ def _mix(a, b, t):
     return "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (0, 2, 4))
 
 
+# Oil chain (06.12.2026): the formed pumpjack and refinery are GeckoLib blocks drawn by their controller. Bedrock
+# coordinates (pixels): the controller block is x -8..8, z -8..8, y 0..16; the machine extends to +z (behind it).
+STEEL, STEEL_HI, STEEL_LO = "5c636d", "7a828d", "3e444c"
+YEL, YEL_HI, YEL_LO = "d9a23a", "f0c45e", "9c6f1f"
+CON, CON_HI, CON_LO = "8a8c8f", "a3a5a8", "6b6d70"
+WHITE, WHITE_HI, WHITE_LO = "d8dce0", "eef0f2", "a9aeb4"
+DARK = ("2f3338", "3e434a", "23262a")
+MOBS["pumpjack"] = {
+    "base": ([0, 0, 0], None, [
+        ([-24, 0, -8], [48, 10, 48], (CON, CON_HI, CON_LO), "concrete"),               # foundation
+        ([-23, 10, -7], [46, 2, 46], (STEEL, STEEL_HI, STEEL_LO), "stripes"),          # skid
+        ([-6, 2, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
+        ([-21, 2, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([11, 2, -9], [10, 7, 1], DARK, "socket_oil"),                                # oil port
+        ([-4, 12, -6], [8, 3, 8], (STEEL_LO, STEEL, "2a2e33"), None),                 # wellhead flange
+        ([-2.5, 15, -4.5], [5, 6, 5], ("6e2b22", "8a3a2e", "4a1d17"), None),          # wellhead valves
+        ([-6, 12, 22], [12, 10, 12], (YEL, YEL_HI, YEL_LO), None),                    # gearbox
+        ([-9, 12, 35], [18, 8, 4], (STEEL, STEEL_HI, STEEL_LO), None),                # motor
+        ([-8, 12, 14], [3, 34, 3], (YEL, YEL_HI, YEL_LO), None),                      # samson post legs
+        ([5, 12, 14], [3, 34, 3], (YEL, YEL_HI, YEL_LO), None),
+        ([-8, 12, 8], [16, 2, 2], (YEL_LO, YEL, "6e4f16"), None),                     # brace
+        ([-6, 44, 12], [12, 4, 8], (STEEL_LO, STEEL, "2a2e33"), None)]),              # saddle bearing
+    "beam": ([0, 48, 16], "base", [
+        ([-2, 48, -4], [4, 4, 46], (YEL, YEL_HI, YEL_LO), None),                      # walking beam
+        ([-6, 47, 36], [12, 3, 6], (YEL_LO, YEL, "6e4f16"), None),                    # equalizer
+        ([-8, 26, 37], [2, 22, 2], (STEEL, STEEL_HI, STEEL_LO), None),                # pitman arms
+        ([6, 26, 37], [2, 22, 2], (STEEL, STEEL_HI, STEEL_LO), None)]),
+    "head": ([0, 50, -2], "beam", [
+        ([-3, 36, -6], [6, 18, 6], (YEL, YEL_HI, YEL_LO), None),                      # horsehead
+        ([-0.5, 21, -3.5], [1, 15, 1], ("b7bcc2", "dfe3e6", "8a8f95"), None)]),       # polished rod
+    "crank": ([0, 24, 32], "base", [
+        ([-11, 20, 22], [2, 8, 20], (STEEL, STEEL_HI, STEEL_LO), None),               # crank arms
+        ([9, 20, 22], [2, 8, 20], (STEEL, STEEL_HI, STEEL_LO), None),
+        ([-12, 18, 20], [4, 12, 6], ("b3392e", "cf4a3e", "7d271f"), None),            # counterweights
+        ([8, 18, 20], [4, 12, 6], ("b3392e", "cf4a3e", "7d271f"), None)]),
+}
+MOBS["refinery"] = {
+    "base": ([0, 0, 0], None, [
+        ([-24, 0, -8], [48, 15, 48], (STEEL, STEEL_HI, STEEL_LO), "fire"),            # heater (firebox at the front)
+        ([-6, 2, -9], [12, 8, 1], DARK, "screen"),                                    # controller panel
+        ([-21, 3, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([11, 3, -9], [10, 7, 1], DARK, "socket_fuel"),                               # kerosene port
+        ([-5, 3, 40], [10, 7, 1], DARK, "socket_oil"),                                # oil port at the back
+        ([-22, 15, 9], [44, 15, 30], (WHITE, WHITE_HI, WHITE_LO), "tank"),            # crude tank
+        ([-7, 30, 25], [14, 36, 14], (WHITE, WHITE_HI, WHITE_LO), "column"),          # distillation column
+        ([-9, 42, 23], [18, 1, 18], DARK, "stripes"),                                 # platforms
+        ([-9, 54, 23], [18, 1, 18], DARK, "stripes"),
+        ([-4, 66, 28], [8, 3, 8], (STEEL, STEEL_HI, STEEL_LO), None),                 # column cap
+        ([14, 10, -4], [3, 3, 14], (STEEL_LO, STEEL, "2a2e33"), None),                # product line to the port
+        ([7, 46, 30], [8, 3, 3], (STEEL_LO, STEEL, "2a2e33"), None),                  # vapour line to the flare
+        ([15, 15, 30], [3, 45, 3], (STEEL, STEEL_HI, STEEL_LO), "stripes")]),         # flare stack
+    "flame": ([16.5, 60, 31.5], "base", [([15, 60, 30], [3, 6, 3], ("ff9a3a", "ffe08a", "ff6a2a"), "flame")]),
+}
+MOB_FOLDER.update({"pumpjack": "block", "refinery": "block"})
+MOB_ANIMS["pumpjack"] = {"run": (3.0, {
+    "beam": {"rotation": {"0.0": [0, 0, 0], "0.75": [-11, 0, 0], "1.5": [0, 0, 0], "2.25": [11, 0, 0], "3.0": [0, 0, 0]}},
+    "head": {"rotation": {"0.0": [0, 0, 0], "0.75": [11, 0, 0], "1.5": [0, 0, 0], "2.25": [-11, 0, 0], "3.0": [0, 0, 0]}},
+    "crank": {"rotation": {"0.0": [0, 0, 0], "0.75": [-90, 0, 0], "1.5": [-180, 0, 0], "2.25": [-270, 0, 0], "3.0": [-360, 0, 0]}}})}
+MOB_ANIMS["refinery"] = {"run": (0.8, {
+    "flame": {"scale": {"0.0": [1, 1, 1], "0.2": [1.3, 1.6, 1.3], "0.4": [0.9, 1.1, 0.9], "0.6": [1.2, 1.8, 1.2], "0.8": [1, 1, 1]}}})}
+MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2)})
+
+
+def oil():
+    """Oil chain blocks, fluids and buckets (06.12.2026)."""
+    rock("oil_sand", "4a3b2c", 10, 77, ("2a221a", "1a1512", "6b5843"))
+    p = Tex().panel()  # oil port
+    p.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, "4a3524").rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, "141110")
+    p.rect(15, 15, 16, 16, "3a2c20")
+    p.save("block/oil_port")
+    for name, icon in (("pumpjack", "4a3524"), ("refinery", FUEL)):
+        f = Tex().panel()  # controller front (shown until the machine is complete): screen with a symbol, red light
+        f.rect(5, 5, 26, 20, RECESS).rect(6, 6, 25, 19, DEEP)
+        if name == "pumpjack":  # nodding beam over a well
+            f.rect(9, 9, 22, 10, AMBER).rect(15, 11, 16, 18, AMBER).rect(9, 11, 10, 17, "7a5a3a")
+        else:  # column with a flame
+            f.rect(14, 9, 17, 18, "d8dce0").rect(20, 12, 21, 18, "8f959c").rect(20, 9, 21, 11, ORANGE)
+        f.rect(6, 23, 25, 23, SEAM).rect(6, 24, 25, 24, FACE2)
+        f.rect(22, 25, 26, 27, EDGE).rect(23, 26, 25, 26, RED)
+        f.save(f"block/{name}_front")
+    for name, lit in (("generator_front", False), ("generator_front_on", True)):
+        g = Tex().panel()  # combustion generator: firebox door with a grate
+        g.rect(6, 8, 25, 25, EDGE).rect(7, 9, 24, 24, DEEP)
+        for x in range(8, 24):
+            for y in range(14, 24):
+                if lit:
+                    g.px(x, y, "ffb347" if (x + y) % 3 else "ff6a2a")
+        for x in range(9, 24, 3):
+            g.rect(x, 10, x, 23, "3a3d42")
+        g.rect(22, 4, 26, 6, EDGE).px(24, 5, GREEN if lit else RED)
+        g.save(f"block/{name}")
+    t = Tex().panel()  # generator top: exhaust
+    t.rect(11, 11, 20, 20, EDGE).rect(12, 12, 19, 19, DEEP).rect(13, 13, 18, 18, "141518")
+    t.save("block/generator_top")
+    for name, base, hi, lo in (("crude_oil", "1c1712", "3a2e22", "0e0b09"), ("hydrogen", "bfe9f5", "e6f8fd", "9fd3e6")):
+        for kind, w, h in (("still", S, S), ("flow", 2 * S, 2 * S)):
+            t = Tex(w, h, base)
+            for y in range(h):
+                for x in range(w):
+                    k = (x * 7 + y * 3) % 11
+                    if k == 0:
+                        t.px(x, y, hi)
+                    elif k in (5, 6):
+                        t.px(x, y, lo)
+            t.save(f"block/{name}_{kind}")
+        b = Tex(fill=None)  # bucket like the fuel bucket
+        b.rect(5, 4, 26, 5, SEAM).rect(4, 5, 5, 9, SEAM).rect(26, 5, 27, 9, SEAM)
+        b.rect(6, 8, 25, 9, EDGE).rect(8, 10, 23, 11, hi).rect(8, 12, 23, 13, base)
+        b.rect(6, 10, 7, 25, HI).rect(24, 10, 25, 25, EDGE).rect(8, 14, 23, 25, FACE2).rect(8, 26, 23, 27, EDGE)
+        b.rect(10, 17, 21, 18, "4a3524" if name == "crude_oil" else BLUE)
+        b.save(f"item/{name}_bucket")
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -1081,7 +1194,10 @@ def mobs():
         cubes_all = [(bone, cube) for bone, (_, _, cubes, *_) in bones.items() for cube in cubes]
         # the core's plates all share one UV rectangle; every other cube gets its own
         same = lambda c: (c[3], tuple(c[1]), c[2]) if c[3] and c[3].startswith("core_") else id(c)
-        grid = 128 if len(cubes_all) > 12 or any(2 * (math.ceil(c[1][0]) + math.ceil(c[1][2])) > 64 for _, c in cubes_all) else 64
+        widest = max(2 * (math.ceil(c[1][0]) + math.ceil(c[1][2])) for _, c in cubes_all)
+        grid = 128 if len(cubes_all) > 12 or widest > 64 else 64
+        while widest > grid:  # big machine parts (oil rigs)
+            grid *= 2
         # shelf packing of the box-UV rectangles (w = 2(d+w), h = d+h), tallest first
         u = v = row = 0
         placed, uvs = [], {}
@@ -1400,6 +1516,55 @@ def mobs():
                                 glow(x, y, MAGMA if rnd.random() < 0.8 else MAGMA_LO)
                             elif d < 10.5:
                                 t.px(x, y, "2a120c")
+            elif detail == "screen":  # controller panel: dark screen, green running light (oil rigs)
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 6, DEEP).rect(x0 + 3, y0 + 3, x1 - 3, y0 + 3, "2c4a3c")
+                glow(x1 - 4, y1 - 3, GREEN)
+                glow(x1 - 5, y1 - 3, GREEN)
+                glow(x0 + 3, y1 - 3, AMBER)
+            elif detail and detail.startswith("socket_"):  # port marker: coloured ring around a dark socket
+                ring, mid = {"socket_energy": (RED, "ffe27a"), "socket_oil": ("4a3524", "141110"),
+                             "socket_fuel": (FUEL_LO, FUEL)}[detail]
+                x0, y0, x1, y1 = f["front"]
+                cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                t.rect(cx - 5, cy - 5, cx + 5, cy + 5, EDGE).rect(cx - 4, cy - 4, cx + 4, cy + 4, ring)
+                t.rect(cx - 2, cy - 2, cx + 2, cy + 2, mid)
+            elif detail == "stripes":  # hazard stripes along the sides
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1):
+                        for y in range(y0, min(y1, y0 + 5) + 1):
+                            t.px(x, y, AMBER if (x + y) // 3 % 2 else "26282c")
+            elif detail == "concrete":  # foundation: speckled grey, form joints
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for _ in range((x1 - x0 + 1) * (y1 - y0 + 1) // 4):
+                        t.px(rnd.randint(x0, x1), rnd.randint(y0, y1), rnd.choice(("7b7d80", "9a9c9f", "8a8c8f")))
+                    for x in range(x0 + 31, x1, 32):
+                        t.rect(x, y0, x, y1, "5c5e61")
+            elif detail == "fire":  # firebox window on the front: glowing grate
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0 + 6, y0 + 4, x1 - 6, y1 - 4, DEEP)
+                for x in range(x0 + 7, x1 - 6):
+                    for y in range(y0 + 5, y1 - 4):
+                        glow(x, y, "ffb347" if (x + y) % 3 else "ff6a2a")
+                for x in range(x0 + 8, x1 - 6, 4):
+                    t.rect(x, y0 + 5, x, y1 - 5, "2a2a2e")
+            elif detail == "flame":  # flare flame, every face glowing
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "fff2a8" if (y - y0) > (y1 - y0) * 0.6 else "ffb347" if (x + y) % 2 else "ff7a2a")
+            elif detail == "tank":  # white tank with grey bands
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for x in range(x0 + 12, x1, 24):
+                        t.rect(x, y0, x + 1, y1, "8f959c")
+            elif detail == "column":  # distillation column: welded rings and a ladder
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0 + 11, y1, 12):
+                        t.rect(x0, y, x1, y, "8f959c")
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0 + 4, y0, x0 + 4, y1, "3a3d42").rect(x0 + 9, y0, x0 + 9, y1, "3a3d42")
+                for y in range(y0 + 2, y1, 4):
+                    t.rect(x0 + 4, y, x0 + 9, y, "3a3d42")
             elif detail in ("rags", "hood"):
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1):
@@ -1914,3 +2079,4 @@ if __name__ == "__main__":
     planets()
     jump_drive()
     heat_shield_machine()
+    oil()

@@ -14,7 +14,8 @@
               "type": "minecraft:copy_components",
               "source": "block_entity",
               "include": [
-                "spacers:stored_fuel"
+                "spacers:stored_fuel",
+                "spacers:stored_hydrogen"
               ]
             }
           ]

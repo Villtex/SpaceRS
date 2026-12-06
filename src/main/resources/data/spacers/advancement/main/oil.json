@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "oil": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:crude_oil_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:crude_oil_bucket"
+    },
+    "title": {
+      "translate": "advancements.spacers.oil.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.oil.description"
+    }
+  },
+  "requirements": [
+    [
+      "oil"
+    ]
+  ],
+  "parent": "spacers:main/root"
+}

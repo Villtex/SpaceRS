@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/pumpjack"
+    },
+    "facing=east": {
+      "model": "spacers:block/pumpjack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/pumpjack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/pumpjack",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:desert",
+    "#minecraft:is_badlands",
+    "#minecraft:is_beach",
+    "#minecraft:is_ocean"
+  ],
+  "features": "spacers:ore_oil_sand",
+  "step": "underground_ores"
+}

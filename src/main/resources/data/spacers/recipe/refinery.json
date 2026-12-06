@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:blast_furnace",
+    "C": "spacers:machine_casing",
+    "K": "minecraft:copper_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "IBI",
+    "RCR",
+    "IKI"
+  ],
+  "result": {
+    "id": "spacers:refinery"
+  }
+}

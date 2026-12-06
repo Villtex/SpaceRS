@@ -9,6 +9,9 @@ import net.minecraft.client.renderer.block.FluidModel;
 import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.GeoEntityRenderer;
 import de.spacers.world.CoreTrophyBlock;
+import de.spacers.oil.RigBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import com.geckolib.renderer.layer.GeoRenderLayer;
@@ -65,6 +68,8 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.SATELLITE.get(), ctx -> glowing(ctx, Content.SATELLITE.get(), true));
             e.registerEntityRenderer(Content.SHADOW_SHARD.get(), ctx -> glowing(ctx, Content.SHADOW_SHARD.get(), false));
             e.registerBlockEntityRenderer(Content.CORE_TROPHY_BE.get(), SpaceRSClient::trophy);
+            e.registerBlockEntityRenderer(Content.PUMPJACK_BE.get(), ctx -> rig(ctx, Content.PUMPJACK_BE.get()));
+            e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
             // the wisp glows, the wraith is half see-through dust
             e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
                 @Override
@@ -115,10 +120,11 @@ public class SpaceRSClient {
             e.registerSpriteSet(Content.DUST_CLOUD.get(), DustParticles::cloud);
             e.registerSpriteSet(Content.DUST_SWIRL.get(), DustParticles::swirl);
         });
-        modBus.addListener((RegisterFluidModelsEvent e) -> e.register(new FluidModel.Unbaked(
-                new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_still"), false),
-                new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/fuel_flow"), false), null,
-                (FluidTintSource) state -> 0xFFFFFFFF), Content.FUEL, Content.FLOWING_FUEL));
+        modBus.addListener((RegisterFluidModelsEvent e) -> {
+            e.register(fluid("fuel"), Content.FUEL, Content.FLOWING_FUEL);
+            e.register(fluid("crude_oil"), Content.CRUDE_OIL, Content.FLOWING_CRUDE_OIL);
+            e.register(fluid("hydrogen"), Content.HYDROGEN, Content.FLOWING_HYDROGEN);
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             ClientShips.tick();
             ShipHud.tick();
@@ -138,6 +144,27 @@ public class SpaceRSClient {
             ShieldFx.submit(e);
         });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
+    }
+
+    private static FluidModel.Unbaked fluid(String name) {
+        return new FluidModel.Unbaked(new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/" + name + "_still"), false),
+                new Material(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "block/" + name + "_flow"), false), null,
+                (FluidTintSource) state -> 0xFFFFFFFF);
+    }
+
+    /**
+     * Formed pumpjack or refinery: the whole machine from its controller (GeckoLib, turned by the controller's facing),
+     * lights full bright (glow mask); visible while any part of the machine is on screen.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T extends RigBlockEntity> GeoBlockRenderer<T, BlockEntityRenderState> rig(BlockEntityRendererProvider.Context ctx, BlockEntityType<T> type) {
+        var r = new GeoBlockRenderer<T, BlockEntityRenderState>(ctx, type) {
+            @Override
+            public AABB getRenderBoundingBox(T be) {
+                return new AABB(be.getBlockPos()).inflate(3, 0, 3).expandTowards(0, 4, 0);
+            }
+        };
+        return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
     }
 
     /** Trophy of the core: GeckoLib block, joints and heart drawn full bright (textures/block/core_trophy_glowmask.png). */
