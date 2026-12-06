@@ -109,7 +109,7 @@ public final class OilField extends Structure {
                         if (sealed) level.setBlock(p, oil, 2);
                     }
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
-            if (level.getFluidState(p.set(x, top, z)).is(FluidTags.WATER)) {
+            if (sea(level, p.set(x, top, z))) {
                 slick(level, random, p);
                 stain(level, random, p); // the sea floor
             } else if (pool(level, oil, p, n)) stain(level, random, p);
@@ -139,7 +139,7 @@ public final class OilField extends Structure {
             return true;
         }
 
-        /** Offshore: an oil slick on the water above the middle, closed out to 3.5 blocks, ragged out to 6. */
+        /** Offshore: an oil slick on the water (or the sea ice) above the middle, closed out to 3.5 blocks, ragged out to 6. */
         private void slick(WorldGenLevel level, RandomSource random, BlockPos.MutableBlockPos p) {
             BlockState slick = Content.OIL_SLICK.get().defaultBlockState();
             for (int dx = -6; dx <= 6; dx++)
@@ -147,7 +147,7 @@ public final class OilField extends Structure {
                     double d = Math.sqrt(dx * dx + dz * dz);
                     if (d > 6 || d > 3.5 && random.nextDouble() > (6 - d) / 2.5) continue; // closed middle, ragged edge
                     int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x + dx, z + dz) - 1;
-                    if (level.getFluidState(p.set(x + dx, top, z + dz)).is(FluidTags.WATER) && level.isEmptyBlock(p.move(Direction.UP)))
+                    if (sea(level, p.set(x + dx, top, z + dz)) && level.isEmptyBlock(p.move(Direction.UP)))
                         level.setBlock(p, slick, 2);
                 }
         }
@@ -169,6 +169,11 @@ public final class OilField extends Structure {
                     if (!above.isAir() && level.getBlockState(p.move(Direction.UP)).canBeReplaced()) // top half of tall grass
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
                 }
+        }
+
+        /** Open or frozen sea: the slick lies on the water or on the ice. */
+        private static boolean sea(WorldGenLevel level, BlockPos p) {
+            return level.getFluidState(p).is(FluidTags.WATER) || level.getBlockState(p).is(BlockTags.ICE);
         }
 
         private static boolean rock(BlockState s) {

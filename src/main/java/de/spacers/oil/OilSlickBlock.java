@@ -2,6 +2,7 @@ package de.spacers.oil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -13,7 +14,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Oil slick: a film of crude oil on still water over an offshore oil field ({@link OilField}); bubbles of gas rise
+ * Oil slick: a film of crude oil on still water (or sea ice) over an offshore oil field ({@link OilField}); bubbles of gas rise
  * through it. Floats like a lily pad, but nothing bumps into it, and it drops nothing.
  */
 public class OilSlickBlock extends VegetationBlock {
@@ -30,7 +31,7 @@ public class OilSlickBlock extends VegetationBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState below, BlockGetter level, BlockPos pos) {
-        return level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(pos.above()).isEmpty();
+        return (level.getFluidState(pos).is(FluidTags.WATER) || below.is(BlockTags.ICE)) && level.getFluidState(pos.above()).isEmpty();
     }
 
     @Override

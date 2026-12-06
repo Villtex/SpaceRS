@@ -249,7 +249,6 @@
   "block.spacers.refinery.status": "Rohöl %s mB · Kerosin %s mB · Energie %s FE",
   "block.spacers.refinery.incomplete": "Raffinerie unvollständig: %s Blöcke fehlen (3×3×2 hinter der Steuerung, Energieanschluss links, Treibstoffanschluss rechts, Ölanschluss hinten, hinten eine 2 hohe Kolonne)",
   "block.spacers.seismic_station": "Seismik-Station-Steuerung",
-  "block.spacers.seismic_station.status": "Energie %s FE",
   "block.spacers.seismic_station.incomplete": "Seismik-Station unvollständig: %s Blöcke fehlen (3×3 Gehäuse hinter der Steuerung, Energieanschluss links, in der Mitte ein 2 hoher Turm)",
   "block.spacers.oil_soaked_dirt": "Ölgetränkte Erde",
   "block.spacers.oil_slick": "Ölteppich",
@@ -258,6 +257,7 @@
   "gui.spacers.survey.unknown": "x %s z %s: noch nicht vermessen",
   "gui.spacers.survey.total": "Rohöl in Reichweite: %s mB",
   "gui.spacers.survey.progress": "Vermessen: %s%%",
+  "gui.spacers.survey.no_power": "Kein Strom – Vermessung steht",
   "block.spacers.generator.status": "Energie %s FE · Rohöl %s mB · Brennt noch %s s",
   "advancements.spacers.oil.title": "Schwarzes Gold",
   "advancements.spacers.oil.description": "Fülle einen Eimer mit Rohöl"

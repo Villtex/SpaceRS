@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
@@ -16,7 +18,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public class SurveyScreen extends Screen {
     private static final int HI = 0xFF717B88, LO = 0xFF353C45, FACE = 0xFF4F5762, DEEP = 0xFF24292F, GLASS = 0xFF070A0E;
-    private static final int TEXT = 0xFFDDDDE0, MUTED = 0xFF7F8B99, ACCENT = 0xFF7BD4FF;
+    private static final int TEXT = 0xFFDDDDE0, MUTED = 0xFF7F8B99, ACCENT = 0xFF7BD4FF, RED = 0xFFE05A5A;
     private static final int N = SeismicBlockEntity.SIDE, CELL = 10, MAP = N * CELL, W = MAP + 20, H = MAP + 58;
     /** Source blocks at which a chunk shows full yellow: about a mid-sized oil field. */
     private static final int FULL = 400;
@@ -83,7 +85,10 @@ public class SurveyScreen extends Screen {
         } else {
             g.text(font, Component.translatable("gui.spacers.survey.total", total * PumpjackBlockEntity.PER_BLOCK), mapX, ty, TEXT, false);
         }
-        g.text(font, Component.translatable("gui.spacers.survey.progress", done * 100 / (N * N)), mapX, ty + 11, MUTED, false);
+        BlockState station = minecraft.level.getBlockState(data.pos()); // unlit: no power, the survey stands still
+        g.text(font, station.hasProperty(BlockStateProperties.LIT) && !station.getValue(BlockStateProperties.LIT)
+                ? Component.translatable("gui.spacers.survey.no_power").withColor(RED)
+                : Component.translatable("gui.spacers.survey.progress", done * 100 / (N * N)), mapX, ty + 11, MUTED, false);
     }
 
     /** Dark amber (little oil) to bright yellow (much). */

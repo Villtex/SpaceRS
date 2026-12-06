@@ -94,7 +94,9 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     abstract boolean work(ServerLevel level);
 
     /** What the formed machine holds, for its controller's overlay. */
-    abstract Component status();
+    Component status() {
+        return Component.empty();
+    }
 
     /** Something used on the formed controller; whether it took it. */
     boolean insert(ItemStack stack, Player player) {

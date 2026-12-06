@@ -249,7 +249,6 @@
   "block.spacers.refinery.status": "Crude oil %s mB · Kerosene %s mB · Energy %s FE",
   "block.spacers.refinery.incomplete": "Refinery incomplete: %s blocks missing (3×3×2 behind the controller, energy port left, fuel port right, oil port at the back, a 2-high column at the back)",
   "block.spacers.seismic_station": "Seismic Station Controller",
-  "block.spacers.seismic_station.status": "Energy %s FE",
   "block.spacers.seismic_station.incomplete": "Seismic station incomplete: %s blocks missing (3×3 casings behind the controller, energy port left, a 2-high tower in the middle)",
   "block.spacers.oil_soaked_dirt": "Oil-Soaked Dirt",
   "block.spacers.oil_slick": "Oil Slick",
@@ -258,6 +257,7 @@
   "gui.spacers.survey.unknown": "x %s z %s: not surveyed yet",
   "gui.spacers.survey.total": "Crude oil in range: %s mB",
   "gui.spacers.survey.progress": "Surveyed %s%%",
+  "gui.spacers.survey.no_power": "No power – survey stopped",
   "block.spacers.generator.status": "Energy %s FE · Crude oil %s mB · Burning %s s",
   "advancements.spacers.oil.title": "Black Gold",
   "advancements.spacers.oil.description": "Get a bucket of crude oil"

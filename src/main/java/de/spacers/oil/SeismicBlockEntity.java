@@ -85,9 +85,4 @@ public class SeismicBlockEntity extends RigBlockEntity {
     void open(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, payload(true));
     }
-
-    @Override
-    Component status() {
-        return Component.translatable("block.spacers.seismic_station.status", energy.getAmountAsLong());
-    }
 }
