@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -15,12 +16,13 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
  * An oil field (feature {@code spacers:oil_field}, Overworld): a flat lens of crude oil in the rock at the placed
- * height, sealed (rock that touches a cave or water stays rock), and a small tar pool on the surface above its middle
- * that gives it away. Reaches at most {@link #RX} blocks from the origin, so it stays in the chunks next to it.
+ * height, sealed (rock that touches a cave or water stays rock), and a tar pool in a hollow on the surface above its
+ * middle that gives it away. Reaches at most {@link #RX} blocks from the origin, so it stays in the chunks next to it.
  */
 public record OilFieldFeature() implements Feature {
     public static final MapCodec<OilFieldFeature> CODEC = MapCodec.unit(new OilFieldFeature());
     static final int RX = 9;
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     @Override
     public MapCodec<OilFieldFeature> codec() {
@@ -48,13 +50,24 @@ public record OilFieldFeature() implements Feature {
                     placed++;
                 }
         if (placed == 0) return false;
-        // tar pool: oil where the ground holds it on every side, a hint to dig or drill here
-        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ()) - 1;
-        for (int x = -1; x <= 1; x++)
-            for (int z = -1; z <= 1; z++) {
-                if (Math.abs(x) + Math.abs(z) == 2 && random.nextBoolean()) continue;
-                p.set(origin.getX() + x, top, origin.getZ() + z);
-                if (level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ()) - 1 != top || !ground(level, p)) continue;
+        // tar pool: a hollow over the middle, oil level with its lowest ground, a hint to drill here; none in water
+        int level0 = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++) {
+                if (!pool(x, z)) continue;
+                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX() + x, origin.getZ() + z) - 1;
+                if (!level.getFluidState(p.set(origin.getX() + x, top, origin.getZ() + z)).isEmpty()) return true;
+                level0 = Math.min(level0, top);
+                high = Math.max(high, top);
+            }
+        if (high - level0 > 6) return true; // too steep for a pool
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++) {
+                if (!pool(x, z)) continue;
+                p.set(origin.getX() + x, level0, origin.getZ() + z);
+                if (!ground(level, p, x, z)) continue;
+                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ()) - 1;
+                for (int y = top; y > level0; y--) level.setBlock(n.set(p.getX(), y, p.getZ()), AIR, 2);
                 level.setBlock(p, oil, 2);
             }
         return true;
@@ -64,13 +77,16 @@ public record OilFieldFeature() implements Feature {
         return s.is(BlockTags.BASE_STONE_OVERWORLD);
     }
 
-    /** Solid ground below and on the four sides (or oil already placed there). */
-    private static boolean ground(WorldGenLevel level, BlockPos p) {
-        if (!level.getBlockState(p).isSolid() || !level.getBlockState(p.below()).isSolid()) return false;
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockState s = level.getBlockState(p.relative(d));
-            if (!s.isSolid() && !s.is(Content.CRUDE_OIL_BLOCK.get())) return false;
-        }
+    /** Cells of the tar pool: a round patch five across. */
+    private static boolean pool(int x, int z) {
+        return x * x + z * z <= 5;
+    }
+
+    /** Solid ground below and solid on every side that is not pool. */
+    private static boolean ground(WorldGenLevel level, BlockPos p, int x, int z) {
+        if (!level.getBlockState(p.below()).isSolid()) return false;
+        for (Direction d : Direction.Plane.HORIZONTAL)
+            if (!pool(x + d.getStepX(), z + d.getStepZ()) && !level.getBlockState(p.relative(d)).isSolid()) return false;
         return true;
     }
 }
