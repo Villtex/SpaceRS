@@ -2,9 +2,11 @@ package de.spacers.ship;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.joml.Matrix3d;
 import org.joml.Matrix3dc;
@@ -157,10 +159,14 @@ public final class ShipPhysics {
         return sum;
     }
 
-    /** Fuel in all tanks of the ship, mB. */
+    /** Fuel in all tanks of the ship that its engines can burn (kerosene, hydrogen), mB; all of it without engines. */
     static int fuel(ServerLevel level, Body body) {
+        Set<Fluid> burnt = new HashSet<>();
+        for (Engine e : body.engines()) burnt.add(e.block().fuel.get());
         int sum = 0;
-        for (BlockPos p : body.tanks()) if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) sum += t.fuel();
+        for (BlockPos p : body.tanks())
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && (burnt.isEmpty() || burnt.contains(t.tank.getResource(0).getFluid())))
+                sum += t.fuel();
         return sum;
     }
 

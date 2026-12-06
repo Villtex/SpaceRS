@@ -537,7 +537,7 @@ gebaut wird; korrigierbar.
   Verbrennungsgenerator, Maschinen mit GeckoLib-Modell und Animation). Rohöl `spacers:crude_oil` (zäh, dunkel) in
   Ölfeldern unter der Oberwelt (Ellipsoid 10–18 Blöcke breit, y −40…30, im Mittel ≈ 1 je 40–50 Chunks, nur in dichtem
   Gestein) mit Teertümpel an Land darüber; Ölsand in Wüsten, Tafelbergen, Stränden und am Meeresgrund (Ader 16, eine
-  je Chunk, y 40–90; **Nutzer 06.12.2026: seltener**). Pumpe (3×3, 3 hoch): sucht 8 Blöcke darunter Rohöl, 4 mB/Tick
+  je Chunk, y 40–90; **Nutzer 06.12.2026: seltener**). Pumpe (3×3, 3 hoch): sucht Rohöl bis 8 Blöcke seitlich, beliebig tief darunter, 4 mB/Tick
   für 30 FE, ein Ölblock = 1.000 mB. Raffinerie (3×3, 4 hoch, Säule hinten): 2 mB Rohöl + 40 FE → 1 mB Kerosin
   (= der bisherige Raketentreibstoff `spacers:fuel`); Ölsand per Rechtsklick → 125 mB Rohöl. Generator: verbrennt
   Brennstoffe wie ein Ofen oder 1 mB Rohöl je Tick, 60 FE/Tick. Der Elektrolyseur macht jetzt Wasserstoff
