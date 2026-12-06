@@ -544,3 +544,8 @@ gebaut wird; korrigierbar.
   (`spacers:hydrogen`); das Titan-Triebwerk verbrennt nur Wasserstoff, das Raketentriebwerk nur Kerosin; Tanks nehmen
   beides (je Tank eine Sorte). Modelle im neuen Maschinenstil (Nutzer: aus SQ-Nuclear und Immersive Engineering
   abgeleitet, Skill `spacers-style`). Steckbrief Erde entsprechend ergänzt.
+- **06.12.2026, Maschinenstil** (Nutzer: „Merke dir diesen Style für Maschinen“): Der Stil von Pumpe und Raffinerie
+  (aus SQ-Nuclear und Immersive Engineering abgeleitet: dunkle Stahlplatten mit Nieten ohne Körnung, Gelb nur an
+  bewegten Teilen, Geländern und Warnkanten, Rundes als gestuftes Kreuz, Stahlrohre mit Kupferflanschen,
+  Gitterroste, Licht nur aus Bildschirmen, LEDs und Feuer, Gelenke gerechnet) gilt für alle Maschinen mit eigenem
+  Modell. Regeln im Skill `spacers-style`.

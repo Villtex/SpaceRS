@@ -5,6 +5,9 @@ description: Beim Bauen von Maschinen und Multiblöcken für SpaceRS benutzen �
 
 # Maschinen und Multiblöcke (SpaceRS)
 
+**Aussehen:** jede Maschine mit eigenem Modell im Maschinenstil (Nutzerwunsch 06.12.2026), Regeln im Skill
+`spacers-style`, Abschnitt „Große Maschinen“; Vorbild `MOBS["pumpjack"]`/`MOBS["refinery"]` in `tools/textures.py`.
+
 Vorbild: Elektrolyseur aus Teil 12a, `src/main/java/de/spacers/power/`. Vorlage im Großen: SQ-Nuclear
 (`villtex/sq-nuclear-263`, `machine/big/BigMachineBlockEntity.java`, Layouts in `data/nuclearsq/multiblocks/*.json`
 mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformte Maschine).

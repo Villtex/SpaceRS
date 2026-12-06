@@ -50,6 +50,10 @@ Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit
 
 ## Große Maschinen als GeckoLib-Modell (Nutzerwunsch 06.12.2026)
 
+**Verbindlich für alle Maschinen mit eigenem Modell** (Nutzer: „Merke dir diesen Style für Maschinen“): neue und
+überarbeitete Maschinen sehen aus wie Pumpe und Raffinerie. Einfache Ein-Block-Maschinen behalten die 32×32-Platten
+von oben, in denselben Farben.
+
 Abgeleitet aus SQ-Nuclear (`geckolib/models/oil_derrick`, `distillation_column`, `coal_generator`) und Immersive
 Engineering (`refinery.obj`, `diesel_generator.obj`), nichts davon kopiert. Vorbild: Pumpe und Raffinerie in
 `tools/textures.py` (`MOBS["pumpjack"]`, `MOBS["refinery"]`, Namen in `MACHINES` → saubere Platten statt Körnung).
