@@ -24,6 +24,8 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
@@ -65,6 +67,9 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
     public void extractRenderState(GantryBlockEntity be, BlockEntityRenderState state, float partialTick, Vec3 camera,
             ModelFeatureRenderer.CrumblingOverlay crumbling) {
         super.extractRenderState(be, state, partialTick, camera, crumbling);
+        // the controller is a full block (no light inside): light the gantry with the light under the middle of the beam
+        state.lightCoords = LightCoordsUtil.getLightCoords(be.getLevel(),
+                BlockPos.containing(be.at(be.along(partialTick), be.span() / 2.0, be.beam(partialTick) - 0.5)));
         Vec3 corner = Vec3.atLowerCornerOf(be.getBlockPos());
         Vec3 first = be.at(0, 0, 0).subtract(corner);
         ((GeoRenderState) state).addGeckolibData(FRAME, new Frame(first, be.at(1, 0, 0).subtract(corner).subtract(first),
@@ -72,19 +77,19 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
     }
 
     /**
-     * The model is turned by the controller's facing: model +z points along the rails (behind the controller), model
-     * +x to the controller's left; bone translations are in pixels.
+     * The model is turned by the controller's facing: model +z points out of the controller's front (away from the rails),
+     * model +x to its right seen from the front (checked in the test client); bone translations are in pixels.
      */
     @Override
     public void adjustModelBonesForRender(RenderPassInfo info, BoneSnapshots bones) {
         super.adjustModelBonesForRender(info, bones);
         Frame f = ((GeoRenderState) info.renderState()).getGeckolibData(FRAME);
         if (f == null) return;
-        float z = 16 * (1 + f.along());
+        float z = -16 * (1 + f.along());
         boolean rails = f.span() != 0;
         bones.ifPresent("bogie_a", b -> b.setTranslation(0, 16 * RAIL_TOP, z).skipRender(!rails));
-        bones.ifPresent("bogie_b", b -> b.setTranslation(-16 * f.span(), 16 * RAIL_TOP, z).skipRender(!rails));
-        bones.ifPresent("trolley", b -> b.setTranslation(-16 * f.across(), 16 * (f.beam() + 1), z).skipRender(!rails).skipChildrenRender(!rails));
+        bones.ifPresent("bogie_b", b -> b.setTranslation(16 * f.span(), 16 * RAIL_TOP, z).skipRender(!rails));
+        bones.ifPresent("trolley", b -> b.setTranslation(16 * f.across(), 16 * (f.beam() + 1), z).skipRender(!rails).skipChildrenRender(!rails));
     }
 
     @Override

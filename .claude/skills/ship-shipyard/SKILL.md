@@ -64,6 +64,7 @@ Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Bode
 
 ## Zusammensetzen im Überleben (Teil 15a)
 
+- Seit Teil 15c nur noch im Kreativmodus (`player.isCreative()`), im Überleben Meldung `message.spacers.use_gantry`.
 - Shift + Rechtsklick auf `spacers:cockpit` ohne Schiff (`CockpitBlock.useWithoutItem`) →
   `Shipyard.assemble(level, pos, player)`; Blöcke im Tag `spacers:terrain`
   (`data/spacers/tags/block/terrain.json`) bleiben liegen, jeder Block muss `level.mayInteract(player, p)` bestehen. Fehler (`CommandSyntaxException`) als Overlay-Meldung über
@@ -73,3 +74,21 @@ Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Bode
   `unzip -p build/moddev/artifacts/minecraft-patched-*-merged.jar data/minecraft/tags/block/<tag>.json`.
 - Tag prüfen ohne Client: `execute if block x y z #spacers:terrain run say ok` (RCON, Ausgabe im Server-Log);
   nach Änderung `./gradlew processResources` + `reload`.
+
+## Werftportal (Teil 15c)
+
+- `Shipyard.collect(level, start, player, area)` sammelt nur (Grenzen, Spawnschutz, `TOO_LARGE`), `assemble(level, blocks)`
+  setzt in einem Tick um. Mit `area` (`BoundingBox`, alle Höhen) bleibt Gelände wie beim Spieler liegen.
+- `ship/GantryBlockEntity`: Steuerung schaut zum Spieler, Schienen (`gantry_rail`, `HORIZONTAL_AXIS` = Laufrichtung)
+  laufen von `first()` = Block hinter ihr nach hinten; zweite Reihe seitlich gesucht (`span` vorzeichenbehaftet entlang
+  `FACING.getCounterClockWise()`), Länge = kürzere Reihe. Phasen IDLE → RAISE (60 t) → WELD (je Scheibe 20 + Blöcke/4
+  Ticks, leer 5) → RETURN (60 t); Strom `COST` FE je Block, verteilt auf die Ticks der Scheibe, ohne Strom Pause.
+  Am Ende neu sammeln (Spieler kann umgebaut haben) und umsetzen.
+- Client-Sync: `getUpdateTag` = `saveCustomOnly`, `getUpdatePacket` = `ClientboundBlockEntityDataPacket.create(this)`,
+  `level.sendBlockUpdated` bei Phasen- und Scheibenwechsel; der Client zählt `ticks` zwischen den Paketen selbst weiter.
+- Darstellung `client/GantryRenderer` (GeoBlockRenderer): Knochen per `adjustModelBonesForRender` verschieben (Pixel,
+  Modell +z = hinter der Steuerung), Brücke aus Blockmodellen: `collector.submitBlockModel(ps, RenderTypes.cutoutMovingBlock(),
+  parts, new int[0], light, OverlayTexture.NO_OVERLAY, 0)`, Teile aus `getBlockStateModelSet().get(state).collectParts(random, list)`
+  eines nie gesetzten Blocks `gantry_truss`. Sichtbarkeit über `getRenderBoundingBox` und `getViewDistance`.
+- Test ohne Spieler: temporärer FakePlayer-Befehl ruft `be.use(fakePlayer)`, dann `tick sprint`, `data get block … phase`.
+

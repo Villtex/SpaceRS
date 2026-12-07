@@ -339,3 +339,15 @@ Nach Thema; erledigte Punkte löschen.
 - Schiff im Überleben zerlegen (Landebasis) geht nur mit `/spacers ship disassemble`; kein Schleich-Klick dafür.
 - Beim Zusammensetzen fragt jeder Block `mayInteract` (Spawnschutz); Claim-Mods, die nur über Abbau-Events schützen, werden nicht gefragt.
 - Kein Hinweis im Spiel (Tooltip), dass Shift + Rechtsklick den Steuerstand aktiviert; steht im README.
+
+## Werftportal (Teil 15c)
+
+- Zerlegen im Überleben gibt es weiter nicht (nur `/spacers ship disassemble`). Naheliegend: Schiff landet zwischen
+  den Schienen, das Portal zerlegt es. Erst mit dem Nutzer klären.
+- Schweißarm hat feste Länge: über niedrigen Teilen eines Schiffs sprüht er in der Luft. Arm bis zum obersten Block
+  der Scheibe ausfahren (Knochen `arm` skalieren), wenn es stört.
+- Licht der ganzen Brücke aus einem Punkt unter der Brückenmitte; Brücke und Fahrwerke haben keine Kollision.
+- Geräusche nur aus Vanilla (Zischen beim Schweißen, Amboss am Ende); eigene Geräusche in 15b.
+- Ein Schiff, das während der Fahrt umgebaut wird, wird am Ende neu gesammelt; der Strom wurde für den alten Stand
+  bezahlt.
+

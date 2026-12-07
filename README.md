@@ -114,8 +114,12 @@ Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **N
    Kerosene comes from oil (Pumpjack on an oil field, then the Refinery); tar pits and oil slicks mark oil fields.
 2. Build your ship anywhere, even on the ground: a hull, a **Cockpit**, at least one **Rocket Engine** (the nozzle
    points where you look when placing it) and a **Fuel Tank** filled with kerosene.
-3. **Shift + right-click the Cockpit.** All blocks connected to it become the ship; natural ground (dirt, stone, sand,
-   ice, ores, plants, Moon and Mars rock) stays where it is. Then right-click the Cockpit to sit down.
+3. **Build it in a Shipyard Gantry:** lay two parallel rows of **Gantry Rails** (as long as the ship) with the ship
+   between them and put the **Shipyard Gantry Controller** right in front of one row, facing away from the rails. Give
+   it power (25 FE per block) and right-click it: the gantry rises over the ship and welds it slice by slice. All
+   blocks connected to the Cockpit between the rails become the ship; natural ground (dirt, stone, sand, ice, ores,
+   plants, Moon and Mars rock) stays where it is. Then right-click the Cockpit to sit down. In creative mode
+   Shift + right-click on the Cockpit assembles at once.
 4. Fly up past the space border (y ≈ 1,000 above the Overworld) to reach the solar system. Set a target on the
    **Navigation Computer** and fly into the target's atmosphere to land. Bring a **Space Suit**: there is no air on
    the Moon, in space or (enough) on Mars, and re-entry burns unprotected blocks without a **Heat Shield**.
@@ -188,7 +192,7 @@ Projekt-Skills (`.claude/skills/`):
 | `headless-client` | Testclient im Container ohne Bildschirm, Screenshots, Eingaben mit xdotool, Kompatibilitätstest Sodium/Iris/DH |
 | `server-tests-263` | Testserver per RCON, GameTests |
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
-| `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen (auch per Shift-Klick auf den Steuerstand, Tag `spacers:terrain`), Werft-Chunks, Befehle `/spacers ship` |
+| `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen (Werftportal, Shift-Klick im Kreativmodus, Tag `spacers:terrain`), Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Autopilot, Sprungantrieb, Sitz; Chunk-Last messen |

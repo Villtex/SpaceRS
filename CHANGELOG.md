@@ -3,8 +3,10 @@
 ## Unreleased – in development, not published yet (Minecraft 26.3, NeoForge 26.3.0.119, GeckoLib 5.5.7)
 
 ### Ships
-- Build a ship from any blocks, place a Cockpit and **Shift + right-click** it: everything attached becomes a flying
-  ship (the ground it stands on stays behind). Right-click the Cockpit to take the helm.
+- Build a ship from any blocks with a Cockpit between two rows of Gantry Rails and start the **Shipyard Gantry**: its
+  bridge rises over the ship and travels along it slice by slice while the trolley welds (sparks, 25 FE per block;
+  without power it waits). Everything attached to the Cockpit becomes a flying ship (the ground it stands on stays
+  behind). Right-click the Cockpit to take the helm. In creative mode Shift + right-click on the Cockpit assembles at once.
 - Rigid-body physics: mass and centre of mass from the blocks, gravity and drag per world, collisions with terrain,
   six degrees of freedom. Players, mobs and items ride along and can walk, build and open chests on board.
 - Rocket Engine (200 kN, kerosene) and Titanium Rocket Engine (500 kN, hydrogen), Fuel Tanks, gyroscope and flight

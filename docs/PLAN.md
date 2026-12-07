@@ -224,6 +224,9 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   und Koloss im Überleben durchspielen). Rezept für Sprungantrieb/-kristall bleibt offen.
 - Nutzer (07.12.2026): **noch kein Release**, der Mod ist nicht fertig. `CHANGELOG.md` sammelt unter „Unreleased“;
   veröffentlicht wird erst auf ausdrückliche Ansage.
+- Nutzerwunsch 07.12.2026: **15c Werftportal** statt Shift-Klick im Überleben (`docs/ENTWURF.md` 12): Schienen in
+  beliebiger Länge, Kranbrücke mit Laufkatze und Schweißarm fährt das Schiff Scheibe für Scheibe ab, Zeit und Strom
+  je Block; Shift-Klick nur im Kreativmodus.
 
 ## Status
 
