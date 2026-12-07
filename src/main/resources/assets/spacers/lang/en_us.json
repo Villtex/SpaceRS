@@ -295,5 +295,6 @@
   "gui.spacers.gantry.warn.fuel": "Tanks empty",
   "gui.spacers.gantry.warn.power": "Low power: welding pauses",
   "gui.spacers.gantry.warn.cut": "Blocks past the rails stay",
-  "gui.spacers.gantry.ready": "Ready to fly"
+  "gui.spacers.gantry.ready": "Ready to fly",
+  "message.spacers.gantry.check_again": "Someone else checked the ship since: click the controller again"
 }

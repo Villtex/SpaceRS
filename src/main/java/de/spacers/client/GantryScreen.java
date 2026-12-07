@@ -39,6 +39,8 @@ public class GantryScreen extends Screen {
     private final GantryPreviewPayload data;
     private final List<Cube> cubes = new ArrayList<>();
     private int turn;
+    /** The cubes turned by {@link #turn} as x, y, z, kind, back to front; rebuilt when it turns. */
+    private List<int[]> turned = List.of();
 
     GantryScreen(GantryPreviewPayload data) {
         super(Component.translatable("block.spacers.gantry"));
@@ -54,6 +56,23 @@ public class GantryScreen extends Screen {
                         cubes.add(new Cube(r.getX(), r.getY(), r.getZ(), k));
                         break;
                     }
+        turn();
+    }
+
+    /** Turns the cubes a quarter more ({@link #turn}) and sorts them back to front. */
+    private void turn() {
+        List<int[]> list = new ArrayList<>(cubes.size());
+        for (Cube c : cubes) {
+            int x = c.x, z = c.z;
+            for (int i = 0; i < turn; i++) {
+                int t = x;
+                x = z;
+                z = -t;
+            }
+            list.add(new int[] {x, c.y, z, c.kind});
+        }
+        list.sort(Comparator.comparingInt(c -> c[0] + c[1] + c[2])); // larger x, y, z is nearer the viewer
+        turned = list;
     }
 
     @Override
@@ -130,7 +149,7 @@ public class GantryScreen extends Screen {
         }
         y = row(g, x, y, x1, "fuel", Component.literal(d.fuel() + " mB"), d.engines() && d.fuel() == 0 ? RED : TEXT);
         y = row(g, x, y, x1, "power", Component.literal(needed + " / " + (d.stored() < 10_000 ? String.valueOf(d.stored()) : d.stored() / 1000 + "k") + " FE"), d.stored() < needed ? AMBER : TEXT);
-        y = bar(g, x, y, x1, needed == 0 ? 1 : d.stored() / (float) needed, d.stored() < needed ? AMBER : GREEN, -1);
+        y = bar(g, x, y, x1, d.stored() / (float) needed, d.stored() < needed ? AMBER : GREEN, -1);
         if (!d.ground().isEmpty()) y = row(g, x, y, x1, "ground", Component.literal(String.valueOf(d.ground().size())), 0xFF000000 | COLORS[1]);
         if (!d.cut().isEmpty()) y = row(g, x, y, x1, "cut", Component.literal(String.valueOf(d.cut().size())), 0xFF000000 | COLORS[2]);
 
@@ -139,8 +158,8 @@ public class GantryScreen extends Screen {
         y += 5;
         List<Component> warnings = new ArrayList<>();
         if (!d.engines()) warnings.add(Component.translatable("gui.spacers.gantry.warn.engine"));
-        else if (d.lift() == 0) warnings.add(Component.translatable("gui.spacers.gantry.warn.no_lift"));
-        else if (!lifts) warnings.add(Component.translatable("gui.spacers.gantry.warn.heavy"));
+        else if (d.weight() > 0 && d.lift() == 0) warnings.add(Component.translatable("gui.spacers.gantry.warn.no_lift"));
+        else if (d.weight() > 0 && !lifts) warnings.add(Component.translatable("gui.spacers.gantry.warn.heavy"));
         if (d.engines() && d.fuel() == 0) warnings.add(Component.translatable("gui.spacers.gantry.warn.fuel"));
         if (!d.cut().isEmpty()) warnings.add(Component.translatable("gui.spacers.gantry.warn.cut"));
         for (Component w : warnings) y = badge(g, x, y, "!", RED, w);
@@ -178,18 +197,7 @@ public class GantryScreen extends Screen {
      * shaded sides, built from one-pixel columns, back to front.
      */
     private void hologram(GuiGraphicsExtractor g, int vx, int vy) {
-        if (cubes.isEmpty()) return;
-        List<int[]> turned = new ArrayList<>(); // x, y, z after turning, kind
-        for (Cube c : cubes) {
-            int x = c.x, z = c.z;
-            for (int i = 0; i < turn; i++) {
-                int t = x;
-                x = z;
-                z = -t;
-            }
-            turned.add(new int[] {x, c.y, z, c.kind});
-        }
-        turned.sort(Comparator.comparingInt(c -> c[0] + c[1] + c[2])); // larger x, y, z is nearer the viewer
+        if (turned.isEmpty()) return;
         int uMin = Integer.MAX_VALUE, uMax = Integer.MIN_VALUE, vMin = Integer.MAX_VALUE, vMax = Integer.MIN_VALUE, yMin = Integer.MAX_VALUE, yMax = Integer.MIN_VALUE;
         for (int[] c : turned) {
             uMin = Math.min(uMin, c[0] - c[2]);
@@ -230,6 +238,7 @@ public class GantryScreen extends Screen {
         int vx = x0() + 8, vy = y0() + HEAD_H + 6;
         if (mx >= vx && mx < vx + VIEW_W && my >= vy && my < vy + VIEW_H) {
             turn = (turn + 1) % 4;
+            turn();
             return true;
         }
         return super.mouseClicked(event, doubleClick);

@@ -187,7 +187,11 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
 
     /** Start button of the check screen: welds the ship as it stands now, if this player checked it last. */
     public void start(ServerPlayer player) {
-        if (phase != IDLE || !player.getUUID().equals(checkedBy)) return;
+        if (phase != IDLE) return;
+        if (!player.getUUID().equals(checkedBy)) { // someone checked after them: what they saw may be out of date
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.check_again"));
+            return;
+        }
         Set<BlockPos> blocks = ship(player);
         if (blocks == null) return;
         checkedBy = null;
