@@ -1,6 +1,5 @@
 package de.spacers.ship;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,7 +18,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import de.spacers.Content;
 import de.spacers.power.ElectrolyzerBlock;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -61,7 +59,8 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  * weld, return. The client gets every phase and slice change and runs the ticks in between itself.
  */
 public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
-    static final int COST = 25;
+    /** Power per block welded, FE. */
+    public static final int COST = 25;
     static final int MAX_SPAN = 2 * Shipyard.MAX_REACH + 1;
     static final int IDLE_HEIGHT = 4;
     static final int MOVE_TICKS = 60;
@@ -232,8 +231,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     }
 
     /**
-     * Sends the player the hologram and the ship's figures for the check screen: blocks, mass, thrust against weight in this world, fuel,
-     * power, with warnings (no lift, no fuel, blocks cut off at the rails).
+     * Sends the player the hologram and the ship's figures for the check screen: mass, upward thrust and weight in this
+     * world, fuel for its engines, power stored.
      */
     private void preview(ServerPlayer player, Set<BlockPos> blocks, BoundingBox area) {
         Set<BlockPos> ground = new HashSet<>(), cut = new HashSet<>();
@@ -257,25 +256,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         for (BlockPos p : blocks)
             if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.getResource(0).getFluid())) fuel += t.fuel();
-        double weight = mass * ShipPhysics.gravity(level);
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("message.spacers.gantry.check", blocks.size(), Math.round(mass / 1000)).withStyle(ChatFormatting.AQUA));
-        lines.add(weight == 0 ? Component.translatable("message.spacers.gantry.lift_weightless", Math.round(lift / 1000))
-                : Component.translatable("message.spacers.gantry.lift", Math.round(lift / 1000), Math.round(weight / 1000),
-                        String.format(java.util.Locale.ROOT, "%.2f", lift / weight)).withStyle(lift > weight ? ChatFormatting.GREEN : ChatFormatting.RED));
-        lines.add(Component.translatable("message.spacers.gantry.fuel_power", fuel, blocks.size() * COST, energy.getAmountAsLong()));
-        if (burnt.isEmpty()) lines.add(red("message.spacers.gantry.warn_engine"));
-        else if (lift == 0) lines.add(red("message.spacers.gantry.warn_no_lift"));
-        else if (lift <= weight) lines.add(red("message.spacers.gantry.warn_heavy"));
-        if (!burnt.isEmpty() && fuel == 0) lines.add(red("message.spacers.gantry.warn_fuel"));
-        if (energy.getAmountAsLong() < (long) blocks.size() * COST) lines.add(red("message.spacers.gantry.warn_power"));
-        if (!cut.isEmpty()) lines.add(Component.translatable("message.spacers.gantry.warn_cut", cut.size()).withStyle(ChatFormatting.RED));
-        if (!ground.isEmpty()) lines.add(Component.translatable("message.spacers.gantry.ground", ground.size()).withStyle(ChatFormatting.GOLD));
-        PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut), lines));
-    }
-
-    private static Component red(String key) {
-        return Component.translatable(key).withStyle(ChatFormatting.RED);
+        PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut),
+                (float) mass, (float) lift, (float) (mass * ShipPhysics.gravity(level)), fuel, (int) energy.getAmountAsLong(), !burnt.isEmpty()));
     }
 
     private void enter(int s) {

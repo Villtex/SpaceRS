@@ -95,8 +95,8 @@ Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Bode
   unter dem Brenner, Form-Oberkante per `getShape(...).max(Y)`), geglättet, interpoliert mit `prevReach`.
 - Test ohne Spieler: temporärer FakePlayer-Befehl ruft `be.use(fakePlayer)`, dann `tick sprint`, `data get block … phase`.
 - Prüfen vor dem Start: erster Klick → `preview` (Masse `ShipPhysics.density`, Schub der Triebwerke mit `FACING` DOWN,
-  Treibstoff der Tanks mit passender Flüssigkeit, `ShipPhysics.gravity`), `GantryPreviewPayload` (Blöcke und Zeilen als
-  `Component`, `ComponentSerialization.TRUSTED_STREAM_CODEC`) öffnet `client/GantryScreen` (isometrische Würfel aus
+  Treibstoff der Tanks mit passender Flüssigkeit, `ShipPhysics.gravity`), `GantryPreviewPayload` (Blöcke und Zahlen, der
+  Client macht daraus Zeilen, Balken und Warnungen) öffnet `client/GantryScreen` (isometrische Würfel aus
   1-px-Spalten per `fill`, sortiert nach x+y+z); Knopf → `GantryStartPayload` → `start(player)` (nur `checkedBy`, in
   Reichweite). Hologramm `client/GantryHologram`: nur Außenflächen
   (Nachbar nicht in derselben Menge), relativ zur Steuerung gespeichert, gezeichnet mit `ShieldFx.PIPELINE` (additiv,

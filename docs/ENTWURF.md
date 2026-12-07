@@ -587,4 +587,6 @@ gebaut wird; korrigierbar.
   dreht um 90°), den Kennzahlen und Warnungen (neu: zu wenig Strom gespeichert) und den Knöpfen „Schweißen starten“ und
   „Schließen“; der zweite Rechtsklick startet nicht mehr. Selbst festgelegt: Das Hologramm in der Welt bleibt dazu, der
   Start gilt nur für den Spieler, der zuletzt geprüft hat, in Reichweite, ohne Zeitgrenze (das Schiff wird beim Start
-  ohnehin neu gesammelt).
+  ohnehin neu gesammelt). Nutzer danach: weniger ganze Sätze → Zeilen mit Bezeichnung links und Wert rechts, Balken für
+  Schub/Gewicht (Strich bei 1) und Strom, kurze Warnungen als rote Plaketten (wenig Strom gelb, sonst grün „Bereit“),
+  Farblegende unter dem Hologramm.
