@@ -344,8 +344,8 @@ Nach Thema; erledigte Punkte löschen.
 
 - Zerlegen im Überleben gibt es weiter nicht (nur `/spacers ship disassemble`). Naheliegend: Schiff landet zwischen
   den Schienen, das Portal zerlegt es. Erst mit dem Nutzer klären.
-- Schweißarm hat feste Länge: über niedrigen Teilen eines Schiffs sprüht er in der Luft. Arm bis zum obersten Block
-  der Scheibe ausfahren (Knochen `arm` skalieren), wenn es stört.
+- Der Teleskoparm sucht nur die Spalte genau unter dem Brenner ab (Client); zwischen zwei Blöcken fährt er kurz durch
+  bis zum nächsten tieferen Block.
 - Licht der ganzen Brücke aus einem Punkt unter der Brückenmitte; Brücke und Fahrwerke haben keine Kollision.
 - Geräusche nur aus Vanilla (Zischen beim Schweißen, Amboss am Ende); eigene Geräusche in 15b.
 - Ein Schiff, das während der Fahrt umgebaut wird, wird am Ende neu gesammelt; der Strom wurde für den alten Stand

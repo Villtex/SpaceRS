@@ -32,13 +32,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Shipyard gantry: bogies, trolley, arm and torch from the GeckoLib model (moved to where the block entity says), the
+ * Shipyard gantry: bogies, trolley, telescopic arm and torch from the GeckoLib model (moved to where the block entity says), the
  * legs and the beam as rows of gantry_truss block models between them. Lit with the light at the controller.
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
 final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEntityRenderState> {
     /** Gantry seen this frame: bridge position, beam height, trolley, the rails' directions from the controller block's corner. */
-    record Frame(Vec3 firstRail, Vec3 back, Vec3 side, float along, float across, float beam, int span) {
+    record Frame(Vec3 firstRail, Vec3 back, Vec3 side, float along, float across, float beam, float reach, int span) {
         Vec3 at(double along, double across, double up) {
             return firstRail.add(back.scale(along)).add(side.scale(across)).add(0, up, 0);
         }
@@ -74,7 +74,7 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
         Vec3 corner = Vec3.atLowerCornerOf(be.getBlockPos());
         Vec3 first = be.at(0, 0, 0).subtract(corner);
         ((GeoRenderState) state).addGeckolibData(FRAME, new Frame(first, be.at(1, 0, 0).subtract(corner).subtract(first),
-                be.at(0, 1, 0).subtract(corner).subtract(first), be.along(partialTick), be.across(partialTick), be.beam(partialTick), be.span()));
+                be.at(0, 1, 0).subtract(corner).subtract(first), be.along(partialTick), be.across(partialTick), be.beam(partialTick), be.reach(partialTick), be.span()));
     }
 
     /**
@@ -91,6 +91,9 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
         bones.ifPresent("bogie_a", b -> b.setTranslation(0, 16 * RAIL_TOP, z).skipRender(!rails));
         bones.ifPresent("bogie_b", b -> b.setTranslation(16 * f.span(), 16 * RAIL_TOP, z).skipRender(!rails));
         bones.ifPresent("trolley", b -> b.setTranslation(16 * f.across(), 16 * (f.beam() + 1), z).skipRender(!rails).skipChildrenRender(!rails));
+        // telescopic arm: the 12 px inner tube stretches down, the torch goes with its end
+        bones.ifPresent("rod", b -> b.setScaleY(1 + 16 * f.reach() / 12));
+        bones.ifPresent("torch", b -> b.setTranslateY(b.getTranslateY() - 16 * f.reach()));
     }
 
     @Override

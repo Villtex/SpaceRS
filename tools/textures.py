@@ -1317,8 +1317,8 @@ MOBS["gantry"] = {
         ([6, 11, 4], [2, 2, 2], WEIGHT, "led")]),
     "arm": ([0, -16, 0], "trolley", [
         *_round("y", (0, 0), 6, -28, 12, STEEL),                                     # telescopic arm
-        *_round("y", (0, 0), 4, -40, 12, CHROME),
         ([-4, -30, -4], [8, 2, 8], COPPER, None)]),                                  # collar
+    "rod": ([0, -28, 0], "arm", [*_round("y", (0, 0), 4, -40, 12, CHROME)]),         # inner tube, stretched down to the ship
     "torch": ([0, -40, 0], "arm", [
         ([-3, -46, -3], [6, 6, 6], GUN, None),                                       # welding head
         ([-1, -50, -1], [2, 4, 2], COPPER, None),                                    # nozzle

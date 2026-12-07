@@ -90,6 +90,9 @@ Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Bode
   Modell +z = hinter der Steuerung), Brücke aus Blockmodellen: `collector.submitBlockModel(ps, RenderTypes.cutoutMovingBlock(),
   parts, new int[0], light, OverlayTexture.NO_OVERLAY, 0)`, Teile aus `getBlockStateModelSet().get(state).collectParts(random, list)`
   eines nie gesetzten Blocks `gantry_truss`. Sichtbarkeit über `getRenderBoundingBox` und `getViewDistance`.
+- Teleskoparm: Knochen `rod` (Innenrohr 12 px, Drehpunkt oben) mit `setScaleY` strecken, Kind `torch` hängt am `arm`
+  und wird mit `setTranslateY(getTranslateY() - px)` gesenkt. Ausfahrweite `reach` rechnet der Client je Tick (Spalte
+  unter dem Brenner, Form-Oberkante per `getShape(...).max(Y)`), geglättet, interpoliert mit `prevReach`.
 - Test ohne Spieler: temporärer FakePlayer-Befehl ruft `be.use(fakePlayer)`, dann `tick sprint`, `data get block … phase`.
 - Prüfen vor dem Start: erster Klick → `preview` (Masse `ShipPhysics.density`, Schub der Triebwerke mit `FACING` DOWN,
   Treibstoff der Tanks mit passender Flüssigkeit, `ShipPhysics.gravity`), `GantryPreviewPayload` an den Spieler; zweiter

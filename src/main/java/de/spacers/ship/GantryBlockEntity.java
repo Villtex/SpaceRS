@@ -47,6 +47,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
@@ -92,6 +93,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Who checked the ship last and when: their next click within {@link #CONFIRM_TICKS} starts (not saved). */
     private @Nullable UUID checkedBy;
     private long checkedAt;
+    /** How far the torch is pushed out below its rest position, blocks, this and the last tick (client). */
+    private float reach, prevReach;
 
     public GantryBlockEntity(BlockPos pos, BlockState state) {
         super(Content.GANTRY_BE.get(), pos, state);
@@ -352,6 +355,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     static void clientTick(Level level, BlockPos pos, BlockState state, GantryBlockEntity be) {
         if (be.phase == IDLE || be.phase == WELD && !be.powered) return;
         be.ticks++; // runs on between the server's updates
+        be.prevReach = be.reach;
+        be.reach += (be.welding() ? be.reachTarget(level) - be.reach : -be.reach) * 0.3f;
         if (be.welding()) {
             Vec3 t = be.torch(0);
             for (int i = 0; i < 3; i++)
@@ -359,6 +364,21 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                         level.getRandom().nextGaussian() * 0.15);
             if (level.getRandom().nextInt(3) == 0) level.addParticle(ParticleTypes.SMALL_FLAME, t.x, t.y, t.z, 0, 0.02, 0);
         }
+    }
+
+    /** Reach that puts the torch tip just above the highest block under it, at most down to the rails' bottom. */
+    private float reachTarget(Level level) {
+        Vec3 tip = at(along(0), across(0), beam(0) + 1 - 51 / 16.0);
+        double top = first().getY();
+        for (BlockPos.MutableBlockPos p = BlockPos.containing(tip).mutable(); p.getY() >= top; p.move(0, -1, 0)) {
+            VoxelShape shape = level.getBlockState(p).getShape(level, p);
+            if (!shape.isEmpty() && p.getY() + shape.max(Direction.Axis.Y) <= tip.y) {
+                top = p.getY() + shape.max(Direction.Axis.Y);
+                break;
+            }
+        }
+        float max = beam(0) + 1 - 51 / 16f; // tip may come down to the rails' bottom
+        return Mth.clamp((float) (tip.y - top) - 0.15f, 0, max);
     }
 
     /** Not parked: raising, welding or on the way back. */
@@ -425,9 +445,14 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         return f.add(Vec3.atLowerCornerOf(back().getUnitVec3i()).scale(along)).add(Vec3.atLowerCornerOf(side().getUnitVec3i()).scale(across)).add(0, up, 0);
     }
 
-    /** Tip of the welding torch: 51 px below the top of the beam (model gantry, bones arm and torch). */
+    /** Tip of the welding torch: 51 px below the top of the beam (model gantry, bones arm and torch), pushed out by {@link #reach}. */
     Vec3 torch(float partialTick) {
-        return at(along(partialTick), across(partialTick), beam(partialTick) + 1 - 51 / 16.0);
+        return at(along(partialTick), across(partialTick), beam(partialTick) + 1 - 51 / 16.0 - reach(partialTick));
+    }
+
+    /** How far the telescopic arm is pushed out, blocks (client). */
+    public float reach(float partialTick) {
+        return Mth.lerp(partialTick, prevReach, reach);
     }
 
     /** Everything the gantry may draw: rails, legs and beam at full height. */
