@@ -9,8 +9,10 @@ ins All und zu anderen Planeten fliegen.
 und im Systemraum ab (sonst Overworld-Himmel des Packs, Nutzerwahl, [Vergleich](docs/bilder/teil15-iris-vergleich.png)). Neu: Im Überleben
 setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden darunter bleibt liegen
 ([Bild](docs/bilder/teil15-zusammensetzen.png)). Das Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
-Server; `CHANGELOG.md` und ein englischer Spieler-Teil unten. Als Nächstes: 15b Feinschliff (Sounds, Schiffsblöcke im
-Maschinenstil, Balance).
+Server; `CHANGELOG.md` und ein englischer Spieler-Teil unten. Teil 15c (07.12.2026): Im Überleben setzt jetzt ein
+**Werftportal** das Schiff zusammen, eine Kranbrücke auf zwei Schienenreihen schweißt es Scheibe für Scheibe
+([Bild](docs/bilder/teil15c-werftportal.png)); Shift-Klick nur noch im Kreativmodus. Als Nächstes: 15b Feinschliff
+(Sounds, Schiffsblöcke im Maschinenstil, Balance).
 Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
 Ölsand in Wüsten und an Stränden. Eine Pumpe (3×3-Multiblock, nickt beim Fördern) holt Rohöl aus dem Boden, die
 Raffinerie mit Destillationssäule macht daraus Kerosin, den Treibstoff des Raketentriebwerks; Strom kommt vom

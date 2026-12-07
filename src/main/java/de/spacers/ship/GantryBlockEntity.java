@@ -102,6 +102,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     }
 
     private boolean rail(BlockPos pos) {
+        if (!level.isLoaded(pos)) return false; // the search must not load or generate chunks
         BlockState s = level.getBlockState(pos);
         return s.is(Content.GANTRY_RAIL.get()) && s.getValue(BlockStateProperties.HORIZONTAL_AXIS) == back().getAxis();
     }
