@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import de.spacers.Content;
 import de.spacers.power.Multiblock;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +48,11 @@ public class SeismicBlockEntity extends RigBlockEntity {
     @Override
     String ports() {
         return "E";
+    }
+
+    @Override
+    SoundEvent sound() {
+        return Content.SEISMIC_STATION_SOUND.get();
     }
 
     @Override

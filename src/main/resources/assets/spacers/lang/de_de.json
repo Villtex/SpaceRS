@@ -296,5 +296,19 @@
   "gui.spacers.gantry.warn.power": "Wenig Strom: Schweißen pausiert",
   "gui.spacers.gantry.warn.cut": "Blöcke über den Schienen bleiben",
   "gui.spacers.gantry.ready": "Bereit zum Abheben",
-  "message.spacers.gantry.check_again": "Inzwischen hat jemand anderes geprüft: Steuerung erneut anklicken"
+  "message.spacers.gantry.check_again": "Inzwischen hat jemand anderes geprüft: Steuerung erneut anklicken",
+  "subtitles.spacers.engine": "Triebwerk dröhnt",
+  "subtitles.spacers.cockpit_on": "Steuerstand fährt hoch",
+  "subtitles.spacers.cockpit_beep": "Steuerstand piept",
+  "subtitles.spacers.jump": "Sprungantrieb zündet",
+  "subtitles.spacers.pumpjack": "Pumpe knarrt",
+  "subtitles.spacers.refinery": "Raffinerie brodelt",
+  "subtitles.spacers.seismic_station": "Fallgewicht schlägt auf",
+  "subtitles.spacers.generator": "Generator tuckert",
+  "subtitles.spacers.electrolyzer": "Elektrolyseur sprudelt",
+  "subtitles.spacers.oxygen_generator": "Sauerstoff zischt",
+  "subtitles.spacers.gantry_motor": "Werftportal fährt",
+  "subtitles.spacers.weld": "Schweißbrenner knistert",
+  "subtitles.spacers.moon_additions": "Etwas tickt",
+  "subtitles.spacers.mars_additions": "Steinchen rollen"
 }

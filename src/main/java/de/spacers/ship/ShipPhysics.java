@@ -33,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -248,12 +249,20 @@ public final class ShipPhysics {
                 scale.put(fluid, want == 0 ? 0 : (double) burn(level, body, want, fluid) / want);
             });
             Vector3dc com = rigid.centreOfMass();
+            Vector3d centre = new Vector3d();
+            double sum = 0, throttle = 0;
             for (Engine e : body.engines()) {
                 if (force[e.push().ordinal()] <= 0) continue;
-                double f = force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().thrust * boost * scale.get(e.block().fuel.get());
+                double share = force[e.push().ordinal()] / cap[e.push().ordinal()] * scale.get(e.block().fuel.get());
+                double f = share * e.block().thrust * boost;
                 Vector3d push = rot.transform(new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f));
                 rigid.applyForce(push, rot.transform(e.pos().sub(com, new Vector3d())));
+                centre.fma(f, e.pos());
+                sum += f;
+                throttle = Math.max(throttle, share);
             }
+            if (sum > 0) PacketDistributor.sendToPlayersInDimension(level, new EnginePayload(ship.plot(), (float) throttle,
+                    new org.joml.Vector3f((float) (centre.x / sum), (float) (centre.y / sum), (float) (centre.z / sum))));
         }
 
         // Reaction wheels, per ship axis: steer the turn rate to the pilot's keys or, with flight assist, back to level

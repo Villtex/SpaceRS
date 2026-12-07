@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.Multiblock;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -111,12 +113,20 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     /** The layout letters of the ports. */
     abstract String ports();
 
+    /** Its working sound, played again each time it ends (after {@link #soundTicks}) while the machine runs. */
+    abstract SoundEvent sound();
+
+    int soundTicks() {
+        return 40;
+    }
+
     static void tick(Level level, BlockPos pos, BlockState state, RigBlockEntity be) {
         state = ((RigBlock) state.getBlock()).shape.update(level, pos, state, be.ports(), true);
         boolean on = state.getValue(ElectrolyzerBlock.FORMED) && be.work((ServerLevel) level);
         // on at once, off only once a second: a machine short of power does not flicker
         if (state.getValue(BlockStateProperties.LIT) != on && (on || (level.getGameTime() + pos.hashCode()) % 20 == 0))
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, on), Block.UPDATE_CLIENTS);
+        if (on && level.getGameTime() % be.soundTicks() == 0) level.playSound(null, pos, be.sound(), SoundSource.BLOCKS, 0.8f, 1);
     }
 
     @Override

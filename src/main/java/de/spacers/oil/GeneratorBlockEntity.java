@@ -1,6 +1,7 @@
 package de.spacers.oil;
 
 import de.spacers.Content;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -79,6 +80,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
             if (on) be.energy.set(e + RATE);
         }
         be.push(level, pos);
+        if (on && level.getGameTime() % 35 == 0) level.playSound(null, pos, Content.GENERATOR_SOUND.get(), SoundSource.BLOCKS, 0.7f, 1);
         if (state.getValue(BlockStateProperties.LIT) != on && (on || (level.getGameTime() + pos.hashCode()) % 20 == 0))
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, on), Block.UPDATE_CLIENTS);
     }

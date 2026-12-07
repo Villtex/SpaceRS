@@ -3,6 +3,7 @@ package de.spacers.ship;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,6 +49,7 @@ public class Seat extends Entity {
         level.addFreshEntity(seat);
         player.setYRot(yaw);
         player.startRiding(seat);
+        level.playSound(null, at.x, at.y, at.z, Content.COCKPIT_ON_SOUND.get(), SoundSource.BLOCKS, 0.8f, 1);
     }
 
     /** Position of the cockpit block (shipyard position on a ship); server only. */

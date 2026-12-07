@@ -1,5 +1,6 @@
 package de.spacers.ship;
 
+import de.spacers.Content;
 import de.spacers.SpaceRS;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,7 @@ public record AssistPayload(int mode) implements CustomPacketPayload {
                 return;
             }
         }
+        seat.playSound(Content.COCKPIT_BEEP_SOUND.get(), 0.6f, payload.mode == AUTOPILOT ? 1.2f : payload.mode == TRAVEL ? 0.9f : 1);
         ShipyardData.get(level).put(switch (payload.mode) {
             case TRAVEL -> ship.withTravel(!ship.travel());
             case AUTOPILOT -> ship.withAutopilot(!ship.autopilot());

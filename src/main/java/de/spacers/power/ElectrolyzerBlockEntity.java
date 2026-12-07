@@ -3,6 +3,7 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentGetter;
@@ -103,6 +104,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         be.energy.set(e - RATE * COST);
         be.water.set(0, w == RATE ? FluidResource.EMPTY : FluidResource.of(Fluids.WATER), w - RATE);
         be.hydrogen.set(0, FluidResource.of(Content.HYDROGEN.get()), f + RATE);
+        if (level.getGameTime() % 40 == 0) level.playSound(null, pos, Content.ELECTROLYZER_SOUND.get(), SoundSource.BLOCKS, 0.6f, 1);
     }
 
     @Override

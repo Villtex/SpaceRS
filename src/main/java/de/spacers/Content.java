@@ -217,6 +217,27 @@ public final class Content {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_SWIRL = PARTICLES.register("dust_swirl", () -> new SimpleParticleType(true));
     public static final DeferredHolder<SoundEvent, SoundEvent> DUST_STORM_SOUND = SOUNDS.register("dust_storm", SoundEvent::createVariableRangeEvent);
+    // Teil 15b, made by tools/sounds.py; music.* and ambience are named in the dimension types
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_SOUND = sound("engine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COCKPIT_ON_SOUND = sound("cockpit_on");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COCKPIT_BEEP_SOUND = sound("cockpit_beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMP_SOUND = sound("jump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUMPJACK_SOUND = sound("pumpjack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_SOUND = sound("refinery");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEISMIC_STATION_SOUND = sound("seismic_station");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_SOUND = sound("generator");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ELECTROLYZER_SOUND = sound("electrolyzer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OXYGEN_GENERATOR_SOUND = sound("oxygen_generator");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GANTRY_MOTOR_SOUND = sound("gantry_motor");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WELD_SOUND = sound("weld");
+    static {
+        for (String name : new String[] {"music.moon", "music.mars", "music.space", "ambient.moon.loop", "ambient.moon.additions",
+                "ambient.mars.loop", "ambient.mars.additions"}) sound(name);
+    }
+
+    private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
+        return SOUNDS.register(name, SoundEvent::createVariableRangeEvent);
+    }
     public static final DeferredItem<OxygenCandleItem> OXYGEN_CANDLE = ITEMS.registerItem("oxygen_candle", OxygenCandleItem::new, p -> p.stacksTo(16));
     // lava tube dungeon (docs/planeten/mond-dungeon.md, Teil 12b)
     public static final DeferredBlock<SeleniteBlock> SELENITE = BLOCKS.registerBlock("selenite", SeleniteBlock::new,

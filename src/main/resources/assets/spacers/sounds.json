@@ -7,5 +7,155 @@
         "stream": true
       }
     ]
+  },
+  "engine": {
+    "subtitle": "subtitles.spacers.engine",
+    "sounds": [
+      "spacers:engine"
+    ]
+  },
+  "cockpit_on": {
+    "subtitle": "subtitles.spacers.cockpit_on",
+    "sounds": [
+      "spacers:cockpit_on"
+    ]
+  },
+  "cockpit_beep": {
+    "subtitle": "subtitles.spacers.cockpit_beep",
+    "sounds": [
+      "spacers:cockpit_beep"
+    ]
+  },
+  "jump": {
+    "subtitle": "subtitles.spacers.jump",
+    "sounds": [
+      "spacers:jump"
+    ]
+  },
+  "pumpjack": {
+    "subtitle": "subtitles.spacers.pumpjack",
+    "sounds": [
+      "spacers:pumpjack"
+    ]
+  },
+  "refinery": {
+    "subtitle": "subtitles.spacers.refinery",
+    "sounds": [
+      "spacers:refinery"
+    ]
+  },
+  "seismic_station": {
+    "subtitle": "subtitles.spacers.seismic_station",
+    "sounds": [
+      "spacers:seismic_station"
+    ]
+  },
+  "generator": {
+    "subtitle": "subtitles.spacers.generator",
+    "sounds": [
+      "spacers:generator"
+    ]
+  },
+  "electrolyzer": {
+    "subtitle": "subtitles.spacers.electrolyzer",
+    "sounds": [
+      "spacers:electrolyzer"
+    ]
+  },
+  "oxygen_generator": {
+    "subtitle": "subtitles.spacers.oxygen_generator",
+    "sounds": [
+      "spacers:oxygen_generator"
+    ]
+  },
+  "gantry_motor": {
+    "subtitle": "subtitles.spacers.gantry_motor",
+    "sounds": [
+      "spacers:gantry_motor"
+    ]
+  },
+  "weld": {
+    "subtitle": "subtitles.spacers.weld",
+    "sounds": [
+      "spacers:weld"
+    ]
+  },
+  "ambient.moon.loop": {
+    "sounds": [
+      {
+        "name": "spacers:moon_loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.mars.loop": {
+    "sounds": [
+      {
+        "name": "spacers:mars_loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.moon.additions": {
+    "subtitle": "subtitles.spacers.moon_additions",
+    "sounds": [
+      {
+        "name": "spacers:moon_additions",
+        "volume": 0.6
+      }
+    ]
+  },
+  "ambient.mars.additions": {
+    "subtitle": "subtitles.spacers.mars_additions",
+    "sounds": [
+      {
+        "name": "spacers:mars_additions",
+        "volume": 0.7
+      }
+    ]
+  },
+  "music.moon": {
+    "sounds": [
+      {
+        "name": "minecraft:music.end",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:music.overworld.deep_dark",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:music.creative",
+        "type": "event"
+      }
+    ]
+  },
+  "music.mars": {
+    "sounds": [
+      {
+        "name": "minecraft:music.overworld.badlands",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:music.overworld.desert",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:music.nether.basalt_deltas",
+        "type": "event"
+      }
+    ]
+  },
+  "music.space": {
+    "sounds": [
+      {
+        "name": "minecraft:music.end",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:music.creative",
+        "type": "event"
+      }
+    ]
   }
 }

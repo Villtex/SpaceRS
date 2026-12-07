@@ -7,6 +7,13 @@
       "can_set_spawn": "never",
       "can_sleep": "never",
       "destroy_on_use": false
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "spacers:music.space"
+      }
     }
   },
   "coordinate_scale": 1.0,

@@ -8,6 +8,7 @@ import de.spacers.Content;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentGetter;
@@ -71,6 +72,9 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
         int e = (int) be.energy.getAmountAsLong();
         be.room = e < USE ? new LongOpenHashSet() : room(level, pos);
         if (e >= USE) be.energy.set(e - USE);
+        // runs once a second, the hiss lasts two
+        if (e >= USE && (level.getGameTime() + pos.hashCode()) / Air.SECOND % 2 == 0)
+            level.playSound(null, pos, Content.OXYGEN_GENERATOR_SOUND.get(), SoundSource.BLOCKS, 0.5f, 1);
         boolean sealed = !be.room.isEmpty();
         if (state.getValue(OxygenGeneratorBlock.SEALED) != sealed) level.setBlock(pos, state.setValue(OxygenGeneratorBlock.SEALED, sealed), 3);
     }

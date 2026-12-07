@@ -57,6 +57,7 @@ public class SpaceRSClient {
             e.register(PilotPayload.TYPE, ShipHud::receive);
             e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
             e.register(HeatShieldPayload.TYPE, ShieldFx::receive);
+            e.register(de.spacers.ship.EnginePayload.TYPE, EngineSound::receive);
             e.register(de.spacers.ship.GantryPreviewPayload.TYPE, GantryHologram::receive);
             e.register(de.spacers.oil.SurveyPayload.TYPE, SurveyScreen::receive);
         });

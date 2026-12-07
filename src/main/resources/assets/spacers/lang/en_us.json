@@ -296,5 +296,19 @@
   "gui.spacers.gantry.warn.power": "Low power: welding pauses",
   "gui.spacers.gantry.warn.cut": "Blocks past the rails stay",
   "gui.spacers.gantry.ready": "Ready to fly",
-  "message.spacers.gantry.check_again": "Someone else checked the ship since: click the controller again"
+  "message.spacers.gantry.check_again": "Someone else checked the ship since: click the controller again",
+  "subtitles.spacers.engine": "Engine roars",
+  "subtitles.spacers.cockpit_on": "Cockpit powers up",
+  "subtitles.spacers.cockpit_beep": "Cockpit beeps",
+  "subtitles.spacers.jump": "Jump drive fires",
+  "subtitles.spacers.pumpjack": "Pumpjack creaks",
+  "subtitles.spacers.refinery": "Refinery bubbles",
+  "subtitles.spacers.seismic_station": "Seismic weight thuds",
+  "subtitles.spacers.generator": "Generator chugs",
+  "subtitles.spacers.electrolyzer": "Electrolyzer fizzes",
+  "subtitles.spacers.oxygen_generator": "Oxygen hisses",
+  "subtitles.spacers.gantry_motor": "Gantry moves",
+  "subtitles.spacers.weld": "Welding torch crackles",
+  "subtitles.spacers.moon_additions": "Something ticks",
+  "subtitles.spacers.mars_additions": "Pebbles roll"
 }

@@ -282,6 +282,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                 if ((level.getGameTime() + pos.hashCode()) % 20 == 0 && be.detect()) be.sync();
             }
             case RAISE -> {
+                be.motor(level);
                 if (++be.ticks >= MOVE_TICKS) {
                     be.phase = WELD;
                     be.ticks = 0;
@@ -290,6 +291,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
             }
             case WELD -> be.weld((ServerLevel) level);
             default -> {
+                be.motor(level);
                 if (++be.ticks >= MOVE_TICKS) {
                     be.phase = IDLE;
                     be.ticks = 0;
@@ -297,6 +299,12 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                 }
             }
         }
+    }
+
+    /** The bridge drives (raising, returning): its motor, a one-second clip played again each second. */
+    private void motor(Level level) {
+        Vec3 t = torch(0);
+        if (ticks % 20 == 0) level.playSound(null, t.x, t.y, t.z, Content.GANTRY_MOTOR_SOUND.get(), SoundSource.BLOCKS, 0.7f, 1);
     }
 
     private void weld(ServerLevel level) {
@@ -311,7 +319,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         if (!on) return;
         if (sliceBlocks > 0 && ticks % 6 == 0) {
             Vec3 t = torch(0);
-            level.playSound(null, t.x, t.y, t.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25f, 1.6f + level.getRandom().nextFloat() * 0.4f);
+            level.playSound(null, t.x, t.y, t.z, Content.WELD_SOUND.get(), SoundSource.BLOCKS, 0.5f, 0.9f + level.getRandom().nextFloat() * 0.2f);
         }
         if (++ticks < sliceTicks) return;
         ticks = 0;

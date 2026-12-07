@@ -7,18 +7,18 @@
         "offset": 2.0,
         "sound": "minecraft:ambient.cave",
         "tick_delay": 6000
+      },
+      "loop": "spacers:ambient.mars.loop",
+      "additions": {
+        "sound": "spacers:ambient.mars.additions",
+        "tick_chance": 0.003
       }
     },
     "minecraft:audio/background_music": {
-      "creative": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.creative"
-      },
       "default": {
         "max_delay": 24000,
         "min_delay": 12000,
-        "sound": "minecraft:music.game"
+        "sound": "spacers:music.mars"
       }
     },
     "minecraft:gameplay/bed_rule": {

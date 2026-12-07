@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import de.spacers.power.Multiblock;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +49,16 @@ public class PumpjackBlockEntity extends RigBlockEntity {
     @Override
     String ports() {
         return "EO";
+    }
+
+    @Override
+    SoundEvent sound() {
+        return Content.PUMPJACK_SOUND.get();
+    }
+
+    @Override
+    int soundTicks() {
+        return 60; // one stroke of the beam
     }
 
     @Override

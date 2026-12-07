@@ -2,6 +2,7 @@ package de.spacers.oil;
 
 import de.spacers.Content;
 import de.spacers.power.Multiblock;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -46,6 +47,11 @@ public class RefineryBlockEntity extends RigBlockEntity {
     @Override
     String ports() {
         return "EFO";
+    }
+
+    @Override
+    SoundEvent sound() {
+        return Content.REFINERY_SOUND.get();
     }
 
     @Override

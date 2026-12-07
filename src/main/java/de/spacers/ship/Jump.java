@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,11 +49,11 @@ final class Jump {
             fe -= take;
         }
         if (pays) pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Content.JUMP_CRYSTAL.get()), false, n, pilot.inventoryMenu.getCraftSlots());
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 2, 0.5f);
+        level.playSound(null, at.x, at.y, at.z, Content.JUMP_SOUND.get(), SoundSource.BLOCKS, 3, 1);
         // arrives standing still by the target (inside its influence, so it is carried along), flight assist holds it there
         Ship still = ship.withMotion(ship.pose(), Vec3.ZERO, Vec3.ZERO).withAutopilot(false).withAssist(true);
         Space.move(level, still, level, new Pose(point.x, point.y, point.z, ship.pose().rot()));
-        level.playSound(null, point.x, point.y, point.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 2, 0.5f);
+        level.playSound(null, point.x, point.y, point.z, Content.JUMP_SOUND.get(), SoundSource.BLOCKS, 3, 1);
         return Component.translatable("message.spacers.jump.done", Math.round(d));
     }
 }
