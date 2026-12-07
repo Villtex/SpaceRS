@@ -582,3 +582,9 @@ gebaut wird; korrigierbar.
   Spieler ein Hologramm (mitkommende Blöcke blau mit hochlaufender Scanlinie, liegen bleibender Boden orange, über die
   Schienen ragende Blöcke rot) und im Chat Blöcke, Masse, Schub nach oben gegen Gewicht in dieser Welt, Treibstoff,
   Strombedarf und Warnungen. Selbst festgelegt: Hologramm 30 s, kein eigener Bildschirm (Chat reicht).
+- **07.12.2026, Prüfbildschirm statt Chat** (Nutzer: „GUI mit ungefährem Hologramm und den Kennzahlen“): Der
+  Rechtsklick öffnet einen Bildschirm mit kleinem isometrischem Hologramm (Würfel in den Farben der Weltansicht, Klick
+  dreht um 90°), den Kennzahlen und Warnungen (neu: zu wenig Strom gespeichert) und den Knöpfen „Schweißen starten“ und
+  „Schließen“; der zweite Rechtsklick startet nicht mehr. Selbst festgelegt: Das Hologramm in der Welt bleibt dazu, der
+  Start gilt nur für den Spieler, der zuletzt geprüft hat, in Reichweite, ohne Zeitgrenze (das Schiff wird beim Start
+  ohnehin neu gesammelt).

@@ -283,5 +283,8 @@
   "message.spacers.gantry.warn_fuel": "The fuel tanks are empty",
   "message.spacers.gantry.warn_cut": "%s blocks reach past the rails and stay behind (red)",
   "message.spacers.gantry.ground": "%s blocks of ground stay where they are (orange)",
-  "message.spacers.gantry.confirm": "Right-click again within 30 s to start welding"
+  "message.spacers.gantry.warn_power": "Not enough power stored: welding pauses until the gantry is charged",
+  "gui.spacers.gantry.turn": "Click the hologram to turn it",
+  "gui.spacers.gantry.start": "Start welding",
+  "gui.spacers.gantry.close": "Close"
 }

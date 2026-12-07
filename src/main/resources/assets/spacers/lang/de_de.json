@@ -283,5 +283,8 @@
   "message.spacers.gantry.warn_fuel": "Die Treibstofftanks sind leer",
   "message.spacers.gantry.warn_cut": "%s Blöcke ragen über die Schienen und bleiben stehen (rot)",
   "message.spacers.gantry.ground": "%s Blöcke Boden bleiben liegen (orange)",
-  "message.spacers.gantry.confirm": "Innerhalb von 30 s noch einmal Rechtsklick: Schweißen starten"
+  "message.spacers.gantry.warn_power": "Zu wenig Strom gespeichert: Das Schweißen pausiert, bis das Portal geladen ist",
+  "gui.spacers.gantry.turn": "Klick auf das Hologramm dreht es",
+  "gui.spacers.gantry.start": "Schweißen starten",
+  "gui.spacers.gantry.close": "Schließen"
 }

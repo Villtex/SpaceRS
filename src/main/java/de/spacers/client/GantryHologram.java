@@ -28,6 +28,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * Hologram of a ship the shipyard gantry checked ({@link GantryPreviewPayload}): the outer faces of what comes along
  * glow blue with a scan line running up, the ground that stays orange, blocks cut off at the rails red. Drawn additively
  * like the heat shield, through nothing but the world; gone after {@link #LIFE} ticks or once the gantry starts.
+ * Also opens the check screen ({@link GantryScreen}).
  */
 public final class GantryHologram {
     private static final RenderType GLOW = RenderType.create("spacers_gantry_hologram", RenderSetup.builder(ShieldFx.PIPELINE).sortOnUpload().createRenderSetup());
@@ -58,6 +59,7 @@ public final class GantryHologram {
             }
         }
         holo = new Holo(p.gantry(), corners.toFloatArray(), colors.toIntArray(), level.getGameTime() + LIFE);
+        Minecraft.getInstance().gui.setScreen(new GantryScreen(p));
     }
 
     /** The face of block {@code b} towards {@code d}, pushed out a little so it does not flicker with the block. */

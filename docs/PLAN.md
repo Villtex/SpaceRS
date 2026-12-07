@@ -226,7 +226,8 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   ersten Release (Nutzer 07.12.2026: entfernt, weil nichts veröffentlicht ist); veröffentlicht wird erst auf ausdrückliche Ansage.
 - Nutzerwunsch 07.12.2026: **15c Werftportal** statt Shift-Klick im Überleben (`docs/ENTWURF.md` 12): Schienen in
   beliebiger Länge, Kranbrücke mit Laufkatze und Schweißarm fährt das Schiff Scheibe für Scheibe ab, Zeit und Strom
-  je Block; Shift-Klick nur im Kreativmodus.
+  je Block; Shift-Klick nur im Kreativmodus. Dazu (Nutzer): Prüfbildschirm mit ungefährem Hologramm und Kennzahlen,
+  Start per Knopf; Teleskoparm bis aufs Schiff.
 
 ## Status
 

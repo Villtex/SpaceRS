@@ -11,7 +11,8 @@ setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden dar
 ([Bild](docs/bilder/teil15-zusammensetzen.png)). Das Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
 Server; ein englischer Spieler-Teil steht unten. Teil 15c (07.12.2026): Im Überleben setzt jetzt ein
 **Werftportal** das Schiff zusammen, eine Kranbrücke auf zwei Schienenreihen schweißt es Scheibe für Scheibe
-([Bild](docs/bilder/teil15c-werftportal.png)); Shift-Klick nur noch im Kreativmodus. Als Nächstes: 15b Feinschliff
+([Bild](docs/bilder/teil15c-werftportal.png)), vorher zeigt ein Prüfbildschirm Hologramm und Kennzahlen
+([Bild](docs/bilder/teil15c-pruefen.png)); Shift-Klick nur noch im Kreativmodus. Als Nächstes: 15b Feinschliff
 (Sounds, Schiffsblöcke im Maschinenstil, Balance).
 Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
 Ölsand in Wüsten und an Stränden. Eine Pumpe (3×3-Multiblock, nickt beim Fördern) holt Rohöl aus dem Boden, die
@@ -118,8 +119,9 @@ Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **N
 3. **Build it in a Shipyard Gantry:** lay two parallel rows of **Gantry Rails** (as long as the ship) with the ship
    between them and put the **Shipyard Gantry Controller** right in front of one row, facing away from the rails. Give
    it power (25 FE per block) and right-click it: a hologram shows what comes along (blue), the ground that stays
-   (orange) and blocks cut off at the rails (red), and the chat lists mass, thrust against weight, fuel and warnings.
-   Right-click again to start: the gantry rises over the ship and welds it slice by slice. All
+   (orange) and blocks cut off at the rails (red), and a check screen shows a small turnable hologram with mass, thrust
+   against weight, fuel, power and warnings. Press **Start welding**: the gantry rises over the ship and welds it slice
+   by slice. All
    blocks connected to the Cockpit between the rails become the ship; natural ground (dirt, stone, sand, ice, ores,
    plants, Moon and Mars rock) stays where it is. Then right-click the Cockpit to sit down. In creative mode
    Shift + right-click on the Cockpit assembles at once.

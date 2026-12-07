@@ -1,5 +1,6 @@
 package de.spacers.ship;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -64,7 +65,6 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     static final int MAX_SPAN = 2 * Shipyard.MAX_REACH + 1;
     static final int IDLE_HEIGHT = 4;
     static final int MOVE_TICKS = 60;
-    static final int CONFIRM_TICKS = 600;
     static final int IDLE = 0, RAISE = 1, WELD = 2, RETURN = 3;
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 
@@ -90,9 +90,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Blocks of the ship in each slice (server). */
     private int[] counts = new int[0];
     private @Nullable UUID starter;
-    /** Who checked the ship last and when: their next click within {@link #CONFIRM_TICKS} starts (not saved). */
+    /** Who checked the ship last: only they can start from the check screen (not saved). */
     private @Nullable UUID checkedBy;
-    private long checkedAt;
     /** How far the torch is pushed out below its rest position, blocks, this and the last tick (client). */
     private float reach, prevReach;
 
@@ -171,8 +170,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     }
 
     /**
-     * Used with an empty hand: the first click checks the ship between the rails (hologram and figures for the player),
-     * a second click by the same player within {@link #CONFIRM_TICKS} starts welding; while running it tells how far it is.
+     * Used with an empty hand: checks the ship between the rails and opens the check screen (hologram and figures, start
+     * button: {@link #start}); while running it tells how far it is.
      */
     void use(ServerPlayer player) {
         if (phase != IDLE) {
@@ -181,30 +180,17 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                     done, energy.getAmountAsLong()));
             return;
         }
-        detect();
-        if (span == 0) {
-            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.no_rails"));
-            return;
-        }
-        BoundingBox area = area();
-        BlockPos cockpit = findCockpit(area);
-        if (cockpit == null) {
-            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.no_cockpit"));
-            return;
-        }
-        Set<BlockPos> blocks;
-        try {
-            blocks = Shipyard.collect((ServerLevel) level, cockpit, player, area);
-        } catch (CommandSyntaxException e) {
-            player.sendOverlayMessage(Component.translatable("message.spacers.ship_not_assembled", ComponentUtils.fromMessage(e.getRawMessage())));
-            return;
-        }
-        if (!player.getUUID().equals(checkedBy) || level.getGameTime() - checkedAt > CONFIRM_TICKS) {
-            preview(player, blocks, area);
-            checkedBy = player.getUUID();
-            checkedAt = level.getGameTime();
-            return;
-        }
+        Set<BlockPos> blocks = ship(player);
+        if (blocks == null) return;
+        preview(player, blocks, area());
+        checkedBy = player.getUUID();
+    }
+
+    /** Start button of the check screen: welds the ship as it stands now, if this player checked it last. */
+    public void start(ServerPlayer player) {
+        if (phase != IDLE || !player.getUUID().equals(checkedBy)) return;
+        Set<BlockPos> blocks = ship(player);
+        if (blocks == null) return;
         checkedBy = null;
         counts = new int[length];
         int top = first().getY();
@@ -224,8 +210,29 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         player.sendOverlayMessage(Component.translatable("message.spacers.gantry.started", blocks.size(), blocks.size() * COST));
     }
 
+    /** The ship between the rails as it stands, or null after telling the player why there is none. */
+    private @Nullable Set<BlockPos> ship(ServerPlayer player) {
+        detect();
+        if (span == 0) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.no_rails"));
+            return null;
+        }
+        BoundingBox area = area();
+        BlockPos cockpit = findCockpit(area);
+        if (cockpit == null) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.no_cockpit"));
+            return null;
+        }
+        try {
+            return Shipyard.collect((ServerLevel) level, cockpit, player, area);
+        } catch (CommandSyntaxException e) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.ship_not_assembled", ComponentUtils.fromMessage(e.getRawMessage())));
+            return null;
+        }
+    }
+
     /**
-     * Sends the player the hologram and the ship's figures: blocks, mass, thrust against weight in this world, fuel,
+     * Sends the player the hologram and the ship's figures for the check screen: blocks, mass, thrust against weight in this world, fuel,
      * power, with warnings (no lift, no fuel, blocks cut off at the rails).
      */
     private void preview(ServerPlayer player, Set<BlockPos> blocks, BoundingBox area) {
@@ -250,25 +257,25 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         for (BlockPos p : blocks)
             if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.getResource(0).getFluid())) fuel += t.fuel();
-        PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut)));
-
         double weight = mass * ShipPhysics.gravity(level);
-        player.sendSystemMessage(Component.translatable("message.spacers.gantry.check", blocks.size(), Math.round(mass / 1000)).withStyle(ChatFormatting.AQUA));
-        player.sendSystemMessage(weight == 0 ? Component.translatable("message.spacers.gantry.lift_weightless", Math.round(lift / 1000))
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("message.spacers.gantry.check", blocks.size(), Math.round(mass / 1000)).withStyle(ChatFormatting.AQUA));
+        lines.add(weight == 0 ? Component.translatable("message.spacers.gantry.lift_weightless", Math.round(lift / 1000))
                 : Component.translatable("message.spacers.gantry.lift", Math.round(lift / 1000), Math.round(weight / 1000),
                         String.format(java.util.Locale.ROOT, "%.2f", lift / weight)).withStyle(lift > weight ? ChatFormatting.GREEN : ChatFormatting.RED));
-        player.sendSystemMessage(Component.translatable("message.spacers.gantry.fuel_power", fuel, blocks.size() * COST, energy.getAmountAsLong()));
-        if (burnt.isEmpty()) warn(player, "message.spacers.gantry.warn_engine");
-        else if (lift == 0) warn(player, "message.spacers.gantry.warn_no_lift");
-        else if (lift <= weight) warn(player, "message.spacers.gantry.warn_heavy");
-        if (!burnt.isEmpty() && fuel == 0) warn(player, "message.spacers.gantry.warn_fuel");
-        if (!cut.isEmpty()) player.sendSystemMessage(Component.translatable("message.spacers.gantry.warn_cut", cut.size()).withStyle(ChatFormatting.RED));
-        if (!ground.isEmpty()) player.sendSystemMessage(Component.translatable("message.spacers.gantry.ground", ground.size()).withStyle(ChatFormatting.GOLD));
-        player.sendOverlayMessage(Component.translatable("message.spacers.gantry.confirm"));
+        lines.add(Component.translatable("message.spacers.gantry.fuel_power", fuel, blocks.size() * COST, energy.getAmountAsLong()));
+        if (burnt.isEmpty()) lines.add(red("message.spacers.gantry.warn_engine"));
+        else if (lift == 0) lines.add(red("message.spacers.gantry.warn_no_lift"));
+        else if (lift <= weight) lines.add(red("message.spacers.gantry.warn_heavy"));
+        if (!burnt.isEmpty() && fuel == 0) lines.add(red("message.spacers.gantry.warn_fuel"));
+        if (energy.getAmountAsLong() < (long) blocks.size() * COST) lines.add(red("message.spacers.gantry.warn_power"));
+        if (!cut.isEmpty()) lines.add(Component.translatable("message.spacers.gantry.warn_cut", cut.size()).withStyle(ChatFormatting.RED));
+        if (!ground.isEmpty()) lines.add(Component.translatable("message.spacers.gantry.ground", ground.size()).withStyle(ChatFormatting.GOLD));
+        PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut), lines));
     }
 
-    private static void warn(ServerPlayer player, String key) {
-        player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.RED));
+    private static Component red(String key) {
+        return Component.translatable(key).withStyle(ChatFormatting.RED);
     }
 
     private void enter(int s) {
