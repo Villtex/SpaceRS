@@ -1,27 +1,22 @@
 {
   "textures": {
     "c": "spacers:block/cable",
+    "k": "spacers:block/cable_collar",
     "particle": "spacers:block/cable"
   },
   "elements": [
     {
       "from": [
-        5,
-        5,
+        6,
+        6,
         0
       ],
       "to": [
-        11,
-        11,
+        10,
+        10,
         5
       ],
       "faces": {
-        "north": {
-          "texture": "#c"
-        },
-        "south": {
-          "texture": "#c"
-        },
         "east": {
           "texture": "#c"
         },
@@ -33,6 +28,39 @@
         },
         "down": {
           "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#k",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#k"
+        },
+        "east": {
+          "texture": "#k"
+        },
+        "west": {
+          "texture": "#k"
+        },
+        "up": {
+          "texture": "#k"
+        },
+        "down": {
+          "texture": "#k"
         }
       }
     }

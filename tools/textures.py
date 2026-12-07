@@ -64,25 +64,6 @@ class Tex:
         self.im.save(p)
 
 
-def cockpit():
-    t = Tex().panel()  # console outside and seat sides
-    t.rect(6, 8, 25, 8, SEAM).rect(6, 9, 25, 9, FACE2).rect(6, 22, 25, 22, SEAM).rect(6, 23, 25, 23, FACE2)
-    t.save("block/cockpit_side")
-    s = Tex().panel()  # console face toward the pilot: screen with flight readout, LEDs, buttons
-    s.rect(5, 5, 26, 19, RECESS).rect(6, 6, 25, 18, DEEP)
-    s.rect(8, 15, 23, 15, BLUE).rect(8, 8, 8, 14, BLUE)  # axes
-    for i, (x, y) in enumerate(((10, 13), (12, 12), (14, 10), (16, 11), (18, 9), (20, 10), (22, 8))):
-        s.px(x, y, GREEN).px(x + 1, y, GREEN)
-    s.rect(6, 23, 8, 25, RECESS).px(7, 24, GREEN).rect(11, 23, 13, 25, RECESS).px(12, 24, AMBER)
-    s.rect(16, 23, 18, 25, RECESS).px(17, 24, RED).rect(21, 23, 26, 25, EDGE).rect(22, 24, 25, 24, SEAM)
-    s.save("block/cockpit_screen")
-    c = Tex().panel()  # seat cushion from above
-    c.rect(6, 6, 25, 25, CUSHION).rect(6, 6, 25, 7, "3d4a63").rect(6, 14, 25, 16, RECESS)
-    for x in (10, 15, 20):
-        c.px(x, 10, RECESS).px(x, 21, RECESS)
-    c.save("block/cockpit_seat")
-
-
 def nav_computer():
     """Monitor on a stand with a keyboard deck: glowing system map screen, dark bezel, keys, metal casing."""
     t = Tex(fill="06161b")  # screen glass (lit model part): map of the system in phosphor colours
@@ -122,41 +103,6 @@ def nav_computer():
     for x in range(8, 24, 3):
         c.rect(x, 20, x + 1, 26, RECESS)  # vents
     c.save("block/nav_computer_casing")
-
-
-def engine():
-    n = Tex().panel()  # nozzle (thrust leaves here): rings, glowing centre
-    n.rect(5, 5, 26, 26, EDGE).rect(6, 6, 25, 25, RECESS).rect(8, 8, 23, 23, DEEP)
-    n.frame(10, 10, 21, 21, RECESS)
-    n.rect(12, 12, 19, 19, ORANGE).rect(13, 13, 18, 18, AMBER).rect(15, 15, 16, 16, FUEL_HI)
-    for x, y in ((5, 5), (26, 5), (5, 26), (26, 26)):
-        n.px(x, y, FACE)
-    n.save("block/engine_nozzle")
-    s = Tex().panel()  # side: cooling vents and a warning stripe toward the nozzle
-    for y in (7, 12, 17, 22):
-        s.rect(6, y, 25, y + 1, RECESS).rect(6, y + 2, 25, y + 2, FACE2)
-    for x in range(3, 29):
-        s.px(x, 27, ORANGE if (x // 3) % 2 == 0 else DEEP).px(x, 28, ORANGE if (x // 3) % 2 == 0 else DEEP)
-    s.save("block/engine_side")
-    b = Tex().panel()  # back: feed port with status LEDs
-    b.rect(10, 10, 21, 21, RECESS).rect(12, 12, 19, 19, SEAM).frame(12, 12, 19, 19, EDGE).rect(14, 14, 17, 17, DEEP)
-    b.rect(6, 6, 7, 7, GREEN).rect(24, 6, 25, 7, BLUE)
-    b.save("block/engine_back")
-
-
-def fuel_tank():
-    s = Tex().panel()  # side: sight glass showing fuel
-    s.rect(12, 4, 19, 27, EDGE).rect(13, 5, 18, 26, RECESS).rect(14, 6, 17, 25, DEEP)
-    s.rect(14, 14, 17, 25, FUEL).rect(14, 14, 14, 25, FUEL_HI).rect(17, 14, 17, 25, FUEL_LO)
-    for y in (10, 18):
-        s.rect(13, y, 13, y, HI)
-    for y in (8, 23):
-        s.rect(4, y, 9, y, SEAM).rect(22, y, 27, y, SEAM)
-    s.save("block/fuel_tank_side")
-    t = Tex().panel()  # top: filler cap
-    t.rect(10, 10, 21, 21, EDGE).rect(11, 11, 20, 20, SEAM).rect(11, 11, 20, 11, HI).rect(11, 11, 11, 20, HI)
-    t.rect(14, 15, 17, 16, EDGE).rect(25, 5, 26, 6, AMBER)
-    t.save("block/fuel_tank_top")
 
 
 def fuel():
@@ -517,21 +463,6 @@ def moon_resources():
     o.save("item/oxygen_tank")
 
 
-def titanium_tier():
-    """Titanium engine and tank: the iron ones, lighter and bluish (titanium palette)."""
-    for src, dst in (("engine_nozzle", "titanium_engine_nozzle"), ("engine_side", "titanium_engine_side"),
-                     ("engine_back", "titanium_engine_back"), ("fuel_tank_side", "titanium_fuel_tank_side"),
-                     ("fuel_tank_top", "titanium_fuel_tank_top")):
-        im = Image.open(OUT / f"block/{src}.png").convert("RGBA")
-        for y in range(im.height):
-            for x in range(im.width):
-                r, g, b, a = im.getpixel((x, y))
-                if abs(r - g) < 20 and abs(g - b) < 30:  # greys only; LEDs and fuel keep their colour
-                    r, g, b = min(255, int(r * 1.6) + 10), min(255, int(g * 1.65) + 14), min(255, int(b * 1.7) + 22)
-                im.putpixel((x, y), (r, g, b, a))
-        im.save(OUT / f"block/{dst}.png")
-
-
 def power():
     b = Tex().panel()  # battery side: three charge cells with level bars
     for i in range(3):
@@ -543,11 +474,6 @@ def power():
     f.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, RED).rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, "ffe27a")
     f.rect(15, 15, 16, 16, DEEP).rect(24, 4, 26, 6, EDGE).px(25, 5, AMBER)
     f.save("block/battery_front")
-    c = Tex(fill="2b2f36")  # cable: dark insulation with copper core showing at the ends
-    for x in range(0, S, 4):
-        c.rect(x, 0, x, S - 1, "353a42")
-    c.rect(10, 10, 21, 21, "b8693a").rect(12, 12, 19, 19, "d98a52").rect(12, 12, 15, 15, "f0b07a")
-    c.save("block/cable")
 
 
 def dungeon():
@@ -1250,6 +1176,35 @@ MOBS["seismic_station"] = {  # a thumper: a weight dropped in a tower, the blows
     "cable": ([0, 52, 16], "base", [([-0.5, 25, 15.5], [1, 27, 1], CHROME, None)]),
 }
 MOB_FOLDER.update({"pumpjack": "block", "refinery": "block", "seismic_station": "block"})
+# Teil 15b: only the moving parts of these ship blocks are GeckoLib, the rest is their block model (ship_blocks())
+MACHINES += ("jump_drive", "cockpit")
+MOBS["jump_drive"] = {
+    "ring_a": ([0, 8, 0], None, [  # horizontal coil ring
+        ([-4.5, 7.25, -4.5], [9, 1.5, 1.5], COPPER, None), ([-4.5, 7.25, 3], [9, 1.5, 1.5], COPPER, None),
+        ([-4.5, 7.25, -3], [1.5, 1.5, 6], COPPER, None), ([3, 7.25, -3], [1.5, 1.5, 6], COPPER, None)]),
+    "ring_b": ([0, 8, 0], None, [  # upright coil ring inside it
+        ([-3.5, 4, -0.5], [7, 1, 1], COPPER, None), ([-3.5, 11, -0.5], [7, 1, 1], COPPER, None),
+        ([-3.5, 5, -0.5], [1, 6, 1], COPPER, None), ([2.5, 5, -0.5], [1, 6, 1], COPPER, None)]),
+}
+MOB_ANIMS["jump_drive"] = {"spin": (4.0, {
+    "ring_a": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, 180, 0], "4.0": [0, 360, 0]}},
+    "ring_b": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, -180, 0], "2.0": [0, -360, 0], "3.0": [0, -540, 0], "4.0": [0, -720, 0]}}})}
+MOB_BOUNDS["jump_drive"] = (1.5, 0.5)
+SKY, GROUND = ("5fb4e6", "8fd0f5", "3a7fae"), ("8a5a32", "a87444", "5e3c20")
+MOBS["cockpit"] = {  # artificial horizon on the desk: ball (sky over ground) in a copper gimbal, 4.5 px behind the console front
+    "gimbal": ([0, 10.5, -4.5], None, [
+        ([-2.5, 10.25, -4.75], [0.5, 0.5, 0.5], COPPER, None), ([2, 10.25, -4.75], [0.5, 0.5, 0.5], COPPER, None),
+        ([-2.5, 8, -4.75], [0.5, 5, 0.5], COPPER, None), ([2, 8, -4.75], [0.5, 5, 0.5], COPPER, None),
+        ([-2.5, 12.5, -4.75], [5, 0.5, 0.5], COPPER, None), ([-2.5, 8, -4.75], [5, 0.5, 0.5], COPPER, None)]),
+    "ball": ([0, 10.5, -4.5], "gimbal", [
+        ([-1.5, 10.5, -6], [3, 1.5, 3], SKY, "core_light"), ([-1.5, 9, -6], [3, 1.5, 3], GROUND, "core_light")]),
+}
+MOB_ANIMS["cockpit"] = {"spin": (6.0, {
+    "gimbal": {"rotation": {"0.0": [0, 0, 0], "3.0": [0, 180, 0], "6.0": [0, 360, 0]}},
+    "ball": {"rotation": {"0.0": [0, 0, 0], "1.5": [20, 0, 0], "3.0": [0, 0, 0], "4.5": [-20, 0, 0], "6.0": [0, 0, 0]}}})}
+MOB_BOUNDS["cockpit"] = (1, 0.5)
+MOB_FOLDER.update({"jump_drive": "block", "cockpit": "block"})
+
 def _pumpjack_linkage(t, length=3.0):
     """Beam and pitman angles (GeckoLib x rotation, degrees) for crank angle -360 t/length, solved as a four-bar
     linkage so the pitman arms stay on the crank pins. Points are (y, z) in model pixels; rotation value a turns
@@ -2263,23 +2218,7 @@ def planets():
 
 
 def jump_drive():
-    """Teil 14c: jump drive (field coil behind a window, blue core) and the jump crystal (violet-blue shard)."""
-    s = Tex().panel()  # side: round window onto the field coil, glowing core
-    for y in range(S):
-        for x in range(S):
-            r = math.hypot(x - 15.5, y - 15.5)
-            if r <= 11.5:
-                s.px(x, y, EDGE if r > 10.5 else RECESS if r > 8.5 else DEEP)
-            if 9 <= r <= 10.5 and (round(math.degrees(math.atan2(y - 15.5, x - 15.5))) // 30) % 2 == 0:
-                s.px(x, y, "b86b2e")  # copper windings
-            if r <= 5.5:
-                s.px(x, y, "e6f6ff" if r <= 2 else BLUE if r <= 4 else "3f6fd0")
-    s.save("block/jump_drive_side")
-    t = Tex().panel()  # top/bottom: cable gland and four status LEDs
-    t.rect(10, 10, 21, 21, EDGE).rect(11, 11, 20, 20, RECESS).rect(13, 13, 18, 18, SEAM).frame(13, 13, 18, 18, HI)
-    for x in (6, 11, 20, 25):
-        t.px(x, 25, BLUE).px(x + 1, 25, BLUE)
-    t.save("block/jump_drive_top")
+    """Teil 14c: the jump crystal (violet-blue shard); the drive itself is in ship_blocks()."""
     c = Tex(fill=None)  # crystal: tall shard leaning right, light left face, dark right face
     for y in range(4, 29):
         w = min(y - 3, 28 - y, 6)
@@ -2363,12 +2302,210 @@ def gantry():
     top.rect(7, 23, 9, 24, GREEN).rect(13, 23, 15, 24, AMBER).rect(19, 23, 21, 24, RED)
     top.save("block/gantry_controller_top")
 
+def _titanium(im):
+    """Titanium tier: greys lighter and bluish, LEDs and coloured marks keep their colour."""
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = im.getpixel((x, y))
+            if a and abs(r - g) < 20 and abs(g - b) < 30:
+                r, g, b = min(255, int(r * 1.6) + 10), min(255, int(g * 1.65) + 14), min(255, int(b * 1.7) + 22)
+            im.putpixel((x, y), (r, g, b, a))
+    return im
+
+
+def _plate(cols=GUN, rivets=True):
+    """Machine-style plate (Skill spacers-style): flat colour, dark outline, light upper edge, rivets, no grain."""
+    t = Tex(fill=cols[0])
+    t.frame(0, 0, S - 1, S - 1, _mix(cols[2], "000000", 0.35)).rect(1, 1, S - 2, 1, cols[1])
+    if rivets:
+        for x, y in ((3, 3), (S - 5, 3), (3, S - 5), (S - 5, S - 5)):
+            t.px(x, y, cols[1]).px(x + 1, y + 1, cols[2])
+    return t
+
+
+def _stripes(t, y0, y1, x0=0, x1=S - 1):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            t.px(x, y, YELLOW[0] if (x + y) // 3 % 2 else "26282c")
+    return t
+
+
+def _elements(boxes):
+    """Block model elements from (from, to, {face: texture}) boxes; UVs follow the position (vanilla default), faces
+    on the block's outside are culled against the neighbour."""
+    out = []
+    for f, t, faces in boxes:
+        fs = {}
+        for d, tex in faces.items():
+            fs[d] = {"texture": "#" + tex}
+            edge = {"north": f[2] == 0, "south": t[2] == 16, "west": f[0] == 0, "east": t[0] == 16, "down": f[1] == 0, "up": t[1] == 16}[d]
+            if edge:
+                fs[d]["cullface"] = d
+        out.append({"from": f, "to": t, "faces": fs})
+    return out
+
+
+def _cross(axis, c, w, start, end, faces):
+    """Round part along an axis in block units: the stepped cross of _round, as model boxes."""
+    out = []
+    for o, size, *_ in _round(axis, c, w, start, end - start, None):
+        out.append((o, [o[i] + size[i] for i in range(3)], faces))
+    return out
+
+
+SIDES = ("north", "south", "east", "west", "up", "down")
+
+
+def ship_blocks():
+    """Teil 15b: engines, fuel tanks and cables in the machine style (block models with shapes, Skill spacers-style)."""
+    import json
+    models = OUT.parent / "models/block"
+    # --- engine: housing at the back, a stepped bell widening to the nozzle (north, FACING), fuel lines ---
+    housing = _plate()
+    for y in (7, 12, 17, 22):  # cooling slots
+        housing.rect(6, y, 25, y + 1, GUN[2]).rect(6, y + 2, 25, y + 2, GUN[1])
+    back = _plate()  # feed port: kerosene ring (yellow), status LEDs
+    back.rect(9, 9, 22, 22, _mix(GUN[2], "000000", 0.35)).rect(10, 10, 21, 21, YELLOW[0]).rect(10, 10, 21, 10, YELLOW[1])
+    back.rect(12, 12, 19, 19, DEEP).rect(14, 14, 17, 17, "15171a").rect(5, 26, 6, 27, GREEN).rect(25, 26, 26, 27, BLUE)
+    bell = Tex(fill=STEEL[0])  # bell: steel, lighter in the middle of each face, heat tint toward the rim
+    for x in range(S):
+        for y in range(S):
+            m = 1 - abs(x - 15.5) / 16
+            bell.px(x, y, _mix(_mix(STEEL[2], STEEL[1], m), "8a6a4a", 0.18 if (x + y) % 9 == 0 else 0))
+    nozzle = Tex(fill=STEEL[2])  # exhaust: chrome rim, dark throat, a glow deep inside
+    for y in range(S):
+        for x in range(S):
+            r = math.hypot(x - 15.5, y - 15.5)
+            c = CHROME[1] if r > 11 else CHROME[0] if r > 10 else DEEP if r > 6 else "2a1c14" if r > 4 else ORANGE if r > 2 else AMBER
+            nozzle.px(x, y, c)
+    _stripes(housing, 28, 29, 2, S - 3)
+    for tier, ring, tint in (("engine", YELLOW, False), ("titanium_engine", ("5fb4e6", BLUE, "3a7fae"), True)):
+        tex = {"housing": housing, "back": back, "bell": bell, "nozzle": nozzle}
+        if tier == "titanium_engine":  # hydrogen: blue ring
+            back_t = _plate()
+            back_t.im = back.im.copy()
+            back_t.rect(10, 10, 21, 21, ring[0]).rect(10, 10, 21, 10, ring[1]).rect(12, 12, 19, 19, DEEP).rect(14, 14, 17, 17, "15171a")
+            tex = {**tex, "back": back_t}
+        for name, t in tex.items():
+            im = t.im.copy()
+            if tint and name != "nozzle":
+                im = _titanium(im)
+            im.save(OUT / f"block/{tier}_{name}.png")
+        boxes = [([0, 0, 9], [16, 16, 16], {"north": "housing", "south": "back", "east": "housing", "west": "housing", "up": "housing", "down": "housing"})]
+        boxes += _cross("z", (8, 8), 8, 7, 9, {d: "bell" for d in ("north", "east", "west", "up", "down")})       # throat
+        boxes += _cross("z", (8, 8), 10, 4, 7, {d: "bell" for d in ("north", "east", "west", "up", "down")})
+        boxes += _cross("z", (8, 8), 12, 2, 4, {d: "bell" for d in ("south", "east", "west", "up", "down")})
+        boxes += _cross("z", (8, 8), 14, 0, 2, {"north": "nozzle", "south": "bell", "east": "bell", "west": "bell", "up": "bell", "down": "bell"})
+        for x in (2, 13):  # fuel lines from the housing to the throat
+            boxes.append(([x, 12, 5], [x + 1, 13, 9], {d: "line" for d in ("east", "west", "up", "down", "north")}))
+        (models / f"{tier}.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {
+            "particle": f"spacers:block/{tier}_housing", **{n: f"spacers:block/{tier}_{n}" for n in tex},
+            "line": "spacers:block/cable_collar"}, "elements": _elements(boxes)}, indent=2) + "\n")
+    # --- fuel tank: a round tank in a square frame (plates top and bottom, four posts), sight glass and a band ---
+    for tier, fluid, tint in (("fuel_tank", (FUEL, FUEL_HI, FUEL_LO), False), ("titanium_fuel_tank", ("4f9fd6", "8fd0f5", "2f6f9e"), True)):
+        body = Tex(fill=STEEL[0])
+        for x in range(S):  # round: light in the middle, dark at the sides
+            m = 1 - abs(x - 15.5) / 16
+            body.rect(x, 0, x, S - 1, _mix(STEEL[2], STEEL[1], m ** 0.7))
+        body.rect(0, 6, S - 1, 8, fluid[0]).rect(0, 6, S - 1, 6, fluid[1]).rect(0, 8, S - 1, 8, fluid[2])  # band: what is inside
+        body.rect(13, 11, 18, 27, _mix(GUN[2], "000000", 0.35)).rect(14, 12, 17, 26, DEEP)  # sight glass, half full
+        body.rect(14, 19, 17, 26, fluid[0]).rect(14, 19, 14, 26, fluid[1]).rect(17, 19, 17, 26, fluid[2])
+        frame = _plate()
+        top = _plate()
+        top.rect(10, 10, 21, 21, _mix(GUN[2], "000000", 0.35)).rect(11, 11, 20, 20, GUN[1]).rect(12, 12, 19, 19, GUN[0])
+        top.rect(14, 15, 17, 16, GUN[2]).rect(25, 25, 26, 26, AMBER)  # filler cap, LED
+        post = Tex(fill=GUN[0])
+        post.rect(0, 0, S - 1, 1, GUN[1])
+        for name, t in (("side", body), ("frame", frame), ("top", top), ("post", post)):
+            (_titanium(t.im.copy()) if tint and name != "side" else t.im).save(OUT / f"block/{tier}_{name}.png")
+        if tint:
+            _titanium(Image.open(OUT / f"block/{tier}_side.png").convert("RGBA")).save(OUT / f"block/{tier}_side.png")
+        plate = {"up": "top", "down": "top", "north": "frame", "south": "frame", "east": "frame", "west": "frame"}
+        boxes = [([0, 0, 0], [16, 2, 16], plate), ([0, 14, 0], [16, 16, 16], plate)]
+        boxes += [([x, 2, z], [x + 2, 14, z + 2], {d: "post" for d in ("north", "south", "east", "west")}) for x in (0, 14) for z in (0, 14)]
+        boxes += _cross("y", (8, 8), 12, 2, 14, {d: "side" for d in ("north", "south", "east", "west")})
+        (models / f"{tier}.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {
+            "particle": f"spacers:block/{tier}_frame", **{n: f"spacers:block/{tier}_{n}" for n in ("side", "frame", "top", "post")}},
+            "elements": _elements(boxes)}, indent=2) + "\n")
+    # --- jump drive: frame like the tank, a glowing field core (the coil rings around it turn: GeckoLib) ---
+    lit = {"light_emission": 15}
+    frame = _plate()
+    for x in (6, 11, 20, 25):
+        frame.rect(x, 27, x + 1, 28, BLUE)
+    frame.save("block/jump_drive_frame")
+    top = _plate()
+    top.rect(10, 10, 21, 21, _mix(GUN[2], "000000", 0.35)).rect(11, 11, 20, 20, RED).rect(13, 13, 18, 18, DEEP)  # power in: red ring
+    top.save("block/jump_drive_top")
+    core = Tex(fill=BLUE)
+    for y in range(S):
+        for x in range(S):
+            r = math.hypot(x - 15.5, y - 15.5)
+            core.px(x, y, "ffffff" if r < 1.5 else "d6f2ff" if r < 2.5 else BLUE if r < 3.5 else "3f6fd0")  # the rod shows the middle 8 px
+    core.save("block/jump_drive_core")
+    plate = {"up": "top", "down": "top", "north": "frame", "south": "frame", "east": "frame", "west": "frame"}
+    boxes = [([0, 0, 0], [16, 2, 16], plate), ([0, 14, 0], [16, 16, 16], plate)]
+    boxes += [([x, 2, z], [x + 2, 14, z + 2], {d: "post" for d in ("north", "south", "east", "west")}) for x in (0, 14) for z in (0, 14)]
+    els = _elements(boxes) + [{**e, **lit} for e in _elements(_cross("y", (8, 8), 4, 5, 11, {d: "core" for d in SIDES}))]
+    els += _elements([([7.5, 2, 7.5], [8.5, 5, 8.5], {d: "post" for d in ("north", "south", "east", "west")}),
+                      ([7.5, 11, 7.5], [8.5, 14, 8.5], {d: "post" for d in ("north", "south", "east", "west")})])
+    (models / "jump_drive.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {
+        "particle": "spacers:block/jump_drive_frame", "frame": "spacers:block/jump_drive_frame", "top": "spacers:block/jump_drive_top",
+        "post": "spacers:block/fuel_tank_post", "core": "spacers:block/jump_drive_core"}, "elements": els}, indent=2) + "\n")
+    # --- cockpit (pilot looks north): plinth, seat with back and arm rests, a stick, the console with a tilted screen;
+    # the attitude ball on the desk turns (GeckoLib) ---
+    side = _plate()
+    _stripes(side, 26, 28, 2, S - 3)
+    side.save("block/cockpit_side")
+    seat = Tex(fill=CUSHION)
+    seat.frame(0, 0, S - 1, S - 1, "1f2633").rect(0, 14, S - 1, 15, "26303f")
+    for x in range(4, S - 3, 6):
+        seat.px(x, 7, "3d4a63").px(x, 23, "3d4a63")
+    seat.save("block/cockpit_seat")
+    sc = Tex(fill=DEEP)  # screen: flight readout, lit
+    sc.frame(0, 0, S - 1, S - 1, _mix(GUN[2], "000000", 0.35)).rect(1, 1, S - 2, 1, GUN[1])
+    sc.rect(4, 24, 27, 24, BLUE).rect(4, 6, 4, 24, BLUE)
+    for x, y in ((6, 20), (9, 18), (12, 15), (15, 16), (18, 12), (21, 13), (24, 9)):
+        sc.rect(x, y, x + 2, y + 1, GREEN)
+    sc.rect(20, 4, 27, 5, AMBER)
+    sc.save("block/cockpit_screen")
+    stick = Tex(fill=STEEL[0])
+    stick.rect(0, 0, S - 1, 7, RED)
+    stick.save("block/cockpit_stick")
+    body = {d: "side" for d in SIDES}
+    boxes = [([0, 0, 0], [16, 3, 16], body),                                          # plinth
+             ([3, 3, 6], [13, 6, 15], {**body, "up": "seat"}),                        # seat
+             ([3, 6, 14], [13, 14, 16], {**body, "north": "seat"}),                   # back rest
+             ([1, 3, 7], [3, 8, 15], body), ([13, 3, 7], [15, 8, 15], body),          # arm rests
+             ([13.5, 8, 8], [14.5, 11, 9], {d: "stick" for d in SIDES}),              # stick
+             ([1, 3, 0], [15, 9, 6], body)]                                           # console desk
+    els = _elements(boxes)
+    els.append({"from": [2, 9, 0.5], "to": [14, 15, 2], "rotation": {"origin": [8, 9, 2], "axis": "x", "angle": 22.5},
+                "faces": {"south": {"texture": "#screen"}, "up": {"texture": "#side"}, "east": {"texture": "#side"},
+                          "west": {"texture": "#side"}, "north": {"texture": "#side"}}, "light_emission": 12})
+    (models / "cockpit.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {
+        "particle": "spacers:block/cockpit_side", "side": "spacers:block/cockpit_side", "seat": "spacers:block/cockpit_seat",
+        "screen": "spacers:block/cockpit_screen", "stick": "spacers:block/cockpit_stick"}, "elements": els}, indent=2) + "\n")
+
+    # --- cable: insulated line with a red energy stripe, copper couplings at the block faces, a junction box ---
+    c = Tex(fill="2b2f36")
+    c.rect(0, 13, S - 1, 18, "353a42").rect(0, 15, S - 1, 16, RED)
+    c.save("block/cable")
+    collar = Tex(fill=COPPER[0])
+    collar.frame(0, 0, S - 1, S - 1, COPPER[2]).rect(1, 1, S - 2, 1, COPPER[1])
+    collar.save("block/cable_collar")
+    core = _plate(rivets=False)
+    core.rect(15, 15, 16, 16, RED).px(15, 15, "ff9a9a")
+    core.save("block/cable_core")
+    (models / "cable_core.json").write_text(json.dumps({"textures": {"c": "spacers:block/cable_core", "particle": "spacers:block/cable"},
+        "elements": _elements([([5, 5, 5], [11, 11, 11], {d: "c" for d in SIDES})])}, indent=2) + "\n")
+    arm = [([6, 6, 0], [10, 10, 5], {d: "c" for d in ("east", "west", "up", "down")}),
+           ([5, 5, 0], [11, 11, 1], {d: "k" for d in SIDES})]
+    (models / "cable_arm.json").write_text(json.dumps({"textures": {"c": "spacers:block/cable", "k": "spacers:block/cable_collar",
+        "particle": "spacers:block/cable"}, "elements": _elements(arm)}, indent=2) + "\n")
+
 
 if __name__ == "__main__":
-    cockpit()
     nav_computer()
-    engine()
-    fuel_tank()
     fuel()
     moon()
     oxygen_generator()
@@ -2377,7 +2514,6 @@ if __name__ == "__main__":
     solar_panel()
     machines()
     moon_resources()
-    titanium_tier()
     power()
     dungeon()
     mobs()
@@ -2392,3 +2528,4 @@ if __name__ == "__main__":
     heat_shield_machine()
     oil()
     gantry()
+    ship_blocks()

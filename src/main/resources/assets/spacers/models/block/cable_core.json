@@ -1,6 +1,6 @@
 {
   "textures": {
-    "c": "spacers:block/cable",
+    "c": "spacers:block/cable_core",
     "particle": "spacers:block/cable"
   },
   "elements": [

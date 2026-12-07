@@ -1,5 +1,11 @@
 package de.spacers.ship;
 
+import com.geckolib.util.GeckoLibUtil;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.GeoBlockEntity;
 import de.spacers.Content;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
@@ -11,7 +17,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /** Holds {@link #CAPACITY} FE, enough for the longest jump in the system; filled by cables, only {@link Jump} takes it out. */
-public class JumpDriveBlockEntity extends BlockEntity {
+public class JumpDriveBlockEntity extends BlockEntity implements GeoBlockEntity {
+    private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     static final int CAPACITY = 2_000_000, RATE = 1_000;
 
     public final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, RATE, 0) {
@@ -48,5 +56,16 @@ public class JumpDriveBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         energy.serialize(out);
+    }
+
+    /** The coil rings turn round the core (GeckoLib); frame and core are the block model. */
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("spin", 0, test -> test.setAndContinue(SPIN)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
     }
 }

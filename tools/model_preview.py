@@ -4,13 +4,16 @@ looked at without the game client (software z-buffer, nearest texture sampling, 
 
   python3 tools/model_preview.py MODEL TEXTURE OUT.png [--views 4] [--size 400] [--bones bone=rx,ry,rz ...]
 
-MODEL: path to a .geo.json (Bedrock/GeckoLib, box or per-face UV) or .obj (UVs in 0..1, one texture).
+MODEL: path to a .geo.json (Bedrock/GeckoLib, box or per-face UV), .obj (UVs in 0..1, one texture) or a block model
+(models/block/*.json with elements; TEXTURE is ignored, use -: its own textures are read, missing uv as in vanilla).
 --bones poses a bone (degrees, as in an animation keyframe), e.g. --bones beam=-11,0,0 to check a pose.
 GeckoLib conventions: model x is mirrored, bone rotations x and y are negated, applied Z·Y·X about the pivot.
 """
 import argparse
 import json
 import math
+
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -103,6 +106,47 @@ def load_obj(path):
     return polys
 
 
+def load_block(path, extra=()):
+    """Quads of a block model's elements (and of the models in extra, e.g. cable arms) in one atlas: textures stacked."""
+    root = Path(path).parents[2]  # assets/spacers
+    texs, polys = [], []
+    for mp in (path, *extra):
+        m = json.load(open(mp))
+        names = m["textures"]
+        for e in m["elements"]:
+            (X0, Y0, Z0), (X1, Y1, Z1) = e["from"], e["to"]
+            corners = {  # top-left of the texture first, seen from outside
+                "north": [(X1, Y1, Z0), (X0, Y1, Z0), (X0, Y0, Z0), (X1, Y0, Z0)],
+                "south": [(X0, Y1, Z1), (X1, Y1, Z1), (X1, Y0, Z1), (X0, Y0, Z1)],
+                "east": [(X1, Y1, Z1), (X1, Y1, Z0), (X1, Y0, Z0), (X1, Y0, Z1)],
+                "west": [(X0, Y1, Z0), (X0, Y1, Z1), (X0, Y0, Z1), (X0, Y0, Z0)],
+                "up": [(X0, Y1, Z0), (X1, Y1, Z0), (X1, Y1, Z1), (X0, Y1, Z1)],
+                "down": [(X0, Y0, Z1), (X1, Y0, Z1), (X1, Y0, Z0), (X0, Y0, Z0)]}
+            auto = {"north": (16 - X1, 16 - Y1, 16 - X0, 16 - Y0), "south": (X0, 16 - Y1, X1, 16 - Y0),
+                    "east": (16 - Z1, 16 - Y1, 16 - Z0, 16 - Y0), "west": (Z0, 16 - Y1, Z1, 16 - Y0),
+                    "up": (X0, Z0, X1, Z1), "down": (X0, 16 - Z1, X1, 16 - Z0)}
+            for f, face in e["faces"].items():
+                ref = face["texture"]
+                while ref.startswith("#"):
+                    ref = names[ref[1:]]
+                file = root / "textures" / (ref.split(":")[1] + ".png")
+                if file not in texs:
+                    texs.append(file)
+                i = texs.index(file)
+                u0, v0, u1, v1 = face.get("uv", auto[f])
+                uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+                uvs = [(u / 16, (i + v / 16)) for u, v in uvs]  # v in atlas rows, fixed below
+                pts = [np.array(c, float) for c in corners[f]]
+                polys.append((pts[::-1], uvs[::-1]))  # reversed: outward normals in this unmirrored space
+    ims = [Image.open(t).convert("RGBA") for t in texs]
+    w = max(im.width for im in ims)
+    atlas = Image.new("RGBA", (w, w * len(ims)))
+    for i, im in enumerate(ims):
+        atlas.paste(im.resize((w, w), Image.NEAREST), (0, i * w))
+    polys = [(pts, [(u, v / len(ims)) for u, v in uvs]) for pts, uvs in polys]
+    return polys, atlas
+
+
 def render(polys, tex, yaw, pitch, size, centre, scale):
     tex = np.asarray(tex.convert("RGBA"), dtype=np.float32)
     th, tw = tex.shape[:2]
@@ -161,10 +205,14 @@ def main():
     ap.add_argument("--views", type=int, default=4)
     ap.add_argument("--size", type=int, default=400)
     ap.add_argument("--bones", nargs="*", default=[])
+    ap.add_argument("--with", nargs="*", default=[], dest="extra", help="block models drawn with MODEL (cable arms)")
     a = ap.parse_args()
-    tex = Image.open(a.texture)
     pose = {k: [float(x) for x in v.split(",")] for k, v in (s.split("=") for s in a.bones)}
-    polys = load_obj(a.model) if a.model.endswith(".obj") else load_geo(a.model, tex.size, pose)
+    if "/models/block/" in a.model and not a.model.endswith(".geo.json"):
+        polys, tex = load_block(a.model, a.extra)
+    else:
+        tex = Image.open(a.texture)
+        polys = load_obj(a.model) if a.model.endswith(".obj") else load_geo(a.model, tex.size, pose)
     allp = np.array([p for pts, _ in polys for p in pts])
     lo, hi = allp.min(0), allp.max(0)
     centre = (lo + hi) / 2

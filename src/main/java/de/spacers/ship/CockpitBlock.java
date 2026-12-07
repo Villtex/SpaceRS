@@ -1,5 +1,14 @@
 package de.spacers.ship;
 
+import de.spacers.Content;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
+import com.geckolib.util.GeckoLibUtil;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.GeoBlockEntity;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -24,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The pilot's seat with a console in front ({@code FACING} = forward of the ship for its pilot). Using it sits the
  * player down ({@link Seat}); it also holds a reaction wheel that turns the ship.
  */
-public class CockpitBlock extends HorizontalDirectionalBlock {
+public class CockpitBlock extends HorizontalDirectionalBlock implements EntityBlock {
     /** Yaw torque of the built-in reaction wheel, N m. */
     static final double GYRO_TORQUE = 200_000;
     private static final VoxelShape SEAT = Block.box(0, 0, 0, 16, 8, 16);
@@ -71,5 +80,30 @@ public class CockpitBlock extends HorizontalDirectionalBlock {
         }
         if (level instanceof ServerLevel server) Seat.sitDown(server, pos, state.getValue(FACING), player);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new Entity(pos, state);
+    }
+
+    /** Only there for its look: the attitude ball on the desk turns in its gimbal (GeckoLib, the rest is the block model). */
+    public static final class Entity extends BlockEntity implements GeoBlockEntity {
+        private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("spin");
+        private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+
+        public Entity(BlockPos pos, BlockState state) {
+            super(Content.COCKPIT_BE.get(), pos, state);
+        }
+
+        @Override
+        public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+            controllers.add(new AnimationController<>("spin", 0, test -> test.setAndContinue(SPIN)));
+        }
+
+        @Override
+        public AnimatableInstanceCache getAnimatableInstanceCache() {
+            return cache;
+        }
     }
 }

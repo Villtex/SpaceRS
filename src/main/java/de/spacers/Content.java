@@ -144,7 +144,7 @@ public final class Content {
 
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
     public static final DeferredBlock<NavComputerBlock> NAV_COMPUTER = BLOCKS.registerBlock("nav_computer", NavComputerBlock::new, () -> metal().noOcclusion());
-    public static final DeferredBlock<JumpDriveBlock> JUMP_DRIVE = BLOCKS.registerBlock("jump_drive", JumpDriveBlock::new, Content::metal);
+    public static final DeferredBlock<JumpDriveBlock> JUMP_DRIVE = BLOCKS.registerBlock("jump_drive", JumpDriveBlock::new, () -> metal().noOcclusion());
     // shipyard gantry (docs/ENTWURF.md 12, 07.12.2026); the truss is never placed, only its model is drawn as the bridge
     public static final DeferredBlock<de.spacers.ship.GantryBlock> GANTRY = BLOCKS.registerBlock("gantry", de.spacers.ship.GantryBlock::new, Content::metal);
     public static final DeferredBlock<de.spacers.ship.GantryRailBlock> GANTRY_RAIL = BLOCKS.registerBlock("gantry_rail", de.spacers.ship.GantryRailBlock::new,
@@ -152,12 +152,12 @@ public final class Content {
     public static final DeferredBlock<Block> GANTRY_TRUSS = BLOCKS.registerSimpleBlock("gantry_truss", () -> metal().noOcclusion().noLootTable());
     // shortcut: no recipe yet, like the drive (Teil 14c); creative and commands only
     public static final DeferredItem<Item> JUMP_CRYSTAL = ITEMS.registerSimpleItem("jump_crystal");
-    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2, () -> Content.FUEL.get()), Content::metal);
-    public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), Content::metal);
+    public static final DeferredBlock<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2, () -> Content.FUEL.get()), () -> metal().noOcclusion());
+    public static final DeferredBlock<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), () -> metal().noOcclusion());
     // titanium tier (Teil 12c): 2.5× the thrust for 2× the fuel, 4× the tank; burns hydrogen (06.12.2026)
     public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine",
-            p -> new EngineBlock(p, 500_000, 4, () -> Content.HYDROGEN.get()), Content::metal);
-    public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), Content::metal);
+            p -> new EngineBlock(p, 500_000, 4, () -> Content.HYDROGEN.get()), () -> metal().noOcclusion());
+    public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), () -> metal().noOcclusion());
     /** Ceramic tiles on a titanium frame: the body of the heat shield multiblock ({@link HeatShieldBlockEntity}). */
     public static final DeferredBlock<Block> HEAT_SHIELD = BLOCKS.registerSimpleBlock("heat_shield", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK).strength(3, 6).sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops());
@@ -423,6 +423,8 @@ public final class Content {
             () -> new BlockEntityType<>(NavComputerBlockEntity::new, NAV_COMPUTER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JumpDriveBlockEntity>> JUMP_DRIVE_BE = BLOCK_ENTITIES.register("jump_drive",
             () -> new BlockEntityType<>(JumpDriveBlockEntity::new, JUMP_DRIVE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CockpitBlock.Entity>> COCKPIT_BE = BLOCK_ENTITIES.register("cockpit",
+            () -> new BlockEntityType<>(CockpitBlock.Entity::new, COCKPIT.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<NavMenu>> NAV_MENU = MENUS.register("nav_computer",
             () -> new MenuType<>(NavMenu::new, FeatureFlags.VANILLA_SET));
 

@@ -2,6 +2,7 @@ package de.spacers.client;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.HeatShieldPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.TransitionPayload;
@@ -75,6 +76,8 @@ public class SpaceRSClient {
             e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
             e.registerBlockEntityRenderer(Content.SEISMIC_STATION_BE.get(), ctx -> rig(ctx, Content.SEISMIC_STATION_BE.get()));
             e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
+            e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));
+            e.registerBlockEntityRenderer(Content.COCKPIT_BE.get(), SpaceRSClient::cockpit);
             // the wisp glows, the wraith is half see-through dust
             e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
                 @Override
@@ -171,6 +174,13 @@ public class SpaceRSClient {
                 return new AABB(be.getBlockPos()).inflate(3, 0, 3).expandTowards(0, 4, 0);
             }
         };
+        return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
+    }
+
+    /** The cockpit's attitude ball, lit (glow mask); the rest of the cockpit is its block model. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static GeoBlockRenderer<CockpitBlock.Entity, BlockEntityRenderState> cockpit(BlockEntityRendererProvider.Context ctx) {
+        var r = new GeoBlockRenderer<CockpitBlock.Entity, BlockEntityRenderState>(ctx, Content.COCKPIT_BE.get());
         return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
     }
 
