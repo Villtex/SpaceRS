@@ -577,3 +577,8 @@ gebaut wird; korrigierbar.
   Kranbrücke mit Laufkatze fährt das Schiff Scheibe für Scheibe ab (Schweißfunken, Geräusche), Dauer nach Blockzahl,
   Strom je Block über das FE-System; ohne Strom bleibt sie stehen. Am Ende wird das Schiff in einem Tick umgesetzt
   wie bisher. Shift + Rechtsklick auf den Steuerstand nur noch im Kreativmodus, der Befehl bleibt.
+- **07.12.2026, Werftportal prüft vor dem Start** (Nutzer: „was von Punkt 1 dazupasst“, Montagekonsole mit Hologramm):
+  Erster Rechtsklick auf die Steuerung prüft das Schiff, ein zweiter innerhalb von 30 s startet. Die Prüfung zeigt dem
+  Spieler ein Hologramm (mitkommende Blöcke blau mit hochlaufender Scanlinie, liegen bleibender Boden orange, über die
+  Schienen ragende Blöcke rot) und im Chat Blöcke, Masse, Schub nach oben gegen Gewicht in dieser Welt, Treibstoff,
+  Strombedarf und Warnungen. Selbst festgelegt: Hologramm 30 s, kein eigener Bildschirm (Chat reicht).

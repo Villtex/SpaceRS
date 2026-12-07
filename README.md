@@ -118,7 +118,9 @@ Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **N
    points where you look when placing it) and a **Fuel Tank** filled with kerosene.
 3. **Build it in a Shipyard Gantry:** lay two parallel rows of **Gantry Rails** (as long as the ship) with the ship
    between them and put the **Shipyard Gantry Controller** right in front of one row, facing away from the rails. Give
-   it power (25 FE per block) and right-click it: the gantry rises over the ship and welds it slice by slice. All
+   it power (25 FE per block) and right-click it: a hologram shows what comes along (blue), the ground that stays
+   (orange) and blocks cut off at the rails (red), and the chat lists mass, thrust against weight, fuel and warnings.
+   Right-click again to start: the gantry rises over the ship and welds it slice by slice. All
    blocks connected to the Cockpit between the rails become the ship; natural ground (dirt, stone, sand, ice, ores,
    plants, Moon and Mars rock) stays where it is. Then right-click the Cockpit to sit down. In creative mode
    Shift + right-click on the Cockpit assembles at once.

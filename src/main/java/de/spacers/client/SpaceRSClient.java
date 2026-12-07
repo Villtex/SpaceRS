@@ -57,6 +57,7 @@ public class SpaceRSClient {
             e.register(PilotPayload.TYPE, ShipHud::receive);
             e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
             e.register(HeatShieldPayload.TYPE, ShieldFx::receive);
+            e.register(de.spacers.ship.GantryPreviewPayload.TYPE, GantryHologram::receive);
             e.register(de.spacers.oil.SurveyPayload.TYPE, SurveyScreen::receive);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
@@ -133,6 +134,7 @@ public class SpaceRSClient {
             ShipHud.tick();
             DustStormFx.tick();
             ShieldFx.tick();
+            GantryHologram.tick();
         });
         NeoForge.EVENT_BUS.addListener(DustStormFx::fog);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
@@ -145,6 +147,7 @@ public class SpaceRSClient {
             SystemRenderer.submit(e);
             ShipRenderer.submit(e);
             ShieldFx.submit(e);
+            GantryHologram.submit(e);
         });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));
     }

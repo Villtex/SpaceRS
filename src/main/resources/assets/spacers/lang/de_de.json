@@ -272,5 +272,16 @@
   "message.spacers.gantry.no_cockpit": "Kein Steuerstand zwischen den Schienen",
   "message.spacers.gantry.started": "Schweiße %s Blöcke (%s FE)",
   "message.spacers.gantry.working": "Schweißen: %s %% fertig, %s FE gespeichert",
-  "message.spacers.gantry.no_power": "Kein Strom bei %s %% (%s FE gespeichert)"
+  "message.spacers.gantry.no_power": "Kein Strom bei %s %% (%s FE gespeichert)",
+  "message.spacers.gantry.check": "Schiffsprüfung: %s Blöcke, %s t",
+  "message.spacers.gantry.lift": "Schub nach oben %s kN gegen Gewicht %s kN hier (Schub/Gewicht %s)",
+  "message.spacers.gantry.lift_weightless": "Schub nach oben %s kN, hier schwerelos",
+  "message.spacers.gantry.fuel_power": "Treibstoff %s mB, Schweißen braucht %s FE (%s FE gespeichert)",
+  "message.spacers.gantry.warn_engine": "Kein Triebwerk: das Schiff kann sich nicht bewegen",
+  "message.spacers.gantry.warn_no_lift": "Kein Triebwerk schiebt nach oben (Düse nach unten): das Schiff hebt nicht ab",
+  "message.spacers.gantry.warn_heavy": "Zu schwer, um in dieser Welt abzuheben",
+  "message.spacers.gantry.warn_fuel": "Die Treibstofftanks sind leer",
+  "message.spacers.gantry.warn_cut": "%s Blöcke ragen über die Schienen und bleiben stehen (rot)",
+  "message.spacers.gantry.ground": "%s Blöcke Boden bleiben liegen (orange)",
+  "message.spacers.gantry.confirm": "Innerhalb von 30 s noch einmal Rechtsklick: Schweißen starten"
 }

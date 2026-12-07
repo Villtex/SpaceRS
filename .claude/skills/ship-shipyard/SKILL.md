@@ -91,4 +91,9 @@ Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Bode
   parts, new int[0], light, OverlayTexture.NO_OVERLAY, 0)`, Teile aus `getBlockStateModelSet().get(state).collectParts(random, list)`
   eines nie gesetzten Blocks `gantry_truss`. Sichtbarkeit über `getRenderBoundingBox` und `getViewDistance`.
 - Test ohne Spieler: temporärer FakePlayer-Befehl ruft `be.use(fakePlayer)`, dann `tick sprint`, `data get block … phase`.
+- Prüfen vor dem Start: erster Klick → `preview` (Masse `ShipPhysics.density`, Schub der Triebwerke mit `FACING` DOWN,
+  Treibstoff der Tanks mit passender Flüssigkeit, `ShipPhysics.gravity`), `GantryPreviewPayload` an den Spieler; zweiter
+  Klick desselben Spielers binnen `CONFIRM_TICKS` startet. Hologramm `client/GantryHologram`: nur Außenflächen
+  (Nachbar nicht in derselben Menge), relativ zur Steuerung gespeichert, gezeichnet mit `ShieldFx.PIPELINE` (additiv,
+  ohne Tiefe schreiben) über `submitCustomGeometry`.
 

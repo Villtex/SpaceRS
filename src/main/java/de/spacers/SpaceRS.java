@@ -50,6 +50,7 @@ public class SpaceRS {
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
                 .playToClient(PilotPayload.TYPE, PilotPayload.CODEC)
                 .playToClient(TransitionPayload.TYPE, TransitionPayload.CODEC)
+                .playToClient(de.spacers.ship.GantryPreviewPayload.TYPE, de.spacers.ship.GantryPreviewPayload.CODEC)
                 .playToClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC)
                 .playToClient(de.spacers.oil.SurveyPayload.TYPE, de.spacers.oil.SurveyPayload.CODEC)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)

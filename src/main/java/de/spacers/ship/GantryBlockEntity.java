@@ -1,5 +1,7 @@
 package de.spacers.ship;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,6 +18,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import de.spacers.Content;
 import de.spacers.power.ElectrolyzerBlock;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -34,6 +37,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -43,6 +47,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
@@ -57,6 +63,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     static final int MAX_SPAN = 2 * Shipyard.MAX_REACH + 1;
     static final int IDLE_HEIGHT = 4;
     static final int MOVE_TICKS = 60;
+    static final int CONFIRM_TICKS = 600;
     static final int IDLE = 0, RAISE = 1, WELD = 2, RETURN = 3;
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 
@@ -82,6 +89,9 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Blocks of the ship in each slice (server). */
     private int[] counts = new int[0];
     private @Nullable UUID starter;
+    /** Who checked the ship last and when: their next click within {@link #CONFIRM_TICKS} starts (not saved). */
+    private @Nullable UUID checkedBy;
+    private long checkedAt;
 
     public GantryBlockEntity(BlockPos pos, BlockState state) {
         super(Content.GANTRY_BE.get(), pos, state);
@@ -157,7 +167,10 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         return null;
     }
 
-    /** Used with an empty hand: starts welding the ship between the rails, or tells how far it is. */
+    /**
+     * Used with an empty hand: the first click checks the ship between the rails (hologram and figures for the player),
+     * a second click by the same player within {@link #CONFIRM_TICKS} starts welding; while running it tells how far it is.
+     */
     void use(ServerPlayer player) {
         if (phase != IDLE) {
             int done = 100 * (slice - firstSlice) / Math.max(1, lastSlice - firstSlice + 1);
@@ -183,6 +196,13 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
             player.sendOverlayMessage(Component.translatable("message.spacers.ship_not_assembled", ComponentUtils.fromMessage(e.getRawMessage())));
             return;
         }
+        if (!player.getUUID().equals(checkedBy) || level.getGameTime() - checkedAt > CONFIRM_TICKS) {
+            preview(player, blocks, area);
+            checkedBy = player.getUUID();
+            checkedAt = level.getGameTime();
+            return;
+        }
+        checkedBy = null;
         counts = new int[length];
         int top = first().getY();
         for (BlockPos p : blocks) {
@@ -199,6 +219,53 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         ticks = 0;
         enter(firstSlice);
         player.sendOverlayMessage(Component.translatable("message.spacers.gantry.started", blocks.size(), blocks.size() * COST));
+    }
+
+    /**
+     * Sends the player the hologram and the ship's figures: blocks, mass, thrust against weight in this world, fuel,
+     * power, with warnings (no lift, no fuel, blocks cut off at the rails).
+     */
+    private void preview(ServerPlayer player, Set<BlockPos> blocks, BoundingBox area) {
+        Set<BlockPos> ground = new HashSet<>(), cut = new HashSet<>();
+        double mass = 0, lift = 0;
+        int fuel = 0;
+        Set<Fluid> burnt = new HashSet<>();
+        for (BlockPos p : blocks) {
+            BlockState state = level.getBlockState(p);
+            mass += ShipPhysics.density(state);
+            if (state.getBlock() instanceof EngineBlock e) {
+                burnt.add(e.fuel.get());
+                if (state.getValue(EngineBlock.FACING) == Direction.DOWN) lift += e.thrust; // nozzle down pushes up
+            }
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                BlockState ns = level.getBlockState(n);
+                if (blocks.contains(n) || ns.isAir() || ns.getBlock() instanceof LiquidBlock || ns.is(Content.GANTRY_RAIL.get()) || ns.is(Content.GANTRY.get())) continue;
+                if (!area.isInside(n)) cut.add(n.immutable());
+                else if (ns.is(Shipyard.TERRAIN)) ground.add(n.immutable());
+            }
+        }
+        for (BlockPos p : blocks)
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.getResource(0).getFluid())) fuel += t.fuel();
+        PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut)));
+
+        double weight = mass * ShipPhysics.gravity(level);
+        player.sendSystemMessage(Component.translatable("message.spacers.gantry.check", blocks.size(), Math.round(mass / 1000)).withStyle(ChatFormatting.AQUA));
+        player.sendSystemMessage(weight == 0 ? Component.translatable("message.spacers.gantry.lift_weightless", Math.round(lift / 1000))
+                : Component.translatable("message.spacers.gantry.lift", Math.round(lift / 1000), Math.round(weight / 1000),
+                        String.format(java.util.Locale.ROOT, "%.2f", lift / weight)).withStyle(lift > weight ? ChatFormatting.GREEN : ChatFormatting.RED));
+        player.sendSystemMessage(Component.translatable("message.spacers.gantry.fuel_power", fuel, blocks.size() * COST, energy.getAmountAsLong()));
+        if (burnt.isEmpty()) warn(player, "message.spacers.gantry.warn_engine");
+        else if (lift == 0) warn(player, "message.spacers.gantry.warn_no_lift");
+        else if (lift <= weight) warn(player, "message.spacers.gantry.warn_heavy");
+        if (!burnt.isEmpty() && fuel == 0) warn(player, "message.spacers.gantry.warn_fuel");
+        if (!cut.isEmpty()) player.sendSystemMessage(Component.translatable("message.spacers.gantry.warn_cut", cut.size()).withStyle(ChatFormatting.RED));
+        if (!ground.isEmpty()) player.sendSystemMessage(Component.translatable("message.spacers.gantry.ground", ground.size()).withStyle(ChatFormatting.GOLD));
+        player.sendOverlayMessage(Component.translatable("message.spacers.gantry.confirm"));
+    }
+
+    private static void warn(ServerPlayer player, String key) {
+        player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.RED));
     }
 
     private void enter(int s) {
@@ -292,6 +359,11 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                         level.getRandom().nextGaussian() * 0.15);
             if (level.getRandom().nextInt(3) == 0) level.addParticle(ParticleTypes.SMALL_FLAME, t.x, t.y, t.z, 0, 0.02, 0);
         }
+    }
+
+    /** Not parked: raising, welding or on the way back. */
+    public boolean running() {
+        return phase != IDLE;
     }
 
     boolean welding() {

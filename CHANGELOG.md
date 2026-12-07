@@ -5,7 +5,8 @@
 ### Ships
 - Build a ship from any blocks with a Cockpit between two rows of Gantry Rails and start the **Shipyard Gantry**: its
   bridge rises over the ship and travels along it slice by slice while the trolley welds (sparks, 25 FE per block;
-  without power it waits). Everything attached to the Cockpit becomes a flying ship (the ground it stands on stays
+  without power it waits). The first click checks the ship: a hologram shows what comes along, and the chat lists
+  mass, thrust against weight, fuel and warnings. Everything attached to the Cockpit becomes a flying ship (the ground it stands on stays
   behind). Right-click the Cockpit to take the helm. In creative mode Shift + right-click on the Cockpit assembles at once.
 - Rigid-body physics: mass and centre of mass from the blocks, gravity and drag per world, collisions with terrain,
   six degrees of freedom. Players, mobs and items ride along and can walk, build and open chests on board.
