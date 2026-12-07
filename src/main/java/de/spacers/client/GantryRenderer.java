@@ -67,9 +67,10 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
     public void extractRenderState(GantryBlockEntity be, BlockEntityRenderState state, float partialTick, Vec3 camera,
             ModelFeatureRenderer.CrumblingOverlay crumbling) {
         super.extractRenderState(be, state, partialTick, camera, crumbling);
-        // the controller is a full block (no light inside): light the gantry with the light under the middle of the beam
+        // the controller is a full block (no light inside): light the gantry with the light over the middle of the beam
         state.lightCoords = LightCoordsUtil.getLightCoords(be.getLevel(),
-                BlockPos.containing(be.at(be.along(partialTick), be.span() / 2.0, be.beam(partialTick) - 0.5)));
+                BlockPos.containing(be.at(be.along(partialTick), be.span() / 2.0, be.beam(partialTick) + 1.5)));
+        ((GeoRenderState) state).addGeckolibData(DataTickets.PACKED_LIGHT, state.lightCoords);
         Vec3 corner = Vec3.atLowerCornerOf(be.getBlockPos());
         Vec3 first = be.at(0, 0, 0).subtract(corner);
         ((GeoRenderState) state).addGeckolibData(FRAME, new Frame(first, be.at(1, 0, 0).subtract(corner).subtract(first),
