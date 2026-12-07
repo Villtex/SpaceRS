@@ -77,7 +77,7 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
     }
 
     /**
-     * The model is turned by the controller's facing: model +z points out of the controller's front (away from the rails),
+     * The model is turned by the controller's facing: model +z points along the rails (behind the controller),
      * model +x to its right seen from the front (checked in the test client); bone translations are in pixels.
      */
     @Override
@@ -85,7 +85,7 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
         super.adjustModelBonesForRender(info, bones);
         Frame f = ((GeoRenderState) info.renderState()).getGeckolibData(FRAME);
         if (f == null) return;
-        float z = -16 * (1 + f.along());
+        float z = 16 * (1 + f.along());
         boolean rails = f.span() != 0;
         bones.ifPresent("bogie_a", b -> b.setTranslation(0, 16 * RAIL_TOP, z).skipRender(!rails));
         bones.ifPresent("bogie_b", b -> b.setTranslation(16 * f.span(), 16 * RAIL_TOP, z).skipRender(!rails));
