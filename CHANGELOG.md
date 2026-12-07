@@ -26,6 +26,6 @@
 - Lunar and Martian ores: lunar iron, ilmenite (titanium), helium-3, lunar ice, hematite, olivine, perchlorate.
 
 ### Compatibility
-- Tested with Sodium 0.9.4, Iris 1.12.3 and Distant Horizons 3.4.0 (client and server). With an Iris shader pack the
-  pack draws its own Overworld sky on the Moon, on Mars and in space.
+- Tested with Sodium 0.9.4, Iris 1.12.3 and Distant Horizons 3.4.0 (client and server). Shaders are turned off on the
+  Moon and in space (packs would draw an Overworld sky there) unless the pack maps those dimensions itself.
 - JEI and Jade are supported when installed on both client and server.

@@ -61,6 +61,8 @@ repositories {
 
 dependencies {
     implementation "maven.modrinth:geckolib:${geckolib_modrinth}"
+    // optional: Iris 1.12.3 for 26.3 (NeoForge), only for the IrisMixin that turns shaders off in airless worlds
+    compileOnly "maven.modrinth:iris:FXnlSFOS"
 
     // JUnit for pure math (attitude conversion, physics, coordinate mapping) - no Minecraft classes needed
     testImplementation platform('org.junit:junit-bom:5.13.4')

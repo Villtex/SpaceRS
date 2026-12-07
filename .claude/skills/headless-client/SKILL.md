@@ -135,3 +135,6 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   per RCON brauchen geladene Chunks („That position is not loaded“): erst den Spieler hinbringen.
 - Shift-Klick: `xdotool keydown shift; xdotool click 3; xdotool keyup shift`. Ziel per `tp Dev x y z <yaw> <pitch>`
   nah heran (≈ 1–2 Blöcke), `tp … facing` trifft flache Modelle (Steuerstand) oft nicht.
+- Shader in luftlosen Welten: `mixin/IrisMixin` (Iris nur `compileOnly`, `@Pseudo`) gibt Mond/Systemraum eine eigene
+  Iris-Dimension und dort `VanillaRenderingPipeline`, außer das Pack ordnet sie zu. Gegenprobe: entpacktes Pack als
+  Ordner in `shaderpacks/` mit `spacers:moon` in `shaders/dimension.properties`; dazu ein Start ganz ohne Iris.

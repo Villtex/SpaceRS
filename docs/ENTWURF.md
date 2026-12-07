@@ -567,3 +567,8 @@ gebaut wird; korrigierbar.
   liegen, so darf das Schiff auf dem Boden gebaut sein. Fehler (zu viele/zu weit verteilte Blöcke) als Meldung über der
   Hotbar. Normaler Rechtsklick = Hinsetzen wie bisher. Selbst festgelegt: jeder mitgenommene Block muss `mayInteract`
   bestehen (Spawnschutz), sonst bleibt alles stehen; der Befehl `/spacers ship assemble` nimmt weiter alles mit.
+- **07.12.2026, Iris-Shaderpacks** (Nutzer, Auswahl C aus drei Bildern): Packs kennen nur Overworld, Nether und End
+  und zeichnen in fremden Dimensionen ihren Overworld-Himmel (Wolken, Dämmerung, Dunst); der End-Teil gibt lila
+  Strahlen und Nebel. Deshalb schaltet SpaceRS in Welten ohne Luft (Mond, Systemraum: `air_density` 0) die Shader ab
+  (`mixin/IrisMixin`, nur wenn Iris geladen ist), außer das Pack ordnet die Dimension in seiner `dimension.properties`
+  selbst zu. Mars (dünne Luft) behält den Overworld-Teil des Packs.

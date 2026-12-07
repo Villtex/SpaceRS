@@ -19,6 +19,7 @@
   "client": [
     "ClientChunkCacheMixin",
     "ClientLevelMixin",
+    "IrisMixin",
     "LevelExtractorMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",

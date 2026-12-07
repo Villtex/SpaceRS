@@ -5,8 +5,8 @@ ins All und zu anderen Planeten fliegen.
 
 **Stand:** Teil 15a (Kompatibilität, Release) erledigt (07.12.2026): Der Mod läuft mit Sodium 0.9.4, Iris 1.12.3
 (Shaderpack Complementary) und Distant Horizons 3.4.0 auf Client und Server ([Sodium](docs/bilder/teil15-sodium.png),
-[Iris](docs/bilder/teil15-iris.png), [DH auf dem Mars](docs/bilder/teil15-dh-mars.png)); mit Shaderpack zeigen Mond,
-Mars und Systemraum den Overworld-Himmel des Packs ([Bild](docs/bilder/teil15-iris-systemraum.png)). Neu: Im Überleben
+[Iris](docs/bilder/teil15-iris.png), [DH auf dem Mars](docs/bilder/teil15-dh-mars.png)); Iris-Shader schaltet SpaceRS auf Mond
+und im Systemraum ab (sonst Overworld-Himmel des Packs, Nutzerwahl, [Vergleich](docs/bilder/teil15-iris-vergleich.png)). Neu: Im Überleben
 setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden darunter bleibt liegen
 ([Bild](docs/bilder/teil15-zusammensetzen.png)). Release-Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
 Server; `CHANGELOG.md` und ein englischer Spieler-Teil unten. Als Nächstes: 15b Feinschliff (Sounds, Schiffsblöcke im
@@ -132,8 +132,11 @@ Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **N
 | J | jump drive to the navigation target |
 | Left Shift | leave the cockpit |
 
-**Known limits**: with an Iris shader pack the Moon, Mars and space show the pack's Overworld sky. Ships are not
-drawn as Distant Horizons LODs beyond normal render distance. See `CHANGELOG.md` for everything in this version.
+**Shaders (Iris)**: shader packs only know the Overworld, Nether and End. On the Moon and in space SpaceRS therefore
+turns shaders off so the black sky with stars and planets shows; they come back on Earth and Mars. A pack that lists
+`spacers:moon` or `spacers:system` in its `dimension.properties` keeps its shaders there.
+
+**Known limits**: ships are not drawn as Distant Horizons LODs beyond normal render distance. See `CHANGELOG.md` for everything in this version.
 
 ## Bauen und Starten
 

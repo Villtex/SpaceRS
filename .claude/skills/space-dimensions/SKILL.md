@@ -96,3 +96,10 @@ Server ohne Registry: nichts zeichnen).
 - `ChunkMap.save(ChunkAccess)Z` privat; `ChunkAccess.getSections()`, `LevelChunkSection.hasOnlyAir()`,
   `getBlockEntitiesPos()`. `ResourceKey.codec(Registries.DIMENSION)`, `ResourceKey.createRegistryKey(id)`,
   `level.registryAccess().lookupOrThrow(key)`.
+
+## Iris-Shader (07.12.2026)
+
+Neue Dimension ohne Luft (`air_density` 0 im Himmelskörper) oder der Systemraum: `mixin/IrisMixin` schaltet dort die
+Shader eines Iris-Packs ab (Packs würden den Overworld-Himmel zeichnen). Dimensionen mit Luft behalten den
+Overworld-Teil des Packs. Nichts weiter zu tun; Iris-Interna (`Iris.getCurrentDimension`, `createPipeline`) nach
+Iris-Updates mit javap prüfen.

@@ -329,10 +329,10 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Kompatibilität und Release (Teil 15a, 07.12.2026)
 
-- Iris mit Shaderpack (Complementary Reimagined r5.10.1): in Mond, Mars und Systemraum zeichnet das Pack seinen
-  Overworld-Himmel mit Wolken und Nebel über unseren schwarzen Himmel (Packs kennen fremde Dimensionen nicht und nehmen
-  `world0`). Schiffe, Planetenkugeln und Sterne werden gezeichnet. Abhilfe nur im Pack (`dimension.properties`) oder
-  über eine Iris-Anbindung. Iris mit ausgeschaltetem Pack nicht eigens geprüft.
+- Iris: in Mond und Systemraum sind Shader aus (`IrisMixin`, Entwurf 12, 07.12.2026). Mars zeigt den Overworld-Teil
+  des Packs (Wolken, Dämmerung in Orange statt Blau). Oberhalb der Bauhöhe der Erde bleibt der Pack-Himmel hell (unser
+  Abdunkeln bis zur Weltraumgrenze wirkt nur ohne Shader). Hängt an Iris-Interna (`Iris.getCurrentDimension`,
+  `createPipeline`): nach Iris-Updates prüfen.
 - Distant Horizons: Werft-Chunks gehen auf dem Client durch unsere eigene Ablage; ob DH sie als LOD bei x 27 Mio.
   speichert, nicht geprüft (unsichtbar, nur Speicher). Schiffe selbst haben keine LODs (verschwinden jenseits der
   normalen Sichtweite).
