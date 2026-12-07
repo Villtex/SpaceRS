@@ -3,12 +3,12 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 15a (Kompatibilität, Release) erledigt (07.12.2026): Der Mod läuft mit Sodium 0.9.4, Iris 1.12.3
+**Stand:** Teil 15a (Kompatibilität, Release-Vorbereitung) erledigt (07.12.2026); **noch kein Release** (Nutzer: der Mod ist noch nicht fertig): Der Mod läuft mit Sodium 0.9.4, Iris 1.12.3
 (Shaderpack Complementary) und Distant Horizons 3.4.0 auf Client und Server ([Sodium](docs/bilder/teil15-sodium.png),
 [Iris](docs/bilder/teil15-iris.png), [DH auf dem Mars](docs/bilder/teil15-dh-mars.png)); Iris-Shader schaltet SpaceRS auf Mond
 und im Systemraum ab (sonst Overworld-Himmel des Packs, Nutzerwahl, [Vergleich](docs/bilder/teil15-iris-vergleich.png)). Neu: Im Überleben
 setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden darunter bleibt liegen
-([Bild](docs/bilder/teil15-zusammensetzen.png)). Release-Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
+([Bild](docs/bilder/teil15-zusammensetzen.png)). Das Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
 Server; `CHANGELOG.md` und ein englischer Spieler-Teil unten. Als Nächstes: 15b Feinschliff (Sounds, Schiffsblöcke im
 Maschinenstil, Balance).
 Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
@@ -102,6 +102,8 @@ Claude-Plugin **Ponytail** (einfachste Lösung, keine ungefragten Abstraktionen)
 für dieses Repo aktiviert und wird bei Bedarf beim Sessionstart nachinstalliert.
 
 ## For players (English)
+
+> **Work in progress:** SpaceRS is not released yet. Things below may still change.
 
 SpaceRS lets you build spaceships from ordinary blocks and fly them from the ground into space and to the Moon and
 Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **NeoForge 26.3.0.119** or newer and

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 – first release (Minecraft 26.3, NeoForge 26.3.0.119, GeckoLib 5.5.7)
+## Unreleased – in development, not published yet (Minecraft 26.3, NeoForge 26.3.0.119, GeckoLib 5.5.7)
 
 ### Ships
 - Build a ship from any blocks, place a Cockpit and **Shift + right-click** it: everything attached becomes a flying
