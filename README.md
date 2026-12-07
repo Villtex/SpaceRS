@@ -9,7 +9,7 @@ ins All und zu anderen Planeten fliegen.
 und im Systemraum ab (sonst Overworld-Himmel des Packs, Nutzerwahl, [Vergleich](docs/bilder/teil15-iris-vergleich.png)). Neu: Im Überleben
 setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden darunter bleibt liegen
 ([Bild](docs/bilder/teil15-zusammensetzen.png)). Das Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
-Server; `CHANGELOG.md` und ein englischer Spieler-Teil unten. Teil 15c (07.12.2026): Im Überleben setzt jetzt ein
+Server; ein englischer Spieler-Teil steht unten. Teil 15c (07.12.2026): Im Überleben setzt jetzt ein
 **Werftportal** das Schiff zusammen, eine Kranbrücke auf zwei Schienenreihen schweißt es Scheibe für Scheibe
 ([Bild](docs/bilder/teil15c-werftportal.png)); Shift-Klick nur noch im Kreativmodus. Als Nächstes: 15b Feinschliff
 (Sounds, Schiffsblöcke im Maschinenstil, Balance).
@@ -96,7 +96,6 @@ Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8), Sonnensystem (T
   Inhalte, Technik, Meilensteine, offene Fragen
 - [`docs/RECHERCHE.md`](docs/RECHERCHE.md) – andere Weltraum- und Schiffsbau-Mods, was es für 26.3 gibt, Quellen
 - [`docs/WERKZEUGE.md`](docs/WERKZEUGE.md) – Skills aus SQ-Nuclear-263/HeroMC, Plugins, MCP-Server, Build-Umgebung
-- [`CHANGELOG.md`](CHANGELOG.md) – Änderungen je Version (Englisch)
 - [`docs/PLAN.md`](docs/PLAN.md) – Arbeitsplan in Teilen 0–15 mit Regeln und Status (Start: „starte Teil N“)
 - [`CLAUDE.md`](CLAUDE.md) – Arbeitsweise für Claude (Regeln, Tokens sparen, Branch `main`, Skills anlegen)
 
@@ -146,7 +145,7 @@ Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **N
 turns shaders off so the black sky with stars and planets shows; they come back on Earth and Mars. A pack that lists
 `spacers:moon` or `spacers:system` in its `dimension.properties` keeps its shaders there.
 
-**Known limits**: ships are not drawn as Distant Horizons LODs beyond normal render distance. See `CHANGELOG.md` for everything in this version.
+**Known limits**: ships are not drawn as Distant Horizons LODs beyond normal render distance.
 
 ## Bauen und Starten
 
