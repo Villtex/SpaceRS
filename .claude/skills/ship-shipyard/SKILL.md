@@ -61,3 +61,15 @@ spacers ship disassemble 0               # lokal (x,z) → (-z,x) bei 90°
 Blöcke an Zielen, die niemand forceloaded, sind nach dem Befehl wieder entladen („That position is not loaded“): zum
 Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Boden einer Flachwelt muss mit „More than
 20000 connected blocks“ abbrechen, ohne etwas zu ändern.
+
+## Zusammensetzen im Überleben (Teil 15a)
+
+- Shift + Rechtsklick auf `spacers:cockpit` ohne Schiff (`CockpitBlock.useWithoutItem`) →
+  `Shipyard.assemble(level, pos, player)`; Blöcke im Tag `spacers:terrain`
+  (`data/spacers/tags/block/terrain.json`) bleiben liegen, jeder Block muss `level.mayInteract(player, p)` bestehen. Fehler (`CommandSyntaxException`) als Overlay-Meldung über
+  `ComponentUtils.fromMessage(e.getRawMessage())`.
+- **26.3-Falle:** `#minecraft:dirt` enthält nur Erde, Grobe Erde, Wurzelerde – **kein Grasblock**. Für Boden
+  `#minecraft:substrate_overworld` (= dirt + mud + moss_blocks + grass_blocks). Tag-Inhalte im Jar nachsehen:
+  `unzip -p build/moddev/artifacts/minecraft-patched-*-merged.jar data/minecraft/tags/block/<tag>.json`.
+- Tag prüfen ohne Client: `execute if block x y z #spacers:terrain run say ok` (RCON, Ausgabe im Server-Log);
+  nach Änderung `./gradlew processResources` + `reload`.

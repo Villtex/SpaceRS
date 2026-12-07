@@ -20,8 +20,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Darstellung und Übertragung (Teil 2)
 
-- Sodium-Prüfung steht aus (Entwurf 10, #8): `sodium-neoforge-0.9.4-beta.2+mc26.3.jar` von Modrinth in
-  `run/client/mods`, Floß-Szene aus Skill `ship-render-263`.
 - Kein Sichtbarkeits-Culling der Schiffe (Frustum, Entfernung): jedes Schiff mit geladenen Werft-Chunks wird gezeichnet.
 - Flüssigkeiten auf dem Schiff werden nicht gezeichnet (nur Blockmodelle); Licht kommt nur aus der Werft (kein Licht
   der Umgebung aufs Schiff, Entwurf 12).
@@ -328,3 +326,16 @@ Nach Thema; erledigte Punkte löschen.
 - Ölfeldkarte vom Kartografen nur in Stufe 2, zufällig unter den Angeboten (wie die anderen Karten), kein
   Handwerksrezept.
 - Ölteppich hat kein Item und lässt sich nicht abschöpfen.
+
+## Kompatibilität und Release (Teil 15a, 07.12.2026)
+
+- Iris mit Shaderpack (Complementary Reimagined r5.10.1): in Mond, Mars und Systemraum zeichnet das Pack seinen
+  Overworld-Himmel mit Wolken und Nebel über unseren schwarzen Himmel (Packs kennen fremde Dimensionen nicht und nehmen
+  `world0`). Schiffe, Planetenkugeln und Sterne werden gezeichnet. Abhilfe nur im Pack (`dimension.properties`) oder
+  über eine Iris-Anbindung. Iris mit ausgeschaltetem Pack nicht eigens geprüft.
+- Distant Horizons: Werft-Chunks gehen auf dem Client durch unsere eigene Ablage; ob DH sie als LOD bei x 27 Mio.
+  speichert, nicht geprüft (unsichtbar, nur Speicher). Schiffe selbst haben keine LODs (verschwinden jenseits der
+  normalen Sichtweite).
+- Schiff im Überleben zerlegen (Landebasis) geht nur mit `/spacers ship disassemble`; kein Schleich-Klick dafür.
+- Beim Zusammensetzen fragt jeder Block `mayInteract` (Spawnschutz); Claim-Mods, die nur über Abbau-Events schützen, werden nicht gefragt.
+- Kein Hinweis im Spiel (Tooltip), dass Shift + Rechtsklick den Steuerstand aktiviert; steht im README.

@@ -559,3 +559,11 @@ gebaut wird; korrigierbar.
   bewegten Teilen, Geländern und Warnkanten, Rundes als gestuftes Kreuz, Stahlrohre mit Kupferflanschen,
   Gitterroste, Licht nur aus Bildschirmen, LEDs und Feuer, Gelenke gerechnet) gilt für alle Maschinen mit eigenem
   Modell. Regeln im Skill `spacers-style`.
+- **07.12.2026, Teil 15 aufgeteilt** (Nutzer): 15a Kompatibilität und Release zuerst, dann 15b Feinschliff mit Sounds,
+  Schiffsblöcken im Maschinenstil und Balance (Bosskämpfe durchspielen). Rezept für Sprungantrieb/-kristall bleibt offen.
+- **07.12.2026, Schiff im Überleben zusammensetzen** (Nutzer, Teil 15a): Shift + Rechtsklick auf einen Steuerstand,
+  der auf keinem Schiff steht, setzt alle daran hängenden Blöcke zum Schiff zusammen; Blöcke im Tag
+  `spacers:terrain` (Erde/Gras, Stein, Sand, Eis, Schnee, Erze, Pflanzen, Planetengestein von Mond und Mars) bleiben
+  liegen, so darf das Schiff auf dem Boden gebaut sein. Fehler (zu viele/zu weit verteilte Blöcke) als Meldung über der
+  Hotbar. Normaler Rechtsklick = Hinsetzen wie bisher. Selbst festgelegt: jeder mitgenommene Block muss `mayInteract`
+  bestehen (Spawnschutz), sonst bleibt alles stehen; der Befehl `/spacers ship assemble` nimmt weiter alles mit.

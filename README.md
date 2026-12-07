@@ -3,7 +3,15 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
+**Stand:** Teil 15a (Kompatibilität, Release) erledigt (07.12.2026): Der Mod läuft mit Sodium 0.9.4, Iris 1.12.3
+(Shaderpack Complementary) und Distant Horizons 3.4.0 auf Client und Server ([Sodium](docs/bilder/teil15-sodium.png),
+[Iris](docs/bilder/teil15-iris.png), [DH auf dem Mars](docs/bilder/teil15-dh-mars.png)); mit Shaderpack zeigen Mond,
+Mars und Systemraum den Overworld-Himmel des Packs ([Bild](docs/bilder/teil15-iris-systemraum.png)). Neu: Im Überleben
+setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden darunter bleibt liegen
+([Bild](docs/bilder/teil15-zusammensetzen.png)). Release-Jar mit `LICENSE` und `NOTICE.md` startet auf einem frischen
+Server; `CHANGELOG.md` und ein englischer Spieler-Teil unten. Als Nächstes: 15b Feinschliff (Sounds, Schiffsblöcke im
+Maschinenstil, Balance).
+Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
 Ölsand in Wüsten und an Stränden. Eine Pumpe (3×3-Multiblock, nickt beim Fördern) holt Rohöl aus dem Boden, die
 Raffinerie mit Destillationssäule macht daraus Kerosin, den Treibstoff des Raketentriebwerks; Strom kommt vom
 Verbrennungsgenerator (Kohle, Holz oder Rohöl) oder Solarpanels. Der Elektrolyseur macht jetzt Wasserstoff für das
@@ -80,17 +88,52 @@ Monde als Kugeln mit Sonnenlicht (Platzhalterfarben, Saturn mit Ring) vor einem 
 Overworld-Himmel bis zur Weltraumgrenze schwarz ([Bilder](docs/bilder/teil9-overworld-himmel.png)). Der Reiseantrieb
 (Taste B) bringt ein Schiff im freien Raum auf bis zu 10 Blöcke/Tick (gemessen: ≈ 5.070 Chunks, unter 11 ms/Tick).
 Davor: Werft, Darstellung, Klicks, Mitfahren (Teil 1–4), Physik (Teil 5), Steuerung (Teil 6, M2), sechs
-Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8), Sonnensystem (Teil 9). Offen aus Teil 2: die Sodium-Prüfung.
+Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8), Sonnensystem (Teil 9).
 
 - [`docs/ENTWURF.md`](docs/ENTWURF.md) – grober Entwurf: Idee, Ziele, Ansätze für das Schiffssystem, Weltraum/Planeten,
   Inhalte, Technik, Meilensteine, offene Fragen
 - [`docs/RECHERCHE.md`](docs/RECHERCHE.md) – andere Weltraum- und Schiffsbau-Mods, was es für 26.3 gibt, Quellen
 - [`docs/WERKZEUGE.md`](docs/WERKZEUGE.md) – Skills aus SQ-Nuclear-263/HeroMC, Plugins, MCP-Server, Build-Umgebung
+- [`CHANGELOG.md`](CHANGELOG.md) – Änderungen je Version (Englisch)
 - [`docs/PLAN.md`](docs/PLAN.md) – Arbeitsplan in Teilen 0–15 mit Regeln und Status (Start: „starte Teil N“)
 - [`CLAUDE.md`](CLAUDE.md) – Arbeitsweise für Claude (Regeln, Tokens sparen, Branch `main`, Skills anlegen)
 
 Claude-Plugin **Ponytail** (einfachste Lösung, keine ungefragten Abstraktionen) ist in `.claude/settings.json`
 für dieses Repo aktiviert und wird bei Bedarf beim Sessionstart nachinstalliert.
+
+## For players (English)
+
+SpaceRS lets you build spaceships from ordinary blocks and fly them from the ground into space and to the Moon and
+Mars, without loading screens or a planet menu. Requires **Minecraft 26.3**, **NeoForge 26.3.0.119** or newer and
+**GeckoLib 5.5.7**. Sodium, Iris, Distant Horizons, JEI and Jade are optional.
+
+**Getting started**
+1. Follow the advancement tab *SpaceRS*: iron and copper lead to the Solar Panel, the Electrolyzer and the Cockpit.
+   Kerosene comes from oil (Pumpjack on an oil field, then the Refinery); tar pits and oil slicks mark oil fields.
+2. Build your ship anywhere, even on the ground: a hull, a **Cockpit**, at least one **Rocket Engine** (the nozzle
+   points where you look when placing it) and a **Fuel Tank** filled with kerosene.
+3. **Shift + right-click the Cockpit.** All blocks connected to it become the ship; natural ground (dirt, stone, sand,
+   ice, ores, plants, Moon and Mars rock) stays where it is. Then right-click the Cockpit to sit down.
+4. Fly up past the space border (y ≈ 1,000 above the Overworld) to reach the solar system. Set a target on the
+   **Navigation Computer** and fly into the target's atmosphere to land. Bring a **Space Suit**: there is no air on
+   the Moon, in space or (enough) on Mars, and re-entry burns unprotected blocks without a **Heat Shield**.
+
+**Controls in the Cockpit** (all rebindable under Controls → SpaceRS)
+
+| Key | Action |
+|---|---|
+| W / S | thrust forward / backward |
+| A / D | turn left / right |
+| Space / Left Ctrl | up / down |
+| Arrow keys | pitch and roll |
+| V | flight assist on/off (holds position, levels the ship) |
+| B | travel drive (open space only) |
+| N | autopilot to the navigation target (open space only) |
+| J | jump drive to the navigation target |
+| Left Shift | leave the cockpit |
+
+**Known limits**: with an Iris shader pack the Moon, Mars and space show the pack's Overworld sky. Ships are not
+drawn as Distant Horizons LODs beyond normal render distance. See `CHANGELOG.md` for everything in this version.
 
 ## Bauen und Starten
 
@@ -137,10 +180,10 @@ Projekt-Skills (`.claude/skills/`):
 | `menu-gui-263` | Menüs, Payloads Client↔Server, ModConfigSpec, Attachments |
 | `transfer-capabilities-263` | Energie, Flüssigkeiten, Items über die NeoForge-Transfer-API |
 | `data-263` | JSON-Formate von 26.3 (Rezepte, Beute, Modelle, Weltgenerierung), Serverstart als Datentest |
-| `headless-client` | Testclient im Container ohne Bildschirm, Screenshots, Eingaben mit xdotool |
+| `headless-client` | Testclient im Container ohne Bildschirm, Screenshots, Eingaben mit xdotool, Kompatibilitätstest Sodium/Iris/DH |
 | `server-tests-263` | Testserver per RCON, GameTests |
 | `graphify` | Wissensgraph des Codes (`graphify-out/`) |
-| `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen, Werft-Chunks, Befehle `/spacers ship` |
+| `ship-shipyard` | Werft, Lage-Umrechnung, Zusammensetzen/Zerlegen (auch per Shift-Klick auf den Steuerstand, Tag `spacers:terrain`), Werft-Chunks, Befehle `/spacers ship` |
 | `ship-render-263` | Lage-Sync, Werft-Chunks an Spieler nahe am Schiff, Schiffs-Renderer (Mesh, Block-Entities), Klicks auf Schiffe |
 | `ship-riding` | Entities auf Schiffen: Kollision, Mitfahren, Sprung-Erkennung, Bewegungsprüfung („moved too quickly“), Ein-/Ausloggen, Zittern messen |
 | `ship-physics` | Starrkörper (Masse, Schwerpunkt, Trägheit, Kräfte), Quaternion-Lage, Schwerkraft, Schiff gegen Gelände, Fall messen; Steuerung: Schub, Treibstoff, Kreisel, Flugassistent, Reiseantrieb, Autopilot, Sprungantrieb, Sitz; Chunk-Last messen |

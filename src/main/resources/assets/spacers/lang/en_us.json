@@ -260,5 +260,8 @@
   "gui.spacers.survey.no_power": "No power – survey stopped",
   "block.spacers.generator.status": "Energy %s FE · Crude oil %s mB · Burning %s s",
   "advancements.spacers.oil.title": "Black Gold",
-  "advancements.spacers.oil.description": "Get a bucket of crude oil"
+  "advancements.spacers.oil.description": "Get a bucket of crude oil",
+  "message.spacers.ship_assembled": "Ship %s assembled: right-click the cockpit to take the helm",
+  "message.spacers.ship_not_assembled": "Cannot assemble a ship: %s",
+  "commands.spacers.ship.protected": "Protected block at %s %s %s"
 }

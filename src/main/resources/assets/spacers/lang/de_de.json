@@ -260,5 +260,8 @@
   "gui.spacers.survey.no_power": "Kein Strom – Vermessung steht",
   "block.spacers.generator.status": "Energie %s FE · Rohöl %s mB · Brennt noch %s s",
   "advancements.spacers.oil.title": "Schwarzes Gold",
-  "advancements.spacers.oil.description": "Fülle einen Eimer mit Rohöl"
+  "advancements.spacers.oil.description": "Fülle einen Eimer mit Rohöl",
+  "message.spacers.ship_assembled": "Schiff %s zusammengesetzt: Rechtsklick auf den Steuerstand, um es zu fliegen",
+  "message.spacers.ship_not_assembled": "Kein Schiff möglich: %s",
+  "commands.spacers.ship.protected": "Geschützter Block bei %s %s %s"
 }

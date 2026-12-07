@@ -1,6 +1,6 @@
 ---
 name: headless-client
-description: Den Testclient (./gradlew runClient) im Cloud-Container ohne Bildschirm starten, z. B. um Darstellungsfehler (Renderer, GUIs, GeckoLib-Modelle, HUD, Schiffsdarstellung) auf Screenshots anzusehen oder Netzwerk-Pakete mit Spieler zu prüfen. Nur nutzen, wenn eine Client-Prüfung wirklich nötig ist; oft reicht der Code.
+description: Den Testclient (./gradlew runClient) im Cloud-Container ohne Bildschirm starten, z. B. um Darstellungsfehler (Renderer, GUIs, GeckoLib-Modelle, HUD, Schiffsdarstellung) auf Screenshots anzusehen oder Netzwerk-Pakete mit Spieler zu prüfen, auch Kompatibilität mit Sodium, Iris (Shaderpacks) und Distant Horizons. Nur nutzen, wenn eine Client-Prüfung wirklich nötig ist; oft reicht der Code.
 ---
 
 # Testclient ohne Bildschirm
@@ -120,3 +120,18 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 - Das Fenster ohne Fokus geht ins Pausenmenü: nach dem Wechsel „Back to Game“ (640,215) klicken oder `key Escape`.
   **Die Maus danach bewegen dreht die Kamera**: Blick erst danach per `tp` setzen, dann ohne Mausbewegung klicken.
 
+
+## Kompatibilität prüfen (Sodium, Iris, Distant Horizons; Teil 15a)
+
+- Jars für 26.3 über die Modrinth-API finden: `curl -s "https://api.modrinth.com/v2/project/<sodium|iris|distanthorizons>/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%2226.3%22%5D"`
+  (`files[0].url`), nach `run/client/mods/` (DH auch nach `run/server/mods/`: erzeugt dann LODs am Server, prüft
+  unsere Dichtefunktionen in fremden Threads). `runClient`/`runServer` laden diese Ordner mit.
+- Iris mit Shaderpack: Pack-Zip nach `run/client/shaderpacks/`, `run/client/config/iris.properties` mit
+  `enableShaders=true` und `shaderPack=<datei>.zip`. Die Fehler „Unknown variable BIOME_…“ beim Laden kommen vom
+  Pack, nicht von uns. llvmpipe schafft Complementary, aber langsam (≈ 30 s bis zum Bild).
+- Mixin-Konflikte stehen im Client-Log: `grep "MixinApplyError\|InvalidInjection\|Crash"`. DH ohne DH-Server meldet
+  `Payload distant_horizons:msg may not be sent` (harmlos).
+- `tp` per RCON, während der Spieler offline ist, wirkt nicht: er kommt an seiner letzten Stelle wieder. `fill`/`setblock`
+  per RCON brauchen geladene Chunks („That position is not loaded“): erst den Spieler hinbringen.
+- Shift-Klick: `xdotool keydown shift; xdotool click 3; xdotool keyup shift`. Ziel per `tp Dev x y z <yaw> <pitch>`
+  nah heran (≈ 1–2 Blöcke), `tp … facing` trifft flache Modelle (Steuerstand) oft nicht.

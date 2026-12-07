@@ -19,6 +19,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -53,7 +56,12 @@ public final class Shipyard {
     private static final SimpleCommandExceptionType TOO_LARGE = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.too_large", 2 * MAX_REACH + 1));
     private static final Dynamic3CommandExceptionType BLOCKED = new Dynamic3CommandExceptionType(
             (x, y, z) -> Component.translatable("commands.spacers.ship.blocked", x, y, z));
+    private static final Dynamic3CommandExceptionType PROTECTED = new Dynamic3CommandExceptionType(
+            (x, y, z) -> Component.translatable("commands.spacers.ship.protected", x, y, z));
     static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(id -> Component.translatable("commands.spacers.ship.unknown", id));
+
+    /** Natural ground: a ship assembled from its cockpit stops at these blocks instead of taking the terrain along. */
+    public static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "terrain"));
 
     private Shipyard() {}
 
@@ -102,6 +110,15 @@ public final class Shipyard {
 
     /** Collects the blocks face-connected to {@code start}, copies them into a free plot and removes them from the world. */
     public static Ship assemble(ServerLevel level, BlockPos start) throws CommandSyntaxException {
+        return assemble(level, start, null);
+    }
+
+    /**
+     * As {@link #assemble(ServerLevel, BlockPos)}; for a {@code player} blocks tagged {@link #TERRAIN} stay in the world
+     * and every block must pass {@code mayInteract} (spawn protection), else nothing moves.
+     */
+    // shortcut: claim mods that guard only through break events are not asked; fire BlockEvent.BreakEvent if one needs it
+    public static Ship assemble(ServerLevel level, BlockPos start, @Nullable Player player) throws CommandSyntaxException {
         if (!collectable(level, start, level.getBlockState(start))) throw NO_BLOCK.create();
         Set<BlockPos> blocks = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -111,12 +128,15 @@ public final class Shipyard {
             BlockPos pos = queue.poll();
             for (Direction d : Direction.values()) {
                 BlockPos n = pos.relative(d);
-                if (blocks.contains(n) || !collectable(level, n, level.getBlockState(n))) continue;
+                BlockState state = level.getBlockState(n);
+                if (blocks.contains(n) || !collectable(level, n, state) || player != null && state.is(TERRAIN)) continue;
                 if (blocks.size() >= MAX_BLOCKS) throw TOO_MANY.create();
                 blocks.add(n);
                 queue.add(n);
             }
         }
+
+        if (player != null) for (BlockPos p : blocks) if (!level.mayInteract(player, p)) throw PROTECTED.create(p.getX(), p.getY(), p.getZ());
 
         BlockPos min = start, max = start;
         for (BlockPos p : blocks) {
