@@ -1078,7 +1078,7 @@ def _mix(a, b, t):
 # dark gunmetal body in clean bevelled plates with rivets and no grain, round parts as stepped cross profiles, steel
 # pipes with copper flanges, safety yellow only on moving parts, railings and hazard edges, grated decks, and light
 # only from screens, LEDs and fire.
-MACHINES = ("pumpjack", "refinery", "seismic_station")
+MACHINES = ("pumpjack", "refinery", "seismic_station", "gantry")
 GUN = ("3d434b", "5a616b", "2a2e34")
 STEEL = ("7d858f", "a2a9b2", "5a6169")
 CHROME = ("b7bcc2", "dfe3e6", "8a8f95")
@@ -1284,6 +1284,51 @@ MOB_ANIMS["seismic_station"] = {"run": (2.0, {  # slow winch up 18 px, a fast dr
     "weight": {"position": {"0.0": [0, 0, 0], "1.4": [0, 18, 0], "1.6": [0, 18, 0], "1.72": [0, 0, 0], "1.8": [0, 1, 0], "1.88": [0, 0, 0], "2.0": [0, 0, 0]}},
     "cable": {"scale": {"0.0": [1, 1, 1], "1.4": [1, 0.33, 1], "1.6": [1, 0.33, 1], "1.72": [1, 1, 1], "1.8": [1, 0.96, 1], "1.88": [1, 1, 1], "2.0": [1, 1, 1]}}})}
 MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2), "seismic_station": (5, 1.5)})
+
+
+# Shipyard gantry (Teil 15c, 07.12.2026): the moving parts drawn by the gantry controller. Every bone is modelled
+# around its own origin and moved by the renderer: a bogie stands on a rail (origin = rail top centre, rail along z),
+# the leg truss starts at its foot plate (y 14); the trolley rides on the bridge (origin = top of the beam), the arm
+# hangs below the beam with the welding torch. The bridge itself is a row of gantry_truss block models.
+def _bogie():
+    return [
+        *_round("x", (3, -9), 6, -3, 6, DARK),                                       # wheels on the rail head
+        *_round("x", (3, 9), 6, -3, 6, DARK),
+        ([-7, 2, -14], [3, 7, 28], YELLOW, "stripes"),                               # side frames
+        ([4, 2, -14], [3, 7, 28], YELLOW, "stripes"),
+        ([-7, 9, -14], [14, 2, 28], YELLOW, None),                                   # deck
+        ([-8, 11, -8], [16, 3, 16], GUN, None),                                      # foot plate of the leg
+        ([7, 3, -6], [4, 7, 10], GUN, "vents"),                                      # travel motor
+        ([-3, 4, -16], [6, 4, 2], WEIGHT, None),                                     # buffers
+        ([-3, 4, 14], [6, 4, 2], WEIGHT, None),
+        ([4, 11, 10], [2, 2, 2], WEIGHT, "led")]                                     # warning light
+
+
+MOBS["gantry"] = {
+    "bogie_a": ([0, 0, 0], None, _bogie()),
+    "bogie_b": ([0, 0, 0], None, _bogie()),
+    "trolley": ([0, 0, 0], None, [
+        ([-10, 0, -9], [20, 3, 18], YELLOW, "stripes"),                              # carriage frame on the beam
+        ([-8, 3, -7], [16, 8, 14], GUN, "vents"),                                    # hoist housing
+        ([-4, 4, -8], [8, 5, 1], DARK, "screen"),
+        *_round("x", (14, 0), 6, -6, 12, STEEL),                                     # winch drum
+        ([-7, 11, -1], [1, 6, 2], GUN, None),                                        # drum bearings
+        ([6, 11, -1], [1, 6, 2], GUN, None),
+        ([6, 11, 4], [2, 2, 2], WEIGHT, "led")]),
+    "arm": ([0, -16, 0], "trolley", [
+        *_round("y", (0, 0), 6, -28, 12, STEEL),                                     # telescopic arm
+        *_round("y", (0, 0), 4, -40, 12, CHROME),
+        ([-4, -30, -4], [8, 2, 8], COPPER, None)]),                                  # collar
+    "torch": ([0, -40, 0], "arm", [
+        ([-3, -46, -3], [6, 6, 6], GUN, None),                                       # welding head
+        ([-1, -50, -1], [2, 4, 2], COPPER, None),                                    # nozzle
+        ([-1, -51, -1], [2, 1, 2], ("ffffff", "ffffff", "bff0ff"), "flame")]),       # arc
+}
+MOB_FOLDER["gantry"] = "block"
+MOB_ANIMS["gantry"] = {"run": (1.2, {  # the torch traces a seam while welding
+    "torch": {"rotation": {"0.0": [0, 0, -18], "0.6": [0, 0, 18], "1.2": [0, 0, -18]}},
+    "arm": {"position": {"0.0": [0, 0, 0], "0.3": [0, -2, 0], "0.6": [0, 0, 0], "0.9": [0, -2, 0], "1.2": [0, 0, 0]}}})}
+MOB_BOUNDS["gantry"] = (4, 1)
 
 
 def oil():
@@ -2274,6 +2319,51 @@ def heat_shield_machine():
         c.save(f"block/heat_shield_emitter_core_{name}")
 
 
+
+def gantry():
+    """Teil 15c: shipyard gantry blocks: rail (steel head over a bolted base), the bridge's truss piece (yellow lattice,
+    see-through) and the controller (console with the hull being welded on screen)."""
+    r = Tex(fill=GUN[0])  # rail head and web: polished top, dark sides
+    r.rect(0, 0, S - 1, 1, CHROME[1]).rect(0, 2, S - 1, 3, CHROME[0]).rect(0, S - 2, S - 1, S - 1, GUN[2])
+    for x in range(0, S, 8):
+        r.rect(x, 4, x, S - 3, GUN[2])
+    r.save("block/gantry_rail")
+    b = Tex().panel()  # rail base: bolted plate with hazard edges
+    for y in range(S):
+        for x in list(range(0, 3)) + list(range(S - 3, S)):
+            b.px(x, y, AMBER if (x + y) // 3 % 2 else "26282c")
+    for y in (6, 25):
+        b.rect(7, y, 8, y + 1, HI).rect(23, y, 24, y + 1, HI)
+    b.save("block/gantry_rail_base")
+    t = Tex(fill=None)  # truss: frame and an X brace, holes between
+    t.frame(0, 0, S - 1, S - 1, YELLOW[2]).frame(1, 1, S - 2, S - 2, YELLOW[0]).frame(2, 2, S - 3, S - 3, YELLOW[1])
+    for i in range(3, S - 3):
+        for d in (0, 1):
+            t.px(i, min(S - 4, i + d), YELLOW[0]).px(S - 1 - i, min(S - 4, i + d), YELLOW[0])
+    t.save("block/gantry_truss")
+    f = Tex().panel()  # controller front: hull outline being welded, progress bar, status lights
+    f.rect(4, 4, 27, 21, RECESS).rect(5, 5, 26, 20, DEEP)
+    f.rect(8, 14, 23, 15, "2fae68").rect(10, 11, 20, 13, "2fae68").rect(13, 8, 16, 10, "2fae68")  # hull
+    f.rect(6, 18, 25, 18, EDGE).rect(6, 18, 17, 18, AMBER)
+    f.px(20, 12, "fff2c0").px(19, 11, AMBER).px(21, 11, AMBER)  # spark
+    f.rect(5, 24, 26, 26, "26282c")
+    for x in range(5, 27):
+        if (x // 3) % 2:
+            f.rect(x, 24, x, 26, AMBER)
+    f.rect(23, 28, 24, 29, GREEN).rect(19, 28, 20, 29, RED)
+    f.save("block/gantry_controller_front")
+    s_ = Tex().panel()  # side: plate with a hazard band at the foot
+    for y in range(25, 29):
+        for x in range(3, S - 3):
+            s_.px(x, y, AMBER if (x + y) // 3 % 2 else "26282c")
+    s_.save("block/gantry_controller_side")
+    top = Tex().panel()  # top: two joysticks and buttons
+    for cx in (10, 21):
+        top.rect(cx - 3, 12, cx + 3, 18, EDGE).rect(cx - 1, 14, cx + 1, 16, "26282c").px(cx, 15, RED)
+    top.rect(7, 23, 9, 24, GREEN).rect(13, 23, 15, 24, AMBER).rect(19, 23, 21, 24, RED)
+    top.save("block/gantry_controller_top")
+
+
 if __name__ == "__main__":
     cockpit()
     nav_computer()
@@ -2301,3 +2391,4 @@ if __name__ == "__main__":
     jump_drive()
     heat_shield_machine()
     oil()
+    gantry()

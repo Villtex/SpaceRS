@@ -12,6 +12,8 @@
     "spacers:hematite_ore",
     "spacers:jump_drive",
     "spacers:heat_shield_controller",
-    "spacers:heat_shield_emitter"
+    "spacers:heat_shield_emitter",
+    "spacers:gantry",
+    "spacers:gantry_rail"
   ]
 }

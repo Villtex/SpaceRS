@@ -263,5 +263,14 @@
   "advancements.spacers.oil.description": "Get a bucket of crude oil",
   "message.spacers.ship_assembled": "Ship %s assembled: right-click the cockpit to take the helm",
   "message.spacers.ship_not_assembled": "Cannot assemble a ship: %s",
-  "commands.spacers.ship.protected": "Protected block at %s %s %s"
+  "commands.spacers.ship.protected": "Protected block at %s %s %s",
+  "block.spacers.gantry": "Shipyard Gantry Controller",
+  "block.spacers.gantry_rail": "Gantry Rail",
+  "block.spacers.gantry_truss": "Gantry Truss",
+  "message.spacers.use_gantry": "Ships are assembled by a shipyard gantry (sneak-click works in creative only)",
+  "message.spacers.gantry.no_rails": "Lay two parallel rows of gantry rails, one starting right behind the controller",
+  "message.spacers.gantry.no_cockpit": "No cockpit between the rails",
+  "message.spacers.gantry.started": "Welding %s blocks (%s FE)",
+  "message.spacers.gantry.working": "Welding: %s%% done, %s FE stored",
+  "message.spacers.gantry.no_power": "Out of power at %s%% (%s FE stored)"
 }

@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 
@@ -110,16 +111,27 @@ public final class Shipyard {
 
     /** Collects the blocks face-connected to {@code start}, copies them into a free plot and removes them from the world. */
     public static Ship assemble(ServerLevel level, BlockPos start) throws CommandSyntaxException {
-        return assemble(level, start, null);
+        return assemble(level, collect(level, start, null, null));
     }
 
     /**
      * As {@link #assemble(ServerLevel, BlockPos)}; for a {@code player} blocks tagged {@link #TERRAIN} stay in the world
      * and every block must pass {@code mayInteract} (spawn protection), else nothing moves.
      */
-    // shortcut: claim mods that guard only through break events are not asked; fire BlockEvent.BreakEvent if one needs it
     public static Ship assemble(ServerLevel level, BlockPos start, @Nullable Player player) throws CommandSyntaxException {
+        return assemble(level, collect(level, start, player, null));
+    }
+
+    /**
+     * The blocks face-connected to {@code start} that would make a ship, checked against the limits. With a
+     * {@code player} or an {@code area} (shipyard gantry: only blocks inside it) blocks tagged {@link #TERRAIN} are left
+     * out; with a player every block must pass {@code mayInteract} (spawn protection).
+     */
+    // shortcut: claim mods that guard only through break events are not asked; fire BlockEvent.BreakEvent if one needs it
+    public static Set<BlockPos> collect(ServerLevel level, BlockPos start, @Nullable Player player, @Nullable BoundingBox area)
+            throws CommandSyntaxException {
         if (!collectable(level, start, level.getBlockState(start))) throw NO_BLOCK.create();
+        boolean keepTerrain = player != null || area != null;
         Set<BlockPos> blocks = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         blocks.add(start.immutable());
@@ -128,8 +140,9 @@ public final class Shipyard {
             BlockPos pos = queue.poll();
             for (Direction d : Direction.values()) {
                 BlockPos n = pos.relative(d);
+                if (blocks.contains(n) || area != null && !area.isInside(n)) continue;
                 BlockState state = level.getBlockState(n);
-                if (blocks.contains(n) || !collectable(level, n, state) || player != null && state.is(TERRAIN)) continue;
+                if (!collectable(level, n, state) || keepTerrain && state.is(TERRAIN)) continue;
                 if (blocks.size() >= MAX_BLOCKS) throw TOO_MANY.create();
                 blocks.add(n);
                 queue.add(n);
@@ -137,16 +150,30 @@ public final class Shipyard {
         }
 
         if (player != null) for (BlockPos p : blocks) if (!level.mayInteract(player, p)) throw PROTECTED.create(p.getX(), p.getY(), p.getZ());
+        BlockPos center = center(blocks);
+        for (BlockPos p : blocks)
+            if (Math.abs(p.getX() - center.getX()) > MAX_REACH || Math.abs(p.getZ() - center.getZ()) > MAX_REACH) throw TOO_LARGE.create();
+        return blocks;
+    }
 
-        BlockPos min = start, max = start;
+    /** Middle of the bounding box of {@code blocks}: the ship's anchor. */
+    private static BlockPos center(Set<BlockPos> blocks) {
+        BlockPos min = blocks.iterator().next(), max = min;
         for (BlockPos p : blocks) {
             min = BlockPos.min(min, p);
             max = BlockPos.max(max, p);
         }
-        BlockPos center = new BlockPos((min.getX() + max.getX()) >> 1, (min.getY() + max.getY()) >> 1, (min.getZ() + max.getZ()) >> 1);
-        if (max.getX() - center.getX() > MAX_REACH || center.getX() - min.getX() > MAX_REACH
-                || max.getZ() - center.getZ() > MAX_REACH || center.getZ() - min.getZ() > MAX_REACH) throw TOO_LARGE.create();
+        return new BlockPos((min.getX() + max.getX()) >> 1, (min.getY() + max.getY()) >> 1, (min.getZ() + max.getZ()) >> 1);
+    }
 
+    /** Copies {@link #collect collected} blocks into a free plot and removes them from the world. */
+    public static Ship assemble(ServerLevel level, Set<BlockPos> blocks) {
+        BlockPos min = blocks.iterator().next(), max = min;
+        for (BlockPos p : blocks) {
+            min = BlockPos.min(min, p);
+            max = BlockPos.max(max, p);
+        }
+        BlockPos center = center(blocks);
         ShipyardData data = ShipyardData.get(level);
         int plot = data.freePlot();
         BlockPos anchor = new BlockPos(YARD + plot * PLOT_SPACING, center.getY(), YARD);

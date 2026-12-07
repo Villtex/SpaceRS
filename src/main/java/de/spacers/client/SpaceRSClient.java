@@ -72,6 +72,7 @@ public class SpaceRSClient {
             e.registerBlockEntityRenderer(Content.PUMPJACK_BE.get(), ctx -> rig(ctx, Content.PUMPJACK_BE.get()));
             e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
             e.registerBlockEntityRenderer(Content.SEISMIC_STATION_BE.get(), ctx -> rig(ctx, Content.SEISMIC_STATION_BE.get()));
+            e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
             // the wisp glows, the wraith is half see-through dust
             e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
                 @Override

@@ -56,6 +56,11 @@ public class CockpitBlock extends HorizontalDirectionalBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isPassenger()) return InteractionResult.PASS;
         if (player.isShiftKeyDown() && level instanceof ServerLevel server && Shipyard.shipAt(server, pos.getX() + 0.5, pos.getZ() + 0.5) == null) {
+            // survival: ships are assembled by a shipyard gantry (docs/ENTWURF.md 12, 07.12.2026)
+            if (!player.isCreative()) {
+                player.sendOverlayMessage(Component.translatable("message.spacers.use_gantry"));
+                return InteractionResult.SUCCESS;
+            }
             try {
                 Ship ship = Shipyard.assemble(server, pos, player);
                 player.sendOverlayMessage(Component.translatable("message.spacers.ship_assembled", ship.plot()));

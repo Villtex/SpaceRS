@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "spacers:block/gantry_rail"
+    },
+    "axis=x": {
+      "model": "spacers:block/gantry_rail",
+      "y": 90
+    }
+  }
+}

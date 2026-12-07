@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "spacers:machine_casing",
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone",
+    "L": "minecraft:lightning_rod"
+  },
+  "pattern": [
+    "GLG",
+    "RCR",
+    "III"
+  ],
+  "result": {
+    "id": "spacers:gantry"
+  }
+}

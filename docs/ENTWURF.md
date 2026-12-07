@@ -572,3 +572,8 @@ gebaut wird; korrigierbar.
   Strahlen und Nebel. Deshalb schaltet SpaceRS in Welten ohne Luft (Mond, Systemraum: `air_density` 0) die Shader ab
   (`mixin/IrisMixin`, nur wenn Iris geladen ist), außer das Pack ordnet die Dimension in seiner `dimension.properties`
   selbst zu. Mars (dünne Luft) behält den Overworld-Teil des Packs.
+- **07.12.2026, Werftportal statt Shift-Klick** (Nutzer, Teil 15c): Im Überleben setzt ein **Werftportal** das Schiff
+  zusammen: zwei parallele Reihen Portalschienen beliebiger Länge, an einem Schienenanfang die Portalsteuerung. Eine
+  Kranbrücke mit Laufkatze fährt das Schiff Scheibe für Scheibe ab (Schweißfunken, Geräusche), Dauer nach Blockzahl,
+  Strom je Block über das FE-System; ohne Strom bleibt sie stehen. Am Ende wird das Schiff in einem Tick umgesetzt
+  wie bisher. Shift + Rechtsklick auf den Steuerstand nur noch im Kreativmodus, der Befehl bleibt.

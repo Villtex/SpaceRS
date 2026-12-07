@@ -263,5 +263,14 @@
   "advancements.spacers.oil.description": "Fülle einen Eimer mit Rohöl",
   "message.spacers.ship_assembled": "Schiff %s zusammengesetzt: Rechtsklick auf den Steuerstand, um es zu fliegen",
   "message.spacers.ship_not_assembled": "Kein Schiff möglich: %s",
-  "commands.spacers.ship.protected": "Geschützter Block bei %s %s %s"
+  "commands.spacers.ship.protected": "Geschützter Block bei %s %s %s",
+  "block.spacers.gantry": "Werftportal-Steuerung",
+  "block.spacers.gantry_rail": "Portalschiene",
+  "block.spacers.gantry_truss": "Portalgitter",
+  "message.spacers.use_gantry": "Schiffe setzt ein Werftportal zusammen (Schleichen + Klick nur im Kreativmodus)",
+  "message.spacers.gantry.no_rails": "Lege zwei parallele Reihen Portalschienen, eine direkt hinter der Steuerung beginnend",
+  "message.spacers.gantry.no_cockpit": "Kein Steuerstand zwischen den Schienen",
+  "message.spacers.gantry.started": "Schweiße %s Blöcke (%s FE)",
+  "message.spacers.gantry.working": "Schweißen: %s %% fertig, %s FE gespeichert",
+  "message.spacers.gantry.no_power": "Kein Strom bei %s %% (%s FE gespeichert)"
 }

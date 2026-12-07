@@ -37,6 +37,8 @@
     "spacers:pumpjack",
     "spacers:refinery",
     "spacers:generator",
-    "spacers:seismic_station"
+    "spacers:seismic_station",
+    "spacers:gantry",
+    "spacers:gantry_rail"
   ]
 }
