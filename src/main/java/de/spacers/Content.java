@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import de.spacers.life.OxygenGeneratorBlock;
 import de.spacers.life.OxygenGeneratorBlockEntity;
@@ -111,6 +112,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -132,6 +134,7 @@ public final class Content {
     private static final DeferredRegister<MapCodec<? extends PlacementModifier>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, SpaceRS.MODID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SpaceRS.MODID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, SpaceRS.MODID);
@@ -290,6 +293,13 @@ public final class Content {
 
     public static final DeferredItem<OxygenTankItem> OXYGEN_TANK = ITEMS.registerItem("oxygen_tank",
             p -> new OxygenTankItem(p.stacksTo(1).component(OXYGEN.get(), SpaceSuitItem.CAPACITY)));
+
+    /** The player's oxygen bottle slots (inventory tab, {@link de.spacers.life.TankMenu}). */
+    public static final Supplier<AttachmentType<de.spacers.life.TankSlots>> TANKS = ATTACHMENTS.register("tanks",
+            () -> AttachmentType.builder(de.spacers.life.TankSlots::new).serialize(de.spacers.life.TankSlots.SERIALIZER)
+                    .copyOnDeath().sync(de.spacers.life.TankSlots.STREAM_CODEC).build());
+    public static final DeferredHolder<MenuType<?>, MenuType<de.spacers.life.TankMenu>> TANK_MENU = MENUS.register("tanks",
+            () -> new MenuType<>(de.spacers.life.TankMenu::new, FeatureFlags.VANILLA_SET));
 
     private static DeferredItem<SpaceSuitItem> suit(String name, ArmorType type) {
         return ITEMS.registerItem(name, p -> new SpaceSuitItem(p.humanoidArmor(SpaceSuitItem.MATERIAL, type)));
@@ -562,6 +572,7 @@ public final class Content {
         FLUIDS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         MENUS.register(modBus);
+        ATTACHMENTS.register(modBus);
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
         FEATURE_TYPES.register(modBus);

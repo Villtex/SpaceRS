@@ -100,7 +100,10 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
-        modBus.addListener((RegisterMenuScreensEvent e) -> e.register(Content.NAV_MENU.get(), NavScreen::new));
+        modBus.addListener((RegisterMenuScreensEvent e) -> {
+            e.register(Content.NAV_MENU.get(), NavScreen::new);
+            e.register(Content.TANK_MENU.get(), TankScreen::new);
+        });
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
             e.register(ShipHud.ASSIST);
@@ -140,6 +143,7 @@ public class SpaceRSClient {
             ShieldFx.tick();
             GantryHologram.tick();
         });
+        NeoForge.EVENT_BUS.addListener(TankScreen::onInit);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fog);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {

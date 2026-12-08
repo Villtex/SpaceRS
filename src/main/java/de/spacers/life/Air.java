@@ -57,7 +57,10 @@ public final class Air {
                 if (oxygen < SpaceSuitItem.CAPACITY) tank.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, oxygen + SpaceSuitItem.REFILL));
                 else {
                     ItemStack bottle = bottle(living, false);
-                    if (bottle != null) bottle.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, bottle.getOrDefault(Content.OXYGEN.get(), 0) + SpaceSuitItem.REFILL));
+                    if (bottle != null) {
+                        bottle.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, bottle.getOrDefault(Content.OXYGEN.get(), 0) + SpaceSuitItem.REFILL));
+                        TankSlots.of((Player) living).setChanged();
+                    }
                 }
             }
             return;
@@ -65,7 +68,10 @@ public final class Air {
         if (oxygen >= 0 && SpaceSuitItem.isWornFully(living)) {
             ItemStack from = oxygen > 0 ? tank : bottle(living, true);
             if (from != null) {
-                if (second) from.set(Content.OXYGEN.get(), from.getOrDefault(Content.OXYGEN.get(), 1) - 1);
+                if (second) {
+                    from.set(Content.OXYGEN.get(), from.getOrDefault(Content.OXYGEN.get(), 1) - 1);
+                    if (from != tank) TankSlots.of((Player) living).setChanged();
+                }
                 return;
             }
         }
@@ -73,10 +79,10 @@ public final class Air {
         e.setConsumeAirAmount(VACUUM_LOSS);
     }
 
-    /** A player's first oxygen bottle with oxygen left ({@code full}) or room left; null for none or a non-player. */
+    /** The first bottle in a player's {@link TankSlots} with oxygen left ({@code full}) or room left; null for none or a non-player. */
     private static @Nullable ItemStack bottle(LivingEntity living, boolean full) {
         if (!(living instanceof Player player)) return null;
-        for (ItemStack s : player.getInventory()) {
+        for (ItemStack s : TankSlots.of(player)) {
             if (!s.is(Content.OXYGEN_TANK.get())) continue;
             int o = s.getOrDefault(Content.OXYGEN.get(), 0);
             if (full ? o > 0 : o < SpaceSuitItem.CAPACITY) return s;

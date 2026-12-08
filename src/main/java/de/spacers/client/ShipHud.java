@@ -284,7 +284,7 @@ public final class ShipHud {
         Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         if (suit == null) return;
         int oxygen = suit, capacity = SpaceSuitItem.CAPACITY;
-        for (ItemStack s : mc.player.getInventory())
+        for (ItemStack s : de.spacers.life.TankSlots.of(mc.player))
             if (s.is(Content.OXYGEN_TANK.get())) {
                 oxygen += s.getOrDefault(Content.OXYGEN.get(), 0);
                 capacity += SpaceSuitItem.CAPACITY;

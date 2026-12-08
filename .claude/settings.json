@@ -1,14 +1,10 @@
 {
-  "extraKnownMarketplaces": {
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "ponytail@ponytail": true
+  "permissions": {
+    "allow": [
+      "Bash(npm install @mcdxai/minecraft-dev-mcp*)",
+      "Bash(npx @mcdxai/minecraft-dev-mcp*)",
+      "Bash(python3 tools/rcon.py *)"
+    ]
   },
   "hooks": {
     "SessionStart": [
@@ -67,11 +63,15 @@
       }
     ]
   },
-  "permissions": {
-    "allow": [
-      "Bash(npm install @mcdxai/minecraft-dev-mcp*)",
-      "Bash(npx @mcdxai/minecraft-dev-mcp*)",
-      "Bash(python3 tools/rcon.py *)"
-    ]
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
   }
 }

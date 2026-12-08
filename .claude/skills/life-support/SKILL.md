@@ -61,8 +61,15 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
 ## Sauerstoffflasche (Teil 12c)
 
 - `life/OxygenTankItem` mit Komponente `spacers:oxygen` (600, stapelt 1). `Air.onBreathe`: ist der Anzug leer, wird die
-  erste Flasche mit Inhalt im Spieler-Inventar verbraucht; in Luft füllt sich erst der Anzug, dann eine Flasche (+10/s).
-  Nur Spieler (Mobs haben kein Inventar). Anzeige (`ShipHud.renderOxygen`) zählt Anzug + Flaschen.
+  erste Flasche mit Inhalt in den **Flaschen-Slots** (`life/TankSlots`) verbraucht; in Luft füllt sich erst der Anzug,
+  dann eine Flasche (+10/s). Nur Spieler. Anzeige (`ShipHud.renderOxygen`) zählt Anzug + Flaschen-Slots.
+- Flaschen-Slots (08.12.2026): Spieler-Attachment `Content.TANKS` = `TankSlots extends SimpleContainer(2)`, Serializer
+  mit Holder, `copyOnDeath`, `.sync(StreamCodec)`; `setChanged()` ruft `syncData` – nach jeder Änderung an einem
+  Flaschen-Stack (Komponente setzen) `TankSlots.of(p).setChanged()` aufrufen, sonst stimmt das HUD nicht. Tod:
+  `LivingDropsEvent` hängt die Flaschen an die Drops (außer `keepInventory`). GUI: `life/TankMenu` (Öffnen per
+  Payload `TankMenu.Open` nur aus dem leeren Inventar), `client/TankScreen` mit Reitern (auch in `InventoryScreen`
+  über `ScreenEvent.Init.Post`; Lage je Bild aus `getLeftPos()`, weil das Rezeptbuch das Panel verschiebt).
+  Prüfen: `item replace entity Dev armor.chest with spacers:space_suit`, Flasche geben, Reiter anklicken.
 - Prüfen per RCON mit Spieler im Client: `item replace entity Dev armor.chest with spacers:space_suit[spacers:oxygen=0]`,
   `give Dev spacers:oxygen_tank`, `data get entity Dev Inventory` zweimal im Abstand.
 

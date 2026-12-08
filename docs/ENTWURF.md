@@ -590,3 +590,9 @@ gebaut wird; korrigierbar.
   ohnehin neu gesammelt). Nutzer danach: weniger ganze Sätze → Zeilen mit Bezeichnung links und Wert rechts, Balken für
   Schub/Gewicht (Strich bei 1) und Strom, kurze Warnungen als rote Plaketten (wenig Strom gelb, sonst grün „Bereit“),
   Farblegende unter dem Hologramm.
+- **Sauerstoff-Reiter im Inventar (08.12.2026, Nutzerwunsch „wie Galacticraft“):** Über dem Überlebens-Inventar zwei
+  Reiter (Inventar, Sauerstoff). Der Sauerstoff-Reiter zeigt den Spieler, zwei Flaschen-Slots mit Füllanzeige und den
+  Sauerstoff von Anzug und Flaschen, darunter das normale Inventar. Selbst festgelegt: Die Flaschen liegen in einem
+  Spieler-Attachment (`spacers:tanks`, an den Spieler synchronisiert); `Air` nutzt und füllt **nur noch Flaschen in
+  diesen Slots**, nicht mehr im ganzen Inventar (wie Galacticraft). Beim Tod fallen sie wie das Inventar
+  (`keepInventory` behält sie). Anzug bleibt in den Rüstungsslots; im Kreativ-Inventar kein Reiter.

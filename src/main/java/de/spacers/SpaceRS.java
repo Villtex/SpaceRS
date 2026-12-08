@@ -54,6 +54,7 @@ public class SpaceRS {
                 .playToClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC)
                 .playToClient(de.spacers.ship.EnginePayload.TYPE, de.spacers.ship.EnginePayload.CODEC)
                 .playToClient(de.spacers.oil.SurveyPayload.TYPE, de.spacers.oil.SurveyPayload.CODEC)
+                .playToServer(de.spacers.life.TankMenu.Open.TYPE, de.spacers.life.TankMenu.Open.CODEC, de.spacers.life.TankMenu.Open::handle)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)
                 .playToServer(SteerPayload.TYPE, SteerPayload.CODEC, SteerPayload::handle)
                 .playToServer(de.spacers.ship.GantryStartPayload.TYPE, de.spacers.ship.GantryStartPayload.CODEC, de.spacers.ship.GantryStartPayload::handle));
@@ -68,6 +69,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(LowGravity::onJoin);
         NeoForge.EVENT_BUS.addListener(Air::onBreathe);
         NeoForge.EVENT_BUS.addListener(Air::onDrown);
+        NeoForge.EVENT_BUS.addListener(de.spacers.life.TankSlots::onDrops);
         NeoForge.EVENT_BUS.addListener(Heat::onBreathe);
         NeoForge.EVENT_BUS.addListener(Mars::pourWater);
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
