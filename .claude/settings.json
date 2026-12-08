@@ -1,10 +1,14 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(npm install @mcdxai/minecraft-dev-mcp*)",
-      "Bash(npx @mcdxai/minecraft-dev-mcp*)",
-      "Bash(python3 tools/rcon.py *)"
-    ]
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
   },
   "hooks": {
     "SessionStart": [
@@ -63,15 +67,11 @@
       }
     ]
   },
-  "enabledPlugins": {
-    "ponytail@ponytail": true
-  },
-  "extraKnownMarketplaces": {
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
-      }
-    }
+  "permissions": {
+    "allow": [
+      "Bash(npm install @mcdxai/minecraft-dev-mcp*)",
+      "Bash(npx @mcdxai/minecraft-dev-mcp*)",
+      "Bash(python3 tools/rcon.py *)"
+    ]
   }
 }
