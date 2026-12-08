@@ -69,7 +69,7 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   `LivingDropsEvent` hängt die Flaschen an die Drops (außer `keepInventory`). GUI: `life/TankMenu` (Öffnen per
   Payload `TankMenu.Open` nur aus dem leeren Inventar), `client/TankScreen` mit Reitern (auch in `InventoryScreen`
   über `ScreenEvent.Init.Post`; Lage je Bild aus `getLeftPos()`, weil das Rezeptbuch das Panel verschiebt).
-  Prüfen: `item replace entity Dev armor.chest with spacers:space_suit`, Flasche geben, Reiter anklicken.
+  Geprüft 08.12.2026 im Testclient: Shift-Klick in die Slots, Verbrauch im Vakuum, Nachfüllen in Luft, Drop beim Tod (`data get entity Dev neoforge:attachments`).
 - Prüfen per RCON mit Spieler im Client: `item replace entity Dev armor.chest with spacers:space_suit[spacers:oxygen=0]`,
   `give Dev spacers:oxygen_tank`, `data get entity Dev Inventory` zweimal im Abstand.
 

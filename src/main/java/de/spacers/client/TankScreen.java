@@ -31,7 +31,6 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             TEXT = 0xFFDDDDE0, MUTED = 0xFF8E8E96, GREEN = 0xFF46C46A, AMBER = 0xFFE8A33D, RED = 0xFFE05A5A, OXYGEN = 0xFF7BD4FF;
     /** Vanilla inventory face, for the tabs over the vanilla screen. */
     private static final int VANILLA = 0xFFC6C6C6, VANILLA_DARK = 0xFF8B8B8B;
-    private static final int GAUGE_Y = 44, GAUGE_H = 26;
 
     public TankScreen(TankMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, 176, 166);
@@ -61,16 +60,15 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         g.fill(x + 1, y + 1, x + imageWidth - 1, y + 2, HI);
         for (Slot s : menu.slots) well(g, x + s.x - 1, y + s.y - 1, 18, 18);
         // the player, as in the vanilla inventory
-        well(g, x + 8, y + 16, 52, 58);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 9, y + 17, x + 59, y + 73, 25, 0.0625f, mx, my, minecraft.player);
+        well(g, x + 8, y + 16, 54, 54);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 9, y + 17, x + 61, y + 69, 23, 0.0625f, mx, my, minecraft.player);
         // a gauge under each bottle slot
         for (int i = 0; i < TankSlots.SIZE; i++) {
-            int gx = x + TankMenu.TANK_X + i * TankMenu.TANK_GAP + 4, gy = y + GAUGE_Y;
+            int gx = x + TankMenu.TANK_X + i * TankMenu.TANK_GAP, gy = y + TankMenu.TANK_Y + 19;
             ItemStack s = menu.slots.get(i).getItem();
-            well(g, gx - 1, gy - 1, 10, GAUGE_H + 2);
-            if (s.isEmpty()) continue;
-            int h = Mth.ceil(GAUGE_H * s.getOrDefault(Content.OXYGEN.get(), 0) / (float) SpaceSuitItem.CAPACITY);
-            g.fill(gx, gy + GAUGE_H - h, gx + 8, gy + GAUGE_H, OXYGEN);
+            well(g, gx - 1, gy, 18, 5);
+            if (!s.isEmpty())
+                g.fill(gx, gy + 1, gx + Mth.ceil(16 * s.getOrDefault(Content.OXYGEN.get(), 0) / (float) SpaceSuitItem.CAPACITY), gy + 4, OXYGEN);
         }
     }
 
@@ -83,21 +81,24 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
         g.text(font, title, titleLabelX, titleLabelY, TEXT, false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MUTED, false);
-        // the suit and all of it together, right of the bottles
-        int cx = TankMenu.TANK_X + TankSlots.SIZE * TankMenu.TANK_GAP, right = imageWidth - 8;
+        // the suit and all of it together, under the bottles
+        int cx = TankMenu.TANK_X, right = imageWidth - 8;
         Integer suit = minecraft.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         int total = suit == null ? 0 : suit;
         for (int i = 0; i < TankSlots.SIZE; i++) total += menu.slots.get(i).getItem().getOrDefault(Content.OXYGEN.get(), 0);
         boolean worn = SpaceSuitItem.isWornFully(minecraft.player);
-        line(g, cx, right, 24, "gui.spacers.suit", suit == null ? "–" : time(suit), suit == null ? MUTED : TEXT);
-        line(g, cx, right, 36, "gui.spacers.oxygen_total", time(total), total == 0 ? RED : total < 120 ? AMBER : GREEN);
+        line(g, cx, right, 44, "gui.spacers.suit", suit == null ? "–" : time(suit), suit == null ? MUTED : TEXT);
+        line(g, cx, right, 54, "gui.spacers.oxygen_total", time(total), total == 0 ? RED : total < 120 ? AMBER : GREEN);
+        // sealed or open, as a badge right of the bottles
         Component state = Component.translatable(worn ? "gui.spacers.suit_sealed" : "hud.spacers.suit_open");
-        g.text(font, state, right - font.width(state), 52, worn ? GREEN : AMBER, false);
+        int bx = right - font.width(state) - 4, by = TankMenu.TANK_Y + 4;
+        g.fill(bx, by, right, by + 11, worn ? GREEN : AMBER);
+        g.text(font, state, bx + 2, by + 2, 0xFF14171D, false);
     }
 
     private void line(GuiGraphicsExtractor g, int x, int right, int y, String label, String value, int color) {
         g.text(font, Component.translatable(label), x, y, MUTED, false);
-        g.text(font, value, right - font.width(value), y + 10, color, false);
+        g.text(font, value, right - font.width(value), y, color, false);
     }
 
     private static String time(int seconds) {
