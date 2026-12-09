@@ -1,7 +1,7 @@
 # Steckbrief: Deimos
 
 Status: **Entwurf zur Freigabe** (09.12.2026, Teil 13d). Bisher freigegeben nur als sichtbarer Körper (Nutzer,
-04.12.2026, Teil 9). Entscheidungen 1–4 gelten wie bei [Phobos](phobos.md).
+04.12.2026, Teil 9). Entscheidungen 1–4 gelten wie bei [Phobos](phobos.md) (1/20 g, keine neue Stufe).
 
 Deimos ist der äußere, kleinere Marsmond: glatter als Phobos, die Krater fast zugeschüttet mit dickem Staub, ein
 ruhiger, flacher Ort. Er teilt Blöcke, Regeln und Code mit Phobos; neu sind nur Gelände und Himmel. Gut als ruhiger
@@ -34,8 +34,8 @@ Mars am Himmel ≈ 16° breit, Temperatur ähnlich Phobos.
 
 | | |
 |---|---|
-| Rohstoffe | wenig Kohlechondrit; viel Staub als Baumaterial |
+| Rohstoffe | wenig Kohlechondrit (gibt Kohle); viel Staub als Baumaterial |
 | Gefahren | Vakuum, Kälte bei Nacht |
-| Kreaturen | wie Phobos (Entscheidung 3) |
-| Bauwerke | keine eigenen (Vorschlag); ein Sondenwrack kann auch hier liegen, falls Entscheidung 4 es vorsieht |
+| Kreaturen | wie Phobos ([`phobos-kreaturen.md`](phobos-kreaturen.md)) |
+| Bauwerke | kein Monolith; Sondenwracks auch hier (selten) |
 | Rolle im Fortschritt | Nebenziel: flacher, ruhiger Bauplatz; kein eigener Rohstoff |
