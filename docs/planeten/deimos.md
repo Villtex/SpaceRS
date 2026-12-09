@@ -1,7 +1,6 @@
 # Steckbrief: Deimos
 
-Status: **Entwurf zur Freigabe** (09.12.2026, Teil 13d). Bisher freigegeben nur als sichtbarer Körper (Nutzer,
-04.12.2026, Teil 9). Entscheidungen 1–4 gelten wie bei [Phobos](phobos.md) (1/20 g, keine neue Stufe).
+Status: **freigegeben** (Nutzer, 09.12.2026, Teil 13d). Entscheidungen 1–4 gelten wie bei [Phobos](phobos.md) (1/20 g, keine neue Stufe).
 
 Deimos ist der äußere, kleinere Marsmond: glatter als Phobos, die Krater fast zugeschüttet mit dickem Staub, ein
 ruhiger, flacher Ort. Er teilt Blöcke, Regeln und Code mit Phobos; neu sind nur Gelände und Himmel. Gut als ruhiger

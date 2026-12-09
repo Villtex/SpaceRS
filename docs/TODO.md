@@ -274,7 +274,8 @@ Nach Thema; erledigte Punkte löschen.
   eine Textur mit Maske und einen eigenen Renderer (`getRenderType` plus `AutoGlowingGeoLayer#getTextureResource`).
 - Koloss: ganzer Kampf im Überleben ohne Befehle nicht durchgespielt (Phasen am Testclient per `data merge` gesetzt);
   Balance (300 Leben, Fontänen 8 Schaden, Stampfen 5) offen.
-- Magmakern ist nur ein Item; sein Rezept kommt mit dem nächsten Planeten (wie beim Olivin).
+- Magmakern ist nur ein Item; sein Rezept kommt mit einem späteren Körper (wie beim Olivin). Phobos/Deimos bringen
+  keine neue Stufe (Nutzer, 09.12.2026).
 - Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
   `swingForAttack` beim Angriff schnappen nicht.
 

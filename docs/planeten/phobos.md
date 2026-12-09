@@ -1,12 +1,12 @@
 # Steckbrief: Phobos
 
-Status: **Entwurf zur Freigabe** (09.12.2026, Teil 13d). Entscheidungen 1–4 getroffen (Nutzer, 09.12.2026, unten);
-offen ist nur noch die Kreatur ([`phobos-kreaturen.md`](phobos-kreaturen.md)).
+Status: **freigegeben** (Nutzer, 09.12.2026, Teil 13d; Entscheidungen unten). Kreaturen: [`phobos-kreaturen.md`](phobos-kreaturen.md)
+(freigegeben 09.12.2026: Brockenroller, Staubspringer, Leuchtfalter).
 
 Phobos ist der innere Marsmond und der dritte landbare Körper: ein dunkler, zerfurchter Felsbrocken fast ohne
 Schwerkraft, über dem der Mars riesig am Himmel hängt. Er ist klein genug, um ihn in einer Viertelstunde zu Fuß zu
 umrunden. Er bringt **keine neue Stufe** (Entscheidung 2): ein Ausflugsziel
-mit eigenem Gelände, Himmel, einer Kreatur und zwei Bauwerken. Deimos ([`deimos.md`](deimos.md)) teilt Blöcke, Regeln und Code mit Phobos.
+mit eigenem Gelände, Himmel, drei Kreaturen und zwei Bauwerken. Deimos ([`deimos.md`](deimos.md)) teilt Blöcke, Regeln und Code mit Phobos.
 
 Echte Werte zum Vergleich: 27 × 22 × 18 km, Schwerkraft 0,0057 m/s² (1/1.700 g), Fluchtgeschwindigkeit 11 m/s,
 Umlauf 7,7 h, gebunden (zeigt dem Mars immer dieselbe Seite), Krater Stickney 9 km (ein Drittel des Mondes), lange
@@ -54,7 +54,7 @@ vorhandenen Kraterfunktion (`spacers:craters`).
 |---|---|
 | Rohstoffe | **Kohlechondrit** im Phobosgestein (Spitzhacke) gibt Kohle (Vanilla, keine neue Stufe); sonst nur Bausteine. Wasser gibt es keins: wer tanken will, bringt Wasser vom Mars mit |
 | Gefahren | Vakuum, Kälte bei Nacht, langes Fallen in Stickney (bei wenig Schwerkraft harmlos, aber man kommt schwer wieder heraus), Rückseite ohne Marslicht in der Nacht stockdunkel |
-| Kreaturen | eine Art, Entwurf [`phobos-kreaturen.md`](phobos-kreaturen.md) (Entscheidung 3) |
+| Kreaturen | Brockenroller, Staubspringer, Leuchtfalter ([`phobos-kreaturen.md`](phobos-kreaturen.md)) |
 | Bauwerke | Monolith und Sondenwrack (Entscheidung 4) |
 | Rolle im Fortschritt | drittes Ziel, nach dem Mars; mit der Titan-Stufe gut erreichbar (fast keine Schwerkraft: Start kostet kaum Treibstoff). Keine neue Stufe; Olivin und Magmakern warten weiter auf einen späteren Körper (Entscheidung 2) |
 
@@ -64,7 +64,7 @@ vorhandenen Kraterfunktion (`spacers:craters`).
    3,9 Blöcke/s, Fallschaden im gleichen Verhältnis kleiner. (Abgelehnt: 1/50 g, 1/6 g.)
 2. **Keine neue Stufe.** Kein Kohlenstoff/Kohlefaser, kein Hochleistungstriebwerk; Rezepte für Olivin und Magmakern
    bleiben offen (`docs/TODO.md`). Kohlechondrit gibt nur Kohle.
-3. **Eine Kreatur** mit eigenem Entwurf: [`phobos-kreaturen.md`](phobos-kreaturen.md).
+3. **Kreaturen** mit eigenem Entwurf (dort ausgewählt: drei Arten): [`phobos-kreaturen.md`](phobos-kreaturen.md).
 4. **Bauwerke: Monolith und Sondenwrack.** Monolith: einzelner heller Felsblock, ≈ 12 Blöcke hoch, einmal in der
    Welt nahe Stickney (gibt es echt). Sondenwrack: selten, zerschellte Raumsonde aus Metallblöcken mit Solarflügeln
    und einer Kiste mit vorhandenen Bauteilen (Titan, Sauerstoffflaschen, Treibstoff-Kanister o. ä.).
