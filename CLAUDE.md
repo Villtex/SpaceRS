@@ -47,6 +47,13 @@ Arbeit in `docs/PLAN.md`. Recherche zu anderen Mods: `docs/RECHERCHE.md`, Werkze
 - Kompilieren gezielt (`CI=true ./gradlew compileJava -q > build.log 2>&1`, dann `grep -n 'error:' build.log | head`),
   Testläufe (`./gradlew runServer`, `runClient`) nur, wenn die Änderung dafür fertig ist, nicht nach jeder Kleinigkeit.
 - Neue, unabhängige Aufgabe = neue Session. Lange Sessions werden mit jedem Schritt teurer.
+- **Coding-Arbeit an Sonnet abgeben (Nutzerwunsch 09.12.2026):** Eine Opus-Session soll den Nutzer **von sich aus
+  darauf hinweisen**, wenn eine Aufgabe sich für Sonnet eignet: mittelgroß, klar umrissen, ein Muster oder Skill
+  deckt sie ab (Daten/JSON, Blöcke/Items/Maschinen nach Vorlage, Texturen, Menüs, RCON-Prüfungen, mechanischer
+  Umbau). Dann nicht selbst bauen, sondern anbieten, einen Auftrag nach Skill `sonnet-auftrag` in
+  `docs/auftraege/` zu schreiben, den der Nutzer in einer neuen Sonnet-Session abarbeiten lässt. Bei Opus bleiben:
+  Entwurf und Planung, Schiffsphysik/Render-/Sync-Fehler, Kreaturen- und Strukturentwürfe, Review. Kleine Aufgaben
+  ohne Auftrag direkt erledigen (der Auftrag kostet mehr, als er spart).
 
 ## Arbeitsweise
 
