@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "spacers:phobos_stickney",
+  "features": "spacers:phobos_stickney_boulders",
+  "step": "local_modifications"
+}

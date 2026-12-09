@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:deimos_plains",
+    "spacers:deimos_streaks"
+  ],
+  "features": [
+    "spacers:ore_chondrite_deimos"
+  ],
+  "step": "underground_ores"
+}

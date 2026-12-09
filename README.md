@@ -38,6 +38,14 @@ Sonnensystem schräg von oben wie in Galacticraft, mit Schiff, Kurslinie und Zoo
 ([Bildschirm](docs/bilder/teil14a-navigationscomputer.png)). Der gesetzte Kurs steht im Piloten-HUD mit Ziel,
 Entfernung und Ankunftszeit, im Systemraum zeigt ein Marker die Richtung zum Ziel
 ([HUD](docs/bilder/teil14a-hud-systemraum.png)).
+Teil 13d (Phobos- und Deimos-Gelände) erledigt: Die beiden Marsmonde sind landbar (`spacers:phobos`,
+`spacers:deimos`): 1/20 g, Sprung 2,5 Blöcke, Weltraumgrenze y 400, ringsum begehbar (4.000 bzw. 3.000 Blöcke).
+Phobos hat den Riesenkrater Stickney mit bläulichem Staub und Erdrutsch-Streifen, Scharen langer Rillen, viele kleine
+Krater und Felsbrocken; Deimos ist glatt mit zugeschütteten Kratern. Kohliger Chondrit gibt Kohle. Mars steht fest am
+Himmel – im Zenit über der Mitte, auf der Rückseite unter dem Horizont – mit Phasen über den Tag
+([Karte](docs/bilder/teil13d-karte.png), [Stickney](docs/bilder/teil13d-stickney-karte.png),
+[Rillen](docs/bilder/teil13d-rillen.png), [Mars am Horizont](docs/bilder/teil13d-mars-am-horizont.png),
+[Deimos](docs/bilder/teil13d-deimos-himmel.png)).
 Teil 13c (Mars-Kreaturen) erledigt: Unter den Grubenketten der Vulkane ziehen sich Lavaröhren mit
 Olivin an den Wänden, in der Nordkappe liegen Eishöhlen. Im Dunkeln leben Rostkriecher, Röhrenwurm, Staubweber,
 Reifschweber und der friedliche Luftmolch (gibt Sauerstoff in die Flasche). 100 Blöcke unter der Caldera des großen

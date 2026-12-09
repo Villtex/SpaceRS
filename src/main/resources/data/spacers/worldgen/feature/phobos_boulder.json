@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:block_blob",
+  "can_place_on": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "spacers:phobos_dust",
+      "spacers:phobos_blue_dust"
+    ]
+  },
+  "state": "spacers:phobos_stone"
+}

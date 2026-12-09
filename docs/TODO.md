@@ -352,3 +352,12 @@ Nach Thema; erledigte Punkte löschen.
 - Ein Schiff, das während der Fahrt umgebaut wird, wird am Ende neu gesammelt; der Strom wurde für den alten Stand
   bezahlt.
 
+## Phobos und Deimos (Teil 13d)
+
+- Sonne nicht verkleinert (Steckbrief: 0,7× wie auf dem Mars); auch auf dem Mars gibt es das noch nicht.
+- Mars-Breite am Himmel steht im Renderer (`SystemRenderer.LOCKED_WIDTH`, `shortcut:`); bei einem dritten gebundenen
+  Mond ins Datenformat verschieben (Codec in zwei Teile teilen, er hat 16 Felder).
+- Keine Mars-Finsternis (Phobos im Marsschatten) und kein Marslicht auf der Nachtseite: nachts ist die Marsseite so
+  dunkel wie die Rückseite.
+- Monolith und Sondenwracks: Teil 13e; Kreaturen: Teil 13f.
+

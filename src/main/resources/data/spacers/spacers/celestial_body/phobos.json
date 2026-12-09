@@ -1,7 +1,18 @@
 {
+  "dimension": "spacers:phobos",
   "parent": "spacers:mars",
   "distance": 3000,
   "radius": 80,
+  "atmosphere": 110,
+  "gravity": 0.49,
+  "air_density": 0.0,
+  "space_boundary": 400,
+  "circumference": 4000,
+  "jump_height": 2.5,
+  "temperature": {
+    "day": -4,
+    "night": -112
+  },
   "period": 64800,
   "phase": 0,
   "color": "#7A6E64"

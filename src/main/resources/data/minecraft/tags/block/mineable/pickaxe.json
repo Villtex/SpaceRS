@@ -39,6 +39,8 @@
     "spacers:generator",
     "spacers:seismic_station",
     "spacers:gantry",
-    "spacers:gantry_rail"
+    "spacers:gantry_rail",
+    "spacers:phobos_stone",
+    "spacers:chondrite_ore"
   ]
 }

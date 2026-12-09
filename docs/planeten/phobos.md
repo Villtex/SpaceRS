@@ -15,7 +15,7 @@ parallele Rillen, sehr dunkle Oberfläche (Rückstrahlung 7 %), Mars am Himmel �
 | | |
 |---|---|
 | Dimension | `spacers:phobos`, Höhe −64…320 wie die anderen Körper (jede Werft-Höhe passt) |
-| Schwerkraft | 0,05 m/s² für Schiffe (≈ 10× echt, damit ein abgestelltes Schiff in einigen Sekunden aufsetzt statt minutenlang zu schweben); Lebewesen 1/20 g (Entscheidung 1) |
+| Schwerkraft | 0,49 m/s² (1/20 g) für Lebewesen (Entscheidung 1) und Schiffe (Umsetzer, 09.12.2026: ein gemeinsamer Wert im Datensatz; ursprünglich 0,05 m/s² für Schiffe vorgeschlagen) |
 | Atmosphäre | keine: kein Luftwiderstand, nicht atembar, kein Wetter, keine Wolken |
 | Temperatur | Tag −4 °C, Nacht −112 °C (Anzug wegen Vakuum ohnehin nötig) |
 | Tag und Nacht | wie die Overworld (20 Minuten; echter Tag 7,7 h lohnt nicht) |

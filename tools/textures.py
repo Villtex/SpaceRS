@@ -1957,6 +1957,23 @@ def mars():
     w.save("block/dust_web")
 
 
+def phobos():
+    """Phobos and Deimos (docs/planeten/phobos.md): very dark red-grey dust, bluish fresh dust, dark porous rock, chondrite."""
+    rock("phobos_dust", "5c4f47", 6, 41, ("4a3f39", "6e6058"))
+    rock("phobos_blue_dust", "53575c", 6, 42, ("44484d", "65696f"))
+    rock("phobos_stone", "443c37", 7, 44, ("352f2b", "554b45"))
+    rnd = random.Random(43)
+    t = Tex()  # porous rock: dark pits with a lit lower lip
+    t.im = Image.open(OUT / "block/phobos_stone.png").convert("RGBA")
+    for _ in range(14):
+        x, y = rnd.randrange(S - 1), rnd.randrange(S - 1)
+        t.px(x, y, "221e1b")
+        t.px(x + 1, y, "2b2622")
+        t.px(x, y + 1, "5e544d")
+    t.save("block/phobos_stone")
+    ore("chondrite_ore", "phobos_stone", ("151515", "262626", "a39a8a"), 45)
+
+
 def dust():
     """Mars dust storm (Teil 13b): white, soft-edged particle sprites (tinted in game), the dusty veil and streaks laid over
     the screen in a storm, and the oxygen candle."""
@@ -2521,6 +2538,7 @@ if __name__ == "__main__":
     heat_shield()
     core_items()
     mars()
+    phobos()
     dust()
     magma_chamber()
     planets()

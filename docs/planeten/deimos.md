@@ -12,7 +12,7 @@ Mars am Himmel ≈ 16° breit, Temperatur ähnlich Phobos.
 | | |
 |---|---|
 | Dimension | `spacers:deimos`, Höhe −64…320 |
-| Schwerkraft | 0,05 m/s² für Schiffe (wie Phobos); Lebewesen wie Phobos (Entscheidung 1) |
+| Schwerkraft | 0,49 m/s² (1/20 g) für Lebewesen und Schiffe, wie Phobos |
 | Atmosphäre | keine |
 | Temperatur | Tag −4 °C, Nacht −112 °C |
 | Tag und Nacht | wie die Overworld |

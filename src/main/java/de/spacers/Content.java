@@ -61,6 +61,7 @@ import de.spacers.world.CraterDensity;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
 import de.spacers.world.MarsDensity;
+import de.spacers.world.PhobosDensity;
 import de.spacers.world.NearTubeFilter;
 import de.spacers.world.PolarFilter;
 import de.spacers.world.DustWebBlock;
@@ -210,6 +211,15 @@ public final class Content {
             p -> new DropExperienceBlock(UniformInt.of(2, 5), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.EMERALD_ORE).mapColor(MapColor.TERRACOTTA_RED));
     public static final DeferredBlock<DropExperienceBlock> PERCHLORATE_SAND = BLOCKS.registerBlock("perchlorate_sand",
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RED_SAND).mapColor(MapColor.TERRACOTTA_ORANGE));
+    // phobos and deimos surface (docs/planeten/phobos.md, Teil 13d)
+    public static final DeferredBlock<Block> PHOBOS_DUST = BLOCKS.registerSimpleBlock("phobos_dust",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.5f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> PHOBOS_BLUE_DUST = BLOCKS.registerSimpleBlock("phobos_blue_dust",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).strength(0.5f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> PHOBOS_STONE = BLOCKS.registerSimpleBlock("phobos_stone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<DropExperienceBlock> CHONDRITE_ORE = BLOCKS.registerBlock("chondrite_ore",
+            p -> new DropExperienceBlock(UniformInt.of(0, 2), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_ORE).mapColor(MapColor.COLOR_BROWN));
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
     public static final DeferredBlock<DustWebBlock> DUST_WEB = BLOCKS.registerBlock("dust_web", DustWebBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB).mapColor(MapColor.COLOR_ORANGE).noLootTable());
@@ -421,6 +431,10 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(OLIVINE_ORE);
         ITEMS.registerSimpleBlockItem(DUST_WEB);
         ITEMS.registerSimpleBlockItem(PERCHLORATE_SAND);
+        ITEMS.registerSimpleBlockItem(PHOBOS_DUST);
+        ITEMS.registerSimpleBlockItem(PHOBOS_BLUE_DUST);
+        ITEMS.registerSimpleBlockItem(PHOBOS_STONE);
+        ITEMS.registerSimpleBlockItem(CHONDRITE_ORE);
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -533,6 +547,7 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_region", () -> MarsDensity.REGION_CODEC);
         DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
+        for (PhobosDensity f : PhobosDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);

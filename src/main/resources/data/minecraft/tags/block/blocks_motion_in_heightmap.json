@@ -44,6 +44,10 @@
     "spacers:generator",
     "spacers:oil_sand",
     "spacers:seismic_station",
-    "spacers:oil_soaked_dirt"
+    "spacers:oil_soaked_dirt",
+    "spacers:phobos_dust",
+    "spacers:phobos_blue_dust",
+    "spacers:phobos_stone",
+    "spacers:chondrite_ore"
   ]
 }

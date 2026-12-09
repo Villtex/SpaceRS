@@ -1,7 +1,18 @@
 {
+  "dimension": "spacers:deimos",
   "parent": "spacers:mars",
   "distance": 5000,
   "radius": 60,
+  "atmosphere": 90,
+  "gravity": 0.49,
+  "air_density": 0.0,
+  "space_boundary": 400,
+  "circumference": 3000,
+  "jump_height": 2.5,
+  "temperature": {
+    "day": -4,
+    "night": -112
+  },
   "period": 108000,
   "phase": 180,
   "color": "#8C7F72"

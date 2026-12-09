@@ -596,3 +596,11 @@ gebaut wird; korrigierbar.
   Spieler-Attachment (`spacers:tanks`, an den Spieler synchronisiert); `Air` nutzt und füllt **nur noch Flaschen in
   diesen Slots**, nicht mehr im ganzen Inventar (wie Galacticraft). Beim Tod fallen sie wie das Inventar
   (`keepInventory` behält sie). Anzug bleibt in den Rüstungsslots; im Kreativ-Inventar kein Reiter.
+- **Phobos und Deimos (09.12.2026, Teil 13d):** Schiffe haben dort dieselbe Schwerkraft wie Lebewesen (0,49 m/s²,
+  1/20 g) statt der im Steckbrief genannten 0,05 m/s²: Der Körper-Datensatz hat nur einen Wert `gravity`, und ein
+  abgestelltes Schiff setzt so noch schneller auf. Gelände als Höhenfeld in Java (`world/PhobosTerrain`), beide Monde
+  in einer Klasse. Mars steht je nach Ort am Himmel (Zenit bei x = 0, z = 0); die Breite (40°/16°) steht im
+  Renderer (`SystemRenderer.LOCKED_WIDTH`), weil der Körper-Codec schon 16 Felder hat. Die Schwestermonde erscheinen
+  als kleine Punkte (0,6°). Felsbrocken als Vanilla-`block_blob` aus Phobosgestein. Chondrit-Erz ≈ 100 je Chunk auf
+  Phobos, ≈ 40 auf Deimos.
+
