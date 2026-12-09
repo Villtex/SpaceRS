@@ -22,19 +22,21 @@ bei Bedarf mit `/ponytail-review`. Der Nutzer will von Opus darauf hingewiesen w
 ## Auftrag schreiben (Opus)
 
 Datei `docs/auftraege/<teil-oder-thema>.md`, committen und pushen, dann dem Nutzer sagen:
-„Neue Session mit Sonnet, Aufwand **<niedrig|mittel|hoch>** (beides über `/model` einstellen), Eingabe:
+„Neue Session mit Sonnet, Aufwand **<niedrig|mittel|hoch|extra hoch>** (beides über `/model` einstellen), Eingabe:
 `Arbeite docs/auftraege/<datei>.md ab`.“ Den Aufwand **immer** nennen, mit einem halben Satz Begründung.
 
 Aufwand wählen: **niedrig** für Daten/JSON, Texturen, Doku, rein mechanischen Umbau nach Vorlage; **mittel** für
-neue Blöcke/Items/Maschinen/Menüs nach Vorlage mit etwas eigener Logik (Normalfall); **hoch** nur bei mehreren
-zusammenhängenden Klassen oder kniffliger Logik. Nie `max`. Braucht es mehr als hoch, ist es kein Sonnet-Auftrag.
+neue Blöcke/Items/Maschinen/Menüs nach Vorlage mit etwas eigener Logik (Normalfall); **hoch** bei mehreren
+zusammenhängenden Klassen oder kniffliger Logik; **extra hoch** (xhigh) bei großen Aufträgen mit viel
+zusammenhängender Logik, die trotzdem klar beschrieben sind. Nie `max`. Braucht es mehr als extra hoch, ist es kein
+Sonnet-Auftrag.
 
 Vorlage:
 
 ```markdown
 # Auftrag: <kurzer Titel>
 
-Für: Sonnet, Aufwand <niedrig|mittel|hoch> (<warum>), neue Session. Erstellt: <Datum> von Opus.
+Für: Sonnet, Aufwand <niedrig|mittel|hoch|extra hoch> (<warum>), neue Session. Erstellt: <Datum> von Opus.
 
 ## Ziel
 <1–3 Sätze: was danach im Spiel geht>
