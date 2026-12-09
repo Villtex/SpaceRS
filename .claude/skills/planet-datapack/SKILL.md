@@ -60,6 +60,23 @@ Biomquelle `multi_noise` mit `continentalness [k/10 − 0,05, k/10 + 0,05]` je G
   RCON-Verbindung (`tools/rcon.py` als Modul, `packet(sock, id, 2, cmd)[1]`), nach `forceload add` ein paar Sekunden
   warten, sonst „No blocks were filled“/Luft.
 
+## Kleine Monde (Phobos/Deimos, Teil 13d)
+
+- Zwei Körper mit einem Code: eine Klasse `world/PhobosTerrain` (je Körper `height`/`region`), eine Enum-Dichtefunktion
+  `world/PhobosDensity` mit vier Konstanten, registriert per Schleife über `values()` (`f::codec`). Alle JSONs des
+  Körpers (Dimension, Typ, Zeitleiste, noise_settings, material_rule, Biome, Erz, Biom-Modifier, Beute, Block-Assets,
+  Tags) per kurzem Python-Skript aus den Mars-/Mond-Dateien abgeleitet, statt von Hand.
+- Staubschicht je Biom: `stone_depth` mit `offset` = Tiefe und `add_surface_depth: true` (Vanillas Oberflächenrauschen
+  macht die Tiefe unruhig: Phobos 3 → 3–6 Blöcke, Deimos 10 → ≈ 13).
+- Felsbrocken: Vanilla-Feature `minecraft:block_blob` (`can_place_on` `matching_blocks`, `state`), Platzierung
+  `rarity_filter`/`count`, `in_square`, `heightmap MOTION_BLOCKING`, Schritt `local_modifications`. Schon 1 je Chunk
+  wirkt dicht.
+- `CelestialBody` hat 16 Codec-Felder (Grenze von `RecordCodecBuilder`): ein neues Feld braucht einen geteilten Codec.
+  Deshalb gilt `gravity` für Schiffe und Lebewesen gleich.
+- Gebundener Mond: `SystemRenderer.planetInSky` stellt den Planeten nach Ort (Länge/Breite aus x/z und `circumference`):
+  Richtung `(−sin lon, cos lat·cos lon, sin lat·cos lon)`, Zenit bei x = 0, z = 0. Mittags steht die Nachtseite
+  des Planeten über der Mitte (richtig: der Mond steht zwischen Sonne und Planet).
+
 ## Oberflächenregeln (26.3, javap-geprüft)
 
 Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder ein Biom), `minecraft:y_above`
