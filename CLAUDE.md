@@ -51,7 +51,8 @@ Arbeit in `docs/PLAN.md`. Recherche zu anderen Mods: `docs/RECHERCHE.md`, Werkze
   darauf hinweisen**, wenn eine Aufgabe sich für Sonnet eignet: mittelgroß, klar umrissen, ein Muster oder Skill
   deckt sie ab (Daten/JSON, Blöcke/Items/Maschinen nach Vorlage, Texturen, Menüs, RCON-Prüfungen, mechanischer
   Umbau). Dann nicht selbst bauen, sondern anbieten, einen Auftrag nach Skill `sonnet-auftrag` in
-  `docs/auftraege/` zu schreiben, den der Nutzer in einer neuen Sonnet-Session abarbeiten lässt. Bei Opus bleiben:
+  `docs/auftraege/` zu schreiben, den der Nutzer in einer neuen Sonnet-Session abarbeiten lässt; dabei **immer den
+  empfohlenen Aufwand** (niedrig/mittel/hoch) für Sonnet nennen. Bei Opus bleiben:
   Entwurf und Planung, Schiffsphysik/Render-/Sync-Fehler, Kreaturen- und Strukturentwürfe, Review. Kleine Aufgaben
   ohne Auftrag direkt erledigen (der Auftrag kostet mehr, als er spart).
 
