@@ -184,6 +184,9 @@ Navigationscomputer mit Kursanzeige/Autopilot, Sprungantrieb im Endgame, Telesko
 
 **Stationen** – Schiff ohne Triebwerke plus Ankerblock.
 
+**Fremde Völker** – Händlergilde (Kethra) und Aschenclan (Vorr) mit Ruf, Stationen, Wracks und Nest: Entwurf
+[`planeten/aliens-kethra.md`](planeten/aliens-kethra.md) (freigegeben 10.12.2026), `PLAN.md` Teil 16.
+
 ## 8. Technik
 
 | Thema | Wahl |
