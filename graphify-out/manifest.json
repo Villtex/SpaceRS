@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/ShipHud.java": {
-    "mtime": 1796938052.2222192,
-    "seen": 1796938054.14857,
-    "ast_hash": "01e24683e73e80d187c1b51b13b58bce",
+    "mtime": 1796938138.543026,
+    "seen": 1796938140.6262243,
+    "ast_hash": "f6c322d7ead53f4c24642bcb03cc5e60",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/AssistPayload.java": {

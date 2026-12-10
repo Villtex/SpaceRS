@@ -1,7 +1,7 @@
 # Graph Report - SpaceRS  (2026-12-10)
 
 ## Corpus Check
-- 161 files · ~89,485 words
+- 161 files · ~89,504 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0ae11aa1`
+- Built from commit: `f4138d8a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -262,16 +262,16 @@ Nodes (3): Reentry, Ship, Move
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Content` connect `net.minecraft.world.entity.EntityType` to `GantryBlockEntity`, `DustParticles.java`, `SpaceRSClient.java`, `net.minecraft.util.RandomSource`, `net.minecraft.util.RandomSource`, `net.minecraft.sounds.SoundEvent`, `com.mojang.serialization.MapCodec`, `net.minecraft.server.level.ServerLevel`, `MarsMob.java`, `Moth`, `TankSlots.java`, `SpaceRS`, `Override`, `net.minecraft.world.item.ItemStack`, `net.minecraft.world.level.Level`, `net.minecraft.resources.Identifier`, `net.minecraft.core.BlockPos`, `ShieldFx.java`, `GantryRenderer.java`, `net.minecraft.world.level.material.Fluid`, `RigBlockEntity.java`, `ShipPhysics.java`, `SpaceRS.java`, `CrudeOilBlock.java`, `SystemRenderer`, `OilSlickBlock.java`, `ShipPhysics.java`, `Shard.java`, `net.minecraft.world.item.ItemStack`, `ShieldFx.java`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
 - **What connects `ICE`, `ORE`, `SPAWNER` to the rest of the system?**
   _22 weakly-connected nodes found - possible missing edges._
 - **Should `GantryBlockEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.07111501316944688 - nodes in this community are weakly interconnected._
-- **Why does `Colossus` connect `.height` to `net.minecraft.core.BlockPos`, `MarsMob.java`, `Shard.java`, `org.joml.Vector3d`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `LavaTubeLayout` connect `LavaTubeLayout` to `GantryBlockEntity`, `net.minecraft.util.RandomSource`, `org.junit.jupiter.api.Test`, `ShieldFx.java`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `net.minecraft.server.level.ServerLevel` be split into smaller, more focused modules?**
   _Cohesion score 0.12070874861572536 - nodes in this community are weakly interconnected._
-- **Why does `Moth` connect `ShieldFx.java` to `GantryRenderer.java`, `net.minecraft.sounds.SoundEvent`, `MarsMob.java`, `org.joml.Vector3d`, `net.minecraft.world.entity.EntityType`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `Ship` connect `Reentry` to `net.minecraft.server.level.ServerLevel`, `org.spongepowered.asm.mixin.injection.Inject`, `Seat`, `Shipyard.java`, `BlockItemMixin.java`, `net.minecraft.core.BlockPos`, `.jump`, `ClientShips.java`, `ShipRenderer.java`, `SpaceRS`, `org.joml.Vector3d`, `Ship`, `Pose`, `Ship`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `DustParticles.java` be split into smaller, more focused modules?**
   _Cohesion score 0.06298076923076923 - nodes in this community are weakly interconnected._

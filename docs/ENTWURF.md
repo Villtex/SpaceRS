@@ -604,6 +604,6 @@ gebaut wird; korrigierbar.
   Renderer (`SystemRenderer.LOCKED_WIDTH`), weil der Körper-Codec schon 16 Felder hat. Die Schwestermonde erscheinen
   als kleine Punkte (0,6°). Felsbrocken als Vanilla-`block_blob` aus Phobosgestein. Chondrit-Erz ≈ 100 je Chunk auf
   Phobos, ≈ 40 auf Deimos.
-- **Sauerstoff-Anzeige wie Galacticraft (10.12.2026, Nutzerwunsch):** statt der Leiste neben der Hotbar oben rechts drei
-  senkrechte Balken (Anzug, Flasche 1, Flasche 2), darunter Restzeit und Temperatur; unter 60 s rote, blinkende Warnung
+- **Sauerstoff-Anzeige wie Galacticraft (10.12.2026, Nutzerwunsch):** statt der Leiste neben der Hotbar oben rechts zwei
+  senkrechte Balken (Flasche 1, Flasche 2; Anzug-Balken auf Nutzerwunsch weg, sein Sauerstoff zählt nur in die Zeit), darunter Restzeit und Temperatur; unter 60 s rote, blinkende Warnung
   in der Bildmitte. Selbst festgelegt: Platz unter den Vanilla-Effekt-Symbolen, damit nichts überdeckt wird.

@@ -33,7 +33,7 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
   (`SUIT_BONES`: Würfel je Bone mit UV-Feld)** – neue Teile dort eintragen, nie das JSON von Hand ändern; UV-Felder
   dürfen sich nicht überlappen (Box-UV-Feld = 2·(Tiefe+Breite) × (Tiefe+Höhe) im 64er-Raster).
 - HUD (wie Galacticraft, 10.12.2026): `ShipHud.renderOxygen` oben rechts unter den Effekt-Symbolen (je Reihe guter/schlechter
-  Effekte mit `showIcon()` 25 px tiefer), senkrechte Balken für Anzug und beide Flaschen-Slots mit Item darunter, Restzeit
+  Effekte mit `showIcon()` 25 px tiefer), senkrechte Balken nur für die beiden Flaschen-Slots (kein Anzug-Balken, Nutzerwunsch) mit Item darunter, Restzeit
   und Temperatur darunter; unter 60 s blinkt „Sauerstoff knapp!“ unter dem Fadenkreuz. Text immer mit Alpha (`0xFF…`).
 
 ## Dichte Räume

@@ -270,8 +270,8 @@ public final class ShipHud {
     }
 
     /**
-     * Oxygen like Galacticraft's: top right (below the effect icons), one upright gauge each for the suit and the two
-     * bottle slots, the time left and the temperature under them, and a blinking warning when it runs low.
+     * Oxygen like Galacticraft's: top right (below the effect icons), one upright gauge each for the two bottle slots
+     * (the suit counts only into the time), the time left and the temperature under them, and a blinking warning when it runs low.
      */
     static void renderOxygen(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -288,9 +288,10 @@ public final class ShipHud {
         y += (good ? 25 : 0) + (bad ? 25 : 0);
         Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         if (suit != null) {
-            ItemStack[] icons = {mc.player.getItemBySlot(EquipmentSlot.CHEST), ItemStack.EMPTY, ItemStack.EMPTY};
-            int[] amounts = {suit, -1, -1};
-            int oxygen = suit, i = 1;
+            // gauges for the two bottle slots only; the suit's own oxygen just counts into the time
+            ItemStack[] icons = {ItemStack.EMPTY, ItemStack.EMPTY};
+            int[] amounts = {-1, -1};
+            int oxygen = suit, i = 0;
             for (ItemStack s : de.spacers.life.TankSlots.of(mc.player)) {
                 if (s.is(Content.OXYGEN_TANK.get())) {
                     icons[i] = s;
@@ -299,8 +300,8 @@ public final class ShipHud {
                 }
                 i++;
             }
-            int x = right - 3 * GAUGE_COL;
-            for (int k = 0; k < 3; k++) gauge(g, x + k * GAUGE_COL, y, amounts[k], icons[k]);
+            int x = right - 2 * GAUGE_COL;
+            for (int k = 0; k < 2; k++) gauge(g, x + k * GAUGE_COL, y, amounts[k], icons[k]);
             y += GAUGE_H + 20;
             boolean full = SpaceSuitItem.isWornFully(mc.player);
             String value = full ? String.format("%d:%02d", oxygen / 60, oxygen % 60)
