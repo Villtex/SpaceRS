@@ -45,7 +45,7 @@ Krater und Felsbrocken; Deimos ist glatt mit zugeschütteten Kratern. Kohliger C
 Himmel – im Zenit über der Mitte, auf der Rückseite unter dem Horizont – mit Phasen über den Tag
 ([Karte](docs/bilder/teil13d-karte.png), [Stickney](docs/bilder/teil13d-stickney-karte.png),
 [Rillen](docs/bilder/teil13d-rillen.png), [Mars am Horizont](docs/bilder/teil13d-mars-am-horizont.png),
-[Deimos](docs/bilder/teil13d-deimos-himmel.png)). Teil 13e: ein Monolith östlich von Stickney und seltene Sondenwracks mit Kiste auf Phobos und Deimos.
+[Deimos](docs/bilder/teil13d-deimos-himmel.png)). Teil 13e: ein Monolith östlich von Stickney. Teil 13g: seltene gestrandete Frachter (≈ 28 Blöcke lang, geneigt, in drei Teilen, zwei Kisten) auf Phobos und Deimos ersetzen das Sondenwrack ([Seite](docs/bilder/teil13g-frachter-seite.png), [Heck](docs/bilder/teil13g-frachter-heck.png), [andere Lage](docs/bilder/teil13g-frachter-lage-b.png)).
 Teil 13f, Leuchtfalter: Auf Phobos und Deimos gleitet der friedliche Leuchtfalter (`spacers:glow_moth`) tags und
 nachts über den Boden und umkreist nachts Lichtquellen. Kohle füttert und vermehrt ihn, mit einer Glasflasche gibt er
 Glowstone-Staub (Flasche bleibt), danach glimmen seine Flügel 5 Minuten nur schwach

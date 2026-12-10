@@ -61,3 +61,8 @@ oder Items.
 
 ## Commit
 `Teil 13g: Gestrandeter Frachter ersetzt das Sondenwrack auf Phobos und Deimos`; auf `main` pushen (CLAUDE.md, „Branches“).
+
+## Ergebnis (10.12.2026, Sonnet)
+Gebaut: `world/FreighterWreckLayout` (Plan), `world/FreighterWreck` (Structure), Daten, zwei Beutetabellen; `ProbeWreckFeature` und alle `probe_wreck`-Dateien entfernt. Build und JUnit grün, Server ohne Datenfehler, beide Kisten mit `LootTable`, Bilder `docs/bilder/teil13g-frachter-*.png` (zwei Lagen, Seite, Heck mit glimmendem Triebwerk).
+Abweichungen: Das Heck hat eine eigene flachere Neigung (10–18°) und liegt auf dem Boden (mit der Hauptneigung schwebte es 14 Blöcke hoch); der Mittelteil ist deshalb 9 statt 11 Blöcke lang; „alles ≤ 40 Blöcke“ gilt waagerecht (die 8-Chunk-Grenze), nicht in der Höhe.
+Offen (in `docs/TODO.md`): Häufigkeit im Spiel nicht gezählt; Schleifspur/Flügel folgen nicht der Neigung; Lage „auf dem Kopf“ nur im Plan getestet; Review mit `/ponytail-review` durch Opus.
