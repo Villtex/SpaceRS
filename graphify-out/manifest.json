@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/OxygenCandleItem.java": {
-    "mtime": 1796936500.18566,
-    "seen": 1796937912.2905018,
-    "ast_hash": "37b07fb370be89cade2616ccd72b0e53",
+    "mtime": 1796937939.8391511,
+    "seen": 1796937949.8068662,
+    "ast_hash": "4eee205f051c45fbb9a3ed5b54a2cefe",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/Mars.java": {
