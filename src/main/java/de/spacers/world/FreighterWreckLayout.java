@@ -20,6 +20,8 @@ public final class FreighterWreckLayout {
     public static final int REACH = 40;
     /** The keel passes this far under the ground at the impact point. */
     static final int AXIS = -2;
+    /** Height of the stern's axis above the ground. */
+    static final int STERN_AXIS = 2;
     static final int BOW = 8, MID_END = 17, STERN_LEN = 9;
 
     public final long seed;
@@ -30,9 +32,9 @@ public final class FreighterWreckLayout {
     public final int yaw;
     /** Pitch in degrees (20..30). */
     public final int pitch;
-    final int gap, drop, lat, trailLen;
+    final int gap, lat, trailLen, sternPitch;
     final double trailAngle;
-    final double cosT, sinT, cosY, sinY, cosR, sinR;
+    final double cosT, sinT, cosY, sinY, cosR, sinR, cosS, sinS, sternX;
     /** Chest positions as offsets from the impact point {dx, dy, dz}. */
     public final int[] captain, cargo;
 
@@ -44,7 +46,7 @@ public final class FreighterWreckLayout {
         this.yaw = r.nextInt(8);
         this.pitch = 20 + r.nextInt(11);
         this.gap = 8 + r.nextInt(5); // 8 to 12
-        this.drop = 3 + r.nextInt(3);
+        this.sternPitch = 10 + r.nextInt(9); // the stern lies flatter than the rest: it rests on the ground
         this.lat = (r.nextBoolean() ? 1 : -1) * (2 + r.nextInt(2));
         this.trailLen = 20 + r.nextInt(11);
         this.trailAngle = Math.toRadians(25 + r.nextInt(16));
@@ -53,6 +55,9 @@ public final class FreighterWreckLayout {
         this.sinT = Math.sin(t);
         this.cosY = Math.cos(y);
         this.sinY = Math.sin(y);
+        this.cosS = Math.cos(Math.toRadians(this.sternPitch));
+        this.sinS = Math.sin(Math.toRadians(this.sternPitch));
+        this.sternX = (MID_END + this.gap) * this.cosT; // horizontal distance of the break from the impact
         this.cosR = Math.cos(ro);
         this.sinR = Math.sin(ro);
         this.captain = world(3, floor(3), 0);
@@ -78,17 +83,31 @@ public final class FreighterWreckLayout {
     public Art block(int dx, int dy, int dz) {
         if (dx == this.captain[0] && dy == this.captain[1] && dz == this.captain[2]) return Art.CHEST_CAPTAIN;
         if (dx == this.cargo[0] && dy == this.cargo[1] && dz == this.cargo[2]) return Art.CHEST_CARGO;
-        double y = dy - AXIS;
         double x = dx * this.cosY + dz * this.sinY, z = -dx * this.sinY + dz * this.cosY;
+        // bow and middle: the tilted keel from the impact point
+        double y = dy - AXIS;
         double u = x * this.cosT + y * this.sinT, v1 = -x * this.sinT + y * this.cosT;
+        Art a = Art.NONE;
         int ui = round(u);
-        if (ui < 0 || ui > MID_END + this.gap + STERN_LEN) return Art.NONE;
-        double v = v1 * this.cosR + z * this.sinR, w = -v1 * this.sinR + z * this.cosR;
-        int vi = round(v), wi = round(this.mirror ? -w : w);
-        if (vi < -9 || vi > 9 || wi < -9 || wi > 9) return Art.NONE;
-        Art a = local(ui, vi, wi);
+        if (ui >= 0 && ui < MID_END) {
+            a = at(ui, v1, z, 0);
+        } else {
+            // the stern: its own, flatter frame, axis STERN_AXIS above the ground, so it lies on the ground
+            double xs = x - this.sternX, ys = dy - STERN_AXIS;
+            double us = xs * this.cosS + ys * this.sinS, vs = -xs * this.sinS + ys * this.cosS;
+            int si = round(us);
+            if (si >= 0 && si < STERN_LEN) a = at(MID_END + this.gap + si, vs, z, this.lat);
+        }
         // the two chests exist only at their own cells (rounding could hit the chest cell twice)
         return a == Art.CHEST_CAPTAIN || a == Art.CHEST_CARGO ? Art.AIR : a;
+    }
+
+    /** Ship-frame cell for u, the height and the width in the pitched frame (undoes roll and mirror). */
+    private Art at(int u, double v1, double z, int shift) {
+        double v = v1 * this.cosR + z * this.sinR, w = -v1 * this.sinR + z * this.cosR;
+        int vi = round(v), wi = round(this.mirror ? -w : w) - shift;
+        if (vi < -9 || vi > 9 || wi < -9 || wi > 9) return Art.NONE;
+        return local(u, vi, wi);
     }
 
     /** Ground pieces in the yaw frame: dy 0 or 1 above the ground of that column. */
@@ -140,9 +159,7 @@ public final class FreighterWreckLayout {
     private Art local(int u, int v, int w) {
         if (u < BOW) return bow(u, v, w);
         if (u < MID_END) return middle(u, v, w);
-        int us = u - (MID_END + this.gap);
-        if (us < 0) return Art.NONE; // the gap between middle and stern
-        return stern(us, v + this.drop, w - this.lat);
+        return stern(u - (MID_END + this.gap), v, w);
     }
 
     private Art bow(int u, int v, int w) {

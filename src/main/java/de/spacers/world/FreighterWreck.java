@@ -44,7 +44,7 @@ public final class FreighterWreck extends Structure {
     public static Supplier<StructureType<FreighterWreck>> TYPE;
     public static Supplier<StructurePieceType> PIECE;
     static final ResourceKey<LootTable> CAPTAIN = loot("chests/freighter_captain"), CARGO = loot("chests/freighter_cargo");
-    static final int CRATER_R = 7, DOWN = 16, UP = 34;
+    static final int CRATER_R = 7, DOWN = 16, UP = 26;
 
     FreighterWreck(StructureSettings settings) {
         super(settings);
