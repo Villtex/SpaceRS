@@ -67,7 +67,7 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   mit Holder, `copyOnDeath`, `.sync(StreamCodec)`; `setChanged()` ruft `syncData` – nach jeder Änderung an einem
   Flaschen-Stack (Komponente setzen) `TankSlots.of(p).setChanged()` aufrufen, sonst stimmt das HUD nicht. Tod:
   `LivingDropsEvent` hängt die Flaschen an die Drops (außer `keepInventory`). GUI: `life/TankMenu` (Öffnen per
-  Payload `TankMenu.Open` nur aus dem leeren Inventar), `client/TankScreen` mit Reitern (auch in `InventoryScreen`
+  Payload `TankMenu.Open` nur aus dem leeren Inventar), `client/TankScreen` im Vanilla-Stil (Sprites `container/slot`, `container/creative_inventory/tab_top_(un)selected_N`; nicht gewählter Reiter nur 26×28 aus dem 26×32-Sprite, damit er hinter der Fläche zu enden scheint) mit Reitern (auch in `InventoryScreen`
   über `ScreenEvent.Init.Post`; Lage je Bild aus `getLeftPos()`, weil das Rezeptbuch das Panel verschiebt).
   Geprüft 08.12.2026 im Testclient: Shift-Klick in die Slots, Verbrauch im Vakuum, Nachfüllen in Luft, Drop beim Tod (`data get entity Dev neoforge:attachments`).
 - Prüfen per RCON mit Spieler im Client: `item replace entity Dev armor.chest with spacers:space_suit[spacers:oxygen=0]`,

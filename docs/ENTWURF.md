@@ -595,7 +595,8 @@ gebaut wird; korrigierbar.
   Sauerstoff von Anzug und Flaschen, darunter das normale Inventar. Selbst festgelegt: Die Flaschen liegen in einem
   Spieler-Attachment (`spacers:tanks`, an den Spieler synchronisiert); `Air` nutzt und füllt **nur noch Flaschen in
   diesen Slots**, nicht mehr im ganzen Inventar (wie Galacticraft). Beim Tod fallen sie wie das Inventar
-  (`keepInventory` behält sie). Anzug bleibt in den Rüstungsslots; im Kreativ-Inventar kein Reiter.
+  (`keepInventory` behält sie). Anzug bleibt in den Rüstungsslots; im Kreativ-Inventar kein Reiter. Nutzer 10.12.2026: im **Vanilla-Stil** (graue Fläche, Vanilla-Slots, Reiter-Sprites des
+  Kreativ-Inventars oben links), nicht im dunklen SpaceRS-Stil – er sitzt direkt neben dem Vanilla-Inventar.
 - **Phobos und Deimos (09.12.2026, Teil 13d):** Schiffe haben dort dieselbe Schwerkraft wie Lebewesen (0,49 m/s²,
   1/20 g) statt der im Steckbrief genannten 0,05 m/s²: Der Körper-Datensatz hat nur einen Wert `gravity`, und ein
   abgestelltes Schiff setzt so noch schneller auf. Gelände als Höhenfeld in Java (`world/PhobosTerrain`), beide Monde

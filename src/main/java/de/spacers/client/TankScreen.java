@@ -12,7 +12,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,10 +29,10 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * suit's oxygen, above the normal inventory. Tabs above both this screen and the vanilla inventory switch between them.
  */
 public class TankScreen extends AbstractContainerScreen<TankMenu> {
-    private static final int BG = 0xFF202022, CARD = 0xFF2A2A2D, EDGE = 0xFF38383C, WELL = 0xFF161618, HI = 0xFF4A4A50,
-            TEXT = 0xFFDDDDE0, MUTED = 0xFF8E8E96, GREEN = 0xFF46C46A, AMBER = 0xFFE8A33D, RED = 0xFFE05A5A, OXYGEN = 0xFF7BD4FF;
-    /** Vanilla inventory face, for the tabs over the vanilla screen. */
-    private static final int VANILLA = 0xFFC6C6C6, VANILLA_DARK = 0xFF8B8B8B;
+    // vanilla container colours, so the tab looks like the inventory next to it
+    private static final int FACE = 0xFFC6C6C6, LIGHT = 0xFFFFFFFF, SHADE = 0xFF555555, DARK = 0xFF373737, BLACK = 0xFF000000,
+            TEXT = 0xFF404040, GREEN = 0xFF2E7D32, AMBER = 0xFFB26A00, RED = 0xFFB3261E, OXYGEN = 0xFF4FA8E0;
+    private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
 
     public TankScreen(TankMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, 176, 166);
@@ -39,65 +41,73 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(new Tab(this, 0, false, BG, CARD));
-        addRenderableWidget(new Tab(this, 1, true, BG, CARD));
+        addRenderableWidget(new Tab(this, 0, false));
+        addRenderableWidget(new Tab(this, 1, true));
     }
 
     /** Adds the tabs to the vanilla survival inventory. */
     static void onInit(ScreenEvent.Init.Post e) {
         if (e.getScreen() instanceof InventoryScreen inv) {
-            e.addListener(new Tab(inv, 0, true, VANILLA, VANILLA_DARK));
-            e.addListener(new Tab(inv, 1, false, VANILLA, VANILLA_DARK));
+            e.addListener(new Tab(inv, 0, true));
+            e.addListener(new Tab(inv, 1, false));
         }
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractBackground(g, mx, my, partial);
-        int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, EDGE);
-        g.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, BG);
-        g.fill(x + 1, y + 1, x + imageWidth - 1, y + 2, HI);
-        for (Slot s : menu.slots) well(g, x + s.x - 1, y + s.y - 1, 18, 18);
-        // the player, as in the vanilla inventory
-        well(g, x + 8, y + 16, 54, 54);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 9, y + 17, x + 61, y + 69, 23, 0.0625f, mx, my, minecraft.player);
+        int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
+        // vanilla panel: black rim with cut corners, white light top left, grey shade bottom right
+        g.fill(x + 2, y, x + w - 3, y + 1, BLACK);
+        g.fill(x + 3, y + h - 1, x + w - 2, y + h, BLACK);
+        g.fill(x, y + 2, x + 1, y + h - 3, BLACK);
+        g.fill(x + w - 1, y + 3, x + w, y + h - 2, BLACK);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, FACE);
+        g.fill(x + 1, y + 1, x + w - 3, y + 3, LIGHT);
+        g.fill(x + 1, y + 1, x + 3, y + h - 3, LIGHT);
+        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, SHADE);
+        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, SHADE);
+        g.fill(x + 1, y + 1, x + 2, y + 2, BLACK);
+        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, BLACK);
+        for (Slot s : menu.slots) g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x + s.x - 1, y + s.y - 1, 18, 18);
+        // the player on black, as in the vanilla inventory
+        well(g, x + 25, y + 7, 51, 72, BLACK);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 26, y + 8, x + 75, y + 78, 30, 0.0625f, mx, my, minecraft.player);
         // a gauge under each bottle slot
         for (int i = 0; i < TankSlots.SIZE; i++) {
             int gx = x + TankMenu.TANK_X + i * TankMenu.TANK_GAP, gy = y + TankMenu.TANK_Y + 19;
             ItemStack s = menu.slots.get(i).getItem();
-            well(g, gx - 1, gy, 18, 5);
+            well(g, gx - 1, gy, 18, 5, 0xFF8B8B8B);
             if (!s.isEmpty())
                 g.fill(gx, gy + 1, gx + Mth.ceil(16 * s.getOrDefault(Content.OXYGEN.get(), 0) / (float) SpaceSuitItem.CAPACITY), gy + 4, OXYGEN);
         }
     }
 
-    private static void well(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, EDGE);
-        g.fill(x + 1, y + 1, x + w, y + h, WELL);
+    /** A recessed area like a vanilla slot: dark top and left, white bottom and right. */
+    private static void well(GuiGraphicsExtractor g, int x, int y, int w, int h, int inside) {
+        g.fill(x, y, x + w, y + h, DARK);
+        g.fill(x + 1, y + 1, x + w, y + h, LIGHT);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, inside);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        g.text(font, title, titleLabelX, titleLabelY, TEXT, false);
-        g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MUTED, false);
+        g.text(font, title, TankMenu.TANK_X, titleLabelY, TEXT, false);
         // the suit and all of it together, under the bottles
         int cx = TankMenu.TANK_X, right = imageWidth - 8;
         Integer suit = minecraft.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         int total = suit == null ? 0 : suit;
         for (int i = 0; i < TankSlots.SIZE; i++) total += menu.slots.get(i).getItem().getOrDefault(Content.OXYGEN.get(), 0);
         boolean worn = SpaceSuitItem.isWornFully(minecraft.player);
-        line(g, cx, right, 44, "gui.spacers.suit", suit == null ? "–" : time(suit), suit == null ? MUTED : TEXT);
-        line(g, cx, right, 54, "gui.spacers.oxygen_total", time(total), total == 0 ? RED : total < 120 ? AMBER : GREEN);
-        // sealed or open, as a badge right of the bottles
+        line(g, cx, right, 52, "gui.spacers.suit", suit == null ? "–" : time(suit), TEXT);
+        line(g, cx, right, 62, "gui.spacers.oxygen_total", time(total), total == 0 ? RED : total < 120 ? AMBER : GREEN);
+        // sealed or open, right of the bottles
         Component state = Component.translatable(worn ? "gui.spacers.suit_sealed" : "hud.spacers.suit_open");
-        int bx = right - font.width(state) - 4, by = TankMenu.TANK_Y + 4;
-        g.fill(bx, by, right, by + 11, worn ? GREEN : AMBER);
-        g.text(font, state, bx + 2, by + 2, 0xFF14171D, false);
+        g.text(font, state, right - font.width(state), TankMenu.TANK_Y + 5, worn ? GREEN : AMBER, false);
     }
 
     private void line(GuiGraphicsExtractor g, int x, int right, int y, String label, String value, int color) {
-        g.text(font, Component.translatable(label), x, y, MUTED, false);
+        g.text(font, Component.translatable(label), x, y, TEXT, false);
         g.text(font, value, right - font.width(value), y, color, false);
     }
 
@@ -105,31 +115,30 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
-    /** A tab above the panel's top right: 0 = inventory, 1 = oxygen. */
+    /** A tab above the panel's top left, with the creative inventory's tab sprites: 0 = inventory, 1 = oxygen. */
     private static class Tab extends AbstractButton {
-        private static final int W = 26, H = 22;
         private final AbstractContainerScreen<?> screen;
-        private final int index, face, dark;
+        private final int index;
         private final boolean active;
 
-        Tab(AbstractContainerScreen<?> screen, int index, boolean active, int face, int dark) {
-            super(0, 0, W, H, Component.translatable(index == 0 ? "container.inventory" : "gui.spacers.oxygen_tab"));
+        Tab(AbstractContainerScreen<?> screen, int index, boolean active) {
+            super(0, 0, 26, 28, Component.translatable(index == 0 ? "container.inventory" : "gui.spacers.oxygen_tab"));
             this.screen = screen;
             this.index = index;
             this.active = active;
-            this.face = face;
-            this.dark = dark;
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float partial) {
             // follow the panel, which moves when the recipe book opens
-            setX(screen.getLeftPos() + 176 - (2 - index) * (W + 2) - 2);
-            setY(screen.getTopPos() - H + (active ? 3 : 2));
-            int x = getX(), y = getY(), bottom = y + H - (active ? 3 : 2);
-            g.fill(x, y, x + W, bottom + (active ? 3 : 0), 0xFF000000);
-            g.fill(x + 1, y + 1, x + W - 1, bottom + (active ? 3 : 0), active || isHovered() ? face : dark);
-            g.fakeItem(new ItemStack(index == 0 ? Items.CRAFTING_TABLE : Content.OXYGEN_TANK.get()), x + 5, y + 4);
+            setX(screen.getLeftPos() + index * 27);
+            setY(screen.getTopPos() - 28);
+            Identifier sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
+                    + (active ? "selected_" : "unselected_") + (index + 1));
+            // the selected tab runs into the panel; the other ends at its edge, as if behind it
+            if (active) g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), 26, 32);
+            else g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 26, 32, 0, 0, getX(), getY(), 26, 28);
+            g.fakeItem(new ItemStack(index == 0 ? Items.CRAFTING_TABLE : Content.OXYGEN_TANK.get()), getX() + 5, getY() + 9);
         }
 
         @Override

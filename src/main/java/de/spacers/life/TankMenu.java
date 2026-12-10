@@ -20,7 +20,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** The oxygen tab of the inventory: the two {@link TankSlots} above the player's inventory, opened with {@link Open}. */
 public class TankMenu extends AbstractContainerMenu {
     /** Slot positions, also used by the screen. */
-    public static final int TANK_X = 70, TANK_Y = 18, TANK_GAP = 24;
+    public static final int TANK_X = 86, TANK_Y = 22, TANK_GAP = 24;
 
     /** Client side: the slots are filled by the menu sync. */
     public TankMenu(int id, Inventory inv) {
