@@ -68,7 +68,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The life of Phobos and Deimos (docs/planeten/phobos-kreaturen.md): the peaceful glow moth, and the boulder roller and
  * the dust hopper, which spawn on the surface in the dark ({@link #surfaceSpawn}) and move in leaps that reach far at
- * 1/20 g (world/LowGravity). All breathe the vacuum (tag {@code can_breathe_under_water}) and stand the cold.
+ * 1/20 g (world/LowGravity, {@link Leap}). All breathe the vacuum (tag {@code can_breathe_under_water}) and stand the cold.
  */
 public final class PhobosMob {
     private PhobosMob() {}
@@ -84,23 +84,6 @@ public final class PhobosMob {
         boolean dark = EntitySpawnReason.ignoresLightRequirements(reason)
                 || level.getBrightness(LightLayer.BLOCK, pos) == 0 && level.getMaxLocalRawBrightness(pos) <= 7;
         return dark && level.getBlockState(pos.below()).isSolid() && Mob.checkMobSpawnRules(type, level, reason, pos, random);
-    }
-
-    /**
-     * Horizontal speed of a leap that takes off with vertical speed {@code vy} and comes down {@code dy} above its start,
-     * covering {@code dist} blocks. Vertical motion as in LivingEntity#travel (move, then v = (v - g) * 0.98); the flight
-     * time follows from it and the speed is distance / time, as the leap cancels the horizontal air drag (see Leaper).
-     */
-    static double leapSpeed(double dist, double dy, double vy, double gravity) {
-        dy = Mth.clamp(dy, -8, 1.5);
-        double y = 0, v = vy;
-        int ticks = 0;
-        do {
-            y += v;
-            v = (v - gravity) * 0.98;
-            ticks++;
-        } while ((v >= 0 || y > dy) && ticks < 400);
-        return dist / ticks;
     }
 
     private static void dust(ServerLevel level, Entity at, int n, double spread) {
@@ -127,7 +110,7 @@ public final class PhobosMob {
             this.setYRot(yaw);
             this.setYBodyRot(yaw);
             this.setYHeadRot(yaw);
-            glide = dist < 1e-3 ? Vec3.ZERO : new Vec3(d.x, 0, d.z).scale(leapSpeed(dist, d.y, vy, this.getGravity()) / dist);
+            glide = dist < 1e-3 ? Vec3.ZERO : new Vec3(d.x, 0, d.z).scale(Leap.speed(dist, d.y, vy, this.getGravity()) / dist);
             this.setDeltaMovement(glide.x, vy, glide.z);
             airTicks = 1;
         }
