@@ -6,7 +6,17 @@
         "spawns_by_category": {
           "ambient": [],
           "axolotls": [],
-          "creature": [],
+          "creature": [
+            {
+              "type": "spacers:glow_moth",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            }
+          ],
           "misc": [],
           "monster": [],
           "underground_water_creature": [],

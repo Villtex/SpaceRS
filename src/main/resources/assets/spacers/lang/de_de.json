@@ -157,6 +157,8 @@
   "entity.spacers.rime_drifter": "Reifschweber",
   "item.spacers.rime_drifter_spawn_egg": "Reifschweber-Spawn-Ei",
   "entity.spacers.air_newt": "Luftmolch",
+  "entity.spacers.glow_moth": "Leuchtfalter",
+  "item.spacers.glow_moth_spawn_egg": "Leuchtfalter-Spawn-Ei",
   "item.spacers.air_newt_spawn_egg": "Luftmolch-Spawn-Ei",
   "block.spacers.dust_web": "Staubnetz",
   "entity.spacers.colossus": "Magmakammer-Koloss",

@@ -3,6 +3,8 @@ package de.spacers.client;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
@@ -34,7 +36,12 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
 
     /** head: bone that follows the look (null: none); root: bone that lunges and flinches. */
     public LivelyRenderer(EntityRendererProvider.Context ctx, EntityType<? extends T> type, String head, String root, boolean translucent) {
-        super(ctx, type);
+        this(ctx, new DefaultedEntityGeoModel<T>(type), head, root, translucent);
+    }
+
+    /** With an own model, e.g. one that picks the texture from the entity's state. */
+    public LivelyRenderer(EntityRendererProvider.Context ctx, GeoModel<T> model, String head, String root, boolean translucent) {
+        super(ctx, model);
         this.head = head;
         this.root = root;
         this.translucent = translucent;

@@ -360,5 +360,12 @@ Nach Thema; erledigte Punkte löschen.
 - Keine Mars-Finsternis (Phobos im Marsschatten) und kein Marslicht auf der Nachtseite: nachts ist die Marsseite so
   dunkel wie die Rückseite.
 - Monolith und Sondenwracks (Teil 13e) stehen; Bild im Testclient nicht gemacht. Wrack-Häufigkeit (`chance` 400 je
-  Chunk) nur am Server mit `place feature` geprüft, nicht gezählt. Kreaturen: Teil 13f.
+  Chunk) nur am Server mit `place feature` geprüft, nicht gezählt.
+- **Kreaturen (Teil 13f):** Leuchtfalter gebaut (`mob/PhobosMob.Moth`, Zwischenstand: Server- und Clientprüfung offen).
+  Die Gegner (Brockenroller, Staubspringer; Auftrag `teil13f-phobos-gegner.md`) waren beim Bau des Falters noch nicht
+  da: `PhobosMob` enthält darum nur den Falter und seine Spawnregel `mothSpawn`, `tools/textures.py` die Liste
+  `PHOBOS_MOBS` (bisher nur `glow_moth`). Beim Gegner-Auftrag die Regel `surfaceSpawn` und weitere Namen in
+  `PHOBOS_MOBS` dazunehmen, nicht neu anlegen.
+- Leuchtfalter: Er sucht Lichtquellen mit einem Würfelscan (33 × 17 × 33), selten und nur nachts; bei vielen Faltern
+  auf einmal ggf. durch Chunk-Abfrage ersetzen.
 

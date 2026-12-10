@@ -66,6 +66,7 @@ import de.spacers.world.NearTubeFilter;
 import de.spacers.world.PolarFilter;
 import de.spacers.world.DustWebBlock;
 import de.spacers.mob.MarsMob;
+import de.spacers.mob.PhobosMob;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
@@ -499,6 +500,9 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMob.Newt>> AIR_NEWT = ENTITIES.register("air_newt",
             id -> EntityType.Builder.of(MarsMob.Newt::new, MobCategory.CREATURE).sized(0.6f, 0.4f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<PhobosMob.Moth>> GLOW_MOTH = ENTITIES.register("glow_moth",
+            id -> EntityType.Builder.of(PhobosMob.Moth::new, MobCategory.CREATURE).sized(0.9f, 0.6f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -531,6 +535,7 @@ public final class Content {
         egg("dust_weaver", DUST_WEAVER);
         egg("rime_drifter", RIME_DRIFTER);
         egg("air_newt", AIR_NEWT);
+        egg("glow_moth", GLOW_MOTH);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -613,6 +618,7 @@ public final class Content {
             e.put(DUST_WEAVER.get(), MarsMob.Weaver.attributes().build());
             e.put(RIME_DRIFTER.get(), MarsMob.Drifter.attributes().build());
             e.put(AIR_NEWT.get(), MarsMob.Newt.attributes().build());
+            e.put(GLOW_MOTH.get(), PhobosMob.Moth.attributes().build());
             e.put(COLOSSUS.get(), Colossus.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
@@ -621,6 +627,7 @@ public final class Content {
             caveSpawn(e, DUST_WEAVER.get());
             caveSpawn(e, RIME_DRIFTER.get());
             caveSpawn(e, AIR_NEWT.get());
+            e.register(GLOW_MOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);

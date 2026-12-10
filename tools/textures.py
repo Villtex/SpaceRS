@@ -912,6 +912,47 @@ MOB_ANIMS["air_newt"] = {
                                 for n, ph in (("fl", 0), ("br", 0), ("fr", 0.5), ("bl", 0.5))}}),
 }
 
+# Phobos and Deimos (Teil 13f): the glow moth, a peaceful flier. Fur in the Phobos palette (dark red-grey, rock, bluish
+# dust), wings with glowing pale blue-green veins. Painted like the Mars creatures. "glow_moth_dim" is the same
+# texture with the veins smouldering, shown for the five minutes after the moth gave glowstone dust.
+MOTH, MOTH_HI, MOTH_LO = "5c4f47", "7a6a60", "3a322e"
+WING, WING_HI, WING_LO = "443c37", "5c4f47", "2c2623"
+VEIN, VEIN_HI = "8fe8d6", "d4fff4"
+PHOBOS_MOBS = ("glow_moth",)
+MOBS["glow_moth"] = {
+    "body": ([0, 3, 0], None, [([-1.5, 1.5, -3], [3, 3, 6], (MOTH, MOTH_HI, MOTH_LO), None)]),
+    "abdomen": ([0, 3, 3], "body", [([-1.2, 1.8, 3], [2.4, 2.6, 5], (MOTH, MOTH_HI, MOTH_LO), "segments")]),
+    "legs": ([0, 1.5, 0], "body", [([-1.8, 0, -2.5], [3.6, 1.5, 5], (MOTH_LO, MOTH, "2c2623"), None)]),
+    "head": ([0, 3, -3], "body", [([-1.5, 1.8, -6], [3, 2.8, 3], (MOTH, MOTH_HI, MOTH_LO), "moth_eyes")]),
+    "ant_l": ([0.8, 4.4, -5.5], "head", [([0.55, 4.4, -9], [0.5, 0.5, 3.5], (MOTH_LO, MOTH, "2c2623"), None)], [30, -15, 0]),
+    "ant_l2": ([0.55, 4.65, -9], "ant_l", [([0.4, 4.4, -11], [0.5, 0.5, 2], (MOTH, MOTH_HI, MOTH_LO), None)]),
+    "ant_r": ([-0.8, 4.4, -5.5], "head", [([-1.05, 4.4, -9], [0.5, 0.5, 3.5], (MOTH_LO, MOTH, "2c2623"), None)], [30, 15, 0]),
+    "ant_r2": ([-0.8, 4.65, -9], "ant_r", [([-0.9, 4.4, -11], [0.5, 0.5, 2], (MOTH, MOTH_HI, MOTH_LO), None)]),
+    # fore wings in front, hind wings behind and a little lower; each pair hinges at the body
+    "fw_l": ([1.5, 5, -1.5], "body", [([1.5, 4.6, -5], [10, 1, 7], (WING, WING_HI, WING_LO), "wing_l")]),
+    "fw_r": ([-1.5, 5, -1.5], "body", [([-11.5, 4.6, -5], [10, 1, 7], (WING, WING_HI, WING_LO), "wing_r")]),
+    "hw_l": ([1.5, 4.1, 3.5], "body", [([1.5, 3.6, 1], [8, 1, 6], (WING, WING_HI, WING_LO), "wing_l")]),
+    "hw_r": ([-1.5, 4.1, 3.5], "body", [([-9.5, 3.6, 1], [8, 1, 6], (WING, WING_HI, WING_LO), "wing_r")]),
+}
+_WINGS = (("fw_l", 1, 0), ("fw_r", -1, 0), ("hw_l", 1, 0.08), ("hw_r", -1, 0.08))  # hind wings beat a little later
+_BEATS = lambda t: _bump(t, 0.7, 0.7) + _bump(t, 2.8, 0.7)  # glide, two rare bursts of beats
+MOB_ANIMS["glow_moth"] = {
+    "misc.idle": _anim(6.0, {  # sitting: wings folded up, slowly opening and closing
+        "body": {"scale": lambda t: [1 + 0.03 * _b(t, 2), 1 + 0.05 * _b(t, 2), 1]},
+        "ant_l": {"rotation": lambda t: [-12 * _bump(t, 4.5, 0.5) + 4 * _s(t, 1.5), 0, 14 * _bump(t, 4.5, 0.5)]},
+        "ant_r": {"rotation": lambda t: [-12 * _bump(t, 4.6, 0.5) + 4 * _s(t, 1.5, 0.2), 0, -14 * _bump(t, 4.6, 0.5)]},
+        "ant_l2": {"rotation": lambda t: [6 * _s(t, 1.5, 0.15), 0, 0]}, "ant_r2": {"rotation": lambda t: [6 * _s(t, 1.5, 0.35), 0, 0]},
+        **{w: {"rotation": lambda t, sg=sg, ph=ph: [0, 0, sg * (62 - 30 * _b(t, 6, -ph))]} for w, sg, ph in _WINGS},
+    }, n=48),
+    "move.fly": _anim(4.0, {  # gliding, wings a little raised, now and then a few beats
+        "body": {"position": lambda t: [0, 0.4 * _s(t, 2), 0], "rotation": lambda t: [-6 + 3 * _s(t, 2, 0.1), 0, 0]},
+        "abdomen": {"rotation": lambda t: [4 * _s(t, 2, 0.2) - 5 * _BEATS(t) * _s(t, 0.35, 0.2), 0, 0]},
+        "ant_l": {"rotation": lambda t: [6 * _s(t, 1.2, 0.1), 0, 4 * _s(t, 2)]}, "ant_r": {"rotation": lambda t: [6 * _s(t, 1.2, 0.1), 0, -4 * _s(t, 2)]},
+        "ant_l2": {"rotation": lambda t: [10 * _s(t, 1.2, 0.3), 0, 0]}, "ant_r2": {"rotation": lambda t: [10 * _s(t, 1.2, 0.3), 0, 0]},
+        **{w: {"rotation": lambda t, sg=sg, ph=ph: [0, 0, sg * (10 + 5 * _s(t, 2, ph) + _BEATS(t) * 38 * _s(t, 0.35, -ph))]} for w, sg, ph in _WINGS},
+    }, n=96),
+}
+
 # magma chamber colossus (Teil 13c): a hunched golem of Mars rock, glowing cracks, a magma heart in the chest
 COL, COL_HI, COL_LO = "6a3a2a", "8e5640", "40201a"
 CBAS, CBAS_HI, CBAS_LO = "3c2b27", "57413a", "241815"
@@ -942,7 +983,7 @@ MOBS["colossus"] = {
         ([m(-13, 12), 0, -8], [12, 14, 13], _D, "cracks")])               # shin and foot
        for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
 }
-MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3)}
+MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3), "glow_moth": (2, 0.3)}
 
 
 MOB_ANIMS["colossus"] = {
@@ -1444,7 +1485,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -1651,6 +1692,29 @@ def mobs():
                 for ex in (x0, x1 - 1):
                     t.rect(ex, y0 + 1, ex + 1, y0 + 2, "1a1412").px(ex, y0 + 1, "ffffff")
                 t.rect(x0 + 3, y1 - 1, x1 - 3, y1 - 1, NEWT_LO)  # mouth line
+            elif detail == "moth_eyes":  # big pale compound eyes that glow a little
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0, x1 - 1):
+                    t.rect(ex, y0 + 1, ex + 1, y0 + 3, "2a2420")
+                    glow(ex, y0 + 2, VEIN)
+                    glow(ex + 1, y0 + 2, VEIN_HI)
+            elif detail in ("wing_l", "wing_r"):  # rounded wing, dark membrane, glowing veins fanning out from the root
+                for fn in ("top", "bottom"):
+                    x0, y0, x1, y1 = f[fn]
+                    w_, h_ = x1 - x0, y1 - y0
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            u = (x - x0) / w_ if detail == "wing_l" else (x1 - x) / w_  # 0 at the root, 1 at the tip
+                            v = (y - y0) / h_
+                            inside = u < 0.4 or ((u - 0.4) / 0.6) ** 2 + ((v - 0.5) / 0.5) ** 2 <= 1
+                            if not inside:
+                                t.im.putpixel((x, y), (0, 0, 0, 0))
+                                continue
+                            ang = math.atan2(v - 0.5, max(u, 0.02) * w_ / h_ * 0.9)
+                            edge = u > 0.4 and ((u - 0.4) / 0.6) ** 2 + ((v - 0.5) / 0.5) ** 2 > 0.8
+                            vein = abs((ang * 10 / math.pi) % 1 - 0.5) > 0.38 and u > 0.2
+                            if edge or vein:
+                                glow(x, y, VEIN_HI if (x + y) % 5 == 0 else VEIN)
             elif detail == "gills":  # feathery gills, the filaments glow faintly
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1):
@@ -1807,6 +1871,18 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
+        if name == "glow_moth":  # spent: the veins only smoulder, one glowing pixel in four
+            td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
+            td.im = t.im.copy()
+            for y in range(t.im.height):
+                for x in range(t.im.width):
+                    if g.im.getpixel((x, y))[3]:
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING, 0.75)
+                        td.px(x, y, c)
+                        if (x + y) % 4 == 0:
+                            gd.px(x, y, c)
+            td.save(f"{folder}/{name}_dim")
+            gd.save(f"{folder}/{name}_dim_glowmask")
         t.save(f"{folder}/{name}")
         mask = OUT / f"{folder}/{name}_glowmask.png"
         if g.im.getbbox():
@@ -1819,7 +1895,7 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "selenite_wisp": (SEL, SEL_HI, SEL_LO, "7fc9b4"), "dust_wraith": (DUST, DUST_HI, DUST_LO, "bfe6ff"),
         "rust_crawler": (HEM, HEM_HI, HEM_LO, RUST), "tube_worm": (WORM, WORM_HI, WORM_LO, "3a1414"),
         "dust_weaver": (WEAV, WEAV_HI, WEAV_LO, "3a2a1e"), "rime_drifter": (RIME, RIME_HI, RIME_LO, "4f9cb8"),
-        "air_newt": (NEWT, NEWT_HI, NEWT_LO, GILL)}
+        "air_newt": (NEWT, NEWT_HI, NEWT_LO, GILL), "glow_moth": (MOTH, MOTH_HI, MOTH_LO, VEIN)}
 
 
 def eggs():
