@@ -78,5 +78,4 @@ Kein Kampf, keine neuen Blöcke oder Items.
 
 ## Ergebnis
 Gebaut: `MonolithFeature` (202 Blöcke, fest), `ProbeWreckFeature`, Feature-/Placed-Feature-/Biom-Modifier-JSONs, Beutetabelle
-`chests/probe_wreck`. Am Server geprüft (Registry ohne Fehler, Monolith, Wrack mit `LootTable`). Offen: Bilder im
-Testclient (optional, nicht gemacht). Hinweis 26.3: `Blocks.STAINED_GLASS.blue()`, `Blocks.LIGHTNING_ROD.weathering().unaffected()`.
+`chests/probe_wreck`. Am Server geprüft (Registry ohne Fehler, Monolith, Wrack mit `LootTable`). Bilder im Testclient: `docs/bilder/teil13e-monolith.png`, `teil13e-wrack.png`. Hinweis 26.3: `Blocks.STAINED_GLASS.blue()`, `Blocks.LIGHTNING_ROD.weathering().unaffected()`.

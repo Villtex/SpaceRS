@@ -359,7 +359,8 @@ Nach Thema; erledigte Punkte löschen.
   Mond ins Datenformat verschieben (Codec in zwei Teile teilen, er hat 16 Felder).
 - Keine Mars-Finsternis (Phobos im Marsschatten) und kein Marslicht auf der Nachtseite: nachts ist die Marsseite so
   dunkel wie die Rückseite.
-- Monolith und Sondenwracks (Teil 13e) stehen; Bild im Testclient nicht gemacht. Wrack-Häufigkeit (`chance` 400 je
+- Monolith und Sondenwracks (Teil 13e) stehen ([Monolith](bilder/teil13e-monolith.png),
+  [Wrack](bilder/teil13e-wrack.png)). Wrack-Häufigkeit (`chance` 400 je
   Chunk) nur am Server mit `place feature` geprüft, nicht gezählt.
 - **Kreaturen (Teil 13f):** Leuchtfalter gebaut (`mob/PhobosMob.Moth`, Zwischenstand: Server- und Clientprüfung offen).
   Die Gegner (Brockenroller, Staubspringer; Auftrag `teil13f-phobos-gegner.md`) waren beim Bau des Falters noch nicht
