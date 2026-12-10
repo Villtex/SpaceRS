@@ -549,6 +549,8 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
         for (PhobosDensity f : PhobosDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
+        FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
+        FEATURE_TYPES.register("probe_wreck", () -> de.spacers.world.ProbeWreckFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);

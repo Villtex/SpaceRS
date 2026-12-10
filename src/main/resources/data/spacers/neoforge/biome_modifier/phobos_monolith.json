@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": ["spacers:phobos_plains", "spacers:phobos_stickney"],
+  "features": "spacers:phobos_monolith",
+  "step": "top_layer_modification"
+}
