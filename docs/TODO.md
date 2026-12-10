@@ -359,9 +359,11 @@ Nach Thema; erledigte Punkte löschen.
   Mond ins Datenformat verschieben (Codec in zwei Teile teilen, er hat 16 Felder).
 - Keine Mars-Finsternis (Phobos im Marsschatten) und kein Marslicht auf der Nachtseite: nachts ist die Marsseite so
   dunkel wie die Rückseite.
-- Monolith und Sondenwracks (Teil 13e) stehen ([Monolith](bilder/teil13e-monolith.png),
-  [Wrack](bilder/teil13e-wrack.png)). Wrack-Häufigkeit (`chance` 400 je
-  Chunk) nur am Server mit `place feature` geprüft, nicht gezählt.
+- Monolith (Teil 13e) steht ([Monolith](bilder/teil13e-monolith.png)). Das Sondenwrack ist durch den gestrandeten
+  Frachter ersetzt (Teil 13g, `world/FreighterWreck`). Häufigkeit: `random_spread` Abstand 40, Trennung 20 Chunks
+  (≈ ein Frachter je 640 × 640 Blöcke, in allen vier Biomen); nur mit `place structure` am Server geprüft, nicht
+  gezählt; bei Bedarf in `worldgen/structure_set/freighter_wreck.json` ändern. Schleifspur und Solarflügel
+  folgen nur der Drehung, nicht der Neigung (Boden), die Kette hängt immer senkrecht.
 - **Kreaturen (Teil 13f):** Leuchtfalter fertig (`mob/PhobosMob.Moth`, `client/MothRenderer`; Server und Client geprüft, siehe `docs/PLAN.md`).
   Die Gegner (Brockenroller, Staubspringer; Auftrag `teil13f-phobos-gegner.md`) waren beim Bau des Falters noch nicht
   da: `PhobosMob` enthält darum nur den Falter und seine Spawnregel `mothSpawn`, `tools/textures.py` die Liste

@@ -58,6 +58,7 @@ import de.spacers.world.MagmaChamberFeature;
 import de.spacers.world.CoreTrophyBlock;
 import de.spacers.world.SeleniteBlock;
 import de.spacers.world.CraterDensity;
+import de.spacers.world.FreighterWreck;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
 import de.spacers.world.MarsDensity;
@@ -555,12 +556,13 @@ public final class Content {
         for (PhobosDensity f : PhobosDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
-        FEATURE_TYPES.register("probe_wreck", () -> de.spacers.world.ProbeWreckFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
         LavaTube.MOBS = List.of(REGOLITH_MITE, BASALT_GUARDIAN, SELENITE_WISP, DUST_WRAITH);
         LavaTube.PIECE = STRUCTURE_PIECES.register("lava_tube", () -> (StructurePieceType.ContextlessType) LavaTube.Piece::new);
+        FreighterWreck.TYPE = STRUCTURE_TYPES.register("freighter_wreck", () -> () -> FreighterWreck.CODEC);
+        FreighterWreck.PIECE = STRUCTURE_PIECES.register("freighter_wreck", () -> (StructurePieceType.ContextlessType) FreighterWreck.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

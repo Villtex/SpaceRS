@@ -1,0 +1,6 @@
+{
+  "type": "spacers:freighter_wreck",
+  "biomes": "#spacers:has_structure/freighter_wreck",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

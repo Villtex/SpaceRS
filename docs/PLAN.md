@@ -208,7 +208,8 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     (Phobos-Staub in zwei Farben, Phobosgestein, Kohlechondrit-Erz → Kohle), Höhenfeld in Java mit JUnit (Phobos:
     Kartoffelwellen, Stickney mit Limtoc, Rillenscharen, Felsbrocken; Deimos: glatt, zugeschüttete Krater),
     Himmel mit feststehendem Mars (Zenit bei x = 0, hinter dem Horizont auf der Rückseite) und dem anderen Mond.
-  - **13e Bauwerke:** Monolith (einmal, nahe Stickney), Sondenwracks (selten, Kiste mit vorhandenen Bauteilen).
+  - **13e Bauwerke:** Monolith (einmal, nahe Stickney), Sondenwrack (später durch 13g ersetzt).
+  - **13g Gestrandeter Frachter:** ersetzt das Sondenwrack (Entwurf `docs/planeten/phobos-wrack.md`, Auftrag `docs/auftraege/teil13g-wrack-frachter.md`); Status siehe Tabelle unten.
   - **13f Kreaturen:** Brockenroller, Staubspringer (Oberfläche im Dunkeln), Leuchtfalter (friedlich, auch bei Tag). **Leuchtfalter erledigt (10.12.2026):** `PhobosMob.Moth` fliegt 1–6 Blöcke über dem Boden, landet gelegentlich, umkreist nachts Lichtquellen (Licht ≥ 10 im Umkreis 16); Kohle füttert und vermehrt, Glasflasche gibt Glowstone-Staub (Flasche bleibt) und startet 5 min Pause, in der die Flügel nur glimmen (zweite Textur samt Leuchtmaske, `MothRenderer`). Am Server mit einem Spieler: 12 Falter nach 9.500 Ticks in `spacers:phobos` (ohne Spieler spawnt nichts), Flasche: 1 Staub, zweiter Versuch `Fail`, Pause gespeichert; zwei Falter mit `InLove` bekommen ein Junges (Alter −23.742, Eltern 5.741). Am Client: [Falter nachts um Fackeln](bilder/teil13f-leuchtfalter.png), [bereit und leer](bilder/teil13f-leuchtfalter-pause.png). Die Gegner aus `teil13f-phobos-gegner.md` sind noch offen.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 

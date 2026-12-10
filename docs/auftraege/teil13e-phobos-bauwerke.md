@@ -1,5 +1,7 @@
 # Auftrag: Teil 13e – Monolith und Sondenwracks auf Phobos und Deimos
 
+> **Hinweis (10.12.2026):** Das Sondenwrack wurde durch den gestrandeten Frachter ersetzt (Teil 13g, `docs/auftraege/teil13g-wrack-frachter.md`). `ProbeWreckFeature` und `probe_wreck` gibt es nicht mehr.
+
 Für: Sonnet, Aufwand **mittel** (zwei kleine Weltgen-Features nach Vorlage plus Daten, wenig eigene Logik), neue
 Session. Erstellt: 09.12.2026 von Opus.
 
