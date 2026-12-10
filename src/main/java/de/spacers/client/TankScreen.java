@@ -32,6 +32,8 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     // vanilla container colours, so the tab looks like the inventory next to it
     private static final int FACE = 0xFFC6C6C6, LIGHT = 0xFFFFFFFF, SHADE = 0xFF555555, DARK = 0xFF373737, BLACK = 0xFF000000,
             TEXT = 0xFF404040, GREEN = 0xFF2E7D32, AMBER = 0xFFB26A00, RED = 0xFFB3261E, OXYGEN = 0xFF4FA8E0;
+    /** First text row under the bottles and their gauges. */
+    private static final int ROW_Y = TankMenu.TANK_Y + 27;
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
 
     public TankScreen(TankMenu menu, Inventory inv, Component title) {
@@ -71,8 +73,8 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, BLACK);
         for (Slot s : menu.slots) g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x + s.x - 1, y + s.y - 1, 18, 18);
         // the player on black, as in the vanilla inventory
-        well(g, x + 25, y + 7, 51, 72, BLACK);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 26, y + 8, x + 75, y + 78, 30, 0.0625f, mx, my, minecraft.player);
+        well(g, x + 7, y + 7, 51, 72, BLACK);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 8, y + 8, x + 57, y + 78, 30, 0.0625f, mx, my, minecraft.player);
         // a gauge under each bottle slot
         for (int i = 0; i < TankSlots.SIZE; i++) {
             int gx = x + TankMenu.TANK_X + i * TankMenu.TANK_GAP, gy = y + TankMenu.TANK_Y + 19;
@@ -92,23 +94,27 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        g.text(font, title, TankMenu.TANK_X, titleLabelY, TEXT, false);
-        // the suit and all of it together, under the bottles
+        // everything right of the player, one entry per row so no text runs into a slot
         int cx = TankMenu.TANK_X, right = imageWidth - 8;
+        g.text(font, fit(title.getString(), right - cx), cx, titleLabelY, TEXT, false);
         Integer suit = minecraft.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         int total = suit == null ? 0 : suit;
         for (int i = 0; i < TankSlots.SIZE; i++) total += menu.slots.get(i).getItem().getOrDefault(Content.OXYGEN.get(), 0);
+        line(g, cx, right, ROW_Y, "gui.spacers.suit", suit == null ? "–" : time(suit), TEXT);
+        line(g, cx, right, ROW_Y + 11, "gui.spacers.oxygen_total", time(total), total == 0 ? RED : total < 120 ? AMBER : GREEN);
         boolean worn = SpaceSuitItem.isWornFully(minecraft.player);
-        line(g, cx, right, 52, "gui.spacers.suit", suit == null ? "–" : time(suit), TEXT);
-        line(g, cx, right, 62, "gui.spacers.oxygen_total", time(total), total == 0 ? RED : total < 120 ? AMBER : GREEN);
-        // sealed or open, right of the bottles
-        Component state = Component.translatable(worn ? "gui.spacers.suit_sealed" : "hud.spacers.suit_open");
-        g.text(font, state, right - font.width(state), TankMenu.TANK_Y + 5, worn ? GREEN : AMBER, false);
+        String state = Component.translatable(worn ? "gui.spacers.suit_sealed" : "gui.spacers.suit_open").getString();
+        g.text(font, fit(state, right - cx), cx, ROW_Y + 22, worn ? GREEN : AMBER, false);
     }
 
+    /** Label left, value right; a label too long for the space left is cut off. */
     private void line(GuiGraphicsExtractor g, int x, int right, int y, String label, String value, int color) {
-        g.text(font, Component.translatable(label), x, y, TEXT, false);
+        g.text(font, fit(Component.translatable(label).getString(), right - x - font.width(value) - 4), x, y, TEXT, false);
         g.text(font, value, right - font.width(value), y, color, false);
+    }
+
+    private String fit(String text, int width) {
+        return font.width(text) <= width ? text : font.plainSubstrByWidth(text, width - font.width("…")) + "…";
     }
 
     private static String time(int seconds) {

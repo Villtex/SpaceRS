@@ -322,5 +322,6 @@
   "gui.spacers.oxygen_tab": "Sauerstoff",
   "gui.spacers.suit": "Anzug",
   "gui.spacers.oxygen_total": "Gesamt",
-  "gui.spacers.suit_sealed": "DICHT"
+  "gui.spacers.suit_sealed": "Anzug dicht",
+  "gui.spacers.suit_open": "Anzug offen"
 }
