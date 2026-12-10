@@ -369,8 +369,8 @@ Nach Thema; erledigte Punkte löschen.
   da: `PhobosMob` enthält darum nur den Falter und seine Spawnregel `mothSpawn`, `tools/textures.py` die Liste
   `PHOBOS_MOBS` (bisher nur `glow_moth`). Beim Gegner-Auftrag die Regel `surfaceSpawn` und weitere Namen in
   `PHOBOS_MOBS` dazunehmen, nicht neu anlegen.
-- Leuchtfalter: Er sucht Lichtquellen mit einem Würfelscan (33 × 17 × 33), selten und nur nachts; bei vielen Faltern
-  auf einmal ggf. durch Chunk-Abfrage ersetzen. Nicht geprüft: Spawnen am Tag getrennt gezählt (die Regel kennt kein
-  Licht, 8000 Ticks Lauf über wechselnde Tageszeit ergaben 12 Falter), Umkreisen im Detail (Bildserie zeigt Falter
-  zwischen den Fackeln), Landen im Freiflug, Ton.
+- Leuchtfalter: Er sucht Lichtquellen mit einem Würfelscan (33 × 17 × 33), nur nachts und höchstens alle 5–15 s je
+  Falter (nach einem leeren Scan erst nach 15–20 s wieder); bei sehr vielen Faltern ggf. durch Chunk-Abfrage ersetzen.
+  Nicht geprüft: Größe der Jungtiere im Client, Umschalten Sitzen/Fliegen beim Streifen über dem Boden (Flackern?),
+  Spawnen am Tag getrennt gezählt, Ton, Tick-Zeit mit vielen Faltern.
 

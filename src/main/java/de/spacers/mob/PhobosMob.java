@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -133,9 +134,11 @@ public final class PhobosMob {
         public InteractionResult mobInteract(Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (!stack.is(Items.GLASS_BOTTLE)) return super.mobInteract(player, hand);
-            if (pause > 0 || this.isBaby()) return InteractionResult.FAIL;
+            if (this.isSpent() || this.isBaby()) return InteractionResult.FAIL; // isSpent: synced, so the client agrees
+
             if (this.level() instanceof ServerLevel level) {
-                player.getInventory().add(new ItemStack(Items.GLOWSTONE_DUST));
+                // drops the dust at the player's feet when the inventory is full
+                player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLOWSTONE_DUST), Prediction.SERVER_ONLY);
                 pause = PAUSE;
                 this.entityData.set(SPENT, true);
                 level.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1, 1.4f);
@@ -240,6 +243,7 @@ public final class PhobosMob {
         private class LightGoal extends Goal {
             private BlockPos light;
             private double angle;
+            private int nextScan; // tick count; the scan below is heavy, and on Phobos most scans find nothing
 
             LightGoal() {
                 this.setFlags(EnumSet.of(Flag.MOVE));
@@ -255,11 +259,11 @@ public final class PhobosMob {
 
             @Override
             public boolean canUse() {
-                if (!night() || Moth.this.isBaby() || Moth.this.random.nextInt(40) != 0) return false;
+                if (!night() || Moth.this.isBaby() || Moth.this.tickCount < nextScan) return false;
                 BlockPos here = Moth.this.blockPosition();
                 double best = Double.MAX_VALUE;
                 light = null;
-                // 33 x 17 x 33 blocks, once in a while per moth at night only
+                // 33 x 17 x 33 blocks, at night only
                 for (BlockPos p : BlockPos.betweenClosed(here.offset(-16, -8, -16), here.offset(16, 8, 16))) {
                     double d = p.distSqr(here);
                     if (d < best && lit(p)) {
@@ -267,6 +271,7 @@ public final class PhobosMob {
                         light = p.immutable();
                     }
                 }
+                nextScan = Moth.this.tickCount + (light == null ? 300 : 100) + Moth.this.random.nextInt(100);
                 return light != null;
             }
 
@@ -276,13 +281,8 @@ public final class PhobosMob {
             }
 
             @Override
-            public void start() {
-                rest = 0;
-            }
-
-            @Override
             public void tick() {
-                angle += 0.07;
+                angle += 0.03; // slow enough for the moth to keep up, else it ends up hovering over the light
                 Vec3 c = Vec3.atCenterOf(light);
                 Moth.this.getMoveControl().setWantedPosition(c.x + 2.5 * Math.cos(angle), c.y + 1 + 0.5 * Math.sin(angle * 0.5),
                         c.z + 2.5 * Math.sin(angle), 0.6);

@@ -45,6 +45,7 @@ public class SpaceRS {
         // server only for now; the client needs the bodies to draw them (Teil 9)
         modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC));
         Content.register(modEventBus);
+        MothTests.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.STARTUP, Reentry.SPEC);
         modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1")
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
