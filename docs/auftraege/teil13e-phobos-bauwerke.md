@@ -75,3 +75,8 @@ Kein Kampf, keine neuen Blöcke oder Items.
 
 ## Commit
 `Teil 13e: Monolith und Sondenwracks auf Phobos und Deimos`; auf `main` pushen (Regeln in CLAUDE.md, „Branches“).
+
+## Ergebnis
+Gebaut: `MonolithFeature` (202 Blöcke, fest), `ProbeWreckFeature`, Feature-/Placed-Feature-/Biom-Modifier-JSONs, Beutetabelle
+`chests/probe_wreck`. Am Server geprüft (Registry ohne Fehler, Monolith, Wrack mit `LootTable`). Offen: Bilder im
+Testclient (optional, nicht gemacht). Hinweis 26.3: `Blocks.STAINED_GLASS.blue()`, `Blocks.LIGHTNING_ROD.weathering().unaffected()`.

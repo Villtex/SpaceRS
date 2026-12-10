@@ -359,5 +359,6 @@ Nach Thema; erledigte Punkte löschen.
   Mond ins Datenformat verschieben (Codec in zwei Teile teilen, er hat 16 Felder).
 - Keine Mars-Finsternis (Phobos im Marsschatten) und kein Marslicht auf der Nachtseite: nachts ist die Marsseite so
   dunkel wie die Rückseite.
-- Monolith und Sondenwracks: Teil 13e; Kreaturen: Teil 13f.
+- Monolith und Sondenwracks (Teil 13e) stehen; Bild im Testclient nicht gemacht. Wrack-Häufigkeit (`chance` 400 je
+  Chunk) nur am Server mit `place feature` geprüft, nicht gezählt. Kreaturen: Teil 13f.
 

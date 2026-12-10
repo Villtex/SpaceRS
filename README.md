@@ -45,7 +45,7 @@ Krater und Felsbrocken; Deimos ist glatt mit zugeschütteten Kratern. Kohliger C
 Himmel – im Zenit über der Mitte, auf der Rückseite unter dem Horizont – mit Phasen über den Tag
 ([Karte](docs/bilder/teil13d-karte.png), [Stickney](docs/bilder/teil13d-stickney-karte.png),
 [Rillen](docs/bilder/teil13d-rillen.png), [Mars am Horizont](docs/bilder/teil13d-mars-am-horizont.png),
-[Deimos](docs/bilder/teil13d-deimos-himmel.png)).
+[Deimos](docs/bilder/teil13d-deimos-himmel.png)). Teil 13e: ein Monolith östlich von Stickney und seltene Sondenwracks mit Kiste auf Phobos und Deimos.
 Teil 13c (Mars-Kreaturen) erledigt: Unter den Grubenketten der Vulkane ziehen sich Lavaröhren mit
 Olivin an den Wänden, in der Nordkappe liegen Eishöhlen. Im Dunkeln leben Rostkriecher, Röhrenwurm, Staubweber,
 Reifschweber und der friedliche Luftmolch (gibt Sauerstoff in die Flasche). 100 Blöcke unter der Caldera des großen

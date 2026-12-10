@@ -47,7 +47,7 @@ public record MonolithFeature() implements Feature {
 
     /** Upright, irregular block: 6 x 5 at the foot, narrowing upwards, top leaning to the east. */
     static boolean inside(int dx, int dz, int h) {
-        double s = 1 - 0.06 * h;
+        double s = 1 - 0.07 * h;
         double lean = h > 6 ? (h - 6) * 0.3 : 0;
         double a = 3 * s, b = 2.5 * s;
         double ex = (dx - lean) / a, ez = dz / b;
