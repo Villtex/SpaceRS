@@ -33,6 +33,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -68,6 +69,8 @@ public final class ShipHud {
     /** Re-entry glow at the screen edges until then (ms). */
     private static long plasmaEnd;
     private static final int PLASMA = 0xFF7A2E, COLD = 0xFF7BD4FF;
+    /** Oxygen gauges: column width, bar height, blue fill; below LOW seconds in all the HUD warns. */
+    private static final int GAUGE_COL = 18, GAUGE_H = 40, OXYGEN = 0xFF4FA8E0, LOW = 60;
 
     private ShipHud() {}
 
@@ -266,39 +269,71 @@ public final class ShipHud {
         }
     }
 
-    /** Oxygen of the worn space suit and the bottles carried, right of the hotbar: bar and time left, or that the suit is not complete. */
+    /**
+     * Oxygen like Galacticraft's: top right (below the effect icons), one upright gauge each for the suit and the two
+     * bottle slots, the time left and the temperature under them, and a blinking warning when it runs low.
+     */
     static void renderOxygen(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         Font font = mc.font;
-        int w = 92, x = g.guiWidth() / 2 + 91 + 6, y = g.guiHeight() - 17; // right of the hotbar
+        int right = g.guiWidth() - 4, y = 4;
+        // vanilla draws good effects in a row at the top right, bad ones in a row below
+        boolean good = false, bad = false;
+        for (MobEffectInstance e : mc.player.getActiveEffects())
+            if (e.showIcon()) {
+                if (e.getEffect().value().isBeneficial()) good = true;
+                else bad = true;
+            }
+        y += (good ? 25 : 0) + (bad ? 25 : 0);
+        Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
+        if (suit != null) {
+            ItemStack[] icons = {mc.player.getItemBySlot(EquipmentSlot.CHEST), ItemStack.EMPTY, ItemStack.EMPTY};
+            int[] amounts = {suit, -1, -1};
+            int oxygen = suit, i = 1;
+            for (ItemStack s : de.spacers.life.TankSlots.of(mc.player)) {
+                if (s.is(Content.OXYGEN_TANK.get())) {
+                    icons[i] = s;
+                    amounts[i] = s.getOrDefault(Content.OXYGEN.get(), 0);
+                    oxygen += amounts[i];
+                }
+                i++;
+            }
+            int x = right - 3 * GAUGE_COL;
+            for (int k = 0; k < 3; k++) gauge(g, x + k * GAUGE_COL, y, amounts[k], icons[k]);
+            y += GAUGE_H + 20;
+            boolean full = SpaceSuitItem.isWornFully(mc.player);
+            String value = full ? String.format("%d:%02d", oxygen / 60, oxygen % 60)
+                    : Component.translatable("hud.spacers.suit_open").getString();
+            g.text(font, value, right - font.width(value), y, !full ? AMBER : oxygen < LOW ? RED : WHITE, true);
+            y += 11;
+            // Galacticraft's warning: blinking in the middle while the oxygen runs out
+            if (full && oxygen < LOW && mc.level.getGameTime() / 10 % 2 == 0) {
+                Component warn = Component.translatable("hud.spacers.oxygen_low");
+                g.text(font, warn, (g.guiWidth() - font.width(warn)) / 2, g.guiHeight() / 2 + 20, RED, true);
+            }
+        }
         Double temp = Heat.temperature(mc.level, mc.player.position());
-        if (temp != null) { // above the oxygen box
+        if (temp != null) {
             boolean ok = Heat.bearable(temp, SpaceSuitItem.isWornFully(mc.player));
             String value = String.format("%+.0f °C", temp);
-            g.fill(x, y - 15, x + w, y - 2, EDGE);
-            g.fill(x + 1, y - 14, x + w - 1, y - 3, BG);
-            g.text(font, "T", x + 4, y - 12, MUTED, false);
-            g.text(font, value, x + w - 4 - font.width(value), y - 12, ok ? TEXT : temp < 0 ? COLD : RED, false);
+            g.text(font, value, right - font.width(value), y, ok ? WHITE : temp < 0 ? 0xFF000000 | COLD : RED, true);
         }
-        Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
-        if (suit == null) return;
-        int oxygen = suit, capacity = SpaceSuitItem.CAPACITY;
-        for (ItemStack s : de.spacers.life.TankSlots.of(mc.player))
-            if (s.is(Content.OXYGEN_TANK.get())) {
-                oxygen += s.getOrDefault(Content.OXYGEN.get(), 0);
-                capacity += SpaceSuitItem.CAPACITY;
-            }
-        g.fill(x, y, x + w, y + 13, EDGE);
-        g.fill(x + 1, y + 1, x + w - 1, y + 12, BG);
-        g.text(font, "O₂", x + 4, y + 3, MUTED, false);
-        float f = (float) oxygen / capacity;
-        g.fill(x + 18, y + 3, x + 50, y + 10, TRACK);
-        g.fill(x + 18, y + 3, x + 18 + Mth.ceil(32 * f), y + 10, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
-        boolean full = SpaceSuitItem.isWornFully(mc.player);
-        String value = full ? String.format("%d:%02d", oxygen / 60, oxygen % 60)
-                : Component.translatable("hud.spacers.suit_open").getString();
-        g.text(font, value, x + w - 4 - font.width(value), y + 3, full ? TEXT : AMBER, false);
+    }
+
+    /** One upright gauge with the item under it; {@code amount} -1 = empty slot. */
+    private static void gauge(GuiGraphicsExtractor g, int x, int y, int amount, ItemStack icon) {
+        int bx = x + (GAUGE_COL - 8) / 2;
+        g.fill(bx - 1, y - 1, bx + 9, y + GAUGE_H + 1, 0xFF000000);
+        g.fill(bx, y, bx + 8, y + GAUGE_H, 0xFF2B2B2B);
+        if (amount > 0) {
+            float f = Math.min(1, amount / (float) SpaceSuitItem.CAPACITY);
+            int h = Mth.ceil(GAUGE_H * f);
+            g.fill(bx, y + GAUGE_H - h, bx + 8, y + GAUGE_H, f > 0.25f ? OXYGEN : f > 0.1f ? AMBER : RED);
+            g.fill(bx, y + GAUGE_H - h, bx + 2, y + GAUGE_H, 0x40FFFFFF); // a highlight down the left, like glass
+        }
+        for (int t = 1; t < 4; t++) g.fill(bx + 5, y + t * GAUGE_H / 4, bx + 8, y + t * GAUGE_H / 4 + 1, 0x80000000); // scale marks
+        if (!icon.isEmpty()) g.fakeItem(icon, x + (GAUGE_COL - 16) / 2, y + GAUGE_H + 3);
     }
 
     private static void row(GuiGraphicsExtractor g, Font font, int x, int y, String label, String value, int color) {

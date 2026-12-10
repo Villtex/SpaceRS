@@ -32,7 +32,9 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
   `texture_width` 64 = doppelte Auflösung). **Modell und Textur erzeugt `tools/textures.py` aus einer Teileliste
   (`SUIT_BONES`: Würfel je Bone mit UV-Feld)** – neue Teile dort eintragen, nie das JSON von Hand ändern; UV-Felder
   dürfen sich nicht überlappen (Box-UV-Feld = 2·(Tiefe+Breite) × (Tiefe+Höhe) im 64er-Raster).
-- HUD: `ShipHud.renderOxygen` rechts neben der Hotbar (Ebene über `EFFECTS`).
+- HUD (wie Galacticraft, 10.12.2026): `ShipHud.renderOxygen` oben rechts unter den Effekt-Symbolen (je Reihe guter/schlechter
+  Effekte mit `showIcon()` 25 px tiefer), senkrechte Balken für Anzug und beide Flaschen-Slots mit Item darunter, Restzeit
+  und Temperatur darunter; unter 60 s blinkt „Sauerstoff knapp!“ unter dem Fadenkreuz. Text immer mit Alpha (`0xFF…`).
 
 ## Dichte Räume
 

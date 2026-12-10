@@ -325,5 +325,6 @@
   "gui.spacers.suit": "Suit",
   "gui.spacers.oxygen_total": "Total",
   "gui.spacers.suit_sealed": "Suit sealed",
-  "gui.spacers.suit_open": "Suit open"
+  "gui.spacers.suit_open": "Suit open",
+  "hud.spacers.oxygen_low": "Oxygen low!"
 }
