@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SpaceRSClient.java": {
-    "mtime": 1796742854.8473458,
-    "seen": 1796936845.1698363,
-    "ast_hash": "f90a945f4bbfa3551e999aeaccb38b4c",
+    "mtime": 1796937754.6266477,
+    "seen": 1796937777.9438207,
+    "ast_hash": "a7c5c90383ff3da8d295c02fe1fa4b62",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/ChunkMapMixin.java": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/Content.java": {
-    "mtime": 1796936839.7957957,
-    "seen": 1796936845.1698024,
-    "ast_hash": "eab0f74112aca8f550c762a1f81f9e6d",
+    "mtime": 1796937754.6266477,
+    "seen": 1796937777.9437873,
+    "ast_hash": "8ece8c04425266428f5ab239554d3fd9",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/ShipHud.java": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/OxygenCandleItem.java": {
-    "mtime": 1796742492.700803,
-    "seen": 1796936845.16985,
-    "ast_hash": "37b07fb370be89cade2616ccd72b0e53",
+    "mtime": 1796937754.6553257,
+    "seen": 1796937777.9438324,
+    "ast_hash": "4eee205f051c45fbb9a3ed5b54a2cefe",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/Mars.java": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/LivelyRenderer.java": {
-    "mtime": 1796742492.6991498,
-    "seen": 1796936845.169826,
-    "ast_hash": "4610e09b55325b465da57f1d1262aacf",
+    "mtime": 1796937754.6266477,
+    "seen": 1796937777.9438086,
+    "ast_hash": "62d559cb013d4fb8b0e17745a6dd7817",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/MarsMob.java": {
@@ -951,6 +951,18 @@
     "mtime": 1796936839.8037958,
     "seen": 1796936845.1700628,
     "ast_hash": "0534e02c6ded36c06aba0e9b34630e88",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/client/MothRenderer.java": {
+    "mtime": 1796937754.6266477,
+    "seen": 1796937777.9438112,
+    "ast_hash": "fd535ac9f37afc85754d70e2515030ae",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/mob/PhobosMob.java": {
+    "mtime": 1796937754.6266477,
+    "seen": 1796937777.9438748,
+    "ast_hash": "212ae48c1a36364269310abb37913823",
     "semantic_hash": ""
   }
 }
