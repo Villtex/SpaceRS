@@ -362,11 +362,13 @@ Nach Thema; erledigte Punkte löschen.
 - Monolith und Sondenwracks (Teil 13e) stehen ([Monolith](bilder/teil13e-monolith.png),
   [Wrack](bilder/teil13e-wrack.png)). Wrack-Häufigkeit (`chance` 400 je
   Chunk) nur am Server mit `place feature` geprüft, nicht gezählt.
-- **Kreaturen (Teil 13f):** Leuchtfalter gebaut (`mob/PhobosMob.Moth`, Zwischenstand: Server- und Clientprüfung offen).
+- **Kreaturen (Teil 13f):** Leuchtfalter fertig (`mob/PhobosMob.Moth`, `client/MothRenderer`; Server und Client geprüft, siehe `docs/PLAN.md`).
   Die Gegner (Brockenroller, Staubspringer; Auftrag `teil13f-phobos-gegner.md`) waren beim Bau des Falters noch nicht
   da: `PhobosMob` enthält darum nur den Falter und seine Spawnregel `mothSpawn`, `tools/textures.py` die Liste
   `PHOBOS_MOBS` (bisher nur `glow_moth`). Beim Gegner-Auftrag die Regel `surfaceSpawn` und weitere Namen in
   `PHOBOS_MOBS` dazunehmen, nicht neu anlegen.
 - Leuchtfalter: Er sucht Lichtquellen mit einem Würfelscan (33 × 17 × 33), selten und nur nachts; bei vielen Faltern
-  auf einmal ggf. durch Chunk-Abfrage ersetzen.
+  auf einmal ggf. durch Chunk-Abfrage ersetzen. Nicht geprüft: Spawnen am Tag getrennt gezählt (die Regel kennt kein
+  Licht, 8000 Ticks Lauf über wechselnde Tageszeit ergaben 12 Falter), Umkreisen im Detail (Bildserie zeigt Falter
+  zwischen den Fackeln), Landen im Freiflug, Ton.
 

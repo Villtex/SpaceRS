@@ -46,6 +46,11 @@ Himmel – im Zenit über der Mitte, auf der Rückseite unter dem Horizont – m
 ([Karte](docs/bilder/teil13d-karte.png), [Stickney](docs/bilder/teil13d-stickney-karte.png),
 [Rillen](docs/bilder/teil13d-rillen.png), [Mars am Horizont](docs/bilder/teil13d-mars-am-horizont.png),
 [Deimos](docs/bilder/teil13d-deimos-himmel.png)). Teil 13e: ein Monolith östlich von Stickney und seltene Sondenwracks mit Kiste auf Phobos und Deimos.
+Teil 13f, Leuchtfalter: Auf Phobos und Deimos gleitet der friedliche Leuchtfalter (`spacers:glow_moth`) tags und
+nachts über den Boden und umkreist nachts Lichtquellen. Kohle füttert und vermehrt ihn, mit einer Glasflasche gibt er
+Glowstone-Staub (Flasche bleibt), danach glimmen seine Flügel 5 Minuten nur schwach
+([Bild](docs/bilder/teil13f-leuchtfalter.png), [bereit und leer](docs/bilder/teil13f-leuchtfalter-pause.png)).
+Brockenroller und Staubspringer folgen.
 Teil 13c (Mars-Kreaturen) erledigt: Unter den Grubenketten der Vulkane ziehen sich Lavaröhren mit
 Olivin an den Wänden, in der Nordkappe liegen Eishöhlen. Im Dunkeln leben Rostkriecher, Röhrenwurm, Staubweber,
 Reifschweber und der friedliche Luftmolch (gibt Sauerstoff in die Flasche). 100 Blöcke unter der Caldera des großen

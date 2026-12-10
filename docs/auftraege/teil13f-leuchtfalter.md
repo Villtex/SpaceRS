@@ -54,3 +54,11 @@ lässt sich mit Kohle füttern und vermehren und gibt mit einer Glasflasche Glow
 
 ## Commit
 `Teil 13f: Leuchtfalter auf Phobos und Deimos`; auf `main` pushen (Regeln in CLAUDE.md, „Branches“).
+
+## Ergebnis (10.12.2026, Sonnet)
+Gebaut: `mob/PhobosMob.java` (Falter und Spawnregel `mothSpawn`; die Gegner aus Auftrag 1/2 gab es noch nicht, also nur
+der Falter), `client/MothRenderer`, `LivelyRenderer` mit Modell-Konstruktor, Modell/Textur/Animationen/Dim-Textur und
+Spawn-Ei in `tools/textures.py` (`PHOBOS_MOBS`), Sprachdateien, Tag `can_breathe_under_water`, Spawns in allen vier
+Biomen (Gewicht 10, 1–3). Geprüft am Server mit Spieler und am Testclient (Bilder `docs/bilder/teil13f-leuchtfalter*.png`),
+Zahlen in `docs/PLAN.md`. Offen: siehe `docs/TODO.md` (Phobos und Deimos); Brockenroller und Staubspringer fehlen noch,
+beim Gegner-Auftrag `PhobosMob` und `PHOBOS_MOBS` erweitern.

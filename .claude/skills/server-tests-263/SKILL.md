@@ -74,6 +74,11 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
 
 ## Stolperfallen
 
+- **Natürliches Spawnen braucht einen Spieler** in der Nähe (Chunks mit `forceload` reichen nicht, `tick sprint` ohne
+  Spieler spawnt nichts): Testclient beitreten (Skill `headless-client`), `gamemode creative`, in die Dimension `tp`en
+  und ~8.000 Ticks `tick sprint` (Friedliche versuchen es nur alle 400 Ticks). `execute in <dim> run time set …` stellt die
+  Uhr der Dimension (bei uns die Oberwelt-Uhr). Paarung prüfen: zwei Tiere mit `{InLove:600}` nebeneinander beschwören.
+
 - `data merge entity … {Health:…}` ist ein Laden: Es ruft `readAdditionalSaveData`. Was dort synchronisierte Daten
   setzt, umgeht die Logik des Tick (z. B. Boss-Phase ohne `enterPhase`). Beim Laden auf den Ausgangswert setzen und den
   Tick den Wechsel machen lassen. Bosse prüfen: Leben setzen → Phase wechselt; `damage @e[…] N minecraft:player_attack by Dev`.

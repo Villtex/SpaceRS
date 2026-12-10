@@ -52,6 +52,23 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
    der Seite; Kopfneigung mit `Rotation:[yaw,-40f]` prüfen (Kopf muss sich heben). Angriff im Überlebensmodus mit
    Resistenz als Bildserie. Nach `kill` liegt Beute herum – die ist kein Darstellungsfehler.
 
+## Fliegende Kreaturen und Oberflächen-Spawns (Leuchtfalter, Teil 13f)
+
+- Vorlage `mob/PhobosMob.Moth`: `Animal` mit `FlyingMoveControl(this, 20, true)`, `FlyingPathNavigation`, `setNoGravity(true)`,
+  `WaterAvoidingRandomFlyingGoal`; Höhe halten in `customServerAiStep` (Luftspalt zum Boden zählen, bei < 1 anheben,
+  bei > 6 absenken); eigene Ziele per `Goal` (Landen, Lichtquelle umkreisen mit `getMoveControl().setWantedPosition`).
+- Sitzen/Fliegen aus `onGround()`: `new AnimationController<Moth>(…, test -> test.setAndContinue(…))` (mit explizitem
+  Typ, sonst findet javac `onGround` nicht); Animationen `misc.idle` und `move.fly`.
+- Zweite Textur je Zustand (Flügel glimmen schwach): synchronisiertes Feld am Entity, Renderer legt es im
+  `extractRenderState` als `DataTickets` ab, eigenes `DefaultedEntityGeoModel` wählt in `getTextureResource` `<id>_dim.png`;
+  die Leuchtmaske `<id>_dim_glowmask.png` findet `AutoGlowingGeoLayer` selbst. `LivelyRenderer` hat dafür einen Konstruktor mit Modell
+  (`client/MothRenderer`). Die Dim-Textur erzeugt `tools/textures.py` aus der Leuchtmaske.
+- Spawnen an der Oberfläche: eigene Regel (fester Block darunter, Licht egal) in `PhobosMob.mothSpawn`, `ON_GROUND` über
+  `RegisterSpawnPlacementsEvent`; Kategorie `creature` im Biom. Natürliches Spawnen gibt es **nur mit Spieler in der Nähe**
+  (Skill `server-tests-263`).
+- Flügel als flache Würfel mit Box-UV: abgerundete Form per transparenten Pixeln auf Ober- und Unterseite (z-symmetrisch,
+  sonst passt die Unterseite nicht), Adern fächerförmig als Leuchtpixel.
+
 ## Bosse (Koloss, Teil 13c)
 
 - Muster `mob/Colossus` (wie `mob/Core`): Phase aus Lebenspunkten, `ServerBossEvent`, Heimat = Altar-Block, `inArena`
