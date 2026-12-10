@@ -1,6 +1,6 @@
 # Entwurf: Gestrandeter Frachter (ersetzt das Sondenwrack)
 
-Status: **Entwurf, nicht freigegeben** (10.12.2026). Ersetzt `spacers:probe_wreck` auf Phobos und Deimos.
+Status: **freigegeben** (10.12.2026, Nutzer: „Ja“). Ersetzt `spacers:probe_wreck` auf Phobos und Deimos.
 Quellen der Gestaltung: Minecraft-Builds (Planet Minecraft „Crashed spaceship“, Greebling-Tutorial, Superstruktur-Tutorial,
 minecraft.how-Wrackanleitung, Vanilla-Schiffswracks) – bewusst **nicht realistisch**, sondern wie ein Spieler-Build.
 
