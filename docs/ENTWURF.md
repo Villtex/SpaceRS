@@ -607,3 +607,8 @@ gebaut wird; korrigierbar.
 - **Sauerstoff-Anzeige wie Galacticraft (10.12.2026, Nutzerwunsch):** statt der Leiste neben der Hotbar oben rechts zwei
   senkrechte Balken (Flasche 1, Flasche 2; Anzug-Balken auf Nutzerwunsch weg, sein Sauerstoff zählt nur in die Zeit), darunter Restzeit und Temperatur; unter 60 s rote, blinkende Warnung
   in der Bildmitte. Selbst festgelegt: Platz unter den Vanilla-Effekt-Symbolen, damit nichts überdeckt wird.
+- **Phobos-Gegner (10.12.2026, Teil 13f):** Brockenroller und Staubspringer spawnen nicht mit Vanillas
+  Monster-Regel, sondern mit `PhobosMob.surfaceSpawn`: fester Boden, kein Blocklicht und Licht ≤ 7. Grund: Die
+  Dimensionstypen setzen das Monster-Spawnlicht auf 0, die Zeitleiste lässt nachts aber ≈ 4 Himmelslicht (15 × 0,2667),
+  also spawnte im Freien nie etwas. Die Dimensionstypen bleiben unverändert (sie gelten auch für Mond und Mars). Der
+  Steckbrief sagt „im Dunkeln“; das ist die Nacht, nicht Licht 0.

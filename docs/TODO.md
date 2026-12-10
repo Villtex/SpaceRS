@@ -365,12 +365,27 @@ Nach Thema; erledigte Punkte löschen.
   gezählt; bei Bedarf in `worldgen/structure_set/freighter_wreck.json` ändern. Schleifspur und Solarflügel
   folgen nur der Drehung, nicht der Neigung (Boden), die Kette hängt immer senkrecht.
 - **Kreaturen (Teil 13f):** Leuchtfalter fertig (`mob/PhobosMob.Moth`, `client/MothRenderer`; Server und Client geprüft, siehe `docs/PLAN.md`).
-  Die Gegner (Brockenroller, Staubspringer; Auftrag `teil13f-phobos-gegner.md`) waren beim Bau des Falters noch nicht
-  da: `PhobosMob` enthält darum nur den Falter und seine Spawnregel `mothSpawn`, `tools/textures.py` die Liste
-  `PHOBOS_MOBS` (bisher nur `glow_moth`). Beim Gegner-Auftrag die Regel `surfaceSpawn` und weitere Namen in
-  `PHOBOS_MOBS` dazunehmen, nicht neu anlegen.
+  Die Gegner (Brockenroller, Staubspringer) sind danach fertig geworden, siehe den Abschnitt „Phobos-Gegner“.
 - Leuchtfalter: Er sucht Lichtquellen mit einem Würfelscan (33 × 17 × 33), nur nachts und höchstens alle 5–15 s je
   Falter (nach einem leeren Scan erst nach 15–20 s wieder); bei sehr vielen Faltern ggf. durch Chunk-Abfrage ersetzen.
   Nicht geprüft: Größe der Jungtiere im Client, Umschalten Sitzen/Fliegen beim Streifen über dem Boden (Flackern?),
   Spawnen am Tag getrennt gezählt, Ton, Tick-Zeit mit vielen Faltern.
+
+## Phobos-Gegner (Teil 13f)
+
+- Spawn-Licht: Die Dimensionen setzen das Monster-Spawnlicht auf 0, aber die Nacht lässt ≈ 4 Himmelslicht übrig
+  (Zeitleiste `sky_light_level` × 0,2667), im Freien spawnte so nie etwas. `PhobosMob.surfaceSpawn` prüft deshalb
+  selbst: Licht ≤ 7 und kein Blocklicht (Dämmerung bis Morgen und Höhlen, nie Mittag). Entschieden vom Umsetzer, siehe
+  `docs/ENTWURF.md`, Abschnitt 12. Mond und Mars haben dieselbe Zeitleiste und dasselbe Licht 0; falls dort einmal
+  Oberflächen-Monster hinzukommen, gilt dasselbe Problem.
+- Dichte: Auf Phobos füllen Springer (Gewicht 100, Gruppen 2–3) und Roller nach 2.000 Ticks Nacht das ganze
+  Monster-Limit (61 Springer, 10 Roller in der Nähe des Spielers). Wenn das zu viel ist: Gewichte oder Gruppengröße in
+  den Biomen senken.
+- Springer-Bogen: bei 1/20 g steigt der Sprung nur ≈ 2,2 Blöcke und dauert ≈ 3,3 s für 12 Blöcke (Abstoßgeschwindigkeit
+  0,16, `PhobosMob.Hopper.launch`). Wirkt eher wie ein langer Segelflug als ein hoher Bogen; höher ginge mit größerem
+  Wert, dann dauert der Flug länger. Entwurfsfrage.
+- Nicht geprüft: Deimos (gleiche Spawnregel, nur Phobos per `tick sprint` getestet), Pfeile am geschlossenen Roller
+  (Prall, halber Nahkampfschaden), Geräusche (kein Audiogerät, Vanilla-Klänge als Platzhalter), mehrere Spieler.
+- Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
+  infinite 4 true` und `regeneration infinite 5 true`.
 

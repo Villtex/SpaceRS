@@ -50,7 +50,9 @@ Teil 13f, Leuchtfalter: Auf Phobos und Deimos gleitet der friedliche Leuchtfalte
 nachts über den Boden und umkreist nachts Lichtquellen. Kohle füttert und vermehrt ihn, mit einer Glasflasche gibt er
 Glowstone-Staub (Flasche bleibt), danach glimmen seine Flügel 5 Minuten nur schwach
 ([Bild](docs/bilder/teil13f-leuchtfalter.png), [bereit und leer](docs/bilder/teil13f-leuchtfalter-pause.png)).
-Brockenroller und Staubspringer folgen.
+Teil 13f, Gegner: Im Dunkeln leben auf den Marsmonden der Brockenroller (ein Felsbrocken, der Pfeile abprallen
+lässt, beim Nähern aufklappt und mit Rückstoß rammt) und der Staubspringer (springt im Bogen auf den Spieler, Blindheit,
+Staubwolke) ([Roller](docs/bilder/teil13f-brockenroller.png), [Springer](docs/bilder/teil13f-staubspringer.png)).
 Teil 13c (Mars-Kreaturen) erledigt: Unter den Grubenketten der Vulkane ziehen sich Lavaröhren mit
 Olivin an den Wänden, in der Nordkappe liegen Eishöhlen. Im Dunkeln leben Rostkriecher, Röhrenwurm, Staubweber,
 Reifschweber und der friedliche Luftmolch (gibt Sauerstoff in die Flasche). 100 Blöcke unter der Caldera des großen

@@ -79,3 +79,20 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   `fireImmune()` im Typ und `setPathfindingMalus(PathType.LAVA, 0)`.
 - Phasen am Testclient: Spieler in die Kammer (Kreativ zählt als anwesend, wird aber nicht angegriffen), Phase mit
   `data merge entity … {Health:…}` wechseln, Tod mit `damage … minecraft:player_attack by Dev`.
+
+## Sprünge bei niedriger Schwerkraft (Phobos/Deimos, Teil 13f)
+
+- Muster `mob/PhobosMob` (`Leaper`): Schwerkraft kommt aus `getGravity()` (0,004 durch `world/LowGravity`), nie ein
+  fester Wert. `leapSpeed(dist, dy, vy, g)` rechnet die Flugzeit vertikal wie `LivingEntity#travel` (move, dann
+  v = (v − g) · 0,98); die Horizontalgeschwindigkeit = Strecke / Zeit wird jeden Tick neu gesetzt, weil 26.3 sonst
+  Luftwiderstand (0,91) abzieht und der Sprung zu kurz bleibt. Landung = `onGround()` nach den ersten 3 Ticks.
+- Spieler wegstoßen: `setDeltaMovement(...)` und `syncVelocity = true` (sonst merkt es der Client nicht).
+- Zustand für Animationen als `SynchedEntityData` (Roller: `OPEN`, Springer: `PHASE`); Einmal-Animationen
+  (Aufklappen) über `triggerableAnim` und `triggerAnim("action", …)` mit einem zweiten Controller, der `STOP` liefert.
+- **Natürliche Spawns:** Die Dimensionstypen setzen das Monster-Spawnlicht auf 0, die Zeitleiste lässt nachts ≈ 4
+  Himmelslicht – Vanillas `Monster.checkMonsterSpawnRules` greift im Freien nie. Eigene Regel (`surfaceSpawn`):
+  Licht ≤ 7, kein Blocklicht. Test: `time set midnight`, Spieler in der Dimension, `tick sprint 2000`, dann
+  `execute in spacers:phobos if entity @e[type=…]`; `summon` per RCON läuft im Overworld, immer `execute in …`.
+- **Test mit Spieler:** im Vakuum stirbt er ohne Anzug (`effect give Dev minecraft:resistance infinite 4 true`,
+  `regeneration infinite 5 true`). Positionen am Serverlog messen, der Headless-Client meldet verzögert. Ohne
+  Blindheit-Bild: Spieler mitten im Sprung auf Kreativ schalten, dann landet der Springer ohne Treffer.

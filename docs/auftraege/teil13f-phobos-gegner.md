@@ -80,3 +80,23 @@ rammt, und der **Staubspringer**, der in weiten Sätzen springt und auf dem Spie
 ## Commit
 `Teil 13f: Brockenroller und Staubspringer auf Phobos und Deimos`; früh Zwischenstände committen, wenn sie bauen
 („work in progress“); auf `main` pushen (Regeln in CLAUDE.md, „Branches“).
+
+## Ergebnis
+
+Erledigt am 10.12.2026 (Sonnet, `main`).
+
+- **Gebaut:** `mob/PhobosMob` mit `Roller` (Brockenroller) und `Hopper` (Staubspringer) über einer gemeinsamen
+  Sprung-Basis (`Leaper`, Sprunggeschwindigkeit aus der eigenen Schwerkraft `getGravity()`, horizontaler Luftwiderstand
+  aufgehoben). Roller: geschlossen reglos, Pfeile prallen ab, Nahkampf halber Schaden; öffnet bei einem Spieler ≤ 6
+  Blöcke, rollt in flachen Sprüngen, Rammstoß 5 Schaden und Rückstoß, schließt nach 8 s ohne Ziel. Springer: Gruppen,
+  Anlauf, Bogen auf den Spieler (8–16 Blöcke), 4 Schaden, Blindheit 2 s, Staubwolke, 1,5 s Keuchen, Sprung 6–10
+  Blöcke weg. Modelle, Texturen, Leuchtmasken, Animationen und Spawn-Eier in `tools/textures.py` (`PHOBOS_MOBS`),
+  Lang `en_us`/`de_de`, Beute, Spawns in den vier Biomen, Tag `can_breathe_under_water`.
+- **Geprüft:** Build grün; Server startet ohne Datenfehler; Schwerkraft beider Mobs 0,00399; Roller ohne Spieler zu;
+  nachts nach `tick sprint 2000` 61 Springer und 10 Roller auf Phobos, mittags nach `tick sprint 2000` keine;
+  Rammstoß trägt den Spieler ≈ 15,7 Blöcke (tickgenau im Serverlog); Blindheit nach der Landung; Bilder
+  `docs/bilder/teil13f-brockenroller.png`, `teil13f-staubspringer.png`.
+- **Abweichung (selbst festgelegt, `docs/ENTWURF.md` Abschnitt 12):** Die Spawnregel prüft selbst „Licht ≤ 7, kein
+  Blocklicht“, weil Vanillas Regel mit Licht 0 auf Phobos nachts im Freien nie erfüllt wird (Himmelslicht ≈ 4).
+- **Offen** (`docs/TODO.md`, „Phobos-Gegner“): Dichte (die beiden Mobs füllen das Monster-Limit), Höhe des Springer-
+  Bogens bei 1/20 g, Deimos und Pfeile nicht geprüft, kein Ton getestet. Der Leuchtfalter ist der andere Auftrag.

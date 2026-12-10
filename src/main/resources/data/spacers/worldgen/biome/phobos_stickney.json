@@ -18,7 +18,26 @@
             }
           ],
           "misc": [],
-          "monster": [],
+          "monster": [
+            {
+              "type": "spacers:boulder_roller",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 60
+            },
+            {
+              "type": "spacers:dust_hopper",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              },
+              "weight": 100
+            }
+          ],
           "underground_water_creature": [],
           "water_ambient": [],
           "water_creature": []

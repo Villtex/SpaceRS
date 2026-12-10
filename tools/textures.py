@@ -918,7 +918,7 @@ MOB_ANIMS["air_newt"] = {
 MOTH, MOTH_HI, MOTH_LO = "5c4f47", "7a6a60", "3a322e"
 WING, WING_HI, WING_LO = "443c37", "5c4f47", "2c2623"
 VEIN, VEIN_HI = "8fe8d6", "d4fff4"
-PHOBOS_MOBS = ("glow_moth",)
+PHOBOS_MOBS = ("glow_moth", "boulder_roller", "dust_hopper")
 MOBS["glow_moth"] = {
     "body": ([0, 3, 0], None, [([-1.5, 1.5, -3], [3, 3, 6], (MOTH, MOTH_HI, MOTH_LO), None)]),
     "abdomen": ([0, 3, 3], "body", [([-1.2, 1.8, 3], [2.4, 2.6, 5], (MOTH, MOTH_HI, MOTH_LO), "segments")]),
@@ -951,6 +951,151 @@ MOB_ANIMS["glow_moth"] = {
         "ant_l2": {"rotation": lambda t: [10 * _s(t, 1.2, 0.3), 0, 0]}, "ant_r2": {"rotation": lambda t: [10 * _s(t, 1.2, 0.3), 0, 0]},
         **{w: {"rotation": lambda t, sg=sg, ph=ph: [0, 0, sg * (10 + 5 * _s(t, 2, ph) + _BEATS(t) * 38 * _s(t, 0.35, -ph))]} for w, sg, ph in _WINGS},
     }, n=96),
+}
+
+# Phobos and Deimos life (Teil 13f, docs/planeten/phobos-kreaturen.md), painted like the Mars mobs. Palette from the
+# block textures: dust-red grey 5c4f47, stone 443c37, bluish dust 53575c.
+PRK, PRK_HI, PRK_LO = "4c413b", "685a52", "322a26"          # boulder shell: Phobos stone (block/phobos_stone is 443c37)
+RCORE, RCORE_HI, RCORE_LO = "2e1d18", "4a2c22", "1c110e"    # dark flesh under the shell (glowing cracks)
+RLEG, RLEG_HI, RLEG_LO = "3a3330", "55493f", "26201d"
+HOP, HOP_HI, HOP_LO = "665850", "8a796d", "40372f"          # dust-red grey fur
+HOPB, HOPB_HI, HOPB_LO = "53575c", "74797f", "383b3f"       # bluish dust: chest, snout, feet
+HOP_EYE = "8fc8ff"
+_R, _K, _RL = (PRK, PRK_HI, PRK_LO), (RCORE, RCORE_HI, RCORE_LO), (RLEG, RLEG_HI, RLEG_LO)
+# Boulder roller: shut it is a lump of Phobos stone (five plates round a dark core, legs tucked inside); open the plates
+# swing out on bottom hinges and show the glowing cracks of the core and the eyes behind the front plate.
+MOBS["boulder_roller"] = {
+    "body": ([0, 11, 0], None, [([-9, 5, -8], [18, 12, 16], _K, "cracks")]),
+    "head": ([0, 12, -8], "body", [([-6, 9, -11], [12, 6, 3], _K, "roller_eyes")]),
+    # the plates are slabs with tilted lumps on them, so the shut boulder has no straight silhouette
+    "plate_top": ([0, 19, 11], "body", [([-11, 17, -10], [22, 5, 20], _R, "rock"),
+                                        ([-9, 20.5, -9], [11, 3, 10], _R, "rock", [0, 18, 6]),
+                                        ([1, 20.5, -1], [9, 3.5, 10], _R, "rock", [-8, -14, 0]),
+                                        ([-12, 17, 4], [6, 5, 7], _R, "rock", [10, 30, 14]),
+                                        ([6, 17.5, -11], [6, 4, 6], _R, "rock", [-12, 20, -10])]),
+    "plate_front": ([0, 2, -11], "body", [([-9, 0, -13], [18, 18, 4], _R, "rock"),
+                                          ([-10, 1, -12], [5, 14, 5], _R, "rock", [0, 20, 8]),
+                                          ([4, 6, -14.5], [7, 9, 4], _R, "rock", [8, -15, -6]),
+                                          ([-5, 12, -14.5], [8, 5, 3], _R, "rock", [0, 15, 12])]),
+    "plate_back": ([0, 2, 11], "body", [([-9, 0, 9], [18, 18, 4], _R, "rock"),
+                                        ([5, 1, 9.5], [5, 15, 5], _R, "rock", [0, -22, -8]),
+                                        ([-7, 7, 11.5], [8, 8, 3.5], _R, "rock", [-10, 18, 6])]),
+    "plate_l": ([13, 2, 0], "body", [([9, 0, -10], [4, 18, 20], _R, "rock"),
+                                     ([11, 3, -9], [3.5, 11, 8], _R, "rock", [14, 0, 16]),
+                                     ([10.5, 8, 2], [4, 9, 8], _R, "rock", [-10, 10, -14]),
+                                     ([9, 15, -6], [4, 5, 10], _R, "rock", [0, 0, 22])]),
+    "plate_r": ([-13, 2, 0], "body", [([-13, 0, -10], [4, 18, 20], _R, "rock"),
+                                      ([-14.5, 4, 1], [3.5, 12, 8], _R, "rock", [-14, 0, -16]),
+                                      ([-14.5, 9, -9], [4, 8, 8], _R, "rock", [10, -10, 14]),
+                                      ([-13, 15, -4], [4, 5, 10], _R, "rock", [0, 0, -22])]),
+    **{f"leg_{n}": ([sx * 6.5, 6, sz * 5.5], "body", [([sx * 6.5 - 1.5, 1.5, sz * 5.5 - 1.5], [3, 4.5, 3], _RL, None),
+                                                      ([sx * 6.5 - 2, 0, sz * 5.5 - 2.5], [4, 1.5, 5], _RL, None)])
+       for n, sx, sz in (("fl", 1, -1), ("fr", -1, -1), ("bl", 1, 1), ("br", -1, 1))},
+}
+# Dust hopper: a long-legged jumper, small head with two pale-blue eyes and long feelers.
+_H, _HB, _HD = (HOP, HOP_HI, HOP_LO), (HOPB, HOPB_HI, HOPB_LO), ("2e2723", "443c37", "1c1714")
+MOBS["dust_hopper"] = {
+    "body": ([0, 11, 0], None, [([-3.5, 8, -4], [7, 6, 8], _H, "fur"),
+                                ([-3, 6.5, 2.5], [6, 5, 5], _H, "fur"),
+                                ([-2.5, 8.5, -4.5], [5, 4, 1], _HB, "fur")]),
+    "head": ([0, 14, -4], "body", [([-2.5, 12.5, -8.5], [5, 4.5, 4.5], _H, "hopper_eyes"),
+                                   ([-1.5, 12.5, -10.5], [3, 2, 2], _HB, None)]),
+    "ant_l": ([1.2, 17, -6], "head", [([0.95, 17, -6.25], [0.5, 5, 0.5], _HD, None)], [-20, -10, 0]),
+    "ant_r": ([-1.2, 17, -6], "head", [([-1.45, 17, -6.25], [0.5, 5, 0.5], _HD, None)], [-20, 10, 0]),
+    **{f"arm_{n}": ([sx * 2.5, 12, -3], "body", [([sx * 2.5 - 0.75, 7.5, -3.75], [1.5, 5, 1.5], _H, None),
+                                                 ([sx * 2.5 - 1, 7, -4.5], [2, 1, 2.5], _HD, None)])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"leg_{n}": ([sx * 3, 9.5, 4.5], "body", [([sx * 3 - 1.75, 5.5, 3], [3.5, 5.5, 4.5], _H, "fur")])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"shin_{n}": ([sx * 3, 6, 5], f"leg_{n}", [([sx * 3 - 0.75, 0.5, 4.5], [1.5, 6, 2], _HD, None),
+                                                  ([sx * 3 - 1.25, 0, 2], [2.5, 1, 5.5], _HB, None)])
+       for n, sx in (("l", 1), ("r", -1))},
+}
+
+_ROLLER_OPEN = {"plate_top": [58, 0, 0], "plate_front": [-72, 0, 0], "plate_back": [72, 0, 0], "plate_l": [0, 0, -62], "plate_r": [0, 0, 62]}
+_ROLLER_LEGS = ("leg_fl", "leg_fr", "leg_bl", "leg_br")
+_ease = lambda x: x * x * (3 - 2 * x) if 0 < x < 1 else float(x >= 1)  # 0..1 smooth step
+
+
+def _shell(o, legs=None, **extra):
+    """Bones of the boulder roller for a shell openness o(t) (0 shut .. 1 open, may overshoot) and leg reach legs(t)
+    (default: same as o, the legs fold up into the core when shut); extra: more channels per bone."""
+    legs = legs or o
+    bones = {b: {"rotation": lambda t, r=r: [v * o(t) for v in r]} for b, r in _ROLLER_OPEN.items()}
+    bones["plate_top"]["position"] = lambda t: [0, 2.5 * o(t), 0]
+    bones.update({b: {"position": lambda t: [0, 5.5 * (1 - legs(t)), 0]} for b in _ROLLER_LEGS})
+    for b, chans in extra.items():
+        bones.setdefault(b, {}).update(chans)
+    return bones
+
+
+_wake = lambda t: 1 + 0.04 * _s(t, 1.3)
+MOB_ANIMS["boulder_roller"] = {
+    "closed": _anim(1.0, _shell(lambda t: 0), n=2),
+    # unfold: the plates jerk open one after the other and settle (a little overshoot), the legs reach out, the body rises
+    "unfold": _anim(1.0, _shell(lambda t: 1.1 * _ease((t - 0.1) / 0.55) - 0.1 * _ease((t - 0.65) / 0.3),
+                                lambda t: _ease((t - 0.45) / 0.45),
+                                body={"position": lambda t: [0, 1.5 * _bump(t, 0.6, 0.25), 0],
+                                      "scale": lambda t: [1, 1 + 0.05 * _bump(t, 0.9, 0.12), 1]}), n=30),
+    "fold": _anim(0.9, _shell(lambda t: 1 - _ease((t - 0.3) / 0.35), lambda t: 1 - _ease(t / 0.35),
+                              body={"scale": lambda t: [1 + 0.04 * _bump(t, 0.72, 0.1), 1 - 0.07 * _bump(t, 0.72, 0.1), 1 + 0.04 * _bump(t, 0.72, 0.1)]}), n=30),
+    # open and waiting: the plates tremble, it breathes, the head sweeps from side to side
+    "open_idle": _anim(4.0, _shell(lambda t: 1,
+                                   body={"scale": lambda t: [1 + 0.02 * _b(t, 2), 1 + 0.035 * _b(t, 2), 1 + 0.02 * _b(t, 2)]},
+                                   head={"rotation": lambda t: [0, 14 * _s(t, 4), 0]},
+                                   plate_l={"rotation": lambda t: [0, 0, -62 + 3 * _s(t, 1.3)]},
+                                   plate_r={"rotation": lambda t: [0, 0, 62 + 3 * _s(t, 1.3, 0.2)]},
+                                   plate_top={"rotation": lambda t: [58 + 3 * _s(t, 2, 0.1), 0, 0], "position": lambda t: [0, 2.5, 0]}), n=32),
+    # in the air: the shell shuts nearly, the whole boulder turns forward
+    "roll": _anim(0.8, _shell(lambda t: 0.12, lambda t: 0,
+                              body={"rotation": lambda t: [-360 * t / 0.8, 0, 0]}), n=16),
+}
+MOB_ANIMS["dust_hopper"] = {
+    "misc.idle": _anim(5.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 2.5), 1 + 0.04 * _b(t, 2.5), 1 + 0.02 * _b(t, 2.5)]},
+        "head": {"rotation": lambda t: [-4 * _bump(t, 3.2, 0.5), 8 * _bump(t, 3.9, 0.4), 14 * _bump(t, 3.2, 0.5) - 10 * _bump(t, 3.9, 0.4)]},
+        "ant_l": {"rotation": lambda t: [6 * _s(t, 1.6) - 20 * _bump(t, 1.2, 0.15), 6 * _s(t, 2, 0.25), 0]},
+        "ant_r": {"rotation": lambda t: [6 * _s(t, 1.6, 0.3) - 20 * _bump(t, 1.4, 0.15), -6 * _s(t, 2), 0]},
+        "arm_l": {"rotation": lambda t: [4 * _s(t, 2.5, 0.2), 0, 0]}, "arm_r": {"rotation": lambda t: [4 * _s(t, 2.5, 0.3), 0, 0]},
+        "shin_l": {"rotation": lambda t: [-18 * _bump(t, 4.3, 0.15) - 18 * _bump(t, 4.6, 0.15), 0, 0]},
+    }, n=48),
+    # a small shuffling hop: thighs and arms alternate, the body bobs, the feelers lag behind
+    "move.walk": _anim(0.6, {
+        "body": {"position": lambda t: [0, 0.9 * abs(_s(t, 0.6)), 0], "rotation": lambda t: [-3 * _b(t, 0.3), 3 * _s(t, 0.6), 0]},
+        "head": {"rotation": lambda t: [3 * _b(t, 0.3, 0.2), -3 * _s(t, 0.6, 0.1), 0]},
+        "leg_l": {"rotation": lambda t: [28 * _s(t, 0.6), 0, 0]}, "leg_r": {"rotation": lambda t: [-28 * _s(t, 0.6), 0, 0]},
+        "shin_l": {"rotation": lambda t: [-22 * max(0, _s(t, 0.6, 0.25)), 0, 0]}, "shin_r": {"rotation": lambda t: [-22 * max(0, -_s(t, 0.6, 0.25)), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-30 * _s(t, 0.6), 0, 0]}, "arm_r": {"rotation": lambda t: [30 * _s(t, 0.6), 0, 0]},
+        "ant_l": {"rotation": lambda t: [10 * _s(t, 0.3, 0.2), 0, 0]}, "ant_r": {"rotation": lambda t: [10 * _s(t, 0.3, 0.3), 0, 0]},
+    }, n=24),
+    # wind-up (10 ticks): sinks onto folded legs, leans forward, feelers back
+    "windup": _anim(0.5, {
+        "body": {"position": lambda t: [0, -3.5 * _ease(t / 0.4), 0], "rotation": lambda t: [12 * _ease(t / 0.4), 0, 0]},
+        "head": {"rotation": lambda t: [-8 * _ease(t / 0.4), 0, 0]},
+        "leg_l": {"rotation": lambda t: [50 * _ease(t / 0.4), 0, 0]}, "leg_r": {"rotation": lambda t: [50 * _ease(t / 0.4), 0, 0]},
+        "shin_l": {"rotation": lambda t: [-95 * _ease(t / 0.4), 0, 0]}, "shin_r": {"rotation": lambda t: [-95 * _ease(t / 0.4), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-30 * _ease(t / 0.4), 0, 8 * _ease(t / 0.4)]}, "arm_r": {"rotation": lambda t: [-30 * _ease(t / 0.4), 0, -8 * _ease(t / 0.4)]},
+        "ant_l": {"rotation": lambda t: [25 * _ease(t / 0.4), 0, 0]}, "ant_r": {"rotation": lambda t: [25 * _ease(t / 0.4), 0, 0]},
+    }, n=20),
+    # in the air: legs drawn up, arms out, the feelers stream back and flutter
+    "air": _anim(1.0, {
+        "body": {"rotation": lambda t: [-8 + 2 * _s(t, 1), 0, 0]},
+        "head": {"rotation": lambda t: [6, 0, 0]},
+        "leg_l": {"rotation": lambda t: [62 + 4 * _s(t, 1), 0, 0]}, "leg_r": {"rotation": lambda t: [62 + 4 * _s(t, 1, 0.2), 0, 0]},
+        "shin_l": {"rotation": lambda t: [-105 + 6 * _s(t, 1, 0.3), 0, 0]}, "shin_r": {"rotation": lambda t: [-105 + 6 * _s(t, 1, 0.5), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-20, 0, 35 + 5 * _s(t, 1)]}, "arm_r": {"rotation": lambda t: [-20, 0, -35 - 5 * _s(t, 1, 0.1)]},
+        "ant_l": {"rotation": lambda t: [30 + 8 * _s(t, 0.5), 0, 0]}, "ant_r": {"rotation": lambda t: [30 + 8 * _s(t, 0.5, 0.25), 0, 0]},
+    }, n=20),
+    # rest after the landing (30 ticks): a squash that springs back, then fast panting, head low, feelers drooping
+    "pant": _anim(1.5, {
+        "body": {"position": lambda t: [0, -3 * (1 - _ease(t / 0.35)), 0],
+                 "scale": lambda t: [1 + 0.12 * (1 - _ease(t / 0.3)) + 0.015 * _b(t, 0.3), 1 - 0.18 * (1 - _ease(t / 0.3)) + 0.06 * _b(t, 0.3), 1 + 0.12 * (1 - _ease(t / 0.3)) + 0.015 * _b(t, 0.3)]},
+        "head": {"rotation": lambda t: [-12 + 4 * _b(t, 0.3), 0, 0]},
+        "leg_l": {"rotation": lambda t: [40 * (1 - _ease(t / 0.4)), 0, 0]}, "leg_r": {"rotation": lambda t: [40 * (1 - _ease(t / 0.4)), 0, 0]},
+        "shin_l": {"rotation": lambda t: [-75 * (1 - _ease(t / 0.4)), 0, 0]}, "shin_r": {"rotation": lambda t: [-75 * (1 - _ease(t / 0.4)), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-10, 0, 10]}, "arm_r": {"rotation": lambda t: [-10, 0, -10]},
+        "ant_l": {"rotation": lambda t: [-15 - 5 * _b(t, 0.3), 0, 8]}, "ant_r": {"rotation": lambda t: [-15 - 5 * _b(t, 0.3, 0.2), 0, -8]},
+    }, n=30),
 }
 
 # magma chamber colossus (Teil 13c): a hunched golem of Mars rock, glowing cracks, a magma heart in the chest
@@ -1532,7 +1677,7 @@ def mobs():
                 x0, y0, x1, y1 = f["top"]
                 for y in range(y0 + 2, y1, 3):
                     t.rect(x0, y, x1, y, lo)
-                    if name in MARS_MOBS and y + 1 < y1:
+                    if (name in MARS_MOBS or name in ("boulder_roller", "dust_hopper")) and y + 1 < y1:
                         t.rect(x0, y + 1, x1, y + 1, _mix(hi, "ffffff", 0.15))
                 for x0, y0, x1, y1 in sides:
                     t.rect(x0, y1, x1, y1, lo)
@@ -1677,6 +1822,37 @@ def mobs():
                     for x, y in ((ex, y0 + 2), (ex + 1, y0 + 2), (ex, y0 + 3), (ex + 1, y0 + 3)):
                         glow(x, y, AMBER)
                     glow(ex, y0 + 2, "ffe2a0")
+            elif detail == "rock":  # weathered Phobos stone like block/phobos_stone: pits with a lit lower lip, the odd crack
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for _ in range(max(1, (x1 - x0) * (y1 - y0) // 36)):
+                        px, py = rnd.randint(x0 + 1, max(x0 + 1, x1 - 2)), rnd.randint(y0 + 1, max(y0 + 1, y1 - 2))
+                        t.px(px, py, "221e1b").px(px + 1, py, "2b2622").px(px, py + 1, "5e544d")
+                    if rnd.random() < 0.6 and x1 - x0 > 6:
+                        cx, cy = rnd.randint(x0 + 2, x1 - 2), y0
+                        for _ in range(min(10, y1 - y0)):
+                            t.px(cx, cy, "1a1613")
+                            cx, cy = min(x1, max(x0, cx + rnd.choice((-1, 0, 1)))), min(y1, cy + 1)
+            elif detail == "roller_eyes":  # the visor behind the front plate: a dark slot with two glowing slit eyes
+                x0, y0, x1, y1 = f["front"]
+                cx = (x0 + x1) // 2
+                t.rect(x0 + 1, y0 + 2, x1 - 1, y1 - 2, "120b09")
+                for ex in (cx - 8, cx + 3):
+                    for x in range(ex, ex + 5):
+                        glow(x, y0 + 5, MAGMA_HI if ex + 1 <= x <= ex + 3 else MAGMA)
+                        glow(x, y0 + 6, MAGMA_LO if ex + 1 <= x <= ex + 3 else MAGMA)
+                    glow(ex + 2, y0 + 4, MAGMA_LO)
+            elif detail == "hopper_eyes":  # two big pale-blue eyes in dark sockets
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0 + 1, x1 - 4):
+                    t.rect(ex - 1, y0 + 2, ex + 2, y0 + 5, "141a22")
+                    for x, y in ((ex, y0 + 3), (ex + 1, y0 + 3), (ex, y0 + 4), (ex + 1, y0 + 4)):
+                        glow(x, y, HOP_EYE)
+                    glow(ex, y0 + 3, "e8f6ff")
+            elif detail == "fur":  # short light strokes with a dark root
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for _ in range((x1 - x0 + 1) * (y1 - y0 + 1) // 14):
+                        x, y = rnd.randint(x0, x1), rnd.randint(y0, max(y0, y1 - 1))
+                        t.px(x, y, _mix(hi, "ffffff", 0.1)).px(x, min(y1, y + 1), lo)
             elif detail == "spider_eyes":  # two big and four small red eyes
                 x0, y0, x1, y1 = f["front"]
                 cx = (x0 + x1) // 2
@@ -1895,7 +2071,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "selenite_wisp": (SEL, SEL_HI, SEL_LO, "7fc9b4"), "dust_wraith": (DUST, DUST_HI, DUST_LO, "bfe6ff"),
         "rust_crawler": (HEM, HEM_HI, HEM_LO, RUST), "tube_worm": (WORM, WORM_HI, WORM_LO, "3a1414"),
         "dust_weaver": (WEAV, WEAV_HI, WEAV_LO, "3a2a1e"), "rime_drifter": (RIME, RIME_HI, RIME_LO, "4f9cb8"),
-        "air_newt": (NEWT, NEWT_HI, NEWT_LO, GILL), "glow_moth": (MOTH, MOTH_HI, MOTH_LO, VEIN)}
+        "air_newt": (NEWT, NEWT_HI, NEWT_LO, GILL), "glow_moth": (MOTH, MOTH_HI, MOTH_LO, VEIN),
+        "boulder_roller": (PRK, PRK_HI, PRK_LO, MAGMA), "dust_hopper": (HOP, HOP_HI, HOP_LO, HOP_EYE)}
 
 
 def eggs():

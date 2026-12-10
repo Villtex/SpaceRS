@@ -504,6 +504,9 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<PhobosMob.Moth>> GLOW_MOTH = ENTITIES.register("glow_moth",
             id -> EntityType.Builder.of(PhobosMob.Moth::new, MobCategory.CREATURE).sized(0.9f, 0.6f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Phobos and Deimos surface life (Teil 13f)
+    public static final DeferredHolder<EntityType<?>, EntityType<PhobosMob.Roller>> BOULDER_ROLLER = mob("boulder_roller", PhobosMob.Roller::new, 1.6f, 1.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<PhobosMob.Hopper>> DUST_HOPPER = mob("dust_hopper", PhobosMob.Hopper::new, 0.9f, 1.3f);
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -537,10 +540,16 @@ public final class Content {
         egg("rime_drifter", RIME_DRIFTER);
         egg("air_newt", AIR_NEWT);
         egg("glow_moth", GLOW_MOTH);
+        egg("boulder_roller", BOULDER_ROLLER);
+        egg("dust_hopper", DUST_HOPPER);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
         e.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MarsMob::caveSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    private static <T extends Mob> void surfaceSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
+        e.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::surfaceSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void egg(String mob, DeferredHolder<EntityType<?>, ? extends EntityType<?>> type) {
@@ -622,6 +631,8 @@ public final class Content {
             e.put(AIR_NEWT.get(), MarsMob.Newt.attributes().build());
             e.put(GLOW_MOTH.get(), PhobosMob.Moth.attributes().build());
             e.put(COLOSSUS.get(), Colossus.attributes().build());
+            e.put(BOULDER_ROLLER.get(), PhobosMob.Roller.attributes().build());
+            e.put(DUST_HOPPER.get(), PhobosMob.Hopper.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());
@@ -630,6 +641,8 @@ public final class Content {
             caveSpawn(e, RIME_DRIFTER.get());
             caveSpawn(e, AIR_NEWT.get());
             e.register(GLOW_MOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            surfaceSpawn(e, BOULDER_ROLLER.get());
+            surfaceSpawn(e, DUST_HOPPER.get());
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);

@@ -98,6 +98,9 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.AIR_NEWT.get(), ctx -> new LivelyRenderer<>(ctx, Content.AIR_NEWT.get(), "head", "body", false));
             e.registerEntityRenderer(Content.GLOW_MOTH.get(), MothRenderer::new);
             e.registerEntityRenderer(Content.RIME_DRIFTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIME_DRIFTER.get(), null, "bell", true));
+            // Phobos and Deimos (Teil 13f): the boulder roller turns its whole body, the hopper its head
+            e.registerEntityRenderer(Content.BOULDER_ROLLER.get(), ctx -> new LivelyRenderer<>(ctx, Content.BOULDER_ROLLER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.DUST_HOPPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.DUST_HOPPER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
