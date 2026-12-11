@@ -32,7 +32,7 @@ fehlen (nur eine Warnung „Unreachable entry“). Deshalb nach jeder neuen Date
 - **Beute 26.3 (geprüft 13q):** Funktionen als `"modifier": [{"type": "minecraft:set_count", "count": …}]` (Pool und
   Eintrag), Bedingungen als **ein** Objekt `"condition": {"type": "minecraft:killed_by_player"}` (mehrere: `minecraft:all_of`
   mit `terms`). Mit `functions`/`function` fällt genau 1 Stück. Prüfen: `loot spawn x y z kill @e[type=…,limit=1]`.
-  Viele ältere Tabellen im Repo stehen noch im alten Format (`docs/TODO.md`).
+  Alte Dateien umstellen: `python3 tools/loot_263.py <dateien…>`.
 - Formate zuerst an Vanilla-26.3-Dateien ablesen: `unzip -q -o /root/.gradle/caches/neoformruntime/artifacts/minecraft_26.3_client.jar 'data/*' 'assets/minecraft/items/*' -d <scratchpad>/vdata`.
 - Codec-Feldnamen ohne Quelle: `javap -c -p -cp $J <Klasse> | grep ldc` (so: BlockState-JSON `id`/`properties`).
 - Vanilla-IDs prüfen: alle `"minecraft:…"`-Strings der Daten gegen `assets/minecraft/items` + `blockstates` des

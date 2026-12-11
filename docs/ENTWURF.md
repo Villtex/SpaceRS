@@ -730,3 +730,8 @@ gebaut wird; korrigierbar.
   Druckwelle gilt in allen Phasen. Phase 3: Risse laufen von der Kanalmündung im Osten zum Spieler; nur Bodenblöcke,
   die ringsum und unten eingeschlossen sind, werden Lava (sonst flösse sie über die Arena), höchstens 400; beim Tod,
   Abbruch oder Phasenwechsel kühlt die Lava zu Venusbasalt. Beute 20–32 Tellur und Trophäe.
+- **11.12.2026 – Beutetabellen auf 26.3 umgestellt:** 35 Tabellen standen im alten Format (`functions`, `conditions`),
+  das 26.3 still ignoriert: Mengen, Plünderung und „nur vom Spieler getötet“ wirkten nicht. Umgestellt mit
+  `tools/loot_263.py`; damit fallen seltene Drops (z. B. Schwefelkruste des Säureläufers, Magmacreme des Glutrochens)
+  wieder nur bei Spielertötung und mit der vorgesehenen Chance, Mengen stimmen (Koloss 13 Olivin statt 1).
+

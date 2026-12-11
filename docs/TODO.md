@@ -455,11 +455,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Cleopatra-Wächter (Teil 13q)
 
-- **Beutetabellen im alten Format** (gefunden in 13q, nicht Thema des Teils): 35 Tabellen unter `data/spacers/loot_table`
-  nutzen noch `"functions"`/`"function"` und `"conditions"` (Liste). 26.3 liest `"modifier"` (Einträge mit `"type"`) und
-  ein einzelnes `"condition"`-Objekt (mehrere mit `minecraft:all_of`) und ignoriert das alte Format ohne Meldung: Mengen
-  (`set_count`), Plünderung und „nur vom Spieler getötet“ greifen nicht (Koloss: 1 Olivin statt 10–18). Mechanisch
-  umstellbar; dabei ändern sich seltene Drops wieder auf selten.
 - Nicht geprüft: ganzer Kampf im Überleben ohne Befehle (Phasen per `data merge` gesetzt), Ton (kein Audiogerät).
 - Die Splitter verlangsamen nach Neuladen der Welt nicht mehr, sondern blenden (Merkmal nicht gespeichert, Splitter
   leben nur 5 s).
