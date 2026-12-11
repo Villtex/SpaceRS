@@ -1,7 +1,7 @@
 # Graph Report - SpaceRS  (2026-12-11)
 
 ## Corpus Check
-- 184 files · ~114,726 words
+- 184 files · ~114,745 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b6a5f549`
+- Built from commit: `b16ae7eb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -323,16 +323,16 @@ Nodes (3): ClientLevelMixin, MinecraftMixin, ParticleMixin
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Content` connect `Content.java` to `net.minecraft.core.BlockPos`, `GantryBlockEntity`, `DustParticles.java`, `net.minecraft.world.entity.EntityType`, `GantryRenderer.java`, `net.minecraft.util.RandomSource`, `net.minecraft.sounds.SoundEvent`, `net.minecraft.world.level.levelgen.densityfunction.DensityFunction`, `net.minecraft.server.level.ServerLevel`, `net.minecraft.world.entity.LivingEntity`, `MercuryMob.java`, `Air.java`, `SpaceRS.java`, `MothTests.java`, `Override`, `SpaceSuitItem.java`, `GeneratorBlockEntity.java`, `Override`, `ShipPhysics.java`, `com.mojang.serialization.MapCodec`, `Colossus.java`, `NavMenu.java`, `net.minecraft.world.level.Level`, `net.minecraft.resources.ResourceKey`, `TankMenu.java`, `Hopper`, `Air.java`, `net.minecraft.resources.Identifier`, `Roller`, `Override`, `net.minecraft.world.phys.shapes.VoxelShape`, `net.minecraft.world.level.material.Fluid`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+  _High betweenness centrality (0.121) - this node is a cross-community bridge._
 - **What connects `ICE`, `ORE`, `SPAWNER` to the rest of the system?**
   _75 weakly-connected nodes found - possible missing edges._
 - **Should `net.minecraft.core.BlockPos` be split into smaller, more focused modules?**
   _Cohesion score 0.06034801925212884 - nodes in this community are weakly interconnected._
-- **Why does `Kind` connect `Kind` to `net.minecraft.world.level.levelgen.structure.BoundingBox`, `IceStation.java`, `assertequals`, `IceStationLayout`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Why does `Art` connect `Art` to `IceStation.java`, `assertequals`, `.postProcess`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `GantryBlockEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.08106473079249849 - nodes in this community are weakly interconnected._
-- **Why does `Writer` connect `LavaTubeLayout` to `net.minecraft.core.BlockPos`, `net.minecraft.nbt.CompoundTag`, `IceStation.java`, `net.minecraft.world.level.WorldGenLevel`, `net.minecraft.world.level.levelgen.structure.BoundingBox`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `NavScreen` connect `net.minecraft.client.gui.GuiGraphicsExtractor` to `.statusBar`, `TankScreen`, `NavMenu.java`, `net.minecraft.resources.Identifier`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `DustParticles.java` be split into smaller, more focused modules?**
   _Cohesion score 0.05280437756497948 - nodes in this community are weakly interconnected._

@@ -196,7 +196,10 @@ public final class VenusVolcanoes {
     static void bursts(ServerLevel level) {
         for (Iterator<FallingBlockEntity> it = BOMBS.iterator(); it.hasNext(); ) {
             FallingBlockEntity b = it.next();
-            if (b.level() != level) continue;
+            if (b.level() != level) { // only Venus bombs are added: another level means a world left with bombs in flight
+                it.remove();
+                continue;
+            }
             if (!b.isRemoved()) {
                 level.sendParticles(ParticleTypes.FLAME, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 3, 0.2, 0.2, 0.2, 0.01);
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 1, 0.1, 0.1, 0.1, 0);
