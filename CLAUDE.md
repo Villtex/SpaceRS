@@ -34,6 +34,8 @@ Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `do
 
 ## Arbeitsweise
 
+- **Zwischenstände im Chat** (Nutzer, 11.12.2026): nach jedem größeren Schritt kurz schreiben, was erledigt ist, was
+  dabei herauskam (Messwerte, Probleme) und was als Nächstes kommt.
 - „Starte Teil N“: in `docs/PLAN.md` „Regeln für jeden Teil“ und Teil N lesen, genau diesen abarbeiten, am Ende Status
   in `docs/PLAN.md` und `README.md`, committen, pushen, `/ponytail-review`.
 - Vorlagen (lesend mit `add_repo`): `villtex/sq-nuclear-263` (Gerüst, Render, GameTests), `villtex/heromc`

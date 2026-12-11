@@ -62,6 +62,7 @@ import de.spacers.world.CoreTrophyBlock;
 import de.spacers.world.SeleniteBlock;
 import de.spacers.world.CraterDensity;
 import de.spacers.world.FreighterWreck;
+import de.spacers.world.VenusProbe;
 import de.spacers.world.IceStation;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
@@ -716,6 +717,8 @@ public final class Content {
         FreighterWreck.PIECE = STRUCTURE_PIECES.register("freighter_wreck", () -> (StructurePieceType.ContextlessType) FreighterWreck.Piece::new);
         IceStation.TYPE = STRUCTURE_TYPES.register("ice_station", () -> () -> IceStation.CODEC);
         IceStation.PIECE = STRUCTURE_PIECES.register("ice_station", () -> (StructurePieceType.ContextlessType) IceStation.Piece::new);
+        VenusProbe.TYPE = STRUCTURE_TYPES.register("venus_probe", () -> () -> VenusProbe.CODEC);
+        VenusProbe.PIECE = STRUCTURE_PIECES.register("venus_probe", () -> (StructurePieceType.ContextlessType) VenusProbe.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

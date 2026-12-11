@@ -734,4 +734,9 @@ gebaut wird; korrigierbar.
   das 26.3 still ignoriert: Mengen, Plünderung und „nur vom Spieler getötet“ wirkten nicht. Umgestellt mit
   `tools/loot_263.py`; damit fallen seltene Drops (z. B. Schwefelkruste des Säureläufers, Magmacreme des Glutrochens)
   wieder nur bei Spielertötung und mit der vorgesehenen Chance, Mengen stimmen (Koloss 13 Olivin statt 1).
+- **11.12.2026 – Landekapseln 13r, Umsetzung:** Der Landering ist aus poliertem Tuff statt Tiefenschiefer (der dunkle
+  Ring wirkte schwer), nur der Hals ist Tiefenschiefer; Hülle gewachstes angelaufenes Kupfer (ändert sich nicht), um
+  die Mitte ein ziselierter Ring. Das eine Licht ist eine leuchtende Kupferlampe in der Hülle über der Luke (sitzt in
+  jeder Lage, eine Laterne bräuchte Halt). Die Schüssel ist aus vollen Blöcken und der Mast 1,4 breit: dünnere Teile
+  zerfielen gekippt in schwebende Stücke. Platzierung `random_spread` 40/20 Chunks (≈ eine je 640² im passenden Biom).
 

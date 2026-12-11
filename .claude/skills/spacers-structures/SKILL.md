@@ -142,3 +142,15 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - In `postProcess` die `_WG`-Höhenkarten nehmen; Land/Wasser über `getFluidState` an der Oberfläche unterscheiden.
 - Bestehende Welten bekommen in schon erzeugten Chunks keine neue Struktur: zum Testen Welt löschen (nach `stop`).
   `place structure` auf fertigen Chunks loggt „Unprimed heightmap … _WG“ (harmlos, nur beim Befehl).
+
+## Gedrehtes Kleinbauwerk (Landekapsel, Teil 13r)
+
+- Beliebig gedreht/gekippt ohne Löcher: Form im eigenen Rahmen als **stetige Körper** (Kugelschale, Ring, Zylinder)
+  beschreiben und je Weltzelle mit der Umkehrabbildung prüfen (`VenusProbeLayout.local`); Einzelzellen (Kiste, Licht)
+  vorwärts abbilden und runden. JUnit: `local(world(p)) == p`.
+- **Dünne Teile zerfallen gekippt** (Stufen-Schüssel, Mast mit Radius 0,5 → schwebende Stücke): mindestens 1 Block
+  dick, Radius ≥ 0,7. Licht als Block in der Hülle (Kupferlampe mit `LIT`) statt Laterne, die Halt braucht.
+- Schnell ansehen ohne neue Welt: Spieler (Zuschauer, Nachtsicht) zum Chunk `tp`en, dann
+  `execute in <dim> run place structure spacers:<id> <x> 100 <z>` (Anker = Chunkmitte); Bodenhöhe per RCON mit
+  `execute in <dim> if block x y z minecraft:air` von oben abtasten (Venus-Höhenkarten am Server unzuverlässig), dann
+  vier Bilder (drei Seiten, oben) zu einem Raster montieren (`convert … +append/-append`).

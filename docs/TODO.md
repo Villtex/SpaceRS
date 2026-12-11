@@ -458,3 +458,9 @@ Nach Thema; erledigte Punkte löschen.
 - Nicht geprüft: ganzer Kampf im Überleben ohne Befehle (Phasen per `data merge` gesetzt), Ton (kein Audiogerät).
 - Die Splitter verlangsamen nach Neuladen der Welt nicht mehr, sondern blenden (Merkmal nicht gespeichert, Splitter
   leben nur 5 s).
+
+## Venus-Bauwerke (Teil 13r)
+
+- Nicht geprüft: Kapsel an steilen Hängen (Anker ist die Mittelsäule, der Hitzeschild folgt dem Boden, die Kapsel
+  nicht), Häufigkeit über eine große Fläche (nur `locate` und `place structure`).
+

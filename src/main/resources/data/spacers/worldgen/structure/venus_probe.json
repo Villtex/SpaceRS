@@ -1,0 +1,6 @@
+{
+  "type": "spacers:venus_probe",
+  "biomes": "#spacers:has_structure/venus_probe",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}
