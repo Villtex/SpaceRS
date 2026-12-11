@@ -21,21 +21,22 @@ import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
 /**
- * The fold-out suit panel left of the survival inventory, level with the armour slots: a tab with a helmet opens and
- * closes it, the panel holds the four {@link SuitSlot}s. A widget draws before the slots, so the panel lies under them.
+ * The fold-out suit panel left of the survival inventory, level with the armour slots: a small helmet in the top left
+ * corner of the black player box opens and closes it, the panel holds the four {@link SuitSlot}s. A widget draws before the slots, so the panel lies under them.
  */
 class SuitPanel extends AbstractButton {
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
     /** Panel from the slots' left edge into the inventory's rim, so both look like one piece. */
     private static final int PANEL_X = SuitSlot.X - 5, PANEL_W = 3 - PANEL_X, PANEL_Y = SuitSlot.Y - 5, PANEL_H = 4 * 18 + 8;
-    private static final int TAB = 24;
+    /** The button: a half-size helmet with a pixel of margin, in the player box's corner (box from 26,8 in the inventory). */
+    private static final int ICON = 10, ICON_X = 26, ICON_Y = 8;
     /** Stays unfolded until folded again, also across closing the inventory. */
     private static boolean open;
 
     private final InventoryScreen screen;
 
     SuitPanel(InventoryScreen screen) {
-        super(0, 0, TAB, TAB, Component.translatable("gui.spacers.suit_slots"));
+        super(0, 0, ICON, ICON, Component.translatable("gui.spacers.suit_slots"));
         this.screen = screen;
         setTooltip(Tooltip.create(getMessage()));
     }
@@ -53,11 +54,14 @@ class SuitPanel extends AbstractButton {
             for (int row = 0; row < SuitSlot.ORDER.length; row++)
                 g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, left + SuitSlot.X - 1, top + SuitSlot.Y + row * 18 - 1, 18, 18);
         }
-        // the tab sits on the outer edge: of the inventory when folded, of the panel when open
-        setX(left + (open ? PANEL_X : 0) - TAB + 3);
-        setY(top + PANEL_Y);
-        TankScreen.panel(g, getX(), getY(), TAB, TAB);
-        g.fakeItem(new ItemStack(Content.SPACE_HELMET.get()), getX() + 4, getY() + 4);
+        setX(left + ICON_X);
+        setY(top + ICON_Y);
+        if (open || isHovered()) g.fill(getX(), getY(), getX() + ICON, getY() + ICON, isHovered() ? 0x60FFFFFF : 0x30FFFFFF);
+        g.pose().pushMatrix();
+        g.pose().translate(getX() + 1, getY() + 1);
+        g.pose().scale(0.5f);
+        g.fakeItem(new ItemStack(Content.SPACE_HELMET.get()), 0, 0);
+        g.pose().popMatrix();
     }
 
     @Override

@@ -1,17 +1,17 @@
 # Graph Report - SpaceRS  (2026-12-11)
 
 ## Corpus Check
-- 202 files · ~137,100 words
+- 202 files · ~137,128 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
 ## Summary
-- 3433 nodes · 11192 edges · 110 communities (44 shown, 66 thin omitted)
+- 3433 nodes · 11191 edges · 110 communities (44 shown, 66 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 364 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f2e8ba5e`
+- Built from commit: `796a85a3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -134,14 +134,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Move` --calls--> `TransitionPayload`  [INFERRED]
   src/main/java/de/spacers/ship/Space.java → src/main/java/de/spacers/ship/TransitionPayload.java
-- `Content` --references--> `TankSlots`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/TankSlots.java
-- `Crawler` --inherits--> `DungeonMob`  [EXTRACTED]
-  src/main/java/de/spacers/mob/MarsMob.java → src/main/java/de/spacers/mob/DungeonMob.java
-- `Drifter` --inherits--> `DungeonMob`  [EXTRACTED]
-  src/main/java/de/spacers/mob/MarsMob.java → src/main/java/de/spacers/mob/DungeonMob.java
-- `Worm` --inherits--> `DungeonMob`  [EXTRACTED]
-  src/main/java/de/spacers/mob/MarsMob.java → src/main/java/de/spacers/mob/DungeonMob.java
+- `Body` --references--> `RigidBody`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/RigidBody.java
+- `Body` --references--> `Ship`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/Ship.java
+- `ShipyardData` --references--> `Body`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipyardData.java → src/main/java/de/spacers/ship/ShipPhysics.java
+- `RigBlock` --references--> `RigBlockEntity`  [EXTRACTED]
+  src/main/java/de/spacers/oil/RigBlock.java → src/main/java/de/spacers/oil/RigBlockEntity.java
 
 ## Import Cycles
 - None detected.
@@ -333,16 +333,16 @@ Nodes (3): ClientLevelMixin, InventoryMenuMixin, ParticleMixin
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Content` connect `Content.java` to `GantryBlockEntity`, `Override`, `DustParticles.java`, `SpaceRS.java`, `LivelyRenderer.java`, `net.minecraft.sounds.SoundEvent`, `Core`, `MercuryMob.java`, `TankSlots.java`, `MothTests.java`, `Override`, `ShieldFx.java`, `CleopatraGuardian`, `Override`, `GantryBlockEntity.java`, `AcidVentBlock.java`, `Lurker`, `net.minecraft.world.level.Level`, `BlockItemMixin.java`, `net.minecraft.resources.Identifier`, `net.minecraft.core.BlockPos`, `RigBlockEntity.java`, `net.minecraft.world.entity.LivingEntity`, `net.minecraft.network.chat.Component`, `net.minecraft.util.RandomSource`, `net.minecraft.world.entity.EntityType`, `Override`, `GantryRenderer.java`, `net.neoforged.neoforge.network.handling.IPayloadContext`?**
-  _High betweenness centrality (0.121) - this node is a cross-community bridge._
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **What connects `ACCENT`, `AIR`, `BARREL` to the rest of the system?**
   _168 weakly-connected nodes found - possible missing edges._
 - **Should `Art` be split into smaller, more focused modules?**
   _Cohesion score 0.05263157894736842 - nodes in this community are weakly interconnected._
-- **Why does `Kind` connect `Kind` to `net.minecraft.util.RandomSource`, `.inside`, `.postProcess`, `org.junit.jupiter.api.Test`, `SulfurMineLayoutTest`, `SulfurMineLayout`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `Art` connect `Art` to `CloudStationLayout`, `net.minecraft.util.RandomSource`, `.postProcess`, `org.junit.jupiter.api.Test`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `GantryBlockEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.10460992907801418 - nodes in this community are weakly interconnected._
-- **Why does `Kind` connect `Kind` to `.postProcess`, `net.minecraft.util.RandomSource`, `IceStationLayout`, `org.junit.jupiter.api.Test`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `LavaTubeLayout` connect `LavaTubeLayout` to `net.minecraft.world.level.levelgen.structure.BoundingBox`, `ShieldFx.java`, `org.junit.jupiter.api.Test`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `Override` be split into smaller, more focused modules?**
   _Cohesion score 0.03236030025020851 - nodes in this community are weakly interconnected._

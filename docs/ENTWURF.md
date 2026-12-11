@@ -759,7 +759,7 @@ gebaut wird; korrigierbar.
   `random_spread` 240/120 Chunks in Ebenen, Lavaströmen, Dünen, Coronae; nur wo der Boden unter dem Anker tief genug liegt.
 - **Anzug über der Rüstung (11.12.2026, Nutzerwunsch):** Der Raumanzug wird über der Rüstung getragen, in vier
   eigenen Anzug-Slots (Helm, Anzug, Hose, Stiefel) in einem aufklappbaren Feld links neben den Rüstungsslots des
-  Überlebens-Inventars (Reiter mit Helm-Symbol; bleibt offen, bis man es zuklappt). Selbst festgelegt: Die Slots
+  Überlebens-Inventars (kleiner Helm oben links im schwarzen Spielerfeld, Nutzer 11.12.2026; bleibt offen, bis man es zuklappt). Selbst festgelegt: Die Slots
   liegen im selben Spieler-Attachment wie die Flaschen (`spacers:tanks`, Index 2–5, jetzt an alle synchronisiert, die
   den Spieler sehen) und hängen per Mixin am `InventoryMenu` (Indizes 46–49). Lebenserhaltung (Luft, Temperatur,
   Hitzeschutz, Staubgeist) liest je Teil zuerst den Anzug-Slot, sonst den Rüstungsslot (Mobs, alte Spielstände). Die
