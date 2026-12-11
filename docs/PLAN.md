@@ -249,7 +249,9 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Cleopatra-Wächter): **13o** Wolkenqualle, Glutrochen, Lavaschlinger, Spaltenlauerer; **13p** Säureläufer, Rissbrut,
     Reiffresser; **13q** Cleopatra-Wächter (Reif-Gottesanbeterin, Nutzerwahl statt Golem, im Krater Cleopatra, rufbar mit Tellur, drei Phasen).
     **13p erledigt (11.12.2026)**, **13q erledigt (11.12.2026)**, Status in der Tabelle unten.
-  - Bauwerke: eigener Entwurf später.
+  - **Bauwerke** (Entwurf `docs/planeten/venus-bauwerke.md`, freigegeben 11.12.2026): **13r** geschmolzene
+    Landekapseln (klein, eine je 800²), **13s** Schwefelmine am Vulkan (Stollennetz, Säureläufer-Spawner), **13t**
+    Wolkenstation unter der Wolkendecke (y ≈ 280–315, Ankerkette zum Boden, mehrere).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)
