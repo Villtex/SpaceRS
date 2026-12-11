@@ -707,7 +707,12 @@ gebaut wird; korrigierbar.
 - **11.12.2026 – Venus-Kreaturen (Teil 13o):** Die Laterne der Wolkenqualle leuchtet nur über die Leuchtmaske (kein
   wanderndes Licht). Die Wolkenschicht liegt über der Bauhöhe (320), dort spawnt Vanilla nichts: eigener Spawner
   (`VenusMob.tickJellies`, alle 5 s höchstens 4 Quallen in 64 Blöcken um Spieler in y 400–750, Chunk-Prüfung mit
-  `hasChunk`, weil `isLoaded` über der Bauhöhe falsch liefert). Die Venus hat Dauer-Dämmerlicht: Gegner erben
-  `VenusMob.Enemy` (Lichtwert 0 statt Vanillas Helligkeitsregel) und spawnen höchstens 2 je Art in 64 Blöcken, sonst
+  `hasChunk`, weil `isLoaded` über der Bauhöhe falsch liefert). Die Venus hat Dauer-Dämmerlicht: Gegner spawnen ohne
+  Lichtregel (siehe nächster Eintrag) und höchstens 2 je Art in 64 Blöcken, sonst
   füllt die Monstergrenze die Ebenen (71 Rochen in 128 Blöcken). Der Schlinger überschreibt `checkSpawnObstruction`
   (spawnt in Lava). Die Zunge ist ein Bone, den `client/SlingerRenderer` auf die Entfernung zum Gepackten streckt.
+- **11.12.2026 – Monster auch am Tag, viel seltener (Nutzerwunsch):** Wo es zu hell ist, besteht ein Spawnversuch nur
+  mit 1 : 10 und nur ohne ein Tier derselben Art in 48 Blöcken (`DungeonMob.rareByDay`, genutzt von Mars-Höhlen,
+  Phobos/Deimos, Merkur). Vanillas Lichtsperre über `getWalkTargetValue` gilt für natürliche Spawns von `DungeonMob` und
+  den eigenen Spinnen nicht mehr; Spawner in Dungeons bleiben an Vanillas Licht gebunden. Merkur gemessen nach
+  `tick sprint 2000`: Mittag 4 Gräber, 5 Schreiter; Mitternacht 46 und 24.

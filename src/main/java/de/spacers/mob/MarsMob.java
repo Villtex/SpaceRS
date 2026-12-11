@@ -67,13 +67,14 @@ import net.minecraft.world.phys.Vec3;
 public final class MarsMob {
     private MarsMob() {}
 
-    /** Spawn rule: no sky above (caves, lava tubes, ice caves); monsters also need darkness. */
+    /** Spawn rule: no sky above (caves, lava tubes, ice caves); monsters need darkness, else {@link DungeonMob#rareByDay}. */
     public static <T extends Mob> boolean caveSpawn(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             net.minecraft.util.RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) return true;
         if (level.canSeeSky(pos) || !level.getBlockState(pos.below()).isSolid()) return false;
         return type.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER
-                || Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+                || Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
+                || DungeonMob.rareByDay(type, level, pos, random) && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     /** Flat armoured beetle in groups; eats hematite out of the cave walls; arrows do half damage on its shell. */
@@ -342,6 +343,11 @@ public final class MarsMob {
 
     /** Six-legged climber; casts dust webs at its prey (they hold like cobwebs and crumble after a minute). */
     public static class Weaver extends Spider implements GeoEntity {
+        @Override
+        public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, EntitySpawnReason reason) {
+            return reason == EntitySpawnReason.NATURAL || super.checkSpawnRules(level, reason); // as DungeonMob
+        }
+
         private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
         private int webCooldown = 100;
 

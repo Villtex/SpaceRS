@@ -82,13 +82,13 @@ public final class MercuryMob {
 
     /**
      * Spawn rule of the enemies: solid ground below, no block light, and darkness (light 7 or less, as
-     * {@link PhobosMob#surfaceSpawn}); by day one attempt in four passes all the same (user 11.12.2026: rarer by day).
+     * {@link PhobosMob#surfaceSpawn}); by day {@link DungeonMob#rareByDay}.
      */
     public static <T extends Mob> boolean spawn(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) return true;
         boolean dark = EntitySpawnReason.ignoresLightRequirements(reason) || level.getMaxLocalRawBrightness(pos) <= 7;
-        return level.getBrightness(LightLayer.BLOCK, pos) == 0 && (dark || random.nextInt(4) == 0)
+        return level.getBrightness(LightLayer.BLOCK, pos) == 0 && (dark || DungeonMob.rareByDay(type, level, pos, random))
                 && level.getBlockState(pos.below()).isSolid() && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
@@ -285,6 +285,11 @@ public final class MercuryMob {
      * above its prey it pounces down onto it; every hit shoves the prey hard away from it, off the slope.
      */
     public static class Strider extends Spider implements GeoEntity {
+        @Override
+        public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, EntitySpawnReason reason) {
+            return reason == EntitySpawnReason.NATURAL || super.checkSpawnRules(level, reason); // as DungeonMob
+        }
+
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), WALK = RawAnimation.begin().thenLoop("move.walk"),
                 AIR = RawAnimation.begin().thenLoop("air");
         private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);

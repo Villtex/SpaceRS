@@ -76,14 +76,14 @@ public final class PhobosMob {
     /**
      * Spawn rule: solid ground below and darkness. The night of Phobos and Deimos keeps sky light at about 4, so the
      * dimension's monster spawn light 0 could never pass in the open; dark here means light 7 or less (the top of
-     * Vanilla's range) and no block light, which is dusk to dawn and caves, never noon.
+     * Vanilla's range) and no block light, which is dusk to dawn and caves; by day {@link DungeonMob#rareByDay}.
      */
     public static <T extends Mob> boolean surfaceSpawn(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) return true;
         boolean dark = EntitySpawnReason.ignoresLightRequirements(reason)
                 || level.getBrightness(LightLayer.BLOCK, pos) == 0 && level.getMaxLocalRawBrightness(pos) <= 7;
-        return dark && level.getBlockState(pos.below()).isSolid() && Mob.checkMobSpawnRules(type, level, reason, pos, random);
+        return (dark || DungeonMob.rareByDay(type, level, pos, random)) && level.getBlockState(pos.below()).isSolid() && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     private static void dust(ServerLevel level, Entity at, int n, double spread) {

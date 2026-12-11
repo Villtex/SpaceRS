@@ -105,18 +105,6 @@ public final class VenusMob {
         target.syncVelocity = true;
     }
 
-    /** The ground enemies: Vanilla lets monsters spawn only where it is dark (walk target value); Venus' dusk never is. */
-    abstract static class Enemy extends DungeonMob {
-        Enemy(EntityType<? extends Enemy> type, Level level, int xp) {
-            super(type, level, xp);
-        }
-
-        @Override
-        public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-            return 0;
-        }
-    }
-
     // --- cloud jelly ---
 
     /** The cloud deck (client/VenusSkyFx draws the fog of it), with a margin the jellies keep from its faces. */
@@ -288,7 +276,7 @@ public final class VenusMob {
      * Glow ray: glides 2 to 5 blocks over the lava plains in the thick air. With prey it circles it 4 blocks up, then dives
      * on it (4 damage, thrown back, 2 s fire) and climbs away to circle again.
      */
-    public static class Ray extends Enemy {
+    public static class Ray extends DungeonMob {
         static final int MIN_HEIGHT = 2, MAX_HEIGHT = 5;
         static final double STOOP = 0.7;
         private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(Ray.class, EntityDataSerializers.BOOLEAN);
@@ -432,7 +420,7 @@ public final class VenusMob {
      * away, holds on and pulls it in (weaker against a sprinting player) and bites when it arrives. Lets go after 3 s, when
      * hurt, or when the prey gets out of reach. Comes down the flanks with the lava of eruptions (world/VenusVolcanoes).
      */
-    public static class Slinger extends Enemy {
+    public static class Slinger extends DungeonMob {
         static final double REACH = 10, PULL = 0.3, PULL_SPRINTING = 0.12;
         static final int AIM = 12, HOLD = 60, COOLDOWN = 80;
         private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(Slinger.class, EntityDataSerializers.INT);
@@ -595,7 +583,7 @@ public final class VenusMob {
      * seams glow). A player stepping onto it is seized: cannot move or jump for {@link #HOLD} ticks, bitten every second.
      * Lets go when hurt; afterwards it hunts on foot and hides again when it has had no prey for 10 s.
      */
-    public static class Lurker extends Enemy {
+    public static class Lurker extends DungeonMob {
         static final int HOLD = 60, REHIDE = 200;
         private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(Lurker.class, EntityDataSerializers.BOOLEAN);
         private static final Identifier GRIP = Identifier.fromNamespaceAndPath(SpaceRS.MODID, "crevice_lurker_grip");

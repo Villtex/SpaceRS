@@ -18,6 +18,11 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Bosse an echte Orte binden:** Der Mars-Boss sitzt im großen Vulkan, der dem echten Olympus Mons nachgebaut ist
   (Nutzer: „den es auch in reallife gibt“). Ein Boss je Ort, **neu rufbar** (Altar mit Opfergabe).
 - **Natürlich im Dunkeln spawnen**, unter der Erde (Höhlen, Lavaröhren, Eishöhlen); die Oberfläche bleibt leer.
+- **Monster spawnen generell auch am Tag (im Hellen), aber viel seltener** (Nutzer, 11.12.2026): jede Spawnregel für
+  Monster mit `dark || DungeonMob.rareByDay(type, level, pos, random)` (1 von 10 Versuchen und nur, wenn keiner der Art
+  in 48 Blöcken ist – die Chance allein füllt die Monstergrenze trotzdem). Vanillas Lichtsperre
+  (`PathfinderMob.checkSpawnRules` über `getWalkTargetValue`) ist für natürliche Spawns in `DungeonMob` aufgehoben; eigene
+  Spinnen-Unterklassen brauchen dieselbe Überschreibung. Gemessen am Merkur: Mittag 9, Mitternacht 70 Gegner.
 - **Eigene Modelle (GeckoLib), keine Vanilla-Mobs** in Dungeons und Höhlen.
 - **Modelle immer kreativ und einfallsreich, mit viel Mühe** (Nutzer, 11.12.2026): nie nur Kästen mit Stöckchenbeinen.
   Silhouette zuerst (Buckel, abgewinkelte Glieder, Überstände, Gelenke als eigene Würfel, Glieder ragen über den Rumpf
@@ -111,7 +116,7 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   Erz fressen mit sichtbarem Wachstum (`Eater`: Kristall-Bones per Animation `crystals_<n>` mit Skalierung 0,001/1 in
   einem zweiten Controller, Rüstung als `AttributeModifier`, Zusatzbeute in `dropCustomDeathLoot`), Abbau-Ereignis in 26.3
   `BreakBlockEvent` (nicht mehr `BlockEvent.BreakEvent`), Spielwirkung eines Tiers über `life/Heat` (`Snail.cools`).
-- Spawnregel „nachts, am Tag seltener“: `MercuryMob.spawn` (wie `PhobosMob.surfaceSpawn`, am Tag jeder 4. Versuch).
+- Spawnregel „nachts, am Tag seltener“: `MercuryMob.spawn` (wie `PhobosMob.surfaceSpawn`, am Tag `DungeonMob.rareByDay`).
 - **Ziel ohne Spieler:** Zombie mit `{NoAI:1b,attributes:[{id:"minecraft:max_health",base:1000}],Health:1000f}`, dann
   `damage <mob> 1 minecraft:mob_attack by <zombie>` → `HurtByTargetGoal` setzt ihn als Ziel. Prüfen mit
   `execute in … as <mob> on target run data get entity @s Pos`. NoAI-Zombies bewegen sich nach einem Stoß nicht, aber
@@ -128,9 +133,8 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 
 ## Venus (Teil 13o): Dauer-Dämmerlicht, Wolkenschicht, Lava
 
-- Muster `mob/VenusMob`: Gegner erben `VenusMob.Enemy` (`getWalkTargetValue` → 0), sonst blockt Vanillas
-  Helligkeitsregel jeden Monster-Spawn im Hellen. Ohne Nacht füllt die Monstergrenze dann die Ebenen: Dichte begrenzen
-  (`crowded`, höchstens 2 je Art in 64 Blöcken).
+- Muster `mob/VenusMob`: kein Tag/Nacht-Wechsel, also keine Lichtregel; ohne Nacht füllt die Monstergrenze die
+  Ebenen: Dichte begrenzen (`crowded`, höchstens 2 je Art in 64 Blöcken).
 - Über der Bauhöhe (Wolkenschicht y 400–750) spawnt Vanilla nichts und `level.isLoaded(pos)` ist falsch: eigener Spawner
   im `LevelTickEvent` mit `getChunkSource().hasChunk(x >> 4, z >> 4)` (`tickJellies`).
 - Spawn in Lava: `SpawnPlacementTypes.IN_LAVA` und `checkSpawnObstruction` überschreiben (wie der Strider).

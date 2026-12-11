@@ -34,7 +34,14 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 
 /**
  * The mobs of the lava tube's spawner halls (docs/planeten/mond-dungeon.md, "Gegner der Spawner-Räume"): GeckoLib
@@ -42,11 +49,28 @@ import net.minecraft.world.level.Level;
  * appear only from the dungeon's spawners.
  */
 public abstract class DungeonMob extends Monster implements GeoEntity {
+    static final int DAY_CHANCE = 10, DAY_RANGE = 48;
+
+    /**
+     * Where it is too bright (day), monsters still spawn, but much rarer (user 11.12.2026): one try in {@link #DAY_CHANCE},
+     * and none while one of the kind is within {@link #DAY_RANGE} blocks (the chance alone still fills the mob cap).
+     */
+    public static boolean rareByDay(EntityType<?> type, ServerLevelAccessor level, BlockPos pos, RandomSource random) {
+        return random.nextInt(DAY_CHANCE) == 0
+                && level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(DAY_RANGE), m -> m.getType() == type).isEmpty();
+    }
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected DungeonMob(EntityType<? extends DungeonMob> type, Level level, int xp) {
         super(type, level);
         this.xpReward = xp;
+    }
+
+    /** Natural spawns: the placement rules ({@code MarsMob.caveSpawn}, …) decide light; Vanilla's would forbid any bright spot. */
+    @Override
+    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+        return reason == EntitySpawnReason.NATURAL || super.checkSpawnRules(level, reason);
     }
 
     @Override
