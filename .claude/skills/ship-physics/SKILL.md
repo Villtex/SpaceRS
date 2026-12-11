@@ -12,7 +12,7 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
 | Datei | Inhalt |
 |---|---|
 | `RigidBody` | reines Java + JOML (JUnit `RigidBodyTest`): `addBlock(x,y,z,kg)`, `mass()`, `centreOfMass()` (lokal, ab Anker-Blockmitte), `inertia()` (um den Schwerpunkt, Würfel je Block), `applyForce(F, r)` (r = Abstand zum Schwerpunkt, Weltachsen), `acceleration()` m/s², `angularAcceleration(rot)` rad/s² (Weltachsen, rechte Hand), `applyTorque`, `torque()`, `clearForces()` |
-| `ShipPhysics` | `body(level, ship)` liest die Werft (Masse aus `DENSITY` je `SoundType`, Kollisionskästen der Außenblöcke lokal); `step(level, ship, body)` = ein Tick: Kräfte → Geschwindigkeit → Drehung → Sweep → neue Lage |
+| `ShipPhysics` | `body(level, ship)` liest die Werft (Masse: Schiffsteile eigene Werte in `Parts.MASS` (Triebwerk 1 t, Tank 1,5 t, Kabel 50 kg …), sonst `DENSITY` je `SoundType`; Verbrauch je Tick mit Übertrag `fuelOwed`, Kollisionskästen der Außenblöcke lokal); `step(level, ship, body)` = ein Tick: Kräfte → Geschwindigkeit → Drehung → Sweep → neue Lage |
 | `Pose.turnedAround(pivot, deg)` | Lage um einen lokalen Punkt (Schwerpunkt) gedreht; Punkt bleibt stehen (JUnit) |
 | `ShipyardData.tickMotion(level)` | `held` → altes Befehlsverhalten (Drehung um den Anker), sonst `ShipPhysics.step`; `bodies` = Cache je Schiff |
 | `mixin/ServerLevelMixin` | `updatePOIOnBlockStateChange` (HEAD) → `Shipyard.blockChanged` verwirft den Körper |
@@ -130,7 +130,7 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   Abstand zum Zusammensetz-Punkt.
 - Client (Skill `headless-client`): Spieler über den Steuerstand `tp Dev x y z 0 89`, Fokus (Escape, „Back to Game“),
   `xdotool mousedown 3; mouseup 3` → sitzt. Fliegen mit `xdotool keydown space` / `w` / `a` / `ctrl` … `keyup`,
-  dazwischen `spacers ship list`. `F5` für die Außenansicht. Schweben verbraucht ≈ 6 mB/Tick (52-t-Testschiff):
+  dazwischen `spacers ship list`. `F5` für die Außenansicht. Schweben verbraucht ≈ 3 mB/Tick (32-t-Holzschiff, 4 Triebwerke):
   ein Client-Neustart dauert länger, vorher Tank füllen.
 - **Hinsetzen klappt nicht von oben auf dem Steuerstand:** von hinten nähern (`tp Dev <x> <y+1> <z+1> 180 50` bei
   Steuerstand nach Norden), dann Rechtsklick. Verbinden ohne quickPlay: Multiplayer → Direct Connection → „localhost“;

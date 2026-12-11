@@ -12,8 +12,9 @@ setzt Shift + Rechtsklick auf den Steuerstand das Schiff zusammen, der Boden dar
 Server; ein englischer Spieler-Teil steht unten. Teil 15c (07.12.2026): Im Überleben setzt jetzt ein
 **Werftportal** das Schiff zusammen, eine Kranbrücke auf zwei Schienenreihen schweißt es Scheibe für Scheibe
 ([Bild](docs/bilder/teil15c-werftportal.png)), vorher zeigt ein Prüfbildschirm Hologramm und Kennzahlen
-([Bild](docs/bilder/teil15c-pruefen.png)); Shift-Klick nur noch im Kreativmodus. Als Nächstes: 15b Feinschliff
-(Sounds, Schiffsblöcke im Maschinenstil, Balance).
+([Bild](docs/bilder/teil15c-pruefen.png)); Shift-Klick nur noch im Kreativmodus. Teil 15b (11.12.2026): eigene Sounds für Triebwerk,
+Steuerstand, Sprung und Maschinen, Umgebungsgeräusche und Musik auf Mond und Mars; Triebwerke, Tanks, Kabel, Sprungantrieb und Steuerstand im
+Maschinenstil ([Bild](docs/bilder/teil15b-schiffsbloecke.png)); leichtere Schiffsteile, Verbrauch ohne Aufrunden.
 Ölkette erledigt (Zusatz, 06.12.2026): In der Oberwelt liegen Ölfelder unter Teertümpeln und (selten)
 Ölsand in Wüsten und an Stränden. Eine Pumpe (3×3-Multiblock, nickt beim Fördern) holt Rohöl aus dem Boden, die
 Raffinerie mit Destillationssäule macht daraus Kerosin, den Treibstoff des Raketentriebwerks; Strom kommt vom
@@ -229,5 +230,6 @@ Projekt-Skills (`.claude/skills/`):
 | `life-support` | Atmen, Raumanzug (GeckoLib-Rüstung), Sauerstoff, dichte Räume (Sauerstofferzeuger), auch an Bord; Temperatur, Wiedereintritt und Hitzeschild; Prüfen per RCON |
 | `spacers-machines` | Maschinen und Multiblöcke: Aufbau aus Layout, Anschlüsse über Block-Capabilities, Solarstrom, Akku und Kabel, Prüfen per RCON (Tanks per `data merge`), JEI/Jade am Testserver |
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben; Maschinenstil für große GeckoLib-Maschinen, Vorschau `tools/model_preview.py` |
+| `spacers-sounds` | Sounds erzeugen (`tools/sounds.py`), `sounds.json`, Musik und Umgebung je Dimension, Maschinengeräusche, Triebwerks-Schleife |
 | `spacers-creatures` | Kreaturen: Wünsche des Nutzers (lebendig wie Minecraft Dungeons, gemalte Texturen, Leuchten, Partikel, Bosse an echten Orten), Modell/Animation in `tools/textures.py`, `LivelyRenderer`, Spawns, Prüfen |
 | `sonnet-auftrag` | Aufträge für Sonnet-Sessions schreiben und abarbeiten (Opus plant, Sonnet baut): wann es passt, Vorlage `docs/auftraege/` |

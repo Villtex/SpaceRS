@@ -421,3 +421,14 @@ Nach Thema; erledigte Punkte löschen.
 - Graphitfresser: Wut beim Abbau von Graphit-Erz (`BreakBlockEvent`) nicht mit echtem Spieler geprüft.
 - Merkur hat keine Höhlen; kommen welche, gilt die Spawnregel `MercuryMob.spawn` dort von selbst (dunkel).
 - Ton: nur Vanilla-Klänge (Gürteltier, Magmawürfel, Amethyst, Schleim).
+
+## Feinschliff (Teil 15b)
+
+- Sounds nur am Server und im Spektrum geprüft: der Testclient hat kein OpenAL, gehört wurde nichts (Lautstärken,
+  Triebwerk folgt dem Schiff, Umgebung/Musik auf Mond und Mars im Spiel anhören).
+- Steuerstände, die vor 15b gesetzt wurden, haben keine Block-Entity und zeigen die Kugel erst nach neuem Setzen.
+- Masse des Treibstoffs zählt nicht zur Schiffsmasse; Eisenhüllen sind absichtlich schwer (320 t heben mit 4
+  Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht.
+- Bosskämpfe nur gerechnet, nicht im Überleben gespielt (braucht einen Spieler am echten Client): mit Diamantschwert
+  und Raumanzug je 2–3 min. Der Koloss-Schlag (12) trifft im Anzug (7 Rüstung) mit ~11, zwei Schläge töten auf
+  „Normal“ – gleiche Ursache wie beim Basaltwächter (Anzug schützt wenig, vom Nutzer zurückgestellt).

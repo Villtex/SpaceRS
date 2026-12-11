@@ -29,6 +29,8 @@ public class ShipyardData extends SavedData {
     boolean changed;
     /** Pose of each ship at the end of the last tick, to move riders along (not saved). */
     final Map<Integer, Pose> lastPoses = new HashMap<>();
+    /** Fuel burnt but not yet taken from the tanks per ship and fluid, mB below 1 (not saved). */
+    final Map<Integer, Map<net.minecraft.world.level.material.Fluid, Double>> fuelOwed = new HashMap<>();
     /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
     final Map<Integer, ShipPhysics.Body> bodies = new HashMap<>();
 

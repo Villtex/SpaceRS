@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.world.Mars;
 import de.spacers.world.Wind;
 import de.spacers.Content;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -107,8 +108,17 @@ public final class ShipPhysics {
         return 1 - (1 - DRAG) * body.airDensity() * body.thickness(level, y);
     }
 
+    /** Mass of a block, kg: ship parts weigh what they are (not a cube of steel, Teil 15b), others by their sound type. */
     static double density(BlockState state) {
-        return DENSITY.getOrDefault(state.getSoundType(), DEFAULT_DENSITY);
+        Double part = Parts.MASS.get(state.getBlock());
+        return part != null ? part : DENSITY.getOrDefault(state.getSoundType(), DEFAULT_DENSITY);
+    }
+
+    /** Loaded on first use, after the blocks are registered. */
+    private static final class Parts {
+        static final Map<Block, Double> MASS = Map.of(Content.ENGINE.get(), 1000.0, Content.TITANIUM_ENGINE.get(), 1500.0,
+                Content.FUEL_TANK.get(), 1500.0, Content.TITANIUM_FUEL_TANK.get(), 2500.0, Content.COCKPIT.get(), 800.0,
+                Content.NAV_COMPUTER.get(), 300.0, Content.JUMP_DRIVE.get(), 3000.0, Content.CABLE.get(), 50.0);
     }
 
     /** Reads the ship's blocks from the shipyard. */
@@ -242,11 +252,14 @@ public final class ShipPhysics {
         for (Engine e : body.engines()) if (force[e.push().ordinal()] > 0)
             demand.merge(e.block().fuel.get(), force[e.push().ordinal()] / cap[e.push().ordinal()] * e.block().fuelPerTick, Double::sum);
         if (!demand.isEmpty()) {
-            // shortcut: whole mB per tick, rounded up; a fraction carried over if low throttles burn noticeably too much
-            Map<Fluid, Double> scale = new HashMap<>();
+            // whole mB from the tanks, the fraction is owed to the next tick (rounding up burnt +29 % while hovering)
+            Map<Fluid, Double> scale = new HashMap<>(), owed = ShipyardData.get(level).fuelOwed.computeIfAbsent(ship.plot(), p -> new HashMap<>());
             demand.forEach((fluid, d) -> {
-                int want = (int) Math.ceil(d);
-                scale.put(fluid, want == 0 ? 0 : (double) burn(level, body, want, fluid) / want);
+                double due = d + owed.getOrDefault(fluid, 0.0);
+                int want = (int) due, got = want > 0 ? burn(level, body, want, fluid) : 0;
+                boolean dry = want > 0 ? got < want : fuel(level, body) == 0;
+                owed.put(fluid, dry ? 0 : due - want);
+                scale.put(fluid, want > 0 ? (double) got / want : dry ? 0 : 1);
             });
             Vector3dc com = rigid.centreOfMass();
             Vector3d centre = new Vector3d();

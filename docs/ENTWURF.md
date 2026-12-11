@@ -671,3 +671,20 @@ gebaut wird; korrigierbar.
 - **11.12.2026 – Mehr Explosionen (Wunsch des Nutzers):** Auftakt mit sechs Explosionen und einer hohen Fontäne;
   während des Ausbruchs alle paar Sekunden (35 % je Sekunde) eine Gastasche im Krater: Explosion 4,5–6 ohne
   Blockschaden, Rauchpilz, Fontänenstoß und vier zusätzliche Bomben. Bomben platzen mit Stärke 2,2.
+- **11.12.2026, Teil 15b – Sounds:** Alle eigenen Geräusche werden mit `tools/sounds.py` erzeugt (numpy + ffmpeg, keine
+  fremden Aufnahmen). Triebwerk als Schleife, die dem Schiff folgt (`EnginePayload` je Tick mit Schubanteil und
+  Schubschwerpunkt), Lautstärke und Tonhöhe nach Schub. Maschinen spielen ihren Ton nur im Betrieb in festen Abständen.
+  Musik (Wunsch des Nutzers): Vanilla-Stücke je Himmelskörper als `event`-Einträge in `sounds.json` (Mond: End, Deep
+  Dark, Kreativ; Mars: Badlands, Wüste, Basaltdelta; Raum: End, Kreativ), dazu eigene Umgebungsschleifen und
+  Zufallsgeräusche auf Mond und Mars über die Attribute `audio/ambient_sounds` der Dimensionstypen.
+- **11.12.2026, Teil 15b – Schiffsblöcke (Nutzer: „Mischung“):** Triebwerke, Tanks und Kabel als Blockmodelle mit
+  Elementen (Teil des Schiffs-Meshes, Sodium-freundlich), erzeugt in `tools/textures.py` `ship_blocks()`. Sprungantrieb
+  und Steuerstand haben einen festen Blockmodell-Teil und nur das Bewegte in GeckoLib (Ringe um den leuchtenden Kern,
+  Kugel im Kardanring auf dem Pult).
+- **11.12.2026, Teil 15b – Balance Schiffe:** Schiffsteile wiegen eigene Werte statt 7,8 t „Metall“: Triebwerk 1 t,
+  Titantriebwerk 1,5 t, Tank 1,5 t, Titantank 2,5 t, Steuerstand 0,8 t, Navigationscomputer 0,3 t, Sprungantrieb 3 t,
+  Kabel 50 kg. Ein Holzschiff mit Steuerstand, 2 Tanks und 4 Triebwerken (32 t) hat Schub/Gewicht 2,5 und erreicht den
+  Raum in ~32 s mit ~5.200 mB; Eisenhüllen bleiben absichtlich schwer. Verbrauch je Tick wird nicht mehr auf ganze mB
+  aufgerundet, der Bruchteil wird je Schiff auf den nächsten Tick übertragen (nicht gespeichert; Schweben gemessen
+  3,15 statt 4,0 mB/Tick). Die Masse des Treibstoffs zählt weiterhin nicht. Bosswerte (Kern, Koloss) bleiben,
+  bis ein Kampf im Überleben gespielt ist (gerechnet je 2–3 min mit Diamantschwert).

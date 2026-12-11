@@ -39,6 +39,7 @@ public final class ShipSync {
         Reentry.tick(level, data);
         Space.tick(level, data);
         data.lastPoses.keySet().removeIf(id -> data.get(id) == null);
+        data.fuelOwed.keySet().removeIf(id -> data.get(id) == null);
         data.controls.forEach((id, c) -> {
             Ship ship = data.get(id);
             if (ship == null) return;

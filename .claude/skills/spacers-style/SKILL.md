@@ -73,6 +73,17 @@ Engineering (`refinery.obj`, `diesel_generator.obj`), nichts davon kopiert. Vorb
   zeichnet vier Ansichten (von vorn links, vorn rechts, hinten); mit `--bones` eine Pose der Animation. Danach einmal
   im Testclient (Skill `headless-client`) mit Bildserie.
 
+## Ein-Block-Teile als Blockmodell (Schiffsblöcke, Teil 15b)
+
+Was auf Schiffen liegt (Triebwerk, Tank, Kabel), ist ein JSON-Blockmodell mit Elementen (Teil des Schiffs-Meshes,
+Sodium-freundlich), erzeugt in `tools/textures.py` `ship_blocks()` mit `_elements`, `_cross` (rund als gestuftes
+Kreuz), `_plate`, `_stripes`, `_titanium`. Nur Bewegtes kommt in GeckoLib (Sprungantrieb: Ringe; Steuerstand:
+Kugel im Kardanring), der feste Teil bleibt Blockmodell, der Block bekommt `noOcclusion()`.
+- Leuchten je Element: `"light_emission": 15` (gibt es in 26.3); schräg: klassisch `rotation {origin, axis, angle}`
+  mit 22,5°-Schritten.
+- Vorschau ohne Client: `python3 tools/model_preview.py assets/.../models/block/<x>.json - out.png
+  [--with <weiteres Blockmodell> …]` (Vanilla-Auto-UV; `--with` z. B. Kabelarme zum Kern); GeckoLib-Teil getrennt.
+
 ## Lebewesen
 
 Mobs werden nicht im Metallplatten-Stil gemalt: Wünsche und Vorgehen im Skill `spacers-creatures`.

@@ -37,7 +37,8 @@ final class EngineSound extends AbstractTickableSoundInstance {
 
     static void receive(EnginePayload payload, IPayloadContext context) {
         EngineSound s = PLAYING.get(payload.plot());
-        if (s == null || s.isStopped()) {
+        // isActive, not isStopped: a dimension change stops all sounds without calling stop() on ours
+        if (s == null || !Minecraft.getInstance().getSoundManager().isActive(s)) {
             s = new EngineSound(payload.plot());
             PLAYING.put(payload.plot(), s);
             s.throttle = payload.throttle();
