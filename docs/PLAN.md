@@ -245,7 +245,10 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   - **13n Tellur und Schwefel:** Tellur → Hochleistungs-Solarpanel (doppelte Leistung), Schwefel → Schießpulver und
     Schwefelsäure. **Erledigt (11.12.2026)**, Status in der
     Tabelle unten.
-  - Kreaturen und Bauwerke: eigene Entwürfe später.
+  - **Kreaturen** (Entwurf `docs/planeten/venus-kreaturen.md`, freigegeben 11.12.2026: alle sieben Arten, Boss
+    Cleopatra-Wächter): **13o** Wolkenqualle, Glutrochen, Lavaschlinger, Spaltenlauerer; **13p** Säureläufer, Rissbrut,
+    Reiffresser; **13q** Cleopatra-Wächter (Metallreif-Golem im Krater Cleopatra, rufbar mit Tellur, drei Phasen).
+  - Bauwerke: eigener Entwurf später.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)
