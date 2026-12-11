@@ -209,7 +209,6 @@ Nach Thema; erledigte Punkte löschen.
   Steuerung zeigt nur Energie, kein Menü. Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz).
 - Der Testflug mit Spieler an Bord (Drift 3 Blöcke/Tick hinauf, dann in die Erde) nahm den Spieler beim Wechsel in den
   Systemraum und zurück nicht mit; bei Drift 1 (Teil 11b) ging es. Ursache nicht untersucht.
-- Schiffe nahe der Sonne nehmen keinen Schaden, nur Lebewesen (Temperatur); Hitze für Schiffsblöcke erst mit Merkur/Venus.
 - Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage); Wetter ändert sie nicht.
 - Kein besserer Anzug für Merkur/Venus (> 150 °C), kein Heizen/Kühlen außer dichten Räumen.
 - Der dichte Raum schützt vor Temperatur nur im RCON-ungeprüften Weg über `inSealedRoom` (wie beim Atmen).
@@ -394,5 +393,5 @@ Nach Thema; erledigte Punkte löschen.
 - Sonne nicht 2,5× vergrößert, Venus und Erde nicht als Punkte am Himmel (wie Mars/Phobos: Sonnengröße fehlt überall).
 - Keine Höhlen („wenige flache Höhlen“ im Steckbrief).
 - Mulden sind runde Gruben, nicht unregelmäßig; Strahlen nur bei mittleren Kratern (r ≤ 40).
-- Schiffe nehmen am Merkur-Tag keinen Hitzeschaden; Hitzeschutz für den Anzug erst in 13i.
+- Hitzeschutz für den Anzug erst in 13i.
 - Im Testclient nicht angesehen (nur Karten aus dem Höhenfeld und RCON).

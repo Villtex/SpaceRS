@@ -623,3 +623,6 @@ gebaut wird; korrigierbar.
 - **Solarstrom nach Planetenabstand (11.12.2026, Teil 13h):** Solarpanels rechnen mit dem Sonnenabstand des Planeten
   (ein Mond mit dem seines Planeten) und ohne Deckel bei 1: Merkur 6,25×, Erde und Mond 1×, Mars und seine Monde 0,51×.
   Vorher deckelte der Code bei 1 und nahm den schwankenden Abstand des Mondes.
+- **Keine Hitze für Schiffe (Nutzer, 11.12.2026):** Schiffsblöcke nehmen weder nahe der Sonne noch am Merkur- oder
+  Venus-Tag Hitzeschaden; Temperatur wirkt nur auf Lebewesen. Schaden an Schiffen gibt es nur beim Wiedereintritt
+  (Hitzeschild, Teil 11b).
