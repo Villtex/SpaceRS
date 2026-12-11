@@ -82,7 +82,7 @@ Quellen: [Geologie des Merkurs](https://www.wikiwand.com/en/articles/Geology_of_
 |---|---|
 | Rohstoffe | **Graphit** aus Graphit-Erz (Spitzhacke) → **Kohlefaser** (leicht, fest) → mit Olivin und Titan das **Hochleistungstriebwerk** (Entscheidung 3); **Eis** in Polkratern → Wasser (Tanken für den Rückweg); sonst Bausteine. Echt ist die Oberfläche arm an Eisen, deshalb kein Eisenerz |
 | Gefahren | Tageshitze (tödlich ohne Hitzeschutz), Nachtkälte, Absturz an Steilstufen, lange Nächte ohne Sonnenstrom, keine Luft |
-| Kreaturen | eigener Entwurf später (Skill `spacers-creatures`). Ideen: Wesen, die sich vor Sonnenaufgang eingraben und nachts herauskommen; etwas, das in den Mulden lebt und den hellen Staub frisst |
+| Kreaturen | Entwurf freigegeben: [merkur-kreaturen.md](merkur-kreaturen.md) (Glutgräber, Klippenschreiter, Aschespucker, Graphitfresser, Muldenschnecke) |
 | Bauwerke | eigener Entwurf später. Idee: eine verlassene Station in einem Polkrater, die das Eis abbaute |
 | Rolle im Fortschritt | **viertes Ziel**, nach Mars und Phobos (mit der Titan-Stufe erreichbar; Tanken am Pol). Bringt Graphit → Kohlefaser → **Hochleistungstriebwerk** (Olivin + Titan + Kohlefaser): damit sind die Venus (Rückstart aus dichter Luft bei 0,9 g) und später das Jupitersystem machbar. Der **Hitzeschutz** aus dem Magmakern (Entscheidung 1) wird hier zum ersten Mal gebraucht |
 

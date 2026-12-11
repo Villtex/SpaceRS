@@ -219,7 +219,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Geisterkratern, Caloris mit Gräben, wirres Gelände, Steilstufen, Gipfelringe, Mulden, Schlote, Polkrater mit Eis).
   - **13i Graphit-Stufe und Hitzeschutz** (Auftrag `docs/auftraege/teil13i-graphit-hitzeschutz.md`): Graphit → Kohlefaser → Hochleistungstriebwerk; Hitzeschutz für den Anzug
     aus dem Magmakern (Grenze 500 °C).
-  - **13j Merkur-Kreaturen:** Entwurf `docs/planeten/merkur-kreaturen.md` (2–3 Arten) freigeben lassen, dann bauen.
+  - **13j Merkur-Kreaturen:** Entwurf `docs/planeten/merkur-kreaturen.md` **freigegeben 11.12.2026** (Glutgräber, Klippenschreiter, Aschespucker, Graphitfresser, Muldenschnecke mit Kühlung; nachts häufig, tags seltener; kein Boss), dann bauen.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)
