@@ -52,11 +52,12 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
     static final int DAY_CHANCE = 10, DAY_RANGE = 48;
 
     /**
-     * Where it is too bright (day), monsters still spawn, but much rarer (user 11.12.2026): one try in {@link #DAY_CHANCE},
-     * and none while one of the kind is within {@link #DAY_RANGE} blocks (the chance alone still fills the mob cap).
+     * Where it is too bright under the open sky (day), monsters still spawn, but much rarer (user 11.12.2026; not in caves):
+     * one try in {@link #DAY_CHANCE}, and none while one of the kind is within {@link #DAY_RANGE} blocks (the chance alone
+     * still fills the mob cap).
      */
     public static boolean rareByDay(EntityType<?> type, ServerLevelAccessor level, BlockPos pos, RandomSource random) {
-        return random.nextInt(DAY_CHANCE) == 0
+        return random.nextInt(DAY_CHANCE) == 0 && level.canSeeSky(pos)
                 && level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(DAY_RANGE), m -> m.getType() == type).isEmpty();
     }
 

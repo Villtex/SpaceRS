@@ -711,8 +711,8 @@ gebaut wird; korrigierbar.
   Lichtregel (siehe nächster Eintrag) und höchstens 2 je Art in 64 Blöcken, sonst
   füllt die Monstergrenze die Ebenen (71 Rochen in 128 Blöcken). Der Schlinger überschreibt `checkSpawnObstruction`
   (spawnt in Lava). Die Zunge ist ein Bone, den `client/SlingerRenderer` auf die Entfernung zum Gepackten streckt.
-- **11.12.2026 – Monster auch am Tag, viel seltener (Nutzerwunsch):** Wo es zu hell ist, besteht ein Spawnversuch nur
-  mit 1 : 10 und nur ohne ein Tier derselben Art in 48 Blöcken (`DungeonMob.rareByDay`, genutzt von Mars-Höhlen,
-  Phobos/Deimos, Merkur). Vanillas Lichtsperre über `getWalkTargetValue` gilt für natürliche Spawns von `DungeonMob` und
+- **11.12.2026 – Monster auch am Tag, viel seltener (Nutzerwunsch):** Wo es unter freiem Himmel zu hell ist, besteht ein
+  Spawnversuch nur mit 1 : 10 und nur ohne ein Tier derselben Art in 48 Blöcken (`DungeonMob.rareByDay`, genutzt von
+  Phobos/Deimos und Merkur). Nicht in Höhlen (Nutzer): dort, auch in den Mars-Höhlen, nur im Dunkeln. Vanillas Lichtsperre über `getWalkTargetValue` gilt für natürliche Spawns von `DungeonMob` und
   den eigenen Spinnen nicht mehr; Spawner in Dungeons bleiben an Vanillas Licht gebunden. Merkur gemessen nach
   `tick sprint 2000`: Mittag 4 Gräber, 5 Schreiter; Mitternacht 46 und 24.

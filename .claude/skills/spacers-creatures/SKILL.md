@@ -18,7 +18,8 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Bosse an echte Orte binden:** Der Mars-Boss sitzt im großen Vulkan, der dem echten Olympus Mons nachgebaut ist
   (Nutzer: „den es auch in reallife gibt“). Ein Boss je Ort, **neu rufbar** (Altar mit Opfergabe).
 - **Natürlich im Dunkeln spawnen**, unter der Erde (Höhlen, Lavaröhren, Eishöhlen); die Oberfläche bleibt leer.
-- **Monster spawnen generell auch am Tag (im Hellen), aber viel seltener** (Nutzer, 11.12.2026): jede Spawnregel für
+- **Monster spawnen generell auch am Tag (im Hellen), aber viel seltener, nicht in Höhlen** (Nutzer, 11.12.2026; dort
+  nur im Dunkeln, `rareByDay` verlangt freien Himmel): jede Spawnregel für
   Monster mit `dark || DungeonMob.rareByDay(type, level, pos, random)` (1 von 10 Versuchen und nur, wenn keiner der Art
   in 48 Blöcken ist – die Chance allein füllt die Monstergrenze trotzdem). Vanillas Lichtsperre
   (`PathfinderMob.checkSpawnRules` über `getWalkTargetValue`) ist für natürliche Spawns in `DungeonMob` aufgehoben; eigene
