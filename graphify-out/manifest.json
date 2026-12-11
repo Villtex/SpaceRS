@@ -1,7 +1,7 @@
 {
   "build.gradle": {
-    "mtime": 1796993559.62585,
-    "seen": 1796993589.188458,
+    "mtime": 1796994461.6418822,
+    "seen": 1796994474.0134256,
     "ast_hash": "a89f0fe123782d4506d533a038c6cf75",
     "semantic_hash": ""
   },
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SpaceRSClient.java": {
-    "mtime": 1796979015.8094082,
-    "seen": 1796991095.7931314,
-    "ast_hash": "01d774ccc64f2e518d4f8d376cde3e49",
+    "mtime": 1796994108.9210784,
+    "seen": 1796994280.4593658,
+    "ast_hash": "8b908cd9da0457addf29220bb58e0bc2",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/ChunkMapMixin.java": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/Content.java": {
-    "mtime": 1796991628.9598665,
-    "seen": 1796992456.8342896,
-    "ast_hash": "4da92f743e2ba6bc12c7d2229d62cccc",
+    "mtime": 1796993871.6601982,
+    "seen": 1796994280.4593394,
+    "ast_hash": "b5b7353d7985113112b23a32d17b3d0c",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/ShipHud.java": {
@@ -1086,9 +1086,15 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/VenusVolcanoes.java": {
-    "mtime": 1796993559.624069,
-    "seen": 1796993589.1887238,
-    "ast_hash": "688d34a0e6b2aa8c64c473abd6598546",
+    "mtime": 1796994309.6364684,
+    "seen": 1796994474.0136096,
+    "ast_hash": "f74087be6618c6261453623bd7ba5cad",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/client/LavaParticles.java": {
+    "mtime": 1796994203.3737977,
+    "seen": 1796994280.459355,
+    "ast_hash": "608e05a328cf475546daac57c71077b0",
     "semantic_hash": ""
   }
 }

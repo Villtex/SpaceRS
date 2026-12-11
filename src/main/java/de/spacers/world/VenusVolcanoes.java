@@ -69,7 +69,8 @@ public final class VenusVolcanoes {
     static BlockPos spill(ServerLevel level, VenusTerrain.Vent v, long cycle, int k) {
         double a = unit(hash(v.seed(), cycle, 100 + k)) * 2 * Math.PI, d = k == spills(v) ? 0 : v.crater() * 1.2 + 2;
         int x = (int) Math.floor(v.x() + d * Math.cos(a)), z = (int) Math.floor(v.z() + d * Math.sin(a));
-        return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+        BlockPos at = new BlockPos(x, level.getMinY(), z);
+        return level.isLoaded(at) ? at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) : at; // never load a chunk for it
     }
 
     /** Bombs in flight; where one lands it bursts (see {@link #bursts}). */
@@ -115,21 +116,28 @@ public final class VenusVolcanoes {
         }
         if (t < WARN + 20) {
             // the blast that opens the eruption: hurts and throws back, breaks no blocks
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 6; i++) {
                 level.explode(null, c.x + (r.nextDouble() - 0.5) * w * 2, c.y + 2, c.z + (r.nextDouble() - 0.5) * w * 2, (float) (4 + 3 * big), Level.ExplosionInteraction.NONE);
             }
-            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, c.x, c.y + 6, c.z, 6, w, 4, w, 0);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, c.x, c.y + 6, c.z, 12, w * 1.5, 8, w * 1.5, 0);
+            level.sendParticles(Content.LAVA_FOUNTAIN.get(), true, true, c.x, c.y + 1, c.z, 0, w * 1.5, 2.2 + 1.2 * big, 0, 1);
             level.playSound(null, centre, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 40, 0.4f);
             if (!v.lava()) setLava(level, spill(level, v, cycle, n));
         }
-        // ash column, lava fountain (count 0: the offset is the velocity), glowing ash and lava rain
+        // ash column, lava fountain (count 0: the offset is the speed, here radius and power), glowing ash and lava rain
         level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, c.x, c.y + 8, c.z, 50, w * 1.5, 14, w * 1.5, 0.04);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, c.x, c.y + 4, c.z, 40, w, 6, w, 0.08);
-        for (int i = 0; i < 40; i++) {
-            level.sendParticles(i % 3 == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME, true, true, c.x + (r.nextDouble() - 0.5) * w, c.y + 1,
-                    c.z + (r.nextDouble() - 0.5) * w, 0, (r.nextDouble() - 0.5) * 0.4, 0.8 + r.nextDouble() * 1.2 * big + 0.4, (r.nextDouble() - 0.5) * 0.4, 1);
-        }
+        level.sendParticles(Content.LAVA_FOUNTAIN.get(), true, true, c.x, c.y + 1, c.z, 0, w, 1.2 + big, 0, 1);
         if (r.nextFloat() < 0.5) level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, c.x, c.y + 12 + 10 * big, c.z, 2, w, 6, w, 0);
+        if (r.nextFloat() < 0.35) {
+            // every few seconds a gas pocket blows in the crater: a blast, a surge of the fountain, a volley of bombs
+            Vec3 at = c.add((r.nextDouble() - 0.5) * w * 3, 1, (r.nextDouble() - 0.5) * w * 3);
+            level.explode(null, at.x, at.y, at.z, (float) (3 + 3 * big), Level.ExplosionInteraction.NONE);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, at.x, at.y + 3, at.z, 4, 3, 3, 3, 0);
+            level.sendParticles(Content.LAVA_FOUNTAIN.get(), true, true, at.x, at.y, at.z, 0, w, 1.8 + 1.2 * big, 0, 1);
+            level.playSound(null, BlockPos.containing(at), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 30, 0.5f + r.nextFloat() * 0.3f);
+            for (int i = 0; i < 4; i++) bomb(level, at.add(0, 2, 0), 1.2 + big);
+        }
         level.sendParticles(ParticleTypes.FALLING_LAVA, true, true, c.x, c.y + 20, c.z, 30, v.crater() * 1.5, 6, v.crater() * 1.5, 0);
         ash(level, c, 40);
         if (t % 60 == 0) level.playSound(null, centre, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 20, 0.5f);
@@ -145,6 +153,13 @@ public final class VenusVolcanoes {
         }
         long step = (END - WARN) / n;
         if ((t - WARN) % step < 20) setLava(level, spill(level, v, cycle, (int) ((t - WARN) / step)));
+        // lava welling up where it spills over the rim
+        for (int k = 0; k <= Math.min(n - 1, (t - WARN) / step); k++) {
+            BlockPos p = spill(level, v, cycle, k);
+            if (!level.isLoaded(p)) continue;
+            Vec3 at = Vec3.atBottomCenterOf(p);
+            level.sendParticles(Content.LAVA_FOUNTAIN.get(), true, true, at.x, at.y + 0.5, at.z, 0, 0.6, 0.55, 0, 1);
+        }
         for (int i = 0; i < (int) (3 + 4 * big); i++) bomb(level, c.add(0, 3, 0), 1 + big);
     }
 
@@ -188,7 +203,8 @@ public final class VenusVolcanoes {
             it.remove();
             BlockPos at = b.blockPosition();
             if (!level.isLoaded(at)) continue;
-            level.explode(null, b.getX(), b.getY() + 0.5, b.getZ(), 1.5f, Level.ExplosionInteraction.NONE);
+            level.explode(null, b.getX(), b.getY() + 0.5, b.getZ(), 2.2f, Level.ExplosionInteraction.NONE);
+            level.sendParticles(ParticleTypes.EXPLOSION, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 3, 0.8, 0.5, 0.8, 0);
             level.sendParticles(ParticleTypes.LAVA, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 12, 0.5, 0.3, 0.5, 0);
             for (LivingEntity l : level.getEntitiesOfClass(LivingEntity.class, new AABB(at).inflate(3))) l.igniteForSeconds(5);
             if (level.getBlockState(at).is(Blocks.MAGMA_BLOCK) && level.getRandom().nextInt(4) != 0) level.removeBlock(at, false);

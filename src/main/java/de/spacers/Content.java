@@ -281,6 +281,9 @@ public final class Content {
     /** Clouds and whirls are big: drawn further out than vanilla's 32 blocks. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_SWIRL = PARTICLES.register("dust_swirl", () -> new SimpleParticleType(true));
+    /** Venus eruptions (Teil 13m): a glowing lava blob in flight, and a fountain that throws them up for a second. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_BLOB = PARTICLES.register("lava_blob", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_FOUNTAIN = PARTICLES.register("lava_fountain", () -> new SimpleParticleType(true));
     public static final DeferredHolder<SoundEvent, SoundEvent> DUST_STORM_SOUND = SOUNDS.register("dust_storm", SoundEvent::createVariableRangeEvent);
     // Teil 15b, made by tools/sounds.py; music.* and ambience are named in the dimension types
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_SOUND = sound("engine");

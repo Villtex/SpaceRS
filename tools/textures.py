@@ -2445,6 +2445,26 @@ def phobos():
     ore("chondrite_ore", "phobos_stone", ("151515", "262626", "a39a8a"), 45)
 
 
+def lava_blob():
+    """Glowing lava blobs of a Venus eruption (Teil 13m, client/LavaParticles): a white-hot core, orange body and a
+    dark crusty rim, ragged so a stream of them reads as liquid; tinted darker in game as they cool."""
+    import numpy as np
+    rnd = np.random.default_rng(77)
+    n = 16
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1
+    ang = np.arctan2(ys, xs)
+    for k in range(4):
+        wob = sum(rnd.uniform(0.04, 0.1) * np.cos(m * ang + rnd.uniform(0, 6.3)) for m in (2, 3, 5))
+        r = np.sqrt(xs ** 2 + ys ** 2) / (0.86 + wob)
+        heat = np.clip(1 - r, 0, 1) + rnd.normal(0, 0.08, (n, n))
+        core, mid, rim, crust = (np.array(c, float) for c in ((255, 244, 170), (255, 150, 35), (205, 62, 12), (95, 28, 10)))
+        col = np.where(heat[..., None] > 0.4, core, np.where(heat[..., None] > 0.15, mid, rim))
+        col = np.where((heat[..., None] < 0.08) & (rnd.random((n, n, 1)) < 0.3), crust, col)
+        a = (r < 1).astype(float) * 255
+        im = np.dstack([col, a]).astype(np.uint8)
+        Image.fromarray(im, "RGBA").save(OUT / f"particle/lava_blob_{k}.png")
+
+
 def venus():
     """Venus (docs/planeten/venus.md, Teil 13l): dark brown dust, grey-brown basalt breaking in flat plates, its cobble
     and bricks, pale silica rock of the pancake domes, silvery metal frost, tellurium ore, yellow sulphur crust, items."""
@@ -3131,6 +3151,7 @@ if __name__ == "__main__":
     phobos()
     mercury()
     venus()
+    lava_blob()
     dust()
     magma_chamber()
     planets()

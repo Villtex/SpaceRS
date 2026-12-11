@@ -662,3 +662,12 @@ gebaut wird; korrigierbar.
   Lavabomben, die brennen, im Flug Flammen ziehen und beim Aufprall platzen (Explosion 1,5 ohne Blockschaden, Brand im
   Umkreis 3); drei von vier zerfallen, der Rest bleibt als Magmablock liegen. Partikel werden weit gesendet, damit der
   Ausbruch trotz Nebel auch aus der Ferne zu sehen ist.
+- **11.12.2026 – Fliegende Lava (Wunsch des Nutzers):** Die Lavafontäne besteht aus eigenen Partikeln
+  (`client/LavaParticles`): Der Server schickt je Sekunde nur einen Fontänen-Partikel (Radius und Kraft als
+  Geschwindigkeit), der Client wirft daraus 20 Ticks lang Lavaklumpen hoch. Sie fallen unter Schwerkraft zurück,
+  ziehen eine Tropfspur (wirkt wie ein Lavastrang), zerplatzen beim Aufprall und kühlen von weißgelb nach dunkelrot ab.
+  Sie leuchten voll und durchdringen den Nebel stärker (eigener Shader, Nebel wie auf ein Drittel der Entfernung).
+  An den Austrittsstellen am Rand quillt Lava mit kleinen Fontänen. Austrittsstellen laden keine Chunks mehr.
+- **11.12.2026 – Mehr Explosionen (Wunsch des Nutzers):** Auftakt mit sechs Explosionen und einer hohen Fontäne;
+  während des Ausbruchs alle paar Sekunden (35 % je Sekunde) eine Gastasche im Krater: Explosion 4,5–6 ohne
+  Blockschaden, Rauchpilz, Fontänenstoß und vier zusätzliche Bomben. Bomben platzen mit Stärke 2,2.
