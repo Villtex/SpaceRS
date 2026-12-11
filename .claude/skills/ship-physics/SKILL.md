@@ -37,6 +37,10 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
 - Chunk-Prüfung (`loaded`) läuft **vor** `thrust` (sonst verbrennt ein wartendes Schiff Treibstoff); unter Weltboden − 64 wird
   nur die Abwärtsgeschwindigkeit auf Planeten gekappt (im Systemraum nicht). Verlässt ein Schiff den Mitnahme-Bereich,
   behält es die Bewegung des Körpers als Drift (`ShipyardData.carried`).
+  RCON-Prüfung im Systemraum: Schiff in Overworld `move` über y 1000 (→ Systemraum, neue ID, Erdseite), dort
+  `execute in spacers:system run forceload add …` (Schiff und Ziel; Erde fährt 0,364 Blöcke/Tick), `tick freeze` +
+  `tick step 20`, Lage vor/nach; `hold`/`move` 5000 Blöcke weg/`release` → Drift bleibt. Autopilot-Flag nur über
+  `save-all flush` und `shipyard.dat` (gzip) sichtbar.
 - Bodenreibung ×0,5 je Tick, solange der Sweep die Abwärtsbewegung stoppt.
 - Neue Kraft (Triebwerk, Teil 6): in `step` nach `clearForces()` per `applyForce(F, r)` dazu; F und r in Weltachsen:
   `rot.transform(lokal)`, r = `rot.transform(pos − com)`.

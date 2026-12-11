@@ -34,6 +34,9 @@ public class ShipyardData extends SavedData {
     /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
     final Map<Integer, ShipPhysics.Body> bodies = new HashMap<>();
 
+    /** Blocks per tick: a change of the carrying body's motion bigger than this means the ship went from one body to another. */
+    private static final double BODY_CHANGE = 0.05;
+
     /** How far the body carrying each ship moved it last tick; it keeps that as drift when it leaves the body's reach (not saved). */
     final Map<Integer, Vector3d> carried = new HashMap<>();
 
@@ -96,7 +99,12 @@ public class ShipyardData extends SavedData {
                 Vector3d along = Space.bodyMotion(level, next.pose());
                 Vector3d was = along == null ? carried.remove(s.plot()) : carried.put(s.plot(), along);
                 if (along != null) next = next.withPose(next.pose().moved(along.x, along.y, along.z));
-                else if (was != null) next = next.withMotion(next.pose(), next.spin(), next.drift().add(was.x, was.y, was.z));
+                if (was != null) {
+                    // left a body's reach (into open space or a bigger body's): keep what the body's motion gave it; a
+                    // circling body changes its step by ~1e-5 a tick, a body change by tenths
+                    Vector3d lost = along == null ? was : was.sub(along, new Vector3d());
+                    if (lost.length() > BODY_CHANGE) next = next.withMotion(next.pose(), next.spin(), next.drift().add(lost.x, lost.y, lost.z));
+                }
             } else {
                 if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;
                 next = s.withPose(s.pose().turnedAround(new Vector3d(), new Vector3d(s.spin().x, s.spin().y, s.spin().z))
