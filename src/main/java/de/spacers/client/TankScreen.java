@@ -2,6 +2,7 @@ package de.spacers.client;
 
 import de.spacers.Content;
 import de.spacers.life.SpaceSuitItem;
+import de.spacers.life.SuitSlot;
 import de.spacers.life.TankMenu;
 import de.spacers.life.TankSlots;
 import de.spacers.life.TankMenu.Open;
@@ -47,30 +48,21 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         addRenderableWidget(new Tab(this, 1, true));
     }
 
-    /** Adds the tabs to the vanilla survival inventory. */
+    /** Adds the tabs and the suit panel to the vanilla survival inventory. */
     static void onInit(ScreenEvent.Init.Post e) {
+        SuitSlot.shown = false; // until a suit panel draws itself unfolded
         if (e.getScreen() instanceof InventoryScreen inv) {
             e.addListener(new Tab(inv, 0, true));
             e.addListener(new Tab(inv, 1, false));
+            e.addListener(new SuitPanel(inv));
         }
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractBackground(g, mx, my, partial);
-        int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
-        // vanilla panel: black rim with cut corners, white light top left, grey shade bottom right
-        g.fill(x + 2, y, x + w - 3, y + 1, BLACK);
-        g.fill(x + 3, y + h - 1, x + w - 2, y + h, BLACK);
-        g.fill(x, y + 2, x + 1, y + h - 3, BLACK);
-        g.fill(x + w - 1, y + 3, x + w, y + h - 2, BLACK);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, FACE);
-        g.fill(x + 1, y + 1, x + w - 3, y + 3, LIGHT);
-        g.fill(x + 1, y + 1, x + 3, y + h - 3, LIGHT);
-        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, SHADE);
-        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, SHADE);
-        g.fill(x + 1, y + 1, x + 2, y + 2, BLACK);
-        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, BLACK);
+        int x = leftPos, y = topPos;
+        panel(g, x, y, imageWidth, imageHeight);
         for (Slot s : menu.slots) g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x + s.x - 1, y + s.y - 1, 18, 18);
         // the player on black, as in the vanilla inventory
         well(g, x + 7, y + 7, 51, 72, BLACK);
@@ -85,6 +77,21 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         }
     }
 
+    /** A vanilla panel: black rim with cut corners, white light top left, grey shade bottom right. */
+    static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        g.fill(x + 2, y, x + w - 3, y + 1, BLACK);
+        g.fill(x + 3, y + h - 1, x + w - 2, y + h, BLACK);
+        g.fill(x, y + 2, x + 1, y + h - 3, BLACK);
+        g.fill(x + w - 1, y + 3, x + w, y + h - 2, BLACK);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, FACE);
+        g.fill(x + 1, y + 1, x + w - 3, y + 3, LIGHT);
+        g.fill(x + 1, y + 1, x + 3, y + h - 3, LIGHT);
+        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, SHADE);
+        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, SHADE);
+        g.fill(x + 1, y + 1, x + 2, y + 2, BLACK);
+        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, BLACK);
+    }
+
     /** A recessed area like a vanilla slot: dark top and left, white bottom and right. */
     private static void well(GuiGraphicsExtractor g, int x, int y, int w, int h, int inside) {
         g.fill(x, y, x + w, y + h, DARK);
@@ -97,7 +104,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         // everything right of the player, one entry per row so no text runs into a slot
         int cx = TankMenu.TANK_X, right = imageWidth - 8;
         g.text(font, fit(title.getString(), right - cx), cx, titleLabelY, TEXT, false);
-        Integer suit = minecraft.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
+        Integer suit = SpaceSuitItem.piece(minecraft.player, EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         int total = suit == null ? 0 : suit;
         for (int i = 0; i < TankSlots.SIZE; i++) total += menu.slots.get(i).getItem().getOrDefault(Content.OXYGEN.get(), 0);
         line(g, cx, right, ROW_Y, "gui.spacers.suit", suit == null ? "–" : time(suit), TEXT);

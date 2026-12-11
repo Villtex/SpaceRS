@@ -286,19 +286,19 @@ public final class ShipHud {
                 else bad = true;
             }
         y += (good ? 25 : 0) + (bad ? 25 : 0);
-        Integer suit = mc.player.getItemBySlot(EquipmentSlot.CHEST).get(Content.OXYGEN.get());
+        Integer suit = SpaceSuitItem.piece(mc.player, EquipmentSlot.CHEST).get(Content.OXYGEN.get());
         if (suit != null) {
             // gauges for the two bottle slots only; the suit's own oxygen just counts into the time
             ItemStack[] icons = {ItemStack.EMPTY, ItemStack.EMPTY};
             int[] amounts = {-1, -1};
-            int oxygen = suit, i = 0;
-            for (ItemStack s : de.spacers.life.TankSlots.of(mc.player)) {
+            int oxygen = suit;
+            for (int i = 0; i < de.spacers.life.TankSlots.SIZE; i++) {
+                ItemStack s = de.spacers.life.TankSlots.of(mc.player).getItem(i);
                 if (s.is(Content.OXYGEN_TANK.get())) {
                     icons[i] = s;
                     amounts[i] = s.getOrDefault(Content.OXYGEN.get(), 0);
                     oxygen += amounts[i];
                 }
-                i++;
             }
             int x = right - 2 * GAUGE_COL;
             for (int k = 0; k < 2; k++) gauge(g, x + k * GAUGE_COL, y, amounts[k], icons[k]);

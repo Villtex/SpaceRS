@@ -57,7 +57,7 @@ public final class Heat {
     /** Whether {@code e} stands {@code t} °C, with the suit it wears (if a full one). */
     public static boolean bearable(double t, LivingEntity e) {
         if (!SpaceSuitItem.isWornFully(e)) return t >= BARE_MIN && t <= BARE_MAX;
-        boolean protectedSuit = e.getItemBySlot(EquipmentSlot.CHEST).has(Content.HEAT_PROTECTED.get());
+        boolean protectedSuit = SpaceSuitItem.piece(e, EquipmentSlot.CHEST).has(Content.HEAT_PROTECTED.get());
         return t >= SUIT_MIN && t <= (protectedSuit ? PROTECTED_MAX : SUIT_MAX);
     }
 

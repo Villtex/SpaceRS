@@ -25,6 +25,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -55,9 +56,21 @@ public class SpaceSuitItem extends Item implements GeoItem {
     }
 
     public static boolean isWornFully(LivingEntity e) {
-        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
-            if (!(e.getItemBySlot(slot).getItem() instanceof SpaceSuitItem)) return false;
+        for (EquipmentSlot slot : SuitSlot.ORDER)
+            if (!(piece(e, slot).getItem() instanceof SpaceSuitItem)) return false;
         return true;
+    }
+
+    /**
+     * What counts for life support at {@code slot}: a player's {@link SuitSlot} if filled, else the armour slot
+     * (mobs, and a suit worn as armour). After changing it on a player, call {@code TankSlots.of(p).setChanged()}.
+     */
+    public static ItemStack piece(LivingEntity e, EquipmentSlot slot) {
+        if (e instanceof Player p) {
+            ItemStack suit = SuitSlot.worn(p, slot);
+            if (!suit.isEmpty()) return suit;
+        }
+        return e.getItemBySlot(slot);
     }
 
     @Override

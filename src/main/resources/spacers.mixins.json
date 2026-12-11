@@ -9,6 +9,7 @@
     "ContainerOpenersCounterMixin",
     "EntityMixin",
     "EnvironmentAttributeSystemMixin",
+    "InventoryMenuMixin",
     "PlayerListMixin",
     "PlayerMixin",
     "ServerGamePacketListenerImplMixin",
@@ -19,6 +20,7 @@
   "client": [
     "ClientChunkCacheMixin",
     "ClientLevelMixin",
+    "GeoArmorRendererMixin",
     "IrisMixin",
     "LevelExtractorMixin",
     "MinecraftMixin",

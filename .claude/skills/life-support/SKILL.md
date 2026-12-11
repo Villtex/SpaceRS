@@ -25,6 +25,13 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 ## Raumanzug
 
 - Vier `SpaceSuitItem`s (`Content.SPACE_HELMET … SPACE_BOOTS`), `Item.Properties.humanoidArmor(MATERIAL, ArmorType)`.
+- **Anzug über der Rüstung** (11.12.2026): Spieler tragen ihn in `life/SuitSlot` (vier Slots, Daten in `TankSlots`
+  Index 2–5, `TankSlots.suitIndex(slot)`), per `mixin/InventoryMenuMixin` am `InventoryMenu`; Feld zum Aufklappen
+  `client/SuitPanel`. Immer `SpaceSuitItem.piece(entity, slot)` statt `getItemBySlot` (Anzug-Slot, sonst Rüstung) und
+  danach bei Spielern `TankSlots.of(p).setChanged()`. Darstellung: Render-State-Modifier (`SuitPanel.register`) +
+  `mixin/GeoArmorRendererMixin` (GeckoLib liest die Rüstung vom Entity, nicht aus dem Render-State). Die Slots lesen
+  das Attachment bei jedem Zugriff neu (Laden/Sync ersetzen das Objekt). Prüfen:
+  `data get entity Dev neoforge:attachments`. Geprüft 11.12.2026 im Testclient (Vakuum, Neu-Einloggen, Kreativ).
   Nur der Brustteil hat die Komponente `Content.OXYGEN` (Sekunden, `persistent` + `networkSynchronized`, damit Balken
   und HUD im Client stimmen). Änderung nur einmal je Sekunde, sonst wird der Stapel jeden Tick neu geschickt.
 - GeckoLib-Rüstung: Skill `geckolib-entities-263` („Geo-Rüstung“). Ein Modell für alle vier Teile:

@@ -120,6 +120,7 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.CLEOPATRA_GUARDIAN.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLEOPATRA_GUARDIAN.get(), "head", "body", false).withScale(1.6f));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
+        modBus.addListener(SuitPanel::register);
         modBus.addListener((RegisterMenuScreensEvent e) -> {
             e.register(Content.NAV_MENU.get(), NavScreen::new);
             e.register(Content.TANK_MENU.get(), TankScreen::new);

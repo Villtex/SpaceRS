@@ -332,6 +332,7 @@
   "subtitles.spacers.moon_additions": "Etwas tickt",
   "subtitles.spacers.mars_additions": "Steinchen rollen",
   "gui.spacers.oxygen_tab": "Sauerstoff",
+  "gui.spacers.suit_slots": "Raumanzug (über der Rüstung)",
   "gui.spacers.suit": "Anzug",
   "gui.spacers.oxygen_total": "Gesamt",
   "gui.spacers.suit_sealed": "Anzug dicht",

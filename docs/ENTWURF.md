@@ -598,7 +598,7 @@ gebaut wird; korrigierbar.
   Sauerstoff von Anzug und Flaschen, darunter das normale Inventar. Selbst festgelegt: Die Flaschen liegen in einem
   Spieler-Attachment (`spacers:tanks`, an den Spieler synchronisiert); `Air` nutzt und füllt **nur noch Flaschen in
   diesen Slots**, nicht mehr im ganzen Inventar (wie Galacticraft). Beim Tod fallen sie wie das Inventar
-  (`keepInventory` behält sie). Anzug bleibt in den Rüstungsslots; im Kreativ-Inventar kein Reiter. Nutzer 10.12.2026: im **Vanilla-Stil** (graue Fläche, Vanilla-Slots, Reiter-Sprites des
+  (`keepInventory` behält sie). Anzug: siehe „Anzug über der Rüstung“ (11.12.2026); im Kreativ-Inventar kein Reiter. Nutzer 10.12.2026: im **Vanilla-Stil** (graue Fläche, Vanilla-Slots, Reiter-Sprites des
   Kreativ-Inventars oben links), nicht im dunklen SpaceRS-Stil – er sitzt direkt neben dem Vanilla-Inventar.
 - **Phobos und Deimos (09.12.2026, Teil 13d):** Schiffe haben dort dieselbe Schwerkraft wie Lebewesen (0,49 m/s²,
   1/20 g) statt der im Steckbrief genannten 0,05 m/s²: Der Körper-Datensatz hat nur einen Wert `gravity`, und ein
@@ -757,4 +757,12 @@ gebaut wird; korrigierbar.
   Vorhang wirkte wie eine Wand). Die Quallen um die Station entstehen beim Bauen (4 Stück, dauerhaft) mit Heimat
   (`setHomeTo`, 20 Blöcke) und halten ±6 Blöcke um deren Höhe, statt in die Decke zu steigen. Platzierung
   `random_spread` 240/120 Chunks in Ebenen, Lavaströmen, Dünen, Coronae; nur wo der Boden unter dem Anker tief genug liegt.
-
+- **Anzug über der Rüstung (11.12.2026, Nutzerwunsch):** Der Raumanzug wird über der Rüstung getragen, in vier
+  eigenen Anzug-Slots (Helm, Anzug, Hose, Stiefel) in einem aufklappbaren Feld links neben den Rüstungsslots des
+  Überlebens-Inventars (Reiter mit Helm-Symbol; bleibt offen, bis man es zuklappt). Selbst festgelegt: Die Slots
+  liegen im selben Spieler-Attachment wie die Flaschen (`spacers:tanks`, Index 2–5, jetzt an alle synchronisiert, die
+  den Spieler sehen) und hängen per Mixin am `InventoryMenu` (Indizes 46–49). Lebenserhaltung (Luft, Temperatur,
+  Hitzeschutz, Staubgeist) liest je Teil zuerst den Anzug-Slot, sonst den Rüstungsslot (Mobs, alte Spielstände). Die
+  Rüstung darunter behält ihren Schutz; gezeichnet wird statt ihr der Anzug. Beim Tod fällt der Anzug mit den
+  Flaschen. Offen gelassen: Shift-Klick und Rechtsklick legen den Anzug weiter in die Rüstungsslots (wirkt dort auch);
+  im Kreativ-Inventar und bei offenem Rezeptbuch ist das Feld verborgen.

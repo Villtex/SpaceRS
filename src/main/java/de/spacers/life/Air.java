@@ -48,19 +48,16 @@ public final class Air {
         if (!(living.level() instanceof ServerLevel level) || !e.canBreathe() || living.canBreatheUnderwater()
                 || living instanceof Player p && p.getAbilities().invulnerable) return;
         boolean air = breathable(level, living.getEyePosition());
-        ItemStack tank = living.getItemBySlot(EquipmentSlot.CHEST);
+        ItemStack tank = SpaceSuitItem.piece(living, EquipmentSlot.CHEST);
         int oxygen = tank.getOrDefault(Content.OXYGEN.get(), -1);
         boolean second = (level.getGameTime() + living.getId()) % SECOND == 0;
         if (air) {
             // the suit fills first, then one bottle at a time
             if (second && oxygen >= 0) {
-                if (oxygen < SpaceSuitItem.CAPACITY) tank.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, oxygen + SpaceSuitItem.REFILL));
-                else {
-                    ItemStack bottle = bottle(living, false);
-                    if (bottle != null) {
-                        bottle.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, bottle.getOrDefault(Content.OXYGEN.get(), 0) + SpaceSuitItem.REFILL));
-                        TankSlots.of((Player) living).setChanged();
-                    }
+                ItemStack fill = oxygen < SpaceSuitItem.CAPACITY ? tank : bottle(living, false);
+                if (fill != null) {
+                    fill.set(Content.OXYGEN.get(), Math.min(SpaceSuitItem.CAPACITY, fill.getOrDefault(Content.OXYGEN.get(), 0) + SpaceSuitItem.REFILL));
+                    if (living instanceof Player p) TankSlots.of(p).setChanged(); // suit slots and bottles: resend for the HUD
                 }
             }
             return;
@@ -70,7 +67,7 @@ public final class Air {
             if (from != null) {
                 if (second) {
                     from.set(Content.OXYGEN.get(), from.getOrDefault(Content.OXYGEN.get(), 1) - 1);
-                    if (from != tank) TankSlots.of((Player) living).setChanged();
+                    if (living instanceof Player p) TankSlots.of(p).setChanged();
                 }
                 return;
             }

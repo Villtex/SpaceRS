@@ -239,9 +239,12 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
         public boolean doHurtTarget(ServerLevel level, Entity target) {
             boolean hurt = super.doHurtTarget(level, target);
             if (hurt && target instanceof LivingEntity living) {
-                ItemStack suit = living.getItemBySlot(EquipmentSlot.CHEST);
+                ItemStack suit = de.spacers.life.SpaceSuitItem.piece(living, EquipmentSlot.CHEST);
                 Integer oxygen = suit.get(Content.OXYGEN.get());
-                if (oxygen != null) suit.set(Content.OXYGEN.get(), Math.max(0, oxygen - DRAIN));
+                if (oxygen != null) {
+                    suit.set(Content.OXYGEN.get(), Math.max(0, oxygen - DRAIN));
+                    if (living instanceof net.minecraft.world.entity.player.Player p) de.spacers.life.TankSlots.of(p).setChanged();
+                }
             }
             return hurt;
         }
