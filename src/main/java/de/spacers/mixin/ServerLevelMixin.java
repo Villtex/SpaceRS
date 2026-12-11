@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Entities spawned on a ship (drops, experience) appear at the ship's place in the world, not in the shipyard; a block
- * change in the shipyard makes the ship's physics body be read again.
+ * change in the shipyard makes the ship's physics body be read again and may grow the ship.
  */
 @Mixin(ServerLevel.class)
 abstract class ServerLevelMixin {
@@ -29,6 +29,6 @@ abstract class ServerLevelMixin {
     // called by Level.markAndNotifyBlock for every block change that sticks, whatever the update flags
     @Inject(method = "updatePOIOnBlockStateChange", at = @At("HEAD"))
     private void spacers$shipChanged(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
-        Shipyard.blockChanged((ServerLevel) (Object) this, pos);
+        Shipyard.blockChanged((ServerLevel) (Object) this, pos, newState);
     }
 }

@@ -80,6 +80,10 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
     }
 
+    public Ship withBounds(BlockPos min, BlockPos max) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+    }
+
     public Ship withMotion(Pose pose, Vec3 spin, Vec3 drift) {
         return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
     }

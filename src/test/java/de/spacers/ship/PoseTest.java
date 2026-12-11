@@ -2,6 +2,7 @@ package de.spacers.ship;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
@@ -91,5 +92,19 @@ class PoseTest {
 
     private static double wrap(double d) {
         return ((d % 360) + 540) % 360 - 180;
+    }
+
+    @Test
+    void snappedRoundsToTheNearestAxisAlignedRotation() {
+        assertEquals(0, Pose.angle(Pose.of(0, 0, 0, 0, 10, -5).snapped().rot(), new Quaterniond()), 1e-6);
+        assertEquals(0, Pose.angle(Pose.of(0, 0, 0, 0, 0, 170).snapped().rot(), Pose.of(0, 0, 0, 0, 0, 180).rot()), 1e-6);
+        Pose yawed = Pose.of(0, 0, 0, 95, 3, 0).snapped();
+        assertEquals(0, Pose.angle(yawed.rot(), Pose.of(0, 0, 0, 90, 0, 0).rot()), 1e-6);
+        assertEquals(1, yawed.quarterTurns());
+        Vector3d w = Pose.of(0, 0, 0, 37, 61, -128).snapped().toWorld(new Vector3d(1, 2, 3));
+        assertEquals(Math.round(w.x), w.x, 1e-9);
+        assertEquals(Math.round(w.y), w.y, 1e-9);
+        assertEquals(Math.round(w.z), w.z, 1e-9);
+        assertEquals(Math.sqrt(14), w.length(), 1e-9);
     }
 }

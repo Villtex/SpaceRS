@@ -3,7 +3,7 @@ name: ship-shipyard
 description: "Werft der Schiffe: Plätze, Pose Werft⇄Welt, Zusammensetzen/Zerlegen, Werft-Chunks laden, SavedData, /spacers ship."
 ---
 
-# Werft und Schiffe (Stand Teil 5)
+# Werft und Schiffe (Stand Teil 17b)
 
 Entities auf Schiffen (Kollision, Mitfahren, Ein-/Ausloggen): Skill `ship-riding`. Physik (Fallen, Landen, Kräfte):
 Skill `ship-physics`.
@@ -25,7 +25,8 @@ Skill `ship-physics`.
   ≤ 20.000 Blöcke. Werft-y = Welt-y beim Zusammensetzen.
 - Gierwinkel positiv = im Uhrzeigersinn von oben (Osten → Süden), wie `Rotation.CLOCKWISE_90` und Entity-yRot.
   In JOML: `rotationYXZ(-gieren, nicken, rollen)`, Euler zurück mit `getEulerAnglesYXZ` (y negieren).
-  `Rotation.values()[quarterTurns()]` dreht Blockzustände; Zerlegen nimmt nur den Gieranteil (Schiff wird aufrecht).
+  `Rotation.values()[quarterTurns()]` dreht Blockzustände. Zerlegen: `pose.snapped()` (nächste der 24 Lagen); aufrecht →
+  `Rotation`, sonst `Shipyard.tilted` (Direction/Axis-Eigenschaften drehen, Half/SlabType/DoubleBlockHalf/AttachFace beim Kopfstand tauschen).
 - Gespeichert als `qx…qw` (optional, alte Stände laden mit Gierwinkel 0), `spin` heißt im Codec `turn`.
 - Welt-Block eines Werft-Blocks: `BlockPos.containing(pose.toWorld(ship.local(yard)))`.
 
@@ -59,8 +60,22 @@ spacers ship rotate 0 90
 spacers ship disassemble 0               # lokal (x,z) → (-z,x) bei 90°
 ```
 Blöcke an Zielen, die niemand forceloaded, sind nach dem Befehl wieder entladen („That position is not loaded“): zum
-Lesen `forceload add` auf Ziel und Werft. Gelände-Test: `assemble` auf den Boden einer Flachwelt muss mit „More than
-20000 connected blocks“ abbrechen, ohne etwas zu ändern.
+Lesen `forceload add` auf Ziel und Werft. Gelände bleibt immer liegen (`spacers:terrain`, auch beim Befehl): ein Floß auf Gras nimmt das Gras nicht mit.
+
+## Mitwachsen, leere Werft, Updates (Teil 17b)
+
+- `Shipyard.blockChanged(level, pos, state)` (aus `ServerLevelMixin.updatePOIOnBlockStateChange`): Block außerhalb
+  `min..max` und in `inReach` (120 waagerecht) → `ship.withBounds`, Chunks forcen, `data.put`. Flüssigkeiten nicht.
+  Test: `setblock` in die Werft neben das Schiff, `disassemble` → Block kommt mit.
+- Werft-Chunks leer: `NoiseBasedChunkGeneratorMixin` (`buildTerrain` → leerer Chunk), `ChunkGeneratorMixin`
+  (`applyBiomeDecoration` abbrechen). Test: `fill <Werft-Chunk> air` meldet „No blocks were filled“.
+- `copy` plant Block-/Flüssigkeits-Ticks am Ziel neu (`hasScheduledTick` → `scheduleTick(…, 1)`), `settle` macht
+  auf der Weltseite `Block.updateOrDestroy(state, Block.updateFromNeighbourShapes(…))`, `updateNeighbourShapes`,
+  `updateNeighborsAt(p, block, null)`.
+- **Testfalle:** Nur per `forceload` geladene Chunks ohne Spieler führen in 26.3 **keine geplanten Ticks** aus
+  (`DistanceManager.inBlockTickingRange`): Wasser fließt dort nicht. Werft-Chunks (eigenes Ticket, ticking) schon.
+  Ticks deshalb in der Werft prüfen (Verstärker mit offenem Tick zusammensetzen → schaltet in der Werft), Updates
+  über Formen (Ranke am Floßrand verschwindet, Zaun verbindet sich nach dem Zerlegen).
 
 ## Zusammensetzen im Überleben (Teil 15a)
 

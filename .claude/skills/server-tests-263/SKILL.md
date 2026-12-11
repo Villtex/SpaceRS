@@ -22,6 +22,8 @@ Server im Hintergrund starten (`run_in_background`), dann warten bis `Done (` �
 ## Ticken ohne Spieler
 
 - Block-Entities, Entities und Zufallsticks laufen nur in geladenen Chunks: zuerst `forceload add <x1> <z1> <x2> <z2>`.
+  Geplante Ticks (Wasser fließt, Verstärker, Sand) laufen in nur per `forceload` geladenen Chunks ohne Spieler **nicht**
+  (`inBlockTickingRange`); dafür GameTests oder einen Bereich mit eigenem tickendem Ticket (Werft) nehmen.
 - Aufbauten per `setblock`/`fill`, Schiffe und mehrteilige Aufbauten am besten aus einer Struktur-Datei (`place template spacers:<id> x y z`,
   Dateien unter `data/spacers/structure`).
 - Zustand lesen: `data get block x y z` (Energie, Treibstofftank, Fortschritt), `data get entity @e[type=…,limit=1]`.

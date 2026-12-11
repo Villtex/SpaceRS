@@ -1,5 +1,6 @@
 package de.spacers.ship;
 
+import org.joml.Matrix3d;
 import org.joml.Quaterniond;
 import org.joml.Quaterniondc;
 import org.joml.Vector3d;
@@ -65,6 +66,29 @@ public record Pose(double x, double y, double z, Quaterniondc rot) {
     /** Yaw rounded to whole quarter turns, 0..3 clockwise (index into {@code Rotation.values()}). */
     public int quarterTurns() {
         return Math.floorMod(Math.round(yaw() / 90f), 4);
+    }
+
+    /** This pose with its rotation rounded to the nearest of the 24 axis-aligned ones (blocks stay on the grid). */
+    public Pose snapped() {
+        Vector3d up = nearestAxis(rot.transform(new Vector3d(0, 1, 0)), null);
+        Vector3d south = nearestAxis(rot.transform(new Vector3d(0, 0, 1)), up);
+        Vector3d east = up.cross(south, new Vector3d());
+        return new Pose(x, y, z, new Quaterniond().setFromNormalized(new Matrix3d(east, up, south)));
+    }
+
+    /** The unit axis (+-x, +-y, +-z) closest to {@code v}, skipping axes not perpendicular to {@code across}. */
+    private static Vector3d nearestAxis(Vector3d v, Vector3d across) {
+        Vector3d best = null;
+        double bestDot = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < 6; i++) {
+            Vector3d axis = new Vector3d().setComponent(i / 2, i % 2 == 0 ? 1 : -1);
+            if (across != null && axis.dot(across) != 0) continue;
+            if (axis.dot(v) > bestDot) {
+                bestDot = axis.dot(v);
+                best = axis;
+            }
+        }
+        return best;
     }
 
     /** Angle in degrees between two rotations. */

@@ -2,9 +2,11 @@ package de.spacers.ship;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 import org.jspecify.annotations.Nullable;
 import org.joml.Vector3d;
@@ -32,6 +34,12 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
@@ -61,7 +69,7 @@ public final class Shipyard {
             (x, y, z) -> Component.translatable("commands.spacers.ship.protected", x, y, z));
     static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(id -> Component.translatable("commands.spacers.ship.unknown", id));
 
-    /** Natural ground: a ship assembled from its cockpit stops at these blocks instead of taking the terrain along. */
+    /** Natural ground: a ship stops at these blocks instead of taking the terrain along (only the start block may be one). */
     public static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "terrain"));
 
     private Shipyard() {}
@@ -101,8 +109,23 @@ public final class Shipyard {
         return isYardChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4) ? ShipyardData.get(level).get(plotOf(x)) : null;
     }
 
-    public static void blockChanged(ServerLevel level, BlockPos pos) {
-        if (isYardChunk(pos.getX() >> 4, pos.getZ() >> 4)) ShipyardData.get(level).bodies.remove(plotOf(pos.getX()));
+    /** A block changed in the shipyard: the ship's body is read again, and a block built outside its box grows the box. */
+    public static void blockChanged(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!isYardChunk(pos.getX() >> 4, pos.getZ() >> 4)) return;
+        ShipyardData data = ShipyardData.get(level);
+        int plot = plotOf(pos.getX());
+        data.bodies.remove(plot);
+        Ship ship = data.get(plot);
+        // liquids do not grow it: water running off the deck would fall to the bottom of the world
+        if (ship == null || !collectable(level, pos, state) || ship.yardBox().contains(Vec3.atCenterOf(pos)) || !inReach(ship, pos)) return;
+        Ship grown = ship.withBounds(BlockPos.min(ship.min(), pos), BlockPos.max(ship.max(), pos));
+        forceChunks(level, grown, true);
+        data.put(grown);
+    }
+
+    /** Whether a shipyard position lies within {@link #MAX_REACH} of the ship's anchor horizontally (blocks beyond are not part of it). */
+    public static boolean inReach(Ship ship, BlockPos pos) {
+        return Math.abs(pos.getX() - ship.anchor().getX()) <= MAX_REACH && Math.abs(pos.getZ() - ship.anchor().getZ()) <= MAX_REACH;
     }
 
     private static boolean collectable(ServerLevel level, BlockPos pos, BlockState state) {
@@ -114,24 +137,20 @@ public final class Shipyard {
         return assemble(level, collect(level, start, null, null));
     }
 
-    /**
-     * As {@link #assemble(ServerLevel, BlockPos)}; for a {@code player} blocks tagged {@link #TERRAIN} stay in the world
-     * and every block must pass {@code mayInteract} (spawn protection), else nothing moves.
-     */
+    /** As {@link #assemble(ServerLevel, BlockPos)}; for a {@code player} every block must pass {@code mayInteract} (spawn protection), else nothing moves. */
     public static Ship assemble(ServerLevel level, BlockPos start, @Nullable Player player) throws CommandSyntaxException {
         return assemble(level, collect(level, start, player, null));
     }
 
     /**
-     * The blocks face-connected to {@code start} that would make a ship, checked against the limits. With a
-     * {@code player} or an {@code area} (shipyard gantry: only blocks inside it) blocks tagged {@link #TERRAIN} are left
-     * out; with a player every block must pass {@code mayInteract} (spawn protection).
+     * The blocks face-connected to {@code start} that would make a ship, checked against the limits; blocks tagged
+     * {@link #TERRAIN} are left out. With an {@code area} (shipyard gantry) only blocks inside it; with a {@code player}
+     * every block must pass {@code mayInteract} (spawn protection).
      */
     // shortcut: claim mods that guard only through break events are not asked; fire BlockEvent.BreakEvent if one needs it
     public static Set<BlockPos> collect(ServerLevel level, BlockPos start, @Nullable Player player, @Nullable BoundingBox area)
             throws CommandSyntaxException {
         if (!collectable(level, start, level.getBlockState(start))) throw NO_BLOCK.create();
-        boolean keepTerrain = player != null || area != null;
         Set<BlockPos> blocks = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         blocks.add(start.immutable());
@@ -142,7 +161,7 @@ public final class Shipyard {
                 BlockPos n = pos.relative(d);
                 if (blocks.contains(n) || area != null && !area.isInside(n)) continue;
                 BlockState state = level.getBlockState(n);
-                if (!collectable(level, n, state) || keepTerrain && state.is(TERRAIN)) continue;
+                if (!collectable(level, n, state) || state.is(TERRAIN)) continue;
                 if (blocks.size() >= MAX_BLOCKS) throw TOO_MANY.create();
                 blocks.add(n);
                 queue.add(n);
@@ -182,17 +201,18 @@ public final class Shipyard {
                 new Pose(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 0f), Vec3.ZERO, Vec3.ZERO, false, true, false, false);
         forceChunks(level, ship, true);
 
-        for (BlockPos p : blocks) copy(level, p, p.offset(offset), Rotation.NONE);
+        for (BlockPos p : blocks) copy(level, p, level, p.offset(offset), UnaryOperator.identity());
         for (BlockPos p : blocks) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        settle(level, blocks);
         data.put(ship);
         return ship;
     }
 
-    /** Puts the ship's blocks back into the world at its pose, upright, yaw rounded to quarter turns. */
-    // shortcut: pitch and roll are dropped (blocks only turn about y); a tilted ship lands upright where it is
+    /** Puts the ship's blocks back into the world at its pose rounded to the nearest axis-aligned one (quarter turns about every axis). */
     public static void disassemble(ServerLevel level, Ship ship) throws CommandSyntaxException {
-        int turns = ship.pose().quarterTurns();
-        Pose pose = new Pose(ship.pose().x(), ship.pose().y(), ship.pose().z(), turns * 90f);
+        Pose pose = ship.pose().snapped();
+        Rotation rotation = Rotation.values()[pose.quarterTurns()];
+        UnaryOperator<BlockState> turn = pose.rot().transform(new Vector3d(0, 1, 0)).y > 0.5 ? s -> s.rotate(rotation) : s -> tilted(s, pose);
         List<BlockPos[]> moves = new ArrayList<>();
         for (BlockPos yard : BlockPos.betweenClosed(ship.min(), ship.max())) {
             if (level.getBlockState(yard).isAir()) continue;
@@ -202,9 +222,9 @@ public final class Shipyard {
             if (!level.isInWorldBounds(world) || !level.getBlockState(world).canBeReplaced()) throw BLOCKED.create(world.getX(), world.getY(), world.getZ());
             moves.add(new BlockPos[] {yard.immutable(), world});
         }
-        Rotation rotation = Rotation.values()[turns];
-        for (BlockPos[] m : moves) copy(level, m[0], m[1], rotation);
+        for (BlockPos[] m : moves) copy(level, m[0], level, m[1], turn);
         for (BlockPos[] m : moves) level.setBlock(m[0], Blocks.AIR.defaultBlockState(), FLAGS);
+        settle(level, moves.stream().map(m -> m[1]).toList());
         forceChunks(level, ship, false);
         ShipyardData.get(level).remove(ship.plot());
     }
@@ -221,7 +241,7 @@ public final class Shipyard {
         Ship moved = new Ship(plot, anchor, ship.min().offset(offset), ship.max().offset(offset), pose, ship.spin(), ship.drift(),
                 ship.held(), ship.assist(), ship.travel(), ship.autopilot());
         forceChunks(to, moved, true);
-        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) copy(from, p, to, p.offset(offset), Rotation.NONE);
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) copy(from, p, to, p.offset(offset), UnaryOperator.identity());
         for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max()))
             if (!from.getBlockState(p).isAir()) from.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         forceChunks(from, ship, false);
@@ -230,18 +250,63 @@ public final class Shipyard {
         return moved;
     }
 
-    private static void copy(ServerLevel level, BlockPos from, BlockPos to, Rotation rotation) {
-        copy(level, from, level, to, rotation);
-    }
-
-    private static void copy(ServerLevel fromLevel, BlockPos from, ServerLevel toLevel, BlockPos to, Rotation rotation) {
-        BlockState state = fromLevel.getBlockState(from).rotate(rotation);
+    /** Copies a block (turned by {@code turn}) with its block entity and scheduled ticks; the ticks' remaining delay is lost. */
+    private static void copy(ServerLevel fromLevel, BlockPos from, ServerLevel toLevel, BlockPos to, UnaryOperator<BlockState> turn) {
+        BlockState original = fromLevel.getBlockState(from), state = turn.apply(original);
         BlockEntity be = fromLevel.getBlockEntity(from);
         CompoundTag tag = be == null ? null : be.saveWithFullMetadata(fromLevel.registryAccess());
         toLevel.setBlock(to, state, FLAGS);
+        if (fromLevel.getBlockTicks().hasScheduledTick(from, original.getBlock())) toLevel.scheduleTick(to, state.getBlock(), 1);
+        FluidState fluid = state.getFluidState();
+        if (!fluid.isEmpty() && fromLevel.getFluidTicks().hasScheduledTick(from, fluid.getType())) toLevel.scheduleTick(to, fluid.getType(), 1);
         if (tag == null) return;
         BlockEntity copy = BlockEntity.loadStatic(to, state, tag, toLevel.registryAccess());
         if (copy != null) toLevel.setBlockEntity(copy);
+    }
+
+    /**
+     * The shape and neighbour updates that moving without side effects skipped, for world positions that changed: blocks
+     * join their surroundings (fences, stairs), water flows into the gap, redstone notices.
+     */
+    private static void settle(ServerLevel level, Collection<BlockPos> changed) {
+        for (BlockPos p : changed) {
+            BlockState state = level.getBlockState(p);
+            Block.updateOrDestroy(state, Block.updateFromNeighbourShapes(state, level, p), level, p, Block.UPDATE_ALL);
+        }
+        for (BlockPos p : changed) {
+            BlockState state = level.getBlockState(p);
+            state.updateNeighbourShapes(level, p, Block.UPDATE_ALL);
+            level.updateNeighborsAt(p, state.getBlock(), null);
+        }
+    }
+
+    /**
+     * A block state turned with a ship that lies on its side or upside down: directions and axes turn where the block
+     * allows the new value, top and bottom swap when the ship is upside down. Connections follow in {@link #settle}.
+     */
+    // shortcut: a block that cannot point the new way (stairs facing up) keeps its value; good enough for whole-ship flips
+    static BlockState tilted(BlockState state, Pose pose) {
+        boolean flipped = pose.rot().transform(new Vector3d(0, 1, 0)).y < -0.5;
+        for (Property<?> p : state.getProperties()) {
+            Object v = state.getValue(p);
+            if (v instanceof Direction d) state = with(state, p, turned(d, pose));
+            else if (v instanceof Direction.Axis a) state = with(state, p, turned(Direction.fromAxisAndDirection(a, Direction.AxisDirection.POSITIVE), pose).getAxis());
+            else if (!flipped) continue;
+            else if (v instanceof Half h) state = with(state, p, h == Half.TOP ? Half.BOTTOM : Half.TOP);
+            else if (v instanceof SlabType t) state = with(state, p, t == SlabType.TOP ? SlabType.BOTTOM : t == SlabType.BOTTOM ? SlabType.TOP : t);
+            else if (v instanceof DoubleBlockHalf h) state = with(state, p, h == DoubleBlockHalf.UPPER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+            else if (v instanceof AttachFace f) state = with(state, p, f == AttachFace.FLOOR ? AttachFace.CEILING : f == AttachFace.CEILING ? AttachFace.FLOOR : f);
+        }
+        return state;
+    }
+
+    private static Direction turned(Direction d, Pose pose) {
+        Vector3d v = pose.rot().transform(new Vector3d(d.getStepX(), d.getStepY(), d.getStepZ()));
+        return Direction.getApproximateNearest(v.x, v.y, v.z);
+    }
+
+    private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, Object value) {
+        return property.getPossibleValues().contains(value) ? state.setValue(property, property.getValueClass().cast(value)) : state;
     }
 
     private static void forceChunks(ServerLevel level, Ship ship, boolean add) {

@@ -774,3 +774,10 @@ gebaut wird; korrigierbar.
   nur Block und leichte Hüllenplatte, keine Werkzeuge/Rüstung. Dichte Tür für Luftschleusen. Flood-Fill nimmt keine
   natürlichen Blöcke. Das Werftportal zerlegt Schiffe im Überleben. Kein Mondeis-Schmelzer, kein Abschöpfen des
   Ölteppichs, kein Rezept für die Ölfeldkarte. Umsetzung in den Paketen 17b, 17m–17r (`docs/PLAN.md`).
+- **11.12.2026 – Schiff wächst 17b, Umsetzung:** Wird in der Werft ein Block (keine Flüssigkeit) außerhalb von
+  `min..max` gesetzt, wächst der Kasten bis dorthin, höchstens 120 Blöcke waagerecht vom Anker (`BlockItemMixin`
+  verweigert das Setzen weiter draußen); er schrumpft nie. Werft-Chunks entstehen leer (Mixins auf `buildTerrain` und
+  `applyBiomeDecoration`). Geplante Ticks ziehen mit 1 Tick Verzögerung mit; nach dem Umsetzen bekommen die Weltpositionen
+  Form- und Nachbar-Updates, die Werft nicht. Zerlegen rundet auf die nächste der 24 achsparallelen Lagen; liegt das
+  Schiff nicht aufrecht, drehen Richtungs-/Achsen-Eigenschaften mit, oben/unten (Stufe, Treppe, Tür, Hebel) tauscht beim
+  Kopfstand. Der Flood-Fill lässt `spacers:terrain` auch beim Befehl liegen (Nutzer 17a).

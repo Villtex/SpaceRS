@@ -5,15 +5,14 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Werft und Schiffe (Teil 1)
 
-- Zusammensetzen/Zerlegen ohne Nachbar- und Form-Updates (`Shipyard.FLAGS`): Wasser fließt nicht von selbst in die
-  Lücke, Zäune/Mauern am Rand verbinden sich nicht neu, geplante Ticks (Repeater, Beobachter) gehen verloren.
+- Geplante Ticks (Repeater, Beobachter, Wasser) ziehen beim Zusammensetzen/Zerlegen/Dimensionswechsel mit, aber mit
+  1 Tick statt der Restzeit; in der Werft selbst gibt es beim Umsetzen keine Nachbar-Updates (Sand fiele sonst).
+- Werft-Chunks werden seit 17b leer erzeugt; in Welten von vorher behalten schon erzeugte Werft-Chunks (Plätze, die
+  einmal belegt waren) ihr Gelände.
+- Schiffe wachsen nur (Bauen außerhalb von `min..max`, bis 120 Blöcke waagerecht vom Anker); abgebaute Randblöcke
+  verkleinern den Kasten nicht.
 - Schiffs-ID = Platznummer je Dimension; frei gewordene Nummern werden wiederverwendet, beim Dimensionswechsel
   bekommt das Schiff die Nummer seines neuen Platzes.
-- Die Werft der Overworld hat normales Gelände: `assemble` legt das Schiff in einen Platz, in dem auf seiner Höhe
-  Gelände liegen kann (gehört dann zum Kasten des Schiffs). Beim Dimensionswechsel wird der ganze Kasten kopiert
-  (Gelände verschwindet), beim Zusammensetzen noch nicht. Werft-Chunks leer erzeugen oder Kasten vorher leeren.
-- Flood-Fill nimmt alles Zusammenhängende außer Luft, Flüssigkeiten und Unzerstörbarem: ein Floß auf dem Boden
-  zieht Gelände mit (bricht bei 20.000 Blöcken ab). Nutzer (17a): natürliche Blöcke ausnehmen → Paket 17b.
 
 ## Darstellung und Übertragung (Teil 2)
 
@@ -27,9 +26,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
 - Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler); ein Spieler auf
   dem Schiff wartet so lange in der Luft (Teil 4, `EntityMixin`).
-- Werft-Blöcke außerhalb von `min..max` eines Schiffs werden nicht gezeichnet, verdecken aber die Außenflächen des
-  Schiffs und sind anklickbar (im Test durch ein zu weites `fill` passiert). Bei normaler Nutzung kommt dort nichts hin;
-  mit Bauen über den Rand hinaus (Schiff wächst) in Teil 4/5 `min/max` mitwachsen lassen.
 - Zu prüfen: Nach `disassemble` + `assemble` im selben Tick ohne Spieler (Chunks nur per `forceload`, gleich wieder
   entladen) blieb am alten Ort ein Licht-„Schatten“ auf dem Boden. Vermutlich gespeichert, bevor das Licht fertig war;
   mit Spieler in der Nähe nachstellen.
@@ -74,8 +70,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Masse je Block = volle Blockmasse (Halbstufe, Fackel wiegen wie ein Block); Dichte über `SoundType` grob.
 - Kein Drehmoment aus Bodenkontakt: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem
   höchsten Punkt; ein gekippt aufgesetztes Schiff bleibt gekippt liegen (Kontaktpunkte + Impuls, wenn es stört).
-- Blöcke außerhalb `min..max` (siehe Teil 2) zählen weder für Masse noch für Kollision: unter das Schiff gebaute Blöcke
-  hängen durch den Boden. Mit „min/max mitwachsen lassen“ zusammen lösen.
 - Ein Schiff, das in den Abgrund fällt, fällt endlos (Lage wird beliebig klein). Unter der Welt anhalten oder entfernen.
 - Schiffe über ungeladenen Chunks stehen still; ein Schiff hält die Welt-Chunks unter sich nicht selbst geladen
   (wichtig für Flüge ohne Spieler in der Nähe, Teil 9).
@@ -90,8 +84,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Ein Sitz wird mit dem Spieler beim Ausloggen gespeichert (Vanilla), aber ohne Steuerstand: nach dem Einloggen steht
   der Pilot im Steuerstand und muss sich neu setzen.
 - Zwei Steuerstände auf einem Schiff mit zwei Piloten: beide schreiben die Steuerung, der zuletzt getickte gewinnt.
-- Blöcke außerhalb `min..max` (z. B. ein ans Heck gebautes Triebwerk) zählen nicht (siehe Physik): ein Schiff
-  vergrößern geht erst mit „min/max mitwachsen lassen“.
 
 ## Sechs Freiheitsgrade (Teil 7)
 
@@ -107,8 +99,8 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - `rideArea` ist ein Würfel um das Schiff (Radius √3·(Reichweite + 1) + 3): bei großen Schiffen viele Entities
   geprüft. Bei Bedarf genauer (gedrehte Hülle).
 - Spielerposition beim Ausloggen: nur der Gieranteil des Blicks wird relativ zum Schiff gemerkt.
-- Zerlegen eines gekippten Schiffs stellt es aufrecht (Blöcke drehen nur um y; Treppen kopfüber o. ä. bräuchten
-  eigene Zustandsdrehung).
+- Zerlegen rundet die Lage auf die nächste 90°-Lage um alle Achsen; ein Block, der nicht in die neue Richtung zeigen
+  kann (Treppe nach oben), behält seinen Wert.
 - Der Client des Piloten sendet `SteerPayload` jeden Tick (1 Byte); bei Bedarf nur bei Änderung senden.
 
 

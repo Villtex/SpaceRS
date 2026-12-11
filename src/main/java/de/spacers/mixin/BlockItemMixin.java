@@ -34,6 +34,10 @@ abstract class BlockItemMixin {
         Vec3 centre = Vec3.atCenterOf(pos);
         for (Ship ship : Shipyard.ships(level)) {
             if (!ship.yardBox().inflate(1).contains(centre)) continue;
+            if (!Shipyard.inReach(ship, pos)) { // the ship cannot grow there
+                cir.setReturnValue(false);
+                return;
+            }
             VoxelShape shape = state.getCollisionShape(level, pos, CollisionContext.placementContext(context.getPlayer()));
             if (shape.isEmpty()) return;
             shape = shape.move(pos);
