@@ -147,8 +147,10 @@ public final class VenusTerrain {
         cx = (int) Math.floor(x / CONE_CELL);
         cz = (int) Math.floor(z / CONE_CELL);
         long g = hash(salt ^ 33, cx, cz);
-        if (unit(g) < 0.3 && Math.hypot(x - ISHTAR_X, (z - ISHTAR_Z) * ISHTAR_RX / ISHTAR_RZ) > 1.7 * ISHTAR_RX) {
+        if (unit(g) < 0.3) {
             double px = (cx + 0.1 + 0.8 * unit(g = mix(g))) * CONE_CELL, pz = (cz + 0.1 + 0.8 * unit(g = mix(g))) * CONE_CELL;
+            // tested at the cone's centre, not at the point asked about: else a cone on the line would be cut in half
+            if (Math.hypot(px - ISHTAR_X, (pz - ISHTAR_Z) * ISHTAR_RX / ISHTAR_RZ) <= 1.7 * ISHTAR_RX) return out;
             double r = 50 + 40 * unit(g = mix(g)), top = 18 + 17 * unit(g = mix(g));
             out.add(new Vent(px, pz, r, top, 7 + 3 * unit(mix(g)), 0.4 * top, 6, 1.1, g, false));
         }

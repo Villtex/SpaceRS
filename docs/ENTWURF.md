@@ -655,7 +655,8 @@ gebaut wird; korrigierbar.
   folgen aus Spielzeit und Vulkan-Seed; sie laufen nur bei Vulkanen im Umkreis von 400 Blöcken um einen Spieler. Nach
   dem Ausbruch prüft der Server bis zum nächsten Zyklus, ob die Randquellen noch da sind, und lässt sie samt ihrer
   fließenden Lava (höchstens 3.000 Blöcke je Quelle) erstarren. Lavabrocken sind fallende Magmablöcke, die beim
-  Aufprall liegen bleiben. Säuregeysire liegen nach dem Weltseed, nicht nach dem Geländesalz.
+  Aufprall liegen bleiben. Säuregeysire liegen nach dem Weltseed, nicht nach dem Geländesalz. Nachtrag (Review): Ein Vulkan in Spielernähe prüft auch die
+  Randquellen der Ausbrüche der letzten 8 Zyklen (4 h), damit Lava erstarrt, deren Chunks vor dem Ende entladen wurden.
 - **11.12.2026 – Venus-Ausbrüche spektakulärer (Wunsch des Nutzers):** Auftakt mit drei Explosionen ohne Blockschaden,
   danach Aschesäule, Lava-/Flammenfontäne, Lavaregen, Ascheregen bei Spielern bis 200 Blöcke, Vulkanblitze (nur Licht
   und Donner), 10 Austrittsstellen bei Schildvulkanen (4 bei Kegeln, die zusätzlich ihren Krater füllen). Je Sekunde 3–7

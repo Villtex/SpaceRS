@@ -57,7 +57,11 @@ public final class VenusVolcanoes {
     /** Where in its cycle a vent is at {@code time}, and whether that cycle erupts: {tick in cycle, 1 = erupts}. */
     static long[] phase(VenusTerrain.Vent v, long time) {
         long t = time + (long) (unit(v.seed()) * CYCLE), cycle = Math.floorDiv(t, CYCLE);
-        return new long[] {Math.floorMod(t, CYCLE), unit(hash(v.seed(), cycle, 5)) < CHANCE ? 1 : 0, cycle};
+        return new long[] {Math.floorMod(t, CYCLE), erupts(v, cycle) ? 1 : 0, cycle};
+    }
+
+    static boolean erupts(VenusTerrain.Vent v, long cycle) {
+        return unit(hash(v.seed(), cycle, 5)) < CHANCE;
     }
 
     /** Lava sources per eruption: one more spill point on the rim every {@code (END − WARN) / count} ticks. */
@@ -97,6 +101,11 @@ public final class VenusVolcanoes {
         if (!level.isLoaded(centre)) return;
         centre = centre.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, centre.getX(), centre.getZ()));
         int n = spills(v), last = v.lava() ? n - 1 : n;
+        // lava of earlier eruptions that nobody was near to see set (its chunks unloaded before the end)
+        // shortcut: looks back 8 cycles (4 h); lava of older eruptions stays, look further back if that shows up
+        for (long c = cycle - 8; c < cycle; c++) {
+            if (erupts(v, c)) for (int k = 0; k <= last; k++) solidify(level, spill(level, v, c, k));
+        }
         if (t >= END) {
             // after the eruption, checked until the next cycle: wherever a spill source is still there, it and its flow turn to basalt
             if (ph[1] == 1) for (int k = 0; k <= last; k++) solidify(level, spill(level, v, cycle, k));

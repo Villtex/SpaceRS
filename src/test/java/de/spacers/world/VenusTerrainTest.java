@@ -93,6 +93,30 @@ class VenusTerrainTest {
     }
 
     @Test
+    void conesNearIshtarAreWholeOrAbsent() {
+        // only about one cone per world lies on Ishtar's edge (1.7 · RX from its middle): look in many worlds; every
+        // point such a cone reaches must see it, or it is cut in half
+        int checked = 0;
+        for (long salt = 0; salt < 300; salt++) {
+            for (int z = -22_500; z <= -7_500; z += 2_500) {
+                for (int x = -10_000; x <= 10_000; x += 2_500) {
+                    for (VenusTerrain.Vent v : VenusTerrain.vents(x + 1_250, z + 1_250, salt)) {
+                        double edge = Math.hypot(v.x() - VenusTerrain.ISHTAR_X, (v.z() - VenusTerrain.ISHTAR_Z) * VenusTerrain.ISHTAR_RX / VenusTerrain.ISHTAR_RZ);
+                        if (v.r() > 100 || Math.abs(edge - 1.7 * VenusTerrain.ISHTAR_RX) > 2.2 * v.r()) continue;
+                        checked++;
+                        for (int a = 0; a < 360; a += 45) {
+                            double t = Math.toRadians(a), d = 2.2 * v.r();
+                            assertTrue(VenusTerrain.vents((int) (v.x() + d * Math.cos(t)), (int) (v.z() + d * Math.sin(t)), salt).contains(v),
+                                    "salt " + salt + ": cone at " + (int) v.x() + ", " + (int) v.z() + " missing at angle " + a);
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(checked >= 20, "cones on the edge " + checked);
+    }
+
+    @Test
     void geyserFieldsAreRareAndSmall() {
         java.util.List<int[]> all = new java.util.ArrayList<>();
         VenusTerrain.geysers(0, 0, 11_999, 11_999, 7, all);
