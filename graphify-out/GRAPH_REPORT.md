@@ -1,7 +1,7 @@
 # Graph Report - SpaceRS  (2026-12-11)
 
 ## Corpus Check
-- 198 files · ~135,650 words
+- 198 files · ~135,768 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e88f508e`
+- Built from commit: `a706d6ce`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -145,14 +145,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Move` --calls--> `TransitionPayload`  [INFERRED]
   src/main/java/de/spacers/ship/Space.java → src/main/java/de/spacers/ship/TransitionPayload.java
-- `Content` --references--> `TankMenu`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/TankMenu.java
-- `Content` --references--> `TankSlots`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/TankSlots.java
-- `Content` --references--> `CleopatraGuardian`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/mob/CleopatraGuardian.java
-- `Content` --references--> `Satellite`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/mob/Core.java
+- `Piece` --references--> `SulfurMineLayout`  [EXTRACTED]
+  src/main/java/de/spacers/world/SulfurMine.java → src/main/java/de/spacers/world/SulfurMineLayout.java
+- `Body` --references--> `RigidBody`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/RigidBody.java
+- `Body` --references--> `Ship`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/Ship.java
+- `ShipyardData` --references--> `Body`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipyardData.java → src/main/java/de/spacers/ship/ShipPhysics.java
 
 ## Import Cycles
 - None detected.
@@ -356,16 +356,16 @@ Nodes (5): ContainerOpenersCounterMixin, PlayerMixin, ServerPlayerGameModeMixin,
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Content` connect `Content` to `GantryBlockEntity`, `Override`, `DustParticles.java`, `net.minecraft.world.entity.EntityType`, `LivelyRenderer.java`, `net.minecraft.util.RandomSource`, `DungeonMob`, `net.minecraft.world.level.levelgen.densityfunction.DensityFunction`, `net.minecraft.server.level.ServerLevel`, `MercuryMob.java`, `TankSlots.java`, `SpaceRS.java`, `MothTests.java`, `SpaceRSClient.java`, `Override`, `SpaceSuitItem.java`, `GantryRenderer.java`, `GeneratorBlockEntity.java`, `CleopatraGuardian`, `Override`, `BlockItemMixin.java`, `VenusVolcanoes.java`, `GeneratorBlock`, `Lurker`, `net.minecraft.world.level.block.entity.BlockEntity`, `ShipHud.java`, `Burrower`, `NavMenu.java`, `net.minecraft.world.level.Level`, `CleopatraGuardian.java`, `net.minecraft.world.entity.LivingEntity`, `TankScreen.java`, `SulfurMine.java`, `VenusMob`, `net.minecraft.world.entity.EntitySpawnReason`, `NavScreen`, `net.minecraft.world.level.block.Block`, `VenusProbeLayout`, `Override`, `org.jspecify.annotations.Nullable`, `GantryRenderer.java`, `net.minecraft.world.level.block.state.BlockState`, `CrudeOilBlock.java`, `Mars.java`, `HeatShieldBlock`, `Air.java`, `net.minecraft.world.level.material.Fluid`, `OilSlickBlock.java`, `GantryBlock`, `GantryRailBlock`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **What connects `NONE`, `AIR`, `BRICK` to the rest of the system?**
   _167 weakly-connected nodes found - possible missing edges._
 - **Should `com.geckolib.animatable.instance.AnimatableInstanceCache` be split into smaller, more focused modules?**
   _Cohesion score 0.05263157894736842 - nodes in this community are weakly interconnected._
 - **Why does `Kind` connect `Kind` to `net.minecraft.world.level.levelgen.structure.BoundingBox`, `IceStationLayout`, `SulfurMine.java`, `VenusVolcanoes`, `org.junit.jupiter.api.Test`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `GantryBlockEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.13900134952766532 - nodes in this community are weakly interconnected._
-- **Why does `Kind` connect `Kind` to `SulfurMineLayoutTest`, `SulfurMine.java`, `.inside`, `.postProcess`, `assertequals`, `SulfurMineLayout`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `Art` connect `Art` to `assertequals`, `SulfurMine.java`, `net.minecraft.world.level.levelgen.structure.BoundingBox`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `Override` be split into smaller, more focused modules?**
   _Cohesion score 0.04588607594936709 - nodes in this community are weakly interconnected._

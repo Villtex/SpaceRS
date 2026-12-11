@@ -332,6 +332,7 @@ public final class SulfurMineLayout {
         // the lining: next to mine air, not in front of the portal, only a collar around the shaft above ground
         int c = Math.max(Math.abs(u - SHAFT), Math.abs(v));
         if (u < 0 || y > this.rise && c <= 2 || y == this.rise && c <= 1) return Kind.NONE;
+        if (y == this.rise && c == 2) return Kind.FRAME; // the shaft's collar caps the lining
         for (int du = -1; du <= 1; du++) {
             for (int dv = -1; dv <= 1; dv++) {
                 int[] n = span(u + du, v + dv);
@@ -427,19 +428,19 @@ public final class SulfurMineLayout {
     }
 
     /**
-     * The head frame over the shaft, h = height above the ground at the shaft: four frame posts braced by bars, the top
-     * third leaning sideways, a platform with the sheave (a grindstone) and a chain down into the shaft.
+     * The head frame over the shaft, h = height above the ground at the shaft: four frame posts tied by two bands of
+     * slabs, its upper part one block over (the post stands in both columns at the kink, so the frame stays joined),
+     * a platform with the sheave (a grindstone) and a chain hanging straight down into the shaft.
      */
     private Kind headFrame(int du, int h, int v) {
         if (Math.abs(du) > 2 || h < 1 || h > 11) return Kind.NONE;
-        int sv = h >= 7 ? v - this.lean : v;
-        if (Math.abs(sv) > 2) return Kind.NONE;
-        int c = Math.max(Math.abs(du), Math.abs(sv));
-        if (h <= 9 && Math.abs(du) == 2 && Math.abs(sv) == 2) return Kind.POST;
-        if ((h == 4 || h == 8) && c == 2) return Kind.BARS;
-        if (h == 10) return c == 0 ? Kind.FRAME : Kind.FRAME_SLAB;
-        if (h == 11 && c == 0) return Kind.GRINDSTONE;
-        if (c == 0 && h >= 3) return Kind.CHAIN;
+        int sv = h >= 7 ? v - this.lean : v, au = Math.abs(du), as = Math.abs(sv);
+        if (h <= 9 && au == 2 && (as == 2 || h == 7 && Math.abs(v) == 2)) return Kind.POST;
+        if (as > 2) return Kind.NONE;
+        if ((h == 4 || h == 8) && Math.max(au, as) == 2) return Kind.FRAME_SLAB;
+        if (h == 10) return au + as == 0 ? Kind.FRAME : Kind.FRAME_SLAB;
+        if (h == 11 && au + as == 0) return Kind.GRINDSTONE;
+        if (du == 0 && v == this.lean && h >= 3 && h <= 9) return Kind.CHAIN;
         return Kind.NONE;
     }
 

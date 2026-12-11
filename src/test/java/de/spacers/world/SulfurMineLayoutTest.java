@@ -103,8 +103,13 @@ class SulfurMineLayoutTest {
             // the shaft leads up to the ground under the head frame
             assertTrue(seen.contains(key(SulfurMineLayout.SHAFT, p.rise - 1, 1)), "shaft top, seed " + seed);
             assertEquals(Kind.NONE, at(p, SulfurMineLayout.SHAFT, p.rise, 0), "shaft open at the top");
-            Kind collar = at(p, SulfurMineLayout.SHAFT + 2, p.rise, 0);
-            assertTrue(collar == Kind.BRICK || collar == Kind.COBBLE, "collar " + collar);
+            assertEquals(Kind.FRAME, at(p, SulfurMineLayout.SHAFT + 2, p.rise, 0), "collar");
+            // the head frame's legs run unbroken from the collar to the platform
+            for (int h = 1; h <= 9; h++) {
+                int sv = h >= 7 ? 2 + p.lean : 2;
+                boolean leg = at(p, SulfurMineLayout.SHAFT + 2, p.rise + h, sv) == Kind.POST;
+                assertTrue(leg && (h != 7 || at(p, SulfurMineLayout.SHAFT + 2, p.rise + h, 2) == Kind.POST), "leg at " + h);
+            }
         }
     }
 
