@@ -390,15 +390,22 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Merkur-Gelände (Teil 13h)
 
-- Sonne nicht 2,5× vergrößert, Venus und Erde nicht als Punkte am Himmel (wie Mars/Phobos: Sonnengröße fehlt überall).
-- Keine Höhlen („wenige flache Höhlen“ im Steckbrief).
-- Mulden sind runde Gruben, nicht unregelmäßig; Strahlen nur bei mittleren Kratern (r ≤ 40).
-- Im Testclient nicht angesehen (nur Karten aus dem Höhenfeld und RCON).
+- Erledigt 11.12.2026: Sonne nach Abstand vergrößert (`SkyRendererMixin`, `CelestialBody.sunScale`: Merkur 2,5×,
+  Mars 0,71×, Monde wie ihr Planet), die zwei Planeten mit den nächsten Bahnen als helle Punkte auf der Sonnenbahn
+  (Merkur: Venus, Erde), flache Höhlen (Vanilla-Carver `worldgen/carver/mercury_cave.json`, y 20–60, selten),
+  Mulden gelappt und oft doppelt statt rund.
+- Strahlen nur bei mittleren Kratern (r ≤ 40).
+- Planetenpunkte zeigen keine Phase und keine Helligkeit nach Abstand; auf dem Mars stehen jetzt Erde und Venus am Himmel.
+- Im Testclient angesehen (11.12.2026): Mulden, Höhlen, Sonne, Hitzeschutz-Items, Hochleistungstriebwerk
+  ([Mulden](bilder/merkur-mulden.png), [Höhle](bilder/merkur-hoehle.png), [Sonne](bilder/merkur-sonne.png)).
+- Entwurfsfrage: Die Hitze gilt überall gleich, auch tief in Höhlen und im Schatten (`Heat.temperature` hängt nur an
+  der Tageszeit). Echt wären Höhlen und Kraterschatten kühl, dann wären Höhlen ein Zufluchtsort am Merkur-Tag.
 
 ## Graphit-Stufe (Teil 13i)
 
 - Hochleistungstriebwerk ist ein JSON-Blockmodell (erbt die Form vom Titan-Modell, nur dunkle Texturen), kein GeckoLib-Modell: Maschinenstil für Schiffsblöcke gemeinsam in Teil 15b.
-- Texturen von Kohlefaser, Hitzeschutz und Triebwerk nur als Bild geprüft, nicht im Testclient.
+- Texturen von Kohlefaser, Hitzeschutz und Triebwerk im Testclient geprüft (11.12.2026); der geschützte Anzug sieht
+  aus wie der normale, nur der Tooltip zeigt „Heat protected“.
 - Der Hitzeschutz gilt nur am Brustteil (`space_suit`); Helm, Hose und Stiefel brauchen nichts.
 
 ## Merkur-Kreaturen (Teil 13j)

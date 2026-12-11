@@ -220,6 +220,10 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   - **13i Graphit-Stufe und Hitzeschutz** (**erledigt 11.12.2026**, Auftrag `docs/auftraege/teil13i-graphit-hitzeschutz.md`): Graphit → Kohlefaser → Hochleistungstriebwerk
     (`spacers:carbon_engine`, 1 000 000, doppelter Schub des Titan-Triebwerks); Hitzeschutz (Magmakern) rüstet den Anzug am Schmiedetisch auf 500 °C (`spacers:heat_protected`).
   - **13j Merkur-Kreaturen:** Entwurf `docs/planeten/merkur-kreaturen.md` **freigegeben 11.12.2026** (Glutgräber, Klippenschreiter, Aschespucker, Graphitfresser, Muldenschnecke mit Kühlung; nachts häufig, tags seltener; kein Boss). **Erledigt (11.12.2026):** `mob/MercuryMob` (fünf Arten), `mob/AshClump`, Muldenschnecken über das Weltgenerierungs-Feature `world/HollowSnailFeature`; Messwerte in der Tabelle unten.
+  - **Merkur-Nachtrag (erledigt 11.12.2026):** Sonne nach Abstand vergrößert (Merkur 2,5×), Venus und Erde als Punkte,
+    flache Höhlen (Vanilla-Carver), unregelmäßige Mulden, Rundgang im Testclient.
+  - **13k Eisstation:** Entwurf `docs/planeten/merkur-station.md` **freigegeben 11.12.2026** (mehrere je 3.000², Glutgräber-Spawner);
+    Bau als Auftrag `docs/auftraege/teil13k-eisstation.md` (Sonnet, Aufwand hoch). **Offen.**
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

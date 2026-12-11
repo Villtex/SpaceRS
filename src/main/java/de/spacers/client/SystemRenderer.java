@@ -42,6 +42,8 @@ final class SystemRenderer {
     private static final double MOON_SIZE = 3;
     /** Width of a sister moon seen from a moon, degrees: a small point. */
     private static final double SISTER_SIZE = 0.6;
+    /** Width of a neighbouring planet seen from a planet, degrees: a bright point. */
+    private static final double PLANET_POINT = 0.5;
     /**
      * Tidally locked moons whose planet stands over x = 0, z = 0, with the planet's width in the sky, degrees
      * (docs/planeten/phobos.md, deimos.md). shortcut: by name, not a datapack field (the body codec has 16 fields, the
@@ -129,7 +131,26 @@ final class SystemRenderer {
             BODIES.add(new Body(c, d * Math.sin(Math.toRadians(width / 2)), other.color(), 0, false));
             i++;
         }
+        if (!moon && planet != null) neighbours(bodies, body, a, time, d);
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
+    }
+
+    /**
+     * On a planet, the two planets with the nearest orbits shine as bright points on the sun's path (docs/planeten/merkur.md:
+     * Venus and Earth), at their true angle from the sun as seen from here.
+     */
+    private static void neighbours(Registry<CelestialBody> bodies, CelestialBody self, double sunAngle, double time, double d) {
+        CelestialBody star = self.parent().flatMap(bodies::getOptional).orElse(null);
+        if (star == null) return;
+        Vector3d here = self.centre(bodies, time), toSun = star.centre(bodies, time).sub(here);
+        bodies.stream().filter(b -> b != self && b.parent().equals(self.parent()))
+                .sorted(Comparator.comparingDouble(b -> Math.abs(b.distance() - self.distance()))).limit(2).forEach(other -> {
+                    Vector3d to = other.centre(bodies, time).sub(here);
+                    // signed angle from the sun in the orbit plane (x/z)
+                    double m = sunAngle - Math.atan2(toSun.x * to.z - toSun.z * to.x, toSun.x * to.x + toSun.z * to.z);
+                    Vector3d c = new Vector3d(-Math.sin(m), Math.cos(m), 0.05).normalize().mul(d);
+                    BODIES.add(new Body(c, d * Math.sin(Math.toRadians(PLANET_POINT / 2)), ARGB.srgbLerp(0.5f, other.color(), 0xFFFFFFFF), 0, true));
+                });
     }
 
     static void submit(SubmitCustomGeometryEvent e) {

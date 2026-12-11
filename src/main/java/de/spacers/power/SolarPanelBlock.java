@@ -66,19 +66,8 @@ public class SolarPanelBlock extends Block implements EntityBlock {
     public static int output(Level level, BlockPos pos) {
         int sky = Math.max(0, level.getEffectiveSkyBrightness(pos.above()) - 4);
         if (sky == 0) return 0;
-        double sun = 1;
-        CelestialBody body = CelestialBody.of(level);
-        if (body != null) {
-            // a moon gets its planet's sunlight; closer in than Earth there is more (Mercury 6.25×, docs/planeten/merkur.md)
-            var all = CelestialBody.all(level);
-            for (int i = 0; i < 8; i++) {
-                CelestialBody up = body.parent().flatMap(all::getOptional).orElse(null);
-                if (up == null || up.parent().isEmpty()) break;
-                body = up;
-            }
-            double d = Math.max(body.distance(), 1);
-            sun = CelestialBody.Temperature.EARTH_DISTANCE * CelestialBody.Temperature.EARTH_DISTANCE / (d * d);
-        }
+        // closer in than Earth there is more sunlight (Mercury 6.25×, docs/planeten/merkur.md)
+        double scale = CelestialBody.sunScale(level), sun = scale * scale;
         return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));
     }
 

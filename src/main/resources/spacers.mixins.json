@@ -24,6 +24,7 @@
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",
     "ParticleMixin",
+    "SkyRendererMixin",
     "SoundEngineMixin"
   ],
   "injectors": {

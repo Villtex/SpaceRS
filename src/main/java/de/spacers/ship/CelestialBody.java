@@ -87,6 +87,22 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         return all(level).stream().filter(b -> b.dimension.equals(Optional.of(level.dimension()))).findFirst().orElse(null);
     }
 
+    /**
+     * How much bigger and closer the sun is on {@code level} than on Earth (Earth's distance / distance; Mercury 2.5);
+     * a moon counts its planet's distance. 1 outside the bodies and in system space.
+     */
+    public static double sunScale(Level level) {
+        CelestialBody body = level.registryAccess().lookup(REGISTRY).isPresent() ? of(level) : null; // a server without our data
+        if (body == null) return 1;
+        var bodies = all(level);
+        for (int i = 0; i < 8; i++) {
+            CelestialBody up = body.parent().flatMap(bodies::getOptional).orElse(null);
+            if (up == null || up.parent().isEmpty()) break;
+            body = up;
+        }
+        return body.parent().isEmpty() ? 1 : Temperature.EARTH_DISTANCE / Math.max(body.distance(), 1);
+    }
+
     /** How thick the air is at height y, 1 up to build height, thinning to 0 at the space boundary. */
     public double thickness(Level level, double y) {
         return spaceBoundary.map(top -> Math.clamp((top - y) / Math.max(1, top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);

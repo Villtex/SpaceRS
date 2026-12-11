@@ -47,7 +47,7 @@
     "minecraft:visual/sky_color": "#000000",
     "minecraft:visual/fog_color": "#000000"
   },
-  "carvers": [],
+  "carvers": ["spacers:mercury_cave"],
   "downfall": 0.0,
   "effects": {
     "water_color": "#3f76e4"

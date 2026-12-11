@@ -218,7 +218,7 @@ public final class MercuryTerrain {
         return new double[] {0, 0};
     }
 
-    /** Hollows: shallow, flat-bottomed, sharp-edged pits 5..30 wide and 2..4 deep in a field. */
+    /** Hollows: shallow, flat-bottomed, sharp-edged, irregular pits 5..40 wide and 2..4 deep in a field. */
     static double hollows(int x, int z, long salt) {
         double cell = 36, cut = 0;
         int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
@@ -227,8 +227,16 @@ public final class MercuryTerrain {
                 long s = hash(salt ^ 111, i, k);
                 if (unit(s) >= 0.45) continue;
                 double px = (i + unit(s = mix(s))) * cell, pz = (k + unit(s = mix(s))) * cell;
-                double r = 3 + 12 * unit(s = mix(s)), depth = 2 + 2 * unit(mix(s));
-                cut = Math.max(cut, depth * smooth(r, 0.8 * r, Math.hypot(x - px, z - pz)));
+                double r = 3 + 12 * unit(s = mix(s)), depth = 2 + 2 * unit(s = mix(s));
+                // lobed outline (two harmonics) and often a second, overlapping pit: irregular, not round
+                double p3 = 6.3 * unit(s = mix(s)), p5 = 6.3 * unit(s = mix(s)), a = Math.atan2(z - pz, x - px);
+                double edge = r * (1 + 0.25 * Math.sin(3 * a + p3) + 0.12 * Math.sin(5 * a + p5));
+                cut = Math.max(cut, depth * smooth(edge, 0.85 * edge, Math.hypot(x - px, z - pz)));
+                if (unit(s = mix(s)) < 0.6) {
+                    double b = 6.3 * unit(s = mix(s)), r2 = r * (0.4 + 0.4 * unit(s = mix(s)));
+                    double qx = px + Math.cos(b) * r, qz = pz + Math.sin(b) * r;
+                    cut = Math.max(cut, depth * smooth(r2, 0.85 * r2, Math.hypot(x - qx, z - qz)));
+                }
             }
         }
         return cut;

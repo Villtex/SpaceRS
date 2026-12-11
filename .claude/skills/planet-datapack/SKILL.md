@@ -110,6 +110,14 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
   `execute in spacers:moon run fill … minecraft:glass replace spacers:<erz>` → „Successfully filled N“. Werte Mond:
   Eisen ≈ 64/Chunk im Hochland, Mondeis ≈ 260/Chunk nur bei |z| > 7.500.
 
+## Höhlen mit Vanilla-Carver (Merkur, 26.3)
+
+- Ordner heißt `worldgen/carver/<id>.json` (nicht `configured_carver`), Felder flach ohne `config`: `count`,
+  `probability`, `y`, `floor_level`, `horizontal_radius_multiplier`, `vertical_radius_multiplier`,
+  `room_vertical_radius_multiplier`, `thickness`, `weird_thickness_bias` (Vorlage: Vanilla `carver/cave.json` im
+  Minecraft-Jar `$J`). Kein `replaceable`/`lava_level` mehr: geschnitten wird alles außer `#minecraft:uncarvable`.
+- Im Biom `"carvers": ["spacers:<id>"]`. Flache Höhlen: vertikal 0,4–0,6, horizontal 1,2–2,0 (`mercury_cave.json`).
+
 ## Strukturen
 
 Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
@@ -130,6 +138,11 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 
 - Monde eines Körpers (Phobos/Deimos) zeichnet `planetInSky` auch: alle Kinder des aktuellen Körpers, Richtung
   `(−sin m, cos m·cos k, cos m·sin k)` mit `m = Sonnenwinkel − 2π·t/Umlaufzeit − Phase`, Neigung k je Mond.
+
+- **Sonnengröße:** Vanillas Sonne wird über `SkyRendererMixin` (`@ModifyArg` Index 2 an
+  `applyCelestialBodyTransform(PoseStack, float, float)` in `renderSun`, Vanilla 100/30) mit
+  `CelestialBody.sunScale(level)` skaliert (Erdabstand / Abstand; Monde wie ihr Planet). Planeten mit den nächsten
+  Bahnen als Punkte: `SystemRenderer.neighbours`.
 
 ## Wetter (Teil 13b, Mars-Staubsturm)
 

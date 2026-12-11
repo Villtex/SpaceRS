@@ -49,6 +49,7 @@ Himmel – im Zenit über der Mitte, auf der Rückseite unter dem Horizont – m
 Teil 13i, Graphit-Stufe: 4 Graphit + Faden → 2 Kohlefaser; daraus mit Olivin, Titan und dem Titan-Triebwerk das Hochleistungstriebwerk (doppelter Schub, gleicher Verbrauch). Der Hitzeschutz (Kohlefaser, Graphit, Magmakern) rüstet den Raumanzug am Schmiedetisch (mit Kohlefaser) auf 500 °C statt 150 °C: der Merkur-Tag (430 °C) ist damit zu überstehen.
 Teil 13h, Merkur: landbar (`spacers:mercury`), 430 °C am Tag, −180 °C nachts, Tag 60 Minuten; Caloris-Becken, Steilstufen, Gipfelringkrater, Mulden, Schlote, Eis in Polkratern, Graphit-Erz ([Karte](docs/bilder/teil13h-merkur-karte.png)).
 Teil 13j, Merkur-Kreaturen: Glutgräber, Klippenschreiter, Aschespucker, Graphitfresser und die friedliche Muldenschnecke, die Hitze abhält ([Bild](docs/bilder/teil13j-merkur-kreaturen.png)).
+Merkur-Nachtrag: Sonne 2,5× so groß, Venus und Erde als helle Punkte am Himmel, flache Höhlen, unregelmäßige Mulden ([Sonne](docs/bilder/merkur-sonne.png), [Mulden](docs/bilder/merkur-mulden.png)).
 Teil 13f, Leuchtfalter: Auf Phobos und Deimos gleitet der friedliche Leuchtfalter (`spacers:glow_moth`) tags und
 nachts über den Boden und umkreist nachts Lichtquellen. Kohle füttert und vermehrt ihn, mit einer Glasflasche gibt er
 Glowstone-Staub (Flasche bleibt), danach glimmen seine Flügel 5 Minuten nur schwach
