@@ -56,6 +56,7 @@
   "death.attack.spacers.vacuum": "%1$s suffocated in the vacuum",
   "death.attack.spacers.vacuum.player": "%1$s suffocated in the vacuum while fighting %2$s",
   "block.spacers.solar_panel": "Solar Panel",
+  "block.spacers.advanced_solar_panel": "High-Efficiency Solar Panel",
   "block.spacers.machine_casing": "Machine Casing",
   "block.spacers.electrolyzer": "Electrolyzer Controller",
   "block.spacers.energy_port": "Energy Port",
@@ -365,6 +366,7 @@
   "block.spacers.sulfur_crust": "Sulfur Crust",
   "item.spacers.tellurium": "Tellurium",
   "item.spacers.sulfur": "Sulfur",
+  "item.spacers.sulfuric_acid": "Sulfuric Acid",
   "block.spacers.acid_vent": "Acid Geyser Vent",
   "death.attack.spacers.acid": "%1$s was dissolved by an acid geyser",
   "death.attack.spacers.acid.player": "%1$s was dissolved by an acid geyser while fighting %2$s"

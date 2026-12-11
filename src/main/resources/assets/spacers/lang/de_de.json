@@ -56,6 +56,7 @@
   "death.attack.spacers.vacuum": "%1$s ist im Vakuum erstickt",
   "death.attack.spacers.vacuum.player": "%1$s ist im Kampf mit %2$s im Vakuum erstickt",
   "block.spacers.solar_panel": "Solarpanel",
+  "block.spacers.advanced_solar_panel": "Hochleistungs-Solarpanel",
   "block.spacers.machine_casing": "Maschinengehäuse",
   "block.spacers.electrolyzer": "Elektrolyseur-Steuerung",
   "block.spacers.energy_port": "Energieanschluss",
@@ -365,6 +366,7 @@
   "block.spacers.sulfur_crust": "Schwefelkruste",
   "item.spacers.tellurium": "Tellur",
   "item.spacers.sulfur": "Schwefel",
+  "item.spacers.sulfuric_acid": "Schwefelsäure",
   "block.spacers.acid_vent": "Säuregeysir-Schlot",
   "death.attack.spacers.acid": "%1$s wurde von einem Säuregeysir zersetzt",
   "death.attack.spacers.acid.player": "%1$s wurde im Kampf mit %2$s von einem Säuregeysir zersetzt"

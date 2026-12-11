@@ -432,3 +432,7 @@ Nach Thema; erledigte Punkte löschen.
 - Bosskämpfe nur gerechnet, nicht im Überleben gespielt (braucht einen Spieler am echten Client): mit Diamantschwert
   und Raumanzug je 2–3 min. Der Koloss-Schlag (12) trifft im Anzug (7 Rüstung) mit ~11, zwei Schläge töten auf
   „Normal“ – gleiche Ursache wie beim Basaltwächter (Anzug schützt wenig, vom Nutzer zurückgestellt).
+
+## Tellur und Schwefel (Teil 13n)
+
+- Schwefelsäure verbessert Akkus (Steckbrief Venus, Entscheidung 5A) – eigener Teil, Entwurf mit Nutzer.

@@ -699,3 +699,7 @@ gebaut wird; korrigierbar.
   aufgerundet, der Bruchteil wird je Schiff auf den nächsten Tick übertragen (nicht gespeichert; Schweben gemessen
   3,15 statt 4,0 mB/Tick). Die Masse des Treibstoffs zählt weiterhin nicht. Bosswerte (Kern, Koloss) bleiben,
   bis ein Kampf im Überleben gespielt ist (gerechnet je 2–3 min mit Diamantschwert).
+- **11.12.2026 – Hochleistungs-Solarpanel, Schießpulver, Schwefelsäure (Teil 13n):** Das Hochleistungs-Panel ist keine
+  eigene Klasse, sondern `SolarPanelBlock` mit Faktor 2 (`output` bleibt, der Faktor wird in `tick` multipliziert), eigener
+  Block, gemeinsame Block-Entity-Art. Schwefelsäure ist vorerst nur ein Item (Flasche, stapelbar bis 16) ohne Nutzen;
+  der Nutzen (bessere Akkus, Steckbrief Venus, Entscheidung 5A) kommt in einem eigenen Teil.

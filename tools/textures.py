@@ -173,6 +173,13 @@ def solar_panel():
             x0, y0 = 4 + cx * 6, 4 + cy * 6
             t.rect(x0, y0, x0 + 4, y0 + 4, "2a4f7a").rect(x0, y0, x0 + 4, y0, "3f6fa3").px(x0 + 1, y0 + 1, BLUE)
     t.save("block/solar_panel_top")
+    a = Tex().panel(rivets=False)  # tellurium panel: same layout, dark green-black cadmium telluride thin film
+    a.rect(3, 3, 28, 28, DEEP)
+    for cx in range(4):
+        for cy in range(4):
+            x0, y0 = 4 + cx * 6, 4 + cy * 6
+            a.rect(x0, y0, x0 + 4, y0 + 4, "1d2b24").rect(x0, y0, x0 + 4, y0, "2f4a3c").px(x0 + 1, y0 + 1, "5e8a6e")
+    a.save("block/advanced_solar_panel_top")
     s = Tex().panel(rivets=False)  # side of the thin panel (only the top 6 of 16 px show)
     s.rect(0, 0, 31, 3, "2a4f7a").rect(0, 0, 31, 0, "3f6fa3")
     s.save("block/solar_panel_side")
@@ -2539,6 +2546,11 @@ def venus():
     y.rect(9, 12, 12, 13, "efe07a").rect(17, 10, 21, 11, "efe07a").rect(13, 18, 15, 19, "efe07a")
     y.rect(14, 17, 15, 19, "b89f22").rect(22, 15, 24, 18, "b89f22").rect(18, 23, 20, 24, "8c7a2a")
     y.save("item/sulfur")
+    b = Tex(fill=None)  # sulfuric acid: glass bottle (like a potion) with pale yellow liquid
+    b.rect(13, 4, 18, 6, "8a6a3a").rect(14, 7, 17, 9, "c9d6e3").rect(10, 10, 21, 25, "c9d6e3").rect(9, 12, 22, 23, "c9d6e3")
+    b.rect(11, 15, 20, 24, "d9d23a").rect(10, 17, 21, 22, "d9d23a").rect(11, 15, 20, 15, "efe98a")
+    b.rect(11, 12, 12, 14, "ffffff").rect(19, 12, 20, 13, "8fa3b8").rect(11, 25, 20, 25, "8fa3b8")
+    b.save("item/sulfuric_acid")
 
 
 def mercury():

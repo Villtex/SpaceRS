@@ -269,6 +269,7 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.5f).mapColor(MapColor.COLOR_YELLOW));
     public static final DeferredItem<Item> TELLURIUM = ITEMS.registerSimpleItem("tellurium");
     public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
+    public static final DeferredItem<Item> SULFURIC_ACID = ITEMS.registerSimpleItem("sulfuric_acid", () -> new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
     public static final DeferredItem<Item> CARBON_FIBER = ITEMS.registerSimpleItem("carbon_fiber");
     /** Smithing template: lifts a space suit to {@link #HEAT_PROTECTED} (Teil 13i). */
@@ -376,7 +377,8 @@ public final class Content {
     }
 
     // power and the fuel chain (docs/superpowers/plans/2026-12-04-teil12a-grundkette.md)
-    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", SolarPanelBlock::new, () -> metal().noOcclusion());
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", p -> new SolarPanelBlock(p, 1), () -> metal().noOcclusion());
+    public static final DeferredBlock<SolarPanelBlock> ADVANCED_SOLAR_PANEL = BLOCKS.registerBlock("advanced_solar_panel", p -> new SolarPanelBlock(p, 2), () -> metal().noOcclusion());
     public static final DeferredBlock<CasingBlock> MACHINE_CASING = BLOCKS.registerBlock("machine_casing", CasingBlock::new, Content::metal);
     public static final DeferredBlock<ElectrolyzerBlock> ELECTROLYZER = BLOCKS.registerBlock("electrolyzer", ElectrolyzerBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> ENERGY_PORT = BLOCKS.registerBlock("energy_port", PortBlock::new, Content::metal);
@@ -452,6 +454,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(MARE_BASALT);
         ITEMS.registerSimpleBlockItem(OXYGEN_GENERATOR);
         ITEMS.registerSimpleBlockItem(SOLAR_PANEL);
+        ITEMS.registerSimpleBlockItem(ADVANCED_SOLAR_PANEL);
         ITEMS.registerSimpleBlockItem(ELECTROLYZER);
         ITEMS.registerSimpleBlockItem(MACHINE_CASING);
         ITEMS.registerSimpleBlockItem(ENERGY_PORT);
@@ -540,7 +543,7 @@ public final class Content {
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
-            () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get()));
+            () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatShieldBlockEntity>> HEAT_SHIELD_BE = BLOCK_ENTITIES.register("heat_shield_controller",
             () -> new BlockEntityType<>(HeatShieldBlockEntity::new, HEAT_SHIELD_CONTROLLER.get()));

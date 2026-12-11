@@ -32,15 +32,18 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * A standing solar panel (base, post with junction box, cell array tilted toward FACING): makes up to {@link #PEAK} FE a tick in sunlight and pushes it straight into the machines next to it
- * (no storage of its own, no cables: put panels against the machine).
+ * (no storage of its own, no cables: put panels against the machine). {@code factor} multiplies the output (1 for the plain panel, 2 for the tellurium one).
  */
 public class SolarPanelBlock extends Block implements EntityBlock {
     public static final int PEAK = 20;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Shapes.or(Block.column(10, 0, 2), Block.column(3, 2, 18), Block.column(16, 17, 23));
 
-    public SolarPanelBlock(Properties p) {
+    private final int factor;
+
+    public SolarPanelBlock(Properties p, int factor) {
         super(p);
+        this.factor = factor;
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
@@ -80,7 +83,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, BlockEntity be) {
-        int left = output(level, pos);
+        int left = output(level, pos) * ((SolarPanelBlock) state.getBlock()).factor;
         for (Direction d : Direction.values()) {
             if (left <= 0) return;
             EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());

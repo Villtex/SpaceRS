@@ -1,0 +1,7 @@
+{
+  "parent": "spacers:block/solar_panel",
+  "textures": {
+    "particle": "spacers:block/advanced_solar_panel_top",
+    "cells": "spacers:block/advanced_solar_panel_top"
+  }
+}
