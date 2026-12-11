@@ -1,0 +1,273 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.ash_spitter",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "base",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9,
+                0,
+                -9
+              ],
+              "size": [
+                18,
+                5,
+                18
+              ],
+              "uv": [
+                54,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            4,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                4,
+                -6
+              ],
+              "size": [
+                14,
+                11,
+                13
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                5,
+                -4
+              ],
+              "size": [
+                1,
+                8,
+                9
+              ],
+              "uv": [
+                0,
+                24
+              ]
+            },
+            {
+              "origin": [
+                7,
+                5,
+                -4
+              ],
+              "size": [
+                1,
+                8,
+                9
+              ],
+              "uv": [
+                20,
+                24
+              ]
+            },
+            {
+              "origin": [
+                -6,
+                15,
+                -4
+              ],
+              "size": [
+                12,
+                1,
+                8
+              ],
+              "uv": [
+                74,
+                24
+              ]
+            },
+            {
+              "origin": [
+                -7.5,
+                4,
+                -7
+              ],
+              "size": [
+                15,
+                4,
+                4
+              ],
+              "uv": [
+                30,
+                41
+              ]
+            }
+          ],
+          "parent": "base"
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            13,
+            -4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                13,
+                -11
+              ],
+              "size": [
+                10,
+                5,
+                7
+              ],
+              "uv": [
+                40,
+                24
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "jaw",
+          "pivot": [
+            0,
+            13,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                10,
+                -10.5
+              ],
+              "size": [
+                9,
+                3,
+                6
+              ],
+              "uv": [
+                0,
+                41
+              ]
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "vent0",
+          "pivot": [
+            -3,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                15,
+                -0.5
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": [
+                80,
+                41
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "vent1",
+          "pivot": [
+            3,
+            15,
+            2
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1.5,
+                15,
+                0.5
+              ],
+              "size": [
+                3,
+                2,
+                3
+              ],
+              "uv": [
+                92,
+                41
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "vent2",
+          "pivot": [
+            0,
+            15,
+            4.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                15,
+                3.0
+              ],
+              "size": [
+                3,
+                4,
+                3
+              ],
+              "uv": [
+                68,
+                41
+              ]
+            }
+          ],
+          "parent": "body"
+        }
+      ]
+    }
+  ]
+}

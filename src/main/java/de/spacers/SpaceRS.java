@@ -72,6 +72,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(Air::onDrown);
         NeoForge.EVENT_BUS.addListener(de.spacers.life.TankSlots::onDrops);
         NeoForge.EVENT_BUS.addListener(Heat::onBreathe);
+        NeoForge.EVENT_BUS.addListener(de.spacers.mob.MercuryMob.Eater::onBreak);
         NeoForge.EVENT_BUS.addListener(Mars::pourWater);
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
             if (e.getLevel() instanceof ServerLevel level) Space.border(level);

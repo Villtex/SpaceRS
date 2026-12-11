@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:mercury_hollows"
+  ],
+  "features": [
+    "spacers:hollow_snails"
+  ],
+  "step": "top_layer_modification"
+}

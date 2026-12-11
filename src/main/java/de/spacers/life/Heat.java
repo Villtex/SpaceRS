@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.mob.MercuryMob;
 import de.spacers.ship.CelestialBody;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -61,6 +62,7 @@ public final class Heat {
         Double t = temperature(level, living.position());
         if (t == null || bearable(t, living)
                 || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition())) return;
+        if (t > 0 && MercuryMob.Snail.cools(level, living.position())) return; // in the shade of a hollow snail's shell
         if (t < 0) {
             // vanilla thaws 2 per tick; full frost hurts every 40 ticks
             int full = living.getTicksRequiredToFreeze() + 2;

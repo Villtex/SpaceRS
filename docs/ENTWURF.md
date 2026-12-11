@@ -631,3 +631,11 @@ gebaut wird; korrigierbar.
   JSON-Blockmodell statt GeckoLib (Maschinenstil für Schiffsblöcke gemeinsam in Teil 15b). Hitzeschutz: Datenkomponente
   `spacers:heat_protected` auf dem Brustteil des Anzugs (Schmiedetisch: Vorlage Hitzeschutz, Anzug, Kohlefaser); mit
   vollem Anzug gilt dann bis 500 °C statt 150 °C (`Heat.PROTECTED_MAX`).
+- **Merkur-Kreaturen, Vereinfachungen (11.12.2026, Teil 13j):** Die Muldenschnecke frisst den Muldenstaub nur sichtbar
+  (Kopf senken, Staubwolke), der Block bleibt – so verarmen die Mulden nicht und nichts muss nachwachsen. Ihr Schatten
+  wirkt als Würfel ±3 Blöcke um den Spieler und hebt nur die Hitze auf (nicht die Kälte, nicht das Vakuum). Der
+  Klippenschreiter spawnt in allen Merkur-Biomen (Steilstufen sind kein eigenes Biom) und springt von jedem Vorsprung
+  ≥ 2,5 Blöcke über der Beute. Der Glutgräber glüht die ganze Nacht gleich stark (kein Abkühlen über die Nacht).
+  Muldenschnecken setzt ein Weltgenerierungs-Feature (`spacers:hollow_snails`, 1–2 Tiere auf Muldenstaub, etwa jede
+  zweite Mulde) zusätzlich zum Biom-Eintrag; Vanillas Spawner allein reicht nicht: Er wählt die Höhe zufällig und prüft Tierspawns nur alle 400 Ticks, so trifft er
+  die kleinen Mulden praktisch nie. Die Schnecken despawnen nicht.

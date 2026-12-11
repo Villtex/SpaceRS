@@ -343,5 +343,16 @@
   "block.spacers.carbon_engine": "High-Performance Engine",
   "item.spacers.carbon_fiber": "Carbon Fiber",
   "item.spacers.heat_protection": "Heat Protection Upgrade",
-  "item.spacers.space_suit.heat_protected": "Heat protected (up to %s °C)"
+  "item.spacers.space_suit.heat_protected": "Heat protected (up to %s °C)",
+  "entity.spacers.glow_burrower": "Glow Burrower",
+  "item.spacers.glow_burrower_spawn_egg": "Glow Burrower Spawn Egg",
+  "entity.spacers.cliff_strider": "Cliff Strider",
+  "item.spacers.cliff_strider_spawn_egg": "Cliff Strider Spawn Egg",
+  "entity.spacers.ash_spitter": "Ash Spitter",
+  "item.spacers.ash_spitter_spawn_egg": "Ash Spitter Spawn Egg",
+  "entity.spacers.graphite_eater": "Graphite Eater",
+  "item.spacers.graphite_eater_spawn_egg": "Graphite Eater Spawn Egg",
+  "entity.spacers.hollow_snail": "Hollow Snail",
+  "item.spacers.hollow_snail_spawn_egg": "Hollow Snail Spawn Egg",
+  "entity.spacers.ash_clump": "Ash Clump"
 }

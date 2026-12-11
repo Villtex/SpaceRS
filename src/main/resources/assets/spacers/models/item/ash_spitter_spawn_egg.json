@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "spacers:item/ash_spitter_spawn_egg"
+  }
+}

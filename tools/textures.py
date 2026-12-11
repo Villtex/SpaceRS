@@ -1098,6 +1098,155 @@ MOB_ANIMS["dust_hopper"] = {
     }, n=30),
 }
 
+# Mercury life (Teil 13j, docs/planeten/merkur-kreaturen.md), painted like the Mars and Phobos mobs. Palette from the
+# block textures: dust 5f5a55, stone 8a8784, graphite 2e2e30, hollow dust c9d6e3, bright ash c9a68a.
+MERCURY_MOBS = ("glow_burrower", "cliff_strider", "ash_spitter", "graphite_eater", "hollow_snail")
+_GS, _GK, _GD = ("4f4a45", "6e6761", "312d2a"), (RCORE, RCORE_HI, RCORE_LO), ("2e2a27", "463f3a", "1c1917")
+_SS, _SH = ("7a7672", "9a9692", "55524f"), ("3a3a3e", "5a5a60", "232326")
+_AA, _AB, _AV = ("c9a68a", "dbbda3", "9c7f66"), ("7a5f4c", "96796a", "4e3c30"), ("4a3a30", "66513f", "2c221c")
+_EG, _EC = ("2a2a2e", "45454c", "18181a"), ("8c8f99", "c4c7d0", "5a5d66")
+_SC, _SB, _SE = ("c9d6e3", "eef4fa", "95a7ba"), ("6f7a86", "8e99a5", "4a535d"), ("bfe6ff", "ffffff", "8fc8ff")
+EATER_EYE, SNAIL_GLOW = "b8a0ff", "bfe6ff"
+# Glow burrower: a flat armadillo-isopod; four shell bands over a dark core whose cracks glow with the stored day heat.
+MOBS["glow_burrower"] = {
+    "body": ([0, 4, 0], None, [([-6.5, 3.5, -7.5], [13, 6, 15], _GK, "embers")]),
+    **{f"band{i}": ([0, 4, z + 1.25], "body", [([-7, 4, z], [14, 6, 2.5], _GS, "rock"), ([-5, 10, z + 0.25], [10, 1, 2], _GS, None)])
+       for i, z in enumerate((-7.5, -3.5, 0.5, 4.5))},
+    "head": ([0, 5, -7], "body", [([-4, 2, -11], [8, 5, 4], _GS, "beetle_eyes"), ([-2.5, 1.5, -12.5], [5, 3, 1.5], _GD, None)]),
+    "claw_l": ([3.5, 3, -10], "body", [([3, 0, -13], [2, 3, 3], _GD, None)]),
+    "claw_r": ([-3.5, 3, -10], "body", [([-5, 0, -13], [2, 3, 3], _GD, None)]),
+    "tail": ([0, 6, 7.5], "body", [([-3, 3, 7.5], [6, 4, 3], _GS, "rock")]),
+    **{f"leg_{n}": ([sx * 6, 3, sz * 4], "body", [([sx * 6 - 1, 0, sz * 4 - 1], [2, 3, 2], _GD, None)])
+       for n, sx, sz in (("fl", 1, -1), ("fr", -1, -1), ("bl", 1, 1), ("br", -1, 1))},
+}
+# Cliff strider: a harvestman on six long legs, small stone body, an armoured graphite head with four pale eyes.
+MOBS["cliff_strider"] = {
+    "body": ([0, 11, 0], None, [([-3, 9, -3], [6, 4, 6], _SS, "segments")]),
+    "abdomen": ([0, 11, 3], "body", [([-3.5, 8, 3], [7, 5, 7], _SS, "segments")]),
+    "head": ([0, 11, -3], "body", [([-3.5, 8.5, -8], [7, 5, 5], _SH, "strider_eyes"), ([-2.5, 13, -7.5], [5, 1.5, 4], _SH, None)]),
+    # legs: a thigh rising steeply to a knee high above the body, a long thin shin down to the ground
+    **{f"leg_{side}{i}": ([s * 3, 12, z], "body", [([s * 6.5 - 4.6, 15, z - 0.5], [9.2, 1, 1], _SH, None, [0, 0, s * -40]),
+                                                    ([10 if s > 0 else -11, 0, z - 0.5], [1, 18.5, 1], _SS, None)])
+       for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-2, 0.5, 3))},
+}
+# Ash spitter: plump, half sunk into a mound of bright ash, a maw full of embers, smoking vents on its back.
+MOBS["ash_spitter"] = {
+    "base": ([0, 0, 0], None, [([-9, 0, -9], [18, 5, 18], _AA, "fur")]),
+    "body": ([0, 4, 0], "base", [([-7, 4, -6], [14, 11, 13], _AB, "cracks"), ([-7.5, 4, -7], [15, 4, 4], _AB, None),
+                                 ([-8, 5, -4], [1, 8, 9], _AB, None), ([7, 5, -4], [1, 8, 9], _AB, None), ([-6, 15, -4], [12, 1, 8], _AB, None)]),
+    "head": ([0, 13, -4], "body", [([-5, 13, -11], [10, 5, 7], _AB, "beetle_eyes")]),
+    "jaw": ([0, 13, -5], "head", [([-4.5, 10, -10.5], [9, 3, 6], _AB, "spitter_maw")]),
+    **{f"vent{i}": ([x, 15, z], "body", [([x - 1.5, 15, z - 1.5], [3, hgt, 3], _AV, "vent")])
+       for i, (x, z, hgt) in enumerate(((-3, 1, 3), (3, 2, 2), (0, 4.5, 4)))},
+}
+# Graphite eater: a black crystalline worm-beetle in three segments; graphite crystals grow on its back as it eats ore.
+MOBS["graphite_eater"] = {
+    "body": ([0, 4, 0], None, [([-3.5, 2, -3], [7, 5, 7], _EG, "segments")]),
+    "head": ([0, 4, -3], "body", [([-3, 2, -7], [6, 4.5, 4], _EG, "eater_eyes")]),
+    "mand_l": ([1.5, 3, -7], "head", [([1, 2.5, -9.5], [1, 1, 2.5], _EC, None)]),
+    "mand_r": ([-1.5, 3, -7], "head", [([-2, 2.5, -9.5], [1, 1, 2.5], _EC, None)]),
+    "seg2": ([0, 4, 4], "body", [([-3, 2, 4], [6, 4.5, 5], _EG, "segments")]),
+    "tail": ([0, 4, 9], "seg2", [([-2, 2.5, 9], [4, 3, 4], _EG, "segments")]),
+    "c1": ([0, 7, 0], "body", [([-1, 7, -1.5], [2, 5, 2], _EC, "crystal", [0, 0, 15]), ([1, 7, 0], [1.5, 3, 1.5], _EC, "crystal", [10, 0, -20])]),
+    "c2": ([0, 6.5, 6], "seg2", [([-2, 6.5, 5], [2, 4, 2], _EC, "crystal", [-10, 0, -15]), ([0.5, 6.5, 6], [1.5, 3, 1.5], _EC, "crystal", [0, 0, 20])]),
+    "c3": ([0, 5.5, 10.5], "tail", [([-0.75, 5.5, 10], [1.5, 3, 1.5], _EC, "crystal", [-20, 0, 10])]),
+    **{f"leg_{side}{i}": ([s * 3.5, 3, z], "body", [([3.5 if s > 0 else -6.5, 3, z - 0.5], [3, 1, 1], _EG, None),
+                                                     ([6 if s > 0 else -7, 0, z - 0.5], [1, 3, 1], _EG, None)])
+       for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-2, 2, 6))},
+}
+# Hollow snail: a big, slow snail with a bluish-white shell whose spiral glows faintly; it keeps the day heat off.
+MOBS["hollow_snail"] = {
+    "body": ([0, 0, 0], None, [([-3, 0, -7], [6, 3, 14], _SB, None), ([-3.5, 0, -6], [7, 1, 12], _SB, None)]),
+    "shell": ([0, 3, 1], "body", [([-4, 3, -3], [8, 8, 9], _SC, "spiral"), ([-3, 10, -1], [6, 3, 6], _SC, "spiral"),
+                                  ([-2.5, 6, 5.5], [5, 4, 2], _SC, None)]),
+    "head": ([0, 2, -7], "body", [([-2, 1, -10.5], [4, 3.5, 4], _SB, None)]),
+    "st_l": ([1, 4.5, -9], "head", [([0.6, 4.5, -9.4], [0.8, 4, 0.8], _SB, None), ([0.4, 8.5, -9.6], [1.2, 1.2, 1.2], _SE, "snail_eye")]),
+    "st_r": ([-1, 4.5, -9], "head", [([-1.4, 4.5, -9.4], [0.8, 4, 0.8], _SB, None), ([-1.6, 8.5, -9.6], [1.2, 1.2, 1.2], _SE, "snail_eye")]),
+}
+MOB_ANIMS["glow_burrower"] = {
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 3), 1 + 0.04 * _b(t, 3), 1]},
+        **{f"band{i}": {"rotation": lambda t, i=i: [2 * _s(t, 3, i * 0.08), 0, 0]} for i in range(4)},
+        "head": {"rotation": lambda t: [-10 * _bump(t, 2, 0.5), 12 * _bump(t, 2, 0.5), 0]},
+        "claw_l": {"rotation": lambda t: [-35 * _bump(t, 4.2, 0.2), 0, 0]},
+        "claw_r": {"rotation": lambda t: [-35 * _bump(t, 4.5, 0.2), 0, 0]},
+        "tail": {"rotation": lambda t: [0, 6 * _s(t, 3, 0.2), 0]},
+    }, n=48),
+    "move.walk": _anim(0.5, {
+        "body": {"rotation": lambda t: [0, 2 * _s(t, 0.5), 0]},
+        **{f"band{i}": {"position": lambda t, i=i: [0, 0.3 * _s(t, 0.5, i * 0.15), 0]} for i in range(4)},
+        "head": {"rotation": lambda t: [0, -3 * _s(t, 0.5, 0.1), 0]},
+        "tail": {"rotation": lambda t: [0, 8 * _s(t, 0.5, 0.35), 0]},
+        **{f"leg_{n}": {"rotation": lambda t, ph=ph: [35 * _s(t, 0.5, ph), 0, 0]} for n, ph in (("fl", 0), ("br", 0), ("fr", 0.5), ("bl", 0.5))},
+        "claw_l": {"rotation": lambda t: [-20 * max(0, _s(t, 0.5)), 0, 0]}, "claw_r": {"rotation": lambda t: [-20 * max(0, -_s(t, 0.5)), 0, 0]},
+    }, n=24),
+    # dug in: only the top of the shell shows, the bands rise and fall as it breathes under the dust
+    "buried": _anim(3.0, {"body": {"position": lambda t: [0, -7, 0]},
+                          **{f"band{i}": {"position": lambda t, i=i: [0, 0.4 * _b(t, 3, i * 0.12), 0]} for i in range(4)}}, n=24),
+}
+MOB_ANIMS["cliff_strider"] = {
+    "misc.idle": _anim(5.0, {
+        "body": {"position": lambda t: [0, -0.5 * _b(t, 2.5), 0]},
+        "abdomen": {"scale": lambda t: [1 + 0.04 * _b(t, 2.5, 0.1), 1 + 0.05 * _b(t, 2.5, 0.1), 1], "rotation": lambda t: [3 * _s(t, 2.5, 0.2), 0, 0]},
+        "head": {"rotation": lambda t: [0, 10 * _bump(t, 3.5, 0.4), 10 * _bump(t, 1.5, 0.5)]},
+        "leg_l0": {"rotation": lambda t: [0, 0, 25 * _bump(t, 3.2, 0.25)]},
+        "leg_r0": {"rotation": lambda t: [0, 0, -25 * _bump(t, 3.7, 0.25)]},
+    }, n=40),
+    "move.walk": _anim(0.45, {**_tripod(0.45, "leg_", 18, 12),
+                              "body": {"position": lambda t: [0, 0.4 * _b(t, 0.225), 0]},
+                              "abdomen": {"rotation": lambda t: [3 * _s(t, 0.225, 0.3), 5 * _s(t, 0.45, 0.2), 0]}}),
+    # in the air (pounce): the legs reach forward and out, the abdomen trails
+    "air": _anim(1.0, {"body": {"rotation": lambda t: [-12, 0, 0]}, "abdomen": {"rotation": lambda t: [10 + 3 * _s(t, 1), 0, 0]},
+                       **{f"leg_{side}{i}": {"rotation": lambda t, sg=sg, i=i: [0, sg * (20 - 15 * i), sg * (28 + 4 * _s(t, 0.5, i * 0.1))]}
+                          for side, sg in (("l", 1), ("r", -1)) for i in range(3)}}, n=16),
+}
+MOB_ANIMS["ash_spitter"] = {
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.04 * _b(t, 3), 1 + 0.06 * _b(t, 3), 1 + 0.04 * _b(t, 3)]},
+        "head": {"rotation": lambda t: [-6 * _bump(t, 4.5, 0.5), 6 * _s(t, 6), 8 * _bump(t, 2, 0.5)]},
+        "jaw": {"rotation": lambda t: [-3 * _b(t, 3) - 28 * _bump(t, 4.5, 0.45), 0, 0]},  # a rare wide gape shows the embers
+        **{f"vent{i}": {"scale": lambda t, i=i: [1, 1 + 0.18 * _b(t, 1.5, i * 0.33), 1]} for i in range(3)},
+    }, n=48),
+    "move.walk": _anim(1.2, {
+        "base": {"scale": lambda t: [1 + 0.04 * _b(t, 0.6), 1 - 0.06 * _b(t, 0.6), 1 + 0.04 * _b(t, 0.6)]},
+        "body": {"rotation": lambda t: [0, 0, 4 * _s(t, 1.2)]},
+        "head": {"rotation": lambda t: [0, 0, -4 * _s(t, 1.2, 0.1)]},
+        **{f"vent{i}": {"scale": lambda t, i=i: [1, 1 + 0.12 * _b(t, 0.6, i * 0.33), 1]} for i in range(3)},
+    }, n=24),
+}
+MOB_ANIMS["graphite_eater"] = {
+    "misc.idle": _anim(5.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 2.5), 1 + 0.04 * _b(t, 2.5), 1]},
+        "head": {"rotation": lambda t: [-12 * _bump(t, 3.5, 0.5), 10 * _bump(t, 1.5, 0.5), 0]},
+        "mand_l": {"rotation": lambda t: [0, -16 * max(0, _s(t, 0.3)) * _bump(t, 3.6, 0.5), 0]},
+        "mand_r": {"rotation": lambda t: [0, 16 * max(0, _s(t, 0.3)) * _bump(t, 3.6, 0.5), 0]},
+        "seg2": {"rotation": lambda t: [0, 4 * _s(t, 5, 0.1), 0]}, "tail": {"rotation": lambda t: [0, 7 * _s(t, 5, 0.25), 0]},
+    }, n=40),
+    "move.walk": _anim(0.5, {**_tripod(0.5, "leg_", 22, 14),
+                             "head": {"rotation": lambda t: [0, 5 * _s(t, 0.5), 0]},
+                             "seg2": {"rotation": lambda t: [0, -7 * _s(t, 0.5, 0.15), 0]},
+                             "tail": {"rotation": lambda t: [0, 10 * _s(t, 0.5, 0.3), 0]}}),
+    # the crystals on its back: one more for each graphite ore it ate (Eater#crystals)
+    **{f"crystals_{n}": _anim(1.0, {c: {"scale": lambda t, v=(1 if i < n else 0.001): [v, v, v]} for i, c in enumerate(("c1", "c2", "c3"))}, n=1)
+       for n in range(4)},
+}
+MOB_ANIMS["hollow_snail"] = {
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1, 1 + 0.03 * _b(t, 3), 1 + 0.03 * _b(t, 3)]},
+        "shell": {"rotation": lambda t: [0, 0, 2 * _s(t, 6)]},
+        "head": {"rotation": lambda t: [12 * _bump(t, 2.5, 0.6), 0, 0]},
+        "st_l": {"rotation": lambda t: [8 * _s(t, 2), 0, 6 * _s(t, 3)], "scale": lambda t: [1, 1 - 0.6 * _bump(t, 4.2, 0.4), 1]},
+        "st_r": {"rotation": lambda t: [8 * _s(t, 2, 0.3), 0, -6 * _s(t, 3, 0.2)], "scale": lambda t: [1, 1 - 0.6 * _bump(t, 4.4, 0.4), 1]},
+    }, n=48),
+    "move.walk": _anim(1.5, {
+        "body": {"scale": lambda t: [1, 1, 1 + 0.06 * _s(t, 1.5)]},
+        "shell": {"position": lambda t: [0, 0.25 * _b(t, 1.5, 0.2), 0], "rotation": lambda t: [0, 0, 2 * _s(t, 1.5, 0.3)]},
+        "head": {"position": lambda t: [0, 0, -0.4 * _s(t, 1.5, 0.1)]},
+        "st_l": {"rotation": lambda t: [-10 + 6 * _s(t, 1.5, 0.3), 0, 4 * _s(t, 1.5, 0.4)]},
+        "st_r": {"rotation": lambda t: [-10 + 6 * _s(t, 1.5, 0.35), 0, -4 * _s(t, 1.5, 0.45)]},
+    }, n=24),
+}
+
 # magma chamber colossus (Teil 13c): a hunched golem of Mars rock, glowing cracks, a magma heart in the chest
 COL, COL_HI, COL_LO = "6a3a2a", "8e5640", "40201a"
 CBAS, CBAS_HI, CBAS_LO = "3c2b27", "57413a", "241815"
@@ -1630,7 +1779,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -1677,7 +1826,7 @@ def mobs():
                 x0, y0, x1, y1 = f["top"]
                 for y in range(y0 + 2, y1, 3):
                     t.rect(x0, y, x1, y, lo)
-                    if (name in MARS_MOBS or name in ("boulder_roller", "dust_hopper")) and y + 1 < y1:
+                    if (name in MARS_MOBS or name in MERCURY_MOBS or name in ("boulder_roller", "dust_hopper")) and y + 1 < y1:
                         t.rect(x0, y + 1, x1, y + 1, _mix(hi, "ffffff", 0.15))
                 for x0, y0, x1, y1 in sides:
                     t.rect(x0, y1, x1, y1, lo)
@@ -1902,6 +2051,73 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             glow(x, y, "ffffff" if (x * 7 + y * 3) % 11 == 0 else base if (x + y) % 3 else lo)
+            elif detail == "embers":  # dark flesh speckled with embers: glows through the gaps between the burrower's bands
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            if rnd.random() < 0.4:
+                                glow(x, y, MAGMA_HI if rnd.random() < 0.25 else MAGMA if rnd.random() < 0.7 else MAGMA_LO)
+            elif detail == "strider_eyes":  # four small pale eyes in a dark band across the armoured head
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0 + 1, y0 + 3, x1 - 1, y0 + 6, "141416")
+                for i, ex in enumerate(range(x0 + 2, x1 - 2, max(2, (x1 - x0 - 3) // 4))):
+                    glow(ex, y0 + 4, "fff0b0")
+                    glow(ex + 1, y0 + 4, "ffffff" if i % 2 else "fff0b0")
+                    glow(ex, y0 + 5, "d8c070")
+            elif detail == "eater_eyes":  # two violet glowing eyes, a dark mouth slit below
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0 + 1, x1 - 3):
+                    t.rect(ex - 1, y0 + 1, ex + 2, y0 + 4, "0e0e10")
+                    for x, y in ((ex, y0 + 2), (ex + 1, y0 + 2), (ex, y0 + 3), (ex + 1, y0 + 3)):
+                        glow(x, y, EATER_EYE)
+                    glow(ex, y0 + 2, "f0eaff")
+                t.rect(x0 + 3, y1 - 1, x1 - 3, y1 - 1, "0e0e10")
+            elif detail == "crystal":  # graphite crystal: light diagonal facets, a few glinting pixels
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            if (x - y) % 4 == 0:
+                                t.px(x, y, hi)
+                            if (x * 5 + y * 3) % 13 == 0:
+                                glow(x, y, "d8dcff")
+            elif detail == "spiral":  # shell: rings round the centre of each side, the light ones glow faintly
+                for fn, (x0, y0, x1, y1) in f.items():
+                    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            a = math.atan2(y - cy, x - cx) / (2 * math.pi)
+                            ring = (math.hypot(x - cx, y - cy) + 3 * a) % 5
+                            if fn in ("left", "right") and ring < 1:
+                                glow(x, y, _mix(hi, SNAIL_GLOW, 0.5))
+                            elif fn in ("left", "right") and ring < 1.8:
+                                t.px(x, y, lo)
+                            elif fn not in ("left", "right") and (y - y0) % 5 == 0:
+                                t.px(x, y, lo)
+            elif detail == "snail_eye":
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "ffffff" if (x + y) % 3 == 0 else SNAIL_GLOW)
+            elif detail == "spitter_maw":  # the jaw: embers glowing in the throat (seen when it gapes), a dark lip in front
+                x0, y0, x1, y1 = f["top"]
+                t.rect(x0, y0, x1, y1, "2a120c")
+                for y in range(y0 + 1, y1):
+                    for x in range(x0 + 1, x1):
+                        if rnd.random() < 0.55:
+                            glow(x, y, MAGMA_HI if rnd.random() < 0.3 else MAGMA if rnd.random() < 0.7 else MAGMA_LO)
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0, y0, x1, y0 + 1, "1a0c08")
+                for x in range(x0 + 1, x1, 3):
+                    t.px(x, y0 + 2, "d8c4a8")
+            elif detail == "vent":  # a smoking chimney: glowing mouth on top, soot streaks down the sides
+                x0, y0, x1, y1 = f["top"]
+                t.rect(x0, y0, x1, y1, "1a0c08")
+                for y in range(y0 + 1, y1):
+                    for x in range(x0 + 1, x1):
+                        glow(x, y, MAGMA_HI if (x + y) % 3 == 0 else MAGMA)
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1, 2):
+                        t.rect(x, y0, x, min(y1, y0 + 2), "1e1712")
             elif detail == "fangs":
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1, 2):
@@ -2072,7 +2288,9 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "rust_crawler": (HEM, HEM_HI, HEM_LO, RUST), "tube_worm": (WORM, WORM_HI, WORM_LO, "3a1414"),
         "dust_weaver": (WEAV, WEAV_HI, WEAV_LO, "3a2a1e"), "rime_drifter": (RIME, RIME_HI, RIME_LO, "4f9cb8"),
         "air_newt": (NEWT, NEWT_HI, NEWT_LO, GILL), "glow_moth": (MOTH, MOTH_HI, MOTH_LO, VEIN),
-        "boulder_roller": (PRK, PRK_HI, PRK_LO, MAGMA), "dust_hopper": (HOP, HOP_HI, HOP_LO, HOP_EYE)}
+        "boulder_roller": (PRK, PRK_HI, PRK_LO, MAGMA), "dust_hopper": (HOP, HOP_HI, HOP_LO, HOP_EYE),
+        "glow_burrower": (*_GS, MAGMA), "cliff_strider": (*_SS, _SH[0]), "ash_spitter": (*_AA, MAGMA),
+        "graphite_eater": (*_EG, EATER_EYE), "hollow_snail": (*_SC, _SB[0])}
 
 
 def eggs():

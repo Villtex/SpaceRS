@@ -343,5 +343,16 @@
   "block.spacers.carbon_engine": "Hochleistungstriebwerk",
   "item.spacers.carbon_fiber": "Kohlefaser",
   "item.spacers.heat_protection": "Hitzeschutz",
-  "item.spacers.space_suit.heat_protected": "Hitzegeschützt (bis %s °C)"
+  "item.spacers.space_suit.heat_protected": "Hitzegeschützt (bis %s °C)",
+  "entity.spacers.glow_burrower": "Glutgräber",
+  "item.spacers.glow_burrower_spawn_egg": "Glutgräber-Spawn-Ei",
+  "entity.spacers.cliff_strider": "Klippenschreiter",
+  "item.spacers.cliff_strider_spawn_egg": "Klippenschreiter-Spawn-Ei",
+  "entity.spacers.ash_spitter": "Aschespucker",
+  "item.spacers.ash_spitter_spawn_egg": "Aschespucker-Spawn-Ei",
+  "entity.spacers.graphite_eater": "Graphitfresser",
+  "item.spacers.graphite_eater_spawn_egg": "Graphitfresser-Spawn-Ei",
+  "entity.spacers.hollow_snail": "Muldenschnecke",
+  "item.spacers.hollow_snail_spawn_egg": "Muldenschnecke-Spawn-Ei",
+  "entity.spacers.ash_clump": "Ascheklumpen"
 }

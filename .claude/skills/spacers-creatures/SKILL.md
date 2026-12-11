@@ -96,3 +96,27 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Test mit Spieler:** im Vakuum stirbt er ohne Anzug (`effect give Dev minecraft:resistance infinite 4 true`,
   `regeneration infinite 5 true`). Positionen am Serverlog messen, der Headless-Client meldet verzögert. Ohne
   Blindheit-Bild: Spieler mitten im Sprung auf Kreativ schalten, dann landet der Springer ohne Treffer.
+
+## Merkur (Teil 13j): Muster und Prüfen am Server ohne Spieler
+
+- Muster `mob/MercuryMob`: Abtauchen und unter der Beute hervorbrechen (`Burrower`, Zustand `BURIED` wie `MarsMob.Worm`,
+  beim Treffer durch ein Lebewesen abtauchen – `source.getEntity()`, das Ziel setzt `HurtByTargetGoal` erst einen Tick
+  später), Anspringen von oben auf Spinnenbasis (`Strider extends Spider`, eigene Ziele statt der Spinnen-Ziele, die nur
+  im Dunkeln jagen; Sprung mit `Leap.speed`), Fernkampf mit Bogengeschoss (`Spitter` + `AshClump`, Wolke beim Aufprall),
+  Erz fressen mit sichtbarem Wachstum (`Eater`: Kristall-Bones per Animation `crystals_<n>` mit Skalierung 0,001/1 in
+  einem zweiten Controller, Rüstung als `AttributeModifier`, Zusatzbeute in `dropCustomDeathLoot`), Abbau-Ereignis in 26.3
+  `BreakBlockEvent` (nicht mehr `BlockEvent.BreakEvent`), Spielwirkung eines Tiers über `life/Heat` (`Snail.cools`).
+- Spawnregel „nachts, am Tag seltener“: `MercuryMob.spawn` (wie `PhobosMob.surfaceSpawn`, am Tag jeder 4. Versuch).
+- **Ziel ohne Spieler:** Zombie mit `{NoAI:1b,attributes:[{id:"minecraft:max_health",base:1000}],Health:1000f}`, dann
+  `damage <mob> 1 minecraft:mob_attack by <zombie>` → `HurtByTargetGoal` setzt ihn als Ziel. Prüfen mit
+  `execute in … as <mob> on target run data get entity @s Pos`. NoAI-Zombies bewegen sich nach einem Stoß nicht, aber
+  `Motion` zeigt den Stoß (z. B. `0.9d` nach oben). Spielerziele (`NearestAttackableTargetGoal<Player>`) gehen so nicht.
+- **forceload-Rand:** Ein Mob, der über den Rand der geladenen Chunks rutscht, hängt in der Luft und tickt nicht
+  (wirkt wie „KI läuft nicht“). Den geladenen Bereich ein Stück größer als die Plattform wählen.
+- Abläufe in Schritten ansehen: `tick freeze`, dann je Aufruf `tick step 5` und Werte lesen; ein Wert direkt nach
+  `tick sprint` im selben Aufruf ist noch alt.
+- Hitze testen: `time set 18000` (Merkur-Mittag), Schwein ohne Anzug, `Fire` lesen.
+- **Kleine Biome (Mulden, ein paar Blöcke breit):** Vanillas Spawner trifft sie praktisch nie (Tiere nur alle 400 Ticks,
+  Höhe zufällig; Chunk-Spawns prüfen das Biom an der Chunk-Ecke). Dann ein Feature setzen wie `world/HollowSnailFeature`
+  (`create(level.getLevel(), CHUNK_GENERATION)`, `finalizeSpawn`, `addFreshEntityWithPassengers`) plus Biom-Modifier.
+- Wut auf Spieler aus einem Ereignis: `setLastHurtByMob(player)` statt `setTarget` – sonst räumt kein Goal das Ziel auf.

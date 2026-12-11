@@ -101,6 +101,12 @@ public class SpaceRSClient {
             // Phobos and Deimos (Teil 13f): the boulder roller turns its whole body, the hopper its head
             e.registerEntityRenderer(Content.BOULDER_ROLLER.get(), ctx -> new LivelyRenderer<>(ctx, Content.BOULDER_ROLLER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.DUST_HOPPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.DUST_HOPPER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.GLOW_BURROWER.get(), ctx -> new LivelyRenderer<>(ctx, Content.GLOW_BURROWER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.CLIFF_STRIDER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLIFF_STRIDER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.ASH_SPITTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ASH_SPITTER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.GRAPHITE_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.GRAPHITE_EATER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.HOLLOW_SNAIL.get(), ctx -> new LivelyRenderer<>(ctx, Content.HOLLOW_SNAIL.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.ASH_CLUMP.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.2f, true));
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });

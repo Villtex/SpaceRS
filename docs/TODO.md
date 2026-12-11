@@ -400,3 +400,11 @@ Nach Thema; erledigte Punkte löschen.
 - Hochleistungstriebwerk ist ein JSON-Blockmodell (erbt die Form vom Titan-Modell, nur dunkle Texturen), kein GeckoLib-Modell: Maschinenstil für Schiffsblöcke gemeinsam in Teil 15b.
 - Texturen von Kohlefaser, Hitzeschutz und Triebwerk nur als Bild geprüft, nicht im Testclient.
 - Der Hitzeschutz gilt nur am Brustteil (`space_suit`); Helm, Hose und Stiefel brauchen nichts.
+
+## Merkur-Kreaturen (Teil 13j)
+
+- Glutgräber kühlt über die Nacht nicht ab (Textur glüht gleich stark); Hitzeflimmern nur als Rauch.
+- Klippenschreiter lauert nicht gezielt an Kanten von Steilstufen; er springt nur, wenn er zufällig höher steht.
+- Graphitfresser: Wut beim Abbau von Graphit-Erz (`BreakBlockEvent`) nicht mit echtem Spieler geprüft.
+- Merkur hat keine Höhlen; kommen welche, gilt die Spawnregel `MercuryMob.spawn` dort von selbst (dunkel).
+- Ton: nur Vanilla-Klänge (Gürteltier, Magmawürfel, Amethyst, Schleim).

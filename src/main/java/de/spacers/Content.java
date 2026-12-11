@@ -48,7 +48,9 @@ import net.minecraft.world.inventory.MenuType;
 import de.spacers.ship.Seat;
 import de.spacers.mob.Colossus;
 import de.spacers.mob.Core;
+import de.spacers.mob.AshClump;
 import de.spacers.mob.Ember;
+import de.spacers.mob.MercuryMob;
 import de.spacers.mob.DungeonMob;
 import de.spacers.mob.Shard;
 import de.spacers.world.BustBlock;
@@ -545,6 +547,18 @@ public final class Content {
     // Phobos and Deimos surface life (Teil 13f)
     public static final DeferredHolder<EntityType<?>, EntityType<PhobosMob.Roller>> BOULDER_ROLLER = mob("boulder_roller", PhobosMob.Roller::new, 1.6f, 1.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<PhobosMob.Hopper>> DUST_HOPPER = mob("dust_hopper", PhobosMob.Hopper::new, 0.9f, 1.3f);
+    // Mercury surface life (Teil 13j)
+    public static final DeferredHolder<EntityType<?>, EntityType<MercuryMob.Burrower>> GLOW_BURROWER = ENTITIES.register("glow_burrower",
+            id -> EntityType.Builder.of(MercuryMob.Burrower::new, MobCategory.MONSTER).sized(1.0f, 0.7f).fireImmune().clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<MercuryMob.Strider>> CLIFF_STRIDER = mob("cliff_strider", MercuryMob.Strider::new, 1.4f, 1.1f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MercuryMob.Spitter>> ASH_SPITTER = ENTITIES.register("ash_spitter",
+            id -> EntityType.Builder.of(MercuryMob.Spitter::new, MobCategory.MONSTER).sized(1.3f, 1.3f).fireImmune().clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<MercuryMob.Eater>> GRAPHITE_EATER = mob("graphite_eater", MercuryMob.Eater::new, 0.9f, 0.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<MercuryMob.Snail>> HOLLOW_SNAIL = ENTITIES.register("hollow_snail",
+            id -> EntityType.Builder.of(MercuryMob.Snail::new, MobCategory.CREATURE).sized(0.9f, 0.9f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -559,6 +573,9 @@ public final class Content {
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Shard>> SHARD = ENTITIES.register("shard",
             id -> EntityType.Builder.<Shard>of(Shard::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<AshClump>> ASH_CLUMP = ENTITIES.register("ash_clump",
+            id -> EntityType.Builder.<AshClump>of(AshClump::new, MobCategory.MISC).sized(0.4f, 0.4f).fireImmune().clientTrackingRange(6).updateInterval(5)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name, EntityType.EntityFactory<T> factory, float w, float h) {
@@ -580,6 +597,11 @@ public final class Content {
         egg("glow_moth", GLOW_MOTH);
         egg("boulder_roller", BOULDER_ROLLER);
         egg("dust_hopper", DUST_HOPPER);
+        egg("glow_burrower", GLOW_BURROWER);
+        egg("cliff_strider", CLIFF_STRIDER);
+        egg("ash_spitter", ASH_SPITTER);
+        egg("graphite_eater", GRAPHITE_EATER);
+        egg("hollow_snail", HOLLOW_SNAIL);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -588,6 +610,10 @@ public final class Content {
 
     private static <T extends Mob> void surfaceSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
         e.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::surfaceSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    private static <T extends Mob> void mercurySpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
+        e.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MercuryMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void egg(String mob, DeferredHolder<EntityType<?>, ? extends EntityType<?>> type) {
@@ -604,6 +630,7 @@ public final class Content {
         for (de.spacers.world.MercuryDensity f : de.spacers.world.MercuryDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
+        FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
@@ -672,6 +699,11 @@ public final class Content {
             e.put(COLOSSUS.get(), Colossus.attributes().build());
             e.put(BOULDER_ROLLER.get(), PhobosMob.Roller.attributes().build());
             e.put(DUST_HOPPER.get(), PhobosMob.Hopper.attributes().build());
+            e.put(GLOW_BURROWER.get(), MercuryMob.Burrower.attributes().build());
+            e.put(CLIFF_STRIDER.get(), MercuryMob.Strider.attributes().build());
+            e.put(ASH_SPITTER.get(), MercuryMob.Spitter.attributes().build());
+            e.put(GRAPHITE_EATER.get(), MercuryMob.Eater.attributes().build());
+            e.put(HOLLOW_SNAIL.get(), MercuryMob.Snail.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());
@@ -682,6 +714,11 @@ public final class Content {
             e.register(GLOW_MOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             surfaceSpawn(e, BOULDER_ROLLER.get());
             surfaceSpawn(e, DUST_HOPPER.get());
+            mercurySpawn(e, GLOW_BURROWER.get());
+            mercurySpawn(e, CLIFF_STRIDER.get());
+            mercurySpawn(e, ASH_SPITTER.get());
+            mercurySpawn(e, GRAPHITE_EATER.get());
+            e.register(HOLLOW_SNAIL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
