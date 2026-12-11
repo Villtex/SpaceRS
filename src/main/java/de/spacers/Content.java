@@ -222,6 +222,24 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BROWN));
     public static final DeferredBlock<DropExperienceBlock> CHONDRITE_ORE = BLOCKS.registerBlock("chondrite_ore",
             p -> new DropExperienceBlock(UniformInt.of(0, 2), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_ORE).mapColor(MapColor.COLOR_BROWN));
+    // mercury surface (docs/planeten/merkur.md, Teil 13h)
+    public static final DeferredBlock<ColoredFallingBlock> MERCURY_DUST = BLOCKS.registerBlock("mercury_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF5F5A55), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<Block> MERCURY_STONE = BLOCKS.registerSimpleBlock("mercury_stone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE));
+    public static final DeferredBlock<Block> MERCURY_COBBLESTONE = BLOCKS.registerSimpleBlock("mercury_cobblestone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).mapColor(MapColor.STONE));
+    public static final DeferredBlock<Block> MERCURY_BRICKS = BLOCKS.registerSimpleBlock("mercury_bricks",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.STONE));
+    public static final DeferredBlock<Block> GRAPHITE_STONE = BLOCKS.registerSimpleBlock("graphite_stone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<DropExperienceBlock> GRAPHITE_ORE = BLOCKS.registerBlock("graphite_ore",
+            p -> new DropExperienceBlock(UniformInt.of(0, 2), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_ORE).mapColor(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<ColoredFallingBlock> HOLLOW_DUST = BLOCKS.registerBlock("hollow_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFFC9D6E3), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.ICE));
+    public static final DeferredBlock<ColoredFallingBlock> BRIGHT_ASH = BLOCKS.registerBlock("bright_ash", p -> new ColoredFallingBlock(new ColorRGBA(0xFFC9A68A), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_WHITE));
+    public static final DeferredItem<Item> GRAPHITE = ITEMS.registerSimpleItem("graphite");
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
     public static final DeferredBlock<DustWebBlock> DUST_WEB = BLOCKS.registerBlock("dust_web", DustWebBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB).mapColor(MapColor.COLOR_ORANGE).noLootTable());
@@ -437,6 +455,14 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(PHOBOS_BLUE_DUST);
         ITEMS.registerSimpleBlockItem(PHOBOS_STONE);
         ITEMS.registerSimpleBlockItem(CHONDRITE_ORE);
+        ITEMS.registerSimpleBlockItem(MERCURY_DUST);
+        ITEMS.registerSimpleBlockItem(MERCURY_STONE);
+        ITEMS.registerSimpleBlockItem(MERCURY_COBBLESTONE);
+        ITEMS.registerSimpleBlockItem(MERCURY_BRICKS);
+        ITEMS.registerSimpleBlockItem(GRAPHITE_STONE);
+        ITEMS.registerSimpleBlockItem(GRAPHITE_ORE);
+        ITEMS.registerSimpleBlockItem(HOLLOW_DUST);
+        ITEMS.registerSimpleBlockItem(BRIGHT_ASH);
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -563,6 +589,7 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
         for (PhobosDensity f : PhobosDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.MercuryDensity f : de.spacers.world.MercuryDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);

@@ -48,6 +48,14 @@
     "spacers:phobos_dust",
     "spacers:phobos_blue_dust",
     "spacers:phobos_stone",
-    "spacers:chondrite_ore"
+    "spacers:chondrite_ore",
+    "spacers:mercury_dust",
+    "spacers:mercury_stone",
+    "spacers:mercury_cobblestone",
+    "spacers:mercury_bricks",
+    "spacers:graphite_stone",
+    "spacers:graphite_ore",
+    "spacers:hollow_dust",
+    "spacers:bright_ash"
   ]
 }

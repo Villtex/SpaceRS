@@ -389,3 +389,10 @@ Nach Thema; erledigte Punkte löschen.
 - Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
   infinite 4 true` und `regeneration infinite 5 true`.
 
+## Merkur-Gelände (Teil 13h)
+
+- Sonne nicht 2,5× vergrößert, Venus und Erde nicht als Punkte am Himmel (wie Mars/Phobos: Sonnengröße fehlt überall).
+- Keine Höhlen („wenige flache Höhlen“ im Steckbrief).
+- Mulden sind runde Gruben, nicht unregelmäßig; Strahlen nur bei mittleren Kratern (r ≤ 40).
+- Schiffe nehmen am Merkur-Tag keinen Hitzeschaden; Hitzeschutz für den Anzug erst in 13i.
+- Im Testclient nicht angesehen (nur Karten aus dem Höhenfeld und RCON).

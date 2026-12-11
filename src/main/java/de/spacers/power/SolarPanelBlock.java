@@ -61,7 +61,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
 
     /**
      * FE this tick: full at noon under open sky at Earth's distance from the sun, none at night (sky light minus
-     * darkening, like the daylight detector), falling with 1/d² further out (Mars: half) and in a dust storm.
+     * darkening, like the daylight detector), with 1/d² of the planet's distance (Mars: half, Mercury 6.25×) and less in a dust storm.
      */
     public static int output(Level level, BlockPos pos) {
         int sky = Math.max(0, level.getEffectiveSkyBrightness(pos.above()) - 4);
@@ -69,8 +69,15 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         double sun = 1;
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
-            double d = body.centre(CelestialBody.all(level), level.getGameTime()).length();
-            sun = Math.min(1, CelestialBody.Temperature.EARTH_DISTANCE * CelestialBody.Temperature.EARTH_DISTANCE / (d * d));
+            // a moon gets its planet's sunlight; closer in than Earth there is more (Mercury 6.25×, docs/planeten/merkur.md)
+            var all = CelestialBody.all(level);
+            for (int i = 0; i < 8; i++) {
+                CelestialBody up = body.parent().flatMap(all::getOptional).orElse(null);
+                if (up == null || up.parent().isEmpty()) break;
+                body = up;
+            }
+            double d = Math.max(body.distance(), 1);
+            sun = CelestialBody.Temperature.EARTH_DISTANCE * CelestialBody.Temperature.EARTH_DISTANCE / (d * d);
         }
         return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));
     }

@@ -2227,6 +2227,40 @@ def phobos():
     ore("chondrite_ore", "phobos_stone", ("151515", "262626", "a39a8a"), 45)
 
 
+def mercury():
+    """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
+    pale blue hollow dust, reddish-beige vent ash, the graphite item."""
+    rock("mercury_dust", "5f5a55", 6, 51, ("4d4844", "716b65"))
+    rock("mercury_stone", "8a8784", 8, 52, ("6f6c69", "a19e9a"))
+    rock("graphite_stone", "2e2e30", 5, 53, ("232325", "3c3c40", "4a4a50"))
+    rock("hollow_dust", "c9d6e3", 5, 54, ("b4c3d3", "e2ebf4"))
+    rock("bright_ash", "c9a68a", 6, 55, ("b38f73", "dbbda3"))
+    ore("graphite_ore", "graphite_stone", ("6e7078", "8c8f99", "50525a"), 56)
+    rnd = random.Random(57)
+    c = Tex()  # cobblestone: rounded stones with dark joints, rows offset (as mars_cobblestone)
+    c.im = Image.open(OUT / "block/mercury_stone.png").convert("RGBA")
+    for row in range(4):
+        y0, off = row * 8, (row % 2) * 5
+        c.rect(0, y0, S - 1, y0, "4a4846")
+        for k in range(4):
+            x = (k * 9 + off + rnd.randint(-1, 1)) % S
+            c.rect(x, y0, x, y0 + 7, "4a4846")
+            c.px((x + 1) % S, y0 + 1, "b3b0ac")
+    c.save("block/mercury_cobblestone")
+    b = Tex(fill="7c7976")  # bricks
+    for row in range(4):
+        y0, off = row * 8, (row % 2) * 8
+        b.rect(0, y0, S - 1, y0, "45433f").rect(0, y0 + 1, S - 1, y0 + 1, "96938f")
+        for k in range(2):
+            x = (k * 16 + off) % S
+            b.rect(x, y0, x, y0 + 7, "45433f")
+    b.save("block/mercury_bricks")
+    g = Tex(fill=None)  # graphite: dark, flat, metallic flakes
+    g.rect(9, 10, 22, 21, "3a3b40").rect(11, 8, 20, 23, "3a3b40").rect(11, 10, 19, 12, "8c8f99").rect(10, 13, 12, 16, "6e7078")
+    g.rect(13, 15, 21, 16, "50525a").rect(12, 19, 18, 20, "6e7078").rect(20, 18, 21, 21, "2a2b2f").px(12, 9, "c4c7d0")
+    g.save("item/graphite")
+
+
 def dust():
     """Mars dust storm (Teil 13b): white, soft-edged particle sprites (tinted in game), the dusty veil and streaks laid over
     the screen in a storm, and the oxygen candle."""
@@ -2792,6 +2826,7 @@ if __name__ == "__main__":
     core_items()
     mars()
     phobos()
+    mercury()
     dust()
     magma_chamber()
     planets()

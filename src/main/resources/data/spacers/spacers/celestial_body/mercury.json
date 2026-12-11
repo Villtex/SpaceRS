@@ -1,7 +1,18 @@
 {
+  "dimension": "spacers:mercury",
   "parent": "spacers:sun",
   "distance": 20000,
   "radius": 1000,
+  "atmosphere": 1030,
+  "gravity": 3.7,
+  "air_density": 0.0,
+  "space_boundary": 600,
+  "circumference": 50000,
+  "jump_height": 1.6,
+  "temperature": {
+    "day": 430,
+    "night": -180
+  },
   "period": 216000,
   "phase": 200,
   "color": "#9C9590"

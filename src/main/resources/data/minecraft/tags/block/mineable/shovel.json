@@ -8,6 +8,9 @@
     "spacers:oil_sand",
     "spacers:oil_soaked_dirt",
     "spacers:phobos_dust",
-    "spacers:phobos_blue_dust"
+    "spacers:phobos_blue_dust",
+    "spacers:mercury_dust",
+    "spacers:hollow_dust",
+    "spacers:bright_ash"
   ]
 }

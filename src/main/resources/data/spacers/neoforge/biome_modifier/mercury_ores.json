@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:mercury_dark"
+  ],
+  "features": [
+    "spacers:ore_graphite"
+  ],
+  "step": "underground_ores"
+}

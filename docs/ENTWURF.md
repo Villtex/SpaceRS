@@ -615,3 +615,11 @@ gebaut wird; korrigierbar.
   Dimensionstypen setzen das Monster-Spawnlicht auf 0, die Zeitleiste lässt nachts aber ≈ 4 Himmelslicht (15 × 0,2667),
   also spawnte im Freien nie etwas. Die Dimensionstypen bleiben unverändert (sie gelten auch für Mond und Mars). Der
   Steckbrief sagt „im Dunkeln“; das ist die Nacht, nicht Licht 0.
+- **Merkur-Gelände (11.12.2026, Teil 13h):** Die Nordebene und der Caloris-Boden sind aus dem vorhandenen
+  **Mare-Basalt** des Mondes (kein eigener Lavablock). Die Polkrater sind nie zugeschüttet (junge Krater, Kältefallen),
+  auch wo die Nordebene bis an den Pol reicht. Strahlen der jungen Krater sind Merkurgestein (heller als der Staub).
+  Graphit-Erz liegt nur im Graphitgestein an der Oberfläche (Platzierung nach Höhenkarte, wie Perchlorat). Noch keine
+  Höhlen. Das Item **Graphit** gibt es schon jetzt (Drop des Erzes); Kohlefaser und Triebwerk folgen in 13i.
+- **Solarstrom nach Planetenabstand (11.12.2026, Teil 13h):** Solarpanels rechnen mit dem Sonnenabstand des Planeten
+  (ein Mond mit dem seines Planeten) und ohne Deckel bei 1: Merkur 6,25×, Erde und Mond 1×, Mars und seine Monde 0,51×.
+  Vorher deckelte der Code bei 1 und nahm den schwankenden Abstand des Mondes.

@@ -330,5 +330,14 @@
   "gui.spacers.oxygen_total": "Total",
   "gui.spacers.suit_sealed": "Suit sealed",
   "gui.spacers.suit_open": "Suit open",
-  "hud.spacers.oxygen_low": "Oxygen low!"
+  "hud.spacers.oxygen_low": "Oxygen low!",
+  "block.spacers.mercury_dust": "Mercury Dust",
+  "block.spacers.mercury_stone": "Mercury Stone",
+  "block.spacers.mercury_cobblestone": "Mercury Cobblestone",
+  "block.spacers.mercury_bricks": "Mercury Bricks",
+  "block.spacers.graphite_stone": "Graphite Rock",
+  "block.spacers.graphite_ore": "Graphite Ore",
+  "block.spacers.hollow_dust": "Hollow Dust",
+  "block.spacers.bright_ash": "Bright Ash",
+  "item.spacers.graphite": "Graphite"
 }

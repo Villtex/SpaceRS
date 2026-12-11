@@ -330,5 +330,14 @@
   "gui.spacers.oxygen_total": "Gesamt",
   "gui.spacers.suit_sealed": "Anzug dicht",
   "gui.spacers.suit_open": "Anzug offen",
-  "hud.spacers.oxygen_low": "Sauerstoff knapp!"
+  "hud.spacers.oxygen_low": "Sauerstoff knapp!",
+  "block.spacers.mercury_dust": "Merkurstaub",
+  "block.spacers.mercury_stone": "Merkurgestein",
+  "block.spacers.mercury_cobblestone": "Merkur-Bruchstein",
+  "block.spacers.mercury_bricks": "Merkurziegel",
+  "block.spacers.graphite_stone": "Graphitgestein",
+  "block.spacers.graphite_ore": "Graphit-Erz",
+  "block.spacers.hollow_dust": "Muldenstaub",
+  "block.spacers.bright_ash": "Helle Asche",
+  "item.spacers.graphite": "Graphit"
 }

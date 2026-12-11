@@ -3,7 +3,7 @@ name: planet-datapack
 description: Beim Bauen eines landbaren Himmelskörpers von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper und Monde am Himmel), Wetter je Körper (Staubsturm: Nebel, Partikel, Wind, Ton), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13a, Mond und Mars)
+# Landbaren Himmelskörper bauen (Stand Teil 13h, Mond, Mars, Phobos/Deimos, Merkur)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -85,6 +85,11 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 `min_threshold`, `max_threshold`, `is_3d`). Gesteinsbänder (Schluchtwände, Polschichten): Folge aus
 `y_above y+dicke → andere`, `y_above y → Bandblock` je Band, per Skript erzeugt. Vanilla-Höhlen: Biom
 `"carvers": ["minecraft:cave"]` reicht (schnitzt auch eigene Blöcke).
+- **Jede Biom-Regel mit Rückfall abschließen** (`sequence` aus Schichtregel + `{"type":"minecraft:block",
+  "result_state": <Grundgestein>}`): sonst fällt ein Block unter der Biomschicht auf die letzte, allgemeine Staubregel
+  durch, wenn deren `add_surface_depth` tiefer reicht (Merkur: Staub unter dem Basalt).
+- Biome per RCON finden statt nach der Karte: die Karte im Scratchpad rechnet mit festem Salz, die Welt mit dem
+  Weltseed → `execute in spacers:<id> positioned x y z run locate biome spacers:<biom>`.
 - Erz nur an der Oberfläche (dünne Sandschicht): Platzierung `minecraft:heightmap` (`WORLD_SURFACE_WG`) statt
   `height_range`. Eigener Pol-Filter: `spacers:polar` mit `min_z`.
 
@@ -117,6 +122,9 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - Eigene Zeitleiste: `clock` `minecraft:overworld`, `period_ticks` 24000, `tracks` nur aus Vanilla `day.json` kopiert
   (`visual/sun_angle`, `star_angle`, `gameplay/sky_light_level`, `visual/sky_light_factor`, `sky_light_color`).
   **Keine `time_markers`**: je Uhr nur einmal erlaubt (Fehler „…wake_up_from_sleep was defined multiple times“).
+- **Andere Tageslänge** (Merkur 60 min, Teil 13h): `period_ticks` 72000 und alle Keyframe-`ticks` × 3; die Uhr bleibt
+  `minecraft:overworld`. Mittag dann bei Tick 18.000 (`time set 18000`). Temperatur (`life/Heat`) und Solarpanels
+  folgen von selbst (beide lesen die Himmelsverdunkelung).
 - Elternkörper am Himmel zeichnet `client/SystemRenderer.planetInSky` (fest 55° über Süd, 20°, Licht aus
   `camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial)`: Richtung (−sin a, cos a, 0)).
 
