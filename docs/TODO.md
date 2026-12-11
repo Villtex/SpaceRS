@@ -397,6 +397,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Graphit-Stufe (Teil 13i)
 
-- Hochleistungstriebwerk ist ein JSON-Blockmodell (Titan-Modell, dunkle Texturen), kein GeckoLib-Modell: Maschinenstil für Schiffsblöcke gemeinsam in Teil 15b.
+- Hochleistungstriebwerk ist ein JSON-Blockmodell (erbt die Form vom Titan-Modell, nur dunkle Texturen), kein GeckoLib-Modell: Maschinenstil für Schiffsblöcke gemeinsam in Teil 15b.
 - Texturen von Kohlefaser, Hitzeschutz und Triebwerk nur als Bild geprüft, nicht im Testclient.
 - Der Hitzeschutz gilt nur am Brustteil (`space_suit`); Helm, Hose und Stiefel brauchen nichts.
