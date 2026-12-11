@@ -217,7 +217,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Weltraumgrenze 600, Weltgrenze 50.000), Tag 60 Minuten, Himmel (Sonne 2,5×), Blöcke (Merkurstaub, -gestein,
     Graphitgestein, Graphit-Erz, Muldenstaub, helle Asche), Höhenfeld in Java mit JUnit (Ebenen, Nordebene mit
     Geisterkratern, Caloris mit Gräben, wirres Gelände, Steilstufen, Gipfelringe, Mulden, Schlote, Polkrater mit Eis).
-  - **13i Graphit-Stufe und Hitzeschutz:** Graphit → Kohlefaser → Hochleistungstriebwerk; Hitzeschutz für den Anzug
+  - **13i Graphit-Stufe und Hitzeschutz** (Auftrag `docs/auftraege/teil13i-graphit-hitzeschutz.md`): Graphit → Kohlefaser → Hochleistungstriebwerk; Hitzeschutz für den Anzug
     aus dem Magmakern (Grenze 500 °C).
   - **13j Merkur-Kreaturen:** Entwurf `docs/planeten/merkur-kreaturen.md` (2–3 Arten) freigeben lassen, dann bauen.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
