@@ -1,0 +1,6 @@
+{
+  "type": "spacers:ice_station",
+  "biomes": "#spacers:has_structure/ice_station",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

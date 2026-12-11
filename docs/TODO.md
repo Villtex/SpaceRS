@@ -398,8 +398,14 @@ Nach Thema; erledigte Punkte löschen.
 - Planetenpunkte zeigen keine Phase und keine Helligkeit nach Abstand; auf dem Mars stehen jetzt Erde und Venus am Himmel.
 - Im Testclient angesehen (11.12.2026): Mulden, Höhlen, Sonne, Hitzeschutz-Items, Hochleistungstriebwerk
   ([Mulden](bilder/merkur-mulden.png), [Höhle](bilder/merkur-hoehle.png), [Sonne](bilder/merkur-sonne.png)).
-- Entwurfsfrage: Die Hitze gilt überall gleich, auch tief in Höhlen und im Schatten (`Heat.temperature` hängt nur an
-  der Tageszeit). Echt wären Höhlen und Kraterschatten kühl, dann wären Höhlen ein Zufluchtsort am Merkur-Tag.
+- Erledigt 11.12.2026: Höhlen und Schatten haben das Mittel aus Tag und Nacht (`Heat.temperature`, ENTWURF 12).
+
+## Eisstation (Teil 13k)
+
+- Förderarm nur in 4 Richtungen (Achsen), nicht 8; Modul bleibt ein Quader (muss dicht sein), gebrochen sind Turm und Flügel.
+- Polkrater sind oft kleiner als die Station: sie steht dann eher neben als in einem Krater.
+- Häufigkeit nur über `locate` von drei Punkten geschätzt (nach 64/30 gemessen, dann auf 56/28 gesenkt, nicht neu gemessen).
+- Glutgräber aus dem Spawner im Eisschacht nicht im Kampf beobachtet.
 
 ## Graphit-Stufe (Teil 13i)
 

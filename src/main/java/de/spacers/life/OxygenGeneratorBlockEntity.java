@@ -17,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
@@ -124,10 +125,11 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
         return seen;
     }
 
-    /** Full collision blocks keep air in, and stairs and glass panes too (user's wish), whole block positions each. */
+    /** Full collision blocks keep air in, and stairs, glass panes (user's wish) and closed doors (airlocks), whole block positions each. */
     static boolean seals(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS) || state.is(Tags.BlockItems.GLASS_PANES.block());
+        return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS) || state.is(Tags.BlockItems.GLASS_PANES.block())
+                || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN);
     }
 
     /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */

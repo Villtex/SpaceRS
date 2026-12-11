@@ -223,7 +223,14 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   - **Merkur-Nachtrag (erledigt 11.12.2026):** Sonne nach Abstand vergrößert (Merkur 2,5×), Venus und Erde als Punkte,
     flache Höhlen (Vanilla-Carver), unregelmäßige Mulden, Rundgang im Testclient.
   - **13k Eisstation:** Entwurf `docs/planeten/merkur-station.md` **freigegeben 11.12.2026** (mehrere je 3.000², Glutgräber-Spawner);
-    Bau als Auftrag `docs/auftraege/teil13k-eisstation.md` (Sonnet, Aufwand hoch). **Offen.**
+    **Erledigt (11.12.2026, Opus statt Sonnet auf Wunsch des Nutzers):** `world/IceStation` (Structure, sucht den steilsten
+    Anstieg aus einem Polkrater-Boden), Plan `world/IceStationLayout` (JUnit: 2 Kisten, 1 Spawner, ein Licht, Modul dicht,
+    Steg ≤ 1 Block je Schritt), Beute `chests/ice_station_supplies|tools`, `random_spread` 56/28 Chunks. Am Server: `locate`
+    findet von drei Punkten Stationen in 1.500–2.000 Blöcken; Kisten mit `LootTable`, Spawner `spacers:glow_burrower`;
+    Erzeuger mit Strom → Schwein im Modul nach 30 s mit voller Luft und Gesundheit, draußen tot. Geschlossene Türen
+    dichten jetzt ab (Luftschleuse). Am Client: [Übersicht](bilder/teil13k-eisstation.png),
+    [im Krater](bilder/teil13k-eisstation-krater.png), [innen, +125 °C im Schatten](bilder/teil13k-eisstation-innen.png).
+    Dazu: Höhlen und Schatten haben das Mittel aus Tag- und Nachttemperatur (ENTWURF 12).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

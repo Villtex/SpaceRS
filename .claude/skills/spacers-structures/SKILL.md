@@ -84,6 +84,16 @@ Ein Ort, keine Wiederholung, kein Struktur-Block: ein **Feature**, das nur den T
 - Prüfen: Rechnung `kind(dx, y, dz, boden, oben)` mit JUnit (Hülle dicht: keine Luft neben `NONE`; Rampe ablaufen),
   am Server Stichproben mit `execute in <dim> if block …`. Stichproben nicht genau auf den Rand legen.
 
+## Bauwerk am Hang (Eisstation, Teil 13k)
+
+- `findGenerationPoint` sucht im Raster (±24, Schritt 6) mit `ctx.randomState().sampleBlockValueUncached(<Höhe>, x, 0, z)`
+  den steilsten Anstieg über 18 Blöcke in 4 Achsrichtungen, nur von Punkten im gewünschten Biom (Region-Dichtefunktion).
+  Exakte Höhen der zwei Enden mit `getBaseHeight`; der Plan bekommt nur den Höhenunterschied (`rise`).
+- Plan in lokalen Achsen (u bergauf, v quer), Bauteil dreht mit `Direction up`/`up.getClockWise()` (Umkehrung = Transponierte).
+- Stelzen/Fundament: im Writer von der Zelle nach unten füllen, solange `canBeReplaced()` (≤ 24 Blöcke).
+- Dichte Räume: geschlossene Türen dichten ab; JUnit prüft, dass Innenluft nur an Wand/Tür/Möbel grenzt; am Server mit
+  Strom im Erzeuger (`data merge block … {energy:100000}`) und einem Schwein innen und außen.
+
 ## Platzierung
 
 - `random_spread`: Abstand nach Biom-Anteil wählen (nur Startpunkte im passenden Biom werden gebaut: bei 30 % Mare

@@ -314,7 +314,7 @@ public final class ShipHud {
                 g.text(font, warn, (g.guiWidth() - font.width(warn)) / 2, g.guiHeight() / 2 + 20, RED, true);
             }
         }
-        Double temp = Heat.temperature(mc.level, mc.player.position());
+        Double temp = Heat.temperature(mc.level, mc.player.getEyePosition());
         if (temp != null) {
             boolean ok = Heat.bearable(temp, mc.player);
             String value = String.format("%+.0f °C", temp);

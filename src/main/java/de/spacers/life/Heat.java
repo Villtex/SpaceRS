@@ -6,6 +6,7 @@ import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.mob.MercuryMob;
 import de.spacers.ship.CelestialBody;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -32,10 +33,17 @@ public final class Heat {
 
     private Heat() {}
 
-    /** °C at {@code pos}; {@code null} where SpaceRS sets none (Overworld and other vanilla dimensions). */
+    /**
+     * °C at {@code pos} (eye height); {@code null} where SpaceRS sets none (Overworld and other vanilla dimensions). Without
+     * open sky above (caves, shade) a body stays at the mean of day and night, whatever the hour: Mercury 125 °C, which a
+     * plain suit holds.
+     */
     public static @Nullable Double temperature(Level level, Vec3 pos) {
         CelestialBody body = CelestialBody.of(level);
-        if (body != null) return body.temperature().map(t -> t.at(daylight(level))).orElse(null);
+        if (body != null) {
+            double light = level.canSeeSky(BlockPos.containing(pos)) ? daylight(level) : 0.5;
+            return body.temperature().map(t -> t.at(light)).orElse(null);
+        }
         if (level.dimension() != CelestialBody.SYSTEM) return null;
         Registry<CelestialBody> bodies = CelestialBody.all(level);
         return bodies.getOptional(SUN).map(sun -> CelestialBody.Temperature.space(sun.centre(bodies, level.getGameTime()).distance(pos.x, pos.y, pos.z))).orElse(null);
@@ -59,7 +67,7 @@ public final class Heat {
         // vacuum creatures (tag can_breathe_under_water, Air.onBreathe) stand any temperature too
         if (!(living.level() instanceof ServerLevel level) || living.canBreatheUnderwater()
                 || living instanceof Player p && p.getAbilities().invulnerable) return;
-        Double t = temperature(level, living.position());
+        Double t = temperature(level, living.getEyePosition());
         if (t == null || bearable(t, living)
                 || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition())) return;
         if (t > 0 && MercuryMob.Snail.cools(level, living.position())) return; // in the shade of a hollow snail's shell

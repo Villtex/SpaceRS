@@ -639,3 +639,9 @@ gebaut wird; korrigierbar.
   Muldenschnecken setzt ein Weltgenerierungs-Feature (`spacers:hollow_snails`, 1–2 Tiere auf Muldenstaub, etwa jede
   zweite Mulde) zusätzlich zum Biom-Eintrag; Vanillas Spawner allein reicht nicht: Er wählt die Höhe zufällig und prüft Tierspawns nur alle 400 Ticks, so trifft er
   die kleinen Mulden praktisch nie. Die Schnecken despawnen nicht.
+- **11.12.2026 – Kühle Höhlen und Schatten (Nutzer: „Höhlen und Schatten sollen kühl sein“):** Ohne offenen Himmel
+  über den Augen (`Level.canSeeSky`) gilt auf jedem Körper das Mittel aus Tag- und Nachttemperatur, zu jeder Uhrzeit:
+  Merkur 125 °C (der normale Anzug reicht), Mond −25 °C, Mars −45 °C. Schon ein Block über dem Kopf ist Schatten.
+- **11.12.2026 – Eisstation (Teil 13k):** Geschlossene Türen dichten Räume ab (`OxygenGeneratorBlockEntity.seals`), sonst
+  wäre keine Luftschleuse möglich. Der Förderarm folgt dem steilsten Anstieg in einer der 4 Achsrichtungen (Türen,
+  Betten, Knöpfe brauchen Achsen); Modulboden höchstens 12 Blöcke über dem Schacht, darüber steckt es im Hang.

@@ -64,3 +64,6 @@ zum freigelegten Eis, zwei Kisten, ein **Glutgräber-Spawner** im Förderschacht
 
 ## Commit
 `Teil 13k: Verlassene Eisstation in den Polkratern des Merkurs`; auf `main` pushen (CLAUDE.md, „Branches“).
+
+## Ergebnis (11.12.2026, von Opus selbst gebaut)
+Siehe `docs/PLAN.md`, Merkur, 13k. Abweichungen: 4 statt 8 Richtungen; Häufigkeit `random_spread` 56/28.

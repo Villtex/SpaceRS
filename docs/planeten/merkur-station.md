@@ -1,6 +1,6 @@
 # Entwurf: Verlassene Eisstation (Merkur, Polkrater)
 
-Status: **freigegeben** (Nutzer, 11.12.2026: Frage 1 A – mehrere, Frage 2 B – Glutgräber-Spawner). Idee aus dem Steckbrief `merkur.md`, Zeile „Bauwerke“.
+Status: **gebaut** (Teil 13k, 11.12.2026), **freigegeben** (Nutzer, 11.12.2026: Frage 1 A – mehrere, Frage 2 B – Glutgräber-Spawner). Idee aus dem Steckbrief `merkur.md`, Zeile „Bauwerke“.
 
 Eine Bergbaustation, die das Eis in einem Polkrater abbaute und verlassen wurde. Sie ist der Ort, an dem man auf dem
 Merkur **tanken und überleben** lernt: Eis → Wasser, ein dichter Raum mit Sauerstofferzeuger, Schatten vor der Sonne.
