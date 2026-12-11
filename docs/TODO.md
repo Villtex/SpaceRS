@@ -13,7 +13,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Gelände liegen kann (gehört dann zum Kasten des Schiffs). Beim Dimensionswechsel wird der ganze Kasten kopiert
   (Gelände verschwindet), beim Zusammensetzen noch nicht. Werft-Chunks leer erzeugen oder Kasten vorher leeren.
 - Flood-Fill nimmt alles Zusammenhängende außer Luft, Flüssigkeiten und Unzerstörbarem: ein Floß auf dem Boden
-  zieht Gelände mit (bricht bei 20.000 Blöcken ab). Später Bauregel (z. B. Rumpf-Block, Werkzeug) überlegen.
+  zieht Gelände mit (bricht bei 20.000 Blöcken ab). Nutzer (17a): natürliche Blöcke ausnehmen → Paket 17b.
 
 ## Darstellung und Übertragung (Teil 2)
 
@@ -157,8 +157,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 ## Mond (Teil 10)
 
 - Mare sind an der Oberfläche nicht dunkler: wie im Steckbrief liegt überall Regolith oben, der Mare-Basalt erst
-  darunter. Wenn die Maria von oben dunkel wirken sollen: dunkler Mare-Regolith oder Basalt an der Oberfläche – Nutzer
-  fragen (ändert den freigegebenen Steckbrief).
+  darunter. Nutzer (17a): Maria dunkel, dunkler Mare-Regolith oben (Steckbrief angepasst) → Paket 17o.
 - Krater sind reine Höhenform (keine Auswurfstrahlen, keine Blöcke anderer Art); ein großer Krater kann im Mare liegen.
 - Polgebiet (|z| > 7.500) hat keine eigene Form; Mondeis in Polkratern mit den Rohstoffen (Teil 12).
 - Wasser verdampft über das Vanilla-Attribut `water_evaporates`; nicht im Spiel geprüft.
@@ -178,7 +177,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 ## Sauerstoff und Anzug (Teil 11a)
 
 - Dicht = volle Kollisionsblöcke, Treppen (`#minecraft:stairs`) und Glasscheiben (`#c:glass_panes`), je ganze
-  Blockposition. Türen, Falltüren, Halbstufen und Gitter lassen Luft durch; Luftschleusen erst mit dicht schließenden Türen.
+  Blockposition. Türen, Falltüren, Halbstufen und Gitter lassen Luft durch; Luftschleusen erst mit dicht schließenden Türen (dichte Tür → Paket 17p).
 - Der Raum wird jede Sekunde neu gesucht (≤ 2.000 Blöcke je Erzeuger); viele Erzeuger in großen Basen kosten mehr –
   dann nur bei Blockänderungen neu suchen. Zwei Erzeuger im selben Raum rechnen doppelt.
 - Ein Raum, der nach einem Leck noch Luft „hat“, verliert sie sofort (kein langsames Entweichen, kein Sog).
@@ -198,14 +197,14 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 ## Temperatur und Wiedereintritt (Teil 11b)
 
 - Wiedereintritt ist nicht gespeichert (Neustart mitten im Glühen beendet ihn); er wirkt nur auf Blöcke, nicht auf
-  Mitfahrer an der Front.
+  Mitfahrer an der Front (Nutzer 17a: Mitfahrer bleiben verschont; Speichern → Paket 17q).
 - Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
 - Hitzeschild-Multiblock: Kosten hängen nicht von der Luftdichte ab (Mars kostet so viel wie die Erde); die
-  Steuerung zeigt nur Energie, kein Menü. Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz).
+  Steuerung zeigt nur Energie, kein Menü. Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz). Beides → Paket 17q.
 - Der Testflug mit Spieler an Bord (Drift 3 Blöcke/Tick hinauf, dann in die Erde) nahm den Spieler beim Wechsel in den
   Systemraum und zurück nicht mit; bei Drift 1 (Teil 11b) ging es. Ursache nicht untersucht.
-- Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage); Wetter ändert sie nicht.
-- Kein besserer Anzug für Merkur/Venus (> 150 °C), kein Heizen/Kühlen außer dichten Räumen.
+- Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage) → Paket 17q; Wetter ändert sie nicht (Nutzer: bleibt so).
+- Kein besserer Anzug für Merkur/Venus (> 150 °C) → Paket 17q (Anzug-Upgrade mit Magmakern); kein Heizen/Kühlen außer dichten Räumen.
 - Der dichte Raum schützt vor Temperatur nur im RCON-ungeprüften Weg über `inSealedRoom` (wie beim Atmen).
 
 ## Grundkette (Teil 12a)
@@ -220,28 +219,27 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Mondrohstoffe, Titan, Strom (Teil 12c)
 
-- Helium-3 hat noch keine Verwendung (Fusion später; Beute in 12b).
-- Mondeis → Wasser nur per Rezept mit Eimer; keine Schmelzmaschine, kein Mondeis direkt in den Wasseranschluss.
+- Helium-3 hat noch keine Verwendung (Nutzer 17a: später in Maschinen; Beute in 12b).
 - Kabel sucht das Netz bei jedem Einspeisen neu (≤ 512 Kabel); bei vielen Panels an langen Kabeln je Netz zwischenspeichern.
   Kabel-Arme verbinden sich nur optisch beim Setzen/Nachbaränderung; ein Elektrolyseur, der erst später vollständig
   wird, zeigt am Energieanschluss keinen Arm (Strom fließt trotzdem). Kabel-Modell ist schlicht (Teil 15).
 - Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
 - JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
 - Mondeis-Platzierung nutzt den festen Polwert des Mondes (|z| > 7.500), nicht den Körper.
-- Kein Titanblock, keine Titanwerkzeuge/-rüstung.
+- Kein Titanblock (→ Paket 17p); Titanwerkzeuge/-rüstung will der Nutzer nicht (17a).
 
 ## Monddungeon (Teil 12b)
 
 - Kern: Die Geschosse der Trabanten stoßen Spieler in Mondschwerkraft weit weg (bis an die Kuppelwand); prüfen, ob das
-  im echten Kampf zu stark ist (Rückstoß des `Shard` ggf. abschwächen).
-- Kern: Die dunklen Platten sind ohne Nachtsicht kaum zu sehen, nur die leuchtenden Fugen (gewollt? Nutzer fragen).
+  im echten Kampf zu stark ist (Rückstoß des `Shard` ggf. abschwächen) → im Spieltest 17m bewerten (Nutzer 17a).
+- Kern: Die dunklen Platten sind ohne Nachtsicht kaum zu sehen, nur die leuchtenden Fugen; Nutzer (17a): heller → Paket 17o.
 - Kern: Phasenwechsel und Sieg nur mit Befehlen geprüft (Leben gesetzt, `damage … by Dev`); ein ganzer Kampf mit
   dem Schwert von 300 bis 0 steht aus (Balance: Dauer, Schaden der Splitter, Sog-Stärke).
-- Mondkern hat noch keine Verwendung (Schwerkraftgenerator, Teil 14).
+- Mondkern hat noch keine Verwendung; Nutzer (17a): wird Zutat des Sprungantriebs, sobald dieser ein Rezept bekommt.
 - Räume sind achsparallel; läuft eine Röhre schräg hinein, ist die Öffnung etwas unregelmäßig.
 - Staubgeist zieht nur den Sauerstoff des Anzugs ab, nicht den der Flaschen im Inventar.
 - Irrlicht schwebt über dem Boden, hält aber keinen Abstand nach hinten (Vanillas `RangedAttackGoal` bleibt in Reichweite stehen).
-- Basaltwächter tötet einen Spieler im vollen Raumanzug in drei Schlägen (8 Schaden laut Entwurf, Anzug schützt wenig); vom Nutzer zurückgestellt (04.12.2026).
+- Basaltwächter tötet einen Spieler im vollen Raumanzug in drei Schlägen (8 Schaden laut Entwurf, Anzug schützt wenig); vom Nutzer zurückgestellt (04.12.2026, erneut 11.12.2026).
 - Ein Dungeon unter einem großen Krater: die Kuppel hält 7 Blöcke Abstand zur Oberfläche über ihrer Mitte, nicht am Rand.
 - Die drei Versuche nahe am Nullpunkt (`lava_tube_first`) können auf einem Seed ohne Mare in 1.350 Blöcken leer
   ausgehen; dann ist der nächste Dungeon der aus `random_spread`.
@@ -267,7 +265,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   eine Textur mit Maske und einen eigenen Renderer (`getRenderType` plus `AutoGlowingGeoLayer#getTextureResource`).
 - Koloss: ganzer Kampf im Überleben ohne Befehle nicht durchgespielt (Phasen am Testclient per `data merge` gesetzt);
   Balance (300 Leben, Fontänen 8 Schaden, Stampfen 5) offen.
-- Magmakern ist nur ein Item; sein Rezept kommt mit einem späteren Körper (wie beim Olivin). Phobos/Deimos bringen
+- Magmakern ist nur ein Item; Nutzer (17a): Zutat des Hitzeschutz-Upgrades für den Anzug → Paket 17q. Phobos/Deimos bringen
   keine neue Stufe (Nutzer, 09.12.2026).
 - Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
   `swingForAttack` beim Angriff schnappen nicht.
@@ -277,7 +275,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Die Ankunftszeit lässt die Bahnbewegung des Ziels weg (`shortcut:` in `ShipHud.course`); für den Autopilot (14b)
   mitrechnen, falls Ankunftszeiten springen.
 - Der Navigationscomputer verbrennt beim Wiedereintritt ohne Hitzeschild wie jeder andere Block; dann ist das Ziel weg.
-  Gewollt, aber für Spieler überraschend – eventuell Hinweis im HUD oder Ziel im Schiff statt im Block speichern.
+  Nutzer (17a): bleibt so, HUD-Hinweis bei Verlust → Paket 17n.
 - Kein Weg für Trichter oder Computer (CC:Tweaked ist abgewählt), das Ziel nur über den Bildschirm.
 
 
@@ -299,8 +297,8 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Sprungantrieb (Teil 14c)
 
-- Sprungantrieb und Sprungkristall haben noch kein Rezept (Wunsch des Nutzers: vorerst ohne); Herkunft des Kristalls
-  festlegen (Teil 15 oder später).
+- Sprungantrieb und Sprungkristall haben noch kein Rezept (Nutzer, erneut 11.12.2026: vorerst ohne); der Antrieb
+  braucht dann einen Mondkern.
 - Kein Aufladen, keine Effekte am Antrieb (Partikel, Leuchten bei voller Ladung); nur Abblende und Ton.
 - Ladestand nur in der HUD-Zeile (als Pilot) oder per `data get`; Jade/Tooltip zeigen ihn nicht.
 - Unter 50 Blöcken vor dem Haltepunkt wird nicht gesprungen („schon am Ziel“); darüber kostet jeder Sprung
@@ -317,9 +315,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   24 Stützstellen.
 - Seismik-Station: vermisst nur geladene Chunks, die Messung wird nicht gespeichert (nach dem Neuladen von vorn);
   zählt nur Rohöl-Quellblöcke, kein Ölsand.
-- Ölfeldkarte vom Kartografen nur in Stufe 2, zufällig unter den Angeboten (wie die anderen Karten), kein
-  Handwerksrezept.
-- Ölteppich hat kein Item und lässt sich nicht abschöpfen.
 
 ## Kompatibilität und Release (Teil 15a, 07.12.2026)
 
@@ -335,8 +330,8 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Werftportal (Teil 15c)
 
-- Zerlegen im Überleben gibt es weiter nicht (nur `/spacers ship disassemble`). Naheliegend: Schiff landet zwischen
-  den Schienen, das Portal zerlegt es. Erst mit dem Nutzer klären.
+- Zerlegen im Überleben gibt es weiter nicht (nur `/spacers ship disassemble`); Nutzer (17a): das Portal zerlegt ein
+  Schiff zwischen den Schienen → Paket 17r.
 - Der Teleskoparm sucht nur die Spalte genau unter dem Brenner ab (Client); zwischen zwei Blöcken fährt er kurz durch
   bis zum nächsten tieferen Block.
 - Licht der ganzen Brücke aus einem Punkt unter der Brückenmitte; Brücke und Fahrwerke haben keine Kollision.
@@ -370,11 +365,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   `docs/ENTWURF.md`, Abschnitt 12. Mond und Mars haben dieselbe Zeitleiste und dasselbe Licht 0; falls dort einmal
   Oberflächen-Monster hinzukommen, gilt dasselbe Problem.
 - Dichte: Auf Phobos füllen Springer (Gewicht 100, Gruppen 2–3) und Roller nach 2.000 Ticks Nacht das ganze
-  Monster-Limit (61 Springer, 10 Roller in der Nähe des Spielers). Wenn das zu viel ist: Gewichte oder Gruppengröße in
-  den Biomen senken.
-- Springer-Bogen: bei 1/20 g steigt der Sprung nur ≈ 2,2 Blöcke und dauert ≈ 3,3 s für 12 Blöcke (Abstoßgeschwindigkeit
-  0,16, `PhobosMob.Hopper.launch`). Wirkt eher wie ein langer Segelflug als ein hoher Bogen; höher ginge mit größerem
-  Wert, dann dauert der Flug länger. Entwurfsfrage.
+  Monster-Limit (61 Springer, 10 Roller in der Nähe des Spielers). Nutzer (17a): deutlich senken → Paket 17n.
 - Nicht geprüft: Deimos (gleiche Spawnregel, nur Phobos per `tick sprint` getestet), Pfeile am geschlossenen Roller
   (Prall, halber Nahkampfschaden), Geräusche (kein Audiogerät, Vanilla-Klänge als Platzhalter), mehrere Spieler.
 - Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
@@ -415,14 +406,14 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Triebwerk folgt dem Schiff, Umgebung/Musik auf Mond und Mars im Spiel anhören).
 - Steuerstände, die vor 15b gesetzt wurden, haben keine Block-Entity und zeigen die Kugel erst nach neuem Setzen.
 - Masse des Treibstoffs zählt nicht zur Schiffsmasse; Eisenhüllen sind absichtlich schwer (320 t heben mit 4
-  Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht.
+  Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht (Titan-Hüllenplatte → Paket 17p).
 - Bosskämpfe nur gerechnet, nicht im Überleben gespielt (braucht einen Spieler am echten Client): mit Diamantschwert
   und Raumanzug je 2–3 min. Der Koloss-Schlag (12) trifft im Anzug (7 Rüstung) mit ~11, zwei Schläge töten auf
   „Normal“ – gleiche Ursache wie beim Basaltwächter (Anzug schützt wenig, vom Nutzer zurückgestellt).
 
 ## Tellur und Schwefel (Teil 13n)
 
-- Schwefelsäure verbessert Akkus (Steckbrief Venus, Entscheidung 5A) – eigener Teil, Entwurf mit Nutzer.
+- Schwefelsäure verbessert Akkus (Steckbrief Venus, Entscheidung 5A) – eigener Teil, Entwurf mit Nutzer; Nutzer (17a): später.
 
 ## Venus-Kreaturen (Teil 13o)
 
@@ -432,7 +423,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 ## Venus-Kreaturen (Teil 13p)
 
 - Rissbrut: Wer auf einer Kuppel bleibt und jeden Schwarm erlegt, bekommt etwa alle 8 s einen neuen (Feuerstein und
-  Kieselgestein ohne Ende). Falls das stört: Abklingzeit je Spieler.
+  Kieselgestein ohne Ende). Nutzer (17a): Abklingzeit je Spieler → Paket 17n.
 - Reiffresser: Panzer wächst wie beim Graphitfresser bis Stufe 3 (+6 Rüstung), daher höchstens 1 + 3 Tellur; ohne
   sichtbare Stufen am Modell (fester Kristallkamm).
 - Nicht geprüft: Pfeil eines echten Spielers gegen den Reiffresser (nur beschworener Pfeil), Ätzbiss gegen die Rüstung

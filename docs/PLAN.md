@@ -299,21 +299,22 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
 Geteilt am 11.12.2026. Jedes Paket nimmt Punkte aus `docs/TODO.md` (Angabe: TODO-Abschnitt → Stichwort), passt in
 eine Session und wird wie ein Teil gestartet („Starte Teil 17c“). Erledigte Punkte in `docs/TODO.md` löschen. Was in
 keinem Paket steht, ist eine bekannte Grenze (z. B. Kreiselterm, Hitbox auf gekipptem Deck, Iris-Interna) und bleibt
-liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust; 17m, wann immer der Nutzer spielen kann.
+liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust (17n–17r aus 17a dazu); 17m, wann immer der Nutzer spielen kann.
 
-- **17a Entscheidungen mit dem Nutzer** (kein Code, nur Fragen; Ergebnisse als neue Pakete oder in Steckbriefe):
-  Mond → dunkle Maria an der Oberfläche?; Monddungeon → Kern-Rückstoß, dunkle Platten gewollt?; Basaltwächter/Feinschliff →
-  Anzug schützt wenig (zurückgestellt); Phobos-Gegner → Springer-Bogen, Dichte; Teil 13p → Rissbrut-Abklingzeit;
-  Werftportal → Zerlegen im Überleben; Sprungantrieb → Rezept und Herkunft des Kristalls; Verwendung von Helium-3,
-  Mondkern, Magmakern; Tellur → Schwefelsäure-Akkus (eigener Teil); Teil 11b → besserer Anzug für Merkur/Venus,
-  Hitzeschild nach Luftdichte und Teilschutz, Wiedereintritt auf Mitfahrer, Temperatur in Höhlen/Wetter;
-  Teil 12c → Titanblock/-werkzeuge, Mondeis-Schmelzer; Teil 1 → Bauregel für den Flood-Fill; Teil 11a → dichte Türen
-  (Luftschleuse); Feinschliff → leichte Hüllenplatten; Navigationscomputer → Ziel im Schiff statt im Block;
-  Ölkette → Ölteppich abschöpfen, Ölfeldkarte per Rezept. Opus, Aufwand niedrig.
+- **17a Entscheidungen mit dem Nutzer** – erledigt (11.12.2026), Ergebnisse unten als Pakete 17n–17r, in 17b, 17l, 17m
+  und in `docs/TODO.md`. Kurz: Maria dunkel, Kern-Arena heller, Kern-Rückstoß erst im Spieltest (17m), Anzug weiter
+  zurückgestellt; Springer-Bogen bleibt, Phobos-Dichte deutlich senken, Rissbrut-Abklingzeit je Spieler; Werftportal
+  zerlegt im Überleben; Sprungantrieb/-kristall weiter ohne Rezept, Mondkern wird später Zutat des Antriebs;
+  Helium-3 später für Maschinen; Magmakern für ein Hitzeschutz-Upgrade des Anzugs; Säure-Akkus später; Hitzeschild
+  mit Kosten nach Luftdichte, Teilschutz und gespeichertem Wiedereintritt (Mitfahrer an der Front: nein); Höhlen dämpfen
+  die Temperatur (Wetter nicht); nur Titanblock (keine Werkzeuge); kein Mondeis-Schmelzer; Flood-Fill ohne natürliche
+  Blöcke; dichte Tür (Luftschleuse); leichte Titan-Hüllenplatte; Navigationscomputer bleibt, HUD warnt bei Verlust;
+  Ölteppich und Ölfeldkarte bleiben, wie sie sind.
 - **17b Schiff wächst über `min..max`** (Server): Teil 2 → Werft-Blöcke außerhalb `min..max`; Teil 5 → Blöcke außerhalb
   zählen nicht; Teil 6 → Triebwerk am Heck; dazu Teil 1 → Gelände im Werftkasten der Overworld (Kasten leeren oder
   Werft-Chunks leer erzeugen), Nachbar-/Form-Updates und geplante Ticks beim Zusammensetzen/Zerlegen; Teil 7 →
-  Zerlegen eines gekippten Schiffs (Zustandsdrehung). Prüfen: GameTest/RCON. Opus, Aufwand hoch.
+  Zerlegen eines gekippten Schiffs (Zustandsdrehung); Teil 1 → Flood-Fill nimmt keine natürlichen Blöcke (Erde, Stein,
+  Sand, Gras … über Block-Tags, Nutzer 17a). Prüfen: GameTest/RCON. Opus, Aufwand hoch.
 - **17c Schiffsphysik und Flug, kleine Lücken** (Server, JUnit + RCON): Teil 5 → endloser Fall unter die Welt; Teil 14b →
   Treibstoff beim Warten auf Chunks, Autopilot ohne Längstriebwerke meldet nichts; Feinschliff → Masse des Treibstoffs;
   Teil 6 → zwei Piloten, Sitz nach dem Einloggen; Teil 9 → Bahngeschwindigkeit beim Verlassen der Mitnahme; Teil 8 →
@@ -358,9 +359,27 @@ liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust; 17
   Teil 10 → Polgebiet, Mondeis nach Körper statt festem Polwert; Eisstation → 8 Richtungen; Teil 13r → Kapsel und
   Schwefelmine an Hängen. Opus, in zwei Sessions (Kreaturen / Gelände und Bauwerke).
 - **17m Prüfen am echten Client** (Nutzer spielt, Claude bereitet Welt und Befehle vor): alle Sounds (Feinschliff,
-  Teil 3); Bosskämpfe Kern, Koloss, Cleopatra im Überleben; Mondflug im Überleben (Treibstoff, Teil 12a); zweiter
+  Teil 3); Bosskämpfe Kern (dabei Rückstoß der Trabanten-Geschosse bewerten, 17a), Koloss, Cleopatra im Überleben; Mondflug im Überleben (Treibstoff, Teil 12a); zweiter
   Spieler als Passagier (Teil 8); Leuchtfalter im Client (Jungtiere, Flackern); Pfeile und Bisse echter Spieler
   (Teil 13f, 13p). Ergebnisse in `docs/TODO.md` bzw. als Balance-Änderung. Opus, Aufwand niedrig.
+- **17n Spielwerte und kleine Regeln** (Server, aus 17a): Phobos-Gegner → Dichte deutlich senken (etwa ein Drittel,
+  Gewichte/Gruppen in den Biomen); Teil 13p → Rissbrut-Abklingzeit je Spieler (1–2 min nach einem Schwarm);
+  Navigationscomputer → HUD-Hinweis, wenn der Block verloren ging. Prüfen: RCON. Passt zu Sonnet (Aufwand niedrig).
+- **17o Mond-Maria dunkel und Kern-Arena heller** (Welt, aus 17a): Steckbrief `docs/planeten/mond.md` ist schon
+  angepasst (dunkler Mare-Regolith an der Oberfläche der Maria, Block mit Textur, `spacers-style`); Monddungeon → dunkle
+  Platten der Kern-Arena heller oder mehr Licht (`spacers-structures`). Im Testclient von oben/aus dem All und in der
+  Arena ansehen. Opus, Aufwand mittel.
+- **17p Titanblock, leichte Hülle, dichte Tür** (aus 17a): Teil 12c → Titanblock (9 Barren, keine Werkzeuge/Rüstung);
+  Feinschliff → Titan-Hüllenplatte, fest wie Eisen, etwa ein Viertel der Masse; Teil 11a → dichte Drucktür
+  (geschlossen luftdicht, Luftschleusen möglich). Prüfen: RCON (Masse, dichter Raum mit Tür auf/zu). Opus, Aufwand mittel.
+- **17q Hitze: Anzug-Upgrade, Hitzeschild, Höhlen** (aus 17a, `life-support`): Raumanzug-Teile am Werktisch mit
+  Magmakern (und z. B. Tellur) zum Hitzeschutz aufwerten (bis etwa 500 °C, Merkur/Venus; gilt auch in den Anzug-Slots über der Rüstung); Teil 11b → Hitzeschild-Kosten
+  nach Luftdichte, Teilschutz bei halb geladenem/unvollständigem Schild, Wiedereintritt gespeichert (Neustart setzt
+  fort); Temperatur unter Tage nähert sich einem milden Wert (Wetter bleibt ohne Einfluss). Entwurf des Upgrades
+  (Zutaten, Grenzwert) zu Beginn kurz mit dem Nutzer. Opus, Aufwand mittel.
+- **17r Werftportal zerlegt im Überleben** (Teil 15c, aus 17a): Schiff landet zwischen den Portalschienen, das Portal
+  zerlegt es (umgekehrter Schweißablauf, kostet Strom). Ablauf vorher kurz mit dem Nutzer abstimmen. Prüfen: RCON und
+  Testclient. Opus, Aufwand hoch.
 
 ## Status
 
@@ -388,4 +407,4 @@ liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust; 17
 | Ölkette (Zusatz) | erledigt (06.12.2026, Nutzerwunsch „erste Schritte ins All realistischer“): Rohöl, Ölfelder mit Teertümpel, Ölsand (selten: eine 16er-Ader je Chunk in Wüsten, Tafelbergen, Stränden, Meeresgrund), Pumpe und Raffinerie als 3×3-Multiblöcke mit GeckoLib-Modell und Animation (Gehäuse werden beim Formen unsichtbar), Verbrennungsgenerator, Kerosin = Raketentreibstoff, Elektrolyseur → Wasserstoff für das Titan-Triebwerk; Rezepte, Fortschritt „Schwarzes Gold“. Modelle im neuen Maschinenstil aus SQ-Nuclear und Immersive Engineering (Skill `spacers-style`, Vorschau `tools/model_preview.py`), Pumpe als echtes Viergelenk (Pleuel bleibt an der Kurbel). Am Server (RCON): Pumpe formt sich, 4 mB/Tick, ein Ölblock je 1.000 mB; Raffinerie 2 mB Öl → 1 mB Kerosin; Generator mit Kohle versorgt die Raffinerie; natürliche Ölfelder ≈ 3–4 je 144 Chunks (200–430 Ölblöcke), Teertümpel an Land; Titan-Schiff schwebt mit Wasserstoff, fällt mit Kerosin. Im Testclient: beide Maschinen ausgerichtet, Animation als Bildserie, Feuer und Flamme leuchten. Danach „Ölfelder finden“ (Nutzerauswahl): Ölfeld als Struktur (`/locate`), Spuren an Land (Tümpel raucht, getränkte Erde, tote Büsche) und auf See (Ölteppich), Seismik-Station mit Ölkarte (17×17 Chunks, mB je Chunk), Ölfeldkarte beim Kartografen. Am Server: Felder an Land und unter Wasser, Kartenfunktion mit eigener Markierung, Station formt sich und zieht Strom; im Testclient: Station mit Fallgewicht-Animation, Bildschirm zeigt die Felder (381.000 mB unter der Station = 381 Ölblöcke laut Regionsdatei), Ölteppich. Lücken in `docs/TODO.md` „Ölkette“ |
 | 15 Feinschliff, Release | **15a Kompatibilität, Release-Vorbereitung erledigt (07.12.2026), kein Release (Nutzer):** Sodium 0.9.4 (Schiff gedreht und gerollt, Mesh-Neubau bei Blockänderung, Drehung, Mond, Mars-Sturm), Iris 1.12.3 mit Complementary Reimagined r5.10.1 (Schiff schattiert; Nachtrag 07.12.2026 nach Nutzerwahl: in Mond und Systemraum schaltet `IrisMixin` die Shader ab, außer das Pack kennt die Dimension; Mars und Overworld mit Shadern, [Bild](bilder/teil15-iris-fix.png), [Vergleich der Varianten](bilder/teil15-iris-vergleich.png)), Distant Horizons 3.4.0 nur am Client und auf Client + Server (LODs des Mars-Geländes aus unseren Dichtefunktionen bis zum Horizont, keine Fehler), alle mit echtem Server + Client ([Bilder](bilder/teil15-sodium.png), [Iris](bilder/teil15-iris.png), [DH](bilder/teil15-dh-mars.png)). Keine Mixin-Konflikte. Release-Jar (mit `LICENSE_spacers`, `NOTICE_spacers.md`) + GeckoLib auf frischem NeoForge-26.3.0.119-Server: „Done“ in 4,3 s ohne Fehler. Englischer Spieler-Teil im README. Neu: Shift + Rechtsklick auf einen Steuerstand ohne Schiff setzt das Schiff zusammen, Tag `spacers:terrain` bleibt liegen (im Spiel geprüft: Floß auf Gras mit Mohn daneben → Schiff, Gras und Mohn bleiben; ohne Tag-Eintrag für Gras Meldung „More than 20000 connected blocks“; danach Hinsetzen mit HUD). **15b Feinschliff erledigt (11.12.2026):** 16 eigene Sounds aus `tools/sounds.py` (Triebwerk als Schleife, die dem Schiff folgt, lauter und höher mit dem Schub; Steuerstand, Sprung, Pumpe, Raffinerie, Seismik, Generator, Elektrolyseur, Sauerstofferzeuger, Kran und Schweißen), Umgebungsschleifen und Zufallsgeräusche auf Mond und Mars, Musik je Himmelskörper aus Vanilla-Stücken; Server ohne Fehler, Testclient ohne fehlende Sounds (ohne OpenAL nicht gehört). Schiffsblöcke im Maschinenstil: Triebwerke mit gestufter Düse, Tanks als Zylinder im Rahmen, Kabel mit Kupferbund als Blockmodelle, Sprungantrieb (Ringe um leuchtenden Kern) und Steuerstand (Pult mit Bildschirm, Kugel im Kardanring) mit GeckoLib, auf dem fliegenden Schiff angesehen ([Blöcke](bilder/teil15b-schiffsbloecke.png), [Sprungantrieb](bilder/teil15b-sprungantrieb.png), [Schiff](bilder/teil15b-schiff.png)). Balance: Schiffsteile mit eigener Masse (Holzschiff mit 4 Triebwerken Schub/Gewicht 2,5, ~32 s bis in den Raum), Verbrauch ohne Aufrunden (Schweben gemessen 3,15 statt 4,0 mB/Tick); Bosskämpfe nur gerechnet (je 2–3 min), Werte unverändert. Rezept für Sprungantrieb/-kristall offen. **15c Werftportal erledigt (07.12.2026):** Portalschienen (beliebig lang, zweite Reihe bis 241 Blöcke seitlich), Werftportal-Steuerung (Strom 25 FE je Block, Speicher 100.000 FE), Kranbrücke aus gelben Gitterstücken (Blockmodelle) mit Fahrwerken, Laufkatze, Teleskoparm und Schweißbrenner (GeckoLib); Ablauf Anheben → Scheibe für Scheibe schweißen (Funken, Zischen) → Schiff in einem Tick umsetzen → Rückfahrt. Shift-Klick auf den Steuerstand nur noch im Kreativmodus. Per RCON geprüft (35 Blöcke über 6 Scheiben, 914 FE verbraucht, ohne Strom Pause bis zum Nachladen, Schiff danach in der Werft), am Testclient Fahrt, Schweißen und Licht angesehen ([Bild](bilder/teil15c-werftportal.png)). |
 | 16 Aliens (Zusatz) | Entwurf freigegeben (10.12.2026, `docs/planeten/aliens-kethra.md`), noch nichts gebaut |
-| 17 Offene Punkte | In Pakete 17a–17m geteilt (11.12.2026), noch keins begonnen |
+| 17 Offene Punkte | In Pakete geteilt (11.12.2026). **17a erledigt (11.12.2026):** 22 Fragen mit dem Nutzer entschieden, daraus neue Pakete 17n–17r, Ergänzungen in 17b/17m, Mond-Steckbrief (dunkle Maria) angepasst, TODO bereinigt. Übrige Pakete offen. |

@@ -24,8 +24,9 @@ Rohstoffe kommen mit Teil 12, Sauerstoff und Temperatur mit Teil 11.
 - **Mare** (dunkle Ebenen, etwa 30 % der Fläche): flach um y 64, aus dunklem Mare-Basalt unter Regolith, wenige Krater.
 - **Hochland** (helle, hügelige Gebiete, Rest): y 70–130, aus hellem Mondgestein unter Regolith, dicht mit Kratern.
 - **Krater** überall: viele kleine (5–30 Blöcke), einige große (bis 300 Blöcke) mit erhöhtem Rand und flachem Boden.
-- Oberste 2–4 Blöcke **Regolith** (heller grauer Staub-Block, abbaubar mit Schaufel), darunter **Mondgestein** bzw.
-  **Mare-Basalt**, unten Grundgestein. Keine Höhlen, kein Wasser, keine Pflanzen.
+- Oberste 2–4 Blöcke **Regolith** (heller grauer Staub-Block, abbaubar mit Schaufel), in den Maria **dunkler
+  Mare-Regolith** (damit die Maria von oben und aus dem All dunkel wirken; Nutzer, 11.12.2026), darunter **Mondgestein**
+  bzw. **Mare-Basalt**, unten Grundgestein. Keine Höhlen, kein Wasser, keine Pflanzen.
 - Neue Blöcke: Regolith, Mondgestein, Mare-Basalt (Texturen im Stil des Mods, `spacers-style`). Weitere Bauvarianten
   (Ziegel, Stufen) erst in Teil 12 oder 15.
 

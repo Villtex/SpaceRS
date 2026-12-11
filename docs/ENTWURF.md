@@ -766,3 +766,11 @@ gebaut wird; korrigierbar.
   Rüstung darunter behält ihren Schutz; gezeichnet wird statt ihr der Anzug. Beim Tod fällt der Anzug mit den
   Flaschen. Offen gelassen: Shift-Klick und Rechtsklick legen den Anzug weiter in die Rüstungsslots (wirkt dort auch);
   im Kreativ-Inventar und bei offenem Rezeptbuch ist das Feld verborgen.
+- **11.12.2026 – Entscheidungen 17a (Nutzer):** Mond-Maria bekommen dunklen Mare-Regolith an der Oberfläche (Steckbrief
+  Mond geändert). Sprungantrieb und -kristall bleiben ohne Rezept; der Antrieb braucht später einen Mondkern. Helium-3
+  wird später in Maschinen verwendet (kein Fusionsreaktor geplant), Schwefelsäure-Akkus später. Magmakern wird Zutat
+  eines Hitzeschutz-Upgrades für die Raumanzug-Teile. Hitzeschild: Kosten nach Luftdichte, Teilschutz, gespeicherter
+  Wiedereintritt; Mitfahrer an der Front nehmen keinen Schaden. Höhlen dämpfen die Temperatur, Wetter nicht. Titan:
+  nur Block und leichte Hüllenplatte, keine Werkzeuge/Rüstung. Dichte Tür für Luftschleusen. Flood-Fill nimmt keine
+  natürlichen Blöcke. Das Werftportal zerlegt Schiffe im Überleben. Kein Mondeis-Schmelzer, kein Abschöpfen des
+  Ölteppichs, kein Rezept für die Ölfeldkarte. Umsetzung in den Paketen 17b, 17m–17r (`docs/PLAN.md`).

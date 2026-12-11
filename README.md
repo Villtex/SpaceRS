@@ -3,7 +3,7 @@
 Weltraum-Mod für **Minecraft 26.3 / NeoForge**: Raumschiffe aus echten Blöcken bauen und damit ohne Auswahlmenü direkt
 ins All und zu anderen Planeten fliegen.
 
-**Stand:** Teil 15a (Kompatibilität, Release-Vorbereitung) erledigt (07.12.2026); **noch kein Release** (Nutzer: der Mod ist noch nicht fertig): Der Mod läuft mit Sodium 0.9.4, Iris 1.12.3
+**Stand (11.12.2026):** Teil 17a erledigt: offene Entscheidungen mit dem Nutzer geklärt, daraus neue Pakete 17n–17r in `docs/PLAN.md` (als Nächstes 17b). Teil 15a (Kompatibilität, Release-Vorbereitung) erledigt (07.12.2026); **noch kein Release** (Nutzer: der Mod ist noch nicht fertig): Der Mod läuft mit Sodium 0.9.4, Iris 1.12.3
 (Shaderpack Complementary) und Distant Horizons 3.4.0 auf Client und Server ([Sodium](docs/bilder/teil15-sodium.png),
 [Iris](docs/bilder/teil15-iris.png), [DH auf dem Mars](docs/bilder/teil15-dh-mars.png)); Iris-Shader schaltet SpaceRS auf Mond
 und im Systemraum ab (sonst Overworld-Himmel des Packs, Nutzerwahl, [Vergleich](docs/bilder/teil15-iris-vergleich.png)). Neu: Im Überleben
@@ -28,7 +28,7 @@ bringt das Schiff im Systemraum mit Taste J sofort zum Haltepunkt am Ziel des Na
 Mitfahrern. Kosten wachsen mit der Entfernung: 5 FE je Block und ein Sprungkristall je angefangene 10.000 Blöcke aus
 dem Inventar des Piloten (Erde → Mond ≈ 39.000 FE, 1 Kristall); die HUD-Zeile „Sprung“ zeigt sie, grün wenn bezahlbar
 ([bereit](docs/bilder/teil14c-sprung-bereit.png), [Ankunft](docs/bilder/teil14c-sprung-ankunft.png)). Antrieb und
-Kristall haben vorerst kein Rezept. Als Nächstes: Teil 17a (offene Punkte, in Pakete geteilt).
+Kristall haben vorerst kein Rezept.
 Teil 14b (Autopilot) erledigt: Im Systemraum schaltet Taste N im Steuerstand den Autopiloten ein. Er fliegt
 das Schiff mit dessen eigenen Triebwerken und Treibstoff zum Ziel des Navigationscomputers, umfliegt dabei andere Körper
 (auch den, von dem es abfliegt), wendet zum Bremsen und hält gut 100 Blöcke vor der Atmosphäre an; Eintritt und Landung
