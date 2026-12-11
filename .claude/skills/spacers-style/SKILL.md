@@ -1,6 +1,6 @@
 ---
 name: spacers-style
-description: Beim Zeichnen von Texturen (Blöcke, Items, Flüssigkeiten) und beim Gestalten von GUI, HUD und Bildschirmen für SpaceRS benutzen – der vom Nutzer gewünschte „Modern“-Stil von SQ-Nuclear (flache graublaue Metallplatten, LEDs; GUI wie TermKit modern), Palette, Generator tools/textures.py, HUD-Farben; Maschinenstil für große GeckoLib-Maschinen (Pumpe, Raffinerie) und Vorschau tools/model_preview.py.
+description: "Texturen, GUI, HUD im „Modern“-Stil zeichnen (tools/textures.py); Maschinenstil für große GeckoLib-Maschinen, tools/model_preview.py."
 ---
 
 # Stil: „Modern“ von SQ-Nuclear (Nutzerwunsch 04.12.2026)

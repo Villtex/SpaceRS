@@ -118,7 +118,7 @@ Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8), Sonnensystem (T
 - [`docs/RECHERCHE.md`](docs/RECHERCHE.md) – andere Weltraum- und Schiffsbau-Mods, was es für 26.3 gibt, Quellen
 - [`docs/WERKZEUGE.md`](docs/WERKZEUGE.md) – Skills aus SQ-Nuclear-263/HeroMC, Plugins, MCP-Server, Build-Umgebung
 - [`docs/PLAN.md`](docs/PLAN.md) – Arbeitsplan in Teilen 0–15 mit Regeln und Status (Start: „starte Teil N“)
-- [`CLAUDE.md`](CLAUDE.md) – Arbeitsweise für Claude (Regeln, Tokens sparen, Branch `main`, Skills anlegen)
+- [`CLAUDE.md`](CLAUDE.md) – Kurzregeln für Claude (wird bei jedem Sessionstart geladen, kurz halten); Details in [`docs/ARBEITSWEISE.md`](docs/ARBEITSWEISE.md) (Tokens sparen, Sonnet-Aufträge, Skills anlegen, graphify, Ponytail)
 
 Claude-Plugin **Ponytail** (einfachste Lösung, keine ungefragten Abstraktionen) ist in `.claude/settings.json`
 für dieses Repo aktiviert und wird bei Bedarf beim Sessionstart nachinstalliert.

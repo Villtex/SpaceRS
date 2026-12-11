@@ -1,6 +1,6 @@
 ---
 name: server-tests-263
-description: Verhalten ohne Spieler am Testserver (./gradlew runServer) prüfen – RCON-Befehle mit tools/rcon.py, Rezepte über Crafter, Schiffe, Triebwerke und Maschinen in forceloaded Chunks ticken lassen, Block-Entity-Daten lesen, temporärer FakePlayer-Befehl für Rechtsklick und Menüs, GameTests, Release-Jar auf frischem Server. Greift beim Schritt „Prüfen“ jedes Teils, wenn kein Client da ist.
+description: "Verhalten ohne Spieler am Testserver prüfen: RCON (tools/rcon.py), forceloaded Chunks, Block-Entity-Daten, FakePlayer, GameTests, Release-Jar."
 ---
 
 # Verhalten ohne Spieler prüfen (26.3)

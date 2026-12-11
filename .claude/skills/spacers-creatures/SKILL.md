@@ -1,6 +1,6 @@
 ---
 name: spacers-creatures
-description: Beim Entwerfen, Bauen oder Überarbeiten von Kreaturen für SpaceRS benutzen (Gegner, friedliche Tiere, Bosse auf Mond, Mars und weiteren Körpern) – die Wünsche des Nutzers an Kreaturen (lebendig wie in Minecraft Dungeons, gemalte Texturen in gleicher Auflösung, Leuchten und Partikel, Kopf folgt dem Spieler), der Ablauf vom Entwurf zur Auswahl, und wie das im Projekt gebaut wird (tools/textures.py, LivelyRenderer, Spawns).
+description: "Vor jedem neuen oder überarbeiteten Mob lesen: Nutzerwünsche an Kreaturen, Ablauf Entwurf→Auswahl, Texturen, LivelyRenderer, Spawns."
 ---
 
 # Kreaturen für SpaceRS

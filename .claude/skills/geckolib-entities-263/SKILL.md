@@ -1,6 +1,6 @@
 ---
 name: geckolib-entities-263
-description: Beim Schreiben von GeckoLib-Code (GeckoLib 5.5.x für 26.3, Pflicht-Abhängigkeit von SpaceRS) und von Entities (Drohnen, Geschosse, Mobs) für 26.3 benutzen – Paketnamen com.geckolib, Klassen, Render-States in GeoBlockRenderer/GeoEntityRenderer (Triebwerke, Schiffsmodelle), Geo-Rüstung (Raumanzug), Entity-Registrierung, Attribute, Synch-Daten, Speichern mit ValueInput/ValueOutput.
+description: "GeckoLib 5.5 (com.geckolib) und Entities für 26.3: Geo-Renderer, Geo-Rüstung, Entity-Registrierung, Attribute, Synch-Daten, ValueInput/ValueOutput."
 ---
 
 # GeckoLib 5 und Entities in 26.3

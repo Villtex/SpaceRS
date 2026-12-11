@@ -1,6 +1,6 @@
 ---
 name: space-dimensions
-description: Beim Arbeiten an Dimensionen und Himmelskörpern von SpaceRS benutzen – Systemraum (spacers:system), Datapack-Format der Himmelskörper (celestial_body), Weltraumgrenze, Abbildung x/z ↔ Kugel, Dimensionswechsel mit Schiff, Passagieren und Pilot, Schwerkraft/Luft je Dimension, leere Chunks nicht speichern, Dimension-JSON in 26.3. Greift in Teil 8, 9 (Darstellung, Umläufe, Reisen), 10/13 (neue Planeten-Dimensionen), 11 (Schwerkraft für Lebewesen).
+description: "Dimensionen und Himmelskörper: Systemraum, celestial_body-Format, Dimensionswechsel mit Schiff/Passagieren, Schwerkraft/Luft je Dimension."
 ---
 
 # Systemraum, Himmelskörper, Dimensionswechsel (Stand Teil 9)

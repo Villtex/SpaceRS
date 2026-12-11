@@ -1,6 +1,6 @@
 ---
 name: client-render-263
-description: Beim Schreiben von Client-Code für 26.3 benutzen – Bildschirme und GUI (GuiGraphicsExtractor, Retained Mode), HUD-Ebenen (Sauerstoff, Treibstoff, Schiffsanzeigen), Block-Entity-Renderer mit Render-State und Submit-Pipeline (Triebwerke, Konsolen, Schiffsblöcke), Entity-Renderer, Ebenen am Spielermodell (Raumanzug, Jetpack), Rüstung über Ausrüstungs-Assets, durchscheinende Blöcke, Item-Modelle mit Sonder-Renderer, Partikel (Triebwerksflamme). Vorlagen in HeroMC (villtex/heromc).
+description: "Client-Code 26.3: Screens/GUI (Retained Mode), HUD-Ebenen, Block-Entity-/Entity-Renderer (Submit-Pipeline), Rüstungs-Assets, Partikel, durchscheinende Blöcke."
 ---
 
 # Client-Darstellung in 26.3 (NeoForge 26.3.0.102)

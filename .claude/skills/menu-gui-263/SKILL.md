@@ -1,6 +1,6 @@
 ---
 name: menu-gui-263
-description: Beim Schreiben von Menüs (AbstractContainerMenu), Container-Bildschirmen, Payloads zwischen Client und Server, Konfiguration (ModConfigSpec) und Spielerdaten (Attachments) für 26.3 benutzen. Greift bei Schiffskonsole, Werft-, Treibstoff- und Maschinen-GUIs von SpaceRS, Steuerpaketen für Schiffe und eigenen Rezepttypen mit Vorschau. Vorlage in HeroMC: mods/enchantingplus (eplus), mods/harkenscythe (Altar).
+description: "Menüs (AbstractContainerMenu), Container-Screens, Payloads Client/Server, ModConfigSpec, Attachments in 26.3."
 ---
 
 # Menü, Screen und Pakete in 26.3

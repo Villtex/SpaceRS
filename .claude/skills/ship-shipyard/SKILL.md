@@ -1,6 +1,6 @@
 ---
 name: ship-shipyard
-description: Beim Arbeiten an Schiffen von SpaceRS benutzen – Werft (Plätze, Anker, Lage), Umrechnung Werft ⇄ Welt (Pose), Zusammensetzen/Zerlegen von Blöcken mit Block-Entities, Werft-Chunks laden (TicketController), Schiffsdaten speichern (SavedData), Befehle /spacers ship. Greift in Teil 2 (Darstellung), 3 (Klicks), 4 (Mitfahren), 5 (Physik), 8 (Dimensionswechsel).
+description: "Werft der Schiffe: Plätze, Pose Werft⇄Welt, Zusammensetzen/Zerlegen, Werft-Chunks laden, SavedData, /spacers ship."
 ---
 
 # Werft und Schiffe (Stand Teil 5)

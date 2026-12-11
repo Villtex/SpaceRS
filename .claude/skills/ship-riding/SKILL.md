@@ -1,6 +1,6 @@
 ---
 name: ship-riding
-description: Beim Arbeiten an Entities auf Schiffen von SpaceRS benutzen – Kollision von Spielern, Mobs und Items mit Schiffsblöcken, Mitfahren und Mitdrehen, Bewegungsprüfung des Servers („moved wrongly“, Flug-Kick), Position auf dem Schiff beim Aus-/Einloggen, Setzen gegen Entities, Zittern messen. Greift in Teil 4 (Mitfahren), 5 (Physik, Schiff gegen Gelände), 6 (Steuerstand), 7 (Rollen/Nicken mit Passagieren), 8 (Dimensionswechsel mit Passagieren).
+description: "Entities auf Schiffen: Kollision, Mitfahren/Mitdrehen, „moved wrongly“/Flug-Kick, Ein-/Ausloggen auf dem Schiff, Zittern."
 ---
 
 # Entities auf Schiffen (Stand Teil 9)

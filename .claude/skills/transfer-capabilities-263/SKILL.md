@@ -1,6 +1,6 @@
 ---
 name: transfer-capabilities-263
-description: Beim Schreiben von Energie, Flüssigkeiten (Treibstoff, Sauerstoff) und Item-Inventaren mit der NeoForge-26.3-Transfer-API benutzen – EnergyHandler/ResourceHandler mit Transaktionen (Tutorials nutzen noch IEnergyStorage/IFluidHandler/IItemHandler), Capabilities registrieren (RegisterCapabilitiesEvent), Leitungen und Nachbarn abfragen, Tanks für Schiffe, Akkus, Eimer, c:-Tags und Rezepte über Tags.
+description: "Energie, Flüssigkeiten, Items mit der NeoForge-26.3-Transfer-API (EnergyHandler/ResourceHandler, Transaktionen, Capabilities, c:-Tags)."
 ---
 
 # Transfer-API und Capabilities (NeoForge 26.3)

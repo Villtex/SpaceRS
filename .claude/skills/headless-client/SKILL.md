@@ -1,6 +1,6 @@
 ---
 name: headless-client
-description: Den Testclient (./gradlew runClient) im Cloud-Container ohne Bildschirm starten, z. B. um Darstellungsfehler (Renderer, GUIs, GeckoLib-Modelle, HUD, Schiffsdarstellung) auf Screenshots anzusehen oder Netzwerk-Pakete mit Spieler zu prüfen, auch Kompatibilität mit Sodium, Iris (Shaderpacks) und Distant Horizons. Nur nutzen, wenn eine Client-Prüfung wirklich nötig ist; oft reicht der Code.
+description: "Testclient (runClient) ohne Bildschirm starten für Screenshots, Client-Pakete, Sodium/Iris/DH. Nur wenn eine Client-Prüfung wirklich nötig ist."
 ---
 
 # Testclient ohne Bildschirm

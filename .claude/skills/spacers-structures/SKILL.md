@@ -1,6 +1,6 @@
 ---
 name: spacers-structures
-description: Beim Entwerfen und Bauen eigener Strukturen für SpaceRS benutzen (Dungeons, Höhlensysteme, Ruinen, Stationen auf Mond, Mars und weiteren Körpern; Lavaröhre in Teil 12b) – die Wünsche des Nutzers an Strukturen (Abwechslung, Netze statt Schläuche, Räume mit Spawnern, eine Bosskammer), das Vorgehen mit Plan als reiner Rechnung plus Writer je Chunk, Platzierung (random_spread, concentric_rings), 8-Chunk-Grenze, Prüfen mit JUnit, Region-Dateien und Testclient.
+description: "Strukturen entwerfen und bauen (Dungeons, Höhlen, Ruinen, Stationen, Wracks): Nutzerwünsche, „Schön bauen“, Plan+Writer je Chunk, Platzierung, Prüfen."
 ---
 
 # Eigene Strukturen (SpaceRS, 26.3)

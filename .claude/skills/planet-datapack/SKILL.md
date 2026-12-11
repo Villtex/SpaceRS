@@ -1,6 +1,6 @@
 ---
 name: planet-datapack
-description: Beim Bauen eines landbaren Himmelskörpers von SpaceRS benutzen (Teil 10 Mond, Teil 13 weitere Körper) – Dimension und dimension_type, Gelände mit Vanillas Rauschgenerator in 26.3 (neues Dichtefunktions-System, noise-Format, material_rule, Biome, eigene Dichtefunktion wie spacers:craters), Zeitleiste und Himmel (Tag/Nacht, Sterne, Elternkörper und Monde am Himmel), Wetter je Körper (Staubsturm: Nebel, Partikel, Wind, Ton), Schwerkraft und Sprung für Lebewesen, Weltgrenze, Prüfen per RCON und Client. Nur mit freigegebenem Steckbrief.
+description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
 # Landbaren Himmelskörper bauen (Stand Teil 13h, Mond, Mars, Phobos/Deimos, Merkur)

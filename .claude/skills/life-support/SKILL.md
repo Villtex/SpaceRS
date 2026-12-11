@@ -1,6 +1,6 @@
 ---
 name: life-support
-description: Beim Arbeiten an Lebenserhaltung von SpaceRS benutzen – Atmen im Vakuum (LivingBreatheEvent, Luftvorrat), atembare Körper (`breathable`, Luftdichte), Raumanzug (GeckoLib-Rüstung, Sauerstoff-Komponente, HUD), dichte Räume mit Sauerstofferzeuger (Flood-Fill, auch auf Schiffen in der Werft), Prüfen per RCON mit Schweinen. Greift in Teil 11b (Temperatur, Hitzeschild), 12 (Erzeuger-Eingang, Rezepte, Sauerstoffflaschen), 12b (Dungeon braucht Anzug), 13 (neue Planeten mit/ohne Luft).
+description: "Lebenserhaltung: Atmen im Vakuum, breathable, Raumanzug, Sauerstofferzeuger/dichte Räume, Temperatur; Prüfen per RCON."
 ---
 
 # Lebenserhaltung (Teil 11a)

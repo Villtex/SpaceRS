@@ -1,6 +1,6 @@
 ---
 name: render-api-263
-description: Nachschlagetabelle für Render-Code in 26.3 (javap-geprüft) – wenn beim Schreiben von Renderern, Partikeln, Fluid-Texturen oder Modellen MultiBufferSource, RenderStateShard, LightTexture, BakedModel/BakedQuad, mulPose, Tesselator, DynamicTexture oder Fluid-Client-Extensions aus Tutorials/älteren Mods nicht existieren. Eigene Pipelines, Vertices, Tiefentest. Ergänzt client-render-263.
+description: "Nachschlagetabelle Render-API 26.3, wenn MultiBufferSource, RenderStateShard, BakedModel, Tesselator usw. aus Tutorials fehlen. Ergänzt client-render-263."
 ---
 
 # Render-API 26.3: was Tutorials noch anders machen

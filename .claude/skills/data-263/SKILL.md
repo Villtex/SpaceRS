@@ -1,6 +1,6 @@
 ---
 name: data-263
-description: Daten und Assets für 26.3 schreiben und prüfen – Formate (Weltgenerierung, Rezept-Zutaten, Beutetabellen, umbenannte Vanilla-IDs, Item-Modell-Definitionen, render_type, Rüstungs-Ausrüstungsassets), Formate, die 26.3 still ignoriert, Serverstart als Test, Client-Ladeprüfung. Greift bei jeder neuen oder geänderten JSON-Datei in src/main/resources (Rezepte für Schiffsblöcke, Beutetabellen, Modelle) und bei Datenfehlern beim Start.
+description: "JSON-Daten/Assets in src/main/resources für 26.3 schreiben und prüfen (Weltgen, Rezepte, Loot, Item-Modelle, render_type); bei Datenfehlern beim Start."
 ---
 
 # Daten und Assets in 26.3

@@ -1,12 +1,12 @@
 ---
 name: sonnet-auftrag
-description: Einen Auftrag für eine Sonnet-Session schreiben (Opus plant, Sonnet baut) und ihn als Sonnet-Session abarbeiten. Greift, wenn eine Aufgabe mittelgroß und klar umrissen ist und ein Skill oder Muster sie abdeckt, und wenn der Nutzer sagt „Arbeite docs/auftraege/<datei>.md ab“.
+description: "Auftrag für eine Sonnet-Session schreiben (docs/auftraege/) oder als Sonnet einen solchen abarbeiten."
 ---
 
 # Aufträge für Sonnet
 
 Ziel: Tokens sparen. Opus schreibt einen genauen Auftrag, eine **neue Session mit Sonnet** baut ihn, Opus prüft
-bei Bedarf mit `/ponytail-review`. Der Nutzer will von Opus darauf hingewiesen werden, wann das passt (CLAUDE.md,
+bei Bedarf mit `/ponytail-review`. Der Nutzer will von Opus darauf hingewiesen werden, wann das passt (`docs/ARBEITSWEISE.md`,
 „Tokens sparen“).
 
 ## Wann ja, wann nein

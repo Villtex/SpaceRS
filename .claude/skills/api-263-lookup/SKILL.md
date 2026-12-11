@@ -1,6 +1,6 @@
 ---
 name: api-263-lookup
-description: Beim Schreiben von 26.3-Code benutzen, wenn eine Klasse, Methode oder ein Feld nicht gefunden wird oder ein Datenformat (Loot, Advancements, Prädikate, Rezepte, Item-Modelle) unklar ist – Signaturen und Vanilla-Daten von Minecraft 26.3 / NeoForge 26.3 (Version in gradle.properties) lokal nachschlagen statt raten. Auch für eigene Flüssigkeiten (FluidType) und die Umbenennungen gegenüber älteren Versionen (Tutorials, andere Mods).
+description: "26.3-Signaturen (javap) und Vanilla-Datenformate nachschlagen statt raten: Klasse/Methode nicht gefunden, Umbenennungen gegenüber älteren Versionen, FluidType."
 ---
 
 # 26.3 nachschlagen statt raten

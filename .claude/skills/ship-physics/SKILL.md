@@ -1,6 +1,6 @@
 ---
 name: ship-physics
-description: Beim Arbeiten an der Physik und Steuerung der Schiffe von SpaceRS benutzen – Starrkörper (Masse, Schwerpunkt, Trägheitstensor, Kräfte an Positionen), Schwerkraft, Luftwiderstand, Drehung um den Schwerpunkt, Kollision Schiff gegen Gelände, Körper neu bauen bei Blockänderung, Fall/Landung am Server messen; Steuerstand/Sitz, Triebwerke, Treibstofftanks, Schubverteilung, Flugassistent, Kreisel, Piloten-HUD, Flug am Testclient steuern. Greift in Teil 6 (Schub, Triebwerke, Flugassistent), 7 (sechs Freiheitsgrade, Quaternion-Lage, Kreisel je Achse), 8/9 (Weltraum ohne Schwerkraft/Luft).
+description: "Schiffsphysik und -steuerung: Starrkörper, Schwerkraft, Kollision mit Gelände, Triebwerke, Treibstoff, Flugassistent, Kreisel, Piloten-HUD."
 ---
 
 # Schiffsphysik und Steuerung (Stand Teil 9)

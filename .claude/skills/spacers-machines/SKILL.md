@@ -1,6 +1,6 @@
 ---
 name: spacers-machines
-description: Beim Bauen von Maschinen und Multiblöcken für SpaceRS benutzen – Multiblock nach SQ-Nuclear-Art (Steuerung mit Layout, Gehäuse, Anschlüsse), Anschlüsse über Block-Capabilities ohne eigene Block-Entity, Strom (Solarpanel, FE über die Transfer-API), Tanks in Block-Entities, Eimer an Blöcken, Prüfen per RCON (Tanks per data merge füllen). Greift in Teil 12c (Raffinerie/Mondeis, Akku, Kabel), 14 und bei jeder neuen Maschine.
+description: "Maschinen und Multiblöcke bauen: Layout, Gehäuse, Anschlüsse über Capabilities, Strom, Tanks, Eimer; Prüfen per RCON."
 ---
 
 # Maschinen und Multiblöcke (SpaceRS)
