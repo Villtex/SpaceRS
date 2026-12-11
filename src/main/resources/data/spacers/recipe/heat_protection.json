@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": "spacers:carbon_fiber",
+    "G": "spacers:graphite",
+    "M": "spacers:magma_core"
+  },
+  "pattern": [
+    "KGK",
+    "GMG",
+    "KGK"
+  ],
+  "result": {
+    "id": "spacers:heat_protection"
+  }
+}

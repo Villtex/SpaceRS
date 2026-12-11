@@ -15,7 +15,9 @@ import com.geckolib.util.GeckoLibUtil;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +27,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
@@ -54,6 +58,12 @@ public class SpaceSuitItem extends Item implements GeoItem {
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
             if (!(e.getItemBySlot(slot).getItem() instanceof SpaceSuitItem)) return false;
         return true;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        if (stack.has(Content.HEAT_PROTECTED.get()))
+            tooltip.accept(Component.translatable("item.spacers.space_suit.heat_protected", (int) Heat.PROTECTED_MAX).withStyle(ChatFormatting.GOLD));
     }
 
     @Override

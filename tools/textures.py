@@ -2229,7 +2229,8 @@ def phobos():
 
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
-    pale blue hollow dust, reddish-beige vent ash, the graphite item."""
+    pale blue hollow dust, reddish-beige vent ash, the graphite item, carbon fibre, heat protection, carbon engine
+    (Teil 13i; needs the titanium engine textures from the machine step first)."""
     rock("mercury_dust", "5f5a55", 6, 51, ("4d4844", "716b65"))
     rock("mercury_stone", "8a8784", 8, 52, ("6f6c69", "a19e9a"))
     rock("graphite_stone", "2e2e30", 5, 53, ("232325", "3c3c40", "4a4a50"))
@@ -2259,6 +2260,35 @@ def mercury():
     g.rect(9, 10, 22, 21, "3a3b40").rect(11, 8, 20, 23, "3a3b40").rect(11, 10, 19, 12, "8c8f99").rect(10, 13, 12, 16, "6e7078")
     g.rect(13, 15, 21, 16, "50525a").rect(12, 19, 18, 20, "6e7078").rect(20, 18, 21, 21, "2a2b2f").px(12, 9, "c4c7d0")
     g.save("item/graphite")
+    cf = Tex(fill="2a2b30")  # carbon fibre: woven dark check with bright glints
+    for y in range(0, S, 4):
+        for x in range(0, S, 4):
+            if (x // 4 + y // 4) % 2 == 0:
+                cf.rect(x, y, x + 3, y + 3, "3a3b40")
+            cf.px(x + 1, y + 1, "6e7078")
+    cf2 = Tex(fill=None)  # item: a small folded sheet of the weave
+    cf2.im.paste(cf.im.crop((4, 4, 28, 28)).resize((24, 24)), (4, 4))
+    cf2.rect(4, 4, 27, 4, "1a1b1e").rect(4, 27, 27, 27, "1a1b1e").rect(4, 4, 4, 27, "1a1b1e").rect(27, 4, 27, 27, "1a1b1e")
+    cf2.save("item/carbon_fiber")
+    h = Tex(fill=None)  # heat protection: glowing orange plate in a graphite frame
+    h.rect(5, 5, 26, 26, "2a2b2f").rect(6, 6, 25, 25, "50525a").rect(8, 8, 23, 23, "2a2b2f")
+    h.rect(9, 9, 22, 22, "c2410c").rect(11, 11, 20, 20, "f97316").rect(13, 13, 18, 18, "fbbf24").rect(15, 15, 16, 16, "fff3b0")
+    h.rect(9, 9, 22, 9, "e0581a").rect(6, 6, 25, 6, "6e7078")
+    for cx, cy in ((7, 7), (24, 7), (7, 24), (24, 24)):
+        h.px(cx, cy, "8c8f99")
+    h.save("item/heat_protection")
+    # carbon engine: the titanium engine's parts in dark carbon grey (LED, rings and glow keep their colour)
+    for part in ("housing", "back", "bell", "nozzle"):
+        im = Image.open(OUT / f"block/titanium_engine_{part}.png").convert("RGBA")
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = im.getpixel((x, y))
+                if a and abs(r - g) < 40 and abs(g - b) < 50:
+                    r, g, b = int(r * 0.42), int(g * 0.42), int(b * 0.45)
+                    if (x * 3 + y * 5) % 7 == 0 and part != "nozzle":
+                        r, g, b = r + 14, g + 14, b + 16
+                im.putpixel((x, y), (r, g, b, a))
+        im.save(OUT / f"block/carbon_engine_{part}.png")
 
 
 def dust():

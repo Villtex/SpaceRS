@@ -14,6 +14,7 @@
     "spacers:heat_shield_controller",
     "spacers:heat_shield_emitter",
     "spacers:gantry",
-    "spacers:gantry_rail"
+    "spacers:gantry_rail",
+    "spacers:carbon_engine"
   ]
 }

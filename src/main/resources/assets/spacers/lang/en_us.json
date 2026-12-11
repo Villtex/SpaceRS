@@ -339,5 +339,9 @@
   "block.spacers.graphite_ore": "Graphite Ore",
   "block.spacers.hollow_dust": "Hollow Dust",
   "block.spacers.bright_ash": "Bright Ash",
-  "item.spacers.graphite": "Graphite"
+  "item.spacers.graphite": "Graphite",
+  "block.spacers.carbon_engine": "High-Performance Engine",
+  "item.spacers.carbon_fiber": "Carbon Fiber",
+  "item.spacers.heat_protection": "Heat Protection Upgrade",
+  "item.spacers.space_suit.heat_protected": "Heat protected (up to %s °C)"
 }

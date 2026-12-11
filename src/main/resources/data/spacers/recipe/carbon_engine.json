@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": "spacers:carbon_fiber",
+    "O": "spacers:olivine",
+    "T": "spacers:titanium_ingot",
+    "E": "spacers:titanium_engine"
+  },
+  "pattern": [
+    "KOK",
+    "TET",
+    "K K"
+  ],
+  "result": {
+    "id": "spacers:carbon_engine"
+  }
+}

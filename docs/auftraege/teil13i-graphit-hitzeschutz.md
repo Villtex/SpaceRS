@@ -94,3 +94,10 @@ Schub des Titan-Triebwerks bei gleichem Verbrauch). Aus dem **Magmakern** (Drop 
 ## Commit
 `Teil 13i: Kohlefaser, Hochleistungstriebwerk und Hitzeschutz für den Anzug (bis 500 °C)`; danach
 `graphify update .`, auf `main` pushen (Regeln in CLAUDE.md, Abschnitt „Branches“).
+
+## Ergebnis (11.12.2026)
+Alle sieben Schritte gebaut: `carbon_fiber`, `carbon_engine` (JSON-Modell, dunkle Texturen aus den Titan-Texturen in `mercury()`), `heat_protection`,
+Komponente `spacers:heat_protected`, Schmiedetisch-Rezept, Tooltip am Anzug, `Heat.bearable(t, LivingEntity)` mit `PROTECTED_MAX = 500`
+(Aufrufer `Heat.onBreathe` und `ShipHud` angepasst). Geprüft am Server: die drei Crafter-Rezepte liefern; Merkur-Mittag: Kuh ohne Anzug und mit Anzug
+ohne Komponente brennt, mit Komponente nicht (Husk taugt nicht: Untote atmen laut Tag `can_breathe_under_water` und sind von der Regel ausgenommen);
+Schmiedetisch-Rezept per temporärem Befehl: Ergebnis hat `heat_protected` und behält den Sauerstoff. Offen: siehe `docs/TODO.md`, „Graphit-Stufe (Teil 13i)“.

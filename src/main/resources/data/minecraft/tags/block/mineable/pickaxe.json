@@ -46,6 +46,7 @@
     "spacers:mercury_cobblestone",
     "spacers:mercury_bricks",
     "spacers:graphite_stone",
-    "spacers:graphite_ore"
+    "spacers:graphite_ore",
+    "spacers:carbon_engine"
   ]
 }

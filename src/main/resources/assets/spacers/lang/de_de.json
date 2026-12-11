@@ -339,5 +339,9 @@
   "block.spacers.graphite_ore": "Graphit-Erz",
   "block.spacers.hollow_dust": "Muldenstaub",
   "block.spacers.bright_ash": "Helle Asche",
-  "item.spacers.graphite": "Graphit"
+  "item.spacers.graphite": "Graphit",
+  "block.spacers.carbon_engine": "Hochleistungstriebwerk",
+  "item.spacers.carbon_fiber": "Kohlefaser",
+  "item.spacers.heat_protection": "Hitzeschutz",
+  "item.spacers.space_suit.heat_protected": "Hitzegeschützt (bis %s °C)"
 }

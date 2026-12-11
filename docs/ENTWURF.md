@@ -626,3 +626,8 @@ gebaut wird; korrigierbar.
 - **Keine Hitze für Schiffe (Nutzer, 11.12.2026):** Schiffsblöcke nehmen weder nahe der Sonne noch am Merkur- oder
   Venus-Tag Hitzeschaden; Temperatur wirkt nur auf Lebewesen. Schaden an Schiffen gibt es nur beim Wiedereintritt
   (Hitzeschild, Teil 11b).
+- **Graphit-Stufe (11.12.2026, Teil 13i):** Kohlefaser: 4 Graphit + 1 Faden → 2 Kohlefaser (formlos). Hochleistungstriebwerk
+  (`carbon_engine`, 1 000 000 Schub, 4 mB/Tick Wasserstoff) aus Kohlefaser, Olivin, Titan und dem Titan-Triebwerk, als
+  JSON-Blockmodell statt GeckoLib (Maschinenstil für Schiffsblöcke gemeinsam in Teil 15b). Hitzeschutz: Datenkomponente
+  `spacers:heat_protected` auf dem Brustteil des Anzugs (Schmiedetisch: Vorlage Hitzeschutz, Anzug, Kohlefaser); mit
+  vollem Anzug gilt dann bis 500 °C statt 150 °C (`Heat.PROTECTED_MAX`).

@@ -2,11 +2,13 @@ package de.spacers.life;
 
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -21,8 +23,10 @@ import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 public final class Heat {
     /** Without a suit living beings stand this, °C. */
     public static final double BARE_MIN = -20, BARE_MAX = 50;
-    /** A full suit holds this, °C (Moon by day and night; not Mercury's side of space). */
+    /** A full suit holds this, °C (Moon by day and night; not Mercury's day side, 430 °C: that takes {@link #PROTECTED_MAX}). */
     public static final double SUIT_MIN = -200, SUIT_MAX = 150;
+    /** A full suit whose chest piece has {@link Content#HEAT_PROTECTED} holds this much heat, °C. */
+    public static final double PROTECTED_MAX = 500;
     static final Identifier SUN = Identifier.fromNamespaceAndPath(SpaceRS.MODID, "sun");
 
     private Heat() {}
@@ -41,9 +45,11 @@ public final class Heat {
         return 1 - level.getSkyDarken() / 11.0;
     }
 
-    /** Whether a living being in a full suit ({@code suit}) stands {@code t} °C. */
-    public static boolean bearable(double t, boolean suit) {
-        return suit ? t >= SUIT_MIN && t <= SUIT_MAX : t >= BARE_MIN && t <= BARE_MAX;
+    /** Whether {@code e} stands {@code t} °C, with the suit it wears (if a full one). */
+    public static boolean bearable(double t, LivingEntity e) {
+        if (!SpaceSuitItem.isWornFully(e)) return t >= BARE_MIN && t <= BARE_MAX;
+        boolean protectedSuit = e.getItemBySlot(EquipmentSlot.CHEST).has(Content.HEAT_PROTECTED.get());
+        return t >= SUIT_MIN && t <= (protectedSuit ? PROTECTED_MAX : SUIT_MAX);
     }
 
     /** Each tick: frost or fire for living beings outside what they stand. */
@@ -53,7 +59,7 @@ public final class Heat {
         if (!(living.level() instanceof ServerLevel level) || living.canBreatheUnderwater()
                 || living instanceof Player p && p.getAbilities().invulnerable) return;
         Double t = temperature(level, living.position());
-        if (t == null || bearable(t, SpaceSuitItem.isWornFully(living))
+        if (t == null || bearable(t, living)
                 || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition())) return;
         if (t < 0) {
             // vanilla thaws 2 per tick; full frost hurts every 40 ticks

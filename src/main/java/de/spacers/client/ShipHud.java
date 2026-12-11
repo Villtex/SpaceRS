@@ -316,7 +316,7 @@ public final class ShipHud {
         }
         Double temp = Heat.temperature(mc.level, mc.player.position());
         if (temp != null) {
-            boolean ok = Heat.bearable(temp, SpaceSuitItem.isWornFully(mc.player));
+            boolean ok = Heat.bearable(temp, mc.player);
             String value = String.format("%+.0f °C", temp);
             g.text(font, value, right - font.width(value), y, ok ? WHITE : temp < 0 ? 0xFF000000 | COLD : RED, true);
         }

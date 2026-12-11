@@ -83,6 +83,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import de.spacers.life.OxygenCandleItem;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -164,6 +166,9 @@ public final class Content {
     public static final DeferredBlock<EngineBlock> TITANIUM_ENGINE = BLOCKS.registerBlock("titanium_engine",
             p -> new EngineBlock(p, 500_000, 4, () -> Content.HYDROGEN.get()), () -> metal().noOcclusion());
     public static final DeferredBlock<FuelTankBlock> TITANIUM_FUEL_TANK = BLOCKS.registerBlock("titanium_fuel_tank", p -> new FuelTankBlock(p, 64_000), () -> metal().noOcclusion());
+    // carbon tier (Teil 13i, docs/planeten/merkur.md): 2× the titanium thrust for the same fuel
+    public static final DeferredBlock<EngineBlock> CARBON_ENGINE = BLOCKS.registerBlock("carbon_engine",
+            p -> new EngineBlock(p, 1_000_000, 4, () -> Content.HYDROGEN.get()), () -> metal().noOcclusion());
     /** Ceramic tiles on a titanium frame: the body of the heat shield multiblock ({@link HeatShieldBlockEntity}). */
     public static final DeferredBlock<Block> HEAT_SHIELD = BLOCKS.registerSimpleBlock("heat_shield", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK).strength(3, 6).sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops());
@@ -241,6 +246,9 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_WHITE));
     public static final DeferredItem<Item> GRAPHITE = ITEMS.registerSimpleItem("graphite");
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
+    public static final DeferredItem<Item> CARBON_FIBER = ITEMS.registerSimpleItem("carbon_fiber");
+    /** Smithing template: lifts a space suit to {@link #HEAT_PROTECTED} (Teil 13i). */
+    public static final DeferredItem<Item> HEAT_PROTECTION = ITEMS.registerItem("heat_protection", Item::new, p -> p.rarity(Rarity.RARE).fireResistant());
     public static final DeferredBlock<DustWebBlock> DUST_WEB = BLOCKS.registerBlock("dust_web", DustWebBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB).mapColor(MapColor.COLOR_ORANGE).noLootTable());
     public static final DeferredItem<Item> PERCHLORATE = ITEMS.registerSimpleItem("perchlorate");
@@ -307,6 +315,9 @@ public final class Content {
     /** Oxygen in a space suit, seconds. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> OXYGEN = COMPONENTS.registerComponentType("oxygen",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** On a space suit (chest): it holds up to {@link de.spacers.life.Heat#PROTECTED_MAX} °C (Teil 13i). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> HEAT_PROTECTED = COMPONENTS.registerComponentType("heat_protected",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
     /** What a tank, battery or machine held when it was broken: mB of fuel and water, FE (Ponytail review, Teil 12). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_FUEL = COMPONENTS.registerComponentType("stored_fuel",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -426,6 +437,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(GENERATOR);
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
         ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
+        ITEMS.registerSimpleBlockItem(CARBON_ENGINE);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD_CONTROLLER);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD_EMITTER);

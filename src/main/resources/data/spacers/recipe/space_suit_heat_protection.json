@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "spacers:heat_protection",
+  "base": "spacers:space_suit",
+  "addition": "spacers:carbon_fiber",
+  "result": {
+    "id": "spacers:space_suit",
+    "components": {
+      "spacers:heat_protected": {}
+    }
+  }
+}
