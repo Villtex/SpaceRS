@@ -739,6 +739,14 @@ gebaut wird; korrigierbar.
   die Mitte ein ziselierter Ring. Das eine Licht ist eine leuchtende Kupferlampe in der Hülle über der Luke (sitzt in
   jeder Lage, eine Laterne bräuchte Halt). Die Schüssel ist aus vollen Blöcken und der Mast 1,4 breit: dünnere Teile
   zerfielen gekippt in schwebende Stücke. Platzierung `random_spread` 40/20 Chunks (≈ eine je 640² im passenden Biom).
+- **11.12.2026 – Schwefelmine 13s, Umsetzung:** Das Stollennetz liegt auf einem Raster (Knoten alle 12 Blöcke, 6 × 7)
+  statt als freier Zufallsweg wie die Lavaröhre: Minen sind gerade aufgefahren, und Stützen und Schienen gehen
+  einfach. Ein zufälliger Baum aus 13–18 Knoten mit 1–2 Schleifen und 2–3 eingestürzten Stummeln gibt jedem Seed ein
+  anderes Netz. Der Säureläufer-Spawner steht in zwei Kammern; die Geysirkammer liegt an einem Stollenende mindestens
+  vier Abschnitte vom Eingang, ist 10 hoch (die Säule des Schlots ist 8). Die Seilscheibe ist ein Schleifstein. Das
+  Maschinenhaus bekommt seine eigene Bodenhöhe (mit Stelzen auf Eingangshöhe stand es neben dem Eingang bis 20 Blöcke
+  hoch). Häufigkeit `random_spread` 32/12 Chunks: Vulkan- und Schwefelgrund ist nur wenige Prozent der Venus, damit
+  etwa eine je 3.000² insgesamt, auf einem großen Schildvulkan also mehrere.
 - **11.12.2026 – Wolkenstation 13t, Umsetzung:** Die Laborröhre ist das Modul der Eisstation (`IceStationLayout.module`,
   gleiche Form, Schleuse, Einrichtung), gedreht mit der Schleuse zur Deckmitte; ihr gelber Türrahmen ist hier dunkel,
   damit der Rand des Landefelds der eine Akzent bleibt. Deck aus gewachstem verwittertem Kupfer (wie die Landekapseln:

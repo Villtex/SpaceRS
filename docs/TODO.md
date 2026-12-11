@@ -463,4 +463,8 @@ Nach Thema; erledigte Punkte löschen.
 
 - Nicht geprüft: Kapsel an steilen Hängen (Anker ist die Mittelsäule, der Hitzeschild folgt dem Boden, die Kapsel
   nicht), Häufigkeit über eine große Fläche (nur `locate` und `place structure`).
+- Schwefelmine (13s): die Vulkane der Venus sind flach; die Mine sucht nur den steilsten Anstieg im Umkreis von 24
+  Blöcken. Bei wenig Anstieg ragt die Ausmauerung von Eingang und Schachtkragen als Ziegelsockel aus dem Boden (wirkt
+  als Fundament, aber nicht in jeder Lage). Maschinenhaus nur per JUnit auf Dichtheit geprüft, nicht mit Strom am
+  Server. Häufigkeit (`random_spread` 32/12) nur mit `locate` geprüft.
 

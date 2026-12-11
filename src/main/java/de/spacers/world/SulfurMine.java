@@ -108,9 +108,13 @@ public final class SulfurMine extends Structure {
         }
         int rise = surface(ctx, bestX + SulfurMineLayout.SHAFT * up.getStepX(), bestZ + SulfurMineLayout.SHAFT * up.getStepZ()) - floor;
         long seed = ctx.seed() ^ chunk.pack() * 0x9E3779B97F4A7C15L;
+        // the machine house stands on its own ground beside the portal
+        Direction plus = SulfurMineLayout.mirrored(seed) ? up.getCounterClockWise() : up.getClockWise();
+        int house = surface(ctx, bestX + SulfurMineLayout.HOUSE_U * up.getStepX() + SulfurMineLayout.HOUSE_V * plus.getStepX(),
+                bestZ + SulfurMineLayout.HOUSE_U * up.getStepZ() + SulfurMineLayout.HOUSE_V * plus.getStepZ()) - floor;
         int x = bestX, z = bestZ;
         Direction dir = up;
-        return Optional.of(new GenerationStub(new BlockPos(x, floor, z), b -> b.addPiece(new Piece(x, floor, z, dir, rise, seed))));
+        return Optional.of(new GenerationStub(new BlockPos(x, floor, z), b -> b.addPiece(new Piece(x, floor, z, dir, rise, house, seed))));
     }
 
     private static double height(RandomState rs, int x, int z) {
@@ -123,13 +127,13 @@ public final class SulfurMine extends Structure {
 
     /** The one piece: the whole mine. */
     public static final class Piece extends StructurePiece {
-        private final int x, floor, z, rise;
+        private final int x, floor, z, rise, house;
         private final long seed;
         /** Uphill (local +u), local +v and the world direction of the plan's +v (mirrored). */
         private final Direction up, side, plus;
         private final SulfurMineLayout plan;
 
-        Piece(int x, int floor, int z, Direction up, int rise, long seed) {
+        Piece(int x, int floor, int z, Direction up, int rise, int house, long seed) {
             super(PIECE.get(), 0, new BoundingBox(x - SulfurMineLayout.REACH, floor - SulfurMineLayout.DOWN - FOOTING, z - SulfurMineLayout.REACH,
                     x + SulfurMineLayout.REACH, floor + SulfurMineLayout.UP, z + SulfurMineLayout.REACH));
             this.x = x;
@@ -138,14 +142,15 @@ public final class SulfurMine extends Structure {
             this.up = up;
             this.side = up.getClockWise();
             this.rise = rise;
+            this.house = house;
             this.seed = seed;
-            this.plan = new SulfurMineLayout(seed, rise);
+            this.plan = new SulfurMineLayout(seed, rise, house);
             this.plus = this.plan.mirror ? this.side.getOpposite() : this.side;
         }
 
         public Piece(CompoundTag tag) {
             this(tag.getIntOr("X", 0), tag.getIntOr("Floor", 0), tag.getIntOr("Z", 0), Direction.from2DDataValue(tag.getIntOr("Up", 0)),
-                    tag.getIntOr("Rise", 0), tag.getLongOr("Seed", 0));
+                    tag.getIntOr("Rise", 0), tag.getIntOr("House", 2), tag.getLongOr("Seed", 0));
         }
 
         @Override
@@ -155,6 +160,7 @@ public final class SulfurMine extends Structure {
             tag.putInt("Z", this.z);
             tag.putInt("Up", this.up.get2DDataValue());
             tag.putInt("Rise", this.rise);
+            tag.putInt("House", this.house);
             tag.putLong("Seed", this.seed);
         }
 

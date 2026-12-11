@@ -45,6 +45,8 @@ public final class SulfurMineLayout {
     public final long seed;
     public final boolean mirror;
     public final int rise;
+    /** Height of the machine house above the portal: its floor block lies at houseY + HY, one above its own ground. */
+    public final int houseY;
     final int lean;
     final boolean[][] node = new boolean[NI][2 * NJ + 1];
     /** Tunnel from (i, j) to (i + 1, j) and from (i, j) to (i, j + 1); index j + NJ. */
@@ -56,15 +58,22 @@ public final class SulfurMineLayout {
     public final List<int[]> carts = new ArrayList<>(), runners = new ArrayList<>();
     public final boolean valid;
 
-    public SulfurMineLayout(long seed, int rise) {
+    /** {@code ground}: the first air block at the house's middle, relative to the portal's. */
+    public SulfurMineLayout(long seed, int rise, int ground) {
         this.seed = seed;
         this.rise = Math.clamp(rise, 0, MAX_RISE);
+        this.houseY = Math.clamp(ground, -8, 12) - 1;
         long s = mix(seed);
-        this.mirror = (s & 1) == 0;
+        this.mirror = mirrored(seed);
         this.lean = (s & 2) == 0 ? 1 : -1;
         boolean ok = false;
         for (int attempt = 0; attempt < 40 && !ok; attempt++) ok = plan(new Random(seed * 31 + attempt));
         this.valid = ok;
+    }
+
+    /** Whether the plan's +v is the world's -side (the house stands at v = -HOUSE_V then). */
+    public static boolean mirrored(long seed) {
+        return (mix(seed) & 1) == 0;
     }
 
     // ---- the net ------------------------------------------------------------------------------------------------
@@ -258,12 +267,12 @@ public final class SulfurMineLayout {
         return i >= 0 && i < NI && j >= -NJ && j < NJ && this.edgeV[i][j + NJ];
     }
 
-    /** How far along a stub (2..length) the cell lies, 0 if on none; negative: its last two cells. */
+    /** Blocks from the cell to the end of the stub it lies on (1 = the last cell), 0 if on none. */
     private int stub(int u, int v) {
         for (int[] s : this.stubs) {
             int du = u - N0 - G * s[0], dv = v - G * (s[1] - NJ);
             int along = du * s[2] + dv * s[3], across = du * s[3] + dv * s[2];
-            if (along >= 2 && along <= s[4] && Math.abs(across) <= 1) return along >= s[4] - 1 ? -along : along;
+            if (along >= 2 && along <= s[4] && Math.abs(across) <= 1) return s[4] - along + 1;
         }
         return 0;
     }
@@ -306,7 +315,7 @@ public final class SulfurMineLayout {
     /** The block at local (u, y, v); NONE leaves the ground as it is. */
     public Kind kind(int u, int y, int v) {
         if (this.mirror) v = -v;
-        Kind k = house(u - HOUSE_U, y, v - HOUSE_V);
+        Kind k = house(u - HOUSE_U, y - this.houseY, v - HOUSE_V);
         if (k != Kind.NONE) return k;
         k = headFrame(u - SHAFT, y - this.rise, v);
         if (k != Kind.NONE) return k;
@@ -321,7 +330,8 @@ public final class SulfurMineLayout {
             return at[0] == 0 && at[1] == 0 ? Kind.VENT : Kind.SULFUR;
         }
         // the lining: next to mine air, not in front of the portal, only a collar around the shaft above ground
-        if (u < 0 || y > this.rise && Math.abs(u - SHAFT) <= 2 && Math.abs(v) <= 2) return Kind.NONE;
+        int c = Math.max(Math.abs(u - SHAFT), Math.abs(v));
+        if (u < 0 || y > this.rise && c <= 2 || y == this.rise && c <= 1) return Kind.NONE;
         for (int du = -1; du <= 1; du++) {
             for (int dv = -1; dv <= 1; dv++) {
                 int[] n = span(u + du, v + dv);
@@ -366,13 +376,14 @@ public final class SulfurMineLayout {
                 if (a == 1 && h <= 1) return Kind.FENCE;
                 if (h == 2) return Kind.PLANKS;
             }
-            if (v == 0 && h == 0 && u < N0 - 1) return u > DESCENT && d > LEVEL - 1 && u <= DESCENT - LEVEL ? Kind.RAIL_UP : Kind.RAIL_U;
+            if (v == 0 && h == 0 && u < N0 - 1) return u > DESCENT && u <= DESCENT - LEVEL ? Kind.RAIL_UP : Kind.RAIL_U;
             return Kind.AIR;
         }
         if (m > 2) return Kind.AIR; // the shaft
+        // a collapse at the end of a stub: rubble on its last two cells, piled higher on the last
         int st = stub(u, v);
-        if (st < 0 && (m == 0 || st == -stubLength(u, v) && m == 1)) return Kind.RUBBLE;
-        if (st != 0) return Kind.AIR;
+        if (st > 0 && st <= 2 && m <= 2 - st) return Kind.RUBBLE;
+        if (st > 0) return Kind.AIR;
         // tunnels: timber sets every 4 blocks, rails between the junctions
         int j = Math.floorDiv(v + G / 2, G), i = Math.floorDiv(u - N0, G), t = u - N0 - G * i;
         boolean alongU = Math.abs(v - G * j) <= 1 && eu(i, j);
@@ -390,14 +401,6 @@ public final class SulfurMineLayout {
         }
         if (across == 0 && m == 0 && t >= 2 && t <= G - 2 && (unit(u, v, 5) >= 0.15 || cartAt(u, v))) return alongU ? Kind.RAIL_U : Kind.RAIL_V;
         return Kind.AIR;
-    }
-
-    private int stubLength(int u, int v) {
-        for (int[] s : this.stubs) {
-            int du = u - N0 - G * s[0], dv = v - G * (s[1] - NJ);
-            if (du * s[2] + dv * s[3] >= 2 && du * s[2] + dv * s[3] <= s[4] && Math.abs(du * s[3] + dv * s[2]) <= 1) return s[4];
-        }
-        return 0;
     }
 
     private boolean cartAt(int u, int v) {
@@ -492,9 +495,9 @@ public final class SulfurMineLayout {
     public Kind footing(int u, int y, int v) {
         if (this.mirror) v = -v;
         if (v == 0 && y == -1 && (u == -3 || u == -7 || u == -11 || u == -14)) return Kind.FENCE;
-        int p = Math.abs(u - HOUSE_U), q = v - HOUSE_V;
-        if (y == HY && (p == 4 && Math.abs(q) == 2 || p == 2 && Math.abs(q) == 4 || p <= 1 && q == -5)) return Kind.POST;
-        if (y <= 1 && p <= 1 && y == q + 7) return Kind.POST;
+        int p = Math.abs(u - HOUSE_U), q = v - HOUSE_V, hy = y - this.houseY;
+        if (hy == HY && (p == 4 && Math.abs(q) == 2 || p == 2 && Math.abs(q) == 4 || p <= 1 && q == -5)) return Kind.POST;
+        if (hy <= 1 && p <= 1 && hy == q + 7) return Kind.POST;
         if (y == this.rise + 1 && Math.abs(u - SHAFT) == 2 && Math.abs(v) == 2) return Kind.POST;
         return Kind.NONE;
     }

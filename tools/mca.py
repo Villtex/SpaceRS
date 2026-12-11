@@ -36,26 +36,34 @@ def nbt(buf, i, t):
 class World:
     def __init__(self, region_dir):
         self.dir = region_dir; self.chunks = {}
+    def tag(self, cx, cz):
+        """The chunk's whole NBT (dict), or None if not saved."""
+        p = os.path.join(self.dir, f"r.{cx >> 5}.{cz >> 5}.mca")
+        if not os.path.exists(p): return None
+        with open(p, "rb") as f: data = f.read()
+        loc = struct.unpack_from(">I", data, 4 * ((cx & 31) + (cz & 31) * 32))[0]
+        if not loc: return None
+        o = (loc >> 8) * 4096
+        n = struct.unpack_from(">i", data, o)[0]
+        raw = zlib.decompress(data[o + 5:o + 4 + n])
+        return nbt(raw, 3 + struct.unpack_from(">H", raw, 1)[0], 10)[0]
+    def start(self, x, z, structure):
+        """Saved data of the first piece of a structure starting in the chunk of block (x, z) (the spot `locate` names),
+        e.g. {'X':…, 'Floor':…, 'Up':…}; None if there is none."""
+        tag = self.tag(x >> 4, z >> 4)
+        s = tag and tag.get("structures", {}).get("starts", {}).get(structure)
+        return s["Children"][0] if s else None
     def chunk(self, cx, cz):
         k = (cx, cz)
         if k in self.chunks: return self.chunks[k]
-        rx, rz = cx >> 5, cz >> 5
-        p = os.path.join(self.dir, f"r.{rx}.{rz}.mca"); sections = None
-        if os.path.exists(p):
-            with open(p, "rb") as f: data = f.read()
-            off = 4 * ((cx & 31) + (cz & 31) * 32)
-            loc = struct.unpack_from(">I", data, off)[0]
-            if loc:
-                o = (loc >> 8) * 4096
-                n, comp = struct.unpack_from(">ib", data, o)
-                raw = zlib.decompress(data[o + 5:o + 4 + n])
-                tag, _ = nbt(raw, 3 + struct.unpack_from(">H", raw, 1)[0], 10)
-                sections = {}
-                for s in tag.get("sections", []):
-                    bs = s.get("block_states")
-                    if not bs: continue
-                    pal = [e if isinstance(e, str) else (e.get("Name") or e.get("") or e.get("id")) for e in bs["palette"]]
-                    sections[s["Y"]] = (pal, bs.get("data"))
+        tag = self.tag(cx, cz); sections = None
+        if tag is not None:
+            sections = {}
+            for s in tag.get("sections", []):
+                bs = s.get("block_states")
+                if not bs: continue
+                pal = [e if isinstance(e, str) else (e.get("Name") or e.get("") or e.get("id")) for e in bs["palette"]]
+                sections[s["Y"]] = (pal, bs.get("data"))
         self.chunks[k] = sections
         return sections
     def block(self, x, y, z):

@@ -155,6 +155,23 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
   `execute in <dim> if block x y z minecraft:air` von oben abtasten (Venus-Höhenkarten am Server unzuverlässig), dann
   vier Bilder (drei Seiten, oben) zu einem Raster montieren (`convert … +append/-append`).
 
+## Mine auf Raster mit Gebäuden am Hang (Schwefelmine, Teil 13s)
+
+- Gerade Stollen: Netz auf einem Raster (Knoten alle 12 Blöcke), zufälliger Baum + Schleifen + Stummel; Stützen und
+  Schienen sind dann einfache Abstände zum Knoten (`SulfurMineLayout`). Abwechslung: Geysirkammer an einem Blatt mit
+  ≥ 4 Abschnitten Weg, zufällig gemischt.
+- **Luft als Intervall je Säule** (`span(u, v)`), Ausmauerung = jede andere Zelle mit Luft in den 3 × 3 Nachbarsäulen
+  innerhalb y ± 1. Kein eigener Wand-Code je Form; Ausnahmen: vor dem Eingang (u < 0) und über dem Schacht (ab der
+  Oberfläche nur der Kragen, sonst ein Deckel – im Spiel gefunden).
+- JUnit per **Flutfüllung** vom Eingang über begehbare Arten: erreicht jede Kiste, jeden Spawner, den Schlot, den
+  Schacht; Dichtheit des Hauses ebenso (trifft sie `NONE`, ist es undicht).
+- **Jedes Gebäude neben dem Anker braucht seine eigene Bodenhöhe** (`getBaseHeight` an seiner Mitte in
+  `findGenerationPoint`, ins NBT): auf Anker-Höhe stand das Maschinenhaus 20 Blöcke hoch auf Stelzen.
+- Lage einer erzeugten Struktur lesen: `World(region).start(x, z, "spacers:<id>")` (`tools/mca.py`, x/z aus `locate`)
+  gibt die NBT des Bauteils (Anker, Richtung `Up`: 0 S, 1 W, 2 N, 3 O). Blöcke suchen: `w.block` in einer Schleife.
+- Venus-Vulkane sind flach (Anstieg über 15 Blöcke meist < 5): „am Hang“ gibt nur wenig Höhe; die Mine geht deshalb
+  10 Blöcke unter den Eingang.
+
 ## Schwebendes Bauwerk (Wolkenstation, Teil 13t)
 
 - Fertige Teile wiederverwenden: eigenes `Art`-Enum mit denselben Namen wie das fremde `Kind`, dann

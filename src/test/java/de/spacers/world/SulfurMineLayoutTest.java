@@ -25,7 +25,7 @@ class SulfurMineLayoutTest {
         Set<Integer> geyserSides = new HashSet<>(), geyserRows = new HashSet<>();
         int loops = 0;
         for (long seed = 0; seed < 300; seed++) {
-            SulfurMineLayout p = new SulfurMineLayout(seed * 7919 + 1, (int) (seed % 21));
+            SulfurMineLayout p = new SulfurMineLayout(seed * 7919 + 1, (int) (seed % 21), (int) (seed % 9) - 4);
             assertTrue(p.valid, "seed " + seed);
             assertEquals(1, rooms(p, SulfurMineLayout.GEYSER_ROOM));
             assertEquals(2, rooms(p, SulfurMineLayout.SPAWNER_ROOM));
@@ -66,7 +66,7 @@ class SulfurMineLayoutTest {
     @Test
     void everythingInTheMineIsReachableFromThePortal() {
         for (long seed = 0; seed < 12; seed++) {
-            SulfurMineLayout p = new SulfurMineLayout(seed * 104729 + 5, (int) (seed * 2));
+            SulfurMineLayout p = new SulfurMineLayout(seed * 104729 + 5, (int) (seed * 2), -3);
             Set<Long> seen = new HashSet<>();
             ArrayDeque<int[]> queue = new ArrayDeque<>();
             queue.add(new int[] {1, 0, 0});
@@ -94,11 +94,17 @@ class SulfurMineLayoutTest {
                     }
                 }
             }
+            int rubble = 0;
+            for (int u = 0; u <= R; u++) for (int v = -R; v <= R; v++) if (at(p, u, SulfurMineLayout.LEVEL, v) == Kind.RUBBLE) rubble++;
+            assertTrue(rubble >= 2 * 3 * p.stubs.size(), "a collapse at every stub's end: " + rubble);
             assertEquals(2, spawners);
             assertEquals(1, vents);
             assertTrue(chests >= 4, "chests " + chests);
             // the shaft leads up to the ground under the head frame
             assertTrue(seen.contains(key(SulfurMineLayout.SHAFT, p.rise - 1, 1)), "shaft top, seed " + seed);
+            assertEquals(Kind.NONE, at(p, SulfurMineLayout.SHAFT, p.rise, 0), "shaft open at the top");
+            Kind collar = at(p, SulfurMineLayout.SHAFT + 2, p.rise, 0);
+            assertTrue(collar == Kind.BRICK || collar == Kind.COBBLE, "collar " + collar);
         }
     }
 
@@ -109,8 +115,8 @@ class SulfurMineLayoutTest {
     @Test
     void machineHouseIsAirtight() {
         for (long seed = 0; seed < 4; seed++) {
-            SulfurMineLayout p = new SulfurMineLayout(seed, 6);
-            int u0 = SulfurMineLayout.HOUSE_U, v0 = SulfurMineLayout.HOUSE_V, y0 = SulfurMineLayout.HY + 1;
+            SulfurMineLayout p = new SulfurMineLayout(seed, 6, (int) seed * 3 - 5);
+            int u0 = SulfurMineLayout.HOUSE_U, v0 = SulfurMineLayout.HOUSE_V, y0 = SulfurMineLayout.HY + 1 + p.houseY;
             Set<Long> seen = new HashSet<>();
             ArrayDeque<int[]> queue = new ArrayDeque<>();
             queue.add(new int[] {u0, y0, v0});
