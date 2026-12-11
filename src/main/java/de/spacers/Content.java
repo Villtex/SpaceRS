@@ -328,7 +328,7 @@ public final class Content {
     public static final DeferredBlock<Block> CHAMBER_BASALT = BLOCKS.registerSimpleBlock("chamber_basalt",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY).strength(-1, 3_600_000).noLootTable());
     public static final DeferredBlock<CoreSummonerBlock> CORE_SUMMONER = BLOCKS.registerBlock("core_summoner", CoreSummonerBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(-1, 3_600_000).noLootTable().noCollision().noOcclusion().replaceable());
+            () -> BlockBehaviour.Properties.of().strength(-1, 3_600_000).noLootTable().noCollision().noOcclusion());
     public static final DeferredBlock<CoreTrophyBlock> CORE_TROPHY = BLOCKS.registerBlock("core_trophy", CoreTrophyBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.AMETHYST).lightLevel(s -> 9).noOcclusion());
     /** Reward of the core (Teil 12b): part of the gravity generator (Entwurf 7). */

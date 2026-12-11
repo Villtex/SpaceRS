@@ -32,7 +32,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
     static final int RATE = 1, COST = 40, CAPACITY = 8_000;
 
     /** @ controller, C casing, G glass, E energy port, W water port, F fuel port (hydrogen out). */
-    static final Multiblock SHAPE = new Multiblock(new String[][]{
+    public static final Multiblock SHAPE = new Multiblock(new String[][]{
             {"E@F", "CCC", "CCC"},
             {"CGC", "G G", "CGC"},
             {"CCC", "CWC", "CCC"},

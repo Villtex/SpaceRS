@@ -353,16 +353,6 @@ public class Core extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
-        return false;
-    }
-
-    @Override
-    public boolean requiresCustomPersistence() {
-        return true;
-    }
-
-    @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
         if (this.home != null) out.store("home", BlockPos.CODEC, this.home);
@@ -479,11 +469,6 @@ public class Core extends Monster implements GeoEntity {
         @Override
         public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
             return false;
-        }
-
-        @Override
-        public boolean requiresCustomPersistence() {
-            return true;
         }
 
         @Override

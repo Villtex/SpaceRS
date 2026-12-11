@@ -46,6 +46,7 @@ public class SpaceRS {
         modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC));
         Content.register(modEventBus);
         MothTests.register(modEventBus);
+        ServerTests.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.STARTUP, Reentry.SPEC);
         modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1")
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)
