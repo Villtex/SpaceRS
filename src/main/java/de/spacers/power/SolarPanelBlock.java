@@ -3,10 +3,14 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import de.spacers.world.Mars;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -58,6 +62,8 @@ public class SolarPanelBlock extends Block implements EntityBlock {
 
     /** Share of the light a Mars dust storm lets through on top of vanilla's rain dimming (to 75 %, measured): a quarter in all. */
     static final double STORM = 1 / 3.0;
+    static final double VENUS_CLOUDS = 0.1;
+    static final ResourceKey<Level> VENUS = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "venus"));
 
     /**
      * FE this tick: full at noon under open sky at Earth's distance from the sun, none at night (sky light minus
@@ -66,6 +72,8 @@ public class SolarPanelBlock extends Block implements EntityBlock {
     public static int output(Level level, BlockPos pos) {
         int sky = Math.max(0, level.getEffectiveSkyBrightness(pos.above()) - 4);
         if (sky == 0) return 0;
+        // under Venus' closed cloud deck only scattered light arrives: a tenth, day and night alike (docs/planeten/venus.md)
+        if (level.dimension() == VENUS) return (int) Math.round(PEAK * VENUS_CLOUDS);
         // closer in than Earth there is more sunlight (Mercury 6.25×, docs/planeten/merkur.md)
         double scale = CelestialBody.sunScale(level), sun = scale * scale;
         return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));

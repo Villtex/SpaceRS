@@ -57,6 +57,14 @@
     "spacers:graphite_ore",
     "spacers:hollow_dust",
     "spacers:bright_ash",
-    "spacers:carbon_engine"
+    "spacers:carbon_engine",
+    "spacers:venus_dust",
+    "spacers:venus_basalt",
+    "spacers:venus_cobblestone",
+    "spacers:venus_bricks",
+    "spacers:silica_rock",
+    "spacers:metal_frost",
+    "spacers:tellurium_ore",
+    "spacers:sulfur_crust"
   ]
 }

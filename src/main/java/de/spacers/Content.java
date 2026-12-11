@@ -248,6 +248,25 @@ public final class Content {
     public static final DeferredBlock<ColoredFallingBlock> BRIGHT_ASH = BLOCKS.registerBlock("bright_ash", p -> new ColoredFallingBlock(new ColorRGBA(0xFFC9A68A), p),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_WHITE));
     public static final DeferredItem<Item> GRAPHITE = ITEMS.registerSimpleItem("graphite");
+    // venus surface (docs/planeten/venus.md, Teil 13l)
+    public static final DeferredBlock<ColoredFallingBlock> VENUS_DUST = BLOCKS.registerBlock("venus_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF4A3528), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<Block> VENUS_BASALT = BLOCKS.registerSimpleBlock("venus_basalt",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> VENUS_COBBLESTONE = BLOCKS.registerSimpleBlock("venus_cobblestone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).mapColor(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> VENUS_BRICKS = BLOCKS.registerSimpleBlock("venus_bricks",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> SILICA_ROCK = BLOCKS.registerSimpleBlock("silica_rock",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.SAND));
+    public static final DeferredBlock<Block> METAL_FROST = BLOCKS.registerSimpleBlock("metal_frost",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.0f).sound(SoundType.CHAIN).mapColor(MapColor.METAL));
+    public static final DeferredBlock<DropExperienceBlock> TELLURIUM_ORE = BLOCKS.registerBlock("tellurium_ore",
+            p -> new DropExperienceBlock(UniformInt.of(1, 3), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).mapColor(MapColor.METAL));
+    public static final DeferredBlock<DropExperienceBlock> SULFUR_CRUST = BLOCKS.registerBlock("sulfur_crust",
+            p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.0f).mapColor(MapColor.COLOR_YELLOW));
+    public static final DeferredItem<Item> TELLURIUM = ITEMS.registerSimpleItem("tellurium");
+    public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
     public static final DeferredItem<Item> CARBON_FIBER = ITEMS.registerSimpleItem("carbon_fiber");
     /** Smithing template: lifts a space suit to {@link #HEAT_PROTECTED} (Teil 13i). */
@@ -478,6 +497,14 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(GRAPHITE_ORE);
         ITEMS.registerSimpleBlockItem(HOLLOW_DUST);
         ITEMS.registerSimpleBlockItem(BRIGHT_ASH);
+        ITEMS.registerSimpleBlockItem(VENUS_DUST);
+        ITEMS.registerSimpleBlockItem(VENUS_BASALT);
+        ITEMS.registerSimpleBlockItem(VENUS_COBBLESTONE);
+        ITEMS.registerSimpleBlockItem(VENUS_BRICKS);
+        ITEMS.registerSimpleBlockItem(SILICA_ROCK);
+        ITEMS.registerSimpleBlockItem(METAL_FROST);
+        ITEMS.registerSimpleBlockItem(TELLURIUM_ORE);
+        ITEMS.registerSimpleBlockItem(SULFUR_CRUST);
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -629,6 +656,7 @@ public final class Content {
         DENSITY_FUNCTIONS.register("mars_near_tube", () -> MarsDensity.NEAR_TUBE_CODEC);
         for (PhobosDensity f : PhobosDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.MercuryDensity f : de.spacers.world.MercuryDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.VenusDensity f : de.spacers.world.VenusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);

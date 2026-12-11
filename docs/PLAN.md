@@ -231,6 +231,19 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     dichten jetzt ab (Luftschleuse). Am Client: [Übersicht](bilder/teil13k-eisstation.png),
     [im Krater](bilder/teil13k-eisstation-krater.png), [innen, +125 °C im Schatten](bilder/teil13k-eisstation-innen.png). Nachtrag: Gestaltung nach Minecraft-Bauregeln überarbeitet (Silhouette, Palette, Rippen, Schleuse mit Vordach, Dach in Ebenen; `merkur-station.md`), [Schleuse](bilder/teil13k-eisstation-schleuse.png); danach echte Solarpanele statt blauem Glas, Fensterbänke, Staubverwehungen, Solarfeld, innen Teppich und Fässer ([Dach](bilder/teil13k-eisstation-dach.png)).
     Dazu: Höhlen und Schatten haben das Mittel aus Tag- und Nachttemperatur (ENTWURF 12).
+- **Venus** (Steckbrief `docs/planeten/venus.md`, freigegeben 11.12.2026: Luftdichte 3, Dauer-Dämmerlicht, 460 °C,
+  Säurewolken nur Sicht/Blitze/Ton, Lava im Gipfelkrater und Ausbrüche, Tellur und Schwefel) in drei Teilen:
+  - **13l Venus-Gelände:** Dimension `spacers:venus`, Körper im Datapack (8,87 m/s², Luftdichte 3, +460 °C, Weltraumgrenze
+    1.000, Weltgrenze 95.000), feste Dämmerzeit, Himmel ohne Sonne und Sterne mit gelb-orangem Nebel (≈ 96 Blöcke),
+    Nether-Regeln (Wasser verdampft, keine Betten), Solarstrom ein Zehntel; Blöcke (Venusstaub, Venusbasalt mit Platten,
+    Kieselgestein, Metallreif, Tellur-Erz, Schwefelkruste); Höhenfeld in Java mit JUnit (Lavaebenen mit Faltenrücken
+    und Lavaströmen, Kanäle, Tesserae, Coronae und Arachnoiden, Pfannkuchenkuppeln, Schildvulkane mit Lava im
+    größten Krater, Ishtar Terra mit Maxwell Montes und Cleopatra, wenige große Krater, Dünen).
+  - **13m Venus-Wolken und Vulkane:** Wolkenschicht y 400–750 (Sicht 16), ferne Blitze und Donner, gelegentliche
+    Ausbrüche an den Schildvulkanen.
+  - **13n Tellur und Schwefel:** Tellur → Hochleistungs-Solarpanel (doppelte Leistung), Schwefel → Schießpulver und
+    Schwefelsäure.
+  - Kreaturen und Bauwerke: eigene Entwürfe später.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

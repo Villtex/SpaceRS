@@ -2445,6 +2445,55 @@ def phobos():
     ore("chondrite_ore", "phobos_stone", ("151515", "262626", "a39a8a"), 45)
 
 
+def venus():
+    """Venus (docs/planeten/venus.md, Teil 13l): dark brown dust, grey-brown basalt breaking in flat plates, its cobble
+    and bricks, pale silica rock of the pancake domes, silvery metal frost, tellurium ore, yellow sulphur crust, items."""
+    rock("venus_dust", "4a3528", 6, 61, ("3a291f", "5c4434"))
+    rock("venus_basalt", "5a4d45", 6, 62, ("483d36", "6b5d54"))
+    t = Tex()  # basalt plates: long horizontal cracks, the plate tops a little lighter (as on the Venera photos)
+    t.im = Image.open(OUT / "block/venus_basalt.png").convert("RGBA")
+    rnd = random.Random(63)
+    for y0 in (0, 7, 15, 22):
+        x = rnd.randrange(S)
+        for k in range(S):
+            yy = y0 + (1 if (k + x) % 13 < 4 else 0)
+            t.px(k, yy % S, "2f2722")
+            t.px(k, (yy + 1) % S, "776a60")
+        t.px((x + 5) % S, (y0 + 2) % S, "2f2722")
+    t.save("block/venus_basalt")
+    rock("silica_rock", "c4b08c", 7, 64, ("ad9a77", "d8c7a6"))
+    rock("metal_frost", "b9bcc2", 8, 65, ("9da1a8", "e4e7ec", "f6f7fa"))
+    rock("sulfur_crust", "d9c23a", 10, 66, ("b89f22", "efe07a", "8c7a2a"))
+    ore("tellurium_ore", "venus_basalt", ("c9ccd4", "e8eaef", "8f939c"), 67)
+    c = Tex()  # cobblestone, as mercury_cobblestone
+    c.im = Image.open(OUT / "block/venus_basalt.png").convert("RGBA")
+    for row in range(4):
+        y0, off = row * 8, (row % 2) * 5
+        c.rect(0, y0, S - 1, y0, "2f2722")
+        for k in range(4):
+            x = (k * 9 + off + rnd.randint(-1, 1)) % S
+            c.rect(x, y0, x, y0 + 7, "2f2722")
+            c.px((x + 1) % S, y0 + 1, "857668")
+    c.save("block/venus_cobblestone")
+    b = Tex(fill="54483f")  # bricks
+    for row in range(4):
+        y0, off = row * 8, (row % 2) * 8
+        b.rect(0, y0, S - 1, y0, "2f2722").rect(0, y0 + 1, S - 1, y0 + 1, "6e6157")
+        for k in range(2):
+            x = (k * 16 + off) % S
+            b.rect(x, y0, x, y0 + 7, "2f2722")
+    b.save("block/venus_bricks")
+    g = Tex(fill=None)  # tellurium: silvery-white brittle crystal chunk
+    g.rect(10, 9, 21, 22, "8f939c").rect(8, 12, 23, 19, "8f939c").rect(11, 10, 17, 12, "e8eaef").rect(9, 13, 11, 16, "c9ccd4")
+    g.rect(18, 16, 22, 18, "6c7079").rect(13, 20, 19, 21, "6c7079").px(12, 10, "ffffff").px(16, 15, "e8eaef")
+    g.save("item/tellurium")
+    y = Tex(fill=None)  # sulfur: bright yellow lumps
+    y.rect(8, 12, 15, 19, "d9c23a").rect(16, 10, 24, 18, "d9c23a").rect(12, 18, 20, 24, "d9c23a")
+    y.rect(9, 12, 12, 13, "efe07a").rect(17, 10, 21, 11, "efe07a").rect(13, 18, 15, 19, "efe07a")
+    y.rect(14, 17, 15, 19, "b89f22").rect(22, 15, 24, 18, "b89f22").rect(18, 23, 20, 24, "8c7a2a")
+    y.save("item/sulfur")
+
+
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
     pale blue hollow dust, reddish-beige vent ash, the graphite item, carbon fibre, heat protection, carbon engine
@@ -3075,6 +3124,7 @@ if __name__ == "__main__":
     mars()
     phobos()
     mercury()
+    venus()
     dust()
     magma_chamber()
     planets()

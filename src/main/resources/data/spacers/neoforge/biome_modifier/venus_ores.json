@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:venus_frost"
+  ],
+  "features": [
+    "spacers:ore_tellurium"
+  ],
+  "step": "underground_ores"
+}

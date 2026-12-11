@@ -354,5 +354,15 @@
   "item.spacers.graphite_eater_spawn_egg": "Graphitfresser-Spawn-Ei",
   "entity.spacers.hollow_snail": "Muldenschnecke",
   "item.spacers.hollow_snail_spawn_egg": "Muldenschnecke-Spawn-Ei",
-  "entity.spacers.ash_clump": "Ascheklumpen"
+  "entity.spacers.ash_clump": "Ascheklumpen",
+  "block.spacers.venus_dust": "Venusstaub",
+  "block.spacers.venus_basalt": "Venusbasalt",
+  "block.spacers.venus_cobblestone": "Venus-Bruchstein",
+  "block.spacers.venus_bricks": "Venusziegel",
+  "block.spacers.silica_rock": "Kieselgestein",
+  "block.spacers.metal_frost": "Metallreif",
+  "block.spacers.tellurium_ore": "Tellur-Erz",
+  "block.spacers.sulfur_crust": "Schwefelkruste",
+  "item.spacers.tellurium": "Tellur",
+  "item.spacers.sulfur": "Schwefel"
 }

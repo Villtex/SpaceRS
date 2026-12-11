@@ -1,7 +1,7 @@
 # Steckbrief: Venus
 
-Status: **Entwurf zur Freigabe** (10.12.2026). Bis zur Freigabe gilt der alte Stand: nur sichtbar (freigegeben
-04.12.2026, Teil 9). Offene Entscheidungen stehen unten.
+Status: **freigegeben 11.12.2026** (Entscheidungen unten: Dichte 3, Dauer-Dämmerlicht, Säurewolken nur Sicht/Blitze/Ton,
+Lava im Gipfelkrater **und** gelegentliche Ausbrüche an allen Schildvulkanen, Schwefel für Schießpulver und Säure).
 
 Die Venus ist der Ort, an dem alles gleichzeitig gegen einen arbeitet: fast Erdschwerkraft, eine Luft so dicht, dass
 ein Schiff darin wie an einem Fallschirm sinkt, **460 °C** Tag und Nacht und eine geschlossene Wolkendecke aus
@@ -15,7 +15,7 @@ Ziel im inneren Sonnensystem und kommt deshalb **nach dem Merkur** (Hochleistung
 | Schwerkraft | 8,87 m/s² für Schiffe (0,9 g); Lebewesen `gravity` × 0,9, Sprung ≈ 1,3 Blöcke |
 | Atmosphäre | Dichte **3** (Erde 1; echt ≈ 55, Entscheidung 1): Luftwiderstand ×(1 − 0,02 · 3) je Tick. Ein antriebsloses Schiff fällt damit nur noch mit ≈ 7 m/s (echte Venera-Landesonden landeten mit 7–8 m/s); nicht atembar. Aufstieg: oberhalb y 320 dünner bis zur Weltraumgrenze |
 | Temperatur | **+460 °C**, Tag wie Nacht (echt; Wirkung nach Teil 11b). Nur mit Hitzeschutz, im Schiff oder im dichten Raum überlebbar |
-| Tag und Nacht | Entscheidung 2 (echt dauert ein Sonnentag 117 Erdtage, die Sonne geht im Westen auf) |
+| Tag und Nacht | **dauerhaftes Dämmerlicht**, feste Zeit ohne Wechsel (Entscheidung 2A; echt dauert ein Sonnentag 117 Erdtage, die Sonne geht im Westen auf) |
 | Himmel | geschlossene Wolkendecke, **keine Sonne, keine Sterne**; Licht und Nebel gelb-orange (`#C8963C`), Sicht ≈ 96 Blöcke; ferne Blitze in der Wolkendecke (Leuchten und Donnergrollen, kein Einschlag) |
 | Wolkenschicht | beim Auf- und Abstieg **y 400–750** dichter gelber Nebel (Sicht ≈ 16 Blöcke), Blitze ringsum; Entscheidung 3 |
 | Weltraumgrenze | y = 1.000 → Systemraum (wie die Erde) |
@@ -48,7 +48,7 @@ frisch. Höhenfeld in Java (`world/VenusTerrain`, JUnit).
   oft in Gruppen oder Ketten; aus hellerem **Kieselgestein**.
 - **Schildvulkane** (echt: Maat Mons, 8 km, Lavaströme Hunderte km lang, Hinweise auf heutige Ausbrüche): je Zelle
   15.000 × 15.000 einer, Gipfel bis y ≈ 220, Radius ≈ 1.500, flache Flanken mit **langen, dunklen Lavazungen**, die
-  weit in die Ebene laufen. Im Gipfelkrater des größten **brodelt Lava** (Entscheidung 4).
+  weit in die Ebene laufen. Im Gipfelkrater des größten **brodelt Lava**; dazu gelegentliche Ausbrüche mit fließender Lava an allen Schildvulkanen (Entscheidung 4B).
 - **Ishtar Terra und Maxwell Montes** (echt: Hochkontinent im Norden, Hochebene Lakshmi Planum ≈ 4 km, ringsum
   Faltengebirge; Maxwell Montes 11 km, der höchste Punkt; oberhalb einer scharfen „Schneegrenze“ glänzen die Gipfel
   im Radar, vermutlich Metallreif aus Tellur oder Bleiglanz): **einmal**, um (0, −15.000). Hochebene y ≈ 150, umgeben
@@ -92,7 +92,9 @@ Quellen: [Geologie der Venus](https://Www.Wikipedia.org/wiki/Venusian_Geology),
 | Bauwerke | eigener Entwurf später. Ideen: alte, halb geschmolzene Landekapsel; Dungeon in einer Lavaröhre am großen Vulkan |
 | Rolle im Fortschritt | **fünftes Ziel**, nach dem Merkur: braucht den Hitzeschutz (Magmakern) und praktisch das Hochleistungstriebwerk (Rückstart). Bringt Tellur → doppelte Solarleistung für die sonnenfernen Ziele im Jupitersystem |
 
-## Offene Entscheidungen
+## Entscheidungen (getroffen 11.12.2026)
+
+Gewählt: 1B, 2A, 3A, 4B, 5A.
 
 1. **Luftdichte:** (A) 2, (B, empfohlen) **3**: Ein Schiff ohne Schub sinkt mit ≈ 7 m/s wie eine echte
    Venus-Landesonde; Fliegen geht, ist aber zäh. (C) 5: fast wie Wasser, Fliegen wird sehr langsam.

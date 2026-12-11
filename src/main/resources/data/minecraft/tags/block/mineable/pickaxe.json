@@ -47,6 +47,13 @@
     "spacers:mercury_bricks",
     "spacers:graphite_stone",
     "spacers:graphite_ore",
-    "spacers:carbon_engine"
+    "spacers:carbon_engine",
+    "spacers:venus_basalt",
+    "spacers:venus_cobblestone",
+    "spacers:venus_bricks",
+    "spacers:silica_rock",
+    "spacers:metal_frost",
+    "spacers:tellurium_ore",
+    "spacers:sulfur_crust"
   ]
 }

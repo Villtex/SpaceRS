@@ -1,7 +1,18 @@
 {
+  "dimension": "spacers:venus",
   "parent": "spacers:sun",
   "distance": 35000,
   "radius": 1900,
+  "atmosphere": 2150,
+  "gravity": 8.87,
+  "air_density": 3.0,
+  "space_boundary": 1000,
+  "circumference": 95000,
+  "jump_height": 1.3,
+  "temperature": {
+    "day": 460,
+    "night": 460
+  },
   "period": 504000,
   "phase": 120,
   "color": "#E6C88A"
