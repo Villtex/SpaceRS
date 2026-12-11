@@ -704,3 +704,10 @@ gebaut wird; korrigierbar.
   eigene Klasse, sondern `SolarPanelBlock` mit Faktor 2 (`output` bleibt, der Faktor wird in `tick` multipliziert), eigener
   Block, gemeinsame Block-Entity-Art. Schwefelsäure ist vorerst nur ein Item (Flasche, stapelbar bis 16) ohne Nutzen;
   der Nutzen (bessere Akkus, Steckbrief Venus, Entscheidung 5A) kommt in einem eigenen Teil.
+- **11.12.2026 – Venus-Kreaturen (Teil 13o):** Die Laterne der Wolkenqualle leuchtet nur über die Leuchtmaske (kein
+  wanderndes Licht). Die Wolkenschicht liegt über der Bauhöhe (320), dort spawnt Vanilla nichts: eigener Spawner
+  (`VenusMob.tickJellies`, alle 5 s höchstens 4 Quallen in 64 Blöcken um Spieler in y 400–750, Chunk-Prüfung mit
+  `hasChunk`, weil `isLoaded` über der Bauhöhe falsch liefert). Die Venus hat Dauer-Dämmerlicht: Gegner erben
+  `VenusMob.Enemy` (Lichtwert 0 statt Vanillas Helligkeitsregel) und spawnen höchstens 2 je Art in 64 Blöcken, sonst
+  füllt die Monstergrenze die Ebenen (71 Rochen in 128 Blöcken). Der Schlinger überschreibt `checkSpawnObstruction`
+  (spawnt in Lava). Die Zunge ist ein Bone, den `client/SlingerRenderer` auf die Entfernung zum Gepackten streckt.

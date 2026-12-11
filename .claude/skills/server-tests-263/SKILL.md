@@ -88,6 +88,13 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
   Spieler spawnt nichts): Testclient beitreten (Skill `headless-client`), `gamemode creative`, in die Dimension `tp`en
   und ~8.000 Ticks `tick sprint` (Friedliche versuchen es nur alle 400 Ticks). `execute in <dim> run time set …` stellt die
   Uhr der Dimension (bei uns die Oberwelt-Uhr). Paarung prüfen: zwei Tiere mit `{InLove:600}` nebeneinander beschwören.
+- **Monster spawnen nach `gamerule spawn_mobs true` nicht**, wenn der Server mit `spawn_mobs false` gestartet ist:
+  Vanilla 26.3 merkt sich „Monster erlaubt“ nur beim Start, bei `difficulty` (nur bei echtem Wechsel) und bei Änderung
+  von `spawn_monsters` (`MinecraftServer.updateMobSpawningFlags`). Immer zusammen setzen:
+  `gamerule spawn_mobs true`, `gamerule spawn_monsters false`, `gamerule spawn_monsters true`, dann `tick sprint`.
+  Kreativ-Spieler zählen für den Spawner (`getNearestPlayer(…, filterOutCreative=false)`). (Venus, Teil 13o.)
+- Mobs, die **in Lava/Wasser spawnen**, brauchen `checkSpawnObstruction` überschrieben (nur `isUnobstructed`, wie der
+  Strider); Vanillas Version verbietet jede Flüssigkeit im Körper.
 
 - `data merge entity … {Health:…}` ist ein Laden: Es ruft `readAdditionalSaveData`. Was dort synchronisierte Daten
   setzt, umgeht die Logik des Tick (z. B. Boss-Phase ohne `enterPhase`). Beim Laden auf den Ausgangswert setzen und den

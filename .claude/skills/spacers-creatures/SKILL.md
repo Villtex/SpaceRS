@@ -19,6 +19,11 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   (Nutzer: „den es auch in reallife gibt“). Ein Boss je Ort, **neu rufbar** (Altar mit Opfergabe).
 - **Natürlich im Dunkeln spawnen**, unter der Erde (Höhlen, Lavaröhren, Eishöhlen); die Oberfläche bleibt leer.
 - **Eigene Modelle (GeckoLib), keine Vanilla-Mobs** in Dungeons und Höhlen.
+- **Modelle immer kreativ und einfallsreich, mit viel Mühe** (Nutzer, 11.12.2026): nie nur Kästen mit Stöckchenbeinen.
+  Silhouette zuerst (Buckel, abgewinkelte Glieder, Überstände, Gelenke als eigene Würfel, Glieder ragen über den Rumpf
+  hinaus), Merkmale, die zum Lebensraum passen (Glutschlote, Kehlsack, Panzer aus dem Gestein des Ortes), Augen und
+  Leuchten gut sichtbar. Vor dem Spiel mit `tools/model_preview.py` von drei Seiten ansehen und nachbessern, bis es nach
+  einem Lebewesen aussieht (Teil 13o: Spaltenlauerer und Lavaschlinger erst nach Nutzerkritik so überarbeitet).
 - **Lebendig wie in Minecraft Dungeons** (Recherche 05.12.2026; Nutzer wählte alle drei Punkte):
   - **Animationen:** versetzte, nachschwingende Bewegungen (Segmente, Schwanz, Tentakel, Fühler), sichtbares
     Atmen, Kopf folgt dem Spieler, seltene Leerlauf-Gesten (Fühler zucken, Beine tippen, Maul aufreißen, Kopf schief),
@@ -120,3 +125,17 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   Höhe zufällig; Chunk-Spawns prüfen das Biom an der Chunk-Ecke). Dann ein Feature setzen wie `world/HollowSnailFeature`
   (`create(level.getLevel(), CHUNK_GENERATION)`, `finalizeSpawn`, `addFreshEntityWithPassengers`) plus Biom-Modifier.
 - Wut auf Spieler aus einem Ereignis: `setLastHurtByMob(player)` statt `setTarget` – sonst räumt kein Goal das Ziel auf.
+
+## Venus (Teil 13o): Dauer-Dämmerlicht, Wolkenschicht, Lava
+
+- Muster `mob/VenusMob`: Gegner erben `VenusMob.Enemy` (`getWalkTargetValue` → 0), sonst blockt Vanillas
+  Helligkeitsregel jeden Monster-Spawn im Hellen. Ohne Nacht füllt die Monstergrenze dann die Ebenen: Dichte begrenzen
+  (`crowded`, höchstens 2 je Art in 64 Blöcken).
+- Über der Bauhöhe (Wolkenschicht y 400–750) spawnt Vanilla nichts und `level.isLoaded(pos)` ist falsch: eigener Spawner
+  im `LevelTickEvent` mit `getChunkSource().hasChunk(x >> 4, z >> 4)` (`tickJellies`).
+- Spawn in Lava: `SpawnPlacementTypes.IN_LAVA` und `checkSpawnObstruction` überschreiben (wie der Strider).
+- Packen/Festhalten: Spieler heranziehen über `setDeltaMovement` + `syncVelocity`; festhalten über Attribut-Modifier
+  (Geschwindigkeit und Sprung −1 `ADD_MULTIPLIED_TOTAL`), beim Treffer/Entfernen loslassen. Gestreckter Bone (Zunge):
+  Länge als `DataTicket` im Renderer, Bone-Skalierung (`client/SlingerRenderer`).
+- Testen: Venus ist nicht atembar (Resistenz 4 reicht), `allow-flight=true` gegen Flug-Kicks; Spawn-Test siehe Skill
+  `server-tests-263` (`spawn_monsters` neu setzen).

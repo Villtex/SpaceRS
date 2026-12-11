@@ -436,3 +436,11 @@ Nach Thema; erledigte Punkte löschen.
 ## Tellur und Schwefel (Teil 13n)
 
 - Schwefelsäure verbessert Akkus (Steckbrief Venus, Entscheidung 5A) – eigener Teil, Entwurf mit Nutzer.
+
+## Venus-Kreaturen (Teil 13o)
+
+- Merkur-Gegner (`MercuryMob`) erben `Monster.getWalkTargetValue` (Helligkeit): tagsüber spawnen sie vermutlich gar
+  nicht, nicht nur seltener. Am Server mit `spawn_monsters` neu gesetzt prüfen (siehe Skill `server-tests-263`).
+- Nicht geprüft: Wolkenqualle an der Leine auf einem Schiff, Lavaschlinger beim Vulkanausbruch
+  (`VenusVolcanoes` → `Slinger.comeWithLava`), Kämpfe im Überleben ohne Resistenz, Ton.
+- 13p (Säureläufer, Rissbrut, Reiffresser) und 13q (Cleopatra-Wächter) folgen.

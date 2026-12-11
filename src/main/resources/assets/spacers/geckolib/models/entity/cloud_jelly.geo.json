@@ -1,0 +1,338 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.cloud_jelly",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "bell",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                14,
+                -10
+              ],
+              "size": [
+                20,
+                5,
+                20
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -10.5,
+                13,
+                -10.5
+              ],
+              "size": [
+                21,
+                1,
+                21
+              ],
+              "uv": [
+                0,
+                25
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                19,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ],
+              "uv": [
+                0,
+                47
+              ]
+            },
+            {
+              "origin": [
+                -5,
+                23,
+                -5
+              ],
+              "size": [
+                10,
+                3,
+                10
+              ],
+              "uv": [
+                88,
+                47
+              ]
+            }
+          ]
+        },
+        {
+          "name": "heart",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                15,
+                -3
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": [
+                4,
+                67
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t0",
+          "pivot": [
+            6,
+            13,
+            6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                -1,
+                5.5
+              ],
+              "size": [
+                1,
+                14,
+                1
+              ],
+              "uv": [
+                80,
+                47
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t1",
+          "pivot": [
+            -6,
+            13,
+            6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6.5,
+                -5,
+                5.5
+              ],
+              "size": [
+                1,
+                18,
+                1
+              ],
+              "uv": [
+                64,
+                47
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t2",
+          "pivot": [
+            6,
+            13,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                5.5,
+                -3,
+                -6.5
+              ],
+              "size": [
+                1,
+                16,
+                1
+              ],
+              "uv": [
+                72,
+                47
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t3",
+          "pivot": [
+            -6,
+            13,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6.5,
+                1,
+                -6.5
+              ],
+              "size": [
+                1,
+                12,
+                1
+              ],
+              "uv": [
+                0,
+                67
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t4",
+          "pivot": [
+            0,
+            13,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                -7,
+                7.5
+              ],
+              "size": [
+                1,
+                20,
+                1
+              ],
+              "uv": [
+                84,
+                25
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t5",
+          "pivot": [
+            0,
+            13,
+            -8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                -2,
+                -8.5
+              ],
+              "size": [
+                1,
+                15,
+                1
+              ],
+              "uv": [
+                76,
+                47
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t6",
+          "pivot": [
+            8,
+            13,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7.5,
+                -4,
+                -0.5
+              ],
+              "size": [
+                1,
+                17,
+                1
+              ],
+              "uv": [
+                68,
+                47
+              ]
+            }
+          ],
+          "parent": "bell"
+        },
+        {
+          "name": "t7",
+          "pivot": [
+            -8,
+            13,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.5,
+                0,
+                -0.5
+              ],
+              "size": [
+                1,
+                13,
+                1
+              ],
+              "uv": [
+                84,
+                47
+              ]
+            }
+          ],
+          "parent": "bell"
+        }
+      ]
+    }
+  ]
+}

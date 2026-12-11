@@ -369,5 +369,13 @@
   "item.spacers.sulfuric_acid": "Schwefelsäure",
   "block.spacers.acid_vent": "Säuregeysir-Schlot",
   "death.attack.spacers.acid": "%1$s wurde von einem Säuregeysir zersetzt",
-  "death.attack.spacers.acid.player": "%1$s wurde im Kampf mit %2$s von einem Säuregeysir zersetzt"
+  "death.attack.spacers.acid.player": "%1$s wurde im Kampf mit %2$s von einem Säuregeysir zersetzt",
+  "entity.spacers.cloud_jelly": "Wolkenqualle",
+  "item.spacers.cloud_jelly_spawn_egg": "Wolkenqualle-Spawn-Ei",
+  "entity.spacers.glow_ray": "Glutrochen",
+  "item.spacers.glow_ray_spawn_egg": "Glutrochen-Spawn-Ei",
+  "entity.spacers.lava_slinger": "Lavaschlinger",
+  "item.spacers.lava_slinger_spawn_egg": "Lavaschlinger-Spawn-Ei",
+  "entity.spacers.crevice_lurker": "Spaltenlauerer",
+  "item.spacers.crevice_lurker_spawn_egg": "Spaltenlauerer-Spawn-Ei"
 }

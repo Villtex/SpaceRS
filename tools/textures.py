@@ -1254,6 +1254,144 @@ MOB_ANIMS["hollow_snail"] = {
     }, n=24),
 }
 
+# Venus life (Teil 13o, docs/planeten/venus-kreaturen.md), painted like the Mercury mobs. Palette from the Venus blocks:
+# basalt 5a4d45, dust 4a3528, sulphur d9c23a, magma for the hot parts.
+VENUS_MOBS = ("cloud_jelly", "glow_ray", "lava_slinger", "crevice_lurker")
+TRANSLUCENT_MOBS = ("cloud_jelly",)
+_JB, _JD, _JT = ("e6d49a", "fff4cf", "b89f5e"), ("f3e6b4", "ffffff", "cdb77a"), ("d8c070", "f0dc90", "a8904a")
+_RB, _RW = ("3e302a", "5c4a40", "231a16"), ("4a3a32", "6a564a", "2a201b")
+_LV = ("8e5a3a", "b07450", "5e3a24")
+_LB, _LE, _LJ, _LT = ("4a2e22", "6e4634", "2a1810"), ("6e4634", "8e5c44", "3a2216"), ("3a2218", "5a3626", "1e100a"), ("c0485a", "ff8a6a", "7a2232")
+_KS, _KB, _KL = ("5a4d45", "776a60", "2f2722"), ("2e2420", "463830", "1a1412"), ("3a302a", "564840", "221a16")
+JELLY_GLOW, JELLY_GLOW_HI = "ffe680", "fffbd8"
+# Cloud jelly: a big see-through bell of pale sulphur with glowing spots, a glowing heart, eight trailing tendrils.
+MOBS["cloud_jelly"] = {
+    "bell": ([0, 18, 0], None, [([-10, 14, -10], [20, 5, 20], _JB, "jelly"),
+                                ([-8, 19, -8], [16, 4, 16], _JB, "jelly"),
+                                ([-5, 23, -5], [10, 3, 10], _JD, "jelly"),
+                                ([-10.5, 13, -10.5], [21, 1, 21], _JT, None)]),
+    "heart": ([0, 18, 0], "bell", [([-3, 15, -3], [6, 6, 6], ("ffe066", "ffffff", "e0b030"), "ice_heart")]),
+    **{f"t{i}": ([x, 13, z], "bell", [([x - 0.5, 13 - n, z - 0.5], [1, n, 1], _JT, "tendril")])
+       for i, (x, z, n) in enumerate(((6, 6, 14), (-6, 6, 18), (6, -6, 16), (-6, -6, 12), (0, 8, 20), (0, -8, 15), (8, 0, 17), (-8, 0, 13)))},
+}
+# Glow ray: a flat ray of dark basalt skin with glowing fissures; glides in the thick air, wing tips trailing.
+MOBS["glow_ray"] = {
+    "body": ([0, 4, 0], None, [([-4, 2, -7], [8, 3, 14], _RB, "cracks"), ([-2, 5, -5], [4, 1, 10], _RB, None)]),
+    "head": ([0, 4, -7], "body", [([-3, 2, -10], [6, 2.5, 3], _RB, "beetle_eyes")]),
+    "wing_l": ([4, 3.5, 0], "body", [([4, 3, -5], [9, 1, 10], _RW, "cracks")]),
+    "wtip_l": ([13, 3.5, 0], "wing_l", [([13, 3, -3], [5, 1, 6], _RW, "cracks")]),
+    "wing_r": ([-4, 3.5, 0], "body", [([-13, 3, -5], [9, 1, 10], _RW, "cracks")]),
+    "wtip_r": ([-13, 3.5, 0], "wing_r", [([-18, 3, -3], [5, 1, 6], _RW, "cracks")]),
+    "tail": ([0, 3.5, 7], "body", [([-0.5, 3, 7], [1, 1, 8], _RB, None)]),
+    "tail2": ([0, 3.5, 15], "tail", [([-0.5, 3, 15], [1, 1, 7], _RB, "tendril")]),
+}
+# Lava slinger: a crusty toad that lies in the lava, only eyes and back showing; glowing warts, embers in the mouth,
+# a long tongue (scaled by the renderer, VenusRenderers).
+MOBS["lava_slinger"] = {
+    "body": ([0, 4, 0], None, [([-7, 0.5, -5], [14, 4.5, 12], _LB, "warts"),            # broad, flat body
+                               ([-5.5, 5, -3], [11, 2.5, 8], _LB, "cracks"),             # hump of the back, glowing fissures
+                               ([-6, 0, -4], [12, 0.5, 10], _LV, None)]),                # pale belly
+    **{f"vent{i}": ([x, 7.5, z], "body", [([x - 0.75, 7.5, z - 0.75], [1.5, h, 1.5], _LE, "vent")])
+       for i, (x, z, h) in enumerate(((-2.5, -1, 1.5), (2, 0.5, 2), (-0.5, 3, 1)))},
+    "head": ([0, 4, -5], "body", [([-6.5, 2, -11], [13, 3.5, 6], _LB, "warts"),
+                                  ([-5.5, 2.5, -12], [11, 2.5, 1], _LB, None)]),           # snout
+    **{f"eye_{n}": ([sx * 4, 5.5, -8.5], "head", [([sx * 4 - 2, 5.5, -10.5], [4, 1.5, 4], _LB, None),      # socket
+                                                  ([sx * 4 - 1.5, 7, -10], [3, 2, 3], _LE, "toad_eye")])    # domed eye
+       for n, sx in (("l", 1), ("r", -1))},
+    "jaw": ([0, 2.5, -5], "head", [([-6, 0.5, -11.5], [12, 2, 6.5], _LJ, "spitter_maw")]),
+    "throat": ([0, 1, -8], "jaw", [([-3.5, 0, -10], [7, 1.5, 4], _LT, "embers")]),     # glowing throat sac
+    "tongue": ([0, 2.5, -11], "head", [([-1, 2, -15], [2, 1, 4], _LT, "tongue")]),
+    # front legs: arm bent down to a splayed hand; hind legs: a folded haunch and a long foot
+    **{f"leg_f{n}": ([sx * 6, 2.5, -4], "body", [([sx * 6.5 - 1, 0.5, -5], [2, 3, 2], _LB, None),
+                                                 ([sx * 7 - 1.5, 0, -6.5], [3, 0.5, 3.5], _LJ, None)])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"leg_b{n}": ([sx * 6.5, 3, 4], "body", [([sx * 7.5 - 2.5, 0.5, 1.5], [5, 4.5, 6], _LB, "warts"),
+                                                ([sx * 8 - 1.5, 0, -1.5], [3, 0.5, 4], _LJ, None)])
+       for n, sx in (("l", 1), ("r", -1))},
+}
+# Crevice lurker: a plate of Venus basalt on six short legs; hidden it lies flat in a groove of the tesserae and looks
+# like the rock, only its seams glow. Underneath: dark flesh with embers, a head with four pale eyes and pincers.
+MOBS["crevice_lurker"] = {
+    "body": ([0, 3, 0], None, [([-6, 1.5, -6], [12, 3, 12], _KB, "embers"),
+                               ([-7, 4.5, -7], [14, 0.5, 14], _KB, "seam")]),  # the glowing seam under the plate's rim
+    "shell": ([0, 5, 0], "body", [([-8, 5, -8], [16, 4, 16], _KS, "basalt_plate")]),
+    "tail": ([0, 3, 6], "body", [([-3.5, 1.5, 6], [7, 2.5, 4], _KB, "embers"), ([-2, 2, 10], [4, 1.5, 2], _KB, None)]),
+    # armoured head pushed out under the front of the plate: a basalt brow over four glowing eyes
+    "head": ([0, 3.5, -6], "body", [([-4.5, 1, -12], [9, 4, 6], _KL, "lurker_eyes"),
+                                    ([-5, 5, -12.5], [10, 1, 4.5], _KS, None)]),
+    # curved pincers: a root reaching forward, a hooked tip turned inwards
+    **{f"mand_{n}": ([sx * 2.5, 2, -12], "head", [([sx * 2.5 - 0.75, 1.25, -15.5], [1.5, 1.5, 3.5], _KL, None, [0, sx * -12, 0]),
+                                                   ([sx * 1.5 - 0.5, 1.5, -16.75], [1, 1, 2], _KL, "fang", [0, sx * -45, 0])])
+       for n, sx in (("l", 1), ("r", -1))},
+    # crab legs: a thigh under the plate out past its rim, a knee, a shin down to the ground leaning out
+    **{f"leg_{side}{i}": ([s * 5, 3.5, z], "body",
+                          [([5 if s > 0 else -12, 3, z - 0.75], [7, 1.5, 1.5], _KL, None),
+                           ([11 if s > 0 else -13, 2.5, z - 1], [2, 2.5, 2], _KS, None),
+                           ([11.25 if s > 0 else -12.75, 0, z - 0.75], [1.5, 3.5, 1.5], _KL, None, [0, 0, s * -10])],
+                          [0, s * yaw, 0])
+       for side, s in (("l", 1), ("r", -1)) for i, (z, yaw) in enumerate(((-4, 30), (0, 0), (4, -30)))},
+}
+MOB_ANIMS["cloud_jelly"] = {
+    # the bell squeezes and lifts in slow pulses, the tendrils trail behind, the heart glows in time
+    "misc.idle": _anim(4.0, {"bell": {"scale": lambda t: [1 + 0.07 * _b(t, 4), 1 - 0.1 * _b(t, 4), 1 + 0.07 * _b(t, 4)],
+                                      "position": lambda t: [0, 1.5 * _b(t, 4, -0.1), 0], "rotation": lambda t: [3 * _s(t, 8), 0, 3 * _s(t, 8, 0.25)]},
+                             "heart": {"scale": lambda t: [1 + 0.15 * _b(t, 2)] * 3}, **_tent(4.0, 10)}, n=32),
+    "move.walk": _anim(2.5, {"bell": {"scale": lambda t: [1 + 0.1 * _b(t, 2.5), 1 - 0.14 * _b(t, 2.5), 1 + 0.1 * _b(t, 2.5)],
+                                      "rotation": lambda t: [8, 0, 0]},
+                             "heart": {"scale": lambda t: [1 + 0.2 * _b(t, 1.25)] * 3}, **_tent(2.5, 14)}, n=24),
+}
+_flap = lambda length, amp, sweep=0: {
+    "wing_l": {"rotation": lambda t: [0, sweep, amp * _s(t, length)]}, "wtip_l": {"rotation": lambda t: [0, 0, amp * 0.8 * _s(t, length, -0.12)]},
+    "wing_r": {"rotation": lambda t: [0, -sweep, -amp * _s(t, length)]}, "wtip_r": {"rotation": lambda t: [0, 0, -amp * 0.8 * _s(t, length, -0.12)]},
+    "tail": {"rotation": lambda t: [4 * _s(t, length, -0.2), 6 * _s(t, 2 * length, 0.1), 0]},
+    "tail2": {"rotation": lambda t: [6 * _s(t, length, -0.35), 10 * _s(t, 2 * length, 0.25), 0]},
+}
+MOB_ANIMS["glow_ray"] = {
+    # slow gliding: wide, lazy wing beats rippling out to the tips; now and then the head dips
+    "misc.idle": _anim(4.0, {**_flap(2.0, 14), "body": {"position": lambda t: [0, 0.6 * _s(t, 2.0, 0.2), 0]},
+                             "head": {"rotation": lambda t: [-10 * _bump(t, 3.0, 0.4), 0, 0]}}, n=32),
+    "move.walk": _anim(1.2, {**_flap(1.2, 22), "body": {"position": lambda t: [0, 0.8 * _s(t, 1.2, 0.2), 0]}}, n=24),
+    # dive: wings swept back and folded down, the tail straight
+    "dive": _anim(0.6, {**_flap(0.3, 4, 35), "body": {"rotation": lambda t: [-20, 0, 0]}}, n=8),
+}
+MOB_ANIMS["lava_slinger"] = {
+    # lies low and breathes: the throat sac swells and glows, the vents puff, the eyes swivel, now and then it gapes
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 3), 1 + 0.04 * _b(t, 3), 1]},
+        "throat": {"scale": lambda t: [1 + 0.25 * _b(t, 1.5), 1 + 0.6 * _b(t, 1.5), 1 + 0.2 * _b(t, 1.5)]},
+        "jaw": {"rotation": lambda t: [-2 * _b(t, 3) - 22 * _bump(t, 4.6, 0.4), 0, 0]},
+        "eye_l": {"rotation": lambda t: [0, 18 * _bump(t, 1.5, 0.5) - 12 * _bump(t, 3.5, 0.4), 0], "scale": lambda t: [1, 1 - 0.8 * _bump(t, 2.6, 0.12), 1]},
+        "eye_r": {"rotation": lambda t: [0, 18 * _bump(t, 1.7, 0.5) - 12 * _bump(t, 3.4, 0.4), 0], "scale": lambda t: [1, 1 - 0.8 * _bump(t, 2.6, 0.12), 1]},
+        **{f"vent{i}": {"scale": lambda t, i=i: [1, 1 + 0.3 * _b(t, 2, i * 0.33), 1]} for i in range(3)},
+        "leg_fl": {"rotation": lambda t: [-12 * _bump(t, 2.5, 0.3), 0, 0]},
+    }, n=48),
+    "move.walk": _anim(0.8, {
+        "body": {"position": lambda t: [0, 1.2 * _b(t, 0.8), 0], "rotation": lambda t: [-6 * _s(t, 0.8), 0, 0]},
+        "leg_bl": {"rotation": lambda t: [40 * _s(t, 0.8), 0, 0]}, "leg_br": {"rotation": lambda t: [40 * _s(t, 0.8), 0, 0]},
+        "leg_fl": {"rotation": lambda t: [-25 * _s(t, 0.8, 0.2), 0, 0]}, "leg_fr": {"rotation": lambda t: [-25 * _s(t, 0.8, 0.2), 0, 0]},
+        "eye_l": {"rotation": lambda t: [5 * _s(t, 0.8, 0.3), 0, 0]}, "eye_r": {"rotation": lambda t: [5 * _s(t, 0.8, 0.35), 0, 0]},
+        "throat": {"scale": lambda t: [1, 1 + 0.3 * _b(t, 0.8), 1]},
+    }, n=16),
+}
+MOB_ANIMS["crevice_lurker"] = {
+    "misc.idle": _anim(5.0, {
+        "shell": {"position": lambda t: [0, 0.4 * _b(t, 2.5), 0]},
+        "head": {"rotation": lambda t: [-10 * _bump(t, 3.5, 0.5), 12 * _bump(t, 1.5, 0.5), 0]},
+        "mand_l": {"rotation": lambda t: [0, -18 * max(0, _s(t, 0.3)) * _bump(t, 3.6, 0.5), 0]},
+        "mand_r": {"rotation": lambda t: [0, 18 * max(0, _s(t, 0.3)) * _bump(t, 3.6, 0.5), 0]},
+        "tail": {"scale": lambda t: [1 + 0.05 * _b(t, 2.5, 0.1), 1 + 0.1 * _b(t, 2.5, 0.1), 1]},
+        "leg_l0": {"rotation": lambda t: [0, 0, 20 * _bump(t, 1.0, 0.2) + 20 * _bump(t, 1.4, 0.2)]},
+        "leg_r2": {"rotation": lambda t: [0, 0, -15 * _bump(t, 4.3, 0.25)]},
+    }, n=40),
+    "move.walk": _anim(0.5, {**_tripod(0.5, "leg_", 22, 14),
+                             "tail": {"rotation": lambda t: [0, 8 * _s(t, 0.5, 0.3), 0]},
+                             "shell": {"rotation": lambda t: [0, 0, 2 * _s(t, 0.5)]},
+                             "head": {"rotation": lambda t: [0, 5 * _s(t, 0.5), 0]}}),
+    # hidden: legs and head drawn in, the plate sunk until only half a pixel stands above the floor
+    "hidden": _anim(4.0, {"body": {"position": lambda t: [0, -8.5, 0]},
+                          **{b: {"scale": lambda t: [0.001] * 3} for b in ("head", "tail", *(f"leg_{s}{i}" for s in "lr" for i in range(3)))}}, n=4),
+}
+
 # magma chamber colossus (Teil 13c): a hunched golem of Mars rock, glowing cracks, a magma heart in the chest
 COL, COL_HI, COL_LO = "6a3a2a", "8e5640", "40201a"
 CBAS, CBAS_HI, CBAS_LO = "3c2b27", "57413a", "241815"
@@ -1284,7 +1422,7 @@ MOBS["colossus"] = {
         ([m(-13, 12), 0, -8], [12, 14, 13], _D, "cracks")])               # shin and foot
        for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
 }
-MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3), "glow_moth": (2, 0.3)}
+MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3), "glow_moth": (2, 0.3), "cloud_jelly": (3, 1), "glow_ray": (3, 0.3)}
 
 
 MOB_ANIMS["colossus"] = {
@@ -1786,7 +1924,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -2125,6 +2263,86 @@ def mobs():
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1, 2):
                         t.rect(x, y0, x, min(y1, y0 + 2), "1e1712")
+            elif detail == "jelly":  # see-through bell: glowing spots and a ring of light along the lower rim
+                for fn, (x0, y0, x1, y1) in f.items():
+                    if fn == "bottom":
+                        continue
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            if (x * 7 + y * 13) % 23 == 0:
+                                glow(x, y, JELLY_GLOW_HI if (x + y) % 2 else JELLY_GLOW)
+                    if fn != "top":
+                        for x in range(x0, x1 + 1, 2):
+                            glow(x, y1, JELLY_GLOW)
+            elif detail == "tendril":  # a string of glowing beads
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0 + 2, y1 + 1, 4):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, JELLY_GLOW if name == "cloud_jelly" else MAGMA)
+            elif detail == "warts":  # crusty back: warts with a glowing core, dark crust between
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for _ in range(max(2, (x1 - x0) * (y1 - y0) // 40)):
+                        px, py = rnd.randint(x0 + 1, max(x0 + 1, x1 - 2)), rnd.randint(y0 + 1, max(y0 + 1, y1 - 2))
+                        t.px(px - 1, py, lo).px(px + 1, py + 1, lo)
+                        glow(px, py, MAGMA if rnd.random() < 0.7 else MAGMA_HI)
+                        if rnd.random() < 0.5:
+                            glow(px + 1, py, MAGMA_LO)
+            elif detail == "tongue":  # hot sticky tongue: glowing tip, glossy streak
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            if (x + y) % 3 == 0:
+                                t.px(x, y, hi)
+                x0, y0, x1, y1 = f["front"]
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        glow(x, y, "ffb08a")
+            elif detail == "basalt_plate":  # the Venus basalt block itself, so that the hidden lurker looks like the floor
+                rock_im = Image.open(OUT / "block/venus_basalt.png").convert("RGBA")
+                x0, y0, x1, y1 = f["top"]
+                t.im.paste(rock_im.crop((0, 0, x1 - x0 + 1, y1 - y0 + 1)), (x0, y0))
+                for x0, y0, x1, y1 in sides:
+                    t.im.paste(rock_im.crop((0, 0, x1 - x0 + 1, y1 - y0 + 1)), (x0, y0))
+                    for x in range(x0, x1 + 1):  # a jagged, darker underside edge
+                        for y in range(y1 - rnd.randint(1, 3), y1 + 1):
+                            t.px(x, y, "241d19" if y == y1 else "2f2722")
+                x0, y0, x1, y1 = f["top"]  # the tell: a faint glow every few pixels along the seam
+                for x in range(x0, x1 + 1, 5):
+                    glow(x, y0, MAGMA_LO)
+                    glow(x1 - (x - x0), y1, MAGMA_LO)
+                for y in range(y0 + 2, y1 + 1, 5):
+                    glow(x0, y, MAGMA_LO)
+                    glow(x1, y, MAGMA_LO)
+            elif detail == "seam":  # a thin glowing line, broken here and there
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1):
+                        if (x * 5) % 7 < 5:
+                            glow(x, y0, MAGMA if (x * 3) % 5 else MAGMA_HI)
+            elif detail == "lurker_eyes":  # two big amber eyes and two small ones under the brow
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0 + 1, y0, x1 - 1, y0 + 4, "120e0c")
+                for ex, big in ((x0 + 2, True), (x1 - 4, True), (x0 + 6, False), (x1 - 7, False)):
+                    for dx in range(2 if big else 1):
+                        for dy in range(2 if big else 1):
+                            glow(ex + dx, y0 + 1 + dy + (0 if big else 1), AMBER)
+                    glow(ex, y0 + 1, "ffe2a0")
+                t.rect(x0 + 3, y1 - 1, x1 - 3, y1 - 1, "120e0c")
+            elif detail == "fang":  # hooked tip glowing hot at the point
+                x0, y0, x1, y1 = f["front"]
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        glow(x, y, MAGMA_HI if (x + y) % 2 else MAGMA)
+            elif detail == "toad_eye":  # glowing amber dome, a black vertical slit
+                for fn, (x0, y0, x1, y1) in f.items():
+                    if fn == "bottom":
+                        continue
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "ffe2a0" if (x - x0, y - y0) == (1, 1) else AMBER if y < y1 else "c07020")
+                    if fn in ("front", "top", "back"):
+                        mid = (x0 + x1) // 2
+                        t.rect(mid, y0, mid, y1, "120806")
+                        g.rect(mid, y0, mid, y1, None)
             elif detail == "fangs":
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1, 2):
@@ -2282,6 +2500,12 @@ def mobs():
                             gd.px(x, y, c)
             td.save(f"{folder}/{name}_dim")
             gd.save(f"{folder}/{name}_dim_glowmask")
+        if name in TRANSLUCENT_MOBS:  # see-through except where it glows
+            for y in range(t.im.height):
+                for x in range(t.im.width):
+                    c = t.im.getpixel((x, y))
+                    if c[3] == 255 and g.im.getpixel((x, y))[3] == 0:
+                        t.im.putpixel((x, y), c[:3] + (150,))
         t.save(f"{folder}/{name}")
         mask = OUT / f"{folder}/{name}_glowmask.png"
         if g.im.getbbox():
@@ -2297,7 +2521,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "air_newt": (NEWT, NEWT_HI, NEWT_LO, GILL), "glow_moth": (MOTH, MOTH_HI, MOTH_LO, VEIN),
         "boulder_roller": (PRK, PRK_HI, PRK_LO, MAGMA), "dust_hopper": (HOP, HOP_HI, HOP_LO, HOP_EYE),
         "glow_burrower": (*_GS, MAGMA), "cliff_strider": (*_SS, _SH[0]), "ash_spitter": (*_AA, MAGMA),
-        "graphite_eater": (*_EG, EATER_EYE), "hollow_snail": (*_SC, _SB[0])}
+        "graphite_eater": (*_EG, EATER_EYE), "hollow_snail": (*_SC, _SB[0]),
+        "cloud_jelly": (*_JB, JELLY_GLOW), "glow_ray": (*_RB, MAGMA), "lava_slinger": (*_LB, MAGMA), "crevice_lurker": (*_KS, MAGMA_LO)}
 
 
 def eggs():

@@ -58,6 +58,8 @@ final class VenusSkyFx {
         next = inside ? 40 + r.nextInt(120) : 300 + r.nextInt(900);
         float near = inside ? 0.45f + 0.55f * r.nextFloat() : 0.12f + 0.2f * r.nextFloat();
         flash = Math.max(flash, near);
+        // the cloud jellies light up with the stroke
+        for (var jelly : mc.level.getEntitiesOfClass(de.spacers.mob.VenusMob.Jelly.class, mc.player.getBoundingBox().inflate(48))) jelly.flash(near);
         if (r.nextInt(3) > 0) {
             again = near * (0.6f + 0.3f * r.nextFloat());
             rekindle = 3 + r.nextInt(5);

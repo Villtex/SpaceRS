@@ -164,6 +164,11 @@ public final class VenusVolcanoes {
         }
         long step = (END - WARN) / n;
         if ((t - WARN) % step < 20) setLava(level, spill(level, v, cycle, (int) ((t - WARN) / step)));
+        // now and then a lava slinger rides the new spill down the flank (venus-kreaturen.md)
+        if ((t - WARN) % step == 0 && r.nextInt(3) == 0) {
+            BlockPos p = spill(level, v, cycle, (int) ((t - WARN) / step));
+            if (level.isLoaded(p)) de.spacers.mob.VenusMob.Slinger.comeWithLava(level, p);
+        }
         // lava welling up where it spills over the rim
         for (int k = 0; k <= Math.min(n - 1, (t - WARN) / step); k++) {
             BlockPos p = spill(level, v, cycle, k);

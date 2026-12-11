@@ -106,6 +106,11 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.ASH_SPITTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ASH_SPITTER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.GRAPHITE_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.GRAPHITE_EATER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.HOLLOW_SNAIL.get(), ctx -> new LivelyRenderer<>(ctx, Content.HOLLOW_SNAIL.get(), "head", "body", false));
+            // Venus (Teil 13o): the jelly is see-through, the slinger's tongue reaches its prey, the hidden lurker lies square
+            e.registerEntityRenderer(Content.CLOUD_JELLY.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLOUD_JELLY.get(), null, "bell", true));
+            e.registerEntityRenderer(Content.GLOW_RAY.get(), ctx -> new LivelyRenderer<>(ctx, Content.GLOW_RAY.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.LAVA_SLINGER.get(), SlingerRenderer::new);
+            e.registerEntityRenderer(Content.CREVICE_LURKER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CREVICE_LURKER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.ASH_CLUMP.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.2f, true));
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));

@@ -51,6 +51,7 @@ import de.spacers.mob.Core;
 import de.spacers.mob.AshClump;
 import de.spacers.mob.Ember;
 import de.spacers.mob.MercuryMob;
+import de.spacers.mob.VenusMob;
 import de.spacers.mob.DungeonMob;
 import de.spacers.mob.Shard;
 import de.spacers.world.BustBlock;
@@ -598,6 +599,13 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<MercuryMob.Snail>> HOLLOW_SNAIL = ENTITIES.register("hollow_snail",
             id -> EntityType.Builder.of(MercuryMob.Snail::new, MobCategory.CREATURE).sized(0.9f, 0.9f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Venus life (Teil 13o)
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Jelly>> CLOUD_JELLY = ENTITIES.register("cloud_jelly",
+            id -> EntityType.Builder.of(VenusMob.Jelly::new, MobCategory.CREATURE).sized(1.4f, 1.6f).fireImmune().clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Ray>> GLOW_RAY = venusMob("glow_ray", VenusMob.Ray::new, 1.6f, 0.5f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Slinger>> LAVA_SLINGER = venusMob("lava_slinger", VenusMob.Slinger::new, 1.2f, 0.9f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Lurker>> CREVICE_LURKER = venusMob("crevice_lurker", VenusMob.Lurker::new, 1.0f, 0.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -622,6 +630,11 @@ public final class Content {
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     }
 
+    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> venusMob(String name, EntityType.EntityFactory<T> factory, float w, float h) {
+        return ENTITIES.register(name, id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(w, h).fireImmune().clientTrackingRange(8)
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    }
+
     static {
         egg("regolith_mite", REGOLITH_MITE);
         egg("basalt_guardian", BASALT_GUARDIAN);
@@ -641,6 +654,10 @@ public final class Content {
         egg("ash_spitter", ASH_SPITTER);
         egg("graphite_eater", GRAPHITE_EATER);
         egg("hollow_snail", HOLLOW_SNAIL);
+        egg("cloud_jelly", CLOUD_JELLY);
+        egg("glow_ray", GLOW_RAY);
+        egg("lava_slinger", LAVA_SLINGER);
+        egg("crevice_lurker", CREVICE_LURKER);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -747,6 +764,10 @@ public final class Content {
             e.put(ASH_SPITTER.get(), MercuryMob.Spitter.attributes().build());
             e.put(GRAPHITE_EATER.get(), MercuryMob.Eater.attributes().build());
             e.put(HOLLOW_SNAIL.get(), MercuryMob.Snail.attributes().build());
+            e.put(CLOUD_JELLY.get(), VenusMob.Jelly.attributes().build());
+            e.put(GLOW_RAY.get(), VenusMob.Ray.attributes().build());
+            e.put(LAVA_SLINGER.get(), VenusMob.Slinger.attributes().build());
+            e.put(CREVICE_LURKER.get(), VenusMob.Lurker.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());
@@ -762,6 +783,9 @@ public final class Content {
             mercurySpawn(e, ASH_SPITTER.get());
             mercurySpawn(e, GRAPHITE_EATER.get());
             e.register(HOLLOW_SNAIL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(GLOW_RAY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(CREVICE_LURKER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(LAVA_SLINGER.get(), SpawnPlacementTypes.IN_LAVA, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::lavaSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);

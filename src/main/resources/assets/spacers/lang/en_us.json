@@ -369,5 +369,13 @@
   "item.spacers.sulfuric_acid": "Sulfuric Acid",
   "block.spacers.acid_vent": "Acid Geyser Vent",
   "death.attack.spacers.acid": "%1$s was dissolved by an acid geyser",
-  "death.attack.spacers.acid.player": "%1$s was dissolved by an acid geyser while fighting %2$s"
+  "death.attack.spacers.acid.player": "%1$s was dissolved by an acid geyser while fighting %2$s",
+  "entity.spacers.cloud_jelly": "Cloud Jelly",
+  "item.spacers.cloud_jelly_spawn_egg": "Cloud Jelly Spawn Egg",
+  "entity.spacers.glow_ray": "Glow Ray",
+  "item.spacers.glow_ray_spawn_egg": "Glow Ray Spawn Egg",
+  "entity.spacers.lava_slinger": "Lava Slinger",
+  "item.spacers.lava_slinger_spawn_egg": "Lava Slinger Spawn Egg",
+  "entity.spacers.crevice_lurker": "Crevice Lurker",
+  "item.spacers.crevice_lurker_spawn_egg": "Crevice Lurker Spawn Egg"
 }
