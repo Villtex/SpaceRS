@@ -1,7 +1,7 @@
 # Steckbrief: Merkur
 
-Status: **Entwurf zur Freigabe** (10.12.2026). Bis zur Freigabe gilt der alte Stand: nur sichtbar (freigegeben
-04.12.2026, Teil 9). Offene Entscheidungen stehen unten.
+Status: **freigegeben** (Nutzer, 11.12.2026; Entscheidungen unten: 1A, 2B, 3A, 4A). Kreaturen: eigener Entwurf
+folgt (`merkur-kreaturen.md`, zur Auswahl).
 
 Der Merkur ist der sonnennächste Körper: luftlos, glühend heiß am Tag, eisig in der Nacht, und doch Eis in den
 Polkratern. Er sieht auf den ersten Blick aus wie der Mond, unterscheidet sich aber in drei Dingen, die man im Spiel
@@ -86,7 +86,7 @@ Quellen: [Geologie des Merkurs](https://www.wikiwand.com/en/articles/Geology_of_
 | Bauwerke | eigener Entwurf später. Idee: eine verlassene Station in einem Polkrater, die das Eis abbaute |
 | Rolle im Fortschritt | **viertes Ziel**, nach Mars und Phobos (mit der Titan-Stufe erreichbar; Tanken am Pol). Bringt Graphit → Kohlefaser → **Hochleistungstriebwerk** (Olivin + Titan + Kohlefaser): damit sind die Venus (Rückstart aus dichter Luft bei 0,9 g) und später das Jupitersystem machbar. Der **Hitzeschutz** aus dem Magmakern (Entscheidung 1) wird hier zum ersten Mal gebraucht |
 
-## Offene Entscheidungen
+## Entscheidungen (Nutzer, 11.12.2026: 1A, 2B, 3A, 4A)
 
 1. **Hitze am Tag:** (A, empfohlen) echt 430 °C. Tagsüber hilft nur ein **Hitzeschutz** für den Anzug, neu aus dem
    **Magmakern** (Mars-Boss; das Item wartet seit Teil 13c auf ein Rezept). Er hebt die Grenze des Anzugs auf 500 °C

@@ -211,6 +211,15 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   - **13e Bauwerke:** Monolith (einmal, nahe Stickney), Sondenwrack (später durch 13g ersetzt).
   - **13g Gestrandeter Frachter:** ersetzt das Sondenwrack (Entwurf `docs/planeten/phobos-wrack.md`, Auftrag `docs/auftraege/teil13g-wrack-frachter.md`); Status siehe Tabelle unten.
   - **13f Kreaturen:** Brockenroller, Staubspringer (Oberfläche im Dunkeln; **erledigt 10.12.2026**, `PhobosMob.Roller`/`Hopper`), Leuchtfalter (friedlich, auch bei Tag). **Leuchtfalter erledigt (10.12.2026):** `PhobosMob.Moth` fliegt 1–6 Blöcke über dem Boden, landet gelegentlich, umkreist nachts Lichtquellen (Licht ≥ 10 im Umkreis 16); Kohle füttert und vermehrt, Glasflasche gibt Glowstone-Staub (Flasche bleibt) und startet 5 min Pause, in der die Flügel nur glimmen (zweite Textur samt Leuchtmaske, `MothRenderer`). Am Server mit einem Spieler: 12 Falter nach 9.500 Ticks in `spacers:phobos` (ohne Spieler spawnt nichts), Flasche: 1 Staub, zweiter Versuch `Fail`, Pause gespeichert; zwei Falter mit `InLove` bekommen ein Junges (Alter −23.742, Eltern 5.741). Am Client: [Falter nachts um Fackeln](bilder/teil13f-leuchtfalter.png), [bereit und leer](bilder/teil13f-leuchtfalter-pause.png). Nachtrag nach dem Review (10.12.2026): Glowstone-Staub fällt bei vollem Inventar zu Boden (vorher ging er verloren), Rechtsklick-Prüfung über das synchronisierte Feld, Lichtsuche höchstens alle 5–15 s je Falter; GameTest `spacers:moth_bottle` (`MothTests`: ein Staub je Pause, Pause gespeichert, voller Inventar) schlägt mit dem alten Code fehl und läuft mit dem neuen durch; am Server: Falter 12 Blöcke von einer Fackel entfernt fliegt in 300 Ticks hin und hält danach einen Ring von ≈ 1,6 Blöcken (Winkelschritt von 0,07 auf 0,03 gesenkt, vorher hing er über dem Licht). Die Gegner aus `teil13f-phobos-gegner.md` sind noch offen.
+- **Merkur** (Steckbrief `docs/planeten/merkur.md`, freigegeben 11.12.2026: echte Hitze 430 °C mit Hitzeschutz,
+  Tag 60 Minuten, neue Stufe Graphit → Hochleistungstriebwerk, eigene Kreaturen) in drei Teilen:
+  - **13h Merkur-Gelände:** Dimension `spacers:mercury`, Körper im Datapack (3,70 m/s², keine Luft, +430/−180 °C,
+    Weltraumgrenze 600, Weltgrenze 50.000), Tag 60 Minuten, Himmel (Sonne 2,5×), Blöcke (Merkurstaub, -gestein,
+    Graphitgestein, Graphit-Erz, Muldenstaub, helle Asche), Höhenfeld in Java mit JUnit (Ebenen, Nordebene mit
+    Geisterkratern, Caloris mit Gräben, wirres Gelände, Steilstufen, Gipfelringe, Mulden, Schlote, Polkrater mit Eis).
+  - **13i Graphit-Stufe und Hitzeschutz:** Graphit → Kohlefaser → Hochleistungstriebwerk; Hitzeschutz für den Anzug
+    aus dem Magmakern (Grenze 500 °C).
+  - **13j Merkur-Kreaturen:** Entwurf `docs/planeten/merkur-kreaturen.md` (2–3 Arten) freigeben lassen, dann bauen.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)
