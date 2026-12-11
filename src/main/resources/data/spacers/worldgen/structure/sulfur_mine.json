@@ -1,0 +1,6 @@
+{
+  "type": "spacers:sulfur_mine",
+  "biomes": "#spacers:has_structure/sulfur_mine",
+  "spawn_overrides": {},
+  "step": "underground_structures"
+}

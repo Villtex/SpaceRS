@@ -719,6 +719,8 @@ public final class Content {
         IceStation.PIECE = STRUCTURE_PIECES.register("ice_station", () -> (StructurePieceType.ContextlessType) IceStation.Piece::new);
         VenusProbe.TYPE = STRUCTURE_TYPES.register("venus_probe", () -> () -> VenusProbe.CODEC);
         VenusProbe.PIECE = STRUCTURE_PIECES.register("venus_probe", () -> (StructurePieceType.ContextlessType) VenusProbe.Piece::new);
+        de.spacers.world.SulfurMine.TYPE = STRUCTURE_TYPES.register("sulfur_mine", () -> () -> de.spacers.world.SulfurMine.CODEC);
+        de.spacers.world.SulfurMine.PIECE = STRUCTURE_PIECES.register("sulfur_mine", () -> (StructurePieceType.ContextlessType) de.spacers.world.SulfurMine.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }
