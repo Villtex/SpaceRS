@@ -1,10 +1,7 @@
 # Offene Punkte
 
-Nach Thema; erledigte Punkte löschen.
-
-## Gerüst
-
-- GeckoLib (Pflicht) wird erst in dem Teil eingebunden, der es zuerst braucht (`docs/PLAN.md`, Abhängigkeiten).
+Nach Thema; erledigte Punkte löschen. Zum Abarbeiten in Pakete geteilt: `docs/PLAN.md`, Teil 17. Was in keinem
+Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel stört.
 
 ## Werft und Schiffe (Teil 1)
 
@@ -85,8 +82,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Steuerung (Teil 6)
 
-- Masse des Treibstoffs zählt nicht (ein voller Tank wiegt wie ein leerer); Werte (Schub, Verbrauch, Kreisel) sind
-  Platzhalter, Balance in Teil 12. Verbrauch in ganzen mB je Tick (aufgerundet).
 - Ohne Triebwerke nach unten heißt „runter“ freier Fall (mit Luftwiderstand); bei Hitzeschild/Schaden (Teil 11)
   Sinkflug begrenzen. Seitlich ohne Seitentriebwerke bremst nur der Luftwiderstand.
 - Die Bodenprobe des Assistenten läuft auch beim Schweben jeden Tick (ein Kollisions-Durchlauf zusätzlich); bei
@@ -237,7 +232,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Monddungeon (Teil 12b)
 
-- Schritt 3 offen: Phasen 2/3, Mondkern, Trophäe, Erfolg; Kammerbasalt wird nach dem Sieg zu Mare-Basalt.
 - Kern: Die Geschosse der Trabanten stoßen Spieler in Mondschwerkraft weit weg (bis an die Kuppelwand); prüfen, ob das
   im echten Kampf zu stark ist (Rückstoß des `Shard` ggf. abschwächen).
 - Kern: Die dunklen Platten sind ohne Nachtsicht kaum zu sehen, nur die leuchtenden Fugen (gewollt? Nutzer fragen).
@@ -336,7 +330,6 @@ Nach Thema; erledigte Punkte löschen.
 - Distant Horizons: Werft-Chunks gehen auf dem Client durch unsere eigene Ablage; ob DH sie als LOD bei x 27 Mio.
   speichert, nicht geprüft (unsichtbar, nur Speicher). Schiffe selbst haben keine LODs (verschwinden jenseits der
   normalen Sichtweite).
-- Schiff im Überleben zerlegen (Landebasis) geht nur mit `/spacers ship disassemble`; kein Schleich-Klick dafür.
 - Beim Zusammensetzen fragt jeder Block `mayInteract` (Spawnschutz); Claim-Mods, die nur über Abbau-Events schützen, werden nicht gefragt.
 - Kein Hinweis im Spiel (Tooltip), dass Shift + Rechtsklick den Steuerstand aktiviert; steht im README.
 
@@ -353,7 +346,6 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Phobos und Deimos (Teil 13d)
 
-- Sonne nicht verkleinert (Steckbrief: 0,7× wie auf dem Mars); auch auf dem Mars gibt es das noch nicht.
 - Mars-Breite am Himmel steht im Renderer (`SystemRenderer.LOCKED_WIDTH`, `shortcut:`); bei einem dritten gebundenen
   Mond ins Datenformat verschieben (Codec in zwei Teile teilen, er hat 16 Felder).
 - Keine Mars-Finsternis (Phobos im Marsschatten) und kein Marslicht auf der Nachtseite: nachts ist die Marsseite so
@@ -390,15 +382,10 @@ Nach Thema; erledigte Punkte löschen.
 
 ## Merkur-Gelände (Teil 13h)
 
-- Erledigt 11.12.2026: Sonne nach Abstand vergrößert (`SkyRendererMixin`, `CelestialBody.sunScale`: Merkur 2,5×,
-  Mars 0,71×, Monde wie ihr Planet), die zwei Planeten mit den nächsten Bahnen als helle Punkte auf der Sonnenbahn
-  (Merkur: Venus, Erde), flache Höhlen (Vanilla-Carver `worldgen/carver/mercury_cave.json`, y 20–60, selten),
-  Mulden gelappt und oft doppelt statt rund.
 - Strahlen nur bei mittleren Kratern (r ≤ 40).
 - Planetenpunkte zeigen keine Phase und keine Helligkeit nach Abstand; auf dem Mars stehen jetzt Erde und Venus am Himmel.
 - Im Testclient angesehen (11.12.2026): Mulden, Höhlen, Sonne, Hitzeschutz-Items, Hochleistungstriebwerk
   ([Mulden](bilder/merkur-mulden.png), [Höhle](bilder/merkur-hoehle.png), [Sonne](bilder/merkur-sonne.png)).
-- Erledigt 11.12.2026: Höhlen und Schatten haben das Mittel aus Tag und Nacht (`Heat.temperature`, ENTWURF 12).
 
 ## Eisstation (Teil 13k)
 
@@ -419,7 +406,7 @@ Nach Thema; erledigte Punkte löschen.
 - Glutgräber kühlt über die Nacht nicht ab (Textur glüht gleich stark); Hitzeflimmern nur als Rauch.
 - Klippenschreiter lauert nicht gezielt an Kanten von Steilstufen; er springt nur, wenn er zufällig höher steht.
 - Graphitfresser: Wut beim Abbau von Graphit-Erz (`BreakBlockEvent`) nicht mit echtem Spieler geprüft.
-- Merkur hat keine Höhlen; kommen welche, gilt die Spawnregel `MercuryMob.spawn` dort von selbst (dunkel).
+- Merkur hat seit 13h flache Höhlen; dass `MercuryMob.spawn` dort spawnt (dunkel), ist nicht geprüft.
 - Ton: nur Vanilla-Klänge (Gürteltier, Magmawürfel, Amethyst, Schleim).
 
 ## Feinschliff (Teil 15b)
