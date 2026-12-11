@@ -84,14 +84,26 @@ Ein Ort, keine Wiederholung, kein Struktur-Block: ein **Feature**, das nur den T
 - Prüfen: Rechnung `kind(dx, y, dz, boden, oben)` mit JUnit (Hülle dicht: keine Luft neben `NONE`; Rampe ablaufen),
   am Server Stichproben mit `execute in <dim> if block …`. Stichproben nicht genau auf den Rand legen.
 
-## Schön bauen (Nutzerwunsch, 11.12.2026)
+## Schön bauen (Nutzerwunsch, 11.12.2026: „merke dir, wie man Bauwerke schön macht“)
 
-Vorbild: Grian/Mojang „How do mega builds“. Reihenfolge Silhouette → Palette → Tiefe → Dach → Details.
-- Kein Kasten: Kanten mit Treppen abschrägen, vorstehende Rippen/Rahmen, Teile auf Beinen (Mauerblöcke).
-- Palette 3–5 Blöcke mit Varianten (Block, Treppe, Stufe, Mauer); eine Akzentfarbe nur an einer Stelle (Eingang).
-- Große Flächen unterbrechen: Sockelband, Fensterband, Paneel im Rahmen; Dach in Ebenen (Aufbauten, Antennen).
-- Größe lesbar durch Kleinteile daneben (Fässer, Trümmer). Im Testclient von drei Seiten ansehen.
-- Treppen in der Weltgenerierung: `StairBlock.FACING` zur Röhrenachse, `HALF` BOTTOM für die obere Kante, TOP für die untere.
+Gilt für jedes Bauwerk (Stationen, Wracks, Ruinen, Dungeon-Eingänge). Vorbild: Grian/Mojang „How do mega builds“.
+Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzierung rettet keine schlechte Form.
+- **Silhouette:** nie ein Kasten. Kanten mit Treppen abschrägen (`StairBlock.FACING` zur Achse, `HALF` BOTTOM oben,
+  TOP unten), vorstehende Rippen/Rahmen, Teile auf Beinen (Mauerblöcke) statt auf vollem Sockel.
+- **Palette:** 3–5 Blöcke mit ihren Varianten (Block, Treppe, Stufe, Mauer). Fläche hell/mittel (Maschinengehäuse),
+  Rahmen dunkel (poliertes Tiefenschiefer), **eine** Akzentfarbe nur an einer Stelle (gelb um den Eingang).
+- **Dunkel sparsam:** Rahmen nur als Rand. Ganze Stirnseiten oder Bänder aus dunklem Block wirken schwer und verdecken
+  Fenster: Stirnseite = Gehäuse-Paneel im dunklen Rahmen; Fensterbank/-sturz als dünne Stufe, nicht als Treppe.
+- **Tiefe:** mindestens einen Block vor- oder zurückspringen (Rippen, Vordach auf Pfosten, Bögen über Stegen).
+  Große Flächen unterbrechen: Sockelband, Fensterband, Rippen alle 5 Blöcke.
+- **Dach in Ebenen:** Aufbauten (Lüftungskasten, Antenne, Paneele), nie flach und leer.
+- **Erkennbare Dinge statt Abstraktion:** Funktionsteile mit echten Blöcken des Mods/Vanilla zeigen (Solarpanel
+  `spacers:solar_panel`, Fässer, Leiter, Erzeuger). Blaues Glas als „Solarflügel“ hat der Nutzer nicht erkannt.
+- **Geschichte erzählen:** verlassen = Staub an den Wänden, abgebrochene Masten, fehlende Paneele, ein einziges Licht;
+  Kleinteile daneben (Fässer, Trümmer) machen die Größe lesbar. Innen nicht leer: Läufer, Vorräte, Möbel.
+- **Ort:** ein Bauwerk wirkt in passender Umgebung (Station am Rand eines großen Kraters statt neben einem kleinen).
+- **Prüfen:** im Testclient von drei Seiten und nah am Eingang ansehen (Nachtsicht, `tp … facing …`), Bilder an den
+  Nutzer; was schwer, leer oder unklar wirkt, sofort nachbessern. Pro Runde neue Chunks (`locate` an neuer Stelle).
 
 ## Bauwerk am Hang (Eisstation, Teil 13k)
 
