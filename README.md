@@ -51,6 +51,7 @@ Teil 13h, Merkur: landbar (`spacers:mercury`), 430 °C am Tag, −180 °C nachts
 Teil 13j, Merkur-Kreaturen: Glutgräber, Klippenschreiter, Aschespucker, Graphitfresser und die friedliche Muldenschnecke, die Hitze abhält ([Bild](docs/bilder/teil13j-merkur-kreaturen.png)).
 Merkur-Nachtrag: Sonne 2,5× so groß, Venus und Erde als helle Punkte am Himmel, flache Höhlen, unregelmäßige Mulden ([Sonne](docs/bilder/merkur-sonne.png), [Mulden](docs/bilder/merkur-mulden.png)).
 Teil 13k, Eisstation: verlassene Bergbaustation am Rand der Polkrater des Merkurs mit dichtem Wohnmodul und Luftschleuse, Förderarm zum Eis, Glutgräber-Spawner im Schacht ([Bild](docs/bilder/teil13k-eisstation.png)). Höhlen und Schatten sind kühler (Merkur 125 °C).
+Teil 13l, Venus: landbar (`spacers:venus`), 460 °C, dichte Luft (Dichte 3), feste Dämmerung unter geschlossenen Wolken, Solarstrom ein Zehntel; Lavaebenen, Kanäle, Tesserae, Coronae, Pfannkuchenkuppeln, Schildvulkane mit Lavasee im Maat Mons, Maxwell Montes unter Metallreif mit Tellur-Erz ([Karte](docs/bilder/teil13l-venus-karte.png), [Maat Mons](docs/bilder/teil13l-venus-maat-mons.png)).
 Teil 13f, Leuchtfalter: Auf Phobos und Deimos gleitet der friedliche Leuchtfalter (`spacers:glow_moth`) tags und
 nachts über den Boden und umkreist nachts Lichtquellen. Kohle füttert und vermehrt ihn, mit einer Glasflasche gibt er
 Glowstone-Staub (Flasche bleibt), danach glimmen seine Flügel 5 Minuten nur schwach

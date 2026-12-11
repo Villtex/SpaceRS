@@ -2462,7 +2462,7 @@ def venus():
         t.px((x + 5) % S, (y0 + 2) % S, "2f2722")
     t.save("block/venus_basalt")
     rock("silica_rock", "c4b08c", 7, 64, ("ad9a77", "d8c7a6"))
-    rock("metal_frost", "b9bcc2", 8, 65, ("9da1a8", "e4e7ec", "f6f7fa"))
+    rock("metal_frost", "a3b4d0", 8, 65, ("8394b3", "dbe6f7", "f4f8ff"))
     rock("sulfur_crust", "d9c23a", 10, 66, ("b89f22", "efe07a", "8c7a2a"))
     ore("tellurium_ore", "venus_basalt", ("c9ccd4", "e8eaef", "8f939c"), 67)
     c = Tex()  # cobblestone, as mercury_cobblestone

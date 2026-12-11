@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13h, Mond, Mars, Phobos/Deimos, Merkur)
+# Landbaren Himmelskörper bauen (Stand Teil 13l, Mond, Mars, Phobos/Deimos, Merkur, Venus)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -143,6 +143,15 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
   `applyCelestialBodyTransform(PoseStack, float, float)` in `renderSun`, Vanilla 100/30) mit
   `CelestialBody.sunScale(level)` skaliert (Erdabstand / Abstand; Monde wie ihr Planet). Planeten mit den nächsten
   Bahnen als Punkte: `SystemRenderer.neighbours`.
+
+- **Feste Zeit, geschlossene Wolkendecke** (Venus, Teil 13l): `has_fixed_time: true`, `timelines: []`, `skybox: "none"`
+  (keine Sonne/Sterne/Planeten), Helligkeit über `gameplay/sky_light_level` (Venus 9), Sicht über
+  `visual/fog_start_distance`/`fog_end_distance`, Nether-Regeln `gameplay/fast_lava`, Betten über `bed_rule`
+  `can_sleep: never`. Vorlage `dimension_type/venus.json`.
+- Biom-JSON braucht `"carvers"` (auch leer `[]`), sonst „No key carvers“. Loot-Funktionen in `modifier` heißen
+  `{"type": "minecraft:set_count", …}` (nicht `function`).
+- `tools/textures.py` nur aus dem Projektordner aufrufen (`python3 -c "import sys; sys.path.insert(0,'tools'); import
+  textures; textures.venus()"`): `OUT` ist relativ, sonst landen die Bilder unter `tools/src/…`.
 
 ## Wetter (Teil 13b, Mars-Staubsturm)
 

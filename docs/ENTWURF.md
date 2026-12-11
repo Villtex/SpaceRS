@@ -645,3 +645,9 @@ gebaut wird; korrigierbar.
 - **11.12.2026 – Eisstation (Teil 13k):** Geschlossene Türen dichten Räume ab (`OxygenGeneratorBlockEntity.seals`), sonst
   wäre keine Luftschleuse möglich. Der Förderarm folgt dem steilsten Anstieg in einer der 4 Achsrichtungen (Türen,
   Betten, Knöpfe brauchen Achsen); Modulboden höchstens 12 Blöcke über dem Schacht, darüber steckt es im Hang.
+- **11.12.2026 – Venus-Gelände (Teil 13l):** Dauer-Dämmerlicht als feste Zeit (`has_fixed_time`, Himmelslicht 9) und
+  `skybox: none`: kein Himmelskörper zu sehen, nur gelb-oranger Nebel (Sicht 96). Solarpanele liefern auf der Venus fest
+  ein Zehntel (2 FE/t), solange Himmel über ihnen ist, statt aus Licht und Abstand gerechnet. Metallreif ist ein ganzer
+  Block an der Oberfläche (keine Schicht wie Schnee) und gibt mit 30 % Tellur. Lava liegt als Oberflächenblock im
+  Gipfelkrater des Maat Mons (bei 20.000/6.000) und manchmal am Ursprung eines Kanals. Wenige Höhlen: die flachen
+  Merkur-Höhlen nur in Ebenen und Lavaströmen.

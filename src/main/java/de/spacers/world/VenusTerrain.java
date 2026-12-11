@@ -163,9 +163,9 @@ public final class VenusTerrain {
         long g = hash(salt ^ 41, cx, cz);
         if (unit(g) >= 0.2) return 0;
         boolean spider = unit(g = mix(g)) < 0.4;
-        double r = spider ? 70 + 80 * unit(g = mix(g)) : 150 + 450 * unit(g = mix(g)); // with 1.6 r reach: inside the cell
-        double px = (cx + 0.5) * CORONA_CELL + (CORONA_CELL / 2 - 1.7 * r) * (2 * unit(g = mix(g)) - 1);
-        double pz = (cz + 0.5) * CORONA_CELL + (CORONA_CELL / 2 - 1.7 * r) * (2 * unit(g = mix(g)) - 1);
+        double r = spider ? 70 + 80 * unit(g = mix(g)) : 150 + 450 * unit(g = mix(g)); // reach 1.6 r / 0.92 (wobble): inside the cell
+        double px = (cx + 0.5) * CORONA_CELL + (CORONA_CELL / 2 - 1.8 * r) * (2 * unit(g = mix(g)) - 1);
+        double pz = (cz + 0.5) * CORONA_CELL + (CORONA_CELL / 2 - 1.8 * r) * (2 * unit(g = mix(g)) - 1);
         double dx = x - px, dz = z - pz, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
         double e = d / r * (1 + 0.08 * Math.sin(2 * a + 6 * unit(g = mix(g))));
         if (e > 1.6) return 0;
