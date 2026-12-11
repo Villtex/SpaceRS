@@ -40,6 +40,8 @@
   "message.spacers.autopilot.space": "Autopilot works only in open space",
   "message.spacers.autopilot.target": "Autopilot needs a target on the navigation computer",
   "message.spacers.autopilot.fuel": "Autopilot off: out of fuel",
+  "message.spacers.autopilot.engines": "Autopilot needs engines that push along the cockpit's forward axis",
+  "message.spacers.seat.taken": "Another pilot already flies this ship",
   "message.spacers.autopilot.manual": "Autopilot off: manual control",
   "message.spacers.autopilot.arrived": "Autopilot: arrived, flight assist holds the ship",
   "block.spacers.regolith": "Regolith",

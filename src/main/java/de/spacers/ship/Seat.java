@@ -6,6 +6,7 @@ import de.spacers.Content;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -42,6 +44,12 @@ public class Seat extends Entity {
         Vec3 centre = Vec3.atCenterOf(pos);
         Vec3 at = ship == null ? centre : ship.toWorld(ship.pose(), centre);
         if (!level.getEntitiesOfClass(Seat.class, AABB.ofSize(at, 0.5, 0.5, 0.5)).isEmpty()) return; // taken
+        // one pilot per ship: two would both write the controls
+        if (ship != null && !level.getEntities(EntityTypeTest.forClass(Seat.class),
+                s -> s.isVehicle() && s.cockpit() != null && s.ship() != null && s.ship().plot() == ship.plot()).isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.seat.taken"));
+            return;
+        }
         Seat seat = new Seat(Content.SEAT.get(), level);
         seat.cockpit = pos.immutable();
         float yaw = facing.toYRot() + (ship == null ? 0 : Pose.yawChange(ship.pose().rot(), facing.toYRot()));

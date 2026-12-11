@@ -34,6 +34,9 @@ public class ShipyardData extends SavedData {
     /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
     final Map<Integer, ShipPhysics.Body> bodies = new HashMap<>();
 
+    /** How far the body carrying each ship moved it last tick; it keeps that as drift when it leaves the body's reach (not saved). */
+    final Map<Integer, Vector3d> carried = new HashMap<>();
+
     /** Ticks of re-entry each ship has left ({@link Reentry}, not saved). */
     final Map<Integer, Integer> reentry = new HashMap<>();
 
@@ -85,12 +88,15 @@ public class ShipyardData extends SavedData {
 
     public void tickMotion(ServerLevel level) {
         bodies.keySet().removeIf(id -> !ships.containsKey(id));
+        carried.keySet().removeIf(id -> !ships.containsKey(id));
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
             Ship s = e.getValue(), next;
             if (!s.held()) {
                 next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()));
                 Vector3d along = Space.bodyMotion(level, next.pose());
+                Vector3d was = along == null ? carried.remove(s.plot()) : carried.put(s.plot(), along);
                 if (along != null) next = next.withPose(next.pose().moved(along.x, along.y, along.z));
+                else if (was != null) next = next.withMotion(next.pose(), next.spin(), next.drift().add(was.x, was.y, was.z));
             } else {
                 if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;
                 next = s.withPose(s.pose().turnedAround(new Vector3d(), new Vector3d(s.spin().x, s.spin().y, s.spin().z))

@@ -18,6 +18,18 @@ class RigidBodyTest {
     }
 
     @Test
+    void copyKeepsBlocksNotForces() {
+        RigidBody dry = twoBlocks();
+        dry.applyForce(new Vector3d(0, 5, 0), new Vector3d());
+        RigidBody wet = new RigidBody(dry);
+        wet.addBlock(2, 0, 0, 2); // fuel in the far block: heavier, centre moves towards it, the dry body stays as it was
+        assertEquals(4, wet.mass(), EPS);
+        assertEquals(1.5, wet.centreOfMass().x(), EPS);
+        assertEquals(2, dry.mass(), EPS);
+        assertEquals(0, wet.acceleration().y(), EPS);
+    }
+
+    @Test
     void centreOfMassAndInertia() {
         RigidBody body = twoBlocks();
         assertEquals(2, body.mass(), EPS);

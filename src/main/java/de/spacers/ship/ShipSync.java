@@ -12,6 +12,7 @@ import org.joml.Quaterniond;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -44,7 +45,7 @@ public final class ShipSync {
             Ship ship = data.get(id);
             if (ship == null) return;
             ShipPhysics.Body body = data.body(level, ship);
-            double lift = body.thrust()[Direction.UP.ordinal()], weight = body.rigid().mass() * ShipPhysics.gravity(level);
+            double lift = body.thrust()[Direction.UP.ordinal()], weight = ShipPhysics.wet(level, ship, body).mass() * ShipPhysics.gravity(level);
             PacketDistributor.sendToPlayer(c.pilot(), new PilotPayload(ShipPhysics.fuel(level, body),
                     ShipPhysics.capacity(level, body), weight > 0 ? (float) (lift / weight) : Float.POSITIVE_INFINITY,
                     ShipPhysics.travelling(level, ship), ShipPhysics.target(level, body), ShipPhysics.jumpEnergy(level, body)));
@@ -92,6 +93,7 @@ public final class ShipSync {
             tag.putInt("ship", ship.plot());
             tag.store("pos", Vec3.CODEC, yard);
             tag.putFloat("yaw", player.getYRot() + Pose.yawChange(new Quaterniond(ship.pose().rot()).conjugate(), player.getYRot()));
+            if (player.getVehicle() instanceof Seat seat && seat.cockpit() != null) tag.store("seat", BlockPos.CODEC, seat.cockpit());
             player.getPersistentData().put(ON_SHIP, tag);
             return;
         }
@@ -107,6 +109,10 @@ public final class ShipSync {
         Vec3 to = ship.toWorld(ship.pose(), yard);
         float yaw = tag.getFloatOr("yaw", 0);
         player.connection.teleport(to.x, to.y, to.z, yaw + Pose.yawChange(ship.pose().rot(), yaw), player.getXRot());
+        // the pilot sits at the controls again (vanilla's saved seat has no cockpit and leaves at once)
+        BlockPos seat = tag.read("seat", BlockPos.CODEC).orElse(null);
+        if (seat != null && player.level() instanceof ServerLevel level && level.getBlockState(seat).getBlock() instanceof CockpitBlock)
+            Seat.sitDown(level, seat, level.getBlockState(seat).getValue(CockpitBlock.FACING), player);
     }
 
     public static boolean isTracked(ServerPlayer player, int cx, int cz) {

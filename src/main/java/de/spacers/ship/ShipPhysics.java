@@ -114,6 +114,20 @@ public final class ShipPhysics {
         return part != null ? part : DENSITY.getOrDefault(state.getSoundType(), DEFAULT_DENSITY);
     }
 
+    /** Fuel weighs what it is: kerosene 0.8 kg/l, liquid hydrogen 0.07 kg/l (per mB). */
+    static final double KEROSENE_KG = 0.8, HYDROGEN_KG = 0.07;
+
+    /** The ship's mass properties with the fuel of its tanks added at the tanks (a fresh copy, no forces yet). */
+    static RigidBody wet(ServerLevel level, Ship ship, Body body) {
+        RigidBody rigid = new RigidBody(body.rigid());
+        for (BlockPos p : body.tanks())
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && t.fuel() > 0) {
+                Vector3d l = ship.local(p);
+                rigid.addBlock(l.x, l.y, l.z, t.fuel() * (t.hydrogen() ? HYDROGEN_KG : KEROSENE_KG));
+            }
+        return rigid;
+    }
+
     /** Loaded on first use, after the blocks are registered. */
     private static final class Parts {
         static final Map<Block, Double> MASS = Map.of(Content.ENGINE.get(), 1000.0, Content.TITANIUM_ENGINE.get(), 1500.0,
@@ -209,8 +223,7 @@ public final class ShipPhysics {
      * {@link Autopilot} steers like flight assist, but to its wanted velocity instead of standing still, and yaws the
      * stronger end of the ship's engines towards the push it needs.
      */
-    private static void thrust(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
-        RigidBody rigid = body.rigid();
+    private static void thrust(ServerLevel level, Ship ship, Body body, RigidBody rigid, ShipyardData.@Nullable Control control) {
         Quaterniondc rot = ship.pose().rot();
         double mass = rigid.mass();
         Input in = control == null ? Input.EMPTY : control.pilot().getLastClientInput();
@@ -337,24 +350,27 @@ public final class ShipPhysics {
      * Side wind of a Mars dust storm (docs/planeten/mars.md): a gusting push towards the west on ships in the air, up to
      * {@link #WIND} m/s² (flight assist steers against it). Ships resting on the ground stay put.
      */
-    private static void wind(ServerLevel level, Ship ship, Body body) {
+    private static void wind(ServerLevel level, Ship ship, Body body, RigidBody rigid) {
         float storm = Mars.storm(level);
         if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05) return;
-        double t = level.getGameTime(), f = WIND * storm * body.rigid().mass();
-        body.rigid().applyForce(new Vector3d(Wind.x(t) * f, 0, Wind.z(t) * f), new Vector3d());
+        double t = level.getGameTime(), f = WIND * storm * rigid.mass();
+        rigid.applyForce(new Vector3d(Wind.x(t) * f, 0, Wind.z(t) * f), new Vector3d());
     }
 
     /** The ship one tick later; {@code control} is its pilot this tick, if any. */
     static Ship step(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
-        RigidBody rigid = body.rigid();
-        if (rigid.mass() <= 0 || body.boxes().isEmpty()) return ship;
+        if (body.rigid().mass() <= 0 || body.boxes().isEmpty()) return ship;
         if (ship.autopilot()) ship = Autopilot.update(level, ship, body, control);
+        // unloaded chunks read as empty: stand still rather than fall through the ground (before the engines burn fuel);
+        // and wait until entities there tick, or riders (pilot seat, passengers) are no longer found and stay behind
+        if (!loaded(level, worldBoxes(body, ship.pose()), ship.drift())) return ship;
+        RigidBody rigid = wet(level, ship, body);
         Vector3dc com = rigid.centreOfMass();
         rigid.clearForces();
         rigid.applyForce(new Vector3d(0, -gravity(level) * rigid.mass(), 0), new Vector3d());
-        wind(level, ship, body);
+        wind(level, ship, body, rigid);
         double drag = drag(level, ship.pose().y());
-        if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, control);
+        if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, rigid, control);
         Vector3d a = rigid.acceleration().mul(TICK * TICK);
         Vec3 v = ship.drift().add(a.x, a.y, a.z).scale(drag);
         double max = travelling(level, ship) ? TRAVEL_SPEED : MAX_SPEED;
@@ -380,12 +396,9 @@ public final class ShipPhysics {
         List<AABB> boxes = worldBoxes(body, pose);
         AABB all = boxes.get(0);
         for (AABB b : boxes) all = all.minmax(b);
-        all = all.expandTowards(v);
-        // unloaded chunks read as empty: stand still rather than fall through the ground; and wait until entities there
-        // tick, or riders (pilot seat, passengers) are no longer found and stay behind
-        for (int cx = Mth.floor(all.minX) >> 4; cx <= Mth.floor(all.maxX) >> 4; cx++)
-            for (int cz = Mth.floor(all.minZ) >> 4; cz <= Mth.floor(all.maxZ) >> 4; cz++)
-                if (!level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(cx, cz))) return ship;
+        // below the world nothing stops a fall: stop the fall there (engines still lift it out), or the pose grows without end
+        if (all.minY < level.getMinY() - 64 && v.y < 0) v = new Vec3(v.x, 0, v.z);
+        if (!loaded(level, boxes, v)) return ship;
 
         Vec3 moved = collide(level, boxes, v);
         boolean ground = v.y < 0 && moved.y != v.y;
@@ -396,6 +409,17 @@ public final class ShipPhysics {
         if (spin.length() < REST) spin.zero();
         if (moved.lengthSqr() > REST * REST) pose = pose.moved(moved.x, moved.y, moved.z);
         return ship.withMotion(pose, new Vec3(spin.x, spin.y, spin.z), drift);
+    }
+
+    /** Whether the chunks the boxes reach when moving by {@code v} are loaded and their entities tick. */
+    private static boolean loaded(ServerLevel level, List<AABB> boxes, Vec3 v) {
+        AABB all = boxes.get(0);
+        for (AABB b : boxes) all = all.minmax(b);
+        all = all.expandTowards(v);
+        for (int cx = Mth.floor(all.minX) >> 4; cx <= Mth.floor(all.maxX) >> 4; cx++)
+            for (int cz = Mth.floor(all.minZ) >> 4; cz <= Mth.floor(all.maxZ) >> 4; cz++)
+                if (!level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(cx, cz))) return false;
+        return true;
     }
 
     private static double rest(double v) {

@@ -20,6 +20,15 @@ public final class RigidBody {
     private final Vector3d force = new Vector3d();
     private final Vector3d torque = new Vector3d();
 
+    public RigidBody() {}
+
+    /** The blocks of {@code o} without its forces, to add the fuel of the moment on top. */
+    public RigidBody(RigidBody o) {
+        mass = o.mass;
+        moment.set(o.moment);
+        originInertia.set(o.originInertia);
+    }
+
     /** Adds a block of {@code mass} kg centred at local x, y, z. */
     public void addBlock(double x, double y, double z, double mass) {
         this.mass += mass;

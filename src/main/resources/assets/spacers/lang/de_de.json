@@ -40,6 +40,8 @@
   "message.spacers.autopilot.space": "Der Autopilot fliegt nur im offenen Weltraum",
   "message.spacers.autopilot.target": "Der Autopilot braucht ein Ziel am Navigationscomputer",
   "message.spacers.autopilot.fuel": "Autopilot aus: kein Treibstoff",
+  "message.spacers.autopilot.engines": "Der Autopilot braucht Triebwerke, die entlang der Blickrichtung des Steuerstands schieben",
+  "message.spacers.seat.taken": "Ein anderer Pilot fliegt dieses Schiff schon",
   "message.spacers.autopilot.manual": "Autopilot aus: Handsteuerung",
   "message.spacers.autopilot.arrived": "Autopilot: angekommen, der Flugassistent hält das Schiff",
   "block.spacers.regolith": "Regolith",

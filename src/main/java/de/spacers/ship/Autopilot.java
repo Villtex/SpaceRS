@@ -42,6 +42,8 @@ final class Autopilot {
         }
         CelestialBody target = target(level, body);
         if (target == null || body.facing() == null) return "target"; // the cockpit tells forward from back
+        double[] cap = body.thrust();
+        if (cap[body.facing().ordinal()] + cap[body.facing().getOpposite().ordinal()] <= 0) return "engines"; // it could only turn, never get there
         if (ShipPhysics.fuel(level, body) <= 0) return "fuel";
         Vector3d at = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z());
         return at.distance(point(level, at, target)) <= ARRIVED && ship.drift().length() < STILL ? "arrived" : null;

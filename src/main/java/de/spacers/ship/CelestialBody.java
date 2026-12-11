@@ -108,12 +108,18 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         return spaceBoundary.map(top -> Math.clamp((top - y) / Math.max(1, top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);
     }
 
+    private static boolean reportedCircle;
+
     /** Centre in system space at {@code time} (game ticks, partial ticks allowed). */
     public Vector3d centre(Registry<CelestialBody> bodies, double time) {
         return centre(bodies, time, 0);
     }
 
     private Vector3d centre(Registry<CelestialBody> bodies, double time, int depth) {
+        if (depth > 8 && !reportedCircle) {
+            reportedCircle = true;
+            SpaceRS.LOGGER.error("Celestial bodies with parents in a circle (via {}): fix data/*/spacers/celestial_body", parent.map(Identifier::toString).orElse("?"));
+        }
         Vector3d c = depth > 8 ? new Vector3d() // parents in a circle: stop instead of looping forever
                 : parent.flatMap(bodies::getOptional).map(p -> p.centre(bodies, time, depth + 1)).orElseGet(Vector3d::new);
         return c.add(SphereMap.orbit(distance, period, phase, time));
