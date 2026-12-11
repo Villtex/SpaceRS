@@ -263,6 +263,7 @@ public final class SulfurMine extends Structure {
                 case STEP -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, this.plus);
                 case HULL -> Content.MACHINE_CASING.get().defaultBlockState();
                 case FRAME -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+                case STRUT -> Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, this.up);
                 case FRAME_SLAB -> Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
                 case POST -> Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState();
                 case ACCENT -> Blocks.CONCRETE.yellow().defaultBlockState();

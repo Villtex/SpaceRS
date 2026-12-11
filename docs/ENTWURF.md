@@ -746,9 +746,10 @@ gebaut wird; korrigierbar.
   vier Abschnitte vom Eingang, ist 10 hoch (die Säule des Schlots ist 8). Die Seilscheibe ist ein Schleifstein. Das
   Maschinenhaus bekommt seine eigene Bodenhöhe (mit Stelzen auf Eingangshöhe stand es neben dem Eingang bis 20 Blöcke
   hoch). Häufigkeit `random_spread` 32/12 Chunks: Vulkan- und Schwefelgrund ist nur wenige Prozent der Venus, damit
-  etwa eine je 3.000² insgesamt, auf einem großen Schildvulkan also mehrere. Förderturm nach dem Bild des Nutzers
-  überarbeitet: Eisengitter-Ringe verbanden sich zu einem unruhigen Muster und der geneigte Kopf schwebte neben den
-  Beinen; jetzt Querriegel aus Tiefenschiefer-Stufen, am Knick steht der Pfosten in beiden Säulen.
+  etwa eine je 3.000² insgesamt, auf einem großen Schildvulkan also mehrere. Förderturm nach Rückmeldung des Nutzers
+  neu: nicht mehr „schief“ (ein Versatz um einen Block wirkte abgebrochen, auch mit verbundenen Beinen), sondern ein
+  gerades Strebengerüst mit Strebe zum Eingang und großer Seilscheibe; Eisengitter-Ringe ergaben ein unruhiges Muster
+  und sind Querriegel aus Stufen. „Verlassen“ erzählen Halde, Lore und das tote Maschinenhaus.
 - **11.12.2026 – Wolkenstation 13t, Umsetzung:** Die Laborröhre ist das Modul der Eisstation (`IceStationLayout.module`,
   gleiche Form, Schleuse, Einrichtung), gedreht mit der Schleuse zur Deckmitte; ihr gelber Türrahmen ist hier dunkel,
   damit der Rand des Landefelds der eine Akzent bleibt. Deck aus gewachstem verwittertem Kupfer (wie die Landekapseln:

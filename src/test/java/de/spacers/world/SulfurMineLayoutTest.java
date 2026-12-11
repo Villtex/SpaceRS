@@ -102,14 +102,16 @@ class SulfurMineLayoutTest {
             assertTrue(chests >= 4, "chests " + chests);
             // the shaft leads up to the ground under the head frame
             assertTrue(seen.contains(key(SulfurMineLayout.SHAFT, p.rise - 1, 1)), "shaft top, seed " + seed);
-            assertEquals(Kind.NONE, at(p, SulfurMineLayout.SHAFT, p.rise, 0), "shaft open at the top");
+            assertEquals(Kind.NONE, at(p, SulfurMineLayout.SHAFT, p.rise, 1), "shaft open at the top");
             assertEquals(Kind.FRAME, at(p, SulfurMineLayout.SHAFT + 2, p.rise, 0), "collar");
-            // the head frame's legs run unbroken from the collar to the platform
-            for (int h = 1; h <= 9; h++) {
-                int sv = h >= 7 ? 2 + p.lean : 2;
-                boolean leg = at(p, SulfurMineLayout.SHAFT + 2, p.rise + h, sv) == Kind.POST;
-                assertTrue(leg && (h != 7 || at(p, SulfurMineLayout.SHAFT + 2, p.rise + h, 2) == Kind.POST), "leg at " + h);
-            }
+            // the head frame: unbroken legs, the sheave on the deck, the strut down to the ground, the rope into the shaft
+            int top = p.rise, f = SulfurMineLayout.SHAFT;
+            for (int h = 1; h <= 10; h++) assertEquals(Kind.POST, at(p, f + 2, top + h, 2), "leg at " + h);
+            assertEquals(Kind.GRINDSTONE, at(p, f, top + 14, 0));
+            assertEquals(Kind.FRAME, at(p, f, top + 12, 0), "sheave rests on the deck");
+            for (int k = 1; k <= 9; k++) assertEquals(Kind.STRUT, at(p, f - 2 - k, top + 10 - k, -2), "strut " + k);
+            assertEquals(Kind.CHAIN, at(p, f, top, 0), "rope through the collar");
+            assertEquals(Kind.CHAIN, at(p, f, top - 3, 0), "rope in the shaft");
         }
     }
 

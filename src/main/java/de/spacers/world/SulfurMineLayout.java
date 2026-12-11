@@ -21,6 +21,8 @@ public final class SulfurMineLayout {
         PLANKS, FENCE, LOG, SLAB, STEP,
         /** Machine house and head frame: casing, dark frame, frame slab, frame wall post, yellow accent, glass, bars, chain, sheave. */
         HULL, FRAME, FRAME_SLAB, POST, ACCENT, GLASS, BARS, CHAIN, GRINDSTONE,
+        /** Frame stairs rising towards +u (the head frame's strut). */
+        STRUT,
         /** Rails along u, along v, rising towards -u. */
         RAIL_U, RAIL_V, RAIL_UP,
         /** Ladder on the wall at +v, facing -v. */
@@ -38,7 +40,7 @@ public final class SulfurMineLayout {
     static final int DESCENT = 3, SHAFT = 15, MAX_RISE = 20;
     /** Machine house: centre and floor height (local), on legs beside the portal. */
     static final int HOUSE_U = -1, HOUSE_V = 11, HY = 2;
-    public static final int DOWN = -LEVEL + 2, UP = MAX_RISE + 12;
+    public static final int DOWN = -LEVEL + 2, UP = MAX_RISE + 17;
     /** Room kinds at the nodes. */
     static final int NO_ROOM = 0, SPAWNER_ROOM = 1, ORE_ROOM = 2, GEYSER_ROOM = 3;
 
@@ -47,7 +49,6 @@ public final class SulfurMineLayout {
     public final int rise;
     /** Height of the machine house above the portal: its floor block lies at houseY + HY, one above its own ground. */
     public final int houseY;
-    final int lean;
     final boolean[][] node = new boolean[NI][2 * NJ + 1];
     /** Tunnel from (i, j) to (i + 1, j) and from (i, j) to (i, j + 1); index j + NJ. */
     final boolean[][] edgeU = new boolean[NI][2 * NJ + 1], edgeV = new boolean[NI][2 * NJ + 1];
@@ -65,7 +66,6 @@ public final class SulfurMineLayout {
         this.houseY = Math.clamp(ground, -8, 12) - 1;
         long s = mix(seed);
         this.mirror = mirrored(seed);
-        this.lean = (s & 2) == 0 ? 1 : -1;
         boolean ok = false;
         for (int attempt = 0; attempt < 40 && !ok; attempt++) ok = plan(new Random(seed * 31 + attempt));
         this.valid = ok;
@@ -352,6 +352,7 @@ public final class SulfurMineLayout {
     private Kind inside(int u, int y, int v) {
         int m = y - LEVEL, a = Math.abs(v);
         if (u == SHAFT && v == 1 && y >= LEVEL && y < this.rise) return Kind.LADDER;
+        if (u == SHAFT && v == 0 && y > LEVEL + 4 && y < this.rise) return Kind.CHAIN;
         int[] at = new int[2];
         int room = roomAt(u, v, 0, at);
         if (room != NO_ROOM) {
@@ -429,18 +430,25 @@ public final class SulfurMineLayout {
 
     /**
      * The head frame over the shaft, h = height above the ground at the shaft: four frame posts tied by two bands of
-     * slabs, its upper part one block over (the post stands in both columns at the kink, so the frame stays joined),
-     * a platform with the sheave (a grindstone) and a chain hanging straight down into the shaft.
+     * slabs, a deck at 11 with the sheave on it (a ring of frame blocks with bar spokes round a grindstone), the rope
+     * (a chain) down the middle, and the strut of stairs from the deck's edge down towards the portal.
      */
     private Kind headFrame(int du, int h, int v) {
-        if (Math.abs(du) > 2 || h < 1 || h > 11) return Kind.NONE;
-        int sv = h >= 7 ? v - this.lean : v, au = Math.abs(du), as = Math.abs(sv);
-        if (h <= 9 && au == 2 && (as == 2 || h == 7 && Math.abs(v) == 2)) return Kind.POST;
-        if (as > 2) return Kind.NONE;
-        if ((h == 4 || h == 8) && Math.max(au, as) == 2) return Kind.FRAME_SLAB;
-        if (h == 10) return au + as == 0 ? Kind.FRAME : Kind.FRAME_SLAB;
-        if (h == 11 && au + as == 0) return Kind.GRINDSTONE;
-        if (du == 0 && v == this.lean && h >= 3 && h <= 9) return Kind.CHAIN;
+        int au = Math.abs(du), av = Math.abs(v);
+        if (h < 0 || h > 16 || av > 2) return Kind.NONE;
+        if (du == 0 && v == 0 && h <= 10) return Kind.CHAIN;
+        if (h == 0) return Kind.NONE;
+        if (av == 2 && du <= -3 && du >= -11 && h == 12 + du) return Kind.STRUT;
+        if (au > 2) return Kind.NONE;
+        if (h <= 10 && au == 2 && av == 2) return Kind.POST;
+        if ((h == 4 || h == 8) && Math.max(au, av) == 2) return Kind.FRAME_SLAB;
+        if (h == 11) return au == av && au != 1 ? Kind.FRAME : Kind.FRAME_SLAB;
+        if (h >= 12 && v == 0) {
+            int dh = h - 14, d2 = du * du + dh * dh;
+            if (d2 == 0) return Kind.GRINDSTONE;
+            if (d2 == 1) return Kind.BARS;
+            if (d2 == 4 || d2 == 5) return Kind.FRAME;
+        }
         return Kind.NONE;
     }
 
@@ -499,7 +507,7 @@ public final class SulfurMineLayout {
         int p = Math.abs(u - HOUSE_U), q = v - HOUSE_V, hy = y - this.houseY;
         if (hy == HY && (p == 4 && Math.abs(q) == 2 || p == 2 && Math.abs(q) == 4 || p <= 1 && q == -5)) return Kind.POST;
         if (hy <= 1 && p <= 1 && hy == q + 7) return Kind.POST;
-        if (y == this.rise + 1 && Math.abs(u - SHAFT) == 2 && Math.abs(v) == 2) return Kind.POST;
+        if (y == this.rise + 1 && Math.abs(v) == 2 && (Math.abs(u - SHAFT) == 2 || u - SHAFT == -11)) return Kind.POST;
         return Kind.NONE;
     }
 

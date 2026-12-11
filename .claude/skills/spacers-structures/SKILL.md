@@ -169,6 +169,10 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
   `findGenerationPoint`, ins NBT): auf Anker-Höhe stand das Maschinenhaus 20 Blöcke hoch auf Stelzen.
 - Lage einer erzeugten Struktur lesen: `World(region).start(x, z, "spacers:<id>")` (`tools/mca.py`, x/z aus `locate`)
   gibt die NBT des Bauteils (Anker, Richtung `Up`: 0 S, 1 W, 2 N, 3 O). Blöcke suchen: `w.block` in einer Schleife.
+- **Förderturm/Gerüst (Nutzer, 11.12.2026: „Fix den Turm“):** gerade bauen; „schief“ als Versatz um einen Block wirkt
+  abgebrochen. Eisengitter-Ringe verbinden sich zu Gekritzel: Querriegel aus Stufen nehmen. Erkennbar wird ein
+  Fördergerüst erst mit Strebe (Treppen-Diagonale) und großer Seilscheibe (Ring aus Blöcken, Gitter-Speichen,
+  Schleifstein als Nabe) – ein einzelner Schleifstein ist aus der Ferne unsichtbar.
 - Venus-Vulkane sind flach (Anstieg über 15 Blöcke meist < 5): „am Hang“ gibt nur wenig Höhe; die Mine geht deshalb
   10 Blöcke unter den Eingang.
 
