@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Quaternionf;
 
 import de.spacers.ship.Pose;
@@ -14,6 +15,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -27,6 +30,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
@@ -41,8 +45,12 @@ public final class ShipRenderer {
     /** One baked block quad; x/y/z = block corner relative to the anchor block centre. */
     private record Quad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {}
 
-    record Mesh(List<Quad> solid, List<Quad> cutout, List<Quad> translucent, List<BlockEntity> blockEntities) {
-        static final Mesh EMPTY = new Mesh(List.of(), List.of(), List.of(), List.of());
+    /**
+     * {@code liquid}: vertices of water and lava as {@code FluidRenderer} wrote them (x, y, z relative to the anchor block
+     * centre, colour bits, u, v, light bits), drawn translucent.
+     */
+    record Mesh(List<Quad> solid, List<Quad> cutout, List<Quad> translucent, List<float[]> liquid, List<BlockEntity> blockEntities) {
+        static final Mesh EMPTY = new Mesh(List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     private record Draw(Pose pose, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities) {}
@@ -93,6 +101,7 @@ public final class ShipRenderer {
             submitQuads(ps, collector, RenderTypes.solidMovingBlock(), d.mesh.solid());
             submitQuads(ps, collector, RenderTypes.cutoutMovingBlock(), d.mesh.cutout());
             submitQuads(ps, collector, RenderTypes.translucentMovingBlock(), d.mesh.translucent());
+            submitLiquid(ps, collector, d.mesh.liquid());
             for (BlockEntityRenderState state : d.blockEntities) {
                 ps.pushPose();
                 ps.translate(state.blockPos.getX() - d.anchor.getX() - 0.5, state.blockPos.getY() - d.anchor.getY() - 0.5,
@@ -135,18 +144,66 @@ public final class ShipRenderer {
         });
     }
 
+    private static void submitLiquid(PoseStack ps, SubmitNodeCollector collector, List<float[]> vertices) {
+        if (vertices.isEmpty()) return;
+        collector.submitCustomGeometry(ps, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
+            for (float[] v : vertices)
+                buffer.addVertex(pose, v[0], v[1], v[2]).setColor(Float.floatToRawIntBits(v[3])).setUv(v[4], v[5])
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(Float.floatToRawIntBits(v[6])).setNormal(pose, 0, 1, 0);
+        });
+    }
+
+    /** Collects the vertices {@code FluidRenderer} writes (block-local to its section) relative to the anchor block centre. */
+    private static final class LiquidCapture implements VertexConsumer {
+        final List<float[]> out;
+        float ox, oy, oz;
+
+        LiquidCapture(List<float[]> out) {
+            this.out = out;
+        }
+
+        void at(BlockPos pos, BlockPos anchor) {
+            ox = (pos.getX() & ~15) - anchor.getX() - 0.5f;
+            oy = (pos.getY() & ~15) - anchor.getY() - 0.5f;
+            oz = (pos.getZ() & ~15) - anchor.getZ() - 0.5f;
+        }
+
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            out.add(new float[] {x + ox, y + oy, z + oz, Float.intBitsToFloat(color), u, v, Float.intBitsToFloat(light)});
+        }
+
+        // FluidRenderer only uses the call above
+        @Override public VertexConsumer addVertex(float x, float y, float z) { throw new UnsupportedOperationException(); }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
+        @Override public VertexConsumer setColor(int argb) { return this; }
+        @Override public VertexConsumer setUv(float u, float v) { return this; }
+        @Override public VertexConsumer setUv1(int u, int v) { return this; }
+        @Override public VertexConsumer setUv2(int u, int v) { return this; }
+        @Override public VertexConsumer setUv3(float u, float v) { return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+        @Override public VertexConsumer setLineWidth(float width) { return this; }
+    }
+
     /** Tesselates every block of the ship from the client's copy of the shipyard. */
     private static Mesh build(ClientLevel level, Ship ship) {
         Minecraft mc = Minecraft.getInstance();
         boolean cutoutLeaves = mc.options.cutoutLeaves().get();
         ModelBlockRenderer renderer = new ModelBlockRenderer(mc.options.ambientOcclusion().get(), true, mc.getBlockColors());
         BlockStateModelSet models = mc.getModelManager().getBlockStateModelSet();
-        Mesh mesh = new Mesh(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        Mesh mesh = new Mesh(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        FluidRenderer fluids = new FluidRenderer(mc.getModelManager().getFluidStateModelSet());
+        LiquidCapture liquid = new LiquidCapture(mesh.liquid());
         BlockPos a = ship.anchor();
         for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) {
             BlockState state = level.getBlockState(p);
             if (state.isAir()) continue;
             if (state.hasBlockEntity() && level.getBlockEntity(p) instanceof BlockEntity be) mesh.blockEntities().add(be);
+            FluidState fluid = state.getFluidState();
+            if (!fluid.isEmpty()) {
+                liquid.at(p, a);
+                fluids.tesselate(level, p.immutable(), layer -> liquid, state, fluid);
+            }
             if (state.getRenderShape() != RenderShape.MODEL) continue;
             BlockPos pos = p.immutable();
             boolean opaque = ModelBlockRenderer.forceOpaque(cutoutLeaves, state);

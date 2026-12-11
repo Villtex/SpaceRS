@@ -11,6 +11,7 @@
     "EntityMixin",
     "EnvironmentAttributeSystemMixin",
     "InventoryMenuMixin",
+    "ItemMixin",
     "NoiseBasedChunkGeneratorMixin",
     "PlayerListMixin",
     "PlayerMixin",

@@ -51,6 +51,13 @@ Werft-Bereich: `Shipyard.isYardChunk(cx, cz)` (x ab Werft − 1 Platz, z ± 8 Ch
   `(x, y, z, BakedQuad, QuadInstance)`; die `QuadInstance` wird wiederverwendet → kopieren (4 Farben, 4 Licht, Overlay).
   Ebene `quad.materialInfo().layer()`, Blätter ggf. `ModelBlockRenderer.forceOpaque(cutoutLeaves, state)` → SOLID.
   Nur `RenderShape.MODEL` tesselieren (Kisten sind `INVISIBLE`, zeichnet ihr BE-Renderer).
+- Flüssigkeiten (`LiquidBlock` ist `INVISIBLE`, auch Wasser in Blöcken mit `waterlogged`): `new FluidRenderer(mc.getModelManager()
+  .getFluidStateModelSet()).tesselate(level, pos, layer -> vc, state, fluidState)` schreibt Ecken über
+  `addVertex(x,y,z,color,u,v,overlay,light,nx,ny,nz)` **relativ zum Abschnitt** (`pos & 15`) → eigener `VertexConsumer`
+  (`ShipRenderer.LiquidCapture`), Versatz `(pos & ~15) − anker − 0.5`; abspielen mit `addVertex(pose,…).setColor.setUv
+  .setOverlay.setLight.setNormal(pose,0,1,0)` in `translucentMovingBlock`.
+- Selbst zielende Items (Eimer usw.) zielen mit `Item.getPlayerPOVHitResult`, nicht mit dem Fadenkreuz: `ItemMixin`
+  wirft denselben Strahl durch die Schiffe (wie `ClientShips.pick`).
 - Zeichnen: `ExtractLevelRenderStateEvent` (Mesh bauen, BE-States, Lage) → `SubmitCustomGeometryEvent`:
   PoseStack kamerarelativ, `translate(lage − kamera)`, `ps.rotate(new Quaternionf(pose.rot()))` (= `Pose.toWorld`; `PoseStack.mulPose` nimmt in 26.3 nur `Matrix4fc`/`Transformation`), dann je
   Ebene `collector.submitCustomGeometry(ps, RenderTypes.solid/cutout/translucentMovingBlock(), (pose, vc) -> …)`, je Quad

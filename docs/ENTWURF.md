@@ -781,3 +781,9 @@ gebaut wird; korrigierbar.
   Form- und Nachbar-Updates, die Werft nicht. Zerlegen rundet auf die nächste der 24 achsparallelen Lagen; liegt das
   Schiff nicht aufrecht, drehen Richtungs-/Achsen-Eigenschaften mit, oben/unten (Stufe, Treppe, Tür, Hebel) tauscht beim
   Kopfstand. Der Flood-Fill lässt `spacers:terrain` auch beim Befehl liegen (Nutzer 17a).
+- **11.12.2026 – Feld auf dem Schiff (Nutzerwunsch), Umsetzung:** Wasser- und Lavaquellen, die auf einem Schiffsblock
+  stehen (auch übereinander), kommen beim Zusammensetzen mit; ein See neben dem Rumpf bleibt. Eine solche Quelle lässt das
+  Schiff auch wachsen, fließendes Wasser nicht. Gezeichnet werden Flüssigkeiten mit Vanillas `FluidRenderer` beim
+  Mesh-Bau (Ecken abgefangen, durchscheinend). Selbst zielende Items (Eimer, Flasche, Seerose, Boot) treffen Schiffsblöcke
+  über `ItemMixin` auf `Item.getPlayerPOVHitResult`. Ackerboden wird in der Werft feucht und Weizen wächst dort mit den
+  Zufallsticks der Werft-Chunks ([Bild](bilder/schiff-feld.png), [Eimer](bilder/schiff-feld-eimer.png)).

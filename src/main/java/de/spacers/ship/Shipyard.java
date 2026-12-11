@@ -116,8 +116,10 @@ public final class Shipyard {
         int plot = plotOf(pos.getX());
         data.bodies.remove(plot);
         Ship ship = data.get(plot);
-        // liquids do not grow it: water running off the deck would fall to the bottom of the world
-        if (ship == null || !collectable(level, pos, state) || ship.yardBox().contains(Vec3.atCenterOf(pos)) || !inReach(ship, pos)) return;
+        if (ship == null || ship.yardBox().contains(Vec3.atCenterOf(pos)) || !inReach(ship, pos)) return;
+        // of liquids only a source standing on the ship: water running off the deck would fall to the bottom of the world
+        boolean onShip = isSource(state) && ship.yardBox().contains(Vec3.atCenterOf(pos.below())) && !level.getBlockState(pos.below()).isAir();
+        if (!collectable(level, pos, state) && !onShip) return;
         Ship grown = ship.withBounds(BlockPos.min(ship.min(), pos), BlockPos.max(ship.max(), pos));
         forceChunks(level, grown, true);
         data.put(grown);
@@ -126,6 +128,10 @@ public final class Shipyard {
     /** Whether a shipyard position lies within {@link #MAX_REACH} of the ship's anchor horizontally (blocks beyond are not part of it). */
     public static boolean inReach(Ship ship, BlockPos pos) {
         return Math.abs(pos.getX() - ship.anchor().getX()) <= MAX_REACH && Math.abs(pos.getZ() - ship.anchor().getZ()) <= MAX_REACH;
+    }
+
+    private static boolean isSource(BlockState state) {
+        return state.getBlock() instanceof LiquidBlock && state.getFluidState().isSource();
     }
 
     private static boolean collectable(ServerLevel level, BlockPos pos, BlockState state) {
@@ -166,6 +172,16 @@ public final class Shipyard {
                 blocks.add(n);
                 queue.add(n);
             }
+        }
+
+        // liquid sources standing on the ship come along (a field's water, a pool); a lake beside the hull stays
+        ArrayDeque<BlockPos> below = new ArrayDeque<>(blocks);
+        while (!below.isEmpty()) {
+            BlockPos p = below.poll().above();
+            if (blocks.contains(p) || area != null && !area.isInside(p) || !isSource(level.getBlockState(p))) continue;
+            if (blocks.size() >= MAX_BLOCKS) throw TOO_MANY.create();
+            blocks.add(p);
+            below.add(p);
         }
 
         if (player != null) for (BlockPos p : blocks) if (!level.mayInteract(player, p)) throw PROTECTED.create(p.getX(), p.getY(), p.getZ());

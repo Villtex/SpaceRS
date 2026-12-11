@@ -343,7 +343,7 @@ liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust (17
   Geschosse durch Schiffe, Blockeigenschaften unter den Füßen (Eis, Schleim, Heuballen …); Teil 8 → Mobs stecken nach
   einem Sprung im Deck. Schiff gegen Schiff vorher mit dem Nutzer klären (Entwurf). Opus, Aufwand hoch.
 - **17i Schiffe zeichnen** (Client, `ship-render-263`): Teil 3 → Abbau-Riss, Partikel-Geschwindigkeit mitdrehen;
-  Teil 2 → Flüssigkeiten auf dem Schiff, Licht der Umgebung. Opus, Aufwand mittel.
+  Teil 2 → Licht der Umgebung (Flüssigkeiten zeichnen ist seit 11.12.2026 erledigt). Opus, Aufwand mittel.
 - **17j Himmel und Körper** (Client): Teil 9 → Texturen, Eigendrehung, Leuchtkante, Ringschatten, Tiefe der Körper,
   Körper am Overworld-Himmel; Teil 10 → Erde am Mondhimmel nach Lage und echter Phase; Teil 13d → Mars-Finsternis,
   Marslicht, `LOCKED_WIDTH` ins Datenformat; Teil 13h → Planetenpunkte mit Phase/Helligkeit; Teil 8 → Wolken beim

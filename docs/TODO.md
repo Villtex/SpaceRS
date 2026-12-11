@@ -17,7 +17,9 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 ## Darstellung und Übertragung (Teil 2)
 
 - Kein Sichtbarkeits-Culling der Schiffe (Frustum, Entfernung): jedes Schiff mit geladenen Werft-Chunks wird gezeichnet.
-- Flüssigkeiten auf dem Schiff werden nicht gezeichnet (nur Blockmodelle); Licht kommt nur aus der Werft (kein Licht
+- Wasser/Lava auf dem Schiff werden gezeichnet (seit 11.12.2026, Feld auf dem Schiff), aber ohne Hitbox-Effekte in der
+  Welt: Schwimmen und Strömung wirken nur, wo die Mitnahme den Spieler in die Werft rechnet (nicht geprüft). Wasser, das
+  über den Deckrand läuft, fällt in der Werft unsichtbar in die Tiefe. Licht kommt nur aus der Werft (kein Licht
   der Umgebung aufs Schiff, Entwurf 12).
 - Mesh wird bei jeder Änderung für das ganze Schiff neu gebaut (Floß 3–6 ms); bei großen Schiffen je Abschnitt bauen.
 - Lage-Payload nutzt den NBT-Codec von `Ship` und geht jeden Tick an alle Spieler der Dimension, solange sich ein
