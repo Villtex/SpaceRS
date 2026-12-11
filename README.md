@@ -28,7 +28,7 @@ bringt das Schiff im Systemraum mit Taste J sofort zum Haltepunkt am Ziel des Na
 Mitfahrern. Kosten wachsen mit der Entfernung: 5 FE je Block und ein Sprungkristall je angefangene 10.000 Blöcke aus
 dem Inventar des Piloten (Erde → Mond ≈ 39.000 FE, 1 Kristall); die HUD-Zeile „Sprung“ zeigt sie, grün wenn bezahlbar
 ([bereit](docs/bilder/teil14c-sprung-bereit.png), [Ankunft](docs/bilder/teil14c-sprung-ankunft.png)). Antrieb und
-Kristall haben vorerst kein Rezept. Als Nächstes: Teil 15.
+Kristall haben vorerst kein Rezept. Als Nächstes: Teil 17a (offene Punkte, in Pakete geteilt).
 Teil 14b (Autopilot) erledigt: Im Systemraum schaltet Taste N im Steuerstand den Autopiloten ein. Er fliegt
 das Schiff mit dessen eigenen Triebwerken und Treibstoff zum Ziel des Navigationscomputers, umfliegt dabei andere Körper
 (auch den, von dem es abfliegt), wendet zum Bremsen und hält gut 100 Blöcke vor der Atmosphäre an; Eintritt und Landung
@@ -128,7 +128,7 @@ Freiheitsgrade (Teil 7), Weltraumgrenze und Systemraum (Teil 8), Sonnensystem (T
   Inhalte, Technik, Meilensteine, offene Fragen
 - [`docs/RECHERCHE.md`](docs/RECHERCHE.md) – andere Weltraum- und Schiffsbau-Mods, was es für 26.3 gibt, Quellen
 - [`docs/WERKZEUGE.md`](docs/WERKZEUGE.md) – Skills aus SQ-Nuclear-263/HeroMC, Plugins, MCP-Server, Build-Umgebung
-- [`docs/PLAN.md`](docs/PLAN.md) – Arbeitsplan in Teilen 0–15 mit Regeln und Status (Start: „starte Teil N“)
+- [`docs/PLAN.md`](docs/PLAN.md) – Arbeitsplan in Teilen 0–17 mit Regeln und Status (Start: „starte Teil N“)
 - [`CLAUDE.md`](CLAUDE.md) – Kurzregeln für Claude (wird bei jedem Sessionstart geladen, kurz halten); Details in [`docs/ARBEITSWEISE.md`](docs/ARBEITSWEISE.md) (Tokens sparen, Sonnet-Aufträge, Skills anlegen, graphify, Ponytail)
 
 Claude-Plugin **Ponytail** (einfachste Lösung, keine ungefragten Abstraktionen) ist in `.claude/settings.json`
