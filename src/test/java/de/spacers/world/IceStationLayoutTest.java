@@ -54,7 +54,7 @@ class IceStationLayoutTest {
     void moduleIsSealed() {
         Set<Kind> sealing = EnumSet.of(Kind.HULL, Kind.FRAME, Kind.ACCENT, Kind.STAIR_UPPER, Kind.STAIR_LOWER, Kind.FLOOR, Kind.GLASS, Kind.DOOR_LOWER, Kind.DOOR_UPPER);
         Set<Kind> inside = EnumSet.of(Kind.AIR, Kind.BUTTON_NEG, Kind.BUTTON_POS, Kind.BED_FOOT, Kind.BED_HEAD,
-                Kind.GENERATOR, Kind.DESK, Kind.LANTERN, Kind.CHEST_SUPPLIES);
+                Kind.GENERATOR, Kind.DESK, Kind.LANTERN, Kind.CHEST_SUPPLIES, Kind.CARPET, Kind.BARREL);
         for (long seed = 0; seed < 20; seed++) {
             IceStationLayout p = new IceStationLayout(seed, (int) seed % 13);
             int rooms = 0;

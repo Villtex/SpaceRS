@@ -8,9 +8,13 @@ package de.spacers.world;
  */
 public final class IceStationLayout {
     public enum Kind {
-        NONE, AIR, HULL, FLOOR, GLASS, ICE, BARS, CHAIN, WING,
+        NONE, AIR, HULL, FLOOR, GLASS, ICE, BARS, CHAIN,
+        /** The mod's solar panel (mast with panel), drifted dust against the walls, a carpet runner inside. */
+        SOLAR, DUST, CARPET,
         /** Dark frame (ribs, end walls), its accent colour around the airlock, a frame wall post, a bottom slab, a barrel. */
         FRAME, ACCENT, POST, SLAB, BARREL,
+        /** A frame slab in the upper half of its block (window sill). */
+        SLAB_TOP,
         /** Frame stairs chamfering an edge running along u: on the upper edge (step up inwards) or the lower one. */
         STAIR_UPPER, STAIR_LOWER,
         /** Iron door in a wall across u, closed. */
@@ -63,7 +67,11 @@ public final class IceStationLayout {
     /** Pieces lying on the local ground, at the first air block (broken solar wing, scattered bars). */
     public Kind ground(int u, int v) {
         if (this.mirror) v = -v;
-        if (u >= 20 && u <= 25 && v >= 6 && v <= 8 && unit(u, v, 1) > 0.25) return Kind.WING;
+        // a small solar field beside the module, one mast snapped off
+        if (v == 7 && u >= 18 && u <= 24 && u % 2 == 0) return unit(u, v, 1) < 0.25 ? Kind.POST : Kind.SOLAR;
+        // dust drifted against the module's walls
+        int a = Math.abs(v);
+        if (u >= MODULE - 1 && u <= BACK + 1 && (a == 4 && unit(u, v, 7) < 0.6 || a == 5 && unit(u, v, 7) < 0.25)) return Kind.DUST;
         if (u >= 30 && u <= 34 && Math.abs(v) <= 4 && unit(u, v, 2) < 0.12) return Kind.BARS;
         // abandoned cargo by the ice field and at the foot of the module
         if ((u >= -5 && u <= -3 && v >= -5 && v <= -4 || u >= 11 && u <= 13 && v >= 4 && v <= 5) && unit(u, v, 6) < 0.55) return Kind.BARREL;
@@ -109,9 +117,8 @@ public final class IceStationLayout {
      */
     private Kind module(int u, int m, int v) {
         int a = Math.abs(v);
-        // roof: raised solar panels on posts, vent box, antenna mast
-        if (m == 7 && (u >= 17 && u <= 20 || u >= 22 && u <= 25) && v >= 0 && v <= 3) return unit(u, v, 4) > 0.15 ? Kind.WING : Kind.NONE;
-        if (m == 6 && (u == 17 || u == 20 || u == 22 || u == 25) && v == 2) return Kind.POST;
+        // roof: a row of solar panels (some masts bare), vent box, antenna mast
+        if (m == 6 && u >= 17 && u <= 25 && !rib(u) && v >= 1 && v <= 2) return unit(u, v, 4) < 0.2 ? Kind.POST : Kind.SOLAR;
         if (m == 6 && u >= 18 && u <= 19 && v >= -2 && v <= -1) return Kind.HULL;
         if (u == 24 && v == -1 && m >= 6 && m <= 9) return Kind.BARS;
         // airlock porch: canopy, posts, outside button
@@ -125,6 +132,8 @@ public final class IceStationLayout {
             if (a == 3 && m == 6 || a == 4 && m == 5) return Kind.STAIR_UPPER;
             if (a == 3 && m == -2 || a == 4 && m == -1) return Kind.STAIR_LOWER;
         }
+        // window sills and lintels around the window band
+        if (a == 4 && u >= 18 && u <= 24 && (m == 1 || m == 3)) return m == 1 ? Kind.SLAB_TOP : Kind.SLAB;
         if (u < MODULE || u > BACK || a > SIDE || m < -1 || m > 5) return Kind.NONE;
         boolean end = u == MODULE || u == BACK;
         if (a == SIDE && (m == -1 || m == 5)) return end ? Kind.FRAME : m == 5 ? Kind.STAIR_UPPER : Kind.STAIR_LOWER;
@@ -148,7 +157,9 @@ public final class IceStationLayout {
             if (v == 0 && u == 25) return Kind.CHEST_SUPPLIES;
             if (v == 2 && u == LOCK + 1) return Kind.GENERATOR;
             if (v == -2 && u == 22) return Kind.DESK;
+            if (v == 0 && u >= LOCK + 1 && u <= 24) return Kind.CARPET;
         }
+        if (v == 2 && (u == 20 || u == 21) && m <= 1 - (u - 20)) return Kind.BARREL; // stores, stacked by the generator
         if (m == 4 && v == -2 && u == 22) return Kind.LANTERN; // the one light still on, over the radio desk
         return Kind.AIR;
     }

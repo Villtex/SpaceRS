@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -218,6 +220,7 @@ public final class IceStation extends Structure {
                 case POST -> Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState();
                 case SLAB -> Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState();
                 case BARREL -> Blocks.BARREL.defaultBlockState();
+                case SLAB_TOP -> Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
                 // the step faces the tube's axis: the outer corner of the edge is cut away
                 case STAIR_UPPER, STAIR_LOWER -> Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState()
                         .setValue(StairBlock.FACING, v(dx, dz) > 0 ? this.side.getOpposite() : this.side)
@@ -225,7 +228,9 @@ public final class IceStation extends Structure {
                 case FLOOR -> Content.MERCURY_BRICKS.get().defaultBlockState();
                 case GLASS -> Blocks.GLASS.defaultBlockState();
                 case ICE -> Content.POLAR_ICE.get().defaultBlockState();
-                case WING -> Blocks.STAINED_GLASS.blue().defaultBlockState();
+                case SOLAR -> Content.SOLAR_PANEL.get().defaultBlockState();
+                case DUST -> Content.MERCURY_DUST.get().defaultBlockState();
+                case CARPET -> Blocks.CARPET.gray().defaultBlockState();
                 case BARS -> bars(dx, dy, dz);
                 case CHAIN -> Blocks.IRON_CHAIN.defaultBlockState();
                 case DOOR_LOWER, DOOR_UPPER -> Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, back)

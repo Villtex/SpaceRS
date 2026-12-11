@@ -229,7 +229,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     findet von drei Punkten Stationen in 1.500–2.000 Blöcken; Kisten mit `LootTable`, Spawner `spacers:glow_burrower`;
     Erzeuger mit Strom → Schwein im Modul nach 30 s mit voller Luft und Gesundheit, draußen tot. Geschlossene Türen
     dichten jetzt ab (Luftschleuse). Am Client: [Übersicht](bilder/teil13k-eisstation.png),
-    [im Krater](bilder/teil13k-eisstation-krater.png), [innen, +125 °C im Schatten](bilder/teil13k-eisstation-innen.png). Nachtrag: Gestaltung nach Minecraft-Bauregeln überarbeitet (Silhouette, Palette, Rippen, Schleuse mit Vordach, Dach in Ebenen; `merkur-station.md`), [Schleuse](bilder/teil13k-eisstation-schleuse.png).
+    [im Krater](bilder/teil13k-eisstation-krater.png), [innen, +125 °C im Schatten](bilder/teil13k-eisstation-innen.png). Nachtrag: Gestaltung nach Minecraft-Bauregeln überarbeitet (Silhouette, Palette, Rippen, Schleuse mit Vordach, Dach in Ebenen; `merkur-station.md`), [Schleuse](bilder/teil13k-eisstation-schleuse.png); danach echte Solarpanele statt blauem Glas, Fensterbänke, Staubverwehungen, Solarfeld, innen Teppich und Fässer ([Dach](bilder/teil13k-eisstation-dach.png)).
     Dazu: Höhlen und Schatten haben das Mittel aus Tag- und Nachttemperatur (ENTWURF 12).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 

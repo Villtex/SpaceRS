@@ -36,7 +36,11 @@ Kasten), Palette aus wenigen Blöcken mit Varianten, Tiefe durch vorstehende Tei
   Stirnseiten und Mitte, auf Mauerbeinen statt auf einem Sockel.
 - **Tiefe und Unterbrechung:** dunkles Sockelband, Fensterband, Stirnseiten als Gehäuse-Paneel im Rippenrahmen;
   Schleuse gelb eingefasst unter einem Vordach auf Pfosten; Förderarm mit drei Rahmenbögen.
-- **Dach in Ebenen:** aufgeständerte Solarpaneele (einige Felder fehlen), Lüftungskasten, Antennenmast.
+- **Dach in Ebenen:** eine Reihe echter Solarpanele des Mods (`spacers:solar_panel`, einige nur noch als nackter
+  Mast), Lüftungskasten, Antennenmast. (Vorher blaues Glas als Solarflügel: war nicht erkennbar, Nutzer.)
+- **Fenster:** dünne Fensterbank (obere Stufe) und Vordach (untere Stufe) aus Tiefenschiefer.
+- **Verlassen:** Merkurstaub an den Modulwänden verweht; daneben ein kleines Solarfeld, ein Mast abgebrochen.
+- **Innen:** grauer Teppichläufer, gestapelte Fässer neben dem Erzeuger.
 - **Größe lesbar:** Fässer am Eisfeld und am Fuß des Moduls, Turmbeine aus Mauern.
 
 ## Beute (nur vorhandene Items)
