@@ -677,6 +677,11 @@ gebaut wird; korrigierbar.
   weicher Rauch sieht mit Wolken echter aus; damit es nicht ruckelt, wenige große Wolken (≈ 100 beim Auftakt, 30–50
   bei Gastaschen, nur jede zweite Gastasche bildet einen Pilz), Größe auf 9–13 Blöcke begrenzt. Eigener Shader
   (Nebel wie auf ein Viertel der Entfernung), sonst verschwände der Hut im Venusnebel.
+- **11.12.2026 – Venus-Wolkenschicht und Blitze (Teil 13m):** nur auf dem Client (`client/VenusSkyFx`), da die Blitze
+  nichts treffen: Nebel und Nebelfarbe hängen an der Kamerahöhe (Übergang über 30 Blöcke an Unter- und Oberseite).
+  Über der Wolkendecke (y > 750) heller, cremefarbener Dunst statt der dunklen Grundfarbe. Blitze sind ein Aufleuchten
+  der Nebelfarbe (klingt über ~0,5 s ab, oft ein zweites Aufflackern) und Vanilla-Donner ohne Abschwächung, um die
+  Laufzeit des Schalls verzögert. Jeder Spieler sieht eigene Blitze (kein Netzwerk).
 - **11.12.2026, Teil 15b – Sounds:** Alle eigenen Geräusche werden mit `tools/sounds.py` erzeugt (numpy + ffmpeg, keine
   fremden Aufnahmen). Triebwerk als Schleife, die dem Schiff folgt (`EnginePayload` je Tick mit Schubanteil und
   Schubschwerpunkt), Lautstärke und Tonhöhe nach Schub. Maschinen spielen ihren Ton nur im Betrieb in festen Abständen.

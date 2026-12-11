@@ -156,12 +156,15 @@ public class SpaceRSClient {
             ClientShips.tick();
             ShipHud.tick();
             DustStormFx.tick();
+            VenusSkyFx.tick();
             ShieldFx.tick();
             GantryHologram.tick();
         });
         NeoForge.EVENT_BUS.addListener(TankScreen::onInit);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fog);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
+        NeoForge.EVENT_BUS.addListener(VenusSkyFx::fog);
+        NeoForge.EVENT_BUS.addListener(VenusSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
             ShipRenderer.extract(e);
             SystemRenderer.extract(e);

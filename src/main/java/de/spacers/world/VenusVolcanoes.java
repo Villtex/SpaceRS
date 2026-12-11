@@ -46,7 +46,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * player act.
  */
 public final class VenusVolcanoes {
-    static final ResourceKey<Level> VENUS = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "venus"));
+    public static final ResourceKey<Level> VENUS = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "venus"));
     /** Cycle length, share of cycles with an eruption (every ≈ 2 h per volcano), phase ends in ticks. */
     static final long CYCLE = 36_000, WARN = 600, END = 2_400;
     static final double CHANCE = 0.25;
