@@ -284,6 +284,8 @@ public final class Content {
     /** Venus eruptions (Teil 13m): a glowing lava blob in flight, and a fountain that throws them up for a second. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_BLOB = PARTICLES.register("lava_blob", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_FOUNTAIN = PARTICLES.register("lava_fountain", () -> new SimpleParticleType(true));
+    /** A mushroom cloud of ash over a blast in a Venus crater. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ASH_PLUME = PARTICLES.register("ash_plume", () -> new SimpleParticleType(true));
     public static final DeferredHolder<SoundEvent, SoundEvent> DUST_STORM_SOUND = SOUNDS.register("dust_storm", SoundEvent::createVariableRangeEvent);
     // Teil 15b, made by tools/sounds.py; music.* and ambience are named in the dimension types
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_SOUND = sound("engine");

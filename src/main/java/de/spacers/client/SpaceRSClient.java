@@ -143,6 +143,7 @@ public class SpaceRSClient {
             e.registerSpriteSet(Content.DUST_SWIRL.get(), DustParticles::swirl);
             e.registerSpriteSet(Content.LAVA_BLOB.get(), LavaParticles::blob);
             e.registerSpecial(Content.LAVA_FOUNTAIN.get(), LavaParticles.FOUNTAIN);
+            e.registerSpriteSet(Content.ASH_PLUME.get(), LavaParticles::plume);
         });
         modBus.addListener((RegisterFluidModelsEvent e) -> {
             e.register(fluid("fuel"), Content.FUEL, Content.FLOWING_FUEL);

@@ -1,107 +1,118 @@
 # Graph Report - SpaceRS  (2026-12-11)
 
 ## Corpus Check
-- 183 files · ~113,494 words
+- 183 files · ~114,095 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
 ## Summary
-- 2884 nodes · 9459 edges · 96 communities (36 shown, 60 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 318 edges (avg confidence: 0.85)
+- 2892 nodes · 9477 edges · 103 communities (41 shown, 62 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 315 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4acb92a6`
+- Built from commit: `34451efd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- NavScreen
-- net.minecraft.world.level.block.Block
+- .statusBar
+- net.minecraft.world.level.block.state.BlockState
 - GantryBlockEntity
-- org.joml.Vector3d
+- ApproachTest
 - DustParticles.java
-- org.junit.jupiter.api.Test
-- net.minecraft.world.entity.EntityType
+- PhobosTerrain
+- HeatShieldBlockEntity
 - LivelyRenderer.java
-- net.minecraft.util.RandomSource
-- Override
+- net.minecraft.world.level.WorldGenLevel
+- net.minecraft.sounds.SoundEvent
 - LavaTubeLayout
 - net.minecraft.world.level.levelgen.densityfunction.DensityFunction
-- net.minecraft.world.damagesource.DamageSource
+- net.minecraft.server.level.ServerLevel
 - net.minecraft.world.entity.LivingEntity
 - Ship
-- TankSlots.java
-- list
+- Air.java
+- SpaceRS.java
 - MothTests.java
-- assertequals
+- org.junit.jupiter.api.Test
 - Nav
-- net.minecraft.sounds.SoundEvent
+- Override
+- PlayerListMixin.java
 - SpaceSuitItem.java
 - Content.java
 - Pose
 - Kind
-- net.minecraft.world.level.levelgen.structure.BoundingBox
-- Jump.java
+- SpaceRSClient.java
+- .postProcess
+- Mars.java
 - CableBlock.java
-- ShieldFx
-- RigidBody
-- GeneratorBlockEntity
+- org.joml.Vector3d
+- .jump
+- GeneratorBlockEntity.java
 - MarsTerrain
-- net.minecraft.world.phys.Vec3
+- Shipyard.java
+- .spacers$collideWithShips
 - Art
 - Override
-- GantryRenderer.java
+- net.minecraft.server.level.ServerLevel
 - Colossus
-- ShieldFx.java
-- SpaceRSClient
-- DustStormFx
+- ShipPhysics.java
+- com.geckolib.animatable.instance.AnimatableInstanceCache
+- GantryRenderer.java
+- org.spongepowered.asm.mixin.Mixin
+- AcidVentBlock.java
 - OxygenGeneratorBlockEntity
-- Kind
-- GeneratorBlock
+- Body
+- Colossus.java
+- .of
+- .height
+- ClientChunkCacheMixin.java
+- net.minecraft.world.level.levelgen.structure.BoundingBox
+- NavMenu.java
 - net.minecraft.world.level.Level
-- ShipHud.java
-- IrisMixin.java
-- Temperature
-- Shipyard.java
-- SpaceRS.java
-- JumpDriveBlockEntity
-- IceStationLayout
-- net.minecraft.core.Registry
-- net.minecraft.client.multiplayer.ClientLevel
-- net.minecraft.nbt.CompoundTag
+- net.minecraft.world.item.Item
+- ClientShips.java
+- net.minecraft.resources.ResourceKey
 - .axis
-- .orbit
-- TankScreen.java
-- VenusVolcanoes
-- .SpaceRS
-- net.minecraft.network.chat.Component
-- LowGravity.java
+- OilSlickBlock.java
+- TankScreen
+- .tick
+- DustWebBlock.java
 - RigBlockEntity
-- org.junit.jupiter.api.Test
+- Air
+- .get
+- org.spongepowered.asm.mixin.injection.Inject
+- net.minecraft.network.chat.Component
+- LowGravity
+- CrudeOilBlock.java
+- MercuryTerrain
 - SurveyScreen.java
+- .orbit
 - Override
 - ShipRenderer.java
-- AcidVentBlock.java
+- FuelTankBlockEntity
+- Piece
 - net.minecraft.world.level.WorldGenLevel
-- VenusVolcanoes.java
-- NavMenu.java
-- net.minecraft.server.level.ServerPlayer
-- org.joml.Vector3d
+- .tick
+- net.minecraft.core.BlockPos
+- ShipHud.java
+- ShipyardData
+- .toSphere
 - net.minecraft.world.phys.shapes.VoxelShape
-- net.minecraft.core.Direction
-- EnginePayload
+- IrisMixin.java
+- Reentry
+- SolarPanelBlock
 - EngineSound
 - Seat
-- PilotPayload
-- CelestialBody
-- net.minecraft.world.level.block.state.properties.BooleanProperty
-- EnvironmentAttributeSystemMixin.java
+- Temperature
+- VenusTerrain
+- HeatShieldBlock
+- MagmaAltarBlock
+- net.minecraft.client.multiplayer.ClientLevel
 - GantryBlock
-- CrudeOilBlock.java
 
 ## God Nodes (most connected - your core abstractions)
-1. `Content` - 172 edges
+1. `Content` - 173 edges
 2. `Ship` - 69 edges
 3. `NavScreen` - 64 edges
 4. `GantryBlockEntity` - 52 edges
@@ -117,45 +128,45 @@
   src/main/java/de/spacers/ship/Space.java → src/main/java/de/spacers/ship/TransitionPayload.java
 - `Engine` --references--> `EngineBlock`  [EXTRACTED]
   src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/EngineBlock.java
-- `Body` --references--> `RigidBody`  [EXTRACTED]
-  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/RigidBody.java
 - `Body` --references--> `Ship`  [EXTRACTED]
   src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/Ship.java
 - `ShipyardData` --references--> `Body`  [EXTRACTED]
   src/main/java/de/spacers/ship/ShipyardData.java → src/main/java/de/spacers/ship/ShipPhysics.java
+- `ShipyardData` --references--> `Pose`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipyardData.java → src/main/java/de/spacers/ship/Pose.java
 
 ## Import Cycles
 - None detected.
 
-## Communities (96 total, 60 thin omitted)
+## Communities (103 total, 62 thin omitted)
 
-### Community 1 - "net.minecraft.world.level.block.Block"
-Cohesion: 0.07
-Nodes (8): OxygenGeneratorBlock, BatteryBlock, ElectrolyzerBlock, BlockEntity, FuelTankBlock, HeatShieldBlock, JumpDriveBlock, NavComputerBlockEntity
+### Community 1 - "net.minecraft.world.level.block.state.BlockState"
+Cohesion: 0.08
+Nodes (3): RigBlock, CasingBlock, CockpitBlock
 
-### Community 3 - "org.joml.Vector3d"
-Cohesion: 0.10
-Nodes (5): Approach, Autopilot, CelestialBody, JumpCost, Space
+### Community 3 - "ApproachTest"
+Cohesion: 0.12
+Nodes (4): Approach, JumpCost, ApproachTest, JumpTest
 
 ### Community 4 - "DustParticles.java"
-Cohesion: 0.11
-Nodes (7): DustParticles, Cloud, Grain, Swirl, LavaParticles, Blob, Fountain
+Cohesion: 0.05
+Nodes (14): DustParticles, Cloud, Grain, Swirl, DustStormFx, Devil, Howl, LavaParticles (+6 more)
 
-### Community 5 - "org.junit.jupiter.api.Test"
+### Community 5 - "PhobosTerrain"
 Cohesion: 0.13
-Nodes (5): ApproachTest, CratersTest, LavaTubeLayoutTest, MagmaChamberTest, MarsCavesTest
+Nodes (4): Craters, PhobosTerrain, CratersTest, PhobosTerrainTest
 
 ### Community 10 - "LivelyRenderer.java"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (3): LivelyRenderer, MothRenderer, DefaultedEntityGeoModel<PhobosMob.Moth>
 
-### Community 11 - "net.minecraft.util.RandomSource"
-Cohesion: 0.18
-Nodes (4): AcidGeyserFeature, HollowSnailFeature, MagmaChamberFeature, MonolithFeature
+### Community 11 - "net.minecraft.world.level.WorldGenLevel"
+Cohesion: 0.12
+Nodes (6): AcidGeyserFeature, HollowSnailFeature, MagmaChamberFeature, MonolithFeature, NearTubeFilter, PolarFilter
 
-### Community 12 - "Override"
-Cohesion: 0.06
-Nodes (7): DungeonMob, Guardian, Mite, Shade, Wisp, Wraith, Drifter
+### Community 12 - "net.minecraft.sounds.SoundEvent"
+Cohesion: 0.07
+Nodes (6): DungeonMob, Guardian, Mite, Shade, Wisp, Wraith
 
 ### Community 13 - "LavaTubeLayout"
 Cohesion: 0.10
@@ -163,43 +174,51 @@ Nodes (11): Writer, Fill, LavaTubeLayout, Kind, ICE, ORE, SPAWNER, SUPPLY (+3 mo
 
 ### Community 14 - "net.minecraft.world.level.levelgen.densityfunction.DensityFunction"
 Cohesion: 0.06
-Nodes (24): CraterDensity, INSTANCE, Sampler, Craters, MarsDensity, CAVES, HEIGHT, NEAR_TUBE (+16 more)
+Nodes (23): CraterDensity, INSTANCE, Sampler, MarsDensity, CAVES, HEIGHT, NEAR_TUBE, REGION (+15 more)
 
 ### Community 16 - "net.minecraft.world.entity.LivingEntity"
-Cohesion: 0.13
+Cohesion: 0.09
 Nodes (3): AshClump, Ember, Shard
 
-### Community 20 - "list"
-Cohesion: 0.07
-Nodes (11): SurveyPayload, AssistPayload, EnginePayload, GantryPreviewPayload, GantryStartPayload, HeatShieldPayload, PilotPayload, ShipsPayload (+3 more)
+### Community 18 - "Ship"
+Cohesion: 0.19
+Nodes (3): Pose, Ship, Move
 
-### Community 24 - "net.minecraft.sounds.SoundEvent"
+### Community 20 - "SpaceRS.java"
 Cohesion: 0.07
-Nodes (5): MarsMob, Crawler, Newt, Weaver, Worm
+Nodes (10): SurveyPayload, AssistPayload, EnginePayload, GantryPreviewPayload, HeatShieldPayload, PilotPayload, ShipsPayload, SteerPayload (+2 more)
+
+### Community 22 - "org.junit.jupiter.api.Test"
+Cohesion: 0.07
+Nodes (7): LeapTest, NavTest, IceStationLayoutTest, LavaTubeLayoutTest, MagmaChamberTest, MarsCavesTest, WindTest
+
+### Community 24 - "Override"
+Cohesion: 0.06
+Nodes (6): MarsMob, Crawler, Drifter, Newt, Weaver, Worm
 
 ### Community 26 - "SpaceSuitItem.java"
 Cohesion: 0.10
 Nodes (3): SpaceSuitItem, GeoRenderProvider, DefaultedGeoModel<>
 
-### Community 28 - "Pose"
-Cohesion: 0.11
-Nodes (3): Pose, Move, PoseTest
-
 ### Community 29 - "Kind"
-Cohesion: 0.05
-Nodes (35): IceStationLayout, Kind, ACCENT, AIR, BARREL, BARS, BED_FOOT, BED_HEAD (+27 more)
+Cohesion: 0.06
+Nodes (34): IceStationLayout, Kind, ACCENT, AIR, BARREL, BARS, BED_FOOT, BED_HEAD (+26 more)
 
-### Community 34 - "ShieldFx"
-Cohesion: 0.14
+### Community 30 - "SpaceRSClient.java"
+Cohesion: 0.07
+Nodes (3): SpaceRSClient, GeoEntityRenderer<T, EntityRenderState>, GeoBlockRenderer<T, BlockEntityRenderState>
+
+### Community 34 - "org.joml.Vector3d"
+Cohesion: 0.15
 Nodes (6): ShieldFx, Draw, Shade, Surface, SystemRenderer, Body
 
-### Community 35 - "RigidBody"
-Cohesion: 0.16
-Nodes (4): ShipPhysics, Body, Engine, Parts
-
 ### Community 38 - "MarsTerrain"
-Cohesion: 0.06
-Nodes (10): MarsCaves, MarsTerrain, Volcano, MercuryTerrain, Spots, PhobosTerrain, VenusTerrain, Spot (+2 more)
+Cohesion: 0.15
+Nodes (3): MarsCaves, MarsTerrain, Volcano
+
+### Community 39 - "Shipyard.java"
+Cohesion: 0.15
+Nodes (3): BlockItemMixin, ServerGamePacketListenerImplMixin, Shipyard
 
 ### Community 41 - "Art"
 Cohesion: 0.09
@@ -207,91 +226,103 @@ Nodes (20): FreighterWreckLayout, Art, AIR, BARREL, BARS, CHAIN, CHEST_CAPTAIN, 
 
 ### Community 42 - "Override"
 Cohesion: 0.05
-Nodes (8): Leap, Hopper, Leaper, Moth, LightGoal, RestGoal, Roller, LeapTest
+Nodes (8): Leap, PhobosMob, Hopper, Leaper, Moth, LightGoal, RestGoal, Roller
 
-### Community 47 - "SpaceRSClient"
-Cohesion: 0.22
-Nodes (3): SpaceRSClient, GeoEntityRenderer<T, EntityRenderState>, GeoBlockRenderer<T, BlockEntityRenderState>
+### Community 44 - "Colossus"
+Cohesion: 0.07
+Nodes (11): Colossus, MagmaChamber, Kind, AIR, ALTAR, FLOOR, LAVA, NONE (+3 more)
 
-### Community 48 - "DustStormFx"
-Cohesion: 0.10
-Nodes (6): DustStormFx, Devil, Howl, Mars, Wind, WindTest
-
-### Community 50 - "Kind"
-Cohesion: 0.12
-Nodes (10): MagmaChamber, Kind, AIR, ALTAR, FLOOR, LAVA, NONE, PILLAR (+2 more)
-
-### Community 52 - "net.minecraft.world.level.Level"
-Cohesion: 0.05
-Nodes (6): BatteryBlockEntity, ElectrolyzerBlockEntity, FluidStacksResourceHandler, FuelTankBlockEntity, FluidStacksResourceHandler, HeatShieldBlockEntity
-
-### Community 56 - "Shipyard.java"
-Cohesion: 0.06
-Nodes (14): BlockItemMixin, ChunkMapMixin, ClientChunkCacheMixin, ClientLevelMixin, ContainerOpenersCounterMixin, IrisMixin, LevelExtractorMixin, ParticleMixin (+6 more)
-
-### Community 58 - "JumpDriveBlockEntity"
-Cohesion: 0.16
+### Community 46 - "com.geckolib.animatable.instance.AnimatableInstanceCache"
+Cohesion: 0.14
 Nodes (3): Entity, JumpDriveBlockEntity, Entity
 
-### Community 59 - "IceStationLayout"
-Cohesion: 0.14
-Nodes (3): OxygenCandleItem, MultiPlayerGameModeMixin, PortBlock
+### Community 48 - "org.spongepowered.asm.mixin.Mixin"
+Cohesion: 0.21
+Nodes (4): ContainerOpenersCounterMixin, LevelExtractorMixin, ServerPlayerGameModeMixin, SoundEngineMixin
 
-### Community 61 - "net.minecraft.client.multiplayer.ClientLevel"
-Cohesion: 0.11
-Nodes (4): ClientShips, Entry, MinecraftMixin, SoundEngineMixin
+### Community 51 - "Body"
+Cohesion: 0.10
+Nodes (6): RigidBody, ShipPhysics, Body, Engine, Parts, RigidBodyTest
 
-### Community 62 - "net.minecraft.nbt.CompoundTag"
-Cohesion: 0.13
+### Community 59 - "net.minecraft.world.level.Level"
+Cohesion: 0.15
+Nodes (3): OxygenCandleItem, PortBlock, FuelTankBlock
+
+### Community 61 - "ClientShips.java"
+Cohesion: 0.21
+Nodes (3): ClientShips, Entry, MinecraftMixin
+
+### Community 62 - "net.minecraft.resources.ResourceKey"
+Cohesion: 0.17
 Nodes (4): OilField, FreighterWreck, IceStation, LavaTube
 
-### Community 75 - "RigBlockEntity"
-Cohesion: 0.06
+### Community 65 - "TankScreen"
+Cohesion: 0.09
+Nodes (5): TankScreen, Tab, TankMenu, Open, Slot
+
+### Community 68 - "RigBlockEntity"
+Cohesion: 0.07
 Nodes (6): PumpjackBlockEntity, RefineryBlockEntity, RigBlockEntity, FluidStacksResourceHandler, SeismicBlockEntity, EngineBlock
+
+### Community 71 - "org.spongepowered.asm.mixin.injection.Inject"
+Cohesion: 0.16
+Nodes (4): MultiPlayerGameModeMixin, PlayerMixin, ServerLevelMixin, WorldBorderMixin
+
+### Community 76 - "MercuryTerrain"
+Cohesion: 0.21
+Nodes (3): MercuryTerrain, Spots, MercuryTerrainTest
 
 ### Community 81 - "Override"
 Cohesion: 0.05
 Nodes (8): MercuryMob, Burrower, WaterAvoidingRandomStrollGoal, Eater, FeedGoal, Snail, Spitter, Strider
 
 ### Community 82 - "ShipRenderer.java"
-Cohesion: 0.15
+Cohesion: 0.13
 Nodes (4): ShipRenderer, Draw, Mesh, Quad
 
-### Community 87 - "VenusVolcanoes.java"
-Cohesion: 0.04
-Nodes (7): GeneratorBlock, RigBlock, Multiblock, CockpitBlock, CoreSummonerBlock, DustWebBlock, SealBlock
+### Community 87 - "net.minecraft.core.BlockPos"
+Cohesion: 0.07
+Nodes (5): BatteryBlockEntity, Multiblock, BlockEntity, JumpDriveBlock, NavComputerBlockEntity
 
-### Community 88 - "NavMenu.java"
+### Community 88 - "ShipHud.java"
 Cohesion: 0.11
-Nodes (5): TankMenu, Open, Slot, NavMenu, ContainerData
+Nodes (3): GantryHologram, Holo, GantryStartPayload
+
+### Community 90 - ".toSphere"
+Cohesion: 0.22
+Nodes (3): Space, SphereMap, SphereMapTest
 
 ### Community 92 - "net.minecraft.world.phys.shapes.VoxelShape"
-Cohesion: 0.10
-Nodes (5): OilSlickBlock, GantryRailBlock, Emitter, BustBlock, CoreTrophyBlock
+Cohesion: 0.07
+Nodes (9): OxygenGeneratorBlock, BatteryBlock, ElectrolyzerBlock, GantryRailBlock, Emitter, NavComputerBlock, BustBlock, CoreTrophyBlock (+1 more)
 
-### Community 111 - "net.minecraft.world.level.block.state.properties.BooleanProperty"
-Cohesion: 0.11
-Nodes (3): CasingBlock, MagmaAltarBlock, SeleniteBlock
+### Community 106 - "VenusTerrain"
+Cohesion: 0.21
+Nodes (3): VenusTerrain, Spot, VenusTerrainTest
+
+### Community 113 - "net.minecraft.client.multiplayer.ClientLevel"
+Cohesion: 0.17
+Nodes (3): ClientLevelMixin, EnvironmentAttributeSystemMixin, ParticleMixin
 
 ## Knowledge Gaps
-- **75 isolated node(s):** `VENUS_HEIGHT`, `VENUS_REGION`, `ICE`, `ORE`, `SPAWNER` (+70 more)
+- **75 isolated node(s):** `ICE`, `ORE`, `SPAWNER`, `SUPPLY`, `TIDAL` (+70 more)
   These have ≤1 connection - possible missing edges. (Counts symbols only; 413 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **60 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **62 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Content` connect `Content.java` to `net.minecraft.world.level.block.Block`, `GantryBlockEntity`, `DustParticles.java`, `net.minecraft.world.entity.EntityType`, `LivelyRenderer.java`, `net.minecraft.util.RandomSource`, `Override`, `net.minecraft.world.level.levelgen.densityfunction.DensityFunction`, `net.minecraft.world.damagesource.DamageSource`, `net.minecraft.world.entity.LivingEntity`, `MercuryMob.java`, `TankSlots.java`, `list`, `MothTests.java`, `net.minecraft.sounds.SoundEvent`, `SpaceRSClient.java`, `SpaceSuitItem.java`, `Jump.java`, `GeneratorBlockEntity`, `Override`, `GantryRenderer.java`, `ShieldFx.java`, `net.minecraft.world.level.Level`, `JumpDriveBlockEntity`, `IceStationLayout`, `net.minecraft.core.Registry`, `net.minecraft.client.multiplayer.ClientLevel`, `net.minecraft.nbt.CompoundTag`, `net.minecraft.network.chat.Component`, `RigBlockEntity`, `Override`, `AcidVentBlock.java`, `NavMenu.java`, `net.minecraft.world.phys.shapes.VoxelShape`, `PilotPayload`, `GantryBlock`, `CrudeOilBlock.java`, `de.spacers.life.SpaceSuitItem`?**
-  _High betweenness centrality (0.112) - this node is a cross-community bridge._
-- **What connects `VENUS_HEIGHT`, `VENUS_REGION`, `ICE` to the rest of the system?**
+- **Why does `Content` connect `Content.java` to `net.minecraft.world.level.block.state.BlockState`, `GantryBlockEntity`, `DustParticles.java`, `HeatShieldBlockEntity`, `LivelyRenderer.java`, `net.minecraft.world.level.WorldGenLevel`, `net.minecraft.sounds.SoundEvent`, `net.minecraft.world.level.levelgen.densityfunction.DensityFunction`, `net.minecraft.server.level.ServerLevel`, `net.minecraft.world.entity.LivingEntity`, `MercuryMob.java`, `Air.java`, `SpaceRS.java`, `MothTests.java`, `Override`, `SpaceSuitItem.java`, `SpaceRSClient.java`, `Mars.java`, `GeneratorBlockEntity.java`, `Override`, `ShipPhysics.java`, `GantryRenderer.java`, `AcidVentBlock.java`, `Colossus.java`, `NavMenu.java`, `net.minecraft.world.level.Level`, `net.minecraft.world.item.Item`, `net.minecraft.resources.ResourceKey`, `OilSlickBlock.java`, `TankScreen`, `RigBlockEntity`, `IceStation.java`, `CrudeOilBlock.java`, `net.minecraft.resources.Identifier`, `de.spacers.life.SpaceSuitItem`, `Override`, `net.minecraft.core.BlockPos`, `ShipHud.java`, `net.minecraft.world.phys.shapes.VoxelShape`, `GantryBlock`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **What connects `ICE`, `ORE`, `SPAWNER` to the rest of the system?**
   _75 weakly-connected nodes found - possible missing edges._
-- **Should `net.minecraft.world.level.block.Block` be split into smaller, more focused modules?**
-  _Cohesion score 0.07030812324929972 - nodes in this community are weakly interconnected._
-- **Why does `Ship` connect `Ship` to `Seat`, `org.joml.Vector3d`, `RigidBody`, `.SpaceRS`, `net.minecraft.world.phys.Vec3`, `ShipRenderer.java`, `list`, `VenusVolcanoes.java`, `Shipyard.java`, `net.minecraft.server.level.ServerPlayer`, `Pose`, `net.minecraft.client.multiplayer.ClientLevel`, `net.minecraft.core.Direction`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Should `org.joml.Vector3d` be split into smaller, more focused modules?**
-  _Cohesion score 0.10256410256410256 - nodes in this community are weakly interconnected._
-- **Why does `Art` connect `Art` to `IceStation.java`, `assertequals`, `net.minecraft.world.level.levelgen.structure.BoundingBox`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **Should `DustParticles.java` be split into smaller, more focused modules?**
-  _Cohesion score 0.11265969802555169 - nodes in this community are weakly interconnected._
+- **Should `net.minecraft.world.level.block.state.BlockState` be split into smaller, more focused modules?**
+  _Cohesion score 0.08414634146341464 - nodes in this community are weakly interconnected._
+- **Why does `Art` connect `Art` to `IceStation.java`, `org.junit.jupiter.api.Test`, `.postProcess`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Should `GantryBlockEntity` be split into smaller, more focused modules?**
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+- **Why does `Core` connect `net.minecraft.server.level.ServerLevel` to `.tick`, `com.geckolib.animatable.instance.AnimatableInstanceCache`, `net.minecraft.world.entity.LivingEntity`, `MercuryMob.java`, `Colossus.java`, `net.minecraft.core.BlockPos`, `Override`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Should `ApproachTest` be split into smaller, more focused modules?**
+  _Cohesion score 0.11857707509881422 - nodes in this community are weakly interconnected._

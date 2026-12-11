@@ -120,6 +120,7 @@ public final class VenusVolcanoes {
                 level.explode(null, c.x + (r.nextDouble() - 0.5) * w * 2, c.y + 2, c.z + (r.nextDouble() - 0.5) * w * 2, (float) (4 + 3 * big), Level.ExplosionInteraction.NONE);
             }
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, c.x, c.y + 6, c.z, 12, w * 1.5, 8, w * 1.5, 0);
+            level.sendParticles(Content.ASH_PLUME.get(), true, true, c.x, c.y + 2, c.z, 0, 60 + 40 * big, 25 + 15 * big, 0, 1);
             level.sendParticles(Content.LAVA_FOUNTAIN.get(), true, true, c.x, c.y + 1, c.z, 0, w * 1.5, 2.2 + 1.2 * big, 0, 1);
             level.playSound(null, centre, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 40, 0.4f);
             if (!v.lava()) setLava(level, spill(level, v, cycle, n));
@@ -134,6 +135,7 @@ public final class VenusVolcanoes {
             Vec3 at = c.add((r.nextDouble() - 0.5) * w * 3, 1, (r.nextDouble() - 0.5) * w * 3);
             level.explode(null, at.x, at.y, at.z, (float) (3 + 3 * big), Level.ExplosionInteraction.NONE);
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, at.x, at.y + 3, at.z, 4, 3, 3, 3, 0);
+            level.sendParticles(Content.ASH_PLUME.get(), true, true, at.x, at.y + 1, at.z, 0, 30 + 15 * big, 12 + 8 * big, 0, 1);
             level.sendParticles(Content.LAVA_FOUNTAIN.get(), true, true, at.x, at.y, at.z, 0, w, 1.8 + 1.2 * big, 0, 1);
             level.playSound(null, BlockPos.containing(at), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 30, 0.5f + r.nextFloat() * 0.3f);
             for (int i = 0; i < 4; i++) bomb(level, at.add(0, 2, 0), 1.2 + big);

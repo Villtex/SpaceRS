@@ -137,6 +137,101 @@ final class LavaParticles {
         }
     }
 
+    /**
+     * A mushroom cloud of ash: for its 30 ticks it releases puffs at the vent that shoot up as a column, spread into a
+     * wide cap at the top and curl down at its rim. Spawn speeds carry the shape: x = height of the cap, y = its radius.
+     */
+    static final class Plume extends NoRenderParticle {
+        private final SpriteSet sprites;
+        private final double top, cap;
+
+        Plume(ClientLevel level, double x, double y, double z, double top, double cap, SpriteSet sprites) {
+            super(level, x, y, z);
+            this.sprites = sprites;
+            this.top = top;
+            this.cap = cap;
+            lifetime = 30;
+        }
+
+        @Override
+        public void tick() {
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            for (int i = 0; i < 6; i++) {
+                Minecraft.getInstance().particleEngine.add(new Puff(level, x + (random.nextDouble() - 0.5) * 3, y, z + (random.nextDouble() - 0.5) * 3,
+                        top, cap, sprites));
+            }
+        }
+    }
+
+    /** One billow of a {@link Plume}: hot and glowing at the vent, dark grey ash once it is up. */
+    static final class Puff extends SingleQuadParticle {
+        private final double cx, cz, base, top, cap, angle;
+        private final float grow, peak, shade;
+
+        Puff(ClientLevel level, double x, double y, double z, double top, double cap, SpriteSet sprites) {
+            super(level, x, y, z, sprites.get(level.getRandom()));
+            cx = x;
+            cz = z;
+            base = y;
+            this.top = top * (0.8 + 0.3 * random.nextDouble());
+            this.cap = cap * (0.5 + 0.6 * random.nextDouble());
+            angle = random.nextDouble() * Mth.TWO_PI;
+            hasPhysics = false;
+            lifetime = 220 + random.nextInt(120);
+            quadSize = 2.5f + random.nextFloat() * 1.5f;
+            grow = 1.006f + random.nextFloat() * 0.004f;
+            roll = oRoll = random.nextFloat() * Mth.TWO_PI;
+            peak = 0.75f + random.nextFloat() * 0.2f;
+            shade = 0.18f + random.nextFloat() * 0.14f;
+            yd = 0.9 + random.nextDouble() * 0.5;
+            alpha = 0;
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            oRoll = roll;
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            double h = (y - base) / top, r = Math.hypot(x - cx, z - cz) / cap;
+            if (h < 0.85) {
+                // the stem: shoots up, slowing as it nears the cap
+                yd = Math.max(0.15, yd * 0.985);
+                xd *= 0.9;
+                zd *= 0.9;
+            } else {
+                // the cap: pushed outwards until its rim, where it rolls over and sinks a little
+                double out = r < 1 ? 0.25 * (1 - r) + 0.03 : 0;
+                xd += (Math.cos(angle) * out - xd) * 0.1;
+                zd += (Math.sin(angle) * out - zd) * 0.1;
+                yd += ((r > 0.7 ? -0.04 : 0.02) - yd) * 0.1;
+            }
+            move(xd, yd, zd);
+            roll += 0.01f;
+            quadSize *= grow;
+            // glowing orange at the vent, cooling to ash grey within a couple of seconds
+            float hot = Math.max(0, 1 - age / 40f);
+            setColor(shade + hot * 0.8f, shade * 0.95f + hot * 0.35f, shade * 0.9f);
+            alpha = peak * Mth.clamp(Math.min(age / 6f, (lifetime - age) / 60f), 0, 1);
+        }
+
+        @Override
+        protected Layer getLayer() {
+            return DustParticles.LAYER;
+        }
+    }
+
+    static ParticleProvider<SimpleParticleType> plume(SpriteSet sprites) {
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Plume(level, x, y, z, xd, yd, sprites);
+    }
+
     static ParticleProvider<SimpleParticleType> blob(SpriteSet sprites) {
         return (type, level, x, y, z, xd, yd, zd, random) -> new Blob(level, x, y, z, xd, yd, zd, sprites, true, 0.7f + random.nextFloat() * 0.8f);
     }
