@@ -32,6 +32,11 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
   Blöcke/Tick, unter der Sprunggrenze `Ship.isJump` = 2 Blöcke/Tick, sonst teleportiert der Server Mitfahrer).
 - Unter `REST` = 1e-4 wird Geschwindigkeit 0 und die Lage nicht verändert: ein ruhendes Schiff hat exakt gleiche Lage,
   also kein Sync-Paket (`ShipyardData.changed` nur bei Lageänderung).
+- **Treibstoff wiegt mit (17c):** `ShipPhysics.wet(level, ship, body)` = Kopie des trockenen `RigidBody` plus Tankinhalt je Tank
+  (Kerosin 0,8, Wasserstoff 0,07 kg/mB); `step` rechnet mit dieser Kopie (Kräfte nie auf `body.rigid()`), Kerosin-Tank 16.000 mB = 12,8 t.
+- Chunk-Prüfung (`loaded`) läuft **vor** `thrust` (sonst verbrennt ein wartendes Schiff Treibstoff); unter Weltboden − 64 wird
+  nur die Abwärtsgeschwindigkeit auf Planeten gekappt (im Systemraum nicht). Verlässt ein Schiff den Mitnahme-Bereich,
+  behält es die Bewegung des Körpers als Drift (`ShipyardData.carried`).
 - Bodenreibung ×0,5 je Tick, solange der Sweep die Abwärtsbewegung stoppt.
 - Neue Kraft (Triebwerk, Teil 6): in `step` nach `clearForces()` per `applyForce(F, r)` dazu; F und r in Weltachsen:
   `rot.transform(lokal)`, r = `rot.transform(pos − com)`.

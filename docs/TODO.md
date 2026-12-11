@@ -70,7 +70,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Masse je Block = volle Blockmasse (Halbstufe, Fackel wiegen wie ein Block); Dichte über `SoundType` grob.
 - Kein Drehmoment aus Bodenkontakt: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem
   höchsten Punkt; ein gekippt aufgesetztes Schiff bleibt gekippt liegen (Kontaktpunkte + Impuls, wenn es stört).
-- Ein Schiff, das in den Abgrund fällt, fällt endlos (Lage wird beliebig klein). Unter der Welt anhalten oder entfernen.
 - Schiffe über ungeladenen Chunks stehen still; ein Schiff hält die Welt-Chunks unter sich nicht selbst geladen
   (wichtig für Flüge ohne Spieler in der Nähe, Teil 9).
 
@@ -81,9 +80,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Die Bodenprobe des Assistenten läuft auch beim Schweben jeden Tick (ein Kollisions-Durchlauf zusätzlich); bei
   großen Schiffen nur nach einer Landung prüfen.
 - Sitzposition und Haltung des Piloten sind Vanilla (Platzhalter); Pilot sitzt über der Sitzfläche.
-- Ein Sitz wird mit dem Spieler beim Ausloggen gespeichert (Vanilla), aber ohne Steuerstand: nach dem Einloggen steht
-  der Pilot im Steuerstand und muss sich neu setzen.
-- Zwei Steuerstände auf einem Schiff mit zwei Piloten: beide schreiben die Steuerung, der zuletzt getickte gewinnt.
 
 ## Sechs Freiheitsgrade (Teil 7)
 
@@ -119,7 +115,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Portal-Ticket die Ankunft ≈ 15 s.
 - Leere Chunks des Systemraums außerhalb der Werft werden nie gespeichert: ein von Hand geleerter Chunk behält seine
   zuletzt gespeicherten Blöcke (wichtig ab Asteroiden, Teil 12).
-- Elternkörper im Kreis (A → B → A): `CelestialBody.centre` bricht nach 8 Stufen ab (Teil 9), meldet es aber nicht.
 - Der Übergangseffekt ist ein weißes Ausblenden im HUD (beim Wiedereintritt orange mit Glühen, Teil 11b); keine Wolken.
 - Lage und Geschwindigkeit bleiben beim Wechsel unverändert (Welt-oben bleibt oben): wer am Äquator aufsteigt, fliegt
   im Systemraum tangential zur Kugel weiter.
@@ -131,8 +126,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Körper werden ohne Tiefe gezeichnet: ein Schiff weit hinter einem nahen Planeten (weiter weg als dessen verkleinerte
   Oberfläche, ≈ 100–600 Blöcke) wird von ihm verdeckt, obwohl es davor sein müsste. Erst wichtig bei vielen Schiffen.
 - Aus der Overworld sieht man die anderen Körper nicht (nur Sterne über der Bauhöhe); Sonne/Mond von Vanilla bleiben.
-- Mitnahme durch einen Körper: verlässt ein Schiff dessen Bereich (2 × Atmosphäre), fällt die Bahngeschwindigkeit
-  (≤ 0,6 Blöcke/Tick) ohne Ausgleich weg; ein festgehaltenes Schiff (`hold`) wird nicht mitgenommen.
 - Reiseantrieb verzehnfacht Schub der vorhandenen Triebwerke und des Kreisels bei gleichem Verbrauch (kein eigener Block);
   am Rand eines Mitnahme-Bereichs wird die Geschwindigkeit sofort auf 1,5 Blöcke/Tick gekappt. Eigener Block,
   Anzeige der Flugziele und Autopilot gehören zu Navigation (Entwurf 7).
@@ -203,7 +196,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Elektrolyseur ohne GeckoLib-Modell für die fertige Maschine und ohne Bausatz-Item (SQ-Nuclear hat beides); die
   Blöcke bleiben sichtbar, das Glasfenster zeigt kein Wasser.
-- Panels zählen den Abstand zur Sonne nicht (erst mit Mars nötig).
 - Keine GUI: Maschinenzustand nur als Meldung beim Klick auf die Steuerung.
 - Fortschritt „Heimkehr“ zählt jeden Flug aus dem Systemraum zur Erde, nicht nur den vom Mond.
 - Treibstoffbedarf für den Mondflug nur geschätzt (8–10 Eimer), im Überleben einmal ganz nachfliegen.
@@ -273,9 +265,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Autopilot (Teil 14b)
 
-- `ShipPhysics.step` ruft `thrust` (verbrennt Treibstoff) vor der Prüfung, ob die Chunks am Schiff laden; wartet ein
-  Schiff auf Chunks, verbraucht es Treibstoff ohne Bewegung. Fiel beim RCON-Test mit `tick sprint` auf (Tank in
-  30.000 Ticks leer); mit Spieler selten. Prüfung vor `thrust` ziehen, falls es im Spiel auffällt.
 - Ein Schiff ohne Seitentriebwerke taucht beim Abflug aus 30 Blöcken über der Atmosphäre kurz ein paar Blöcke ab (es
   muss erst gieren, um auswärts zu schieben); gemessen 5 Blöcke. Wird es bei schweren Schiffen zu knapp: den
   Ankunftsabstand `Space.MARGIN` vergrößern.
@@ -284,8 +273,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Ohne Spieler auf dem Schiff laden keine Chunks: Der Autopilot fliegt dann nicht (wie jedes freie Schiff).
 - Gemessen (63-t-Testschiff, 2 Heck-, je 1 Hoch-/Runter-Triebwerk): Erde → Mond vom ungünstigsten Startpunkt
   (Erdseite gegenüber dem Mond) ~7.300 Ticks (6 min), 14.300 mB; Halt 763–765 vom Mondmittelpunkt (Soll 760).
-- Ein Schiff ohne Längstriebwerke (nur Hoch/Runter) nimmt den Autopiloten an, bewegt sich aber nicht (Bremskraft 0 →
-  Soll 0) und meldet nichts. Bei Bedarf in `Autopilot.stop` abschalten.
 
 ## Sprungantrieb (Teil 14c)
 
@@ -397,8 +384,9 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Sounds nur am Server und im Spektrum geprüft: der Testclient hat kein OpenAL, gehört wurde nichts (Lautstärken,
   Triebwerk folgt dem Schiff, Umgebung/Musik auf Mond und Mars im Spiel anhören).
 - Steuerstände, die vor 15b gesetzt wurden, haben keine Block-Entity und zeigen die Kugel erst nach neuem Setzen.
-- Masse des Treibstoffs zählt nicht zur Schiffsmasse; Eisenhüllen sind absichtlich schwer (320 t heben mit 4
-  Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht (Titan-Hüllenplatte → Paket 17p).
+- Eisenhüllen sind absichtlich schwer (320 t heben mit 4 Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht
+  (Titan-Hüllenplatte → Paket 17p). Treibstoff wiegt seit 17c mit (Kerosin 0,8 kg/mB, Wasserstoff 0,07): ein Triebwerk
+  (200 kN) trägt mit vollem Tank nur ≈ 20 t Rumpf; Werte im Spieltest prüfen (17m).
 - Bosskämpfe nur gerechnet, nicht im Überleben gespielt (braucht einen Spieler am echten Client): mit Diamantschwert
   und Raumanzug je 2–3 min. Der Koloss-Schlag (12) trifft im Anzug (7 Rüstung) mit ~11, zwei Schläge töten auf
   „Normal“ – gleiche Ursache wie beim Basaltwächter (Anzug schützt wenig, vom Nutzer zurückgestellt).

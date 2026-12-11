@@ -396,8 +396,9 @@ public final class ShipPhysics {
         List<AABB> boxes = worldBoxes(body, pose);
         AABB all = boxes.get(0);
         for (AABB b : boxes) all = all.minmax(b);
-        // below the world nothing stops a fall: stop the fall there (engines still lift it out), or the pose grows without end
-        if (all.minY < level.getMinY() - 64 && v.y < 0) v = new Vec3(v.x, 0, v.z);
+        // below the world of a planet nothing stops a fall: stop it there (engines still lift it out), or the pose grows
+        // without end; not in system space, where "down" is just another way to fly
+        if (CelestialBody.of(level) != null && all.minY < level.getMinY() - 64 && v.y < 0) v = new Vec3(v.x, 0, v.z);
         if (!loaded(level, boxes, v)) return ship;
 
         Vec3 moved = collide(level, boxes, v);
