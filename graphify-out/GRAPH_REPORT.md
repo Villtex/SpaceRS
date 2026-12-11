@@ -1,7 +1,7 @@
 # Graph Report - SpaceRS  (2026-12-11)
 
 ## Corpus Check
-- 169 files · ~98,033 words
+- 169 files · ~98,040 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .properties 1, .bat 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0e408714`
+- Built from commit: `b60df7a2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -117,14 +117,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Move` --calls--> `TransitionPayload`  [INFERRED]
   src/main/java/de/spacers/ship/Space.java → src/main/java/de/spacers/ship/TransitionPayload.java
-- `Content` --references--> `TankMenu`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/TankMenu.java
-- `Content` --references--> `TankSlots`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/life/TankSlots.java
-- `Content` --references--> `Satellite`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/mob/Core.java
-- `Content` --references--> `Guardian`  [EXTRACTED]
-  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/mob/DungeonMob.java
+- `Body` --references--> `RigidBody`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/RigidBody.java
+- `Body` --references--> `Ship`  [EXTRACTED]
+  src/main/java/de/spacers/ship/ShipPhysics.java → src/main/java/de/spacers/ship/Ship.java
+- `RigBlock` --references--> `RigBlockEntity`  [EXTRACTED]
+  src/main/java/de/spacers/oil/RigBlock.java → src/main/java/de/spacers/oil/RigBlockEntity.java
+- `Content` --references--> `Crawler`  [EXTRACTED]
+  src/main/java/de/spacers/Content.java → src/main/java/de/spacers/mob/MarsMob.java
 
 ## Import Cycles
 - None detected.
@@ -272,7 +272,7 @@ Cohesion: 0.12
 Nodes (4): OilField, FreighterWreck, LavaTube, Piece
 
 ## Knowledge Gaps
-- **41 isolated node(s):** `MERCURY_HEIGHT`, `MERCURY_REGION`, `ICE`, `ORE`, `SPAWNER` (+36 more)
+- **41 isolated node(s):** `ICE`, `ORE`, `SPAWNER`, `SUPPLY`, `TIDAL` (+36 more)
   These have ≤1 connection - possible missing edges. (Counts symbols only; 360 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **60 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -280,16 +280,16 @@ Nodes (4): OilField, FreighterWreck, LavaTube, Piece
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Content` connect `Content.java` to `net.minecraft.world.level.block.Block`, `GantryBlockEntity`, `Grain`, `net.minecraft.world.entity.EntityType`, `GantryRenderer.java`, `net.minecraft.util.RandomSource`, `net.minecraft.sounds.SoundEvent`, `net.minecraft.world.level.levelgen.densityfunction.DensityFunction`, `Core`, `PhobosMob.java`, `TankSlots.java`, `net.minecraft.network.codec.StreamCodec`, `Override`, `SpaceSuitItem.java`, `net.minecraft.resources.Identifier`, `SolarPanelBlock`, `net.minecraft.core.BlockPos`, `net.minecraft.core.Direction`, `TankScreen.java`, `net.minecraft.world.level.Level`, `Override`, `LivelyRenderer.java`, `ShipHud.java`, `GantryBlockEntity.java`, `Roller`, `net.minecraft.world.entity.LivingEntity`, `BlockItemMixin.java`, `SpaceRSClient.java`, `SpaceRS.java`, `net.minecraft.world.level.material.Fluid`, `net.minecraft.resources.ResourceKey`, `ShieldFx.java`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
-- **What connects `MERCURY_HEIGHT`, `MERCURY_REGION`, `ICE` to the rest of the system?**
+  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+- **What connects `ICE`, `ORE`, `SPAWNER` to the rest of the system?**
   _41 weakly-connected nodes found - possible missing edges._
 - **Should `net.minecraft.world.level.block.Block` be split into smaller, more focused modules?**
   _Cohesion score 0.07373417721518988 - nodes in this community are weakly interconnected._
-- **Why does `GantryBlockEntity` connect `GantryBlockEntity` to `net.minecraft.core.BlockPos`, `net.minecraft.world.level.block.Block`, `ShipHud.java`, `GantryBlockEntity.java`, `PhobosMob.java`, `com.geckolib.animatable.instance.AnimatableInstanceCache`, `Content.java`, `ShieldFx.java`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `Writer` connect `LavaTubeLayout` to `net.minecraft.resources.ResourceKey`, `LavaTube.java`, `net.minecraft.core.BlockPos`, `net.minecraft.world.level.WorldGenLevel`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `GantryBlockEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.10460992907801418 - nodes in this community are weakly interconnected._
-- **Why does `Writer` connect `LavaTubeLayout` to `net.minecraft.resources.ResourceKey`, `LavaTube.java`, `net.minecraft.core.BlockPos`, `net.minecraft.world.level.WorldGenLevel`?**
+- **Why does `GantryBlockEntity` connect `GantryBlockEntity` to `net.minecraft.core.BlockPos`, `net.minecraft.world.level.block.Block`, `ShipHud.java`, `GantryBlockEntity.java`, `PhobosMob.java`, `com.geckolib.animatable.instance.AnimatableInstanceCache`, `Content.java`, `ShieldFx.java`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `Grain` be split into smaller, more focused modules?**
   _Cohesion score 0.06594071385359952 - nodes in this community are weakly interconnected._

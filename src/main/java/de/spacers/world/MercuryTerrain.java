@@ -207,7 +207,7 @@ public final class MercuryTerrain {
             for (int k = cz - 1; k <= cz + 1; k++) {
                 long s = hash(salt ^ 101, i, k);
                 if (unit(s) >= 0.2) continue;
-                double px = (i + 0.1 + 0.8 * unit(s = mix(s))) * cell, pz = (k + 0.1 + 0.8 * unit(s = mix(s))) * cell;
+                double px = (i + 0.15 + 0.7 * unit(s = mix(s))) * cell, pz = (k + 0.15 + 0.7 * unit(s = mix(s))) * cell; // ≥ 1,200 apart: halos never overlap
                 double dx = x - px, dz = z - pz, d = Math.hypot(dx, dz);
                 if (d > 450) continue;
                 double a = Math.atan2(dz, dx), wob = fbm(3 * Math.cos(a) + 20, 3 * Math.sin(a) + 20, 2, s);
