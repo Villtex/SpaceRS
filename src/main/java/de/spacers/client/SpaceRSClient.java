@@ -134,8 +134,10 @@ public class SpaceRSClient {
         modBus.addListener((RegisterRenderPipelinesEvent e) -> {
             e.registerPipeline(DustParticles.PIPELINE);
             e.registerPipeline(LavaParticles.PIPELINE);
+            e.registerPipeline(LavaParticles.ASH_PIPELINE);
             e.registerPipeline(ShieldFx.PIPELINE);
             e.registerOitPipelineSet(DustParticles.OIT);
+            e.registerOitPipelineSet(LavaParticles.ASH_OIT);
         });
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(Content.DUST_GRAIN.get(), DustParticles::grain);

@@ -671,6 +671,12 @@ gebaut wird; korrigierbar.
 - **11.12.2026 – Mehr Explosionen (Wunsch des Nutzers):** Auftakt mit sechs Explosionen und einer hohen Fontäne;
   während des Ausbruchs alle paar Sekunden (35 % je Sekunde) eine Gastasche im Krater: Explosion 4,5–6 ohne
   Blockschaden, Rauchpilz, Fontänenstoß und vier zusätzliche Bomben. Bomben platzen mit Stärke 2,2.
+- **11.12.2026 – Rauchpilz (Wunsch des Nutzers):** Eigener Partikel `ash_plume` (`client/LavaParticles.Plume/Puff`):
+  ein Paket je Pilz, der Client lässt 25 Ticks lang weiche Aschewolken aufsteigen (Stamm), die oben nach außen
+  getrieben werden (Hut) und am Rand absinken; glühend am Schlot, dann dunkelgrau. Partikel statt Modell-Animation:
+  weicher Rauch sieht mit Wolken echter aus; damit es nicht ruckelt, wenige große Wolken (≈ 100 beim Auftakt, 30–50
+  bei Gastaschen, nur jede zweite Gastasche bildet einen Pilz), Größe auf 9–13 Blöcke begrenzt. Eigener Shader
+  (Nebel wie auf ein Viertel der Entfernung), sonst verschwände der Hut im Venusnebel.
 - **11.12.2026, Teil 15b – Sounds:** Alle eigenen Geräusche werden mit `tools/sounds.py` erzeugt (numpy + ffmpeg, keine
   fremden Aufnahmen). Triebwerk als Schleife, die dem Schiff folgt (`EnginePayload` je Tick mit Schubanteil und
   Schubschwerpunkt), Lautstärke und Tonhöhe nach Schub. Maschinen spielen ihren Ton nur im Betrieb in festen Abständen.

@@ -1,11 +1,13 @@
 package de.spacers.client;
 
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
@@ -31,6 +33,14 @@ final class LavaParticles {
             .withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/lava_blob"))
             .withColorTargetState(ColorTargetState.DEFAULT).build();
     private static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_PARTICLES, PIPELINE);
+    /** Soft translucent ash like the Mars dust (DustParticles), but it stands out of the fog (shaders/core/ash_plume.fsh). */
+    static final RenderPipeline ASH_PIPELINE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/ash_plume"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/ash_plume"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
+    static final OitPipelineSet ASH_OIT = OitPipelineSet.builder(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ash_plume"),
+            RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/ash_plume"))).build();
+    private static final SingleQuadParticle.Layer ASH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ASH_PIPELINE, ASH_OIT);
 
     private LavaParticles() {}
 
@@ -138,7 +148,7 @@ final class LavaParticles {
     }
 
     /**
-     * A mushroom cloud of ash: for its 30 ticks it releases puffs at the vent that shoot up as a column, spread into a
+     * A mushroom cloud of ash: for its 25 ticks it releases puffs at the vent that shoot up as a column, spread into a
      * wide cap at the top and curl down at its rim. Spawn speeds carry the shape: x = height of the cap, y = its radius.
      */
     static final class Plume extends NoRenderParticle {
@@ -150,7 +160,7 @@ final class LavaParticles {
             this.sprites = sprites;
             this.top = top;
             this.cap = cap;
-            lifetime = 30;
+            lifetime = 25;
         }
 
         @Override
@@ -159,8 +169,8 @@ final class LavaParticles {
                 remove();
                 return;
             }
-            for (int i = 0; i < 6; i++) {
-                Minecraft.getInstance().particleEngine.add(new Puff(level, x + (random.nextDouble() - 0.5) * 3, y, z + (random.nextDouble() - 0.5) * 3,
+            for (int i = 0; i < Math.max(1, (int) (top / 25)); i++) { // few big billows: soft enough, and cheap to draw over each other
+                Minecraft.getInstance().particleEngine.add(new Puff(level, x + (random.nextDouble() - 0.5) * 5, y, z + (random.nextDouble() - 0.5) * 5,
                         top, cap, sprites));
             }
         }
@@ -169,7 +179,7 @@ final class LavaParticles {
     /** One billow of a {@link Plume}: hot and glowing at the vent, dark grey ash once it is up. */
     static final class Puff extends SingleQuadParticle {
         private final double cx, cz, base, top, cap, angle;
-        private final float grow, peak, shade;
+        private final float grow, peak, shade, max;
 
         Puff(ClientLevel level, double x, double y, double z, double top, double cap, SpriteSet sprites) {
             super(level, x, y, z, sprites.get(level.getRandom()));
@@ -181,12 +191,13 @@ final class LavaParticles {
             angle = random.nextDouble() * Mth.TWO_PI;
             hasPhysics = false;
             lifetime = 220 + random.nextInt(120);
-            quadSize = 2.5f + random.nextFloat() * 1.5f;
+            quadSize = 4.5f + random.nextFloat() * 2.5f;
             grow = 1.006f + random.nextFloat() * 0.004f;
+            max = 9 + random.nextFloat() * 4;
             roll = oRoll = random.nextFloat() * Mth.TWO_PI;
-            peak = 0.75f + random.nextFloat() * 0.2f;
-            shade = 0.18f + random.nextFloat() * 0.14f;
-            yd = 0.9 + random.nextDouble() * 0.5;
+            peak = 0.9f + random.nextFloat() * 0.1f;
+            shade = 0.12f + random.nextFloat() * 0.1f;
+            yd = 1.6 + random.nextDouble() * 0.8;
             alpha = 0;
         }
 
@@ -203,7 +214,7 @@ final class LavaParticles {
             double h = (y - base) / top, r = Math.hypot(x - cx, z - cz) / cap;
             if (h < 0.85) {
                 // the stem: shoots up, slowing as it nears the cap
-                yd = Math.max(0.15, yd * 0.985);
+                yd = Math.max(0.2, yd * 0.975);
                 xd *= 0.9;
                 zd *= 0.9;
             } else {
@@ -215,7 +226,7 @@ final class LavaParticles {
             }
             move(xd, yd, zd);
             roll += 0.01f;
-            quadSize *= grow;
+            quadSize = Math.min(max, quadSize * grow);
             // glowing orange at the vent, cooling to ash grey within a couple of seconds
             float hot = Math.max(0, 1 - age / 40f);
             setColor(shade + hot * 0.8f, shade * 0.95f + hot * 0.35f, shade * 0.9f);
@@ -224,7 +235,7 @@ final class LavaParticles {
 
         @Override
         protected Layer getLayer() {
-            return DustParticles.LAYER;
+            return ASH;
         }
     }
 

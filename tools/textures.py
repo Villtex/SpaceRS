@@ -2465,6 +2465,27 @@ def lava_blob():
         Image.fromarray(im, "RGBA").save(OUT / f"particle/lava_blob_{k}.png")
 
 
+def ash_puff():
+    """Billows of a Venus ash plume (Teil 13m, client/LavaParticles.Puff): white (tinted in game), lumpy, and fading
+    to nothing well inside the square so no hard rim shows even at full opacity."""
+    import numpy as np
+    rnd = np.random.default_rng(91)
+    n = 32
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1
+    ang = np.arctan2(ys, xs)
+    for k in range(4):
+        wob = sum(rnd.uniform(0.03, 0.08) * np.cos(m * ang + rnd.uniform(0, 6.3)) for m in (2, 3, 5))
+        r = np.sqrt(xs ** 2 + ys ** 2) / (0.85 + wob)
+        lumps = np.zeros((n, n))
+        for _ in range(7):  # a few overlapping round lumps make it look like a billow, not a disc
+            cx, cy, rr = rnd.uniform(-0.4, 0.4), rnd.uniform(-0.4, 0.4), rnd.uniform(0.3, 0.55)
+            lumps = np.maximum(lumps, np.clip(1 - ((xs - cx) ** 2 + (ys - cy) ** 2) / rr ** 2, 0, 1))
+        a = np.clip(1 - r ** 2, 0, 1) ** 2 * (0.55 + 0.45 * lumps)
+        lum = 0.78 + 0.22 * lumps - 0.12 * np.clip(ys, 0, 1)  # lit from above, a little darker underneath
+        im = np.dstack([np.clip(lum, 0, 1) * 255] * 3 + [a * 255]).astype(np.uint8)
+        Image.fromarray(im, "RGBA").save(OUT / f"particle/ash_puff_{k}.png")
+
+
 def venus():
     """Venus (docs/planeten/venus.md, Teil 13l): dark brown dust, grey-brown basalt breaking in flat plates, its cobble
     and bricks, pale silica rock of the pancake domes, silvery metal frost, tellurium ore, yellow sulphur crust, items."""
@@ -3152,6 +3173,7 @@ if __name__ == "__main__":
     mercury()
     venus()
     lava_blob()
+    ash_puff()
     dust()
     magma_chamber()
     planets()
