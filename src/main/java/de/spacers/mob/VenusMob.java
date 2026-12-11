@@ -111,6 +111,8 @@ public final class VenusMob {
     /** The cloud deck (client/VenusSkyFx draws the fog of it), with a margin the jellies keep from its faces. */
     static final double DECK_BOTTOM = 400, DECK_TOP = 750, MARGIN = 20;
     static final int JELLIES_NEAR = 4;
+    /** Jellies of a cloud station (world/CloudStation) keep within this many blocks of their home, and 6 of its height. */
+    public static final int STATION_RANGE = 20, STATION_BAND = 6;
 
     /**
      * Every 5 s: around each player in the cloud deck, tops the jellies within 64 blocks up to {@link #JELLIES_NEAR}, one at a
@@ -208,6 +210,12 @@ public final class VenusMob {
             super.customServerAiStep(level);
             if (pause > 0 && --pause == 0) this.entityData.set(SPENT, false);
             if (this.isLeashed()) return; // follows its lead out of the deck
+            if (this.hasHome()) { // a station jelly: keep near the station's height
+                double home = this.getHomePosition().getY();
+                if (this.getY() < home - STATION_BAND) this.setDeltaMovement(this.getDeltaMovement().add(0, 0.01, 0));
+                else if (this.getY() > home + STATION_BAND) this.setDeltaMovement(this.getDeltaMovement().add(0, -0.01, 0));
+                return;
+            }
             // keep inside the cloud deck; drift down slowly when outside it (also when it was led out and let go)
             if (this.getY() < DECK_BOTTOM + MARGIN) this.setDeltaMovement(this.getDeltaMovement().add(0, 0.01, 0));
             else if (this.getY() > DECK_TOP - MARGIN) this.setDeltaMovement(this.getDeltaMovement().add(0, -0.01, 0));

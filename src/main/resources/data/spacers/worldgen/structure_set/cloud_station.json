@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 48113067,
+    "separation": 120,
+    "spacing": 240
+  },
+  "structures": [
+    {
+      "structure": "spacers:cloud_station",
+      "weight": 1
+    }
+  ]
+}

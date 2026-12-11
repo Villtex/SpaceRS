@@ -63,6 +63,7 @@ import de.spacers.world.SeleniteBlock;
 import de.spacers.world.CraterDensity;
 import de.spacers.world.FreighterWreck;
 import de.spacers.world.VenusProbe;
+import de.spacers.world.CloudStation;
 import de.spacers.world.IceStation;
 import de.spacers.world.LavaTube;
 import de.spacers.world.SealBlock;
@@ -721,6 +722,8 @@ public final class Content {
         VenusProbe.PIECE = STRUCTURE_PIECES.register("venus_probe", () -> (StructurePieceType.ContextlessType) VenusProbe.Piece::new);
         de.spacers.world.SulfurMine.TYPE = STRUCTURE_TYPES.register("sulfur_mine", () -> () -> de.spacers.world.SulfurMine.CODEC);
         de.spacers.world.SulfurMine.PIECE = STRUCTURE_PIECES.register("sulfur_mine", () -> (StructurePieceType.ContextlessType) de.spacers.world.SulfurMine.Piece::new);
+        CloudStation.TYPE = STRUCTURE_TYPES.register("cloud_station", () -> () -> CloudStation.CODEC);
+        CloudStation.PIECE = STRUCTURE_PIECES.register("cloud_station", () -> (StructurePieceType.ContextlessType) CloudStation.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

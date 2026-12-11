@@ -739,4 +739,11 @@ gebaut wird; korrigierbar.
   die Mitte ein ziselierter Ring. Das eine Licht ist eine leuchtende Kupferlampe in der Hülle über der Luke (sitzt in
   jeder Lage, eine Laterne bräuchte Halt). Die Schüssel ist aus vollen Blöcken und der Mast 1,4 breit: dünnere Teile
   zerfielen gekippt in schwebende Stücke. Platzierung `random_spread` 40/20 Chunks (≈ eine je 640² im passenden Biom).
+- **11.12.2026 – Wolkenstation 13t, Umsetzung:** Die Laborröhre ist das Modul der Eisstation (`IceStationLayout.module`,
+  gleiche Form, Schleuse, Einrichtung), gedreht mit der Schleuse zur Deckmitte; ihr gelber Türrahmen ist hier dunkel,
+  damit der Rand des Landefelds der eine Akzent bleibt. Deck aus gewachstem verwittertem Kupfer (wie die Landekapseln:
+  dieselbe Expedition). Die Hülle des geplatzten Ballons hängt nur nach außen in einzelnen Woll-Fetzen (ein geschlossener
+  Vorhang wirkte wie eine Wand). Die Quallen um die Station entstehen beim Bauen (4 Stück, dauerhaft) mit Heimat
+  (`setHomeTo`, 20 Blöcke) und halten ±6 Blöcke um deren Höhe, statt in die Decke zu steigen. Platzierung
+  `random_spread` 240/120 Chunks in Ebenen, Lavaströmen, Dünen, Coronae; nur wo der Boden unter dem Anker tief genug liegt.
 

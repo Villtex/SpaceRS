@@ -154,3 +154,14 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
   `execute in <dim> run place structure spacers:<id> <x> 100 <z>` (Anker = Chunkmitte); Bodenhöhe per RCON mit
   `execute in <dim> if block x y z minecraft:air` von oben abtasten (Venus-Höhenkarten am Server unzuverlässig), dann
   vier Bilder (drei Seiten, oben) zu einem Raster montieren (`convert … +append/-append`).
+
+## Schwebendes Bauwerk (Wolkenstation, Teil 13t)
+
+- Fertige Teile wiederverwenden: eigenes `Art`-Enum mit denselben Namen wie das fremde `Kind`, dann
+  `Art.valueOf(kind.name())` (Laborröhre = `IceStationLayout.module`, gedreht über `12 - u`).
+- Drehung/Spiegelung als `Frame(fwd, side)` mit `side = fwd.getClockWise()` oder `getCounterClockWise()`; gerichtete
+  Blöcke (Türen, Treppen, Betten) aus `fwd`/`side` setzen, nicht aus der Gradzahl.
+- Lange senkrechte Teile (Ankerkette zum Boden): Bodenhöhe in `findGenerationPoint` holen, im NBT speichern, Box bis dahin.
+- Mobs, die beim Bau entstehen und bleiben: in `postProcess` nur im Chunk der Mitte, `setPersistenceRequired()`,
+  `setHomeTo(pos, r)` (wird gespeichert, Zufallsflug bleibt in der Heimat).
+- Herabhängender Stoff als geschlossener Woll-Vorhang wirkt wie eine Wand: nur einzelne Fetzen mit Lücken.

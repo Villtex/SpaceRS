@@ -115,7 +115,7 @@ public final class IceStationLayout {
      * long edges, three outer frame ribs on legs, a yellow-framed airlock under a canopy, raised solar panels, a vent box
      * and an antenna on the roof.
      */
-    private Kind module(int u, int m, int v) {
+    Kind module(int u, int m, int v) {
         int a = Math.abs(v);
         // roof: a row of solar panels (some masts bare), vent box, antenna mast
         if (m == 6 && u >= 17 && u <= 25 && !rib(u) && v >= 1 && v <= 2) return unit(u, v, 4) < 0.2 ? Kind.POST : Kind.SOLAR;
