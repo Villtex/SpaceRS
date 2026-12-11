@@ -84,6 +84,15 @@ Ein Ort, keine Wiederholung, kein Struktur-Block: ein **Feature**, das nur den T
 - Prüfen: Rechnung `kind(dx, y, dz, boden, oben)` mit JUnit (Hülle dicht: keine Luft neben `NONE`; Rampe ablaufen),
   am Server Stichproben mit `execute in <dim> if block …`. Stichproben nicht genau auf den Rand legen.
 
+## Schön bauen (Nutzerwunsch, 11.12.2026)
+
+Vorbild: Grian/Mojang „How do mega builds“. Reihenfolge Silhouette → Palette → Tiefe → Dach → Details.
+- Kein Kasten: Kanten mit Treppen abschrägen, vorstehende Rippen/Rahmen, Teile auf Beinen (Mauerblöcke).
+- Palette 3–5 Blöcke mit Varianten (Block, Treppe, Stufe, Mauer); eine Akzentfarbe nur an einer Stelle (Eingang).
+- Große Flächen unterbrechen: Sockelband, Fensterband, Paneel im Rahmen; Dach in Ebenen (Aufbauten, Antennen).
+- Größe lesbar durch Kleinteile daneben (Fässer, Trümmer). Im Testclient von drei Seiten ansehen.
+- Treppen in der Weltgenerierung: `StairBlock.FACING` zur Röhrenachse, `HALF` BOTTOM für die obere Kante, TOP für die untere.
+
 ## Bauwerk am Hang (Eisstation, Teil 13k)
 
 - `findGenerationPoint` sucht im Raster (±24, Schritt 6) mit `ctx.randomState().sampleBlockValueUncached(<Höhe>, x, 0, z)`

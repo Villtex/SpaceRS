@@ -24,6 +24,21 @@ Wie der Frachter auf Phobos ein Spieler-Build, nicht realistisch: gebrochen, sch
 4. **Das eine Licht:** im Wohnmodul glimmt eine Seelaterne über dem Funkpult; sonst alles tot.
 - Drei Lagen je nach Seed: Modul links/rechts vom Bohrturm, Förderarm in 8 Richtungen zum Kraterboden.
 
+## Gestaltung nach Bauregeln (Nachtrag 11.12.2026, Nutzerwunsch „schön bauen“)
+
+Nach gängigen Minecraft-Bauregeln ([Grian/Mojang: Mega-Builds](https://www.minecraft.net/en-us/article/how-do-mega-builds),
+[Craftdex: Architektur von Builds](https://craftdex.net/ru/articles/the-architecture-of-builds),
+[Sportskeeda: Tiefe](https://sportskeeda.com/minecraft/4-best-ways-add-depth-minecraft-build)): erst die Silhouette (kein
+Kasten), Palette aus wenigen Blöcken mit Varianten, Tiefe durch vorstehende Teile, große Flächen unterbrechen.
+- **Palette:** Maschinengehäuse (Fläche), poliertes Tiefenschiefer mit Treppen, Stufen und Mauern (Rahmen), gelber
+  Beton (nur um die Schleuse), Eisen (Gitter, Kette), Glas.
+- **Silhouette:** Modul als achteckige Röhre (Längskanten mit Treppen abgeschrägt), drei vorstehende Rahmenrippen an
+  Stirnseiten und Mitte, auf Mauerbeinen statt auf einem Sockel.
+- **Tiefe und Unterbrechung:** dunkles Sockelband, Fensterband, Stirnseiten als Gehäuse-Paneel im Rippenrahmen;
+  Schleuse gelb eingefasst unter einem Vordach auf Pfosten; Förderarm mit drei Rahmenbögen.
+- **Dach in Ebenen:** aufgeständerte Solarpaneele (einige Felder fehlen), Lüftungskasten, Antennenmast.
+- **Größe lesbar:** Fässer am Eisfeld und am Fuß des Moduls, Turmbeine aus Mauern.
+
 ## Beute (nur vorhandene Items)
 
 - Vorräte: Sauerstoffkerzen, Sauerstoffflasche, Brot/Konserven (Vanilla), Treibstoffeimer (selten).

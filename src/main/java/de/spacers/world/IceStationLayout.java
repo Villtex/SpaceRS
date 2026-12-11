@@ -8,7 +8,11 @@ package de.spacers.world;
  */
 public final class IceStationLayout {
     public enum Kind {
-        NONE, AIR, HULL, EDGE, FLOOR, GLASS, ICE, BARS, CHAIN, WING,
+        NONE, AIR, HULL, FLOOR, GLASS, ICE, BARS, CHAIN, WING,
+        /** Dark frame (ribs, end walls), its accent colour around the airlock, a frame wall post, a bottom slab, a barrel. */
+        FRAME, ACCENT, POST, SLAB, BARREL,
+        /** Frame stairs chamfering an edge running along u: on the upper edge (step up inwards) or the lower one. */
+        STAIR_UPPER, STAIR_LOWER,
         /** Iron door in a wall across u, closed. */
         DOOR_LOWER, DOOR_UPPER,
         /** Stone button on a wall across u, pointing -u or +u. */
@@ -59,18 +63,28 @@ public final class IceStationLayout {
     /** Pieces lying on the local ground, at the first air block (broken solar wing, scattered bars). */
     public Kind ground(int u, int v) {
         if (this.mirror) v = -v;
-        if (u >= 20 && u <= 25 && v >= 5 && v <= 7 && unit(u, v, 1) > 0.25) return Kind.WING;
+        if (u >= 20 && u <= 25 && v >= 6 && v <= 8 && unit(u, v, 1) > 0.25) return Kind.WING;
         if (u >= 30 && u <= 34 && Math.abs(v) <= 4 && unit(u, v, 2) < 0.12) return Kind.BARS;
+        // abandoned cargo by the ice field and at the foot of the module
+        if ((u >= -5 && u <= -3 && v >= -5 && v <= -4 || u >= 11 && u <= 13 && v >= 4 && v <= 5) && unit(u, v, 6) < 0.55) return Kind.BARREL;
         return Kind.NONE;
     }
 
     /** Whether the column under this cell is filled down to the ground (stilts, the module's footing). */
     public boolean footing(int u, int y, int v) {
         if (this.mirror) v = -v;
-        int m = y - this.rise;
-        if (m == -1 && u >= MODULE && u <= BACK && Math.abs(v) <= SIDE) return true;
-        if (m == -1 && (u == TOWER - 1 || u == TOWER + 1) && Math.abs(v) == 1) return true;
-        return u > ARM_START && u < MODULE && u % 4 == 0 && Math.abs(v) == 1 && y == deck(u) - 1;
+        int m = y - this.rise, a = Math.abs(v);
+        if (m == -2 && rib(u) && a == 2) return true; // legs under the ribs
+        if (m == -1 && (u == TOWER - 1 || u == TOWER + 1) && a == 1) return true;
+        return arch(u) && a == 1 && y == deck(u) - 1;
+    }
+
+    private static boolean rib(int u) {
+        return u == MODULE || u == (MODULE + BACK) / 2 || u == BACK;
+    }
+
+    private static boolean arch(int u) {
+        return u == 6 || u == 10 || u == 14;
     }
 
     /** Drill shaft through the exposed ice field, with a ladder and the burrower spawner at the bottom. */
@@ -88,19 +102,38 @@ public final class IceStationLayout {
         return Kind.NONE;
     }
 
-    /** The living module, m = height above its floor's top (floor shell at -1, roof at 5). */
+    /**
+     * The living module, m = height above its floor's top (floor shell at -1, roof at 5): an octagonal tube with chamfered
+     * long edges, three outer frame ribs on legs, a yellow-framed airlock under a canopy, raised solar panels, a vent box
+     * and an antenna on the roof.
+     */
     private Kind module(int u, int m, int v) {
-        // roof wing, a few cells missing
-        if (m == 6 && u >= 18 && u <= 25 && v >= 1 && v <= 3) return unit(u, v, 4) > 0.2 ? Kind.WING : Kind.NONE;
-        // buttons outside the outer door
-        if (u == MODULE - 1 && v == 1 && m == 1) return Kind.BUTTON_NEG;
-        if (u < MODULE || u > BACK || Math.abs(v) > SIDE || m < -1 || m > 5) return Kind.NONE;
-        int edges = (u == MODULE || u == BACK ? 1 : 0) + (Math.abs(v) == SIDE ? 1 : 0) + (m == -1 || m == 5 ? 1 : 0);
-        if (edges >= 2) return Kind.EDGE;
+        int a = Math.abs(v);
+        // roof: raised solar panels on posts, vent box, antenna mast
+        if (m == 7 && (u >= 17 && u <= 20 || u >= 22 && u <= 25) && v >= 0 && v <= 3) return unit(u, v, 4) > 0.15 ? Kind.WING : Kind.NONE;
+        if (m == 6 && (u == 17 || u == 20 || u == 22 || u == 25) && v == 2) return Kind.POST;
+        if (m == 6 && u >= 18 && u <= 19 && v >= -2 && v <= -1) return Kind.HULL;
+        if (u == 24 && v == -1 && m >= 6 && m <= 9) return Kind.BARS;
+        // airlock porch: canopy, posts, outside button
+        if (u == MODULE - 1) {
+            if (m == 2 && a <= 1) return Kind.SLAB;
+            if (a == 2 && m >= 0 && m <= 2) return Kind.POST;
+            if (v == 1 && m == 1) return Kind.BUTTON_NEG;
+        }
+        if (rib(u)) {
+            if (a == 4 && m >= 0 && m <= 4 || a <= 2 && (m == 6 || m == -2)) return Kind.FRAME;
+            if (a == 3 && m == 6 || a == 4 && m == 5) return Kind.STAIR_UPPER;
+            if (a == 3 && m == -2 || a == 4 && m == -1) return Kind.STAIR_LOWER;
+        }
+        if (u < MODULE || u > BACK || a > SIDE || m < -1 || m > 5) return Kind.NONE;
+        boolean end = u == MODULE || u == BACK;
+        if (a == SIDE && (m == -1 || m == 5)) return end ? Kind.FRAME : m == 5 ? Kind.STAIR_UPPER : Kind.STAIR_LOWER;
         if (u == MODULE && v == 0 && (m == 0 || m == 1)) return m == 0 ? Kind.DOOR_LOWER : Kind.DOOR_UPPER;
-        if (Math.abs(v) == SIDE && m == 2 && u >= 20 && u <= 24) return Kind.GLASS;
+        if (u == MODULE && (a == 1 && m <= 2 || v == 0 && m == 2)) return Kind.ACCENT;
+        if (a == SIDE && m == 2 && u >= 18 && u <= 24) return Kind.GLASS;
+        if (a == SIDE && m == 0) return Kind.FRAME; // dark plinth band
         if (m == -1) return Kind.FLOOR;
-        if (edges == 1) return Kind.HULL;
+        if (end || a == SIDE || m == 5) return Kind.HULL;
         // inside
         if (u == LOCK) {
             if (v == 0 && (m == 0 || m == 1)) return m == 0 ? Kind.DOOR_LOWER : Kind.DOOR_UPPER;
@@ -110,8 +143,8 @@ public final class IceStationLayout {
         if (m == 1 && u == LOCK - 1 && v == -1) return Kind.BUTTON_NEG;
         if (m == 1 && u == LOCK + 1 && v == -1) return Kind.BUTTON_POS;
         if (m == 0) {
-            if (Math.abs(v) == 2 && u == 24) return Kind.BED_FOOT;
-            if (Math.abs(v) == 2 && u == 25) return Kind.BED_HEAD;
+            if (a == 2 && u == 24) return Kind.BED_FOOT;
+            if (a == 2 && u == 25) return Kind.BED_HEAD;
             if (v == 0 && u == 25) return Kind.CHEST_SUPPLIES;
             if (v == 2 && u == LOCK + 1) return Kind.GENERATOR;
             if (v == -2 && u == 22) return Kind.DESK;
@@ -125,12 +158,16 @@ public final class IceStationLayout {
         return (int) Math.round(this.rise * (u - ARM_START) / (double) (MODULE - 1 - ARM_START));
     }
 
-    /** Conveyor arm from the ice field up to the module door: deck, railings, cut free where the slope is in the way. */
+    /** Conveyor arm from the ice field up to the module door: deck, railings, frame arches, cut free through the slope. */
     private Kind arm(int u, int y, int v) {
         if (u < ARM_START || u >= MODULE || Math.abs(v) > 2) return Kind.NONE;
-        int d = deck(u);
-        if (y == d - 1 && Math.abs(v) <= 1) return Math.abs(v) == 1 ? Kind.EDGE : Kind.HULL;
-        if (Math.abs(v) == 2) return y == d ? (unit(u, v, 5) < 0.2 ? Kind.NONE : Kind.BARS) : Kind.NONE;
+        int d = deck(u), a = Math.abs(v);
+        if (y == d - 1 && a <= 1) return a == 1 ? Kind.FRAME : Kind.HULL;
+        if (arch(u)) {
+            if (a == 2 && y >= d && y <= d + 2) return Kind.POST;
+            if (y == d + 3) return a == 2 ? Kind.FRAME : Kind.SLAB;
+        }
+        if (a == 2) return y == d ? (unit(u, v, 5) < 0.2 ? Kind.NONE : Kind.BARS) : Kind.NONE;
         if (y >= d && y <= d + 2) return Kind.AIR;
         return Kind.NONE;
     }
@@ -139,7 +176,7 @@ public final class IceStationLayout {
     private Kind tower(int u, int m, int v) {
         if (u < TOWER - 1 || u > TOWER + 1 || m < -1) return Kind.NONE;
         if (m < this.kink) {
-            if (Math.abs(u - TOWER) == 1 && Math.abs(v) == 1) return Kind.BARS;
+            if (Math.abs(u - TOWER) == 1 && Math.abs(v) == 1) return m <= 3 ? Kind.POST : Kind.BARS;
             if (m == 3 && Math.abs(v) <= 1 && (Math.abs(u - TOWER) == 1 || Math.abs(v) == 1)) return Kind.BARS;
             if (m == this.kink - 1 && Math.abs(v) <= 1) return Kind.BARS; // full platform the kinked top stands on
             return Kind.NONE;

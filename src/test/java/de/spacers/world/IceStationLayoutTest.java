@@ -52,7 +52,7 @@ class IceStationLayoutTest {
     /** Air inside the module only touches walls, doors and furniture: no hole to the outside except the closed airlock. */
     @Test
     void moduleIsSealed() {
-        Set<Kind> sealing = EnumSet.of(Kind.HULL, Kind.EDGE, Kind.FLOOR, Kind.GLASS, Kind.DOOR_LOWER, Kind.DOOR_UPPER);
+        Set<Kind> sealing = EnumSet.of(Kind.HULL, Kind.FRAME, Kind.ACCENT, Kind.STAIR_UPPER, Kind.STAIR_LOWER, Kind.FLOOR, Kind.GLASS, Kind.DOOR_LOWER, Kind.DOOR_UPPER);
         Set<Kind> inside = EnumSet.of(Kind.AIR, Kind.BUTTON_NEG, Kind.BUTTON_POS, Kind.BED_FOOT, Kind.BED_HEAD,
                 Kind.GENERATOR, Kind.DESK, Kind.LANTERN, Kind.CHEST_SUPPLIES);
         for (long seed = 0; seed < 20; seed++) {

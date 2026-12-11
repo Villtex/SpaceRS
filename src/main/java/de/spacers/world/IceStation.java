@@ -29,11 +29,13 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -186,15 +188,15 @@ public final class IceStation extends Structure {
                         put(level, box, at, state(k, dx, dy, dz));
                         if (k == Kind.SPAWNER && box.isInside(at) && level.getBlockEntity(at) instanceof SpawnerBlockEntity spawner)
                             spawner.setEntityId(Content.GLOW_BURROWER.get(), random);
-                        if (this.plan.footing(u, dy, v)) footing(level, box, at.immutable(), dy == this.plan.rise - 1 && k != Kind.BARS);
+                        if (this.plan.footing(u, dy, v)) footing(level, box, at.immutable());
                     }
                 }
             }
         }
 
-        /** Fills the column under {@code top} down to the ground: bricks under the module, bars under stilts. */
-        private static void footing(WorldGenLevel level, BoundingBox box, BlockPos top, boolean bricks) {
-            BlockState fill = bricks ? Content.MERCURY_BRICKS.get().defaultBlockState() : Blocks.IRON_BARS.defaultBlockState();
+        /** Stands a leg of frame wall posts under {@code top}, down to the ground. */
+        private static void footing(WorldGenLevel level, BoundingBox box, BlockPos top) {
+            BlockState fill = Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState();
             BlockPos.MutableBlockPos p = top.mutable();
             for (int i = 0; i < FOOTING; i++) {
                 p.move(Direction.DOWN);
@@ -211,7 +213,15 @@ public final class IceStation extends Structure {
             Direction back = this.up.getOpposite();
             return switch (k) {
                 case HULL -> Content.MACHINE_CASING.get().defaultBlockState();
-                case EDGE -> Blocks.CONCRETE.gray().defaultBlockState();
+                case FRAME -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+                case ACCENT -> Blocks.CONCRETE.yellow().defaultBlockState();
+                case POST -> Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState();
+                case SLAB -> Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState();
+                case BARREL -> Blocks.BARREL.defaultBlockState();
+                // the step faces the tube's axis: the outer corner of the edge is cut away
+                case STAIR_UPPER, STAIR_LOWER -> Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState()
+                        .setValue(StairBlock.FACING, v(dx, dz) > 0 ? this.side.getOpposite() : this.side)
+                        .setValue(StairBlock.HALF, k == Kind.STAIR_UPPER ? Half.BOTTOM : Half.TOP);
                 case FLOOR -> Content.MERCURY_BRICKS.get().defaultBlockState();
                 case GLASS -> Blocks.GLASS.defaultBlockState();
                 case ICE -> Content.POLAR_ICE.get().defaultBlockState();
