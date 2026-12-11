@@ -1438,9 +1438,11 @@ MOBS["rift_brood"] = {
     "head": ([0, 2.5, -2], "body", [([-2, 1, -4.5], [4, 2.5, 2.5], _BD, "brood_eyes")]),
     **{f"ant_{n}": ([sx, 3.5, -4.5], "head", [([sx - 0.25, 3.25, -8], [0.5, 0.5, 3.5], _BD, None)], [-30, sx * 20, 0])
        for n, sx in (("l", 1), ("r", -1))},
-    **{f"leg_{side}{i}": ([s * 2.5, 2, z], "body",
-                          [([2.5 if s > 0 else -5.5, 2, z - 0.5], [3, 0.75, 1], _BD, None),
-                           ([5 if s > 0 else -5.75, 0, z - 0.375], [0.75, 2.5, 0.75], _BD, None)],
+    # crab legs: from under the shell up to a knee beside it, then a shin down to the ground well outside
+    **{f"leg_{side}{i}": ([s * 2.5, 2.5, z], "body",
+                          [_strut((s * 2, 2.5), (s * 5, 4.5), 1, z, _BD),
+                           ([s * 5 - 0.6, 3.9, z - 0.6], [1.2, 1.2, 1.2], _BS, None),
+                           _strut((s * 5, 4.5), (s * 6.5, 0), 1, z, _BD)],
                           [0, s * yaw, 0])
        for side, s in (("l", 1), ("r", -1)) for i, (z, yaw) in enumerate(((-1, 25), (1, 0), (3, -25)))},
 }

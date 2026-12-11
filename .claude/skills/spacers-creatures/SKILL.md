@@ -158,3 +158,7 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   mehrfach zählen. Verwandte Fresser: `MercuryMob.Eater` mit `eats`/`leftover`/`meal` unterklassen (`VenusMob.FrostEater`).
 - Neue lange Gliedmaßen in `tools/textures.py`: `_strut(a, b, breite, z, farben)` (ein um seine Mitte gedrehter Würfel
   von Punkt a nach b), Vorschau mit `tools/model_preview.py`.
+- **Beine mindestens 1 Pixel dick und sichtbar am Rumpf ansetzen** (Nutzer, 11.12.2026: „Beine nicht richtig dran“):
+  Bei der Rissbrut lag ein 0,75 px dünner Oberschenkel flach unter dem Rumpfrand – in der Vorschau sah es noch
+  verbunden aus, im Spiel blieben nur die Füße als lose Klötzchen. Krabbenbein: Hüfte unter dem Panzer → Knie über dem
+  Rumpfrand → Schienbein schräg zum Boden (zwei `_strut`, Kniewürfel dazwischen). Immer auch im Spiel aus der Entfernung ansehen.
