@@ -46,7 +46,12 @@ public enum VenusDensity implements DensityFunction {
         return codec;
     }
 
-    private record Sampler(VenusDensity kind, long salt) implements DensitySampler {
+    /** The terrain salt of this world, as the height function was compiled with it (for {@link VenusVolcanoes}). */
+    public static long salt(net.minecraft.world.level.levelgen.RandomState rs) {
+        return rs.getSampler(VENUS_HEIGHT) instanceof Sampler s ? s.salt : 0;
+    }
+
+    record Sampler(VenusDensity kind, long salt) implements DensitySampler {
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume volume) {
             int index = 0; // z, then x, then y, like the vanilla samplers

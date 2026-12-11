@@ -72,4 +72,33 @@ class VenusTerrainTest {
         }
         assertTrue(min > 11.5 && max < 14.5, "width " + min + ".." + max);
     }
+
+    @Test
+    void smallConesStandInThePlainsWithACrater() {
+        int cones = 0;
+        for (int x = -20_000; x < 20_000; x += 2_500) {
+            for (VenusTerrain.Vent v : VenusTerrain.vents(x, 2_000, SALT)) {
+                if (v.r() > 100) continue;
+                cones++;
+                double top = 0;
+                for (int a = 0; a < 360; a += 30) {
+                    double d = 1.3 * v.crater(), t = Math.toRadians(a);
+                    top = Math.max(top, VenusTerrain.height((int) (v.x() + d * Math.cos(t)), (int) (v.z() + d * Math.sin(t)), SALT));
+                }
+                double floor = VenusTerrain.height((int) v.x(), (int) v.z(), SALT);
+                assertTrue(top > floor + 3, "cone crater " + floor + " / rim " + top);
+            }
+        }
+        assertTrue(cones >= 3, "cones " + cones);
+    }
+
+    @Test
+    void geyserFieldsAreRareAndSmall() {
+        java.util.List<int[]> all = new java.util.ArrayList<>();
+        VenusTerrain.geysers(0, 0, 11_999, 11_999, 7, all);
+        assertTrue(all.size() > 100 && all.size() < 600, "geysers " + all.size());
+        java.util.List<int[]> one = new java.util.ArrayList<>();
+        VenusTerrain.geysers(0, 0, 15, 15, 7, one);
+        for (int[] g : one) assertTrue(g[0] >= 0 && g[0] <= 15 && g[1] >= 0 && g[1] <= 15);
+    }
 }

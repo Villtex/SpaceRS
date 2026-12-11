@@ -113,7 +113,27 @@ public final class VenusTerrain {
      * flanks, a summit crater with a sulphur rim, long dark lava tongues running out into the plain.
      */
     static double volcanoes(int x, int z, long salt, Spot s) {
-        double h = volcano(x, z, MAAT_X, MAAT_Z, MAAT_R, MAAT_TOP - 70, salt ^ 31, true, s);
+        double h = 0;
+        for (Vent v : vents(x, z, salt)) h += volcano(x, z, v, s);
+        return h;
+    }
+
+    /**
+     * A volcano: centre, radius of its base, height above the plain, radius and depth of its summit crater, width of
+     * the sulphur rim, steepness, seed; {@code lava} keeps a lava lake in its crater (Maat Mons).
+     */
+    public record Vent(double x, double z, double r, double top, double crater, double depth, double sulfur, double steep, long seed, boolean lava) {}
+
+    /** Small cones in the plains: per 2,500-block cell maybe one, 50..90 radius, 18..35 high (reach 2.4 r: in the cell). */
+    static final double CONE_CELL = 2_500;
+
+    /**
+     * The volcanoes whose shapes reach the point: Maat Mons, one shield volcano per 15,000-block cell (none near Ishtar
+     * or Maat Mons) and the small cones. Also where {@code VenusVolcanoes} lets them erupt.
+     */
+    public static java.util.List<Vent> vents(int x, int z, long salt) {
+        java.util.List<Vent> out = new java.util.ArrayList<>();
+        out.add(new Vent(MAAT_X, MAAT_Z, MAAT_R, MAAT_TOP - 70, CALDERA_R, 18, 30, 1.6, salt ^ 31, true));
         int cx = (int) Math.floor(x / VOLCANO_CELL), cz = (int) Math.floor(z / VOLCANO_CELL);
         for (int i = cx - 1; i <= cx + 1; i++) {
             for (int k = cz - 1; k <= cz + 1; k++) {
@@ -121,15 +141,24 @@ public final class VenusTerrain {
                 double px = (i + 0.25 + 0.5 * unit(g = mix(g))) * VOLCANO_CELL, pz = (k + 0.25 + 0.5 * unit(g = mix(g))) * VOLCANO_CELL;
                 if (Math.hypot(px - MAAT_X, pz - MAAT_Z) < 9_000 || Math.hypot(px - ISHTAR_X, pz - ISHTAR_Z) < 9_000) continue;
                 double r = 1_000 + 400 * unit(g = mix(g)), top = 70 + 60 * unit(g = mix(g));
-                h += volcano(x, z, px, pz, r, top, g, false, s);
+                out.add(new Vent(px, pz, r, top, CALDERA_R, 18, 30, 1.6, g, false));
             }
         }
-        return h;
+        cx = (int) Math.floor(x / CONE_CELL);
+        cz = (int) Math.floor(z / CONE_CELL);
+        long g = hash(salt ^ 33, cx, cz);
+        if (unit(g) < 0.3 && Math.hypot(x - ISHTAR_X, (z - ISHTAR_Z) * ISHTAR_RX / ISHTAR_RZ) > 1.7 * ISHTAR_RX) {
+            double px = (cx + 0.1 + 0.8 * unit(g = mix(g))) * CONE_CELL, pz = (cz + 0.1 + 0.8 * unit(g = mix(g))) * CONE_CELL;
+            double r = 50 + 40 * unit(g = mix(g)), top = 18 + 17 * unit(g = mix(g));
+            out.add(new Vent(px, pz, r, top, 7 + 3 * unit(mix(g)), 0.4 * top, 6, 1.1, g, false));
+        }
+        return out;
     }
 
-    static double volcano(int x, int z, double px, double pz, double r, double top, long g, boolean lava, Spot s) {
-        double dx = x - px, dz = z - pz, d = Math.hypot(dx, dz);
+    static double volcano(int x, int z, Vent v, Spot s) {
+        double dx = x - v.x, dz = z - v.z, d = Math.hypot(dx, dz), r = v.r;
         if (d > 2.4 * r) return 0;
+        long g = v.seed;
         // lava tongues: an angular noise, its angle bent with distance and its edge frayed, so they wind and end in lobes
         double a = Math.atan2(dz, dx) + 0.35 * fbm(d / 500.0, 7, 2, g ^ 1);
         double tongue = fbm(3 * Math.cos(a) + 40, 3 * Math.sin(a) + 40, 3, g) + 0.18 * fbm(x / 110.0, z / 110.0, 2, g ^ 2) - 0.1;
@@ -141,17 +170,39 @@ public final class VenusTerrain {
             }
             return 0;
         }
-        double t = d / r, cone = top * Math.pow(1 - t, 1.6) * smooth(1, 0.9, t) + 2 * Math.max(0, tongue);
-        double rim = CALDERA_R * (1 + 0.15 * Math.sin(3 * a + g % 7));
+        double t = d / r, cone = v.top * Math.pow(1 - t, v.steep) * smooth(1, 0.9, t) + 2 * Math.max(0, tongue);
+        double rim = v.crater * (1 + 0.15 * Math.sin(3 * a + g % 7)), lip = Math.min(3, 0.15 * v.top) * Math.exp(-sq((d - rim) / 4));
         if (d < rim) {
-            double floor = top - 18;
-            s.claim(lava && d < 0.75 * rim ? LAVA : VOLCANO);
-            return Math.min(cone, floor) + 3 * Math.exp(-sq((d - rim) / 4));
+            s.claim(v.lava && d < 0.75 * rim ? LAVA : VOLCANO);
+            return Math.min(cone, v.top - v.depth) + lip;
         }
-        if (d < rim + 30) s.claim(SULFUR);
+        if (d < rim + v.sulfur) s.claim(SULFUR);
         else if (tongue > 0.25) s.claim(FLOWS);
         else s.claim(VOLCANO);
-        return cone + 3 * Math.exp(-sq((d - rim) / 4));
+        return cone + lip;
+    }
+
+    /**
+     * Acid geyser fields: per 1,200-block cell maybe one field of 4..8 vents within 35 blocks of its middle. Positions
+     * from the world seed (not the terrain salt), so the world-gen feature finds them without the density functions.
+     * Fills {@code out} with x, z pairs inside [x0, x1] × [z0, z1].
+     */
+    public static void geysers(int x0, int z0, int x1, int z1, long seed, java.util.List<int[]> out) {
+        double cell = 1_200;
+        for (int i = (int) Math.floor((x0 - 40) / cell); i <= (int) Math.floor((x1 + 40) / cell); i++) {
+            for (int k = (int) Math.floor((z0 - 40) / cell); k <= (int) Math.floor((z1 + 40) / cell); k++) {
+                long g = hash(seed ^ 0x6E7, i, k);
+                if (unit(g) >= 0.35) continue;
+                double fx = (i + 0.1 + 0.8 * unit(g = mix(g))) * cell, fz = (k + 0.1 + 0.8 * unit(g = mix(g))) * cell;
+                int n = 4 + (int) (5 * unit(g = mix(g)));
+                for (int j = 0; j < n; j++) {
+                    long q = hash(g, j, 1);
+                    double a = unit(q) * 2 * Math.PI, d = 35 * Math.sqrt(unit(mix(q)));
+                    int gx = (int) Math.floor(fx + d * Math.cos(a)), gz = (int) Math.floor(fz + d * Math.sin(a));
+                    if (gx >= x0 && gx <= x1 && gz >= z0 && gz <= z1) out.add(new int[] {gx, gz});
+                }
+            }
+        }
     }
 
     /**

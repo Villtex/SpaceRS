@@ -2483,6 +2483,12 @@ def venus():
             x = (k * 16 + off) % S
             b.rect(x, y0, x, y0 + 7, "2f2722")
     b.save("block/venus_bricks")
+    v = Tex()  # acid geyser vent, top: sulphur crust around a dark, wet throat
+    v.im = Image.open(OUT / "block/sulfur_crust.png").convert("RGBA")
+    v.rect(11, 11, 20, 20, "8c7a2a").rect(12, 10, 19, 21, "8c7a2a").rect(10, 12, 21, 19, "8c7a2a")
+    v.rect(13, 13, 18, 18, "3a3214").rect(14, 12, 17, 19, "3a3214").rect(12, 14, 19, 17, "3a3214")
+    v.rect(14, 14, 17, 17, "1c180a").px(13, 12, "efe07a").px(19, 16, "efe07a").px(15, 20, "b8d04a")
+    v.save("block/acid_vent_top")
     g = Tex(fill=None)  # tellurium: silvery-white brittle crystal chunk
     g.rect(10, 9, 21, 22, "8f939c").rect(8, 12, 23, 19, "8f939c").rect(11, 10, 17, 12, "e8eaef").rect(9, 13, 11, 16, "c9ccd4")
     g.rect(18, 16, 22, 18, "6c7079").rect(13, 20, 19, 21, "6c7079").px(12, 10, "ffffff").px(16, 15, "e8eaef")

@@ -172,6 +172,19 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - Töne erzeugen: `tools/sounds.py` (numpy-Bandpass, nahtlose Schleife, ffmpeg libvorbis). Im Container gibt es kein
   Audiogerät: nur Laden prüfen, Spektrum und Nahtstelle offline.
 
+## Ereignisse ohne Zustand (Venus-Ausbrüche, Teil 13m)
+
+- Wiederkehrende Ereignisse an festen Orten (Ausbrüche): aus `level.getGameTime()` + Seed des Orts rechnen (Zyklus,
+  ja/nein, Punkte), nichts speichern; nur Orte nahe Spielern bearbeiten (`LevelTickEvent.Post`, alle 20 Ticks). Das
+  Geländesalz zur Laufzeit: `VenusDensity.salt(level.getChunkSource().randomState())` (liest es aus dem kompilierten
+  Sampler). Prüfen: Zeitpunkt vorübergehend loggen, mit `tick sprint 36000` (≈ 2.900 Ticks/s) vorspulen.
+- Kleine Dinge an genauen Blöcken (Geysir-Schlote): Feature ohne Platzierung (`"placement": []`, einmal je Chunk) mit
+  Positionen aus dem Weltseed; Biome taugen dafür nicht (nur 4×4-Raster). Block startet sich per `randomTick`, wenn
+  `level.getBlockTicks().hasScheduledTick` nichts hat, danach geplante Ticks.
+- Fliegende Blöcke: `FallingBlockEntity.fall(level, pos, state)` an einer **Luft**-Stelle (ersetzt den Block dort),
+  dann `setDeltaMovement`, `setHurtsEntities`, `disableDrop`.
+- Testgegner für Schaden: nicht den Glutgräber (eingegraben = unverwundbar); `data get entity … Health` alle 15 s.
+
 ## Lebewesen, Weltgrenze
 
 - `world/LowGravity` setzt bei `EntityJoinLevelEvent` (Spawn, Login, Dimensionswechsel; Mobs werden beim Teleport neu

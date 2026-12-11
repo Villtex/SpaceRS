@@ -364,5 +364,8 @@
   "block.spacers.tellurium_ore": "Tellur-Erz",
   "block.spacers.sulfur_crust": "Schwefelkruste",
   "item.spacers.tellurium": "Tellur",
-  "item.spacers.sulfur": "Schwefel"
+  "item.spacers.sulfur": "Schwefel",
+  "block.spacers.acid_vent": "Säuregeysir-Schlot",
+  "death.attack.spacers.acid": "%1$s wurde von einem Säuregeysir zersetzt",
+  "death.attack.spacers.acid.player": "%1$s wurde im Kampf mit %2$s von einem Säuregeysir zersetzt"
 }

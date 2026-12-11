@@ -651,3 +651,8 @@ gebaut wird; korrigierbar.
   Block an der Oberfläche (keine Schicht wie Schnee) und gibt mit 30 % Tellur. Lava liegt als Oberflächenblock im
   Gipfelkrater des Maat Mons (bei 20.000/6.000) und manchmal am Ursprung eines Kanals. Wenige Höhlen: die flachen
   Merkur-Höhlen nur in Ebenen und Lavaströmen.
+- **11.12.2026 – Venus-Ausbrüche (Teil 13m):** Ausbrüche speichern nichts: Zyklus, Ausbruch ja/nein und Randpunkte
+  folgen aus Spielzeit und Vulkan-Seed; sie laufen nur bei Vulkanen im Umkreis von 400 Blöcken um einen Spieler. Nach
+  dem Ausbruch prüft der Server bis zum nächsten Zyklus, ob die Randquellen noch da sind, und lässt sie samt ihrer
+  fließenden Lava (höchstens 3.000 Blöcke je Quelle) erstarren. Lavabrocken sind fallende Magmablöcke, die beim
+  Aufprall liegen bleiben. Säuregeysire liegen nach dem Weltseed, nicht nach dem Geländesalz.

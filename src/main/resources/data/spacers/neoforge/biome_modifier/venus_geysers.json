@@ -1,0 +1,21 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:venus_coronae",
+    "spacers:venus_craters",
+    "spacers:venus_domes",
+    "spacers:venus_dunes",
+    "spacers:venus_flows",
+    "spacers:venus_frost",
+    "spacers:venus_highlands",
+    "spacers:venus_lava",
+    "spacers:venus_plains",
+    "spacers:venus_sulfur",
+    "spacers:venus_tesserae",
+    "spacers:venus_volcano"
+  ],
+  "features": [
+    "spacers:acid_geysers"
+  ],
+  "step": "top_layer_modification"
+}

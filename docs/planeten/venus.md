@@ -78,6 +78,17 @@ Quellen: [Geologie der Venus](https://Www.Wikipedia.org/wiki/Venusian_Geology),
 [Metallreif (Astronomy)](https://www.astronomy.com/science/weird-object-venus/),
 [Aktiver Vulkanismus (NASA)](https://ntrs.nasa.gov/api/citations/20250006679/downloads/ActiveVolcanismSummary_Revision2_Final.pdf).
 
+## Vulkanausbrüche und Säuregeysire (Wunsch des Nutzers, freigegeben 11.12.2026)
+
+- **Ausbrüche nur auf der Venus:** alle Schildvulkane und dazu **kleine Vulkankegel** in den Ebenen (je Zelle
+  2.500 × 2.500 vielleicht einer, Radius 50–90, 18–35 hoch, kleiner Gipfelkrater mit Schwefelrand) können ausbrechen,
+  jeder etwa alle zwei Stunden Spielzeit. Ablauf: 30 s Rauch und Grollen als Warnung, dann 90 s quillt Lava an Stellen
+  des Kraterrands und läuft die Flanken hinunter, glühende Lavabrocken fliegen aus dem Krater und verletzen, wen sie
+  treffen; danach erstarrt die neue Lava zu Venusbasalt (der Lavasee im Maat Mons bleibt).
+- **Säuregeysire:** kleine Felder (4–8 Schlote in 35 Blöcken, je Zelle 1.200 × 1.200 mit 35 % Chance) überall auf der
+  Venus. Ein Schlot zischt 1,5 s, dann steigt 2 s eine gelbe Säurefontäne 8 Blöcke hoch, alle 20–60 s; wer drinsteht,
+  nimmt zweimal 4 Schaden, seine Rüstung nutzt sich ab. Schlot und Ring aus Schwefelkruste liefern Schwefel.
+
 ## Regeln der Dimension
 
 - **Wie im Nether:** Wasser verdampft beim Ausgießen, Lava fließt schnell und weit (Vanilla `ultrawarm`).

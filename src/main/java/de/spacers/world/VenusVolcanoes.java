@@ -1,0 +1,142 @@
+package de.spacers.world;
+
+import static de.spacers.world.MarsTerrain.hash;
+import static de.spacers.world.MarsTerrain.unit;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+
+import de.spacers.Content;
+import de.spacers.SpaceRS;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+/**
+ * Eruptions of the Venus volcanoes (docs/planeten/venus.md, Entscheidung 4B). Nothing is stored: from the game time
+ * each vent of {@link VenusTerrain#vents} knows its cycle and whether it erupts in it. An eruption: 30 s of smoke and
+ * rumbling, then 90 s in which lava wells up at points on the crater rim and runs down the flanks while glowing
+ * magma bombs fly; afterwards the new lava solidifies into Venus basalt. Only vents near a player act.
+ */
+public final class VenusVolcanoes {
+    static final ResourceKey<Level> VENUS = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "venus"));
+    /** Cycle length, share of cycles with an eruption (every ≈ 2 h per volcano), phase ends in ticks. */
+    static final long CYCLE = 36_000, WARN = 600, END = 2_400;
+    static final double CHANCE = 0.25;
+    static final int RANGE = 400, MAX_SOLID = 3_000;
+
+    private VenusVolcanoes() {}
+
+    /** Where in its cycle a vent is at {@code time}, and whether that cycle erupts: {tick in cycle, 1 = erupts}. */
+    static long[] phase(VenusTerrain.Vent v, long time) {
+        long t = time + (long) (unit(v.seed()) * CYCLE), cycle = Math.floorDiv(t, CYCLE);
+        return new long[] {Math.floorMod(t, CYCLE), unit(hash(v.seed(), cycle, 5)) < CHANCE ? 1 : 0, cycle};
+    }
+
+    /** Lava sources per eruption: one more spill point on the rim every {@code (END − WARN) / count} ticks. */
+    static int spills(VenusTerrain.Vent v) {
+        return v.r() > 500 ? 6 : 3;
+    }
+
+    static BlockPos spill(ServerLevel level, VenusTerrain.Vent v, long cycle, int k) {
+        double a = unit(hash(v.seed(), cycle, 100 + k)) * 2 * Math.PI, d = v.crater() * 1.2 + 2;
+        int x = (int) Math.floor(v.x() + d * Math.cos(a)), z = (int) Math.floor(v.z() + d * Math.sin(a));
+        return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+    }
+
+    public static void tick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != VENUS || level.getGameTime() % 20 != 0) return;
+        long salt = VenusDensity.salt(level.getChunkSource().randomState());
+        Set<VenusTerrain.Vent> near = new HashSet<>();
+        for (ServerPlayer p : level.players()) {
+            for (VenusTerrain.Vent v : VenusTerrain.vents(p.getBlockX(), p.getBlockZ(), salt)) {
+                if (Math.hypot(v.x() - p.getX(), v.z() - p.getZ()) < v.r() + RANGE) near.add(v);
+            }
+        }
+        for (VenusTerrain.Vent v : near) act(level, v, level.getGameTime());
+    }
+
+    static void act(ServerLevel level, VenusTerrain.Vent v, long time) {
+        long[] ph = phase(v, time);
+        long t = ph[0], cycle = ph[2];
+        BlockPos centre = new BlockPos((int) Math.floor(v.x()), 0, (int) Math.floor(v.z()));
+        if (!level.isLoaded(centre)) return;
+        centre = centre.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, centre.getX(), centre.getZ()));
+        int n = spills(v);
+        if (t >= END) {
+            // after the eruption, checked until the next cycle: wherever a spill source is still there, it and its flow turn to basalt
+            if (ph[1] == 1) for (int k = 0; k < n; k++) solidify(level, spill(level, v, cycle, k));
+            return;
+        }
+        if (ph[1] == 0) return;
+        Vec3 c = Vec3.atBottomCenterOf(centre);
+        if (t < WARN) {
+            level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, c.x, c.y + 2, c.z, 8, v.crater() / 3, 1, v.crater() / 3, 0.01);
+            if (t % 100 == 0) level.playSound(null, centre, SoundEvents.AMBIENT_BASALT_DELTAS_MOOD.value(), SoundSource.BLOCKS, 8, 0.5f);
+            return;
+        }
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 3, c.z, 20, v.crater() / 3, 2, v.crater() / 3, 0.05);
+        level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 1, c.z, 15, v.crater() / 4, 0.5, v.crater() / 4, 0);
+        if (t % 60 == 0) level.playSound(null, centre, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 8, 0.5f);
+        long step = (END - WARN) / n;
+        int k = (int) ((t - WARN) / step);
+        if ((t - WARN) % step < 20) {
+            BlockPos at = spill(level, v, cycle, k);
+            if (level.isLoaded(at)) level.setBlock(at, Blocks.LAVA.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (int i = 0; i < 2; i++) bomb(level, c.add(0, 3, 0));
+    }
+
+    /** A glowing magma bomb: a burning falling magma block thrown out of the crater; it hurts whom it hits. */
+    static void bomb(ServerLevel level, Vec3 from) {
+        BlockPos at = BlockPos.containing(from);
+        if (!level.getBlockState(at).isAir()) return; // fall() replaces the block it starts in
+        FallingBlockEntity rock = FallingBlockEntity.fall(level, at, Blocks.MAGMA_BLOCK.defaultBlockState());
+        var r = level.getRandom();
+        rock.setDeltaMovement((r.nextDouble() - 0.5) * 1.4, 0.9 + r.nextDouble() * 0.8, (r.nextDouble() - 0.5) * 1.4);
+        rock.setHurtsEntities(2, 20);
+        rock.disableDrop();
+        rock.setRemainingFireTicks(2_000);
+    }
+
+    /** The spill source at {@code from} and the flowing lava running from it turn into Venus basalt; a lava lake stays. */
+    static void solidify(ServerLevel level, BlockPos top) {
+        if (!level.isLoaded(top)) return;
+        BlockPos from = null;
+        for (int dy = 0; dy >= -2 && from == null; dy--) {
+            FluidState f = level.getFluidState(top.above(dy));
+            if (f.is(FluidTags.LAVA) && f.isSource()) from = top.above(dy); // the heightmap now stands on the lava itself
+        }
+        if (from == null) return;
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+        todo.add(from);
+        seen.add(from);
+        while (!todo.isEmpty() && seen.size() < MAX_SOLID) {
+            BlockPos at = todo.poll();
+            level.setBlock(at, Content.VENUS_BASALT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            for (Direction d : Direction.values()) {
+                BlockPos next = at.relative(d);
+                FluidState f = level.isLoaded(next) ? level.getFluidState(next) : null;
+                if (f != null && f.is(FluidTags.LAVA) && !f.isSource() && seen.add(next)) todo.add(next);
+            }
+        }
+    }
+}

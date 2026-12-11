@@ -265,6 +265,8 @@ public final class Content {
             p -> new DropExperienceBlock(UniformInt.of(1, 3), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).mapColor(MapColor.METAL));
     public static final DeferredBlock<DropExperienceBlock> SULFUR_CRUST = BLOCKS.registerBlock("sulfur_crust",
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.0f).mapColor(MapColor.COLOR_YELLOW));
+    public static final DeferredBlock<de.spacers.world.AcidVentBlock> ACID_VENT = BLOCKS.registerBlock("acid_vent", de.spacers.world.AcidVentBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.5f).mapColor(MapColor.COLOR_YELLOW));
     public static final DeferredItem<Item> TELLURIUM = ITEMS.registerSimpleItem("tellurium");
     public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
@@ -505,6 +507,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(METAL_FROST);
         ITEMS.registerSimpleBlockItem(TELLURIUM_ORE);
         ITEMS.registerSimpleBlockItem(SULFUR_CRUST);
+        ITEMS.registerSimpleBlockItem(ACID_VENT);
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -660,6 +663,7 @@ public final class Content {
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);
+        FEATURE_TYPES.register("acid_geysers", () -> de.spacers.world.AcidGeyserFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);

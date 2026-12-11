@@ -364,5 +364,8 @@
   "block.spacers.tellurium_ore": "Tellurium Ore",
   "block.spacers.sulfur_crust": "Sulfur Crust",
   "item.spacers.tellurium": "Tellurium",
-  "item.spacers.sulfur": "Sulfur"
+  "item.spacers.sulfur": "Sulfur",
+  "block.spacers.acid_vent": "Acid Geyser Vent",
+  "death.attack.spacers.acid": "%1$s was dissolved by an acid geyser",
+  "death.attack.spacers.acid.player": "%1$s was dissolved by an acid geyser while fighting %2$s"
 }
