@@ -716,3 +716,9 @@ gebaut wird; korrigierbar.
   Phobos/Deimos und Merkur). Nicht in Höhlen (Nutzer): dort, auch in den Mars-Höhlen, nur im Dunkeln. Vanillas Lichtsperre über `getWalkTargetValue` gilt für natürliche Spawns von `DungeonMob` und
   den eigenen Spinnen nicht mehr; Spawner in Dungeons bleiben an Vanillas Licht gebunden. Merkur gemessen nach
   `tick sprint 2000`: Mittag 4 Gräber, 5 Schreiter; Mitternacht 46 und 24.
+- **11.12.2026 – Venus-Kreaturen 13p, Umsetzung:** Säureläufer entstehen mit den Geysiren (`AcidGeyserFeature`, 1–2
+  je Schlot, dauerhaft, sonst wären die Schlote nach der ersten Despawn-Prüfung leer) und sind gegen den Säureschaden
+  fest. Die Rissbrut spawnt nicht über Vanilla, sondern als Schwarm um Spieler auf einer Kuppel (`VenusMob.tickBrood`,
+  alle 2 s mit 1 : 4, wenn keine in 24 Blöcken ist); „Flächenschaden räumt ab“ als vierfacher Schaden durch
+  Spielertreffer (der Schwertschwung macht 1 Schaden, mit derselben Schadensquelle). Der Reiffresser ist eine
+  Unterart des Graphitfressers (gemeinsame Fress- und Zorn-Logik), Geschosse über `ProjectileDeflection.REVERSE`.

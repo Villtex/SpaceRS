@@ -111,6 +111,9 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.GLOW_RAY.get(), ctx -> new LivelyRenderer<>(ctx, Content.GLOW_RAY.get(), "head", "body", false));
             e.registerEntityRenderer(Content.LAVA_SLINGER.get(), SlingerRenderer::new);
             e.registerEntityRenderer(Content.CREVICE_LURKER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CREVICE_LURKER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.ACID_RUNNER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ACID_RUNNER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.RIFT_BROOD.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIFT_BROOD.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.FROST_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_EATER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.ASH_CLUMP.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.2f, true));
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));

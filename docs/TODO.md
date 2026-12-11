@@ -441,4 +441,15 @@ Nach Thema; erledigte Punkte löschen.
 
 - Nicht geprüft: Wolkenqualle an der Leine auf einem Schiff, Lavaschlinger beim Vulkanausbruch
   (`VenusVolcanoes` → `Slinger.comeWithLava`), Kämpfe im Überleben ohne Resistenz, Ton.
-- 13p (Säureläufer, Rissbrut, Reiffresser) und 13q (Cleopatra-Wächter) folgen.
+- 13q (Cleopatra-Wächter) folgt.
+
+## Venus-Kreaturen (Teil 13p)
+
+- Rissbrut: Wer auf einer Kuppel bleibt und jeden Schwarm erlegt, bekommt etwa alle 8 s einen neuen (Feuerstein und
+  Kieselgestein ohne Ende). Falls das stört: Abklingzeit je Spieler.
+- Reiffresser: Panzer wächst wie beim Graphitfresser bis Stufe 3 (+6 Rüstung), daher höchstens 1 + 3 Tellur; ohne
+  sichtbare Stufen am Modell (fester Kristallkamm).
+- Nicht geprüft: Pfeil eines echten Spielers gegen den Reiffresser (nur beschworener Pfeil), Ätzbiss gegen die Rüstung
+  eines echten Spielers (nur Zombie), Zorn beim Abbau von Metallreif durch einen Spieler, Ton.
+- Auf der Venus liefert `ServerLevel.getHeightmapPos` an der Oberfläche y ≈ −61 (Höhenkarten der Venus-Chunks unbrauchbar);
+  `tickBrood` sucht den Boden deshalb selbst. Ursache im Generator nicht untersucht.

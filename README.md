@@ -57,6 +57,7 @@ Teil 13m, Venus-Vulkane: Schildvulkane und kleine Kegel brechen aus (Warnung mit
 Teil 13m, Venus-Wolken: dichte gelbe Wolkenschicht zwischen y 400 und 750 (Sicht 16 Blöcke) mit Blitzen und Donner, darüber heller Dunst, vom Boden aus ferne Blitze ([Bild](docs/bilder/teil13m-venus-wolken-blitz.png)).
 Teil 13n, Tellur und Schwefel: Hochleistungs-Solarpanel aus Solarpanel und Tellur (doppelte Leistung), Schießpulver aus Schwefel und Kohle, Schwefelsäure aus Schwefel, Wassereimer und Glasflasche (noch ohne Nutzen).
 Teil 13o, Venus-Kreaturen (erste vier): Wolkenqualle (gibt Schwefelsäure), Glutrochen, Lavaschlinger, Spaltenlauerer.
+Teil 13p, Venus-Kreaturen (letzte drei): Säureläufer an den Säuregeysiren (Biss zerfrisst Rüstung, heilt am Schlot), Rissbrut (Schwarm von 8–12 auf den Pfannkuchenkuppeln, ein Schwertschwung räumt ab), Reiffresser auf den Maxwell Montes (frisst Metallreif und Tellur-Erz, Geschosse prallen ab) ([Bild](docs/bilder/teil13p-venus-kreaturen.png), [Schwarm](docs/bilder/teil13p-rissbrut-schwarm.png)).
 Teil 13f, Leuchtfalter: Auf Phobos und Deimos gleitet der friedliche Leuchtfalter (`spacers:glow_moth`) tags und
 nachts über den Boden und umkreist nachts Lichtquellen. Kohle füttert und vermehrt ihn, mit einer Glasflasche gibt er
 Glowstone-Staub (Flasche bleibt), danach glimmen seine Flügel 5 Minuten nur schwach

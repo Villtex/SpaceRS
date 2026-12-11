@@ -377,5 +377,11 @@
   "entity.spacers.lava_slinger": "Lava Slinger",
   "item.spacers.lava_slinger_spawn_egg": "Lava Slinger Spawn Egg",
   "entity.spacers.crevice_lurker": "Crevice Lurker",
-  "item.spacers.crevice_lurker_spawn_egg": "Crevice Lurker Spawn Egg"
+  "item.spacers.crevice_lurker_spawn_egg": "Crevice Lurker Spawn Egg",
+  "entity.spacers.acid_runner": "Acid Runner",
+  "item.spacers.acid_runner_spawn_egg": "Acid Runner Spawn Egg",
+  "entity.spacers.rift_brood": "Rift Brood",
+  "item.spacers.rift_brood_spawn_egg": "Rift Brood Spawn Egg",
+  "entity.spacers.frost_eater": "Frost Eater",
+  "item.spacers.frost_eater_spawn_egg": "Frost Eater Spawn Egg"
 }

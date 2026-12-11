@@ -1392,6 +1392,134 @@ MOB_ANIMS["crevice_lurker"] = {
                           **{b: {"scale": lambda t: [0.001] * 3} for b in ("head", "tail", *(f"leg_{s}{i}" for s in "lr" for i in range(3)))}}, n=4),
 }
 
+# Venus life, second part (Teil 13p): acid runner (acid geysers), rift brood (pancake domes), frost eater (Maxwell Montes).
+VENUS_MOBS += ("acid_runner", "rift_brood", "frost_eater")
+_AY, _AD = ("c9a93a", "ecd468", "7d6620"), ("3a3218", "5a4c28", "1e190c")
+ACID, ACID_HI = "c8f05a", "f4ffc0"
+_BS, _BD = ("c4b08c", "e0d0b0", "8a7858"), ("4a3a2a", "6a5640", "2a2018")
+_FS, _FD, _FC = ("a3b4d0", "e8f0ff", "5e6c88"), ("3c4252", "58607a", "20242e"), ("dbe6f7", "ffffff", "8394b3")
+FROST_GLOW = "9fe8ff"
+
+
+def _strut(a, b, w, z, cols, detail=None):
+    """A thin limb from point a to point b (x, y in pixels) at depth z: one cube rotated about its centre."""
+    (x0, y0), (x1, y1) = a, b
+    n = math.hypot(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    ang = math.degrees(math.atan2(x1 - x0, y1 - y0))  # lean of the limb from straight up, about z
+    return ([cx - w / 2, cy - n / 2, z - w / 2], [w, n, w], cols, detail, [0, 0, ang])
+
+
+# Acid runner: a small yellow-spotted body slung between six long legs whose knees rise high above it; a swollen
+# abdomen full of glowing acid sacs, green eyes, fangs that drip.
+MOBS["acid_runner"] = {
+    "body": ([0, 15, 0], None, [([-3.5, 13, -4], [7, 4, 8], _AY, "acid_spots"),
+                                ([-2, 17, -3], [4, 1, 6], _AD, None)]),
+    "abdomen": ([0, 15, 4], "body", [([-4.5, 13, 4], [9, 6, 9], _AY, "acid_glands"),
+                                     ([-2, 14, 13], [4, 3, 2], _AD, "acid_fang")], [18, 0, 0]),
+    "head": ([0, 15, -4], "body", [([-3, 12.5, -8.5], [6, 4.5, 4.5], _AD, "acid_eyes")]),
+    **{f"mand_{n}": ([sx * 1.5, 12.5, -8.5], "head", [([sx * 1.5 - 0.5, 10, -9.5], [1, 3, 1], _AD, "acid_fang", [20, 0, sx * 10])])
+       for n, sx in (("l", 1), ("r", -1))},
+    # legs: hip at the side of the body, knee high above, a long shin down to the foot well outside
+    **{f"leg_{side}{i}": ([s * 3.5, 15, z], "body",
+                          [_strut((s * 3.5, 15), (s * 10, 24), 1, z, _AD),
+                           ([s * 10 - 0.75, 23.25, z - 0.75], [1.5, 1.5, 1.5], _AY, None),
+                           _strut((s * 10, 24), (s * 13.5, 0), 1, z, _AD)],
+                          [0, s * yaw, 0])
+       for side, s in (("l", 1), ("r", -1)) for i, (z, yaw) in enumerate(((-3, 35), (0, 0), (3, -35)))},
+}
+# Rift brood: a pale little crawler of dome silica, dark rifts across its back that glow from within; two antennae.
+MOBS["rift_brood"] = {
+    "body": ([0, 2.5, 0], None, [([-3, 1.5, -2], [6, 3, 5], _BS, "cracks"), ([-2, 4.5, -1.5], [4, 1, 4], _BS, "cracks"),
+                                 ([-2.5, 1, -2], [5, 0.5, 5], _BD, "embers")]),
+    "seg": ([0, 2.5, 3], "body", [([-2.5, 1.5, 3], [5, 2.5, 3], _BS, "cracks"), ([-1.5, 4, 3.5], [3, 0.75, 2], _BS, None)]),
+    "tail": ([0, 2.5, 6], "seg", [([-1.5, 1.5, 6], [3, 2, 2], _BS, None),
+                                  ([-1.5, 2, 8], [1, 1, 2], _BD, None, [0, -20, 0]), ([0.5, 2, 8], [1, 1, 2], _BD, None, [0, 20, 0])]),
+    "head": ([0, 2.5, -2], "body", [([-2, 1, -4.5], [4, 2.5, 2.5], _BD, "brood_eyes")]),
+    **{f"ant_{n}": ([sx, 3.5, -4.5], "head", [([sx - 0.25, 3.25, -8], [0.5, 0.5, 3.5], _BD, None)], [-30, sx * 20, 0])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"leg_{side}{i}": ([s * 2.5, 2, z], "body",
+                          [([2.5 if s > 0 else -5.5, 2, z - 0.5], [3, 0.75, 1], _BD, None),
+                           ([5 if s > 0 else -5.75, 0, z - 0.375], [0.75, 2.5, 0.75], _BD, None)],
+                          [0, s * yaw, 0])
+       for side, s in (("l", 1), ("r", -1)) for i, (z, yaw) in enumerate(((-1, 25), (1, 0), (3, -25)))},
+}
+# Frost eater: a fat worm of mirror-bright metal frost plates, crystals on its back, a round maw ringed by four jaws
+# with a cold glow deep inside; the segments trail one after the other.
+MOBS["frost_eater"] = {
+    "body": ([0, 4, 0], None, [([-4, 0.5, -5], [8, 8, 9], _FS, "mirror"),
+                               ([-4.5, 0, -5.5], [9, 9, 1.5], _FD, None),                           # collar behind the head
+                               ([-1, 8, -3], [2.5, 5, 2.5], _FC, "frost_crystal", [-25, 0, 18]),     # crest of frost crystals
+                               ([0.5, 8, 0], [2, 4, 2], _FC, "frost_crystal", [-12, 0, -22]),
+                               *[([sx * 4 - (1 if sx > 0 else 0), -0.5, z], [1, 2, 1.5], _FD, None) for sx in (1, -1) for z in (-3, 1)]]),
+    "head": ([0, 4.5, -5], "body", [([-5, 0, -11], [10, 9.5, 6], _FS, "mirror"),
+                                    ([-5.5, 8, -10], [11, 2, 4], _FD, None),                          # brow plate
+                                    ([-3.5, 1.25, -11.25], [7, 7, 0.5], _FD, "frost_maw")], [-8, 0, 0]),
+    "jaw_n": ([0, 8, -11], "head", [([-2.5, 7.5, -14.5], [5, 1, 3.5], _FD, "fang")]),
+    "jaw_s": ([0, 1.5, -11], "head", [([-2.5, 1, -14.5], [5, 1, 3.5], _FD, "fang")]),
+    "jaw_e": ([3.5, 4.75, -11], "head", [([3, 2.25, -14.5], [1, 5, 3.5], _FD, "fang")]),
+    "jaw_w": ([-3.5, 4.75, -11], "head", [([-4, 2.25, -14.5], [1, 5, 3.5], _FD, "fang")]),
+    "seg1": ([0, 4, 4], "body", [([-3.5, 0.5, 4], [7, 7, 6], _FS, "mirror"),
+                                 ([-4, 0, 3.5], [8, 8, 1], _FD, None),
+                                 ([-0.75, 7, 5], [2, 4, 2], _FC, "frost_crystal", [20, 0, 12]),
+                                 *[([sx * 3.5 - (1 if sx > 0 else 0), -0.5, 7], [1, 2, 1.5], _FD, None) for sx in (1, -1)]]),
+    "seg2": ([0, 3.5, 10], "seg1", [([-3, 0.5, 10], [6, 6, 5], _FS, "mirror"),
+                                    ([-3.5, 0, 9.5], [7, 7, 1], _FD, None),
+                                    ([-0.5, 6, 11], [1.5, 3, 1.5], _FC, "frost_crystal", [25, 0, -15])]),
+    "seg3": ([0, 3, 15], "seg2", [([-2, 0.5, 15], [4, 4.5, 5], _FS, "mirror"),
+                                  ([-2.5, 0, 14.5], [5, 5.5, 1], _FD, None)]),
+    "seg4": ([0, 2, 20], "seg3", [([-1, 0.5, 20], [2, 3, 3], _FS, "mirror"), ([-0.5, 1, 23], [1, 2, 2], _FC, "frost_crystal")]),
+}
+MOB_ANIMS["acid_runner"] = {
+    # bobs on its springy legs; the acid sacs swell and glow, the fangs work, a front leg tests the ground
+    "misc.idle": _anim(5.0, {
+        "body": {"position": lambda t: [0, -0.6 * _b(t, 2.5), 0]},
+        "abdomen": {"scale": lambda t: [1 + 0.06 * _b(t, 2.5, 0.1), 1 + 0.08 * _b(t, 2.5, 0.1), 1 + 0.04 * _b(t, 2.5, 0.1)],
+                    "rotation": lambda t: [3 * _s(t, 2.5, 0.2), 0, 0]},
+        "head": {"rotation": lambda t: [0, 0, 12 * _bump(t, 3.8, 0.5)]},
+        "mand_l": {"rotation": lambda t: [10 * _s(t, 0.5) * _bump(t, 1.5, 0.6), 0, 0]},
+        "mand_r": {"rotation": lambda t: [10 * _s(t, 0.5, 0.5) * _bump(t, 1.5, 0.6), 0, 0]},
+        "leg_l0": {"rotation": lambda t: [0, 35, 18 * _bump(t, 2.8, 0.25) + 18 * _bump(t, 3.3, 0.2)]},
+    }, n=40),
+    "move.walk": _anim(0.36, {**_tripod(0.36, "leg_", 30, 20),
+                              "body": {"position": lambda t: [0, 0.8 * _b(t, 0.18), 0], "rotation": lambda t: [0, 3 * _s(t, 0.36), 0]},
+                              "abdomen": {"rotation": lambda t: [4 * _s(t, 0.18, 0.3), 5 * _s(t, 0.36, 0.2), 0]}}),
+}
+MOB_ANIMS["rift_brood"] = {
+    "misc.idle": _anim(3.0, {
+        "seg": {"rotation": lambda t: [0, 6 * _s(t, 3.0, 0.1), 0]},
+        "tail": {"rotation": lambda t: [0, 10 * _s(t, 3.0, 0.25), 0]},
+        "ant_l": {"rotation": lambda t: [-30 + 8 * _s(t, 1.0) - 20 * _bump(t, 1.8, 0.15), 20, 0]},
+        "ant_r": {"rotation": lambda t: [-30 + 8 * _s(t, 1.0, 0.3) - 20 * _bump(t, 2.1, 0.15), -20, 0]},
+        "body": {"scale": lambda t: [1, 1 + 0.05 * _b(t, 1.5), 1]},
+    }, n=32),
+    "move.walk": _anim(0.24, {**_tripod(0.24, "leg_", 28, 18),
+                              "seg": {"rotation": lambda t: [0, 8 * _s(t, 0.24, 0.15), 0]},
+                              "tail": {"rotation": lambda t: [0, 12 * _s(t, 0.24, 0.3), 0]},
+                              "ant_l": {"rotation": lambda t: [-30 + 12 * _s(t, 0.12), 20, 0]},
+                              "ant_r": {"rotation": lambda t: [-30 + 12 * _s(t, 0.12, 0.4), -20, 0]}}),
+}
+_maw = lambda t: 6 + 6 * _s(t, 2.5) + 30 * _bump(t, 3.9, 0.4)  # the jaws breathe; now and then a wide gape
+_sway = lambda length, amp, ph0=0: {f"seg{i}": {"rotation": lambda t, i=i: [0, amp * (1 + 0.3 * i) * _s(t, length, ph0 + 0.12 * i), 0]}
+                                    for i in range(1, 5)}
+MOB_ANIMS["frost_eater"] = {
+    "misc.idle": _anim(5.0, {
+        **_sway(5.0, 6),
+        "body": {"scale": lambda t: [1 + 0.03 * _b(t, 2.5), 1 + 0.05 * _b(t, 2.5), 1]},
+        "head": {"rotation": lambda t: [-12 * _bump(t, 3.9, 0.5), 0, 10 * _bump(t, 1.4, 0.5)]},
+        "jaw_n": {"rotation": lambda t: [-_maw(t), 0, 0]}, "jaw_s": {"rotation": lambda t: [_maw(t), 0, 0]},
+        "jaw_e": {"rotation": lambda t: [0, -_maw(t), 0]}, "jaw_w": {"rotation": lambda t: [0, _maw(t), 0]},
+    }, n=40),
+    # crawls in waves: the body heaves, each segment swings later than the one before
+    "move.walk": _anim(1.0, {
+        **_sway(1.0, 12),
+        "body": {"position": lambda t: [0, 0.8 * _b(t, 0.5), 0], "rotation": lambda t: [0, 6 * _s(t, 1.0, -0.12), 0]},
+        "head": {"rotation": lambda t: [3 * _s(t, 0.5, 0.2), -4 * _s(t, 1.0, -0.2), 0]},
+        "jaw_n": {"rotation": lambda t: [-8, 0, 0]}, "jaw_s": {"rotation": lambda t: [8, 0, 0]},
+        "jaw_e": {"rotation": lambda t: [0, -8, 0]}, "jaw_w": {"rotation": lambda t: [0, 8, 0]},
+    }, n=24),
+}
+
 # magma chamber colossus (Teil 13c): a hunched golem of Mars rock, glowing cracks, a magma heart in the chest
 COL, COL_HI, COL_LO = "6a3a2a", "8e5640", "40201a"
 CBAS, CBAS_HI, CBAS_LO = "3c2b27", "57413a", "241815"
@@ -1422,7 +1550,7 @@ MOBS["colossus"] = {
         ([m(-13, 12), 0, -8], [12, 14, 13], _D, "cracks")])               # shin and foot
        for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
 }
-MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3), "glow_moth": (2, 0.3), "cloud_jelly": (3, 1), "glow_ray": (3, 0.3)}
+MOB_BOUNDS = {"core": (9, 2.5), "colossus": (8, 3), "glow_moth": (2, 0.3), "cloud_jelly": (3, 1), "glow_ray": (3, 0.3), "acid_runner": (3, 0.7)}
 
 
 MOB_ANIMS["colossus"] = {
@@ -2331,7 +2459,7 @@ def mobs():
                 x0, y0, x1, y1 = f["front"]
                 for y in range(y0, y1 + 1):
                     for x in range(x0, x1 + 1):
-                        glow(x, y, MAGMA_HI if (x + y) % 2 else MAGMA)
+                        glow(x, y, (FROST_GLOW if (x + y) % 2 else "ffffff") if name == "frost_eater" else MAGMA_HI if (x + y) % 2 else MAGMA)
             elif detail == "toad_eye":  # glowing amber dome, a black vertical slit
                 for fn, (x0, y0, x1, y1) in f.items():
                     if fn == "bottom":
@@ -2347,6 +2475,62 @@ def mobs():
                 for x0, y0, x1, y1 in sides:
                     for x in range(x0, x1 + 1, 2):
                         t.px(x, y1, "f0e6d2").px(x, y1 - 1, "f0e6d2")
+            elif detail in ("acid_spots", "acid_glands"):  # yellow hide with dark blotches; the sacs glow acid green
+                for x0, y0, x1, y1 in sides + [f["top"]]:
+                    for _ in range(max(2, (x1 - x0 + 1) * (y1 - y0 + 1) // 18)):
+                        px, py = rnd.randint(x0, max(x0, x1 - 1)), rnd.randint(y0, max(y0, y1 - 1))
+                        if detail == "acid_glands" and rnd.random() < 0.6:
+                            glow(px, py, ACID if rnd.random() < 0.7 else ACID_HI)
+                            glow(min(x1, px + 1), py, ACID)
+                        else:
+                            t.px(px, py, lo).px(min(x1, px + 1), py, lo).px(px, min(y1, py + 1), _mix(lo, base, 0.4))
+            elif detail == "acid_eyes":  # a cluster of green eyes over a dark mouth
+                x0, y0, x1, y1 = f["front"]
+                cx = (x0 + x1) // 2
+                for ex, ey, big in ((cx - 3, y0 + 2, True), (cx + 2, y0 + 2, True), (cx - 4, y0 + 5, False), (cx + 4, y0 + 5, False)):
+                    for dx in range(2 if big else 1):
+                        for dy in range(2 if big else 1):
+                            glow(ex + dx, ey + dy, ACID)
+                    glow(ex, ey, ACID_HI)
+                t.rect(cx - 2, y1 - 2, cx + 2, y1 - 1, "120e06")
+            elif detail == "acid_fang":  # dark horn with a drop of glowing acid at the tip
+                for fn, (x0, y0, x1, y1) in f.items():
+                    if fn not in ("top", "bottom"):
+                        glow(x0, y1, ACID)
+                        glow(x1, y1, ACID_HI)
+            elif detail == "brood_eyes":
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0 + 1, x1 - 2):
+                    glow(ex, y0 + 1, AMBER)
+                    glow(ex + 1, y0 + 1, "ffe2a0")
+            elif detail == "mirror":  # polished metal frost: a bright diagonal sheen, pale glints, dark seam at the ring's end
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            d_ = (x - x0 + y - y0) % 9
+                            if d_ in (0, 1):
+                                t.px(x, y, _mix(hi, "ffffff", 0.5) if d_ == 0 else hi)
+                            if (x * 7 + y * 5) % 29 == 0:
+                                glow(x, y, "ffffff")
+                    if fn not in ("top", "bottom"):
+                        t.rect(x0, y1, x1, y1, "20242e")
+            elif detail == "frost_crystal":
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, "ffffff" if (x + y) % 3 == 0 else FROST_GLOW if (x - y) % 2 else base)
+            elif detail == "frost_maw":  # round throat: teeth around a dark hole with a cold glow inside
+                x0, y0, x1, y1 = f["front"]
+                cx, cy, rr = (x0 + x1) / 2, (y0 + y1) / 2, min(x1 - x0, y1 - y0) / 2
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        d_ = math.hypot(x - cx, y - cy) / rr
+                        if d_ < 0.45:
+                            glow(x, y, FROST_GLOW if d_ < 0.25 else "4aa8c8")
+                        elif d_ < 0.8:
+                            t.px(x, y, "0c0e14")
+                        elif (x + y) % 2 == 0:
+                            t.px(x, y, "eef4ff")
             elif detail in ("cracks", "magma_face", "magma_mouth", "magma_heart"):
                 def crack(x0, y0, x1, y1, n):
                     """A glowing fissure: wanders mostly downwards, dark lips beside the hot core."""
@@ -2522,7 +2706,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "boulder_roller": (PRK, PRK_HI, PRK_LO, MAGMA), "dust_hopper": (HOP, HOP_HI, HOP_LO, HOP_EYE),
         "glow_burrower": (*_GS, MAGMA), "cliff_strider": (*_SS, _SH[0]), "ash_spitter": (*_AA, MAGMA),
         "graphite_eater": (*_EG, EATER_EYE), "hollow_snail": (*_SC, _SB[0]),
-        "cloud_jelly": (*_JB, JELLY_GLOW), "glow_ray": (*_RB, MAGMA), "lava_slinger": (*_LB, MAGMA), "crevice_lurker": (*_KS, MAGMA_LO)}
+        "cloud_jelly": (*_JB, JELLY_GLOW), "glow_ray": (*_RB, MAGMA), "lava_slinger": (*_LB, MAGMA), "crevice_lurker": (*_KS, MAGMA_LO),
+        "acid_runner": (*_AY, ACID), "rift_brood": (*_BS, AMBER), "frost_eater": (*_FS, FROST_GLOW)}
 
 
 def eggs():

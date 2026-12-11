@@ -377,5 +377,11 @@
   "entity.spacers.lava_slinger": "Lavaschlinger",
   "item.spacers.lava_slinger_spawn_egg": "Lavaschlinger-Spawn-Ei",
   "entity.spacers.crevice_lurker": "Spaltenlauerer",
-  "item.spacers.crevice_lurker_spawn_egg": "Spaltenlauerer-Spawn-Ei"
+  "item.spacers.crevice_lurker_spawn_egg": "Spaltenlauerer-Spawn-Ei",
+  "entity.spacers.acid_runner": "Säureläufer",
+  "item.spacers.acid_runner_spawn_egg": "Säureläufer-Spawn-Ei",
+  "entity.spacers.rift_brood": "Rissbrut",
+  "item.spacers.rift_brood_spawn_egg": "Rissbrut-Spawn-Ei",
+  "entity.spacers.frost_eater": "Reiffresser",
+  "item.spacers.frost_eater_spawn_egg": "Reiffresser-Spawn-Ei"
 }

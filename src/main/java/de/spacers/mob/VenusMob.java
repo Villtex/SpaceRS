@@ -30,6 +30,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -791,4 +792,286 @@ public final class VenusMob {
             return SoundEvents.STONE_BREAK;
         }
     }
+
+    // --- acid runner ---
+
+    /**
+     * Acid runner: lives at the acid geysers (spawned with them, world/AcidGeyserFeature) and stands the acid. Its bite
+     * does little harm but eats {@link #CORRODE} durability off one armour piece. Hurt below half its life, it runs to the
+     * nearest vent within {@link #VENT_RANGE} blocks and heals there.
+     */
+    public static class Runner extends DungeonMob {
+        static final int CORRODE = 10, VENT_RANGE = 16;
+        private static final net.minecraft.core.particles.DustParticleOptions ACID_DROPS = new net.minecraft.core.particles.DustParticleOptions(0xC8F05A, 1.0f);
+
+        public Runner(EntityType<? extends Runner> type, Level level) {
+            super(type, level, 6);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 18).add(Attributes.ATTACK_DAMAGE, 2)
+                    .add(Attributes.MOVEMENT_SPEED, 0.32).add(Attributes.FOLLOW_RANGE, 20).add(Attributes.STEP_HEIGHT, 1.1);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(1, new VentGoal());
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        }
+
+        @Override
+        public boolean doHurtTarget(ServerLevel level, Entity target) {
+            if (!super.doHurtTarget(level, target)) return false;
+            if (target instanceof LivingEntity living) {
+                java.util.List<net.minecraft.world.entity.EquipmentSlot> worn = new java.util.ArrayList<>();
+                for (var slot : net.minecraft.world.entity.EquipmentSlot.VALUES) {
+                    if (slot.isArmor() && living.getItemBySlot(slot).isDamageableItem()) worn.add(slot);
+                }
+                if (!worn.isEmpty()) {
+                    var slot = worn.get(this.random.nextInt(worn.size()));
+                    living.getItemBySlot(slot).hurtAndBreak(CORRODE, living, slot);
+                }
+                level.sendParticles(ACID_DROPS, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 12, 0.3, 0.4, 0.3, 0);
+                this.playSound(SoundEvents.GENERIC_EXTINGUISH_FIRE, 0.8f, 1.6f);
+            }
+            return true;
+        }
+
+        @Override
+        public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+            return !source.is(de.spacers.world.AcidVentBlock.ACID) && super.hurtServer(level, source, amount);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!this.level().isClientSide()) return;
+            if (this.random.nextInt(12) == 0) this.level().addParticle(ACID_DROPS, this.getRandomX(0.4), this.getY() + 0.8, this.getRandomZ(0.4), 0, 0, 0);
+            if (this.walkAnimation.isMoving() && this.random.nextInt(5) == 0) this.spawnSprintParticle();
+        }
+
+        @Override
+        protected SoundEvent getAmbientSound() {
+            return SoundEvents.SPIDER_AMBIENT;
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.SPIDER_HURT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.SPIDER_DEATH;
+        }
+
+        /** Runs to the nearest acid vent when below half its life and heals 1 a second on it until whole again. */
+        private class VentGoal extends net.minecraft.world.entity.ai.goal.Goal {
+            private BlockPos vent;
+            private int ticks;
+
+            VentGoal() {
+                this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+            }
+
+            @Override
+            public boolean canUse() {
+                // below half its life; the scan is not free: look about twice a second
+                if (Runner.this.getHealth() >= Runner.this.getMaxHealth() / 2 || Runner.this.random.nextInt(10) != 0) return false;
+                vent = null;
+                BlockPos here = Runner.this.blockPosition();
+                double best = Double.MAX_VALUE;
+                for (BlockPos p : BlockPos.betweenClosed(here.offset(-VENT_RANGE, -6, -VENT_RANGE), here.offset(VENT_RANGE, 6, VENT_RANGE))) {
+                    if (Runner.this.level().getBlockState(p).is(Content.ACID_VENT.get()) && p.distSqr(here) < best) {
+                        best = p.distSqr(here);
+                        vent = p.immutable();
+                    }
+                }
+                return vent != null;
+            }
+
+            @Override
+            public void start() {
+                ticks = 0;
+                Runner.this.getNavigation().moveTo(vent.getX() + 0.5, vent.getY() + 1, vent.getZ() + 0.5, 1.4);
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return ticks < 600 && Runner.this.getHealth() < Runner.this.getMaxHealth() && Runner.this.level().getBlockState(vent).is(Content.ACID_VENT.get());
+            }
+
+            @Override
+            public void tick() {
+                ticks++;
+                if (Runner.this.distanceToSqr(Vec3.atCenterOf(vent.above())) > 1.5 * 1.5) {
+                    if (ticks % 20 == 0) Runner.this.getNavigation().moveTo(vent.getX() + 0.5, vent.getY() + 1, vent.getZ() + 0.5, 1.4);
+                    return;
+                }
+                Runner.this.getNavigation().stop();
+                if (ticks % 20 == 0) Runner.this.heal(1);
+            }
+        }
+    }
+
+    // --- rift brood ---
+
+    static final ResourceKey<net.minecraft.world.level.biome.Biome> DOMES = ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
+            Identifier.fromNamespaceAndPath(SpaceRS.MODID, "venus_domes"));
+    static final int SWARM_MIN = 8, SWARM_MAX = 12, SWARM_RANGE = 24;
+
+    /**
+     * Every 2 s, one chance in four for each player standing on a pancake dome with no brood within {@link #SWARM_RANGE}
+     * blocks: a swarm of 8 to 12 crawls out of the cracks around them, 3 to 7 blocks away.
+     */
+    public static void tickBrood(LevelTickEvent.Post e) {
+        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != VenusVolcanoes.VENUS || level.getGameTime() % 40 != 0) return;
+        RandomSource r = level.getRandom();
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator() || player.isCreative() || !player.onGround() || r.nextInt(4) != 0) continue;
+            if (!level.getBiome(player.blockPosition()).is(DOMES)) continue;
+            if (!level.getEntitiesOfClass(Brood.class, player.getBoundingBox().inflate(SWARM_RANGE)).isEmpty()) continue;
+            for (int i = SWARM_MIN + r.nextInt(SWARM_MAX - SWARM_MIN + 1); i > 0; i--) {
+                double a = r.nextDouble() * Math.PI * 2, d = 3 + r.nextDouble() * 4;
+                int x = Mth.floor(player.getX() + d * Math.cos(a)), z = Mth.floor(player.getZ() + d * Math.sin(a));
+                BlockPos at = ground(level, new BlockPos(x, player.getBlockY(), z));
+                if (at == null) continue; // a cliff below or a wall above
+                Brood brood = Content.RIFT_BROOD.get().create(level, EntitySpawnReason.EVENT);
+                if (brood == null) continue;
+                brood.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, r.nextFloat() * 360, 0);
+                brood.setTarget(player);
+                level.addFreshEntity(brood);
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(at.below())),
+                        at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.05);
+            }
+            level.playSound(null, player.blockPosition(), SoundEvents.SILVERFISH_AMBIENT, SoundSource.HOSTILE, 1.5f, 0.7f);
+        }
+    }
+
+    /** Free ground within 4 blocks up or down of {@code near} (the heightmaps of the Venus chunks are no help here), or null. */
+    private static BlockPos ground(ServerLevel level, BlockPos near) {
+        for (int dy = 4; dy >= -4; dy--) {
+            BlockPos p = near.above(dy);
+            if (level.getBlockState(p.below()).isSolid() && level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()) return p;
+        }
+        return null;
+    }
+
+    /**
+     * Rift brood: a small crawler of the domes, harmless alone, dangerous as a swarm ({@link #tickBrood}). Fragile: a
+     * player's hit counts four times, so the sweep of a sword (1 damage) clears all it touches.
+     */
+    public static class Brood extends DungeonMob {
+        public Brood(EntityType<? extends Brood> type, Level level) {
+            super(type, level, 1);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 4).add(Attributes.ATTACK_DAMAGE, 1)
+                    .add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 24);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        }
+
+        @Override
+        public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+            return super.hurtServer(level, source, source.is(DamageTypes.PLAYER_ATTACK) ? amount * 4 : amount);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && this.walkAnimation.isMoving() && this.random.nextInt(6) == 0) this.spawnSprintParticle();
+        }
+
+        @Override
+        protected SoundEvent getAmbientSound() {
+            return SoundEvents.SILVERFISH_AMBIENT;
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.SILVERFISH_HURT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.SILVERFISH_DEATH;
+        }
+    }
+
+    // --- frost eater ---
+
+    /**
+     * Frost eater: the graphite eater's kin on Maxwell Montes (MercuryMob.Eater: grows armour with each meal, fights when
+     * hurt or when a player mines its ore nearby). Eats metal frost and tellurium ore, leaving Venus basalt; drops a
+     * tellurium for each meal. Its mirror plates turn every projectile back: only melee hurts it.
+     */
+    public static class FrostEater extends MercuryMob.Eater {
+        public FrostEater(EntityType<? extends FrostEater> type, Level level) {
+            super(type, level);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return MercuryMob.Eater.attributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.MOVEMENT_SPEED, 0.2);
+        }
+
+        @Override
+        protected boolean eats(net.minecraft.world.level.block.state.BlockState state) {
+            return state.is(Content.METAL_FROST.get()) || state.is(Content.TELLURIUM_ORE.get());
+        }
+
+        @Override
+        protected net.minecraft.world.level.block.state.BlockState leftover() {
+            return Content.VENUS_BASALT.get().defaultBlockState();
+        }
+
+        @Override
+        protected ItemStack meal(int eaten) {
+            return new ItemStack(Content.TELLURIUM.get(), eaten);
+        }
+
+        @Override
+        public net.minecraft.world.entity.projectile.ProjectileDeflection deflection(net.minecraft.world.entity.projectile.Projectile projectile) {
+            this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1.4f);
+            return net.minecraft.world.entity.projectile.ProjectileDeflection.REVERSE;
+        }
+
+        @Override
+        public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+            return !source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) && super.hurtServer(level, source, amount);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            // the plates glint
+            if (this.level().isClientSide() && this.random.nextInt(25) == 0) {
+                this.level().addParticle(ParticleTypes.END_ROD, this.getRandomX(0.6), this.getY() + this.random.nextDouble() * 0.6, this.getRandomZ(0.6), 0, 0.01, 0);
+            }
+        }
+
+        @Override
+        public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+            controllers.add(DefaultAnimations.genericWalkIdleController()); // no crystal stages: its crest is fixed
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.CHAIN_HIT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return SoundEvents.CHAIN_BREAK;
+        }
+    }
 }
+

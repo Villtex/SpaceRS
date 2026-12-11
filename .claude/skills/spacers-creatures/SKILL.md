@@ -144,3 +144,17 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   Länge als `DataTicket` im Renderer, Bone-Skalierung (`client/SlingerRenderer`).
 - Testen: Venus ist nicht atembar (Resistenz 4 reicht), `allow-flight=true` gegen Flug-Kicks; Spawn-Test siehe Skill
   `server-tests-263` (`spawn_monsters` neu setzen).
+
+## Venus (Teil 13p): Schwarm, Mobs mit einem Feature, Geschosse abprallen
+
+- **Schwarm um einen Spieler** (Rissbrut): eigener Spawner im `LevelTickEvent` (`VenusMob.tickBrood`), Biom am Spieler
+  prüfen (`level.getBiome(pos).is(key)`), nur wenn keiner der Art in der Nähe ist. **Höhenkarten der Venus-Chunks sind
+  unbrauchbar** (`getHeightmapPos` gibt y ≈ −61): Boden selbst suchen (`VenusMob.ground`, ±4 um die Spielerhöhe).
+- **Mobs an seltenen Punkten** (Säureläufer an Geysir-Schloten): im Feature mit erzeugen (wie `HollowSnailFeature`), bei
+  Monstern `setPersistenceRequired()`, sonst entfernt die erste Despawn-Prüfung sie und der Ort bleibt leer.
+- **Geschosse abprallen lassen:** `deflection(Projectile)` → `ProjectileDeflection.REVERSE`, dazu in `hurtServer`
+  `DamageTypeTags.IS_PROJECTILE` ablehnen. Test: `summon minecraft:arrow … {Motion:[…],damage:4d}` auf ein `NoAI`-Ziel.
+- **Schwert-Schwung** trifft mit derselben Quelle `player_attack` (1 Schaden): „Flächenschaden räumt ab“ = Spielertreffer
+  mehrfach zählen. Verwandte Fresser: `MercuryMob.Eater` mit `eats`/`leftover`/`meal` unterklassen (`VenusMob.FrostEater`).
+- Neue lange Gliedmaßen in `tools/textures.py`: `_strut(a, b, breite, z, farben)` (ein um seine Mitte gedrehter Würfel
+  von Punkt a nach b), Vorschau mit `tools/model_preview.py`.

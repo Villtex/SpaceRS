@@ -23,6 +23,9 @@
     "spacers:cloud_jelly",
     "spacers:glow_ray",
     "spacers:lava_slinger",
-    "spacers:crevice_lurker"
+    "spacers:crevice_lurker",
+    "spacers:acid_runner",
+    "spacers:rift_brood",
+    "spacers:frost_eater"
   ]
 }

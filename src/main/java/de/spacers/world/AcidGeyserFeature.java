@@ -5,15 +5,17 @@ import java.util.List;
 
 import com.mojang.serialization.MapCodec;
 import de.spacers.Content;
+import de.spacers.mob.VenusMob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-/** Puts the acid geyser vents of {@link VenusTerrain#geysers} that fall into this chunk on the surface, each in a ring of sulphur crust. */
+/** Puts the acid geyser vents of {@link VenusTerrain#geysers} that fall into this chunk on the surface, each in a ring of sulphur crust, with one or two acid runners. */
 public record AcidGeyserFeature() implements Feature {
     public static final MapCodec<AcidGeyserFeature> CODEC = MapCodec.unit(new AcidGeyserFeature());
 
@@ -37,6 +39,15 @@ public record AcidGeyserFeature() implements Feature {
                 }
             }
             level.setBlock(top, Content.ACID_VENT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            // its acid runners (mob/VenusMob.Runner): kept, or the first despawn check would leave the vents empty for good
+            for (int i = 1 + random.nextInt(2); i > 0; i--) {
+                VenusMob.Runner runner = Content.ACID_RUNNER.get().create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
+                if (runner == null) break;
+                runner.snapTo(top.getX() + 0.5 + 2 * i - 3, top.getY() + 1, top.getZ() + 1.5, random.nextFloat() * 360, 0);
+                runner.setPersistenceRequired();
+                runner.finalizeSpawn(level, level.getCurrentDifficultyAt(top), EntitySpawnReason.CHUNK_GENERATION, null);
+                level.addFreshEntityWithPassengers(runner);
+            }
         }
         return !vents.isEmpty();
     }

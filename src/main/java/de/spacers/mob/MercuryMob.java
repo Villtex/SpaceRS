@@ -513,18 +513,33 @@ public final class MercuryMob {
             this.getAttribute(Attributes.ARMOR).addOrUpdateTransientModifier(new AttributeModifier(ARMOUR, 2 * n, AttributeModifier.Operation.ADD_VALUE));
         }
 
-        /** A player mining graphite ore makes the eaters within 12 blocks go for them. */
+        /** The ore it eats (VenusMob.FrostEater eats other ore). */
+        protected boolean eats(BlockState state) {
+            return state.is(Content.GRAPHITE_ORE.get());
+        }
+
+        /** What is left where it ate. */
+        protected BlockState leftover() {
+            return Content.GRAPHITE_STONE.get().defaultBlockState();
+        }
+
+        /** The extra drop for each ore eaten. */
+        protected ItemStack meal(int eaten) {
+            return new ItemStack(Content.GRAPHITE.get(), eaten);
+        }
+
+        /** A player mining its ore makes the eaters within 12 blocks go for them. */
         public static void onBreak(BreakBlockEvent e) {
             Player player = e.getPlayer();
-            if (!(e.getLevel() instanceof ServerLevel level) || !e.getState().is(Content.GRAPHITE_ORE.get()) || player.isCreative() || player.isSpectator()) return;
+            if (!(e.getLevel() instanceof ServerLevel level) || player.isCreative() || player.isSpectator()) return;
             // as if hit: HurtByTargetGoal then hunts the player and drops them again out of range
-            for (Eater eater : level.getEntitiesOfClass(Eater.class, new AABB(e.getPos()).inflate(ALERT))) eater.setLastHurtByMob(player);
+            for (Eater eater : level.getEntitiesOfClass(Eater.class, new AABB(e.getPos()).inflate(ALERT), m -> m.eats(e.getState()))) eater.setLastHurtByMob(player);
         }
 
         @Override
         protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
             super.dropCustomDeathLoot(level, source, killedByPlayer);
-            if (crystals() > 0) this.spawnAtLocation(level, new ItemStack(Content.GRAPHITE.get(), crystals()));
+            if (crystals() > 0) this.spawnAtLocation(level, meal(crystals()));
         }
 
         @Override
@@ -576,7 +591,7 @@ public final class MercuryMob {
                 BlockPos here = Eater.this.blockPosition();
                 ore = null;
                 for (BlockPos p : BlockPos.betweenClosed(here.offset(-6, -2, -6), here.offset(6, 2, 6))) {
-                    if (Eater.this.level().getBlockState(p).is(Content.GRAPHITE_ORE.get())) {
+                    if (eats(Eater.this.level().getBlockState(p))) {
                         ore = p.immutable();
                         return true;
                     }
@@ -592,7 +607,7 @@ public final class MercuryMob {
 
             @Override
             public boolean canContinueToUse() {
-                return ore != null && ticks < 200 && Eater.this.getTarget() == null && Eater.this.level().getBlockState(ore).is(Content.GRAPHITE_ORE.get());
+                return ore != null && ticks < 200 && Eater.this.getTarget() == null && eats(Eater.this.level().getBlockState(ore));
             }
 
             @Override
@@ -600,8 +615,9 @@ public final class MercuryMob {
                 ticks++;
                 Eater.this.getLookControl().setLookAt(Vec3.atCenterOf(ore));
                 if (Eater.this.distanceToSqr(Vec3.atCenterOf(ore)) > 2.5 * 2.5 || !(Eater.this.level() instanceof ServerLevel level)) return;
-                level.setBlockAndUpdate(ore, Content.GRAPHITE_STONE.get().defaultBlockState());
-                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Content.GRAPHITE_ORE.get().defaultBlockState()),
+                BlockState eaten = level.getBlockState(ore);
+                level.setBlockAndUpdate(ore, leftover());
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, eaten),
                         ore.getX() + 0.5, ore.getY() + 0.5, ore.getZ() + 0.5, 15, 0.3, 0.3, 0.3, 0.05);
                 Eater.this.playSound(SoundEvents.AMETHYST_BLOCK_BREAK, 0.8f, 0.7f);
                 Eater.this.swingForAttack(InteractionHand.MAIN_HAND);

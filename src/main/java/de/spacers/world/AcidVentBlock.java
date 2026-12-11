@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
  */
 public final class AcidVentBlock extends Block {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 9);
-    static final ResourceKey<DamageType> ACID = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "acid"));
+    public static final ResourceKey<DamageType> ACID = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "acid"));
     static final int HEIGHT = 8;
     static final float DAMAGE = 4;
     private static final DustParticleOptions ACID_DROPS = new DustParticleOptions(0xD9D23A, 1.6f);

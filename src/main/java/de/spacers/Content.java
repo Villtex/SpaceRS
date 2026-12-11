@@ -606,6 +606,10 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Ray>> GLOW_RAY = venusMob("glow_ray", VenusMob.Ray::new, 1.6f, 0.5f);
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Slinger>> LAVA_SLINGER = venusMob("lava_slinger", VenusMob.Slinger::new, 1.2f, 0.9f);
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Lurker>> CREVICE_LURKER = venusMob("crevice_lurker", VenusMob.Lurker::new, 1.0f, 0.7f);
+    // Venus life, second part (Teil 13p)
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Runner>> ACID_RUNNER = venusMob("acid_runner", VenusMob.Runner::new, 0.9f, 1.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Brood>> RIFT_BROOD = venusMob("rift_brood", VenusMob.Brood::new, 0.5f, 0.35f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.FrostEater>> FROST_EATER = venusMob("frost_eater", VenusMob.FrostEater::new, 0.8f, 0.6f);
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -658,6 +662,9 @@ public final class Content {
         egg("glow_ray", GLOW_RAY);
         egg("lava_slinger", LAVA_SLINGER);
         egg("crevice_lurker", CREVICE_LURKER);
+        egg("acid_runner", ACID_RUNNER);
+        egg("rift_brood", RIFT_BROOD);
+        egg("frost_eater", FROST_EATER);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -768,6 +775,9 @@ public final class Content {
             e.put(GLOW_RAY.get(), VenusMob.Ray.attributes().build());
             e.put(LAVA_SLINGER.get(), VenusMob.Slinger.attributes().build());
             e.put(CREVICE_LURKER.get(), VenusMob.Lurker.attributes().build());
+            e.put(ACID_RUNNER.get(), VenusMob.Runner.attributes().build());
+            e.put(RIFT_BROOD.get(), VenusMob.Brood.attributes().build());
+            e.put(FROST_EATER.get(), VenusMob.FrostEater.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());
@@ -785,6 +795,7 @@ public final class Content {
             e.register(HOLLOW_SNAIL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(GLOW_RAY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(CREVICE_LURKER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(FROST_EATER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(LAVA_SLINGER.get(), SpawnPlacementTypes.IN_LAVA, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::lavaSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {

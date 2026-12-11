@@ -133,3 +133,8 @@ grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-
   `execute in <dim> run …` davor, sonst „No entity was found“. Zwei `/damage` hintereinander: der zweite trifft in
   die Unverwundbarkeitszeit (10 Ticks) und meldet „invulnerable“ – zwischen Treffern ≥ 1 s warten.
 - Angreifer für `/damage … by` im Vakuum: Rüstungsständer (ersticken nicht, anders als Schweine).
+- Server neu starten: `python3 tools/rcon.py stop`, warten bis kein Prozess mit `modFolders` läuft, dann `runServer` neu
+  (`run_in_background`). Nie `pkill -f 'gradlew runServer'` in demselben Befehl, der den Server startet: das Muster trifft
+  die eigene Shell. Der Testclient (quickPlay) verbindet sich nicht neu, also auch ihn neu starten.
+- Vorübergehende Log-Zeilen immer als eigene Zeile mit `// DEBUG` einfügen, nie um vorhandenen Code wickeln: Beim
+  Entfernen per Zeilenfilter geht sonst der Code mit (13p: `addFreshEntity` verschwand mit dem Log).
