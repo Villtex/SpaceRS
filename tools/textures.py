@@ -1601,6 +1601,162 @@ MOB_ANIMS["colossus"] = {
     }),
 }
 
+# Cleopatra guardian (Teil 13q, user's choice 11.12.2026: a frost mantis, not a golem): a tall, thin praying mantis of
+# mirror-bright metal frost. A long neck shield leaning forward, a triangular head with big glowing compound eyes and
+# a tellurium crest, scythe arms folded in front, four long spindly legs whose knees rise above the back, a segmented
+# abdomen under two mirror wings that fold forward as shields in phase 2. Drawn 1.6 times larger (SpaceRSClient).
+VENUS_MOBS += ("cleopatra_guardian",)
+
+
+def _strut_yz(a, b, w, x, cols, detail=None):
+    """A limb in the side plane from point a to point b ((y, z) in pixels) at x: one cube rotated about x."""
+    (y0, z0), (y1, z1) = a, b
+    n = math.hypot(y1 - y0, z1 - z0)
+    cy, cz = (y0 + y1) / 2, (z0 + z1) / 2
+    ang = -math.degrees(math.atan2(z1 - z0, y1 - y0))  # GeckoLib turns cubes about x the other way
+    return ([x - w / 2, cy - n / 2, cz - w / 2], [w, n, w], cols, detail, [ang, 0, 0])
+
+
+_MS, _MD = _FS, _FD
+MOBS["cleopatra_guardian"] = {
+    "body": ([0, 26, 0], None, [
+        ([-5, 21, -5], [10, 9, 13], _MS, "mirror"),                               # thorax
+        ([-4, 20, -4], [8, 1, 11], _MD, None),
+        ([-1, 29, 0], [2, 5, 2], _FC, "frost_crystal", [-25, 0, 0])]),
+    "neck": ([0, 29, -3], "body", [
+        ([-3, 29, -6], [6, 20, 6], _MS, "mirror"),                                # long neck shield
+        ([-4, 29, -7], [8, 4, 8], _MD, None),
+        ([-2.5, 41, -7], [5, 6, 1], _MD, "frost_heart"),                          # cold glow under the plates
+        ([-0.75, 47, -3], [1.5, 5, 1.5], _FC, "frost_crystal", [-30, 0, 0])], [28, 0, 0]),
+    "head": ([0, 49, -3], "neck", [
+        ([-5.5, 47, -9.5], [11, 7, 6.5], _MS, "mirror"),                          # triangular head
+        ([-3, 43, -10], [6, 4.5, 4.5], _MD, None),                                # mouthparts
+        ([-9.5, 49.5, -10], [4.5, 6, 6], _MD, "mantis_eye"),                      # compound eyes on the corners
+        ([5, 49.5, -10], [4.5, 6, 6], _MD, "mantis_eye"),
+        ([-1, 54, -7], [2, 7, 2], _FC, "frost_crystal", [-35, 0, 0]),             # tellurium crest
+        ([-2.5, 53, -5], [1.5, 5, 1.5], _FC, "frost_crystal", [-45, 0, 25]),
+        ([1, 53, -5], [1.5, 5, 1.5], _FC, "frost_crystal", [-45, 0, -25])], [-30, 0, 0]),
+    **{f"mand_{n}": ([sx * 1.5, 44, -9.5], "head", [([sx * 1.5 - 0.75, 42, -10.5], [1.5, 3, 1.5], _FC, None, [15, 0, sx * -15])])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"ant_{n}": ([sx * 2, 54, -9], "head", [([sx * 2 - 0.3, 54, -27], [0.6, 0.6, 18], _MD, None)], [-14, sx * 20, 0])
+       for n, sx in (("l", 1), ("r", -1))},
+    # scythe arms, folded: the coxa hangs forward from the shoulder, the femur with its spines rises again, the blade
+    # (own bone, it unfolds to strike) folds back down along it
+    **{f"arm_{n}": ([sx * 5, 45, -4], "neck", [
+        _strut_yz((45, -4), (31, -12), 3.5, sx * 5, _MS, "mirror"),
+        ([sx * 5 - 2.25, 29, -14.5], [4.5, 4.5, 4.5], _MD, None),               # joint
+        _strut_yz((31, -12), (49, -24), 4.5, sx * 5, _MS, "mirror"),
+        *[([sx * 5 - 0.75, 34 + 4 * i, -17 - 2.7 * i], [1.5, 3.5, 1.5], _FC, "frost_crystal", [-55, 0, 0]) for i in range(4)]])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"blade_{n}": ([sx * 5, 49, -24], f"arm_{n}", [
+        _strut_yz((49, -24), (32, -19), 3, sx * 5, _FC, "scythe"),
+        _strut_yz((32, -19), (28.5, -24), 2, sx * 5, _FC, "scythe")])            # hooked claw
+       for n, sx in (("l", 1), ("r", -1))},
+    # wings: two long mirror plates lying over the abdomen
+    **{f"wing_{n}": ([sx * 1, 30.5, -2], "body", [([0 if sx > 0 else -6.5, 30, -3], [6.5, 1, 33], _MS, "mirror")], [-4, 0, sx * -6])
+       for n, sx in (("l", 1), ("r", -1))},
+    "abd1": ([0, 26, 7], "body", [([-5.5, 20, 7], [11, 9, 9], _MS, "segments")]),
+    "abd2": ([0, 25, 15], "abd1", [([-5, 19.5, 15], [10, 8.5, 9], _MS, "segments")]),
+    "abd3": ([0, 24.5, 23], "abd2", [([-4, 20, 23], [8, 7, 8], _MS, "segments")]),
+    "abd4": ([0, 24, 30], "abd3", [([-2.5, 21, 30], [5, 5, 6], _MS, "segments"),
+                                   ([-2.5, 22, 35], [1, 1, 4], _FC, None, [0, -20, 0]), ([1.5, 22, 35], [1, 1, 4], _FC, None, [0, 20, 0])]),
+    # four long legs: up to a knee above the back, then far down and out
+    **{f"leg_{side}{i}": ([s * 4.5, 24, z], "body",
+                          [_strut((s * 4.5, 24), (s * 15, 36), 1.6, z, _MD),
+                           ([s * 15 - 1, 35, z - 1], [2, 2, 2], _MS, None),
+                           _strut((s * 15, 36), (s * 23, 0), 1.3, z, _MS),
+                           ([s * 23 - 1, 0, z - 1.5], [2, 1, 3], _FC, None)],
+                          [0, s * yaw, 0])
+       for side, s in (("l", 1), ("r", -1)) for i, (z, yaw) in enumerate(((-1, 35), (5, -40)))},
+}
+MOB_BOUNDS["cleopatra_guardian"] = (6, 2.5)
+_rock = lambda t, length: 4 * _s(t, length)  # the mantis' leaf-like rocking
+MOB_ANIMS["cleopatra_guardian"] = {
+    # rocks from side to side like a leaf in the wind, breathes with the abdomen, the head snaps round now and then,
+    # the antennae twitch, once in a while it cleans a scythe and the wings shiver
+    "misc.idle": _anim(6.0, {
+        "body": {"rotation": lambda t: [0, 0, _rock(t, 3)], "position": lambda t: [_rock(t, 3) * 0.3, 0, 0]},
+        "neck": {"rotation": lambda t: [2 * _b(t, 3), 0, -_rock(t, 3) * 0.6]},
+        "head": {"rotation": lambda t: [0, 25 * _bump(t, 1.5, 0.5) - 20 * _bump(t, 4.5, 0.4), 18 * _bump(t, 1.5, 0.5)]},
+        "ant_l": {"rotation": lambda t: [5 * _s(t, 1.5) - 20 * _bump(t, 2.6, 0.15), 3 * _s(t, 2), 0]},
+        "ant_r": {"rotation": lambda t: [5 * _s(t, 1.5, 0.3) - 20 * _bump(t, 2.9, 0.15), -3 * _s(t, 2), 0]},
+        "mand_l": {"rotation": lambda t: [0, 0, -12 * _bump(t, 3.6, 0.3)]}, "mand_r": {"rotation": lambda t: [0, 0, 12 * _bump(t, 3.6, 0.3)]},
+        "arm_r": {"rotation": lambda t: [25 * _bump(t, 3.6, 0.6), 0, 0]},     # raises a scythe to the mouth
+        "blade_r": {"rotation": lambda t: [-20 * _bump(t, 3.6, 0.5) * (1 + 0.3 * _s(t, 0.25)), 0, 0]},
+        "wing_l": {"rotation": lambda t: [2 * abs(_s(t, 0.1)) * _bump(t, 5.2, 0.3), 0, 0]},
+        "wing_r": {"rotation": lambda t: [2 * abs(_s(t, 0.1, 0.25)) * _bump(t, 5.2, 0.3), 0, 0]},
+        "abd1": {"scale": lambda t: [1 + 0.04 * _b(t, 3), 1 + 0.06 * _b(t, 3), 1]},
+        "abd2": {"rotation": lambda t: [-2 * _b(t, 3, 0.1), 2 * _s(t, 6, 0.1), 0]},
+        "abd3": {"rotation": lambda t: [-3 * _b(t, 3, 0.2), 3 * _s(t, 6, 0.2), 0]},
+        "abd4": {"rotation": lambda t: [-4 * _b(t, 3, 0.3), 4 * _s(t, 6, 0.3), 0]},
+    }, n=60),
+    # stalking walk: legs in pairs (l0 with r1, r0 with l1), the body sways, the scythes stay folded and ready
+    "move.walk": _anim(1.4, {
+        # keyframes add to the bones' own rotation (their spread is in the model)
+        **{f"leg_{side}{i}": {"rotation": lambda t, sg=sg, ph=ph: [0, 22 * sg * _s(t, 1.4, ph), 14 * sg * max(0, _s(t, 1.4, ph + 0.25))]}
+           for side, sg in (("l", 1), ("r", -1)) for i in (0, 1) for ph in [0.5 * ((i + (side == "r")) % 2)]},
+        "body": {"rotation": lambda t: [0, 3 * _s(t, 1.4), 2 * _s(t, 0.7)], "position": lambda t: [0, 0.6 * _b(t, 0.7), 0]},
+        "neck": {"rotation": lambda t: [-2 * _b(t, 0.7, 0.1), -3 * _s(t, 1.4, 0.1), 0]},
+        "abd2": {"rotation": lambda t: [0, 3 * _s(t, 1.4, 0.15), 0]}, "abd3": {"rotation": lambda t: [0, 4 * _s(t, 1.4, 0.25), 0]},
+        "abd4": {"rotation": lambda t: [0, 5 * _s(t, 1.4, 0.35), 0]},
+    }, n=28),
+    # folded up on the crater floor, long legs sunk into the regolith, body down, neck and scythes tucked; a slow breath
+    "misc.dormant": _anim(8.0, {
+        "body": {"position": lambda t: [0, -17, 0], "rotation": lambda t: [4, 0, 0]},
+        "neck": {"rotation": lambda t: [45 + _b(t, 8), 0, 0]},
+        "head": {"rotation": lambda t: [-20, 0, 0]},
+        "arm_l": {"rotation": lambda t: [-20, 0, 0]}, "arm_r": {"rotation": lambda t: [-20, 0, 0]},
+        # legs folded flat beside the body (about their own cross axis, so they stay outside it): front ones forward,
+        # hind ones back
+        **{f"leg_{side}{i}": {"rotation": lambda t, f=f: [f, 0, 0]} for side in "lr" for i, f in ((0, 75), (1, -75))},
+        "abd1": {"scale": lambda t: [1, 1 + 0.04 * _b(t, 8), 1]},
+    }, n=8),
+    # waking (GuardianEntity.RISE_TICKS = 2 s): unfolds, rears up and spreads scythes and wings in the threat display
+    "misc.rise": _anim(2.0, {
+        "body": {"position": lambda t: [0, -17 * max(0.0, 1 - t / 1.0), 0]},
+        **{f"leg_{side}{i}": {"rotation": lambda t, f=f: [f * max(0.0, 1 - t / 0.8), 0, 0]} for side in "lr" for i, f in ((0, 75), (1, -75))},
+        "neck": {"rotation": lambda t: [45 * max(0.0, 1 - t / 0.9) - 25 * _bump(t, 1.5, 0.5), 0, 0]},
+        "head": {"rotation": lambda t: [-20 * max(0.0, 1 - t / 0.9) + 10 * _bump(t, 1.5, 0.5), 0, 0]},
+        **{f"arm_{n}": {"rotation": lambda t, sx=sx: [-20 * max(0.0, 1 - t / 0.9) - 40 * _bump(t, 1.5, 0.5), 0, sx * 30 * _bump(t, 1.5, 0.5)]}
+           for n, sx in (("l", 1), ("r", -1))},
+        "blade_l": {"rotation": lambda t: [70 * _bump(t, 1.5, 0.5), 0, 0]}, "blade_r": {"rotation": lambda t: [70 * _bump(t, 1.5, 0.5), 0, 0]},
+        "wing_l": {"rotation": lambda t: [40 * _bump(t, 1.5, 0.5), 0, 0]}, "wing_r": {"rotation": lambda t: [40 * _bump(t, 1.5, 0.5), 0, 0]},
+    }, n=40),
+    # slam: rears up with both scythes high, then hacks them into the ground at 0.8 s (GuardianEntity.SLAM_WINDUP)
+    "attack.slam": _anim(1.2, {
+        "neck": {"rotation": lambda t: [-25 * _bump(t, 0.5, 0.35) + 30 * _bump(t, 0.85, 0.2), 0, 0]},
+        "body": {"rotation": lambda t: [-8 * _bump(t, 0.5, 0.35) + 8 * _bump(t, 0.85, 0.2), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-60 * _bump(t, 0.5, 0.35) + 50 * _bump(t, 0.85, 0.2), 0, 0]},
+        "arm_r": {"rotation": lambda t: [-60 * _bump(t, 0.5, 0.35) + 50 * _bump(t, 0.85, 0.2), 0, 0]},
+        "blade_l": {"rotation": lambda t: [90 * _bump(t, 0.7, 0.4), 0, 0]}, "blade_r": {"rotation": lambda t: [90 * _bump(t, 0.7, 0.4), 0, 0]},
+    }),
+    # splinters: the wings flare up and buzz, flinging frost shards at 0.5 s
+    "attack.wings": _anim(1.0, {
+        "wing_l": {"rotation": lambda t: [35 * _bump(t, 0.5, 0.4) + 4 * _s(t, 0.08) * _bump(t, 0.5, 0.3), 0, -15 * _bump(t, 0.5, 0.4)]},
+        "wing_r": {"rotation": lambda t: [35 * _bump(t, 0.5, 0.4) + 4 * _s(t, 0.08, 0.25) * _bump(t, 0.5, 0.3), 0, 15 * _bump(t, 0.5, 0.4)]},
+        "abd2": {"rotation": lambda t: [8 * _bump(t, 0.5, 0.4), 0, 0]}, "abd3": {"rotation": lambda t: [10 * _bump(t, 0.5, 0.4), 0, 0]},
+        "neck": {"rotation": lambda t: [-8 * _bump(t, 0.5, 0.4), 0, 0]},
+    }),
+    # melee: one scythe whips out and snaps shut
+    "attack.strike": _anim(0.6, {
+        "arm_r": {"rotation": lambda t: [-50 * _bump(t, 0.15, 0.15) + 40 * _bump(t, 0.3, 0.12), 0, 0]},
+        "blade_r": {"rotation": lambda t: [100 * _bump(t, 0.2, 0.15), 0, 0]},
+        "neck": {"rotation": lambda t: [10 * _bump(t, 0.3, 0.15), 0, 0]},
+    }),
+    # threat display (roar): scythes spread high, wings up, abdomen curled up
+    "misc.roar": _anim(1.6, {
+        "neck": {"rotation": lambda t: [-20 * _bump(t, 0.8, 0.7), 0, 0]},
+        **{f"arm_{n}": {"rotation": lambda t, sx=sx: [-45 * _bump(t, 0.8, 0.7), 0, sx * 35 * _bump(t, 0.8, 0.7)]} for n, sx in (("l", 1), ("r", -1))},
+        "blade_l": {"rotation": lambda t: [80 * _bump(t, 0.8, 0.6), 0, 0]}, "blade_r": {"rotation": lambda t: [80 * _bump(t, 0.8, 0.6), 0, 0]},
+        "wing_l": {"rotation": lambda t: [45 * _bump(t, 0.8, 0.7), 0, -20 * _bump(t, 0.8, 0.7)]},
+        "wing_r": {"rotation": lambda t: [45 * _bump(t, 0.8, 0.7), 0, 20 * _bump(t, 0.8, 0.7)]},
+        "abd3": {"rotation": lambda t: [15 * _bump(t, 0.8, 0.7), 0, 0]}, "abd4": {"rotation": lambda t: [20 * _bump(t, 0.8, 0.7), 0, 0]},
+        "mand_l": {"rotation": lambda t: [0, 0, -20 * _bump(t, 0.8, 0.5)]}, "mand_r": {"rotation": lambda t: [0, 0, 20 * _bump(t, 0.8, 0.5)]},
+    }),
+    # second controller, phase 2: the wings swing up and forward into two mirror shields before the body, shimmering
+    "armor.on": _anim(3.0, {"wing_l": {"rotation": lambda t: [120, -20, -15 + 3 * _b(t, 3)]},
+                            "wing_r": {"rotation": lambda t: [120, 20, 15 - 3 * _b(t, 3)]}}, n=12),
+}
 
 def _mix(a, b, t):
     """Hex colour between a and b."""
@@ -2533,6 +2689,37 @@ def mobs():
                             t.px(x, y, "0c0e14")
                         elif (x + y) % 2 == 0:
                             t.px(x, y, "eef4ff")
+            elif detail == "mantis_eye":  # big compound eye: glowing facets in a dark grid, a bright pseudo-pupil
+                for fn, (x0, y0, x1, y1) in f.items():
+                    if fn == "bottom":
+                        continue
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            if (x + y) % 3 == 0 or y % 3 == 0:
+                                t.px(x, y, "0c0e14")
+                            else:
+                                glow(x, y, FROST_GLOW if (x * 3 + y) % 5 else "ffffff")
+                    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+                    t.rect(cx, cy, cx + 1, cy + 1, "0c0e14")
+            elif detail == "scythe":  # blade of a scythe arm: crystal with a white glowing cutting edge and teeth
+                for x0, y0, x1, y1 in sides:
+                    t.rect(x0, y0, x0, y1, "ffffff")
+                    for y in range(y0, y1 + 1):
+                        glow(x0, y, "ffffff" if y % 2 else FROST_GLOW)
+                        if y % 4 == 0:
+                            glow(x0 + 1, y, "ffffff")
+            elif detail == "frost_heart":  # a cold core with tellurium crystals showing through the plates
+                x0, y0, x1, y1 = f["front"]
+                cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        d_ = math.hypot(x - cx, (y - cy) * 1.1) + rnd.random() * 2
+                        if d_ < 4:
+                            glow(x, y, "ffffff" if d_ < 2 else FROST_GLOW)
+                        elif d_ < 8:
+                            glow(x, y, "4aa8c8" if rnd.random() < 0.75 else "2c6e8a")
+                        elif d_ < 10:
+                            t.px(x, y, "0c0e14")
             elif detail in ("cracks", "magma_face", "magma_mouth", "magma_heart"):
                 def crack(x0, y0, x1, y1, n):
                     """A glowing fissure: wanders mostly downwards, dark lips beside the hot core."""
@@ -3576,6 +3763,63 @@ def ship_blocks():
         "particle": "spacers:block/cable"}, "elements": _elements(arm)}, indent=2) + "\n")
 
 
+def cleopatra():
+    """Teil 13q: tellurium altar (metal frost with a ring of tellurium and a cold glow) and the guardian trophy (mantis head)."""
+    import json
+    rnd = random.Random(13)
+    frost = Image.open(OUT / "block/metal_frost.png").convert("RGBA")
+    top = Tex(fill=None)
+    top.im = frost.copy()
+    for y in range(S):
+        for x in range(S):
+            d = ((x - 15.5) ** 2 + (y - 15.5) ** 2) ** 0.5
+            if 9 < d < 12:
+                top.px(x, y, "dbe6f7" if (x + y) % 3 else "ffffff")       # tellurium inlay
+            elif 12 <= d < 13 or 8 < d <= 9:
+                top.px(x, y, "20242e")
+            elif d <= 8:
+                top.px(x, y, FROST_GLOW if d < 3 + rnd.random() * 2 else "4aa8c8" if d < 6 else "2c6e8a")
+    top.rect(14, 14, 17, 17, "0c0e14").rect(15, 15, 16, 16, "ffffff")  # where the tellurium goes
+    top.save("block/cleopatra_altar_top")
+    side = Tex(fill=None)
+    side.im = frost.copy()
+    side.rect(0, 0, S - 1, 2, "e8f0ff").rect(0, 3, S - 1, 3, "20242e").rect(0, S - 3, S - 1, S - 1, "3c4252")
+    for x in range(4, S - 3, 8):  # cold runnels down the sides
+        for y in range(5, S - 4):
+            side.px(x + (y // 7) % 2, y, FROST_GLOW if y % 3 else "ffffff")
+    side.save("block/cleopatra_altar_side")
+    a = OUT.parent
+    (a / "models/block/cleopatra_altar.json").write_text(json.dumps({"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": "spacers:block/cleopatra_altar_top", "side": "spacers:block/cleopatra_altar_side", "bottom": "spacers:block/metal_frost"}}, indent=2) + "\n")
+    (a / "models/item/cleopatra_altar.json").write_text(json.dumps({"parent": "spacers:block/cleopatra_altar"}, indent=2) + "\n")
+    # trophy sheet: polished plates above (head, neck), compound eyes and crystal in the middle rows, plinth below
+    t = Tex(fill=None)
+    for y in range(S):
+        for x in range(S):
+            c = _mix(_FS[1], _FS[2], y / 12) if y < 12 else _FD[0]
+            if y < 12 and (x + y) % 9 in (0, 1):
+                c = _mix(c, "ffffff", 0.5)
+            t.px(x, y, c)
+    for y in range(12, 18):
+        for x in range(0, 8):
+            t.px(x, y, "0c0e14" if (x + y) % 3 == 0 else FROST_GLOW if (x * 3 + y) % 5 else "ffffff")
+        for x in range(16, 20):
+            t.px(x, y, "ffffff" if (x + y) % 3 == 0 else FROST_GLOW)
+    t.rect(0, 24, S - 1, S - 1, _FD[0]).rect(0, 24, S - 1, 24, _FD[1]).rect(0, S - 1, S - 1, S - 1, _FD[2])
+    t.save("block/guardian_trophy")
+    box = lambda f, to, uv: {"from": f, "to": to, "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}}
+    (a / "models/block/guardian_trophy.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {"t": "spacers:block/guardian_trophy",
+        "particle": "spacers:block/guardian_trophy"}, "elements": [
+        box([2, 0, 2], [14, 3, 14], [0, 12, 16, 16]),            # plinth
+        box([6.5, 3, 7], [9.5, 9, 10], [0, 0, 6, 6]),            # neck
+        box([4, 8, 4], [12, 12, 10], [4, 0, 16, 6]),             # triangular head, facing north
+        box([2.5, 9, 4.5], [5, 12.5, 8], [0, 6, 4, 9]),          # compound eyes
+        box([11, 9, 4.5], [13.5, 12.5, 8], [0, 6, 4, 9]),
+        box([7, 6.5, 3.5], [9, 8, 5], [0, 4, 2, 6]),             # mouthparts
+        box([7.5, 12, 6.5], [8.5, 15.5, 7.5], [8, 6, 10, 9])]}, indent=2) + "\n")   # tellurium crest
+    (a / "models/item/guardian_trophy.json").write_text(json.dumps({"parent": "spacers:block/guardian_trophy"}, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -3600,6 +3844,7 @@ if __name__ == "__main__":
     ash_puff()
     dust()
     magma_chamber()
+    cleopatra()
     planets()
     jump_drive()
     heat_shield_machine()

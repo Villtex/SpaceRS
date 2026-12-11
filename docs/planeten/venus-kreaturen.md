@@ -45,3 +45,7 @@ Lichtgrenze. Die Dichte bleibt niedrig, damit die Ebenen nicht überlaufen.
 2. **Boss:** B, Cleopatra-Wächter im Krater Cleopatra, rufbar mit Tellur.
 3. **Teilung:** 13o Wolkenqualle, Glutrochen, Lavaschlinger, Spaltenlauerer; 13p Säureläufer, Rissbrut, Reiffresser;
    13q Cleopatra-Wächter.
+4. **Gestalt des Wächters** (Nutzer, 11.12.2026, nach dem ersten Golem-Entwurf: „zu sehr wie der Koloss“): eine
+   riesige **Reif-Gottesanbeterin** aus Metallreif, hoch und schlank, zusammengefaltet im Krater liegend. Phase 1
+   Sensenhiebe mit Druckwelle und Splitter aus den Flügeln, Phase 2 klappen Spiegelflügel als Schilde vor den Körper,
+   Phase 3 wie geplant.

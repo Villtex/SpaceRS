@@ -21,7 +21,9 @@ public final class VenusTerrain {
     public static final float MIN = -64, MAX = 320;
     /** Ishtar Terra: Lakshmi plateau (ellipse), Maxwell Montes east of it, Cleopatra on Maxwell's flank. */
     static final double ISHTAR_X = 0, ISHTAR_Z = -15_000, ISHTAR_RX = 4_500, ISHTAR_RZ = 2_800;
-    static final double MAXWELL_X = 4_000, MAXWELL_Z = -15_000, CLEO_X = 4_600, CLEO_Z = -13_900, CLEO_R = 70;
+    static final double MAXWELL_X = 4_000, MAXWELL_Z = -15_000;
+    /** Cleopatra crater: centre and radius; its inner basin (0.55 r) is level, the guardian's arena. */
+    public static final int CLEO_X = 4_600, CLEO_Z = -13_900, CLEO_R = 70;
     /** Maat Mons, the largest volcano, with lava in its summit crater. */
     static final double MAAT_X = 20_000, MAAT_Z = 6_000, MAAT_R = 1_500, MAAT_TOP = 222;
     static final double FROST_LINE = 240, CALDERA_R = 55;
@@ -90,6 +92,23 @@ public final class VenusTerrain {
         double ex = (x - ISHTAR_X) / ISHTAR_RX, ez = (z - ISHTAR_Z) / ISHTAR_RZ, e = Math.hypot(ex, ez);
         double mx = (x - MAXWELL_X) / 900, mz = (z - MAXWELL_Z) / 2_000;
         if (e > 1.6 && mx * mx + mz * mz > 14) return 0;
+        double h = ishtarBase(x, z, salt, e);
+        double cd = Math.hypot(x - CLEO_X, z - CLEO_Z) / CLEO_R;
+        if (cd < 2) {
+            // Cleopatra: a double ring, the inner basin deeper and level (the guardian's arena, Teil 13q); the channel
+            // out of it is in channels()
+            if (cd < 0.55) h += (ishtarBase(CLEO_X, CLEO_Z, salt, -1) - h) * smooth(0.55, 0.45, cd);
+            h += 18 * Craters.profile(cd) / Craters.DEPTH * 0.5 + (cd < 0.55 ? -10 * smooth(0.55, 0.45, cd) : 0);
+            if (cd < 0.55) h += 4 * Math.exp(-sq((cd - 0.5) / 0.05));
+            if (cd < 1.1) s.claim(CRATER);
+        }
+        return h;
+    }
+
+    /** Lakshmi plateau, fold belts and Maxwell Montes at a point; e is the ellipse distance, or -1 to work it out. */
+    private static double ishtarBase(int x, int z, long salt, double e) {
+        if (e < 0) e = Math.hypot((x - ISHTAR_X) / ISHTAR_RX, (z - ISHTAR_Z) / ISHTAR_RZ);
+        double mx = (x - MAXWELL_X) / 900, mz = (z - MAXWELL_Z) / 2_000;
         double wob = 0.08 * fbm(x / 900.0, z / 900.0, 2, salt ^ 21), r = e + wob;
         double plateau = (84 + 4 * fbm(x / 200.0, z / 200.0, 2, salt ^ 22)) * smooth(1.25, 1.0, r);
         // fold belts: ridges parallel to the rim (contours of the ellipse distance)
@@ -97,15 +116,7 @@ public final class VenusTerrain {
         double folds = belt * (35 + 25 * fbm(x / 600.0, z / 600.0, 2, salt ^ 23) + 10 * Math.abs(Math.sin(r * 90)));
         // Maxwell Montes: an elongated massif east of the plateau, ridges running north-south
         double maxwell = 160 * Math.exp(-(mx * mx + mz * mz)) * (0.9 + 0.1 * Math.abs(Math.sin((x - MAXWELL_X) / 40.0)));
-        double h = plateau + Math.max(folds, maxwell);
-        double cd = Math.hypot(x - CLEO_X, z - CLEO_Z) / CLEO_R;
-        if (cd < 2) {
-            // Cleopatra: a double ring, the inner basin deeper; the channel out of it is in channels()
-            h += 18 * Craters.profile(cd) / Craters.DEPTH * 0.5 + (cd < 0.55 ? -10 * smooth(0.55, 0.45, cd) : 0);
-            if (cd < 0.55) h += 4 * Math.exp(-sq((cd - 0.5) / 0.05));
-            if (cd < 1.1) s.claim(CRATER);
-        }
-        return h;
+        return plateau + Math.max(folds, maxwell);
     }
 
     /**

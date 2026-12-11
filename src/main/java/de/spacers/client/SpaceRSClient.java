@@ -116,6 +116,8 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.FROST_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_EATER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.ASH_CLUMP.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.2f, true));
             e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
+            // drawn 1.6 times its model size: a giant mantis (tools/textures.py, cleopatra_guardian)
+            e.registerEntityRenderer(Content.CLEOPATRA_GUARDIAN.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLEOPATRA_GUARDIAN.get(), "head", "body", false).withScale(1.6f));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener((RegisterMenuScreensEvent e) -> {

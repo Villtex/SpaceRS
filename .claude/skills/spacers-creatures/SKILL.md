@@ -162,3 +162,20 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   Bei der Rissbrut lag ein 0,75 px dünner Oberschenkel flach unter dem Rumpfrand – in der Vorschau sah es noch
   verbunden aus, im Spiel blieben nur die Füße als lose Klötzchen. Krabbenbein: Hüfte unter dem Panzer → Knie über dem
   Rumpfrand → Schienbein schräg zum Boden (zwei `_strut`, Kniewürfel dazwischen). Immer auch im Spiel aus der Entfernung ansehen.
+
+## Venus (Teil 13q): Boss im Krater, Modell aus Streben
+
+- Nutzerwunsch: ein neuer Boss darf **nicht wie ein vorhandener aussehen** (Metallreif-Golem abgelehnt, „sieht aus wie
+  der Koloss“). Vor dem Modell zwei, drei Gestalten zur Wahl stellen.
+- Schlafender Boss: `setNoAi(true)` + `hurtServer` lehnt ab; Feature legt ihn in seine Chunk-Dekoration, Altar weckt ihn
+  (`CleopatraGuardian.call`). Arena im Gelände selbst einebnen (`VenusTerrain`, JUnit auf Spanne des Bodens).
+- Lava im Kampf: nur Blöcke, die seitlich und unten eingeschlossen sind, sonst fließt sie über die Arena; jede gesetzte
+  Lava merken und beim Tod/Entfernen/Phasenwechsel abkühlen (Liste gespeichert per `BlockPos.CODEC.listOf()`).
+- `readAdditionalSaveData` setzt die Phase auf 1, damit `data merge` (= Laden) den Wechsel im Tick über `enterPhase` geht.
+- **GeckoLib-Keyframes addieren sich zur Grundrotation** des Bones: Grund-Gieren nicht wiederholen (sonst doppelt).
+  Reihenfolge X, dann Y, dann Z: ein gegiertes Bein mit Z-Rollen kippt schief; liegende Beine mit X falten (±75).
+  Würfel um x gedreht: GeckoLib dreht andersherum als `atan2` (`_strut_yz` in `tools/textures.py`, negatives Vorzeichen).
+- Vorschau aus mehreren Richtungen: `python3 tools/model_preview.py <mob> --yaws=-60,30` (mit `=`, sonst liest argparse
+  den negativen Wert als Option). Schlafpose immer auch im Client ansehen: Beine ragten durch den Körper.
+- Altar-Rechtsklick im Testclient: im Kreativmodus kam er nicht an, im Überleben ja.
+

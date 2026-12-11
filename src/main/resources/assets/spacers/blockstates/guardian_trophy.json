@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/guardian_trophy"
+    },
+    "facing=east": {
+      "model": "spacers:block/guardian_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/guardian_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/guardian_trophy",
+      "y": 270
+    }
+  }
+}

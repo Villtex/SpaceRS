@@ -31,6 +31,24 @@ class VenusTerrainTest {
     }
 
     @Test
+    void cleopatrasInnerBasinIsLevelAndWalled() {
+        for (long salt : new long[] {SALT, 1, -987_654_321L}) {
+            double lo = 1e9, hi = -1e9;
+            for (int dx = -30; dx <= 30; dx += 3) {
+                for (int dz = -30; dz <= 30; dz += 3) {
+                    if (dx * dx + dz * dz > 30 * 30) continue;
+                    double h = VenusTerrain.height(VenusTerrain.CLEO_X + dx, VenusTerrain.CLEO_Z + dz, salt);
+                    lo = Math.min(lo, h);
+                    hi = Math.max(hi, h);
+                }
+            }
+            assertTrue(hi - lo < 5, "basin floor " + lo + ".." + hi);
+            double rim = VenusTerrain.height(VenusTerrain.CLEO_X - 45, VenusTerrain.CLEO_Z, salt);
+            assertTrue(rim > hi + 8, "west wall " + rim + " over " + hi);
+        }
+    }
+
+    @Test
     void maxwellMontesReachesBuildHeightUnderMetalFrost() {
         double top = 0;
         int frost = 0;

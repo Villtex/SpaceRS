@@ -205,6 +205,7 @@ def main():
     ap.add_argument("--views", type=int, default=4)
     ap.add_argument("--size", type=int, default=400)
     ap.add_argument("--bones", nargs="*", default=[])
+    ap.add_argument("--yaws", help="view angles instead of --views, e.g. 0,90,-35 (0 = from the front, 90 = from the left side)")
     ap.add_argument("--with", nargs="*", default=[], dest="extra", help="block models drawn with MODEL (cable arms)")
     a = ap.parse_args()
     pose = {k: [float(x) for x in v.split(",")] for k, v in (s.split("=") for s in a.bones)}
@@ -218,7 +219,7 @@ def main():
     centre = (lo + hi) / 2
     scale = a.size * 0.9 / (np.linalg.norm(hi - lo) or 1)
     # front-left, front-right, back-right, back-left; front = north (-z), seen from slightly above
-    yaws = [-35, 35, 145, 215][:a.views]
+    yaws = [float(y) for y in a.yaws.split(",")] if a.yaws else [-35, 35, 145, 215][:a.views]
     imgs = [render(polys, tex, y, -25, a.size, centre, scale) for y in yaws]
     sheet = Image.new("RGBA", (a.size * len(imgs), a.size))
     for i, im in enumerate(imgs):

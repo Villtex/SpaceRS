@@ -722,3 +722,11 @@ gebaut wird; korrigierbar.
   alle 2 s mit 1 : 4, wenn keine in 24 Blöcken ist); „Flächenschaden räumt ab“ als vierfacher Schaden durch
   Spielertreffer (der Schwertschwung macht 1 Schaden, mit derselben Schadensquelle). Der Reiffresser ist eine
   Unterart des Graphitfressers (gemeinsame Fress- und Zorn-Logik), Geschosse über `ProjectileDeflection.REVERSE`.
+- **11.12.2026 – Cleopatra-Wächter 13q, Umsetzung:** Gestalt eine Reif-Gottesanbeterin (Nutzerwahl, der Golem ähnelte
+  dem Koloss zu sehr); das Modell wird 1,6-fach gezeichnet, die Hitbox ist 3 × 5. Der innere Ring des Kraters
+  Cleopatra wird in `VenusTerrain` auf die Höhe der Hochebene ohne Krater eingeebnet (Arena, Radius 33 um die Mitte).
+  Schlafend heißt `NoAI` und unverwundbar; der Altar steht 14 Blöcke östlich der Mitte und ruft bzw. weckt den Wächter
+  nur, wenn keiner wach ist. Splitter sind die Reiffresser-Splitter mit Langsamkeit II statt Blindheit. Der Schlag mit
+  Druckwelle gilt in allen Phasen. Phase 3: Risse laufen von der Kanalmündung im Osten zum Spieler; nur Bodenblöcke,
+  die ringsum und unten eingeschlossen sind, werden Lava (sonst flösse sie über die Arena), höchstens 400; beim Tod,
+  Abbruch oder Phasenwechsel kühlt die Lava zu Venusbasalt. Beute 20–32 Tellur und Trophäe.

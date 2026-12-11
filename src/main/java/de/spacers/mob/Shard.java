@@ -16,10 +16,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** A slow, straight shard (light shard of the selenite wisp): 3 damage and a moment of blindness. */
+/**
+ * A slow, straight shard (light shard of the selenite wisp): 3 damage and a moment of blindness; the frost splinters of
+ * the Cleopatra guardian slow instead ({@link #slowing()}).
+ */
 public class Shard extends ThrowableItemProjectile {
     static final float DAMAGE = 3;
-    static final int BLIND_TICKS = 40, LIFETIME = 100;
+    static final int BLIND_TICKS = 40, SLOW_TICKS = 60, LIFETIME = 100;
+    private boolean slowing;
 
     public Shard(EntityType<? extends Shard> type, Level level) {
         super(type, level);
@@ -27,6 +31,12 @@ public class Shard extends ThrowableItemProjectile {
 
     public Shard(Level level, LivingEntity owner, ItemStack look) {
         super(Content.SHARD.get(), owner, level, look);
+    }
+
+    /** Slows (Slowness II, 3 s) instead of blinding. Not saved: a reloaded splinter blinds, it is gone in 5 s anyway. */
+    public Shard slowing() {
+        this.slowing = true;
+        return this;
     }
 
     @Override
@@ -51,7 +61,7 @@ public class Shard extends ThrowableItemProjectile {
         if (!(this.level() instanceof ServerLevel level)) return;
         LivingEntity owner = this.getOwner() instanceof LivingEntity l ? l : null;
         if (hit.getEntity().hurtServer(level, this.damageSources().mobProjectile(this, owner), DAMAGE) && hit.getEntity() instanceof LivingEntity target) {
-            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND_TICKS), this);
+            target.addEffect(this.slowing ? new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, 1) : new MobEffectInstance(MobEffects.BLINDNESS, BLIND_TICKS), this);
         }
     }
 

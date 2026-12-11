@@ -268,6 +268,11 @@ public final class Content {
             p -> new DropExperienceBlock(UniformInt.of(0, 1), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.0f).mapColor(MapColor.COLOR_YELLOW));
     public static final DeferredBlock<de.spacers.world.AcidVentBlock> ACID_VENT = BLOCKS.registerBlock("acid_vent", de.spacers.world.AcidVentBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(1.5f).mapColor(MapColor.COLOR_YELLOW));
+    // Cleopatra crater (docs/planeten/venus-kreaturen.md, Teil 13q)
+    public static final DeferredBlock<de.spacers.world.CleopatraAltarBlock> CLEOPATRA_ALTAR = BLOCKS.registerBlock("cleopatra_altar", de.spacers.world.CleopatraAltarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.METAL).sound(SoundType.CHAIN).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
+    public static final DeferredBlock<BustBlock> GUARDIAN_TROPHY = BLOCKS.registerBlock("guardian_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.METAL).sound(SoundType.CHAIN).strength(1.5f).lightLevel(s -> 7).noOcclusion());
     public static final DeferredItem<Item> TELLURIUM = ITEMS.registerSimpleItem("tellurium");
     public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> SULFURIC_ACID = ITEMS.registerSimpleItem("sulfuric_acid", () -> new Item.Properties().stacksTo(16));
@@ -517,6 +522,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TELLURIUM_ORE);
         ITEMS.registerSimpleBlockItem(SULFUR_CRUST);
         ITEMS.registerSimpleBlockItem(ACID_VENT);
+        ITEMS.registerSimpleBlockItem(CLEOPATRA_ALTAR);
+        ITEMS.registerSimpleBlockItem(GUARDIAN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -610,6 +617,9 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Runner>> ACID_RUNNER = venusMob("acid_runner", VenusMob.Runner::new, 0.9f, 1.2f);
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Brood>> RIFT_BROOD = venusMob("rift_brood", VenusMob.Brood::new, 0.5f, 0.35f);
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.FrostEater>> FROST_EATER = venusMob("frost_eater", VenusMob.FrostEater::new, 0.8f, 0.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
+            id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -696,6 +706,7 @@ public final class Content {
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);
         FEATURE_TYPES.register("acid_geysers", () -> de.spacers.world.AcidGeyserFeature.CODEC);
+        FEATURE_TYPES.register("cleopatra", () -> de.spacers.world.CleopatraFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
@@ -764,6 +775,7 @@ public final class Content {
             e.put(AIR_NEWT.get(), MarsMob.Newt.attributes().build());
             e.put(GLOW_MOTH.get(), PhobosMob.Moth.attributes().build());
             e.put(COLOSSUS.get(), Colossus.attributes().build());
+            e.put(CLEOPATRA_GUARDIAN.get(), de.spacers.mob.CleopatraGuardian.attributes().build());
             e.put(BOULDER_ROLLER.get(), PhobosMob.Roller.attributes().build());
             e.put(DUST_HOPPER.get(), PhobosMob.Hopper.attributes().build());
             e.put(GLOW_BURROWER.get(), MercuryMob.Burrower.attributes().build());

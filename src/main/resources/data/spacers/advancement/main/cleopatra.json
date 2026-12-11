@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "guardian": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:cleopatra_guardian"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:tellurium"
+    },
+    "title": {
+      "translate": "advancements.spacers.cleopatra.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.cleopatra.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "guardian"
+    ]
+  ],
+  "parent": "spacers:main/eruption"
+}
