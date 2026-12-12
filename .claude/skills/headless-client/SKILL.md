@@ -25,6 +25,8 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   `apt-get update`) kommt `Failed to create backend OpenGL`.
 - Ohne vorherigen Start `run/client/config/fml.toml` einfach mit `earlyWindowControl = false` anlegen (FML ergänzt den Rest).
 - `run/client/config/fml.toml` gibt es erst nach dem ersten Start: einmal starten, beenden, dann ändern.
+- Frisches `run/client`: der Willkommensbildschirm (Sprachausgabe) hält auch `--quickPlayMultiplayer` auf, „Continue“
+  bei (638,670) im 1280×720-Bild anklicken.
 - Bereit, wenn `Created: ... atlas`-Zeilen im Log stehen und kein `Failed to create backend`. Log nicht ganz lesen.
 - Screenshot: `DISPLAY=:99 import -window root <scratchpad>/shot.png`, dann mit Read ansehen.
   Ausschnitt vergrößern: `convert shot.png -crop BxH+X+Y -scale 250% zoom.png`.

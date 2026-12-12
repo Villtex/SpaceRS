@@ -1,5 +1,6 @@
 package de.spacers.mixin;
 
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,7 +31,9 @@ abstract class ClientLevelMixin {
                                           double xd, double yd, double zd, CallbackInfo ci) {
         Vec3 world = ClientShips.toWorld(x, y, z);
         if (world == null) return;
-        doAddParticle(particle, overrideLimiter, alwaysShow, world.x, world.y, world.z, xd, yd, zd);
+        // directed particles (flames, smoke) leave the block the way the ship faces
+        Vector3d v = ClientShips.poseAt(x, z).rot().transform(new Vector3d(xd, yd, zd));
+        doAddParticle(particle, overrideLimiter, alwaysShow, world.x, world.y, world.z, v.x, v.y, v.z);
         ci.cancel();
     }
 

@@ -14,7 +14,13 @@ import de.spacers.ship.Ship;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.state.level.BlockBreakingRenderState;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -42,18 +48,20 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  * culling) and replayed every frame through the submit pipeline; block entity renderers run with the ship's pose.
  */
 public final class ShipRenderer {
-    /** One baked block quad; x/y/z = block corner relative to the anchor block centre. */
-    private record Quad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {}
+    /** One baked block quad; x/y/z = block corner relative to the anchor block centre, {@code block} = index in {@code Mesh.blocks}. */
+    private record Quad(float x, float y, float z, BakedQuad quad, QuadInstance instance, int block) {}
 
     /**
      * {@code liquid}: vertices of water and lava as {@code FluidRenderer} wrote them (x, y, z relative to the anchor block
-     * centre, colour bits, u, v, light bits), drawn translucent.
+     * centre, colour bits, u, v, light bits, block index), drawn translucent. {@code blocks}: shipyard positions of the
+     * drawn blocks; {@code worldLight}: light coords at their world positions, refreshed every tick.
      */
-    record Mesh(List<Quad> solid, List<Quad> cutout, List<Quad> translucent, List<float[]> liquid, List<BlockEntity> blockEntities) {
-        static final Mesh EMPTY = new Mesh(List.of(), List.of(), List.of(), List.of(), List.of());
+    record Mesh(List<Quad> solid, List<Quad> cutout, List<Quad> translucent, List<float[]> liquid, List<BlockEntity> blockEntities,
+                List<BlockPos> blocks, int[] worldLight) {
+        static final Mesh EMPTY = new Mesh(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), new int[0]);
     }
 
-    private record Draw(Pose pose, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities) {}
+    private record Draw(Pose pose, BlockPos anchor, Mesh mesh, List<BlockEntityRenderState> blockEntities, List<BlockBreakingRenderState> breaking) {}
 
     /** Filled while extracting, drawn in the submit of the same frame (both on the render thread). */
     private static final List<Draw> FRAME = new ArrayList<>();
@@ -67,9 +75,15 @@ public final class ShipRenderer {
         Vec3 cam = e.getCamera().position();
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().levelRenderer.blockEntityRenderDispatcher();
         for (ClientShips.Entry ship : ClientShips.SHIPS.values()) {
+            ClientLevel level = e.getLevel();
             if (ship.dirty) {
                 ship.dirty = false;
-                ship.mesh = build(e.getLevel(), ship.ship);
+                ship.mesh = build(level, ship.ship);
+                ship.litAt = Long.MIN_VALUE;
+            }
+            if (ship.litAt != level.getGameTime()) {
+                ship.litAt = level.getGameTime();
+                worldLight(level, ship.ship, ship.cur, ship.mesh);
             }
             Pose pose = ship.pose(partialTick);
             BlockPos a = ship.ship.anchor();
@@ -80,9 +94,11 @@ public final class ShipRenderer {
                 BlockEntityRenderer<BlockEntity, ?> renderer = dispatcher.getRenderer(be);
                 if (renderer == null) continue;
                 BlockEntityRenderState state = dispatcher.tryExtractRenderState(be, partialTick, null, renderer.shouldRenderOffScreen());
-                if (state != null) states.add(state);
+                if (state == null) continue;
+                state.lightCoords = lit(state.lightCoords, worldLightAt(level, ship.ship.toWorld(ship.cur, Vec3.atCenterOf(be.getBlockPos()))));
+                states.add(state);
             }
-            FRAME.add(new Draw(pose, a, ship.mesh, states));
+            FRAME.add(new Draw(pose, a, ship.mesh, states, breaking(level, ship, pose, cam)));
         }
         dispatcher.prepare(cam);
     }
@@ -98,10 +114,12 @@ public final class ShipRenderer {
             ps.pushPose();
             ps.translate(d.pose.x() - cam.x, d.pose.y() - cam.y, d.pose.z() - cam.z);
             ps.rotate(new Quaternionf(d.pose.rot()));
-            submitQuads(ps, collector, RenderTypes.solidMovingBlock(), d.mesh.solid());
-            submitQuads(ps, collector, RenderTypes.cutoutMovingBlock(), d.mesh.cutout());
-            submitQuads(ps, collector, RenderTypes.translucentMovingBlock(), d.mesh.translucent());
-            submitLiquid(ps, collector, d.mesh.liquid());
+            int[] light = d.mesh.worldLight();
+            submitQuads(ps, collector, RenderTypes.solidMovingBlock(), d.mesh.solid(), light);
+            submitQuads(ps, collector, RenderTypes.cutoutMovingBlock(), d.mesh.cutout(), light);
+            submitQuads(ps, collector, RenderTypes.translucentMovingBlock(), d.mesh.translucent(), light);
+            submitLiquid(ps, collector, d.mesh.liquid(), light);
+            for (BlockBreakingRenderState b : d.breaking) submitCrack(ps, collector, d.anchor, b);
             for (BlockEntityRenderState state : d.blockEntities) {
                 ps.pushPose();
                 ps.translate(state.blockPos.getX() - d.anchor.getX() - 0.5, state.blockPos.getY() - d.anchor.getY() - 0.5,
@@ -133,24 +151,80 @@ public final class ShipRenderer {
         });
     }
 
-    private static void submitQuads(PoseStack ps, SubmitNodeCollector collector, RenderType type, List<Quad> quads) {
+    private static void submitQuads(PoseStack ps, SubmitNodeCollector collector, RenderType type, List<Quad> quads, int[] light) {
         if (quads.isEmpty()) return;
         collector.submitCustomGeometry(ps, type, (pose, buffer) -> {
             PoseStack.Pose at = pose.copy();
+            QuadInstance lit = new QuadInstance();
             for (Quad q : quads) {
                 at.pose().set(pose.pose()).translate(q.x, q.y, q.z);
-                buffer.putBakedQuad(at, q.quad, q.instance);
+                int world = light[q.block];
+                for (int i = 0; i < 4; i++) {
+                    lit.setColor(i, q.instance.getColor(i));
+                    lit.setLightCoords(i, lit(q.instance.getLightCoords(i), world));
+                }
+                lit.setOverlayCoords(q.instance.overlayCoords());
+                buffer.putBakedQuad(at, q.quad, lit);
             }
         });
     }
 
-    private static void submitLiquid(PoseStack ps, SubmitNodeCollector collector, List<float[]> vertices) {
+    private static void submitLiquid(PoseStack ps, SubmitNodeCollector collector, List<float[]> vertices, int[] light) {
         if (vertices.isEmpty()) return;
         collector.submitCustomGeometry(ps, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
             for (float[] v : vertices)
                 buffer.addVertex(pose, v[0], v[1], v[2]).setColor(Float.floatToRawIntBits(v[3])).setUv(v[4], v[5])
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(Float.floatToRawIntBits(v[6])).setNormal(pose, 0, 1, 0);
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lit(Float.floatToRawIntBits(v[6]), light[(int) v[7]]))
+                        .setNormal(pose, 0, 1, 0);
         });
+    }
+
+    /** Block cracks on ship blocks: vanilla only draws those within 32 blocks of the camera, measured at the yard position. */
+    private static List<BlockBreakingRenderState> breaking(ClientLevel level, ClientShips.Entry ship, Pose pose, Vec3 cam) {
+        List<BlockBreakingRenderState> out = new ArrayList<>();
+        for (var en : level.destructionProgress().long2ObjectEntrySet()) {
+            BlockPos p = BlockPos.of(en.getLongKey());
+            if (en.getValue() == null || en.getValue().isEmpty() || ClientShips.at(p.getX(), p.getZ()) != ship) continue;
+            if (ship.ship.toWorld(pose, Vec3.atCenterOf(p)).distanceToSqr(cam) > 1024) continue;
+            BlockState state = level.getBlockState(p);
+            if (state.getRenderShape() == RenderShape.MODEL) out.add(new BlockBreakingRenderState(p, state, en.getValue().last().getProgress()));
+        }
+        return out;
+    }
+
+    /** Like {@code LevelRenderer.submitBlockDestroyAnimation}, at the ship's pose (already on the stack). */
+    private static void submitCrack(PoseStack ps, SubmitNodeCollector collector, BlockPos a, BlockBreakingRenderState b) {
+        BlockPos pos = b.blockPos();
+        BlockState state = b.blockState();
+        ps.pushPose();
+        ps.translate(pos.getX() - a.getX() - 0.5, pos.getY() - a.getY() - 0.5, pos.getZ() - a.getZ() - 0.5);
+        ps.translate(state.getOffset(pos));
+        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+        RandomSource random = RandomSource.create(state.getSeed(pos));
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, random, parts);
+        collector.submitBreakingBlockModel(ps, parts, b.progress(),
+                model.hasMaterialFlag(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, BakedQuad.FLAG_TRANSLUCENT));
+        ps.popPose();
+    }
+
+    /**
+     * Light on a ship block from its yard light (the ship's own lamps and walls) and the light where it is in the world:
+     * the brighter block light, the darker sky light (a ship in a cave goes dark, a closed cabin stays dark outside).
+     */
+    private static int lit(int yard, int world) {
+        return Math.max(yard & 0xFFFF, world & 0xFFFF) | Math.min(yard >>> 16, world >>> 16) << 16;
+    }
+
+    private static int worldLightAt(ClientLevel level, Vec3 world) {
+        BlockPos p = BlockPos.containing(world);
+        // unloaded or above the world: keep the yard light
+        return level.isOutsideBuildHeight(p) || !level.hasChunkAt(p) ? LightCoordsUtil.FULL_SKY : LightCoordsUtil.getLightCoords(level, p);
+    }
+
+    private static void worldLight(ClientLevel level, Ship ship, Pose pose, Mesh mesh) {
+        for (int i = 0; i < mesh.blocks().size(); i++)
+            mesh.worldLight()[i] = worldLightAt(level, ship.toWorld(pose, Vec3.atCenterOf(mesh.blocks().get(i))));
     }
 
     /** Collects the vertices {@code FluidRenderer} writes (block-local to its section) relative to the anchor block centre. */
@@ -168,9 +242,11 @@ public final class ShipRenderer {
             oz = (pos.getZ() & ~15) - anchor.getZ() - 0.5f;
         }
 
+        int block;
+
         @Override
         public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
-            out.add(new float[] {x + ox, y + oy, z + oz, Float.intBitsToFloat(color), u, v, Float.intBitsToFloat(light)});
+            out.add(new float[] {x + ox, y + oy, z + oz, Float.intBitsToFloat(color), u, v, Float.intBitsToFloat(light), block});
         }
 
         // FluidRenderer only uses the call above
@@ -191,21 +267,26 @@ public final class ShipRenderer {
         boolean cutoutLeaves = mc.options.cutoutLeaves().get();
         ModelBlockRenderer renderer = new ModelBlockRenderer(mc.options.ambientOcclusion().get(), true, mc.getBlockColors());
         BlockStateModelSet models = mc.getModelManager().getBlockStateModelSet();
-        Mesh mesh = new Mesh(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        List<BlockPos> blocks = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max()))
+            if (!level.getBlockState(p).isAir()) blocks.add(p.immutable());
+        Mesh mesh = new Mesh(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), blocks,
+                new int[blocks.size()]);
         FluidRenderer fluids = new FluidRenderer(mc.getModelManager().getFluidStateModelSet());
         LiquidCapture liquid = new LiquidCapture(mesh.liquid());
         BlockPos a = ship.anchor();
-        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) {
-            BlockState state = level.getBlockState(p);
-            if (state.isAir()) continue;
-            if (state.hasBlockEntity() && level.getBlockEntity(p) instanceof BlockEntity be) mesh.blockEntities().add(be);
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos pos = blocks.get(i);
+            int block = i;
+            BlockState state = level.getBlockState(pos);
+            if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof BlockEntity be) mesh.blockEntities().add(be);
             FluidState fluid = state.getFluidState();
             if (!fluid.isEmpty()) {
-                liquid.at(p, a);
-                fluids.tesselate(level, p.immutable(), layer -> liquid, state, fluid);
+                liquid.at(pos, a);
+                liquid.block = block;
+                fluids.tesselate(level, pos, layer -> liquid, state, fluid);
             }
             if (state.getRenderShape() != RenderShape.MODEL) continue;
-            BlockPos pos = p.immutable();
             boolean opaque = ModelBlockRenderer.forceOpaque(cutoutLeaves, state);
             renderer.tesselateBlock((x, y, z, quad, instance) -> {
                 List<Quad> list = switch (opaque ? ChunkSectionLayer.SOLID : quad.materialInfo().layer()) {
@@ -213,7 +294,7 @@ public final class ShipRenderer {
                     case CUTOUT -> mesh.cutout();
                     case TRANSLUCENT -> mesh.translucent();
                 };
-                list.add(new Quad(x, y, z, quad, copy(instance)));
+                list.add(new Quad(x, y, z, quad, copy(instance), block));
             }, pos.getX() - a.getX() - 0.5f, pos.getY() - a.getY() - 0.5f, pos.getZ() - a.getZ() - 0.5f,
                     level, pos, state, models.get(state), state.getSeed(pos));
         }

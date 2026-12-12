@@ -42,6 +42,8 @@ public final class ClientShips {
         final List<Pose> sent = new ArrayList<>();
         boolean dirty = true;
         ShipRenderer.Mesh mesh = ShipRenderer.Mesh.EMPTY;
+        /** Game time {@code mesh.worldLight} was taken at. */
+        long litAt = Long.MIN_VALUE;
         /** Pose between the last two client ticks. */
         Pose pose(float partialTick) {
             return new Pose(Mth.lerp(partialTick, prev.x(), cur.x()), Mth.lerp(partialTick, prev.y(), cur.y()),

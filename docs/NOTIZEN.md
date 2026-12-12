@@ -22,6 +22,11 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 - Wasser/Lava auf dem Schiff werden gezeichnet (seit 11.12.2026, Feld auf dem Schiff), aber ohne Hitbox-Effekte in der
   Welt: Schwimmen und Strömung wirken nur, wo die Mitnahme den Spieler in die Werft rechnet. Wasser, das über den
   Deckrand läuft, fällt in der Werft unsichtbar in die Tiefe.
+- Licht (17i, 12.12.2026): Blocklicht = heller Wert aus Werft und Welt, Himmelslicht = dunklerer Wert. Weltlicht je Block
+  an der Blockmitte, einmal je Tick: auf dem Schiff in Stufen je Block, nicht weich übergeblendet. Ungeladene Chunks
+  und über der Bauhöhe zählt nur das Werftlicht.
+- Partikel (17i): `ClientLevel.addParticle` aus der Werft dreht die Geschwindigkeit mit dem Schiff. Notenpartikel tragen
+  in `xd` die Farbe: auf gedrehten Schiffen falsche Notenfarbe. Die Schiffsgeschwindigkeit erben Partikel nicht.
 
 ## Klicks und Bauen (Teil 3)
 

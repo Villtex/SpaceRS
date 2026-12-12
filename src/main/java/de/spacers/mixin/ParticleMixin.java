@@ -19,7 +19,7 @@ abstract class ParticleMixin {
     @Shadow
     public abstract void setPos(double x, double y, double z);
 
-    // shortcut: velocity is not turned with the ship; fine for block bits, revisit for directed particles (thrusters)
+    // particles made through ClientLevel.addParticle get their velocity turned in ClientLevelMixin; direct ones (block bits) fly at random anyway
     @Inject(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDD)V", at = @At("TAIL"))
     private void spacers$toShip(ClientLevel level, double px, double py, double pz, CallbackInfo ci) {
         Vec3 world = ClientShips.toWorld(px, py, pz);

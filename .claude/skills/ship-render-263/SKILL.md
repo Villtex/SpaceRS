@@ -66,6 +66,15 @@ Werft-Bereich: `Shipyard.isYardChunk(cx, cz)` (x ab Werft − 1 Platz, z ± 8 Ch
   renderer.shouldRenderOffScreen())` prüft den Abstand zur Kamera → vorher `dispatcher.prepare(kamera in Werft-Koordinaten)`,
   danach `prepare(kamera)`. Im Submit `translate(blockPos − anker − 0.5)` in Schiffslage, `dispatcher.submit(state, ps,
   collector, levelState.cameraRenderState)`.
+- Licht (17i): Quads tragen das Werftlicht; je Tick `LightCoordsUtil.getLightCoords(level, weltpos)` je Block
+  (`Mesh.blocks`/`worldLight`), beim Abspielen `lit(werft, welt)`: untere 16 Bit (Block) max, obere (Himmel) min, in
+  eine wiederverwendete `QuadInstance`; BE-States: `state.lightCoords` nach `tryExtractRenderState` genauso.
+- Abbau-Riss (17i): Vanilla (`LevelExtractor.extractBlockDestroyAnimation`) nimmt `ClientLevel.destructionProgress()`
+  nur bis 32 Blöcke um die Kamera (an der Werft-Position gemessen). Selbst sammeln und wie
+  `LevelRenderer.submitBlockDestroyAnimation` zeichnen: `model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO,
+  state, random(seed), parts)`, `collector.submitBreakingBlockModel(ps, parts, progress, model.hasMaterialFlag(EMPTY,
+  ZERO, state, BakedQuad.FLAG_TRANSLUCENT))`. Server: `ServerLevel.destroyBlockProgress` misst ebenso an der Werft →
+  `ServerLevelMixin`.
 - Messung (Floß 30×30, 2.700 Quads, llvmpipe): Mesh 3–6 ms (einmalig je Änderung), je Bild ≈ 0,3 ms Quads + 0,04 ms
   Extract.
 
@@ -92,6 +101,8 @@ Client `ClientShips.at/toWorld/poseAt`. Zwischen zwei Ticks: Position linear, Dr
 | Partikel | `ClientLevelMixin` (`doAddParticle`), `ParticleMixin` (TAIL `<init>(ClientLevel,DDD)`) | `doAddParticle` verwirft Partikel > 32 Blöcke von der Kamera (an der Werft-Position gemessen!) → vorher umleiten; `ParticleMixin` für direkt erzeugte (Abbau-Partikel, Risse) |
 | Fackelflammen, Rauch, Tropfen | `ClientShips.animate` (je Client-Tick) | Vanilla ruft `level.animateTick` nur um den Spieler: pro Schiff in Reichweite mit der Spielerposition in Werft-Koordinaten aufrufen |
 | Drops, XP | `ServerLevelMixin` (`addFreshEntity`) | Entity an die Weltposition |
+| Partikel-Geschwindigkeit | `ClientLevelMixin` (`doAddParticle`) | mit `pose.rot()` drehen (Rauch, Flammen); direkt erzeugte Partikel (Blockstücke) nicht |
+| Riss an andere Spieler | `ServerLevelMixin` (`destroyBlockProgress`) | Abstand ab Weltposition |
 | Kistendeckel | `ContainerOpenersCounterMixin` | `recheckOpeners` sucht Spieler um die Werft-Position, zählt 0 → Deckel klemmt |
 | Ausrichtung beim Setzen | `ServerPlayerGameModeMixin`, `MultiPlayerGameModeMixin` (`useItemOn`) | `yRot − Schiffsgierwinkel` während des Aufrufs, danach zurück |
 

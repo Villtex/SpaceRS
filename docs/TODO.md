@@ -10,13 +10,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Schiffskasten wächst in die Grasschicht hinein, Zerlegen scheitert dann mit „Blocked“ eine Reihe unter dem Deck
   (gefunden in 17r). Auch die Geländeerzeugung des Flachgenerators für Werft-Chunks abfangen.
 
-## 17i Schiffe zeichnen
-
-- Abbau-Riss auf Schiffsblöcken: Vanilla zeichnet ihn in der Werft; im Schiffs-Renderer mit `crumbling`-Rendertyp
-  nachziehen.
-- Partikel aus der Werft: Geschwindigkeit mitdrehen (gerichtete Partikel wie Triebwerksflammen).
-- Licht der Umgebung aufs Schiff (heute nur Licht aus der Werft).
-
 ## 17j Himmel und Körper
 
 - Körper: Texturen statt einfarbiger Kugeln, Eigendrehung, Atmosphären-Leuchtkante, Sonnen-Glühen, Ringschatten.
@@ -68,7 +61,8 @@ Gelände und Bauwerke:
   Fontänen 8, Stampfen 5), Cleopatra.
 - Mondflug im Überleben: Treibstoffbedarf (geschätzt 8–10 Eimer), Schub mit vollem Tank (ein Triebwerk trägt ≈ 20 t
   Rumpf); Anflug auf den Mars mit einem Schiff.
-- Zweiter echter Spieler: als Passagier, Mitfahren im Netz (17g).
+- Zweiter echter Spieler: als Passagier, Mitfahren im Netz (17g); sieht den Abbau-Riss, wenn der andere Schiffsblöcke
+  abbaut (17i, Server-Mixin nicht im Spiel geprüft).
 - Kollision 17h am eigenen Spieler: landendes Schiff schiebt ihn aufs Deck, Schleichen am Deckrand, Eis an Deck.
 - Schwimmen und Strömung in Wasser auf dem Schiff.
 - Leuchtfalter im Client: Größe der Jungtiere, Flackern beim Streifen über den Boden, Ton, Tick-Zeit mit vielen.
