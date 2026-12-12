@@ -1,6 +1,7 @@
 # SpaceRS – Hinweise für Claude
 
-Überblick/Bauen: `README.md`; was gebaut wird: `docs/ENTWURF.md`; Teile: `docs/PLAN.md`; offene Punkte: `docs/TODO.md`.
+Überblick/Bauen: `README.md`; was gebaut wird: `docs/ENTWURF.md`; Teile: `docs/PLAN.md`; offene Punkte: `docs/TODO.md`;
+Anmerkungen, Grenzen, Messwerte, kleine Festlegungen: `docs/NOTIZEN.md`.
 Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `docs/ARBEITSWEISE.md` (bei Bedarf lesen).
 
 ## Grundregeln
@@ -40,6 +41,8 @@ Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `do
   in `docs/PLAN.md` und `README.md`, committen, pushen, `/ponytail-review`.
 - Vorlagen (lesend mit `add_repo`): `villtex/sq-nuclear-263` (Gerüst, Render, GameTests), `villtex/heromc`
   (Weltgenerierung, Biome, Entities).
+- **TODO nur für echte Aufgaben** (Nutzer, 12.12.2026): in `docs/TODO.md` nur, was wirklich zu tun ist; Erledigtes
+  sofort löschen. Anmerkungen, Aufgefallenes, bekannte Grenzen, Messwerte und Festlegungen nach `docs/NOTIZEN.md`.
 - Wiederverwendbares Wissen selbstständig als Projekt-Skill festhalten (Regeln: `docs/ARBEITSWEISE.md`), Skill-
   Beschreibungen kurz halten (ein Satz).
 

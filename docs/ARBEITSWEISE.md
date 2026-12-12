@@ -17,8 +17,8 @@ Ausgelagert aus `CLAUDE.md`, damit neue Sessions weniger Kontext laden. Die Kurz
 - **Höchstens ein großer Subagent gleichzeitig.** Parallel nur kleine, günstige Aufgaben.
 - **Abgebrochene große Subagents nicht fortsetzen** (kein SendMessage nach einem Limit oder einer längeren Pause): Beim
   Fortsetzen wird der ganze Verlauf ohne Cache neu verarbeitet. Stattdessen den committeten Stand nehmen und mit einem
-  neuen, kurzen Auftrag weiterarbeiten. Große Subagents sollen deshalb früh und oft committen und offene Punkte in
-  `docs/TODO.md` notieren.
+  neuen, kurzen Auftrag weiterarbeiten. Große Subagents sollen deshalb früh und oft committen und offene Aufgaben in
+  `docs/TODO.md` notieren (Anmerkungen in `docs/NOTIZEN.md`).
 - Kompilieren gezielt (`CI=true ./gradlew compileJava -q > build.log 2>&1`, dann `grep -n 'error:' build.log | head`),
   Testläufe (`./gradlew runServer`, `runClient`) nur, wenn die Änderung dafür fertig ist, nicht nach jeder Kleinigkeit.
 - Neue, unabhängige Aufgabe = neue Session. Lange Sessions werden mit jedem Schritt teurer.

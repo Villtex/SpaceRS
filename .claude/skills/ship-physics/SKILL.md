@@ -111,7 +111,7 @@ tick step 1 ; spacers ship list                        # je Aufruf ein Tick, Lag
   `ShipPhysics.travelling` = an, im Systemraum und `Space.bodyMotion == null`. Dann `TRAVEL_BOOST` (×10) auf
   Triebwerksschub **und** Kreisel-Drehmoment (sonst reißt der verstärkte Schub das Schiff um ≈ 70° hoch), Verbrauch
   durch denselben Faktor geteilt (sonst 32.000 mB in 20 s leer); Grenze `TRAVEL_SPEED` 10 statt `MAX_SPEED`. Am Rand
-  eines Mitnahme-Bereichs kappt der normale `MAX_SPEED` sofort. Über 10 bleibt der Pilot zurück (`docs/TODO.md`).
+  eines Mitnahme-Bereichs kappt der normale `MAX_SPEED` sofort. Über 10 bleibt der Pilot zurück (`docs/NOTIZEN.md`).
 - **Autopilot (Teil 14b):** `Ship.autopilot` (Taste N → `AssistPayload(AUTOPILOT)`; Befehl `spacers ship autopilot <id> <an>`).
   `Autopilot.update` am Anfang von `step` schaltet ab (Grund in der Aktionsleiste, `message.spacers.autopilot.*`);
   `Autopilot.velocity` = Soll-Geschwindigkeit (Welt, Blöcke/Tick), in `thrust` regelt `Thrust.axis` mit `assist=true`

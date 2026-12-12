@@ -38,7 +38,7 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
     helle Oberkanten, dunkle Konturen, Schatten an Gelenken/Boden, wenig Korn.
   - **Partikel und Licht:** leuchtende Augen, Kerne, Kiemen, Glut im Schlund; Staub beim Laufen, Atem/Frostatem,
     Rauch. Partikel dürfen etwas bedeuten (Molch-Blasen = kann gerade Sauerstoff geben).
-- Ältere Gegner bekommen dieselbe Überarbeitung später (Mond-Gegner und Kern: `docs/TODO.md`, „Mars-Kreaturen“).
+- Ältere Gegner bekommen dieselbe Überarbeitung später (Mond-Gegner und Kern: `docs/TODO.md`, Paket 17l).
 
 ## So wird es gebaut
 

@@ -1,0 +1,252 @@
+# Notizen
+
+Anmerkungen, bekannte Grenzen, Beobachtungen, Messwerte und kleine Festlegungen, nach Thema. Hier steht nichts, was zu
+tun ist (das kommt nach `docs/TODO.md`); Entwurfsentscheidungen mit Datum stehen in `docs/ENTWURF.md` Abschnitt 12.
+Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Aufgabe ins TODO.
+
+## Werft und Schiffe (Teil 1)
+
+- Geplante Ticks (Repeater, Beobachter, Wasser) ziehen beim Zusammensetzen/Zerlegen/Dimensionswechsel mit, aber mit
+  1 Tick statt der Restzeit; in der Werft selbst gibt es beim Umsetzen keine Nachbar-Updates (Sand fiele sonst).
+- Werft-Chunks werden seit 17b leer erzeugt; in Welten von vorher behalten schon erzeugte Werft-Chunks (Plätze, die
+  einmal belegt waren) ihr Gelände.
+- Schiffe wachsen nur (Bauen außerhalb von `min..max`, bis 120 Blöcke waagerecht vom Anker); abgebaute Randblöcke
+  verkleinern den Kasten nicht.
+- Schiffs-ID = Platznummer je Dimension; frei gewordene Nummern werden wiederverwendet, beim Dimensionswechsel
+  bekommt das Schiff die Nummer seines neuen Platzes.
+- Zerlegen rundet die Lage auf die nächste 90°-Lage um alle Achsen; ein Block, der nicht in die neue Richtung zeigen
+  kann (Treppe nach oben), behält seinen Wert.
+
+## Darstellung und Übertragung (Teil 2)
+
+- Wasser/Lava auf dem Schiff werden gezeichnet (seit 11.12.2026, Feld auf dem Schiff), aber ohne Hitbox-Effekte in der
+  Welt: Schwimmen und Strömung wirken nur, wo die Mitnahme den Spieler in die Werft rechnet. Wasser, das über den
+  Deckrand läuft, fällt in der Werft unsichtbar in die Tiefe.
+
+## Klicks und Bauen (Teil 3)
+
+- Blickrichtung beim Setzen: Client nimmt die Lage des letzten Ticks, Server die aktuelle; bei schneller Drehung nahe
+  45° kann die Vorhersage kurz anders ausgerichtet sein, der Server korrigiert.
+
+## Mitfahren und Kollision (Teil 4)
+
+- Mitfahren gilt für alles im Kasten des Schiffs plus 3 Blöcke darüber (`Ship.carries`), nicht für den Rumpf: wer in
+  einem U-förmigen Schiff auf dem Boden steht, fährt mit.
+- Ersticken in Schiffsblöcken und Effekte von Blöcken, in denen man steht (Spinnweben, Seelensand-Tempo von innen,
+  `applyEffectsFromBlocks`), kommen aus der Welt; wer in Schiffsblöcken steckt, wird ohnehin hinausgeschoben (17h).
+- Zielblock auf dem Schiff: die Signalstärke rechnet Vanilla aus dem Weltpunkt des Treffers, passt also nicht zur
+  getroffenen Stelle (17h). Geschosse prüfen Schiffe immer mit Kollisionsform, nie mit Umriss.
+- Mobs an Bord: Kollision und Mitfahren gehen, Wegfindung kennt das Schiff nicht.
+
+## Physik (Teil 5)
+
+- Schiff gegen Schiff (17h) ohne Drehimpuls: ein streifender Stoß dreht keins der beiden; ein Schiff auf einem anderen
+  dreht nicht mit, wenn das untere giert (nur Reibung). Kontakt über die achsenparallelen Hüllen (bei 45° bis 0,2 Blöcke
+  zu breit, wie gegen Gelände).
+- Masse je Block = volle Blockmasse (Halbstufe, Fackel wiegen wie ein Block); Dichte über `SoundType` grob.
+- Kein Drehmoment aus Bodenkontakt: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem
+  höchsten Punkt; ein gekippt aufgesetztes Schiff bleibt gekippt liegen.
+- Schiffe über ungeladenen Chunks stehen still; ein Schiff hält die Welt-Chunks unter sich nicht selbst geladen.
+- Freie Schiffe bewegen sich nur in Chunks, deren Entities ticken (Simulationsweite): ein Schiff, das ein Spieler nur
+  von weit weg sieht, steht dort still in der Luft (wie Vanilla-Mobs).
+
+## Steuerung (Teil 6)
+
+- Ohne Triebwerke nach unten heißt „runter“ freier Fall (mit Luftwiderstand); seitlich ohne Seitentriebwerke bremst
+  nur der Luftwiderstand.
+- Sitzposition und Haltung des Piloten sind Vanilla (Platzhalter); Pilot sitzt über der Sitzfläche.
+
+## Sechs Freiheitsgrade (Teil 7)
+
+- Kein Kreiselterm (ω × Iω) in der Drehung: lange Schiffe, die schnell um eine schräge Achse drehen, taumeln nicht
+  echt. Achsen sind über die Deviationsmomente gekoppelt (Gieren nickt ein Schiff mit schiefem Schwerpunkt etwas).
+- Kreisel je Achse über das Diagonal-Trägheitsmoment der Achse (Deviationsmomente nicht ausgeglichen); der Assistent
+  richtet nur zur Weltwaagerechten auf, auch im Systemraum (dort bleiben Spieler so aufrecht auf dem Deck).
+- Pilot: drei Bilder Versatz (bis 22 cm) beim harten Aufsetzen mit Neigung, danach wieder exakt; sonst ±0,3 mm.
+  Ursache nicht gesucht (vermutlich Server-Position des Sitzes gegen Client-Mitnahme beim abrupten Stopp).
+- Entities auf gekipptem Deck: Hitbox steht in der Werft auf den Füßen (aufrecht zum Deck), in der Welt aufrecht
+  zur Welt – an Wänden eines stark gekippten Schiffs ragt die Hitbox etwas hinein bzw. bleibt etwas weg.
+- Steiler als 60° rutschen Entities ab; Vanilla meldet dabei waagerechte Kollision (Sprinten bricht ab).
+- Spielerposition beim Ausloggen: nur der Gieranteil des Blicks wird relativ zum Schiff gemerkt.
+
+## Weltraumgrenze und Systemraum (Teil 8)
+
+- Im All ohne Schwerkraft bremst nur Schub gegen die Flugrichtung: ein Schiff nur mit Hubtriebwerken steigt nach dem
+  Loslassen weiter (der Assistent kann nicht bremsen). Testschiffe nur mit Hubtriebwerken können im All nicht vor- oder
+  zurückfliegen; im Test die Geschwindigkeit per `/spacers ship drift` setzen. Ein außermittiges Heck-Triebwerk bringt
+  ein kleines Schiff ins Rollen.
+- Ohne Reiseantrieb höchstens 1,5 Blöcke/Tick, auch im All.
+- Schiffe ohne Spieler im Systemraum halten ihre Chunks nicht geladen; nach dem Wechsel hält ein Portal-Ticket die
+  Ankunft ≈ 15 s.
+- Leere Chunks des Systemraums außerhalb der Werft werden nie gespeichert: ein von Hand geleerter Chunk behält seine
+  zuletzt gespeicherten Blöcke.
+- Lage und Geschwindigkeit bleiben beim Wechsel unverändert (Welt-oben bleibt oben): wer am Äquator aufsteigt, fliegt
+  im Systemraum tangential zur Kugel weiter.
+- Lebewesen im Systemraum haben Vanilla-Schwerkraft.
+
+## Sonnensystem und Reisen (Teil 9)
+
+- Reiseantrieb verzehnfacht Schub der vorhandenen Triebwerke und des Kreisels bei gleichem Verbrauch (kein eigener
+  Block); am Rand eines Mitnahme-Bereichs wird die Geschwindigkeit sofort auf 1,5 Blöcke/Tick gekappt. Über
+  10 Blöcke/Tick bleibt der Pilot zurück (daher die Grenze 10).
+
+## Mond (Teil 10)
+
+- Krater sind reine Höhenform (keine Auswurfstrahlen, keine Blöcke anderer Art); ein großer Krater kann im Mare liegen.
+- Weltgrenze: wer sie mit `/worldborder` im Mond ändert, behält seine Grenze; der Mod setzt sie nur, solange sie
+  Vanillas Standard ist. Die Werft-Ausnahme gilt für den ganzen Werftstreifen jeder Dimension.
+
+## Sauerstoff und Anzug (Teil 11a)
+
+- Dicht = volle Kollisionsblöcke, Treppen (`#minecraft:stairs`), Glasscheiben (`#c:glass_panes`) und die geschlossene
+  Drucktür, je ganze Blockposition. Andere Türen, Falltüren, Halbstufen und Gitter lassen Luft durch.
+- Vor 17p erzeugte Eis-/Wolkenstationen und Schwefelminen haben Eisentüren und sind damit undicht; von Hand gegen
+  Drucktüren tauschen. Eigene Luftschleusen mit Vanilla-Türen ebenso.
+- Der Raum wird jede Sekunde neu gesucht (≤ 2.000 Blöcke je Erzeuger).
+- Ein Raum, der nach einem Leck noch Luft „hat“, verliert sie sofort (kein langsames Entweichen, kein Sog).
+- Die Anzeige zeigt den Sauerstoff, sobald der Anzug getragen wird, auch auf der Erde.
+- Anzug hat keine Animation (keine Datei; GeckoLib lehnt leere Animationsdateien ab) und kein Equipment-Asset.
+- Overworld über y ≈ 660 ist nicht atembar (halbe Luftdichte); Mobs auf hohen Schiffen ersticken dort.
+
+## Temperatur und Wiedereintritt (Teil 11b)
+
+- Wiedereintritt wirkt nur auf Blöcke, nicht auf Mitfahrer an der Front (Nutzer 17a).
+- Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
+- Hitzeschild: Venus (Luftdichte 3) kostet dreimal so viel wie die Erde; eine 5×5-Front braucht dort 150.000 FE,
+  mehr als ein Schild speichert (zwei Schilde oder Teilschaden).
+- Wetter ändert die Temperatur nicht (Nutzer: bleibt so); kein Heizen/Kühlen außer dichten Räumen.
+
+## Grundkette (Teil 12a)
+
+- Das Fenster der Maschinen (17e) zeigt nur an; Pausieren oder Umschalten gibt es nicht.
+- Fortschritt „Heimkehr“ zählt jeden Flug aus dem Systemraum zur Erde, nicht nur den vom Mond.
+- Zwei Steuerungen verschiedener Maschinen auf gemeinsamen Blöcken (z. B. Elektrolyseur und Hitzeschild an einem
+  Energieanschluss) laufen beide; der Anschluss gibt die erste gefundene (gleiche Maschinen: seit 17e nur eine).
+
+## Mondrohstoffe, Titan, Strom (Teil 12c)
+
+- Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
+- JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
+
+## Monddungeon (Teil 12b)
+
+- Räume sind achsparallel; läuft eine Röhre schräg hinein, ist die Öffnung etwas unregelmäßig.
+- Die drei Versuche nahe am Nullpunkt (`lava_tube_first`) können auf einem Seed ohne Mare in 1.350 Blöcken leer
+  ausgehen; dann ist der nächste Dungeon der aus `random_spread`.
+- Siegelwand: wer sie mit Befehlen nachbaut, bekommt keine wachende Wand (nur die generierte hat den geplanten Tick).
+
+## Mars (Teil 13a, 13c)
+
+- Die Grubenketten auf den Vulkanflanken sind nur Schächte (Höhenfeld).
+- Dünen nur als Querdünen.
+- Mars-Gelände liegt als Höhenfeld in Java (`world/MarsTerrain`), keine Überhänge außer den Vanilla-Höhlen.
+- Phobos/Deimos bringen keine neue Stufe (Nutzer, 09.12.2026).
+- Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
+  `swingForAttack` beim Angriff schnappen nicht.
+
+## Navigationscomputer (Teil 14a)
+
+- Die Ankunftszeit lässt die Bahnbewegung des Ziels weg (`shortcut:` in `ShipHud.course`).
+- Der Navigationscomputer verbrennt beim Wiedereintritt ohne Hitzeschild wie jeder andere Block; dann ist das Ziel weg.
+  Nutzer (17a): bleibt so; das HUD meldet den Verlust (17n).
+- Kein Weg für Trichter oder Computer (CC:Tweaked ist abgewählt), das Ziel nur über den Bildschirm.
+
+## Autopilot (Teil 14b)
+
+- Ein Schiff ohne Seitentriebwerke taucht beim Abflug aus 30 Blöcken über der Atmosphäre kurz ein paar Blöcke ab (es
+  muss erst gieren, um auswärts zu schieben); gemessen 5 Blöcke. Wird es bei schweren Schiffen zu knapp: den
+  Ankunftsabstand `Space.MARGIN` vergrößern.
+- Nach der Ankunft hält der Flugassistent nur mit Gegenschub; ein Schiff nur mit Heck-Triebwerken treibt mit dem Rest
+  (< 0,05 Blöcke/Tick) weiter, bei 100 Blöcken Abstand frühestens nach ~100 s in die Atmosphäre.
+- Ohne Spieler auf dem Schiff laden keine Chunks: Der Autopilot fliegt dann nicht (wie jedes freie Schiff).
+- Gemessen (63-t-Testschiff, 2 Heck-, je 1 Hoch-/Runter-Triebwerk): Erde → Mond vom ungünstigsten Startpunkt
+  (Erdseite gegenüber dem Mond) ~7.300 Ticks (6 min), 14.300 mB; Halt 763–765 vom Mondmittelpunkt (Soll 760).
+
+## Sprungantrieb (Teil 14c)
+
+- Keine Partikel am Antrieb; nur Abblende, Ton und (seit 17e) Leuchten bei voller Ladung.
+- Ladestand am Block nur in der HUD-Zeile (als Pilot) oder per `data get`; abgebaut zeigt der Tooltip ihn (17e).
+- Unter 50 Blöcken vor dem Haltepunkt wird nicht gesprungen („schon am Ziel“); darüber kostet jeder Sprung
+  mindestens einen Kristall.
+- Der Haltepunkt liegt auf der Linie Ziel → Schiff; liegt dort ausnahmsweise ein anderer Körper, landet das Schiff
+  trotzdem dort (bei den heutigen Bahnen nicht möglich: Monde sind weit genug von ihren Planeten).
+
+## Ölkette (06.12.2026)
+
+- Versteckte Gehäuse kollidieren je Zelle nur bis zur mittleren Modellhöhe (17e): an dünnen Teilen (Pumpenturm) geht
+  man hindurch, kleine Aufbauten im Sockel sind begehbar; die Steuerung selbst bleibt ein voller Block.
+- Teertümpel nur an Land; an steilen Hängen fällt er weg (über Wasser liegt stattdessen ein Ölteppich).
+- Pleuel und Kurbel sind gerechnet; das Pleuel in der Animation hat eine feste Länge, kleine Abweichung zwischen den
+  24 Stützstellen.
+- Seismik-Station: vermisst nur geladene Chunks; zählt nur Rohöl-Quellblöcke, kein Ölsand.
+
+## Kompatibilität (Teil 15a)
+
+- Iris: in Mond und Systemraum sind Shader aus (`IrisMixin`, Entwurf 12, 07.12.2026). Mars zeigt den Overworld-Teil
+  des Packs (Wolken, Dämmerung in Orange statt Blau). Oberhalb der Bauhöhe der Erde bleibt der Pack-Himmel hell (unser
+  Abdunkeln bis zur Weltraumgrenze wirkt nur ohne Shader). Hängt an Iris-Interna (`Iris.getCurrentDimension`,
+  `createPipeline`): nach Iris-Updates prüfen.
+- Distant Horizons: Werft-Chunks gehen auf dem Client durch unsere eigene Ablage; ob DH sie als LOD bei x 27 Mio.
+  speichert, nicht geprüft (unsichtbar, nur Speicher). Schiffe selbst haben keine LODs (verschwinden jenseits der
+  normalen Sichtweite).
+- Beim Zusammensetzen fragt jeder Block `mayInteract` (Spawnschutz); Claim-Mods, die nur über Abbau-Events schützen,
+  werden nicht gefragt.
+- Kein Hinweis im Spiel (Tooltip), dass Shift + Rechtsklick den Steuerstand aktiviert (nur Kreativmodus); steht im
+  README.
+
+## Werftportal (Teil 15c, 17r)
+
+- Der Teleskoparm sucht nur die Spalte genau unter dem Brenner ab (Client); zwischen zwei Blöcken fährt er kurz durch
+  bis zum nächsten tieferen Block.
+- Licht der ganzen Brücke aus einem Punkt unter der Brückenmitte; Brücke und Fahrwerke haben keine Kollision.
+- Geräusche: Motor und Schweißen eigen (15b), Amboss am Ende aus Vanilla.
+- Ein Schiff, das während der Fahrt umgebaut wird, wird am Ende neu gesammelt; der Strom wurde für den alten Stand
+  bezahlt.
+- Zerlegen (17r): ein Schiff zählt als „im Portal“, wenn der Mittelpunkt seiner Lage zwischen den Schienen liegt. Wird
+  die Steuerung mit `/setblock` ohne `destroy` entfernt, bleibt ein halb zerlegtes Schiff festgehalten (Vanilla
+  überspringt dabei die Abbau-Folgen); `/spacers ship release <id>` löst es.
+
+## Phobos und Deimos (Teil 13d–13g)
+
+- Frachter-Häufigkeit: `random_spread` Abstand 40, Trennung 20 Chunks (≈ ein Frachter je 640 × 640 Blöcke, in allen vier
+  Biomen); 17d gezählt: 36 auf ganz Phobos (2,3 je km²); bei Bedarf in `worldgen/structure_set/freighter_wreck.json`
+  ändern. Schleifspur und Solarflügel folgen nur der Drehung, nicht der Neigung (Boden), die Kette hängt immer senkrecht.
+- Leuchtfalter: sucht Licht nur nachts und höchstens alle 5–15 s je Falter (nach einem leeren Scan erst nach 15–20 s
+  wieder).
+- Spawn-Licht: Die Dimensionen setzen das Monster-Spawnlicht auf 0, aber die Nacht lässt ≈ 4 Himmelslicht übrig
+  (Zeitleiste `sky_light_level` × 0,2667), im Freien spawnte so nie etwas. `PhobosMob.surfaceSpawn` prüft deshalb
+  selbst: Licht ≤ 7 und kein Blocklicht (Dämmerung bis Morgen und Höhlen, nie Mittag); siehe `docs/ENTWURF.md` 12.
+  Mond und Mars haben dieselbe Zeitleiste und dasselbe Licht 0; kommen dort Oberflächen-Monster hinzu, gilt dasselbe.
+- Dichte (17n): Gruppen 1–2 und höchstens 3 Springer/Roller in 48 Blöcken. Gemessen (Testclient, Phobos, 3000 Ticks
+  Nacht, 128 Blöcke): vorher 71 (61 + 10), mit Grenze 8 weiter 71 (48 + 23), mit Grenze 3 nur 42 (29 + 13).
+- Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
+  infinite 4 true` und `regeneration infinite 5 true`.
+
+## Merkur (Teil 13h–13k)
+
+- Strahlen nur bei mittleren Kratern (r ≤ 40).
+- Eisstation: Modul bleibt ein Quader (muss dicht sein), gebrochen sind Turm und Flügel. Polkrater sind oft kleiner als
+  die Station: sie steht dann eher neben als in einem Krater. Häufigkeit (17d, `locate`-Raster): 84 in beiden
+  Polstreifen |z| 11.000–14.250 (≈ 0,26 je km²).
+- Hochleistungstriebwerk ist ein JSON-Blockmodell (erbt die Form vom Titan-Modell, nur dunkle Texturen).
+- Der geschützte Anzug sieht aus wie der normale, nur der Tooltip zeigt „Heat protected“; der Hitzeschutz gilt nur am
+  Brustteil (`space_suit`), Helm, Hose und Stiefel brauchen nichts.
+- Glutgräber: Hitzeflimmern nur als Rauch. Ton der Merkur-Kreaturen nur aus Vanilla (Gürteltier, Magmawürfel,
+  Amethyst, Schleim).
+
+## Venus (Teil 13n–13s)
+
+- Reiffresser: Panzer wächst wie beim Graphitfresser bis Stufe 3 (+6 Rüstung), daher höchstens 1 + 3 Tellur.
+- Cleopatra: die Splitter verlangsamen nach Neuladen der Welt nicht mehr, sondern blenden (Merkmal nicht gespeichert,
+  Splitter leben nur 5 s).
+- Kapsel: Anker ist die Mittelsäule, der Hitzeschild folgt dem Boden; Häufigkeit 17d gezählt: 160 auf 8 × 8 km
+  (2,5 je km²).
+- Schwefelmine: die Vulkane der Venus sind flach; die Mine sucht nur den steilsten Anstieg im Umkreis von 24 Blöcken.
+  Maschinenhaus mit Strom dicht (17d, `sealed=true`); Häufigkeit 59 auf 24 × 24 km, nur in drei großen
+  Vulkan-/Schwefelgebieten (dort dicht, um den Ursprung keine).
+
+## Balance (Teil 15b)
+
+- Eisenhüllen sind absichtlich schwer (320 t heben mit 4 Triebwerken nicht ab), leicht baut man mit der
+  Titan-Hüllenplatte (2 t, seit 17p). Treibstoff wiegt seit 17c mit (Kerosin 0,8 kg/mB, Wasserstoff 0,07).
+- Bosskämpfe nur gerechnet: mit Diamantschwert und Raumanzug je 2–3 min.

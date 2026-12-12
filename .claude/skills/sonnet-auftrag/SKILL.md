@@ -52,7 +52,8 @@ Für: Sonnet, Aufwand <niedrig|mittel|hoch|extra hoch> (<warum>), neue Session. 
 
 ## Nicht anfassen
 - <Dateien/Systeme, die tabu sind>
-- Keine Entwurfsentscheidungen: Ist etwas unklar, in `docs/TODO.md` notieren und den Rest fertig machen.
+- Keine Entwurfsentscheidungen: Ist etwas unklar, als Frage in `docs/TODO.md` notieren und den Rest fertig machen.
+  Anmerkungen, Grenzen, Messwerte nach `docs/NOTIZEN.md`.
 
 ## Fertig, wenn
 - `CI=true ./gradlew build` läuft durch

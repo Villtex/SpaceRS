@@ -38,7 +38,8 @@ Verfügbarkeit neu prüfen: Modrinth-API `project/<slug>/version?loaders=["neofo
 3. Skills je nach Thema (`client-render-263`, `render-api-263`, `menu-gui-263`, `transfer-capabilities-263`,
    `geckolib-entities-263`, `data-263`, `server-tests-263`, `headless-client`); jede unklare 26.3-Signatur mit
    `api-263-lookup` nachschlagen, nicht raten.
-4. Nur das Thema des Teils anfassen. Was auffällt, aber nicht dazugehört, kommt nach `docs/TODO.md`.
+4. Nur das Thema des Teils anfassen. Was auffällt, aber nicht dazugehört: Aufgaben nach `docs/TODO.md`, Anmerkungen,
+   Grenzen und Messwerte nach `docs/NOTIZEN.md`.
 5. Einfachste Lösung, die das Kriterium des Teils erfüllt (Ponytail). Zahlen als Konstanten; Konfigurationswerte erst,
    wenn ein Teil sie wirklich braucht.
 6. Prüfen: reine Rechnungen (Lage-Umrechnung, Physik, Koordinaten-Abbildung) mit JUnit; Server-Verhalten mit GameTests
@@ -297,9 +298,9 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
 ## Teil 17 – Offene Punkte abarbeiten (TODO in Paketen)
 
 Geteilt am 11.12.2026. Jedes Paket nimmt Punkte aus `docs/TODO.md` (Angabe: TODO-Abschnitt → Stichwort), passt in
-eine Session und wird wie ein Teil gestartet („Starte Teil 17c“). Erledigte Punkte in `docs/TODO.md` löschen. Was in
-keinem Paket steht, ist eine bekannte Grenze (z. B. Kreiselterm, Hitbox auf gekipptem Deck, Iris-Interna) und bleibt
-liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust (17n–17r aus 17a dazu); 17m, wann immer der Nutzer spielen kann.
+eine Session und wird wie ein Teil gestartet („Starte Teil 17c“). Erledigte Punkte in `docs/TODO.md` löschen. Bekannte
+Grenzen (z. B. Kreiselterm, Hitbox auf gekipptem Deck, Iris-Interna) stehen seit 12.12.2026 in `docs/NOTIZEN.md` und
+bleiben liegen, bis sie stören. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust (17n–17r aus 17a dazu); 17m, wann immer der Nutzer spielen kann.
 
 - **17a Entscheidungen mit dem Nutzer** – erledigt (11.12.2026), Ergebnisse unten als Pakete 17n–17r, in 17b, 17l, 17m
   und in `docs/TODO.md`. Kurz: Maria dunkel, Kern-Arena heller, Kern-Rückstoß erst im Spieltest (17m), Anzug weiter
@@ -362,7 +363,7 @@ liegen, bis es stört. Empfohlene Reihenfolge: 17a, 17b, 17c, dann nach Lust (17
 - **17m Prüfen am echten Client** (Nutzer spielt, Claude bereitet Welt und Befehle vor): alle Sounds (Feinschliff,
   Teil 3); Bosskämpfe Kern (dabei Rückstoß der Trabanten-Geschosse bewerten, 17a), Koloss, Cleopatra im Überleben; Mondflug im Überleben (Treibstoff, Teil 12a); zweiter
   Spieler als Passagier (Teil 8); Kollision 17h am Spieler (landendes Schiff schiebt ihn aufs Deck, Schleichen am Deckrand, Eis an Deck); Leuchtfalter im Client (Jungtiere, Flackern); Pfeile und Bisse echter Spieler
-  (Teil 13f, 13p); 17n: Rissbrut-Abklingzeit, HUD-Hinweis Navigationscomputer. Ergebnisse in `docs/TODO.md` bzw. als Balance-Änderung. Opus, Aufwand niedrig.
+  (Teil 13f, 13p); 17n: Rissbrut-Abklingzeit, HUD-Hinweis Navigationscomputer. Ergebnisse als Aufgaben in `docs/TODO.md`, Beobachtungen in `docs/NOTIZEN.md`, oder als Balance-Änderung. Opus, Aufwand niedrig.
 - **17n Spielwerte und kleine Regeln** (Server, aus 17a): Phobos-Gegner → Dichte deutlich senken (etwa ein Drittel,
   Gewichte/Gruppen in den Biomen); Teil 13p → Rissbrut-Abklingzeit je Spieler (1–2 min nach einem Schwarm);
   Navigationscomputer → HUD-Hinweis, wenn der Block verloren ging. Prüfen: RCON. Passt zu Sonnet (Aufwand niedrig). **Erledigt (12.12.2026)**, siehe Statusliste.
