@@ -66,8 +66,7 @@ public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu
                 g.setTooltipForNextFrame(Component.translatable("gui.spacers.machine." + KEYS[i],
                         String.format("%,d", value(i)), String.format("%,d", CAP[i])), mx, my);
         }
-        // the flow: power into the cell, water splits into hydrogen and oxygen
-        arrow(g, x + GX[0] + GAUGE_W + 2, y + GAUGE_Y + GAUGE_H / 2, GX[1] - GX[0] - GAUGE_W - 4, running ? ENERGY : EDGE, running, t);
+        // the flow: water splits into hydrogen and oxygen
         int sx = x + GX[1] + GAUGE_W + 2, sy = y + GAUGE_Y + GAUGE_H / 2;
         arrow(g, sx, sy, GX[2] - GX[1] - GAUGE_W - 4, running ? WATER : EDGE, running, t);
         g.text(font, "⚡", sx + 9, sy - 13, running ? WARN : MUTED, false);
