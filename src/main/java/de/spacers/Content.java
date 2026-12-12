@@ -28,6 +28,8 @@ import de.spacers.oil.RigBlock;
 import de.spacers.oil.RigBlockEntity;
 import de.spacers.power.CableBlock;
 import de.spacers.power.CasingBlock;
+import de.spacers.power.BlueprintItem;
+import de.spacers.power.Multiblock;
 import de.spacers.power.ElectrolyzerMenu;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import de.spacers.power.PortBlock;
@@ -557,6 +559,15 @@ public final class Content {
             () -> new BlockEntityType<>(CockpitBlock.Entity::new, COCKPIT.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<NavMenu>> NAV_MENU = MENUS.register("nav_computer",
             () -> new MenuType<>(NavMenu::new, FeatureFlags.VANILLA_SET));
+    public static final DeferredItem<BlueprintItem> ELECTROLYZER_BLUEPRINT = blueprint("electrolyzer", () -> ElectrolyzerBlockEntity.SHAPE);
+    public static final DeferredItem<BlueprintItem> PUMPJACK_BLUEPRINT = blueprint("pumpjack", () -> PumpjackBlockEntity.SHAPE);
+    public static final DeferredItem<BlueprintItem> REFINERY_BLUEPRINT = blueprint("refinery", () -> RefineryBlockEntity.SHAPE);
+    public static final DeferredItem<BlueprintItem> SEISMIC_STATION_BLUEPRINT = blueprint("seismic_station", () -> SeismicBlockEntity.SHAPE);
+
+    private static DeferredItem<BlueprintItem> blueprint(String machine, java.util.function.Supplier<Multiblock> shape) {
+        return ITEMS.registerItem(machine + "_blueprint", p -> new BlueprintItem(p.stacksTo(1), shape));
+    }
+
     public static final DeferredHolder<MenuType<?>, MenuType<ElectrolyzerMenu>> ELECTROLYZER_MENU = MENUS.register("electrolyzer",
             () -> new MenuType<>(ElectrolyzerMenu::new, FeatureFlags.VANILLA_SET));
 

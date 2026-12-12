@@ -419,5 +419,12 @@
   "gui.spacers.machine.hydrogen": "Hydrogen %s / %s mB",
   "gui.spacers.machine.ready_badge": "READY",
   "gui.spacers.machine.incomplete_badge": "INCOMPLETE",
-  "gui.spacers.electrolyzer.title": "Electrolyzer"
+  "gui.spacers.electrolyzer.title": "Electrolyzer",
+  "item.spacers.electrolyzer_blueprint": "Electrolyzer Blueprint",
+  "item.spacers.pumpjack_blueprint": "Pumpjack Blueprint",
+  "item.spacers.refinery_blueprint": "Refinery Blueprint",
+  "item.spacers.seismic_station_blueprint": "Seismic Station Blueprint",
+  "item.spacers.blueprint.tip": "Right-click: builds the machine facing you from the blocks in your inventory",
+  "item.spacers.blueprint.blocked": "In the way: %s at %s %s %s",
+  "item.spacers.blueprint.missing": "Missing: %s × %s"
 }

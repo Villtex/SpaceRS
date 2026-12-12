@@ -1,5 +1,7 @@
 package de.spacers.power;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
@@ -30,6 +32,23 @@ public record Multiblock(String[][] layout, Function<Character, @Nullable Block>
     public static BlockPos cell(BlockPos pos, Direction facing, int x, int y, int z) {
         // seen from the front the viewer's right is the controller's counter-clockwise side; rows go away from the front
         return pos.relative(facing.getCounterClockWise(), x - 1).above(y).relative(facing.getOpposite(), z);
+    }
+
+    /** Every block of the machine for a controller at {@code pos} facing {@code f}, the controller last (it checks the rest). */
+    public Map<BlockPos, BlockState> blocksAt(BlockPos pos, Direction f) {
+        Map<BlockPos, BlockState> out = new LinkedHashMap<>();
+        for (int y = 0; y < layout.length; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 3; x++) {
+            char c = layout[y][z].charAt(x);
+            Block b = blocks.apply(c);
+            if (b != null && c != '@') out.put(cell(pos, f, x, y, z), b.defaultBlockState());
+        }
+        out.put(pos, blocks.apply('@').defaultBlockState().setValue(ElectrolyzerBlock.FACING, f));
+        return out;
+    }
+
+    /** Sets all blocks of the machine (blueprint, tests); the controller forms it on its next check. */
+    public void place(Level level, BlockPos pos, Direction f) {
+        blocksAt(pos, f).forEach(level::setBlockAndUpdate);
     }
 
     /** Number of layout cells around the controller at {@code pos} that do not hold their block. */

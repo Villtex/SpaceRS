@@ -187,7 +187,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Grundkette (Teil 12a)
 
-- Elektrolyseur ohne Bausatz-Item (Nutzer 12.12.2026: aus Blöcken bauen); die Glasblöcke bleiben echte Blöcke.
 - Das Fenster (17e) zeigt nur an; Pausieren oder Umschalten gibt es nicht.
 - Fortschritt „Heimkehr“ zählt jeden Flug aus dem Systemraum zur Erde, nicht nur den vom Mond.
 - Treibstoffbedarf für den Mondflug nur geschätzt (8–10 Eimer), im Überleben einmal ganz nachfliegen.

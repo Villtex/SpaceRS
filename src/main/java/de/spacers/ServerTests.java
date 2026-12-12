@@ -54,7 +54,8 @@ public final class ServerTests {
             "refinery_hopper", new Test(ServerTests::refineryHopper, 100, 8),
             "seismic_saves", new Test(ServerTests::seismicSaves, 20, 8),
             "casing_heights", new Test(ServerTests::casingHeights, 100, 8),
-            "old_cockpit", new Test(ServerTests::oldCockpit, 20, 8));
+            "old_cockpit", new Test(ServerTests::oldCockpit, 20, 8),
+            "blueprint", new Test(ServerTests::blueprint, 100, 8));
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
 
@@ -86,7 +87,7 @@ public final class ServerTests {
             // 2 × 2 close to the test: block entities beyond the test's chunks do not tick
             BlockPos pos = helper.absolutePos(new BlockPos(4 + 10 * (i % 2), 1, 4 + 10 * (i / 2)));
             controllers[i] = pos;
-            build(level, ElectrolyzerBlockEntity.SHAPE, pos, f);
+            ElectrolyzerBlockEntity.SHAPE.place(level, pos, f);
             // left of the energy port: two cables, then a battery whose front faces them
             level.setBlockAndUpdate(Multiblock.cell(pos, f, -1, 0, 0), Content.CABLE.get().defaultBlockState());
             level.setBlockAndUpdate(Multiblock.cell(pos, f, -2, 0, 0), Content.CABLE.get().defaultBlockState());
@@ -132,16 +133,6 @@ public final class ServerTests {
                 .thenSucceed();
     }
 
-    /** Builds the multiblock {@code shape} with its controller at {@code pos} facing {@code f}, the controller last. */
-    private static void build(ServerLevel level, Multiblock shape, BlockPos pos, Direction f) {
-        for (int y = 0; y < shape.layout().length; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 3; x++) {
-            char c = shape.layout()[y][z].charAt(x);
-            Block b = shape.blocks().apply(c);
-            if (b != null && c != '@') level.setBlockAndUpdate(Multiblock.cell(pos, f, x, y, z), b.defaultBlockState());
-        }
-        level.setBlockAndUpdate(pos, shape.blocks().apply('@').defaultBlockState().setValue(ElectrolyzerBlock.FACING, f));
-    }
-
     /**
      * Two complete electrolyzers facing apart that share their back row: only one forms (else both would hand out the
      * shared blocks), and it stays the only one.
@@ -149,8 +140,8 @@ public final class ServerTests {
     private static void sharedControllers(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos a = helper.absolutePos(new BlockPos(2, 1, 1)), b = a.south(4);
-        build(level, ElectrolyzerBlockEntity.SHAPE, a, Direction.NORTH);
-        build(level, ElectrolyzerBlockEntity.SHAPE, b, Direction.SOUTH);
+        ElectrolyzerBlockEntity.SHAPE.place(level, a, Direction.NORTH);
+        ElectrolyzerBlockEntity.SHAPE.place(level, b, Direction.SOUTH);
         helper.assertTrue(ElectrolyzerBlockEntity.SHAPE.missing(level, a, Direction.NORTH) == 0
                 && ElectrolyzerBlockEntity.SHAPE.missing(level, b, Direction.SOUTH) == 0, "both complete");
         java.util.function.IntSupplier formed = () -> (level.getBlockState(a).getValue(ElectrolyzerBlock.FORMED) ? 1 : 0)
@@ -203,7 +194,7 @@ public final class ServerTests {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 1));
         var shape = de.spacers.oil.PumpjackBlockEntity.SHAPE;
-        build(level, shape, pos, Direction.NORTH);
+        shape.place(level, pos, Direction.NORTH);
         BlockPos base = Multiblock.cell(pos, Direction.NORTH, 0, 0, 1), tower = Multiblock.cell(pos, Direction.NORTH, 1, 1, 1);
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(pos).getValue(ElectrolyzerBlock.FORMED), "formed"))
@@ -273,5 +264,31 @@ public final class ServerTests {
         helper.assertTrue(player.gameMode.destroyBlock(at), "the player mines the ore");
         helper.assertTrue(eater.getLastHurtByMob() == player, "the eater is angry at the player");
         helper.succeed();
+    }
+
+    /** The blueprint builds nothing without the blocks, then the whole electrolyzer from the inventory, which forms. */
+    private static void blueprint(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ServerPlayer player = FakePlayerFactory.getMinecraft(level);
+        player.getInventory().clearContent();
+        player.setYRot(0); // looking south: the machine faces north, towards the player
+        BlockPos ground = helper.absolutePos(new BlockPos(2, 1, 1)), pos = ground; // clicked air: built right there
+        // the empty test template is walled in by barriers: clear the machine's room
+        ElectrolyzerBlockEntity.SHAPE.blocksAt(pos, Direction.NORTH).keySet().forEach(c -> level.setBlockAndUpdate(c, Blocks.AIR.defaultBlockState()));
+        ItemStack plan = new ItemStack(Content.ELECTROLYZER_BLUEPRINT.get());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, plan);
+        java.util.function.Supplier<net.minecraft.world.InteractionResult> use = () -> plan.useOn(new net.minecraft.world.item.context.UseOnContext(
+                level, player, net.minecraft.world.InteractionHand.MAIN_HAND, plan,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground), Direction.UP, ground, false)));
+        helper.assertTrue(use.get() == net.minecraft.world.InteractionResult.FAIL && level.getBlockState(pos).isAir(), "nothing built without blocks");
+        ElectrolyzerBlockEntity.SHAPE.blocksAt(pos, Direction.NORTH).values()
+                .forEach(s -> player.getInventory().add(new ItemStack(s.getBlock().asItem())));
+        helper.assertTrue(use.get() == net.minecraft.world.InteractionResult.SUCCESS, "built");
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++)
+            helper.assertTrue(player.getInventory().getItem(i).isEmpty() || player.getInventory().getItem(i) == plan, "blocks used up");
+        player.getInventory().clearContent();
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(pos).getValue(ElectrolyzerBlock.FORMED), "formed"))
+                .thenSucceed();
     }
 }

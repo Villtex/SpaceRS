@@ -464,6 +464,16 @@ def moon_resources():
     h.rect(11, 4, 20, 7, FACE).rect(11, 4, 20, 4, HI).rect(11, 24, 20, 27, FACE).rect(11, 27, 20, 27, EDGE)
     h.rect(12, 8, 19, 23, "3b3352").rect(13, 9, 18, 22, "9f8ce6").rect(14, 10, 15, 21, "c7b8ff").px(16, 14, "ffffff")
     h.save("item/helium3")
+    for machine, mark in (("electrolyzer", "8fb8ff"), ("pumpjack", "d9a23a"), ("refinery", "e05a5a"), ("seismic_station", "46c46a")):
+        b = Tex(fill=None)  # blueprint: rolled blue sheet, white grid, a machine outline, a coloured tab per machine
+        b.rect(4, 5, 27, 26, "2f5fa8").rect(4, 5, 27, 5, "4a7cc6").rect(4, 26, 27, 26, "1f4277")
+        for i in range(8, 26, 4):
+            b.rect(i, 7, i, 24, "3d6fbb").rect(6, i - 1, 25, i - 1, "3d6fbb")
+        b.frame(9, 13, 22, 22, "e8eef7").rect(12, 9, 14, 13, "e8eef7").rect(17, 10, 19, 13, "e8eef7")
+        b.rect(9, 17, 22, 17, "b9c9e2")
+        b.rect(2, 4, 4, 27, "dfe6ee").rect(27, 4, 29, 27, "dfe6ee").rect(2, 4, 2, 27, "b9c2cc").rect(29, 4, 29, 27, "b9c2cc")
+        b.rect(22, 5, 26, 8, mark)
+        b.save(f"item/{machine}_blueprint")
     o = Tex(fill=None)  # oxygen bottle: blue cylinder with valve
     o.rect(13, 3, 18, 5, FACE).rect(15, 2, 16, 2, HI).rect(11, 6, 20, 8, SEAM)
     o.rect(9, 9, 22, 28, "3a78c9").rect(9, 9, 10, 28, BLUE).rect(21, 9, 22, 28, "24508a").rect(9, 28, 22, 29, "24508a")

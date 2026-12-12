@@ -803,3 +803,9 @@ gebaut wird; korrigierbar.
   Mitte – bestehende Elektrolyseure sind ohne ihn unvollständig. Der Slot im Fenster füllt Flasche oder Anzug mit 5 s
   Luft je Tick, 1 mB = 1 s. Das Fenster ist jetzt ein echtes Menü (wegen des Slots), Werte über `ContainerData`; das
   Hitzeschild-Fenster bleibt ohne Menü, im selben Stil (`ModernGui`).
+- **12.12.2026 – Baupläne (Nutzer: ja zu einem Item zum Aufstellen, als Bauplan):** Je Maschine mit Modell
+  (Elektrolyseur, Pumpe, Raffinerie, Seismik) ein Bauplan aus Papier, blauem Farbstoff und einem Hinweis-Item
+  (Glasscheibe, Eisengitter, Ofen, Notenblock). Rechtsklick baut die Maschine zum Spieler gewandt, ihre Front auf dem
+  angeklickten Block, und nimmt die Blöcke aus dem Inventar (Kreativ: gratis); der Plan bleibt. Ein Bausatz aus den
+  Blöcken passt nicht in die Werkbank (bis 26 Blöcke, 9 Felder). Ist ein Feld belegt oder fehlt etwas, sagt eine
+  Meldung was; Abbauen gibt die Einzelblöcke zurück, Bauen von Hand geht weiter.

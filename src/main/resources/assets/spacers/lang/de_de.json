@@ -419,5 +419,12 @@
   "gui.spacers.machine.hydrogen": "Wasserstoff %s / %s mB",
   "gui.spacers.machine.ready_badge": "BEREIT",
   "gui.spacers.machine.incomplete_badge": "UNVOLLSTÄNDIG",
-  "gui.spacers.electrolyzer.title": "Elektrolyseur"
+  "gui.spacers.electrolyzer.title": "Elektrolyseur",
+  "item.spacers.electrolyzer_blueprint": "Bauplan: Elektrolyseur",
+  "item.spacers.pumpjack_blueprint": "Bauplan: Pumpe",
+  "item.spacers.refinery_blueprint": "Bauplan: Raffinerie",
+  "item.spacers.seismic_station_blueprint": "Bauplan: Seismik-Station",
+  "item.spacers.blueprint.tip": "Rechtsklick: baut die Maschine zu dir gewandt aus den Blöcken im Inventar",
+  "item.spacers.blueprint.blocked": "Im Weg: %s bei %s %s %s",
+  "item.spacers.blueprint.missing": "Es fehlen: %s × %s"
 }
