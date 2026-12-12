@@ -41,7 +41,12 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 
 /** Moves blocks between the world and the shipyard, and keeps shipyard chunks loaded and ticking. */
@@ -80,6 +85,54 @@ public final class Shipyard {
     /** The ships of a level: server data, or on the client the poses the client shows this tick. */
     public static Iterable<Ship> ships(Level level) {
         return level instanceof ServerLevel server ? ShipyardData.get(server).all() : clientShips;
+    }
+
+    /**
+     * A ray (projectiles: arrows, snowballs, tridents) through the ships too: a ship block closer than the world's
+     * {@code hit} wins. The result has the shipyard block (its reactions happen there) and face, but the world point,
+     * where the projectile stops.
+     */
+    // shortcut: a target block measures its signal from that world point, so the strength does not match the spot hit
+    public static BlockHitResult clip(Level level, ClipContext ctx, BlockHitResult hit, Entity entity) {
+        Vec3 from = ctx.getFrom(), to = ctx.getTo();
+        double best = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceToSqr(from);
+        AABB ray = new AABB(from, to);
+        for (Ship ship : ships(level)) {
+            if (!ship.rideArea(ship.pose()).intersects(ray)) continue;
+            Vec3 a = ship.toYard(ship.pose(), from);
+            BlockHitResult yard = level.clip(new ClipContext(a, ship.toYard(ship.pose(), to), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            if (yard.getType() == HitResult.Type.MISS || yard.getLocation().distanceToSqr(a) >= best) continue;
+            best = yard.getLocation().distanceToSqr(a);
+            hit = new BlockHitResult(ship.toWorld(ship.pose(), yard.getLocation()), yard.getDirection(), yard.getBlockPos(), yard.isInside());
+        }
+        return hit;
+    }
+
+    /** Whether a world box (as large, turned into each ship's yard about its bottom centre) runs into ship blocks. */
+    public static boolean hitsShip(Level level, AABB box) {
+        Vec3 bottom = box.getBottomCenter();
+        for (Ship ship : ships(level)) {
+            if (!ship.rideArea(ship.pose()).contains(bottom)) continue;
+            Vec3 f = ship.toYard(ship.pose(), bottom);
+            double w = box.getXsize() / 2, d = box.getZsize() / 2;
+            if (level.getBlockCollisions(null, new AABB(f.x - w, f.y, f.z - d, f.x + w, f.y + box.getYsize(), f.z + d)).iterator().hasNext())
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * The ship block an entity with its feet at {@code feet} stands on ({@code down} below its feet, along the ship's up),
+     * if it rides a ship and that is no air; else {@code null}.
+     */
+    public static @Nullable BlockPos below(Level level, Vec3 feet, double down) {
+        for (Ship ship : ships(level)) {
+            Vec3 yard = ship.toYard(ship.pose(), feet);
+            if (!ship.carries(yard)) continue;
+            BlockPos pos = BlockPos.containing(yard.x, yard.y - down, yard.z);
+            if (!level.getBlockState(pos).isAir()) return pos;
+        }
+        return null;
     }
 
     /** Chunks in this area belong to ships; they are sent to players near the ship, not near the yard. */

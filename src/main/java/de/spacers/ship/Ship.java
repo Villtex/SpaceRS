@@ -9,6 +9,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -137,6 +139,34 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             p.setYRot(p.getYRot() + py);
             p.setYHeadRot(p.getYHeadRot() + py);
         }
+    }
+
+    /**
+     * An entity stuck in the ship's blocks at {@code to} (the ship moved into it, or a jump put it there) is pushed out:
+     * first along the ship's move at its spot since {@code from} (the ground stops it), else up onto the blocks (in the
+     * yard, so onto the deck of a tilted ship too). No harm done.
+     */
+    public void pushOut(Entity e, Pose from, Pose to) {
+        if (e.noPhysics || !yardBox().inflate(2).contains(toYard(to, e.position()))) return;
+        if (stuck(e, to) == null) return;
+        Vec3 push = toWorld(to, toYard(from, e.position())).subtract(e.position());
+        if (push.lengthSqr() > 1e-8 && push.lengthSqr() < 4) e.move(MoverType.SHULKER_BOX, push);
+        for (int i = 0; i <= max.getY() - min.getY() + 1; i++) {
+            Double top = stuck(e, to);
+            if (top == null) return;
+            Vec3 feet = toYard(to, e.position());
+            e.setPos(toWorld(to, new Vec3(feet.x, top, feet.z)));
+        }
+    }
+
+    /** The top of the ship's blocks the entity's box (in the yard, standing on its feet) is in at {@code pose}, or null. */
+    private @org.jspecify.annotations.Nullable Double stuck(Entity e, Pose pose) {
+        Vec3 feet = toYard(pose, e.position());
+        double w = e.getBbWidth() / 2;
+        AABB box = new AABB(feet.x - w, feet.y, feet.z - w, feet.x + w, feet.y + e.getBbHeight(), feet.z + w).deflate(1e-3);
+        Double top = null;
+        for (VoxelShape s : e.level().getBlockCollisions(null, box)) top = top == null ? s.max(net.minecraft.core.Direction.Axis.Y) : Math.max(top, s.max(net.minecraft.core.Direction.Axis.Y));
+        return top;
     }
 
     /** The rotation (world frame) that turns pose {@code from} into pose {@code to}. */

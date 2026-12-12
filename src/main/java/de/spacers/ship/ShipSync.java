@@ -45,6 +45,10 @@ public final class ShipSync {
         for (Ship ship : data.all()) {
             Pose last = data.lastPoses.put(ship.plot(), ship.pose());
             if (last != null && !last.equals(ship.pose())) carry(level, ship, last);
+            // every tick, not only on moving: a jump may leave mobs in the deck; players push themselves out (client)
+            for (Entity e : level.getEntities((Entity) null, ship.rideArea(ship.pose()),
+                    e -> !e.isPassenger() && !(e instanceof ServerPlayer) && !(e instanceof net.minecraft.world.entity.projectile.Projectile)))
+                ship.pushOut(e, last != null ? last : ship.pose(), ship.pose());
         }
         Reentry.tick(level, data);
         Space.tick(level, data);

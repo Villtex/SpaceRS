@@ -3,7 +3,7 @@ name: ship-riding
 description: "Entities auf Schiffen: Kollision, Mitfahren/Mitdrehen, „moved wrongly“/Flug-Kick, Ein-/Ausloggen auf dem Schiff, Zittern."
 ---
 
-# Entities auf Schiffen (Stand Teil 17g)
+# Entities auf Schiffen (Stand Teil 17h)
 
 Grundsatz: Entities leben in der **Welt**, nur die Blöcke in der Werft. Schiffsblöcke werden je Bewegung in
 Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity um die Lageänderung eines Ticks.
@@ -24,6 +24,17 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 | Flug-Kick | `mixin/ServerGamePacketListenerImplMixin` (`noBlocksAround`) | Schiffsblöcke unter dem Spieler zählen als Boden |
 | Setzen | `mixin/BlockItemMixin` (`canPlace` RETURN) | Entities an der Weltposition gegen die Kollisionsform in der Werft |
 | Ein-/Ausloggen | `ShipSync.onLogout/onLogin` | Schiff, Werft-Position, Gierwinkel relativ in `getPersistentData()` (`spacers:on_ship`) |
+
+## Kollision mit Entities, Geschosse, Block unter den Füßen (17h)
+
+| Was | Wo |
+|---|---|
+| Aus dem Rumpf schieben | `Ship.pushOut(e, from, to)`: steckt die Hitbox (Werft, auf den Füßen) in Blöcken → `e.move(SHULKER_BOX, Schiffsbewegung an der Stelle)`, sonst in der Werft auf die Oberkante; Server `ShipSync.tick` jeden Tick (ohne Spieler, Passagiere, Geschosse), Client `ClientShips.tick` für den eigenen Spieler |
+| Geschosse | `ProjectileUtilMixin`, `AbstractArrowMixin` (`@WrapOperation` von `Level.clipIncludingBorder`) → `Shipyard.clip`: Werft-Block + Fläche, **Weltpunkt** (der Pfeil steht dort); `shouldFall` false, solange `Shipyard.hitsShip` |
+| Block unter den Füßen | `EntityMixin` `getOnPos(F)` RETURN: Weltblock Luft → `Shipyard.below` (Werft-Block) – Reibung, Tempo, Schleim, Heuballen, Schritte; `PlayerMixin` `canFallAtLeast` (Schleichen am Rand) |
+
+- `ClipContext` braucht ein Entity (`CollisionContext.of` → NPE bei null): das Geschoss durchreichen (`@Local(argsOnly = true) Entity source`).
+- Mobs mit `NoAI:1b` fallen in 26.3 nicht – für Fall-Tests normale Mobs nehmen (ohne Spieler laufen sie nicht weg).
 
 ## Warum so (gemessen, nicht vermutet)
 

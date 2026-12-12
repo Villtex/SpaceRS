@@ -4,6 +4,7 @@
   "package": "de.spacers.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractArrowMixin",
     "AbstractInterpolationHandlerMixin",
     "BlockItemMixin",
     "ChunkGeneratorMixin",
@@ -17,6 +18,7 @@
     "PlayerChunkSenderMixin",
     "PlayerListMixin",
     "PlayerMixin",
+    "ProjectileUtilMixin",
     "ServerGamePacketListenerAccessor",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",

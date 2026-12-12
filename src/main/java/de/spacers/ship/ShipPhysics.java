@@ -223,7 +223,8 @@ public final class ShipPhysics {
      * {@link Autopilot} steers like flight assist, but to its wanted velocity instead of standing still, and yaws the
      * stronger end of the ship's engines towards the push it needs.
      */
-    private static void thrust(ServerLevel level, Ship ship, Body body, RigidBody rigid, ShipyardData.@Nullable Control control) {
+    private static void thrust(ServerLevel level, Ship ship, Body body, RigidBody rigid, ShipyardData.@Nullable Control control,
+            List<Hull> hulls) {
         Quaterniondc rot = ship.pose().rot();
         double mass = rigid.mass();
         Input in = control == null ? Input.EMPTY : control.pilot().getLastClientInput();
@@ -244,7 +245,7 @@ public final class ShipPhysics {
         for (int i = 0; i < cap.length; i++) cap[i] *= boost;
         int lift = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
         boolean grounded = !auto && lift == 0 && ship.assist() && ship.drift().y == 0
-                && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05;
+                && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0), hulls, null).y > -0.05;
         double weight = grounded ? 0 : gravity(level) * mass;
         double[] force = new double[6];
         // each ship axis holds its share of the weight (all of it on the up axis while level)
@@ -350,15 +351,31 @@ public final class ShipPhysics {
      * Side wind of a Mars dust storm (docs/planeten/mars.md): a gusting push towards the west on ships in the air, up to
      * {@link #WIND} m/s² (flight assist steers against it). Ships resting on the ground stay put.
      */
-    private static void wind(ServerLevel level, Ship ship, Body body, RigidBody rigid) {
+    private static void wind(ServerLevel level, Ship ship, Body body, RigidBody rigid, List<Hull> hulls) {
         float storm = Mars.storm(level);
-        if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0)).y > -0.05) return;
+        if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0), hulls, null).y > -0.05) return;
         double t = level.getGameTime(), f = WIND * storm * rigid.mass();
         rigid.applyForce(new Vector3d(Wind.x(t) * f, 0, Wind.z(t) * f), new Vector3d());
     }
 
-    /** The ship one tick later; {@code control} is its pilot this tick, if any. */
-    static Ship step(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control) {
+    /** The world boxes of another ship of the level, an obstacle like the ground ({@link #step}). */
+    record Hull(int plot, List<AABB> boxes, AABB bounds) {
+        static Hull of(int plot, List<AABB> boxes) {
+            AABB all = boxes.get(0);
+            for (AABB b : boxes) all = all.minmax(b);
+            return new Hull(plot, boxes, all);
+        }
+    }
+
+    /** This tick another ship stopped this one on {@code axis}: it came at {@code speed} (blocks/tick) with {@code mass} (kg). */
+    record Contact(int other, Direction.Axis axis, double speed, double mass) {}
+
+    /**
+     * The ship one tick later; {@code control} is its pilot this tick, if any. The other ships' {@code hulls} stop it like
+     * the ground; each axis one of them stopped goes into {@code contacts}.
+     */
+    static Ship step(ServerLevel level, Ship ship, Body body, ShipyardData.@Nullable Control control, List<Hull> hulls,
+            List<Contact> contacts) {
         if (body.rigid().mass() <= 0 || body.boxes().isEmpty()) return ship;
         if (ship.autopilot()) ship = Autopilot.update(level, ship, body, control);
         // unloaded chunks read as empty: stand still rather than fall through the ground (before the engines burn fuel);
@@ -368,9 +385,9 @@ public final class ShipPhysics {
         Vector3dc com = rigid.centreOfMass();
         rigid.clearForces();
         rigid.applyForce(new Vector3d(0, -gravity(level) * rigid.mass(), 0), new Vector3d());
-        wind(level, ship, body, rigid);
+        wind(level, ship, body, rigid, hulls);
         double drag = drag(level, ship.pose().y());
-        if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, rigid, control);
+        if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, rigid, control, hulls);
         Vector3d a = rigid.acceleration().mul(TICK * TICK);
         Vec3 v = ship.drift().add(a.x, a.y, a.z).scale(drag);
         double max = travelling(level, ship) ? TRAVEL_SPEED : MAX_SPEED;
@@ -384,11 +401,11 @@ public final class ShipPhysics {
         Pose pose = ship.pose();
         if (spin.length() >= REST) {
             Pose turned = pose.turnedAround(com, spin);
-            if (overlaps(level, worldBoxes(body, turned))) {
+            if (overlaps(level, worldBoxes(body, turned), hulls)) {
                 // against the ground: still let it yaw (products of inertia tip a yawing ship a hair into the ground)
                 spin.set(0, spin.y, 0);
                 turned = pose.turnedAround(com, spin);
-                if (overlaps(level, worldBoxes(body, turned))) spin.zero();
+                if (overlaps(level, worldBoxes(body, turned), hulls)) spin.zero();
                 else pose = turned;
             } else pose = turned;
         } else spin.zero();
@@ -401,7 +418,12 @@ public final class ShipPhysics {
         if (CelestialBody.of(level) != null && all.minY < level.getMinY() - 64 && v.y < 0) v = new Vec3(v.x, 0, v.z);
         if (!loaded(level, boxes, v)) return ship;
 
-        Vec3 moved = collide(level, boxes, v);
+        Direction.Axis[] axes = Direction.Axis.values();
+        int[] hits = {-1, -1, -1};
+        Vec3 moved = collide(level, boxes, v, hulls, hits);
+        // shortcut: the knock goes through the centres, no spin from it; give ships angular impulse if glancing hits look wrong
+        for (Direction.Axis axis : axes)
+            if (hits[axis.ordinal()] >= 0) contacts.add(new Contact(hits[axis.ordinal()], axis, v.get(axis), rigid.mass()));
         boolean ground = v.y < 0 && moved.y != v.y;
         double friction = ground ? GROUND_FRICTION : 1;
         Vec3 drift = new Vec3(rest(moved.x != v.x ? 0 : v.x * friction), rest(moved.y != v.y ? 0 : v.y),
@@ -444,10 +466,12 @@ public final class ShipPhysics {
         return out;
     }
 
-    private static boolean overlaps(ServerLevel level, List<AABB> boxes) {
+    private static boolean overlaps(ServerLevel level, List<AABB> boxes, List<Hull> hulls) {
         for (AABB b : boxes) {
             AABB inner = b.deflate(1e-4);
             for (VoxelShape s : blockShapes(level, inner)) if (s.toAabbs().stream().anyMatch(inner::intersects)) return true;
+            for (Hull h : hulls)
+                if (h.bounds().intersects(inner) && h.boxes().stream().anyMatch(inner::intersects)) return true;
         }
         return false;
     }
@@ -471,16 +495,39 @@ public final class ShipPhysics {
         return out;
     }
 
-    /** How far the boxes get along {@code move} before hitting world blocks: vanilla's per-axis sweep, Y first. */
-    static Vec3 collide(ServerLevel level, List<AABB> boxes, Vec3 move) {
+    /**
+     * How far the boxes get along {@code move} before hitting world blocks or the other ships' {@code hulls}: vanilla's
+     * per-axis sweep, Y first. If {@code hits} is given, it gets the ship that stopped each axis (by axis ordinal), else -1.
+     */
+    static Vec3 collide(ServerLevel level, List<AABB> boxes, Vec3 move, List<Hull> hulls, int @Nullable [] hits) {
         List<List<VoxelShape>> shapes = new ArrayList<>(boxes.size());
-        for (AABB b : boxes) shapes.add(blockShapes(level, b.expandTowards(move)));
-        double dy = move.y;
-        for (int i = 0; i < boxes.size() && dy != 0; i++) dy = Shapes.collide(Direction.Axis.Y, boxes.get(i), shapes.get(i), dy);
-        double dx = move.x;
-        for (int i = 0; i < boxes.size() && dx != 0; i++) dx = Shapes.collide(Direction.Axis.X, boxes.get(i).move(0, dy, 0), shapes.get(i), dx);
-        double dz = move.z;
-        for (int i = 0; i < boxes.size() && dz != 0; i++) dz = Shapes.collide(Direction.Axis.Z, boxes.get(i).move(dx, dy, 0), shapes.get(i), dz);
+        AABB reach = null;
+        for (AABB b : boxes) {
+            AABB swept = b.expandTowards(move);
+            shapes.add(blockShapes(level, swept));
+            reach = reach == null ? swept : reach.minmax(swept);
+        }
+        // only the hull boxes the sweep can reach: two big ships side by side are thousands of boxes each
+        Map<Integer, List<VoxelShape>> near = new HashMap<>();
+        for (Hull h : hulls) {
+            if (!h.bounds().intersects(reach)) continue;
+            for (AABB b : h.boxes()) if (b.intersects(reach)) near.computeIfAbsent(h.plot(), k -> new ArrayList<>()).add(Shapes.create(b));
+        }
+        double dy = sweep(Direction.Axis.Y, boxes, Vec3.ZERO, shapes, near, move.y, hits);
+        double dx = sweep(Direction.Axis.X, boxes, new Vec3(0, dy, 0), shapes, near, move.x, hits);
+        double dz = sweep(Direction.Axis.Z, boxes, new Vec3(dx, dy, 0), shapes, near, move.z, hits);
         return new Vec3(dx, dy, dz);
+    }
+
+    /** One axis of {@link #collide}: the boxes (moved by {@code by}) against the ground, then against each nearby hull. */
+    private static double sweep(Direction.Axis axis, List<AABB> boxes, Vec3 by, List<List<VoxelShape>> shapes,
+            Map<Integer, List<VoxelShape>> near, double d, int @Nullable [] hits) {
+        for (int i = 0; i < boxes.size() && d != 0; i++) d = Shapes.collide(axis, boxes.get(i).move(by), shapes.get(i), d);
+        for (Map.Entry<Integer, List<VoxelShape>> h : near.entrySet()) {
+            double was = d;
+            for (int i = 0; i < boxes.size() && d != 0; i++) d = Shapes.collide(axis, boxes.get(i).move(by), h.getValue(), d);
+            if (d != was && hits != null) hits[axis.ordinal()] = h.getKey();
+        }
+        return d;
     }
 }

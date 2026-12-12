@@ -39,18 +39,19 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Mitfahren gilt für alles im Kasten des Schiffs plus 3 Blöcke darüber (`Ship.carries`), nicht für den Rumpf: wer in
   einem U-förmigen Schiff auf dem Boden steht, fährt mit.
-- Blockeigenschaften unter den Füßen kommen aus der Welt, nicht vom Schiff: Reibung (Eis), Tempo (Seelensand),
-  Schrittgeräusche, Schleim-Abprall, Fallschaden-Dämpfung (Heuballen), Schleichen an der Kante (`maybeBackOffFromEdge`),
-  Ersticken in Schiffsblöcken. Bei Bedarf einzeln über `Entity.getOnPos…`/`getBlockPosBelowThatAffectsMyMovement`.
-- Geschosse (Pfeile, Schneebälle, Dreizack) fliegen durch Schiffe (eigener `clip`, nicht `collide`).
+- Ersticken in Schiffsblöcken und Effekte von Blöcken, in denen man steht (Spinnweben, Seelensand-Tempo von innen,
+  `applyEffectsFromBlocks`), kommen aus der Welt; wer in Schiffsblöcken steckt, wird ohnehin hinausgeschoben (17h).
+- Zielblock auf dem Schiff: die Signalstärke rechnet Vanilla aus dem Weltpunkt des Treffers, passt also nicht zur
+  getroffenen Stelle (17h). Geschosse prüfen Schiffe immer mit Kollisionsform, nie mit Umriss.
 - Mobs an Bord: Kollision und Mitfahren gehen, Wegfindung kennt das Schiff nicht (Entwurf 12: später).
 
 ## Physik (Teil 5)
 
 - Ein ruhendes Schiff prüft jeden Tick alle Außenblöcke gegen den Boden (≈ 0,2 ms je 1.000 Blöcke; 10 Schiffe à
   5.000 ≈ 10 ms). Bei Bedarf schlafen lassen: liegt still → nur alle N Ticks oder bei Blockänderung daneben prüfen.
-- Schiffe kollidieren nicht mit Entities (ein landendes Schiff schließt Mobs/Spieler unter sich ein) und nicht mit
-  anderen Schiffen (fliegen durcheinander).
+- Schiff gegen Schiff (17h) ohne Drehimpuls: ein streifender Stoß dreht keins der beiden; ein Schiff auf einem anderen
+  dreht nicht mit, wenn das untere giert (nur Reibung). Kontakt über die achsenparallelen Hüllen (bei 45° bis 0,2 Blöcke
+  zu breit, wie gegen Gelände).
 - Masse je Block = volle Blockmasse (Halbstufe, Fackel wiegen wie ein Block); Dichte über `SoundType` grob.
 - Kein Drehmoment aus Bodenkontakt: ein Schiff, das halb über einer Kante liegt, kippt nicht, es liegt auf dem
   höchsten Punkt; ein gekippt aufgesetztes Schiff bleibt gekippt liegen (Kontaktpunkte + Impuls, wenn es stört).
@@ -91,8 +92,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Höchstgeschwindigkeit bleibt 1,5 Blöcke/Tick, auch im All; Reiseantrieb in Teil 9.
 - Ein zweiter Spieler als Passagier ist nicht im Spiel geprüft (nur Pilot + Rüstungsständer/Schwein). Code-Pfad ist
   derselbe wie für den Piloten ohne Sitz.
-- `/spacers ship move` (Sprung) über die Grenze: Mobs auf dem Deck fallen einen Tick und stecken danach im Deck
-  (fallen durch). Gilt für jeden Sprung, nicht nur hier; im Flug tritt es nicht auf.
 - Schiffe ohne Spieler im Systemraum halten ihre Chunks nicht geladen (siehe Physik); nach dem Wechsel hält ein
   Portal-Ticket die Ankunft ≈ 15 s.
 - Leere Chunks des Systemraums außerhalb der Werft werden nie gespeichert: ein von Hand geleerter Chunk behält seine

@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -83,6 +84,19 @@ abstract class EntityMixin {
             }
         }
         cir.setReturnValue(move);
+    }
+
+    /**
+     * The block under the feet comes from the ship when the world has none there: ice, soul sand, slime, hay bales,
+     * magma and step sounds work on deck (friction, speed, bounce, fall damage, sounds all ask this).
+     */
+    @Inject(method = "getOnPos(F)Lnet/minecraft/core/BlockPos;", at = @At("RETURN"), cancellable = true)
+    private void spacers$onShipBlock(float offset, CallbackInfoReturnable<BlockPos> cir) {
+        Entity self = (Entity) (Object) this;
+        // the world's own block there may be grass or water the deck stands in: only one with collision wins
+        if (!self.level().getBlockState(cir.getReturnValue()).getCollisionShape(self.level(), cir.getReturnValue()).isEmpty()) return;
+        BlockPos ship = Shipyard.below(self.level(), self.position(), Math.max(offset, 1e-5));
+        if (ship != null) cir.setReturnValue(ship);
     }
 
     /** A world movement into the yard of a ship turned by {@code rot}, or back. */

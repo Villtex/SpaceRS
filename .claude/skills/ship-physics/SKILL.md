@@ -3,7 +3,7 @@ name: ship-physics
 description: "Schiffsphysik und -steuerung: Starrkörper, Schwerkraft, Kollision mit Gelände, Triebwerke, Treibstoff, Flugassistent, Kreisel, Piloten-HUD."
 ---
 
-# Schiffsphysik und Steuerung (Stand Teil 9)
+# Schiffsphysik und Steuerung (Stand Teil 17h)
 
 Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `ship-riding`.
 
@@ -57,6 +57,18 @@ Werft, Lage, Befehle: Skill `ship-shipyard`; Entities auf dem Schiff: Skill `shi
 - Ungeladene Chunks lesen sich als Luft: vorher `level.hasChunksAt(minX, minZ, maxX, maxZ)`, sonst Stillstand.
 - Block-Änderungen: `Level.markAndNotifyBlock` ruft `updatePOIOnBlockStateChange` bei jeder Änderung, auch mit
   `UPDATE_SKIP_ALL_SIDEEFFECTS` – guter Haken für „Werft-Block geändert“ am Server.
+
+## Schiff gegen Schiff (17h)
+
+- `ShipyardData.tickMotion` baut je Tick `Hull`s (Weltkästen + Hüllkasten) aller Schiffe (nur bei ≥ 2), nach jedem
+  Schritt neu für das bewegte Schiff. `step(…, hulls, contacts)`: `collide`/`overlaps`/Bodenprobe sehen die Hüllen wie
+  Gelände; `sweep` merkt je Achse, welches Schiff gestoppt hat → `Contact(other, axis, speed, mass)` → `knock` setzt beide
+  Geschwindigkeiten aus `Impulse.bump` (JUnit; gehalten = unendliche Masse). Nur Hüllkästen im Sweep-Bereich nehmen
+  (große Schiffe nebeneinander = tausende Kästen).
+- Testen: **Stein/Erde/Eis werden beim `assemble` nicht mitgenommen** (17b, Tag `spacers:terrain`) – Testschiffe aus
+  Holz bauen; Eis u. Ä. erst danach per `setblock`/`fill` in die Werft (Werft-Pos aus `list`: Anker). Stoß ohne Reibung
+  im Systemraum: `execute in spacers:system run forceload add …`, `fill … oak_planks`, `assemble`, `drift`, `tick step`.
+- `tick sprint N` kehrt sofort zurück: erst in einem späteren `rcon.py`-Aufruf lesen, sonst ist der Stand alt.
 
 ## Prüfen am Server (Flachwelt, Skill `server-tests-263`)
 

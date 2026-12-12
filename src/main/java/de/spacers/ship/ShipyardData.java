@@ -94,10 +94,17 @@ public class ShipyardData extends SavedData {
     public void tickMotion(ServerLevel level) {
         bodies.keySet().removeIf(id -> !ships.containsKey(id));
         carried.keySet().removeIf(id -> !ships.containsKey(id));
+        // the other ships are obstacles to each one (none with one ship); a hull follows its ship as it moves this tick
+        Map<Integer, ShipPhysics.Hull> hulls = new HashMap<>();
+        if (ships.size() > 1) for (Ship s : ships.values()) hull(level, s, hulls);
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
             Ship s = e.getValue(), next;
             if (!s.held()) {
-                next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()));
+                List<ShipPhysics.Hull> others = new java.util.ArrayList<>(hulls.values());
+                others.remove(hulls.get(s.plot()));
+                List<ShipPhysics.Contact> contacts = new java.util.ArrayList<>();
+                next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()), others, contacts);
+                for (ShipPhysics.Contact c : contacts) next = knock(level, next, c);
                 Vector3d along = Space.bodyMotion(level, next.pose());
                 Vector3d was = along == null ? carried.remove(s.plot()) : carried.put(s.plot(), along);
                 if (along != null) next = next.withPose(next.pose().moved(along.x, along.y, along.z));
@@ -117,8 +124,27 @@ public class ShipyardData extends SavedData {
             }
             if (next.equals(s)) continue;
             e.setValue(next);
+            if (hulls.containsKey(s.plot())) hull(level, next, hulls);
             setDirty();
             if (!next.pose().equals(s.pose())) changed = true;
         }
+    }
+
+    private void hull(ServerLevel level, Ship ship, Map<Integer, ShipPhysics.Hull> hulls) {
+        ShipPhysics.Body b = body(level, ship);
+        if (!b.boxes().isEmpty()) hulls.put(ship.plot(), ShipPhysics.Hull.of(ship.plot(), ShipPhysics.worldBoxes(b, ship.pose())));
+    }
+
+    /** {@code ship} ran into another ship: both get their speeds along the axis from the knock (a held one stays). */
+    private Ship knock(ServerLevel level, Ship ship, ShipPhysics.Contact c) {
+        Ship other = ships.get(c.other());
+        if (other == null) return ship;
+        double mb = other.held() ? Double.POSITIVE_INFINITY : ShipPhysics.wet(level, other, body(level, other)).mass();
+        double[] v = Impulse.bump(c.mass(), c.speed(), mb, other.drift().get(c.axis()));
+        if (!other.held()) {
+            ships.put(other.plot(), other.withMotion(other.pose(), other.spin(), other.drift().with(c.axis(), v[1])));
+            setDirty();
+        }
+        return ship.withMotion(ship.pose(), ship.spin(), ship.drift().with(c.axis(), v[0]));
     }
 }

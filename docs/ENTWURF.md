@@ -820,3 +820,14 @@ gebaut wird; korrigierbar.
   (ein Pilot bei Drift 20 bleibt sitzen, das Schiff fährt dann so schnell, wie Chunks laden). Werft-Chunks gehen beim
   Login vor allen anderen raus. Wer in einen Werft-Chunk gerät (`tp`), kommt an die Weltstelle des Schiffs dieses
   Platzes oder sonst an den Spawn der Overworld; eine Weltgrenze vor der Werft war nicht nötig.
+- **12.12.2026 – Kollision 17h (Nutzer + Umsetzung):** Nutzer: Schiffe stoßen sich nach ihrer Masse ab; ein Schiff
+  schiebt Mobs/Spieler ohne Schaden aus seinem Rumpf; Geschosse stecken in Schiffsblöcken und fahren mit. Umsetzung:
+  Die Hüllen der anderen Schiffe (achsenparallele Kästen der Außenblöcke wie gegen Gelände) sind im Sweep, in der
+  Drehprobe und in der Bodenprobe Hindernisse; hält ein Schiff ein anderes auf einer Achse an, bekommen beide die
+  Geschwindigkeit eines Stoßes entlang dieser Achse (`Impulse`, Masse mit Treibstoff, gehaltene Schiffe unendlich
+  schwer, Stoßzahl 0,3 ab 0,1 Blöcken/Tick Annäherung, darunter 0, damit aufeinander liegende Schiffe ruhig bleiben);
+  kein Drehimpuls. Steckt eine Entity in Schiffsblöcken (jeden Tick am Server für Nicht-Spieler, im Client für den
+  eigenen Spieler), schiebt sie die Bewegung des Schiffs an ihrer Stelle (Gelände hält auf), sonst kommt sie in der
+  Werft senkrecht auf die Blöcke. Geschosse sehen Schiffsblöcke im Strahl (Treffer mit Werft-Block, Weltpunkt);
+  ein Pfeil fällt nicht, solange er in einem Schiffsblock steckt. Der Block unter den Füßen (`Entity.getOnPos`) kommt
+  vom Schiff, wenn die Welt dort Luft hat (Eis, Schleim, Heuballen, Seelensand, Schritte); Schleichen hält am Deckrand.

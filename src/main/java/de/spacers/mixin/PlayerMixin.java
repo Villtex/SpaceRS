@@ -18,6 +18,16 @@ import net.minecraft.world.phys.Vec3;
  */
 @Mixin(Player.class)
 abstract class PlayerMixin {
+    /** Sneaking stops at the edge of a ship's deck too (vanilla only asks the world whether there is ground below). */
+    @Inject(method = "canFallAtLeast", at = @At("RETURN"), cancellable = true)
+    private void spacers$shipEdge(double dx, double dz, double minHeight, CallbackInfoReturnable<Boolean> cir) {
+        Player self = (Player) (Object) this;
+        AABB box = self.getBoundingBox();
+        if (cir.getReturnValueZ() && Shipyard.hitsShip(self.level(), new AABB(box.minX + 1e-7 + dx, box.minY - minHeight - 1e-7,
+                box.minZ + 1e-7 + dz, box.maxX - 1e-7 + dx, box.minY, box.maxZ - 1e-7 + dz)))
+            cir.setReturnValue(false);
+    }
+
     @Inject(method = "isWithinBlockInteractionRange", at = @At("HEAD"), cancellable = true)
     private void spacers$shipReach(BlockPos pos, double buffer, CallbackInfoReturnable<Boolean> cir) {
         Player self = (Player) (Object) this;

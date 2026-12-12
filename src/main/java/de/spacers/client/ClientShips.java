@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -96,6 +97,8 @@ public final class ClientShips {
             e.curTick = received;
             now.add(e.ship.withPose(e.cur));
             carry(Minecraft.getInstance().level, e);
+            Player player = Minecraft.getInstance().player;
+            if (player != null && !player.isPassenger() && !player.isSpectator()) e.ship.pushOut(player, e.prev, e.cur);
         }
         Shipyard.clientShips = List.copyOf(now);
         // the player's next move packets are made in these poses
