@@ -60,7 +60,9 @@ public final class ShipHud {
     static final KeyMapping ROLL_LEFT = new KeyMapping("key.spacers.roll_left", InputConstants.KEY_LEFT, CATEGORY);
     static final KeyMapping ROLL_RIGHT = new KeyMapping("key.spacers.roll_right", InputConstants.KEY_RIGHT, CATEGORY);
 
-    private static PilotPayload last = new PilotPayload(0, 0, 0, false, Optional.empty(), -1);
+    private static PilotPayload last = new PilotPayload(0, 0, 0, false, Optional.empty(), -1, false);
+    /** The ship had a navigation computer and has none now (burnt in re-entry). */
+    private static boolean navLost;
 
     /** Fade after a dimension change ({@link TransitionPayload}): white or black, gone after this many ms. */
     private static final long FADE_MS = 1500;
@@ -100,11 +102,17 @@ public final class ShipHud {
     }
 
     static void receive(PilotPayload payload, IPayloadContext context) {
+        if (last.nav() && !payload.nav()) navLost = true;
+        else if (payload.nav()) navLost = false;
         last = payload;
     }
 
     static void tick() {
         boolean seated = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Seat;
+        if (!seated) {
+            navLost = false;
+            last = new PilotPayload(0, 0, 0, false, Optional.empty(), -1, false);
+        }
         while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.ASSIST));
         while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.TRAVEL));
         while (AUTOPILOT.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.AUTOPILOT));
@@ -123,7 +131,7 @@ public final class ShipHud {
         Registry<CelestialBody> bodies = mc.level.registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
         CelestialBody target = bodies == null ? null : last.target().flatMap(bodies::getOptional).orElse(null);
         boolean drive = last.jumpEnergy() >= 0;
-        int x = 6, y = 6, h = HEAD_H + (target != null ? 9 : 6) * ROW + (drive ? ROW : 0) + 6;
+        int x = 6, y = 6, h = HEAD_H + (target != null ? 9 : 6) * ROW + (drive ? ROW : 0) + (navLost ? ROW : 0) + 6;
 
         g.fill(x, y, x + W, y + h, EDGE);
         g.fill(x + 1, y + 1, x + W - 1, y + h - 1, BG);
@@ -158,7 +166,8 @@ public final class ShipHud {
         g.fill(bx, ry, bx + bw, ry + 7, TRACK);
         g.fill(bx, ry, bx + Mth.ceil(bw * f), ry + 7, f > 0.25f ? GREEN : f > 0 ? AMBER : RED);
         if (last.fuel() == 0) g.text(font, Component.translatable("hud.spacers.no_fuel"), bx + 2, ry, WHITE, false);
-        if (target != null) course(g, font, x, ry + ROW, e, bodies, target, delta, y + h + 3 + 2 * ROW + 8); // panel and key lines end there
+        if (navLost) g.text(font, Component.translatable("hud.spacers.nav_lost"), x + 5, ry + ROW, RED, false);
+        if (target != null) course(g, font, x, ry + ROW + (navLost ? ROW : 0), e, bodies, target, delta, y + h + 3 + 2 * ROW + 8); // panel and key lines end there
 
         var o = mc.options;
         Component keys = Component.translatable("hud.spacers.keys", o.keyUp.getTranslatedKeyMessage(), o.keyDown.getTranslatedKeyMessage(),

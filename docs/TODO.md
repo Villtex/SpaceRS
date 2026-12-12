@@ -219,7 +219,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Die Ankunftszeit lässt die Bahnbewegung des Ziels weg (`shortcut:` in `ShipHud.course`); für den Autopilot (14b)
   mitrechnen, falls Ankunftszeiten springen.
 - Der Navigationscomputer verbrennt beim Wiedereintritt ohne Hitzeschild wie jeder andere Block; dann ist das Ziel weg.
-  Nutzer (17a): bleibt so, HUD-Hinweis bei Verlust → Paket 17n.
+  Nutzer (17a): bleibt so; das HUD meldet den Verlust (17n, im Client nicht geprüft).
 - Kein Weg für Trichter oder Computer (CC:Tweaked ist abgewählt), das Ziel nur über den Bildschirm.
 
 
@@ -300,9 +300,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   selbst: Licht ≤ 7 und kein Blocklicht (Dämmerung bis Morgen und Höhlen, nie Mittag). Entschieden vom Umsetzer, siehe
   `docs/ENTWURF.md`, Abschnitt 12. Mond und Mars haben dieselbe Zeitleiste und dasselbe Licht 0; falls dort einmal
   Oberflächen-Monster hinzukommen, gilt dasselbe Problem.
-- Dichte: Auf Phobos füllen Springer (Gewicht 100, Gruppen 2–3) und Roller nach 2.000 Ticks Nacht das ganze
-  Monster-Limit (61 Springer, 10 Roller in der Nähe des Spielers). Nutzer (17a): deutlich senken → Paket 17n.
-- Deimos nachts mit Spieler (17d): 72 Springer, 1 Roller in 128 Blöcken (Dichte → 17n). Nicht geprüft: Pfeile am geschlossenen Roller
+- Dichte (17n): Gruppen 1–2 und höchstens 8 Springer/Roller in 48 Blöcken; die Wirkung in der Nacht mit Spieler noch nicht gemessen. Nicht geprüft: Pfeile am geschlossenen Roller
   (Prall, halber Nahkampfschaden), Geräusche (kein Audiogerät, Vanilla-Klänge als Platzhalter), mehrere Spieler.
 - Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
   infinite 4 true` und `regeneration infinite 5 true`.

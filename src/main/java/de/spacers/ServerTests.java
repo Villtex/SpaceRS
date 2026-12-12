@@ -45,7 +45,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class ServerTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, SpaceRS.MODID);
     /** Name → test; padding keeps machines built beyond the (empty) template apart from the next test. */
-    private static final Map<String, Test> TESTS = Map.of(
+    private static final Map<String, Test> TESTS = new java.util.HashMap<>(Map.of(
             "electrolyzer_facings", new Test(ServerTests::electrolyzer, 200, 40),
             "oxygen_glass_box", new Test(ServerTests::glassBox, 100, 8),
             "graphite_eater_anger", new Test(h -> eaterAnger(h, Content.GRAPHITE_EATER.get(), Content.GRAPHITE_ORE.get()), 20, 8),
@@ -55,7 +55,10 @@ public final class ServerTests {
             "seismic_saves", new Test(ServerTests::seismicSaves, 20, 8),
             "casing_heights", new Test(ServerTests::casingHeights, 100, 8),
             "old_cockpit", new Test(ServerTests::oldCockpit, 20, 8),
-            "blueprint", new Test(ServerTests::blueprint, 100, 8));
+            "blueprint", new Test(ServerTests::blueprint, 100, 8)));
+    static {
+        TESTS.put("phobos_crowd", new Test(ServerTests::phobosCrowd, 20, 8));
+    }
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
 
@@ -263,6 +266,20 @@ public final class ServerTests {
         helper.getLevel().setBlockAndUpdate(at, ore.defaultBlockState());
         helper.assertTrue(player.gameMode.destroyBlock(at), "the player mines the ore");
         helper.assertTrue(eater.getLastHurtByMob() == player, "the eater is angry at the player");
+        helper.succeed();
+    }
+
+    /** Eight hoppers and rollers together crowd their surroundings, seven do not. */
+    private static void phobosCrowd(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var mobs = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+        for (int i = 0; i < 8; i++) {
+            net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type = i % 2 == 0 ? Content.DUST_HOPPER.get() : Content.BOULDER_ROLLER.get();
+            mobs.add(helper.spawnWithNoFreeWill(type, 1 + i % 4, 1, 1 + i / 4));
+        }
+        helper.assertTrue(de.spacers.mob.PhobosMob.crowded(helper.getLevel(), pos), "8 mobs crowd");
+        mobs.get(0).discard();
+        helper.assertTrue(!de.spacers.mob.PhobosMob.crowded(helper.getLevel(), pos), "7 mobs do not");
         helper.succeed();
     }
 

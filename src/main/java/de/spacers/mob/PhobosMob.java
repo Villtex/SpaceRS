@@ -59,6 +59,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -81,9 +82,18 @@ public final class PhobosMob {
     public static <T extends Mob> boolean surfaceSpawn(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
             RandomSource random) {
         if (EntitySpawnReason.isSpawner(reason)) return true;
+        if (reason == EntitySpawnReason.NATURAL && crowded(level, pos)) return false;
         boolean dark = EntitySpawnReason.ignoresLightRequirements(reason)
                 || level.getBrightness(LightLayer.BLOCK, pos) == 0 && level.getMaxLocalRawBrightness(pos) <= 7;
         return (dark || DungeonMob.rareByDay(type, level, pos, random)) && level.getBlockState(pos.below()).isSolid() && Mob.checkMobSpawnRules(type, level, reason, pos, random);
+    }
+
+    static final int CROWD_RANGE = 48, CROWD_MAX = 8;
+
+    /** True when {@link #CROWD_MAX} or more hoppers and rollers already live within {@link #CROWD_RANGE} blocks (the night fills the whole mob cap otherwise). */
+    public static boolean crowded(LevelAccessor level, BlockPos pos) {
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(CROWD_RANGE);
+        return level.getEntitiesOfClass(Leaper.class, box, e -> e instanceof Hopper || e instanceof Roller).size() >= CROWD_MAX;
     }
 
     private static void dust(ServerLevel level, Entity at, int n, double spread) {

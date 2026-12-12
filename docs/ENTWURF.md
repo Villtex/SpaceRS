@@ -831,3 +831,5 @@ gebaut wird; korrigierbar.
   Werft senkrecht auf die Blöcke. Geschosse sehen Schiffsblöcke im Strahl (Treffer mit Werft-Block, Weltpunkt);
   ein Pfeil fällt nicht, solange er in einem Schiffsblock steckt. Der Block unter den Füßen (`Entity.getOnPos`) kommt
   vom Schiff, wenn die Welt dort Luft hat (Eis, Schleim, Heuballen, Seelensand, Schritte); Schleichen hält am Deckrand.
+
+- **Spielwerte 17n (12.12.2026):** Springer und Roller spawnen in Gruppen von 1–2 und nicht mehr, wenn im Umkreis von 48 Blöcken schon 8 leben (`PhobosMob.crowded`); die Rissbrut der Venus kommt zu jedem Spieler höchstens alle 90 s (`VenusMob.SWARM_COOLDOWN`); der Pilot sieht „NAVIGATIONSCOMPUTER VERLOREN“ im HUD, wenn sein Schiff keinen Navigationscomputer mehr hat.

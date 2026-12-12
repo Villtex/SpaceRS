@@ -934,10 +934,16 @@ public final class VenusMob {
      * Every 2 s, one chance in four for each player standing on a pancake dome with no brood within {@link #SWARM_RANGE}
      * blocks: a swarm of 8 to 12 crawls out of the cracks around them, 3 to 7 blocks away.
      */
+    static final int SWARM_COOLDOWN = 1800; // 90 s per player
+    private static final java.util.Map<java.util.UUID, Long> LAST_SWARM = new java.util.HashMap<>();
+
     public static void tickBrood(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != VenusVolcanoes.VENUS || level.getGameTime() % 40 != 0) return;
         RandomSource r = level.getRandom();
+        long now = level.getGameTime();
+        LAST_SWARM.values().removeIf(t -> now - t >= SWARM_COOLDOWN); // also drops players who logged out
         for (ServerPlayer player : level.players()) {
+            if (LAST_SWARM.containsKey(player.getUUID())) continue;
             if (player.isSpectator() || player.isCreative() || !player.onGround() || r.nextInt(4) != 0) continue;
             if (!level.getBiome(player.blockPosition()).is(DOMES)) continue;
             if (!level.getEntitiesOfClass(Brood.class, player.getBoundingBox().inflate(SWARM_RANGE)).isEmpty()) continue;
@@ -954,6 +960,7 @@ public final class VenusMob {
                 level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(at.below())),
                         at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.05);
             }
+            LAST_SWARM.put(player.getUUID(), now);
             level.playSound(null, player.blockPosition(), SoundEvents.SILVERFISH_AMBIENT, SoundSource.HOSTILE, 1.5f, 0.7f);
         }
     }

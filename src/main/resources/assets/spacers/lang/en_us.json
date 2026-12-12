@@ -27,6 +27,7 @@
   "hud.spacers.standby": "STANDBY",
   "hud.spacers.off": "OFF",
   "hud.spacers.no_fuel": "NO FUEL",
+  "hud.spacers.nav_lost": "NAV COMPUTER LOST",
   "hud.spacers.keys": "%s/%s thrust  %s/%s turn  %s/%s up/down",
   "key.spacers.nose_down": "Nose Down",
   "key.spacers.nose_up": "Nose Up",
