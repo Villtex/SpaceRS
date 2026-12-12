@@ -63,6 +63,7 @@ public final class ServerTests {
         TESTS.put("phobos_crowd", new Test(ServerTests::phobosCrowd, 20, 8));
         TESTS.put("pressure_door", new Test(ServerTests::pressureDoor, 200, 8));
         TESTS.put("titanium_mass", new Test(ServerTests::titaniumMass, 20, 8));
+        TESTS.put("body_look", new Test(ServerTests::bodyLook, 20, 8));
     }
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
@@ -219,6 +220,17 @@ public final class ServerTests {
     }
 
     /** A cockpit without block entity (placed before Teil 15b) gets one when its chunk loads. */
+    /** The look fields of a body stay flat in its file (Teil 17j): Phobos' locked width, Saturn's ring and colour. */
+    private static void bodyLook(GameTestHelper helper) {
+        var bodies = de.spacers.ship.CelestialBody.all(helper.getLevel());
+        var phobos = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "phobos"));
+        var saturn = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "saturn"));
+        helper.assertTrue(phobos != null && phobos.look().lockedWidth().equals(java.util.Optional.of(40.0)), "Phobos locked width 40");
+        helper.assertTrue(saturn != null && saturn.look().lockedWidth().isEmpty() && saturn.ring() == 6200 && saturn.color() == 0xFFD9C08A,
+                "Saturn: ring 6200, colour D9C08A, not locked");
+        helper.succeed();
+    }
+
     private static void oldCockpit(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));

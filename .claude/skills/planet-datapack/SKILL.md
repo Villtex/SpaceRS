@@ -12,7 +12,8 @@ Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergan
 
 | Datei | Inhalt |
 |---|---|
-| `spacers/celestial_body/<id>.json` | `dimension`, `atmosphere` (Kugel, in der der Übergang passiert; ohne Luft knapp über `radius`), `gravity`, `air_density` (0 → schwarzes Ausblenden), `space_boundary`, `circumference`, `jump_height` (Blöcke, optional) |
+| `spacers/celestial_body/<id>.json` | `dimension`, `atmosphere` (Kugel, in der der Übergang passiert; ohne Luft knapp über `radius`), `gravity`, `air_density` (0 → schwarzes Ausblenden), `space_boundary`, `circumference`, `jump_height` (Blöcke, optional), `color`, `ring`, `locked_width` (gebundener Mond: Breite des Planeten am Himmel, °) |
+| Himmelsbild | neue Zeile im Atlas: Name in `CELESTIAL_ATLAS` (`tools/textures.py`, planets()) und `SystemRenderer.ATLAS` gleich einfügen, `python3 -c "import sys; sys.path.insert(0,'tools'); import textures; textures.planets()"` im Projektordner |
 | `dimension_type/<id>.json` | Kopie von Vanilla `overworld.json`, Umgebung unter `attributes` (s. u.), `timelines` als Liste |
 | `timeline/<id>_day.json` | Tag/Nacht ohne Vanillas Himmelsfarben (s. u.) |
 | `dimension/<id>.json` | `minecraft:noise`, `settings` = eigene `noise_settings`, `biome_source` `minecraft:multi_noise` mit `biomes: [{biome, parameters:{temperature, humidity, continentalness, erosion, depth, weirdness, offset}}]` |

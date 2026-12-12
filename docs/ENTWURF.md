@@ -603,8 +603,8 @@ gebaut wird; korrigierbar.
 - **Phobos und Deimos (09.12.2026, Teil 13d):** Schiffe haben dort dieselbe Schwerkraft wie Lebewesen (0,49 m/s²,
   1/20 g) statt der im Steckbrief genannten 0,05 m/s²: Der Körper-Datensatz hat nur einen Wert `gravity`, und ein
   abgestelltes Schiff setzt so noch schneller auf. Gelände als Höhenfeld in Java (`world/PhobosTerrain`), beide Monde
-  in einer Klasse. Mars steht je nach Ort am Himmel (Zenit bei x = 0, z = 0); die Breite (40°/16°) steht im
-  Renderer (`SystemRenderer.LOCKED_WIDTH`), weil der Körper-Codec schon 16 Felder hat. Die Schwestermonde erscheinen
+  in einer Klasse. Mars steht je nach Ort am Himmel (Zenit bei x = 0, z = 0); die Breite (40°/16°) steht seit 17j
+  im Körperdatensatz als `locked_width` (Codec-Teil `CelestialBody.Look` mit `color`, `ring`; Felder bleiben flach in der Datei). Die Schwestermonde erscheinen
   als kleine Punkte (0,6°). Felsbrocken als Vanilla-`block_blob` aus Phobosgestein. Chondrit-Erz ≈ 100 je Chunk auf
   Phobos, ≈ 40 auf Deimos.
 - **Sauerstoff-Anzeige wie Galacticraft (10.12.2026, Nutzerwunsch):** statt der Leiste neben der Hotbar oben rechts zwei
@@ -859,3 +859,8 @@ gebaut wird; korrigierbar.
   Räume ab, Vanilla-Türen lassen wieder Luft durch (seit 13k dichteten alle geschlossenen Türen). Eisstation,
   Wolkenstation und Schwefelmine haben deshalb Drucktüren statt Eisentüren (dort stehen Sauerstofferzeuger); die
   Lavaröhre behält ihre Eisentür (Rätsel mit Druckplatte).
+- **Himmelskörper zeichnen (12.12.2026, Teil 17j):** Oberflächen aus einem Atlas (eine 256×128-Zeile je Körper, Liste
+  `SystemRenderer.ATLAS` = `CELESTIAL_ATLAS` in `tools/textures.py`); Körper anderer Datenpakete nehmen die weiße Zeile
+  in ihrer Farbe. Eigendrehung fest: Planeten einmal je Minecraft-Tag, Sonne in 25 Tagen, Monde gebunden (Länge 0 zum
+  Planeten bzw. zum Betrachter). Luftkante nur bei `air_density` > 0, Dicke aus `atmosphere`/`radius` (3–10 %).
+  Tiefe: nur Körper in echter Größe (vor der Fernebene) schreiben Tiefe, verkleinerte bleiben reine Maler-Reihenfolge.

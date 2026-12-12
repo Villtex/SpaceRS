@@ -3,21 +3,34 @@ package de.spacers.client;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 import org.joml.Vector3d;
 
+import org.jspecify.annotations.Nullable;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.FilterMode;
 
+import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import de.spacers.world.Mars;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -28,11 +41,40 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  * Sun, planets, moons and stars in system space (docs/ENTWURF.md 6.3), drawn like a sky. Bodies are tens of thousands of
  * blocks away, far past the depth range, so each is scaled towards the camera (same apparent size) until its visible
  * cap fits in front of the far plane. They write no depth and are painted far to near in one buffer, so they cover
- * each other correctly; ships and players, drawn with depth, stay in front of them.
+ * each other correctly. A body near enough to keep its true size is drawn a second time writing depth, so a ship behind
+ * it is hidden and one in front stays in front. Each body wears its row of the surface atlas ({@link #ATLAS}, drawn by
+ * {@code tools/textures.py}, planets()), turns about its axis, and is lit from the sun; the sun glows, air shows as a
+ * bright rim, and Saturn's ring lies partly in the planet's shadow.
  */
 final class SystemRenderer {
-    /** Unsorted on purpose: the painter's order below is the order on screen. */
-    private static final RenderType SKY = RenderType.create("spacers_system_sky", RenderSetup.builder(RenderPipelines.DEBUG_QUADS).createRenderSetup());
+    private static final RenderPipeline.Snippet SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withVertexShader("core/position_tex_color").withFragmentShader("core/position_tex_color")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withCull(false).buildSnippet();
+    /** Reverse-Z: tested against ships, writing no depth; the painter's order is the order on screen. */
+    static final RenderPipeline PIPELINE = RenderPipeline.builder(SNIPPET).withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/celestial"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build();
+    /** The same, writing depth: near bodies at true size, so ships behind them are hidden. */
+    static final RenderPipeline DEPTH_PIPELINE = RenderPipeline.builder(SNIPPET).withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/celestial_depth"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true)).build();
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SpaceRS.MODID, "textures/celestial/bodies.png");
+    /** Unsorted on purpose: one buffer keeps the painter's order. */
+    private static final RenderType SKY = type("spacers_system_sky", PIPELINE), DEPTH = type("spacers_system_depth", DEPTH_PIPELINE);
+    /** Rows of {@link #TEXTURE}, top to bottom (same list as {@code CELESTIAL_ATLAS} in tools/textures.py). */
+    private static final List<String> ATLAS = List.of("sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter",
+            "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring");
+    /** White row (stars, glows, bodies of other datapacks in their colour) and the ring's row. */
+    private static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
+    /** Half a pixel of a 128 pixel row: linear filtering never reaches the next row. */
+    private static final double ROW_EDGE = 0.5 / 128;
+    /** A planet turns once in a Minecraft day (the sun much slower). */
+    private static final double DAY = 24000;
+    /** Brightness of a neighbouring planet: sqrt(this · radius² / (sun distance² · distance²)), Venus seen from Earth at its closest = 1. */
+    private static final double SHINE = 7.6e10;
+    private static final int SUN_GLOW = 0xFFFFE2A0;
     private static final int STARS = 1500;
     /** Share of the light a body's night side still gets, so it shows against the black sky. */
     private static final float AMBIENT = 0.08f;
@@ -45,13 +87,29 @@ final class SystemRenderer {
     /** Width of a neighbouring planet seen from a planet, degrees: a bright point. */
     private static final double PLANET_POINT = 0.5;
     /**
-     * Tidally locked moons whose planet stands over x = 0, z = 0, with the planet's width in the sky, degrees
-     * (docs/planeten/phobos.md, deimos.md). shortcut: by name, not a datapack field (the body codec has 16 fields, the
-     * most RecordCodecBuilder takes); move it into the data when a third locked moon comes.
+     * A body to draw, relative to the camera: its atlas {@code row} tinted by {@code tint}, turned by {@code spin} (radians,
+     * longitude 0 of the map then points that way from +x towards +z), with a rim of air {@code rim} radii thick (0 = none)
+     * in {@code rimColor} (alpha = strength); a {@code glow} body (the sun) is unlit and has a halo. Lit from {@code light}
+     * (a direction), else from the sun.
      */
-    private static final Map<String, Double> LOCKED_WIDTH = Map.of("phobos", 40.0, "deimos", 16.0);
+    private record Body(Vector3d centre, double radius, int row, int tint, double ring, boolean glow, double spin, double rim,
+            int rimColor, @Nullable Vector3d light) {}
 
-    private record Body(Vector3d centre, double radius, int color, double ring, boolean sun) {}
+    private static RenderType type(String name, RenderPipeline pipeline) {
+        return RenderType.create(name, RenderSetup.builder(pipeline)
+                .withTexture("Sampler0", TEXTURE, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)).createRenderSetup());
+    }
+
+    /** A body of the registry at {@code centre}, size {@code radius}, turned by {@code spin}. */
+    private static Body body(Registry<CelestialBody> bodies, CelestialBody b, Vector3d centre, double radius, double spin) {
+        Identifier id = bodies.getKey(b);
+        int row = id != null && id.getNamespace().equals(SpaceRS.MODID) ? ATLAS.indexOf(id.getPath()) : -1;
+        if (row < 0 || row == PLAIN || row == RING) row = PLAIN;
+        // thin air glows faintly (Mars), thick air strongly; thickness from the atmosphere sphere, at most a tenth
+        double rim = b.airDensity() > 0 ? Math.clamp(b.atmosphere() / b.radius() - 1, 0.03, 0.1) : 0;
+        int rimColor = ARGB.color((int) (200 * Math.min(1, Math.pow(b.airDensity(), 0.3))), ARGB.srgbLerp(0.45f, b.color(), 0xFFFFFFFF));
+        return new Body(centre, radius, row, row == PLAIN ? b.color() : 0xFFFFFFFF, b.ring(), b.parent().isEmpty(), spin, rim, rimColor, null);
+    }
 
     /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; outside system space at most a moon's planet. */
     private static final List<Body> BODIES = new ArrayList<>();
@@ -73,16 +131,23 @@ final class SystemRenderer {
         double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var cam = e.getCamera().position();
         for (CelestialBody b : bodies) {
-            Vector3d c = b.centre(bodies, time).sub(cam.x, cam.y, cam.z);
-            BODIES.add(new Body(c, b.radius(), b.color(), b.ring(), b.parent().isEmpty()));
-            if (b.parent().isEmpty()) sun = c;
+            Vector3d centre = b.centre(bodies, time), c = new Vector3d(centre).sub(cam.x, cam.y, cam.z);
+            CelestialBody parent = b.parent().flatMap(bodies::getOptional).orElse(null);
+            double spin;
+            if (parent == null) spin = 2 * Math.PI * time / (DAY * 25);
+            else if (parent.parent().isPresent()) { // a moon keeps its near side (longitude 0) towards its planet
+                Vector3d to = parent.centre(bodies, time).sub(centre);
+                spin = Math.atan2(to.z, to.x);
+            } else spin = 2 * Math.PI * time / DAY;
+            BODIES.add(body(bodies, b, c, b.radius(), spin));
+            if (parent == null) sun = c;
         }
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
 
     /**
      * On a moon, its planet stands still in the sky (docs/planeten/mond.md): 55° above the southern horizon, 20° wide,
-     * lit from vanilla's sun, so it shows phases over the day. On Phobos and Deimos ({@link #LOCKED_WIDTH}) the planet
+     * lit from vanilla's sun, so it shows phases over the day. On a moon with {@code locked_width} (Phobos, Deimos) the planet
      * stands where the place on the tidally locked moon puts it: overhead at x = 0, z = 0, sinking towards the edge of
      * the near side, below the horizon on the far side (docs/planeten/phobos.md). On a planet, its own moons cross the
      * sky (docs/planeten/mars.md: Phobos and Deimos), hidden by a dust storm; on a moon, so do its sister moons, as small
@@ -99,8 +164,7 @@ final class SystemRenderer {
         CelestialBody planet = body.parent().flatMap(bodies::getOptional).orElse(null);
         boolean moon = planet != null && planet.parent().isPresent(); // a planet's parent is the sun
         if (moon) {
-            String id = bodies.getResourceKey(body).map(k -> k.identifier().getPath()).orElse("");
-            Double width = LOCKED_WIDTH.get(id);
+            Double width = body.look().lockedWidth().orElse(null);
             Vector3d dir;
             if (width == null) {
                 double up = Math.toRadians(55);
@@ -113,7 +177,8 @@ final class SystemRenderer {
                 dir = new Vector3d(-Math.sin(lon), Math.cos(lat) * Math.cos(lon), Math.sin(lat) * Math.cos(lon));
             }
             double r = Math.sin(Math.toRadians(width / 2));
-            if (dir.y > -r) BODIES.add(new Body(dir.mul(d), d * r, planet.color(), 0, false));
+            double time = e.getLevel().getGameTime() + partial;
+            if (dir.y > -r) BODIES.add(body(bodies, planet, dir.mul(d), d * r, 2 * Math.PI * time / DAY));
         }
         // the overworld's moon is vanilla's; a dust storm hides the sky
         if (e.getLevel().dimension() == Level.OVERWORLD || Mars.storm(e.getLevel()) > 0.3f) return;
@@ -128,7 +193,8 @@ final class SystemRenderer {
             double m = a - 2 * Math.PI * time / other.period() - Math.toRadians(other.phase()), tilt = Math.toRadians(15 + 10 * i);
             Vector3d c = new Vector3d(-Math.sin(m), Math.cos(m) * Math.cos(tilt), Math.cos(m) * Math.sin(tilt)).mul(d);
             double width = moon ? SISTER_SIZE : MOON_SIZE / Math.sqrt(other.distance() / 3000);
-            BODIES.add(new Body(c, d * Math.sin(Math.toRadians(width / 2)), other.color(), 0, false));
+            // tidally locked: the near side (longitude 0) faces us
+            BODIES.add(body(bodies, other, c, d * Math.sin(Math.toRadians(width / 2)), Math.atan2(-c.z, -c.x)));
             i++;
         }
         if (!moon && planet != null) neighbours(bodies, body, a, time, d);
@@ -137,7 +203,8 @@ final class SystemRenderer {
 
     /**
      * On a planet, the two planets with the nearest orbits shine as bright points on the sun's path (docs/planeten/merkur.md:
-     * Venus and Earth), at their true angle from the sun as seen from here.
+     * Venus and Earth), at their true angle from the sun as seen from here, as bright as their size and distances make
+     * them ({@link #SHINE}) and lit at their true phase angle, so a near inner planet shows as a sickle.
      */
     private static void neighbours(Registry<CelestialBody> bodies, CelestialBody self, double sunAngle, double time, double d) {
         CelestialBody star = self.parent().flatMap(bodies::getOptional).orElse(null);
@@ -149,7 +216,15 @@ final class SystemRenderer {
                     // signed angle from the sun in the orbit plane (x/z)
                     double m = sunAngle - Math.atan2(toSun.x * to.z - toSun.z * to.x, toSun.x * to.x + toSun.z * to.z);
                     Vector3d c = new Vector3d(-Math.sin(m), Math.cos(m), 0.05).normalize().mul(d);
-                    BODIES.add(new Body(c, d * Math.sin(Math.toRadians(PLANET_POINT / 2)), ARGB.srgbLerp(0.5f, other.color(), 0xFFFFFFFF), 0, true));
+                    Vector3d oSun = star.centre(bodies, time).sub(other.centre(bodies, time));
+                    double phase = oSun.angle(new Vector3d(to).negate()); // sun–planet–us
+                    double shine = Math.clamp(Math.sqrt(SHINE * other.radius() * other.radius() / (oSun.lengthSquared() * to.lengthSquared())), 0.25, 1);
+                    // light comes from the angle 'phase' away from us, turned towards the sun in our sky
+                    Vector3d view = new Vector3d(c).normalize().negate(), side = new Vector3d(sun).normalize();
+                    side.sub(new Vector3d(view).mul(side.dot(view)));
+                    Vector3d light = side.lengthSquared() < 1e-9 ? view : view.mul(Math.cos(phase)).add(side.normalize().mul(Math.sin(phase)));
+                    int tint = ARGB.scaleRGB(ARGB.srgbLerp(0.5f, other.color(), 0xFFFFFFFF), (float) shine);
+                    BODIES.add(new Body(c, d * Math.sin(Math.toRadians(PLANET_POINT / 2)), PLAIN, tint, 0, false, 0, 0, 0, light));
                 });
     }
 
@@ -160,60 +235,126 @@ final class SystemRenderer {
         e.getSubmitNodeCollector().submitCustomGeometry(ps, SKY, (pose, vc) -> {
             float d = far * 0.95f;
             for (int i = 0; stars && i < STAR_DATA.length; i += 3)
-                vertex(vc, pose, STAR_DATA[i] * d, STAR_DATA[i + 1] * d, STAR_DATA[i + 2] * d, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
-            for (Body b : BODIES) body(vc, pose, b, far);
+                vertex(vc, pose, STAR_DATA[i] * d, STAR_DATA[i + 1] * d, STAR_DATA[i + 2] * d, 0.5, PLAIN + 0.5, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
+            for (Body b : BODIES) body(vc, pose, b, far, false);
         });
+        if (BODIES.stream().anyMatch(b -> scale(b, far) == 1))
+            e.getSubmitNodeCollector().submitCustomGeometry(ps, DEPTH, (pose, vc) -> {
+                for (Body b : BODIES) if (scale(b, far) == 1) body(vc, pose, b, far, true);
+            });
     }
 
-    private static void body(VertexConsumer vc, PoseStack.Pose pose, Body b, float far) {
+    /** Largest scale (at most true size) that keeps the cap seen from here, and any ring, inside the far plane. */
+    private static double scale(Body b, float far) {
         double dist = b.centre.length();
-        // largest scale (at most true size) that keeps the cap seen from here, and any ring, inside the far plane
         double reach = Math.max(Math.sqrt(Math.max(dist * dist - b.radius * b.radius, 1)), b.ring > 0 ? dist + b.ring : 0);
-        double s = Math.min(1, far * 0.9 / reach);
+        return Math.min(1, far * 0.9 / reach);
+    }
+
+    /** The body, its ring and glow; for the depth pass only the sphere. */
+    private static void body(VertexConsumer vc, PoseStack.Pose pose, Body b, float far, boolean depthOnly) {
+        double dist = b.centre.length();
+        double s = scale(b, far);
         Vector3d c = new Vector3d(b.centre).mul(s);
         double r = b.radius * s;
-        Vector3d toSun = new Vector3d(sun).mul(s).sub(c).normalize();
+        Vector3d toSun = b.light != null ? b.light : new Vector3d(sun).mul(s).sub(c).normalize();
         double angle = Math.toDegrees(Math.asin(Math.min(1, b.radius / dist)));
         int lon = (int) Math.clamp(angle * 2, 24, 64), lat = lon / 2;
-        if (b.ring > 0) ring(vc, pose, b, c, s, true);
+        if (b.ring > 0 && !depthOnly) ring(vc, pose, b, c, s, toSun, true);
         for (int i = 0; i < lat; i++) {
             for (int j = 0; j < lon; j++) {
-                Vector3d[] n = {sphere(i, j, lat, lon), sphere(i + 1, j, lat, lon), sphere(i + 1, j + 1, lat, lon), sphere(i, j + 1, lat, lon)};
+                int[][] ij = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
+                Vector3d[] n = new Vector3d[4];
                 boolean seen = false; // drawn when any corner faces the camera, so the rim has no gaps
-                for (Vector3d k : n) seen |= c.dot(k) + r < 0; // (c + k·r)·k < 0: the corner's normal points at the camera
+                for (int k = 0; k < 4; k++) {
+                    n[k] = sphere(ij[k][0], ij[k][1], lat, lon, b.spin);
+                    seen |= c.dot(n[k]) + r < 0; // (c + k·r)·k < 0: the corner's normal points at the camera
+                }
                 if (!seen) continue;
-                for (Vector3d k : n) {
-                    double light = b.sun ? 1 : AMBIENT + (1 - AMBIENT) * Math.max(0, k.dot(toSun));
-                    vertex(vc, pose, c.x + k.x * r, c.y + k.y * r, c.z + k.z * r, ARGB.scaleRGB(b.color, (float) light));
+                for (int k = 0; k < 4; k++) {
+                    double sunlit = Math.max(0, n[k].dot(toSun)), light = b.glow ? 1 : AMBIENT + (1 - AMBIENT) * sunlit;
+                    // a planet point's night side is clear, not dark: only the lit sickle shows against a bright sky
+                    int color = b.light != null ? ARGB.color((int) (255 * Math.sqrt(sunlit)), b.tint) : ARGB.scaleRGB(b.tint, (float) light);
+                    double v = b.row + Math.clamp((double) ij[k][0] / lat, ROW_EDGE, 1 - ROW_EDGE);
+                    vertex(vc, pose, c.x + n[k].x * r, c.y + n[k].y * r, c.z + n[k].z * r, (double) ij[k][1] / lon, v, color);
                 }
             }
         }
-        if (b.ring > 0) ring(vc, pose, b, c, s, false);
-    }
-
-    /** Saturn's ring in the x/z plane: the half behind the planet before it, the half in front after it. */
-    private static void ring(VertexConsumer vc, PoseStack.Pose pose, Body b, Vector3d c, double s, boolean back) {
-        double inner = b.radius * 1.25 * s, outer = b.ring * s;
-        int steps = 64;
-        int color = ARGB.scaleRGB(ARGB.color(220, b.color), (float) (AMBIENT + (1 - AMBIENT) * 0.6));
-        for (int i = 0; i < steps; i++) {
-            double a0 = 2 * Math.PI * i / steps, a1 = 2 * Math.PI * (i + 1) / steps, mid = (a0 + a1) / 2;
-            boolean behind = new Vector3d(c.x + Math.cos(mid) * outer, c.y, c.z - Math.sin(mid) * outer).lengthSquared() > c.lengthSquared();
-            if (behind != back) continue;
-            vertex(vc, pose, c.x + Math.cos(a0) * inner, c.y, c.z - Math.sin(a0) * inner, color);
-            vertex(vc, pose, c.x + Math.cos(a0) * outer, c.y, c.z - Math.sin(a0) * outer, color);
-            vertex(vc, pose, c.x + Math.cos(a1) * outer, c.y, c.z - Math.sin(a1) * outer, color);
-            vertex(vc, pose, c.x + Math.cos(a1) * inner, c.y, c.z - Math.sin(a1) * inner, color);
+        if (depthOnly) return;
+        if (b.ring > 0) ring(vc, pose, b, c, s, toSun, false);
+        if (b.glow) { // a bright corona fading out to four times the sun's width
+            halo(vc, pose, c, r, 1, 1.5, ARGB.color(150, SUN_GLOW), ARGB.color(50, SUN_GLOW), null);
+            halo(vc, pose, c, r, 1.5, 4, ARGB.color(50, SUN_GLOW), ARGB.color(0, SUN_GLOW), null);
+        } else if (b.rim > 0) { // air: a soft band over the edge and out past it, bright on the day side and against the sun
+            halo(vc, pose, c, r, 1 - b.rim / 2, 1, ARGB.color(0, b.rimColor), b.rimColor, toSun);
+            halo(vc, pose, c, r, 1, 1 + b.rim, b.rimColor, ARGB.color(0, b.rimColor), toSun);
         }
     }
 
-    private static Vector3d sphere(int i, int j, int lat, int lon) {
-        double t = Math.PI * i / lat, p = 2 * Math.PI * j / lon;
+    /**
+     * A flat band facing the camera around the edge of the disc a sphere (centre {@code c}, radius {@code r}) shows,
+     * from {@code inner} to {@code outer} times the edge's radius, its colour fading from {@code from} to {@code to};
+     * with {@code toSun}, brighter on the lit side and all round when the sun stands behind the sphere.
+     */
+    private static void halo(VertexConsumer vc, PoseStack.Pose pose, Vector3d c, double r, double inner, double outer, int from, int to,
+            @Nullable Vector3d toSun) {
+        double d2 = c.lengthSquared();
+        if (d2 <= r * r) return;
+        // the visible edge is a circle nearer than the centre: at c·(1 − r²/d²), radius r·sqrt(1 − r²/d²)
+        Vector3d e = new Vector3d(c).mul(1 - r * r / d2), n = new Vector3d(c).normalize();
+        double edge = r * Math.sqrt(1 - r * r / d2);
+        Vector3d u = n.cross(Math.abs(n.y) < 0.9 ? 0 : 1, Math.abs(n.y) < 0.9 ? 1 : 0, 0, new Vector3d()).normalize(), v = n.cross(u, new Vector3d());
+        double behind = toSun == null ? 0 : 0.7 * Math.pow(Math.max(0, n.dot(toSun)), 3);
+        int steps = 64;
+        for (int i = 0; i < steps; i++) {
+            double[] a = {2 * Math.PI * i / steps, 2 * Math.PI * (i + 1) / steps};
+            double[][] corner = {{a[0], inner}, {a[0], outer}, {a[1], outer}, {a[1], inner}};
+            for (double[] k : corner) {
+                Vector3d dir = new Vector3d(u).mul(Math.cos(k[0])).add(new Vector3d(v).mul(Math.sin(k[0])));
+                float lit = toSun == null ? 1 : (float) Math.clamp(0.15 + 0.85 * dir.dot(toSun) + behind, 0, 1);
+                int col = k[1] == inner ? from : to;
+                Vector3d p = dir.mul(edge * k[1]).add(e);
+                vertex(vc, pose, p.x, p.y, p.z, 0.5, PLAIN + 0.5, ARGB.color((int) (ARGB.alpha(col) * lit), col));
+            }
+        }
+    }
+
+    /**
+     * Saturn's ring in the x/z plane: the half behind the planet before it, the half in front after it; bands and gaps from
+     * the atlas, dark where the planet's shadow falls.
+     */
+    private static void ring(VertexConsumer vc, PoseStack.Pose pose, Body b, Vector3d c, double s, Vector3d toSun, boolean back) {
+        double inner = b.radius * 1.25, outer = b.ring;
+        int steps = 128, bands = 8;
+        for (int i = 0; i < steps; i++) {
+            double a0 = 2 * Math.PI * i / steps, a1 = 2 * Math.PI * (i + 1) / steps, mid = (a0 + a1) / 2;
+            boolean behind = new Vector3d(c.x + Math.cos(mid) * outer * s, c.y, c.z - Math.sin(mid) * outer * s).lengthSquared() > c.lengthSquared();
+            if (behind != back) continue;
+            for (int k = 0; k < bands; k++) {
+                double[][] corner = {{a0, k}, {a0, k + 1}, {a1, k + 1}, {a1, k}};
+                for (double[] q : corner) {
+                    double rr = inner + (outer - inner) * q[1] / bands;
+                    Vector3d p = new Vector3d(Math.cos(q[0]) * rr, 0, -Math.sin(q[0]) * rr); // from the planet's centre, true size
+                    // shadow behind the planet: by the distance from the line through its centre towards the sun, with a
+                    // soft edge so the coarse ring mesh shows no steps
+                    double along = p.dot(toSun), off = Math.sqrt(new Vector3d(toSun).mul(along).sub(p).lengthSquared()) / b.radius;
+                    double lit = along >= 0 ? 1 : Math.clamp((off - 0.9) / 0.2, 0, 1);
+                    float light = (float) (AMBIENT + (1 - AMBIENT) * 0.75 * lit);
+                    vertex(vc, pose, c.x + p.x * s, c.y, c.z + p.z * s, q[1] / bands, RING + 0.5, ARGB.scaleRGB(0xFFFFFFFF, light));
+                }
+            }
+        }
+    }
+
+    /** Unit vector at polar angle step i (from +y) and longitude step j (from +x towards +z), turned by {@code spin}. */
+    private static Vector3d sphere(int i, int j, int lat, int lon, double spin) {
+        double t = Math.PI * i / lat, p = 2 * Math.PI * j / lon + spin;
         return new Vector3d(Math.sin(t) * Math.cos(p), Math.cos(t), Math.sin(t) * Math.sin(p));
     }
 
-    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, double x, double y, double z, int color) {
-        vc.addVertex(pose, (float) x, (float) y, (float) z).setColor(color);
+    /** {@code row} counts atlas rows (a fraction is the place within the row). */
+    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, double x, double y, double z, double u, double row, int color) {
+        vc.addVertex(pose, (float) x, (float) y, (float) z).setUv((float) u, (float) (row / ATLAS.size())).setColor(color);
     }
 
     private static float[] stars() {

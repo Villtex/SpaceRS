@@ -6,6 +6,7 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import de.spacers.SpaceRS;
@@ -30,7 +31,7 @@ import net.minecraft.world.level.Level;
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
         double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
-        double period, double phase, int color, double ring, Optional<Double> jumpHeight, boolean breathable,
+        double period, double phase, Look look, Optional<Double> jumpHeight, boolean breathable,
         Optional<Temperature> temperature) {
     public static final ResourceKey<Registry<CelestialBody>> REGISTRY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "celestial_body"));
@@ -51,12 +52,31 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             Codec.DOUBLE.optionalFieldOf("circumference", 0.0).forGetter(CelestialBody::circumference),
             Codec.DOUBLE.optionalFieldOf("period", 0.0).forGetter(CelestialBody::period),
             Codec.DOUBLE.optionalFieldOf("phase", 0.0).forGetter(CelestialBody::phase),
-            ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(CelestialBody::color),
-            Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(CelestialBody::ring),
+            Look.CODEC.forGetter(CelestialBody::look),
             Codec.DOUBLE.optionalFieldOf("jump_height").forGetter(CelestialBody::jumpHeight),
             Codec.BOOL.optionalFieldOf("breathable", false).forGetter(CelestialBody::breathable),
             TEMPERATURE_CODEC.optionalFieldOf("temperature").forGetter(CelestialBody::temperature)
     ).apply(i, CelestialBody::new));
+
+    /**
+     * How it looks in the sky, fields in the body's own file (a part of its own because a codec takes at most 16 fields):
+     * {@code color}, {@code ring}, and for a tidally locked moon whose planet stands over x = 0, z = 0 that planet's width
+     * in its sky in degrees, {@code locked_width} (docs/planeten/phobos.md).
+     */
+    public record Look(int color, double ring, Optional<Double> lockedWidth) {
+        static final MapCodec<Look> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(Look::color),
+                Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(Look::ring),
+                Codec.DOUBLE.optionalFieldOf("locked_width").forGetter(Look::lockedWidth)).apply(i, Look::new));
+    }
+
+    public int color() {
+        return look.color();
+    }
+
+    public double ring() {
+        return look.ring();
+    }
 
     /** Surface temperature in °C at noon ({@code day}) and at midnight ({@code night}). */
     public record Temperature(double day, double night) {

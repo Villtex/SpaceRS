@@ -10,15 +10,11 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Schiffskasten wächst in die Grasschicht hinein, Zerlegen scheitert dann mit „Blocked“ eine Reihe unter dem Deck
   (gefunden in 17r). Auch die Geländeerzeugung des Flachgenerators für Werft-Chunks abfangen.
 
-## 17j Himmel und Körper
+## 17j2 Himmel von den Oberflächen
 
-- Körper: Texturen statt einfarbiger Kugeln, Eigendrehung, Atmosphären-Leuchtkante, Sonnen-Glühen, Ringschatten.
-- Körper mit Tiefe zeichnen: ein Schiff weit hinter einem nahen Planeten wird heute von ihm verdeckt.
 - Andere Körper am Overworld-Himmel (heute nur Sterne über der Bauhöhe, Sonne/Mond von Vanilla).
 - Erde am Mondhimmel nach Länge/Breite, mit Textur und echter Phase (Lage von Sonne, Erde, Mond im Systemraum).
-- Mars-Finsternis (Phobos im Marsschatten) und Marslicht auf der Nachtseite; `SystemRenderer.LOCKED_WIDTH` ins
-  Datenformat (Codec in zwei Teile teilen, er hat 16 Felder).
-- Planetenpunkte mit Phase und Helligkeit nach Abstand.
+- Mars-Finsternis (Phobos im Marsschatten) und Marslicht auf der Nachtseite.
 - Übergang in den Systemraum mit Wolken (heute nur weißes bzw. oranges Ausblenden).
 
 ## 17k Leistung (vorher messen, nur was stört)

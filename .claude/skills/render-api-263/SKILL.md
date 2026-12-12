@@ -82,6 +82,18 @@ RenderPipeline P = RenderPipeline.builder(RenderPipelines.X_SNIPPET).withLocatio
 - Paket der Pipeline-Klassen: `com.mojang.renderpearl.api.pipeline`.
 - `RenderTypes.debugQuads()` = Position+Farbe, durchscheinend, ohne Culling, ohne Tiefe schreiben.
 
+## Texturierte eigene Geometrie in der Welt (Position+Textur+Farbe; Teil 17j, `client/SystemRenderer`)
+
+- Vanillas `RenderPipelines.CELESTIAL` passt nicht (nur `POSITION_TEX`, Matrizen der Himmelsbox). Stattdessen wie
+  `DEBUG_QUADS` aufgebaut, mit Vanillas Shader `core/position_tex_color`:
+  `RenderPipeline.builder(GLOBALS_SNIPPET).withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(DYNAMIC_TRANSFORMS)
+  .withVertexShader("core/position_tex_color").withFragmentShader(…).withBindGroupLayout(SAMPLER0)
+  .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR).withPrimitiveTopology(QUADS)…buildSnippet()`, daraus
+  Pipelines mit verschiedenem `DepthStencilState` (registrieren). Textur am Render-Typ:
+  `RenderSetup.builder(p).withTexture("Sampler0", id, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))`.
+- Reihenfolge auf dem Schirm bleibt nur **innerhalb eines Puffers** (ein Render-Typ, ohne `sortOnUpload`) sicher: mehrere
+  Texturen deshalb als Atlas, Glühen/Halos als durchscheinende Flächen im selben Typ statt additiv in einem zweiten.
+
 ## Eigene Partikel-Pipeline (weiche, große Partikel; Teil 13b, `client/DustParticles`)
 
 - Vanillas `shaders/core/particle.fsh` verwirft Pixel mit Alpha < 0,1: Große, weich auslaufende Partikel (Staubwolken)

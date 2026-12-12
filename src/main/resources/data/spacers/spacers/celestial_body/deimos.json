@@ -15,5 +15,6 @@
   },
   "period": 108000,
   "phase": 180,
-  "color": "#8C7F72"
+  "color": "#8C7F72",
+  "locked_width": 16.0
 }

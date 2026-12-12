@@ -154,6 +154,8 @@ public class SpaceRSClient {
             e.registerPipeline(LavaParticles.PIPELINE);
             e.registerPipeline(LavaParticles.ASH_PIPELINE);
             e.registerPipeline(ShieldFx.PIPELINE);
+            e.registerPipeline(SystemRenderer.PIPELINE);
+            e.registerPipeline(SystemRenderer.DEPTH_PIPELINE);
             e.registerOitPipelineSet(DustParticles.OIT);
             e.registerOitPipelineSet(LavaParticles.ASH_OIT);
         });

@@ -3452,113 +3452,149 @@ def magma_chamber():
         (a / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": f"spacers:item/{name}"}}, indent=2) + "\n")
 
 
+# Rows of the surface atlas (textures/celestial/bodies.png), top to bottom; SystemRenderer.ATLAS lists the same.
+CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter", "io", "europa", "ganymede",
+                   "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring"]
+
+
 def planets():
-    """Map icons of the bodies for the navigation computer (64x64, lit from the upper left), drawn from noise on the sphere."""
+    """Map icons of the bodies for the navigation computer (64x64, lit from the upper left), drawn from noise on the sphere;
+    from the same noise the surface atlas for the sky (Teil 17j): one 256x128 row per body, longitude along x (0 at the
+    left, eastward), north pole at the top, unlit; then a plain white row (stars, glows, bodies without a map) and
+    Saturn's ring (x = inner to outer edge, alpha = density)."""
     import numpy as np
-    n = 64
-    ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2 - 1)
-    r2 = xs ** 2 + ys ** 2
-    inside = r2 < 1
-    z = np.sqrt(np.clip(1 - r2, 0, 1))
-    tilt = math.radians(20)  # poles tipped toward the viewer
-    px, py, pz = xs, -ys * math.cos(tilt) + z * math.sin(tilt), ys * math.sin(tilt) + z * math.cos(tilt)
-    lat = np.arcsin(np.clip(py, -1, 1))
-    light = np.array([-0.55, 0.5, 0.67])
-    light /= np.linalg.norm(light)
-    lit = np.clip(xs * light[0] - ys * light[1] + z * light[2], 0, 1)
+    rows = {}
+    for view in ("icon", "map"):
+        if view == "icon":
+            n = 64
+            ys, xs = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2 - 1)
+            r2 = xs ** 2 + ys ** 2
+            inside = r2 < 1
+            z = np.sqrt(np.clip(1 - r2, 0, 1))
+            tilt = math.radians(20)  # poles tipped toward the viewer
+            px, py, pz = xs, -ys * math.cos(tilt) + z * math.sin(tilt), ys * math.sin(tilt) + z * math.cos(tilt)
+        else:
+            # same axes as SystemRenderer.sphere: polar angle t from +y, longitude p from +x towards +z
+            t, p = np.mgrid[0:128, 0:256] + 0.5
+            t, p = t * math.pi / 128, p * 2 * math.pi / 256
+            xs = px = np.sin(t) * np.cos(p)
+            py, pz = np.cos(t), np.sin(t) * np.sin(p)
+            z, ys = np.ones_like(t), np.zeros_like(t)  # only the icons use them (sun limb, light)
+        lat = np.arcsin(np.clip(py, -1, 1))
+        light = np.array([-0.55, 0.5, 0.67])
+        light /= np.linalg.norm(light)
+        lit = np.clip(xs * light[0] - ys * light[1] + z * light[2], 0, 1)
 
-    def field(seed, octaves=5, scale=2.0):
-        """Smooth noise on the sphere, about -1..1: random waves in 3D, higher ones weaker."""
-        rnd = np.random.default_rng(seed)
-        out = np.zeros_like(xs)
-        for o in range(octaves):
-            for _ in range(4):
-                k = rnd.normal(size=3)
-                k = k / np.linalg.norm(k) * scale * 2 ** o
-                out += math.pow(0.55, o) * np.sin(k[0] * px + k[1] * py + k[2] * pz + rnd.uniform(0, 6.3))
-        return out / 2.2
+        def field(seed, octaves=5, scale=2.0):
+            """Smooth noise on the sphere, about -1..1: random waves in 3D, higher ones weaker."""
+            rnd = np.random.default_rng(seed)
+            out = np.zeros_like(xs)
+            for o in range(octaves):
+                for _ in range(4):
+                    k = rnd.normal(size=3)
+                    k = k / np.linalg.norm(k) * scale * 2 ** o
+                    out += math.pow(0.55, o) * np.sin(k[0] * px + k[1] * py + k[2] * pz + rnd.uniform(0, 6.3))
+            return out / 2.2
 
-    def mix(a, b, t):
-        t = np.clip(t, 0, 1)[..., None]
-        return np.array(a) * (1 - t) + np.array(b) * t
+        def mix(a, b, t):
+            t = np.clip(t, 0, 1)[..., None]
+            return np.array(a) * (1 - t) + np.array(b) * t
 
-    def hexc(c):
-        return [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+        def hexc(c):
+            return [int(c[i:i + 2], 16) for i in (0, 2, 4)]
 
-    def craters(col, seed, count, dark=0.75, size=0.18):
-        rnd = np.random.default_rng(seed)
-        for _ in range(count):
-            c = rnd.normal(size=3)
-            c /= np.linalg.norm(c)
-            rad = size * rnd.uniform(0.3, 1)
-            d = np.sqrt((px - c[0]) ** 2 + (py - c[1]) ** 2 + (pz - c[2]) ** 2)
-            col *= np.where(d < rad, dark, 1)[..., None]
-            col *= np.where((d >= rad) & (d < rad * 1.25), 1.12, 1)[..., None]
-        return col
+        def craters(col, seed, count, dark=0.75, size=0.18):
+            rnd = np.random.default_rng(seed)
+            for _ in range(count):
+                c = rnd.normal(size=3)
+                c /= np.linalg.norm(c)
+                rad = size * rnd.uniform(0.3, 1)
+                d = np.sqrt((px - c[0]) ** 2 + (py - c[1]) ** 2 + (pz - c[2]) ** 2)
+                col *= np.where(d < rad, dark, 1)[..., None]
+                col *= np.where((d >= rad) & (d < rad * 1.25), 1.12, 1)[..., None]
+            return col
 
-    def rocky(a, b, seed, crater_count=26):
-        col = mix(hexc(a), hexc(b), field(seed) * 0.8 + 0.5)
-        return craters(col, seed + 1, crater_count)
+        def rocky(a, b, seed, crater_count=26):
+            col = mix(hexc(a), hexc(b), field(seed) * 0.8 + 0.5)
+            return craters(col, seed + 1, crater_count)
 
-    def gas(colors, seed, turbulence=0.25, spot=None):
-        t = (lat / (math.pi / 2) + 1) / 2 * (len(colors) - 1) + field(seed, 4, 1.5) * turbulence
-        t = np.clip(t, 0, len(colors) - 1.001)
-        lo = np.floor(t).astype(int)
-        cs = np.array([hexc(c) for c in colors], dtype=float)
-        f = (t - lo)[..., None]
-        col = cs[lo] * (1 - f) + cs[lo + 1] * f
-        col *= (1 + 0.08 * np.sin(lat * 38 + field(seed + 5, 3, 2) * 2))[..., None]  # fine bands
-        if spot:
-            d = ((px - spot[0]) / 0.28) ** 2 + ((py - spot[1]) / 0.14) ** 2
-            col = mix(col, hexc(spot[2]), (1 - d) * 3) if pz.any() else col
-            col = np.where(((d < 1) & (pz > 0))[..., None], mix(col, hexc(spot[2]), 1 - d), col)
-        return col
+        def gas(colors, seed, turbulence=0.25, spot=None):
+            t = (lat / (math.pi / 2) + 1) / 2 * (len(colors) - 1) + field(seed, 4, 1.5) * turbulence
+            t = np.clip(t, 0, len(colors) - 1.001)
+            lo = np.floor(t).astype(int)
+            cs = np.array([hexc(c) for c in colors], dtype=float)
+            f = (t - lo)[..., None]
+            col = cs[lo] * (1 - f) + cs[lo + 1] * f
+            col *= (1 + 0.08 * np.sin(lat * 38 + field(seed + 5, 3, 2) * 2))[..., None]  # fine bands
+            if spot:
+                d = ((px - spot[0]) / 0.28) ** 2 + ((py - spot[1]) / 0.14) ** 2
+                if view == "map":
+                    d = np.where(pz > 0, d, 9)  # only on the front, as in the icon
+                col = mix(col, hexc(spot[2]), (1 - d) * 3) if pz.any() else col
+                col = np.where(((d < 1) & (pz > 0))[..., None], mix(col, hexc(spot[2]), 1 - d), col)
+            return col
 
-    def earth(seed):
-        land = field(seed, 5, 1.6) > -0.12
-        col = np.where(land[..., None], mix(hexc("4f8a3a"), hexc("a08a58"), field(seed + 2) + 0.5), mix(hexc("1d4f9a"), hexc("2a6cc0"), field(seed + 3) + 0.5))
-        ice = np.abs(lat) > 1.2
-        col = np.where(ice[..., None], np.array(hexc("f2f6fa"), dtype=float), col)
-        clouds = np.clip(field(seed + 7, 5, 2.5) * 1.6 - 0.2, 0, 0.9)
-        return mix(col, [250, 252, 255], clouds)
+        def earth(seed):
+            land = field(seed, 5, 1.6) > -0.12
+            col = np.where(land[..., None], mix(hexc("4f8a3a"), hexc("a08a58"), field(seed + 2) + 0.5), mix(hexc("1d4f9a"), hexc("2a6cc0"), field(seed + 3) + 0.5))
+            ice = np.abs(lat) > 1.2
+            col = np.where(ice[..., None], np.array(hexc("f2f6fa"), dtype=float), col)
+            clouds = np.clip(field(seed + 7, 5, 2.5) * 1.6 - 0.2, 0, 0.9)
+            return mix(col, [250, 252, 255], clouds)
 
-    def mars(seed):
-        col = mix(hexc("b6532d"), hexc("d98a52"), field(seed) * 0.9 + 0.5)
-        col = mix(col, hexc("5e2c1c"), (field(seed + 4, 4, 1.4) - 0.25) * 2.5)  # dark plains
-        col = craters(col, seed + 1, 14, 0.85, 0.12)
-        return np.where((lat > 1.28)[..., None], np.array(hexc("f4efe8"), dtype=float), col)
+        def mars(seed):
+            col = mix(hexc("b6532d"), hexc("d98a52"), field(seed) * 0.9 + 0.5)
+            col = mix(col, hexc("5e2c1c"), (field(seed + 4, 4, 1.4) - 0.25) * 2.5)  # dark plains
+            col = craters(col, seed + 1, 14, 0.85, 0.12)
+            return np.where((lat > 1.28)[..., None], np.array(hexc("f4efe8"), dtype=float), col)
 
-    def save(name, col, glow=False):
-        col = col * (0.22 + 0.78 * lit)[..., None] if not glow else col
-        limb = np.clip((1 - np.sqrt(r2)) * (n / 2), 0, 1)
-        col = col * (0.75 + 0.25 * z)[..., None]  # darker towards the rim
-        a = np.where(inside, limb, 0)
-        im = np.dstack([np.clip(col, 0, 255), a * 255]).astype(np.uint8)
-        out = OUT / "gui" / "body" / f"{name}.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(im, "RGBA").save(out)
+        def save(name, col, glow=False):
+            if view == "map":
+                rows[name] = col
+                return
+            col = col * (0.22 + 0.78 * lit)[..., None] if not glow else col
+            limb = np.clip((1 - np.sqrt(r2)) * (n / 2), 0, 1)
+            col = col * (0.75 + 0.25 * z)[..., None]  # darker towards the rim
+            a = np.where(inside, limb, 0)
+            im = np.dstack([np.clip(col, 0, 255), a * 255]).astype(np.uint8)
+            out = OUT / "gui" / "body" / f"{name}.png"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(im, "RGBA").save(out)
 
-    sun = mix(hexc("ffb43a"), hexc("fff1b0"), field(1, 6, 4) * 0.7 + 0.6)
-    save("sun", sun * (0.8 + 0.25 * z)[..., None], glow=True)
-    save("mercury", rocky("6f6863", "a39a92", 10, 40))
-    save("venus", mix(hexc("d9b56a"), hexc("f3e3b5"), field(20, 4, 1.2) * 0.8 + 0.5 + 0.2 * np.sin(lat * 6)))
-    save("earth", earth(30))
-    save("moon", rocky("7c7c7c", "b9b9b6", 40, 34))
-    save("mars", mars(50))
-    save("phobos", rocky("4f4741", "7a6e63", 60, 18))
-    save("deimos", rocky("6a5f55", "8f8376", 70, 12))
-    save("jupiter", gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a")))
-    save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
-    europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
-    cracks = np.abs(field(101, 4, 3)) < 0.05
-    save("europa", np.where(cracks[..., None], np.array(hexc("8a5a3a"), dtype=float), europa))
-    save("ganymede", rocky("6c645b", "a59c8f", 110, 22))
-    save("callisto", rocky("3f3a35", "6d655c", 120, 50))
-    save("saturn", gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15))
-    save("titan", mix(hexc("c98a3a"), hexc("e8b45e"), field(140, 3, 1) * 0.5 + 0.5 + 0.15 * np.sin(lat * 4)))
-    save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
-    save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
-    save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
+        sun = mix(hexc("ffb43a"), hexc("fff1b0"), field(1, 6, 4) * 0.7 + 0.6)
+        save("sun", sun * (0.8 + 0.25 * z)[..., None], glow=True)
+        save("mercury", rocky("6f6863", "a39a92", 10, 40))
+        save("venus", mix(hexc("d9b56a"), hexc("f3e3b5"), field(20, 4, 1.2) * 0.8 + 0.5 + 0.2 * np.sin(lat * 6)))
+        save("earth", earth(30))
+        save("moon", rocky("7c7c7c", "b9b9b6", 40, 34))
+        save("mars", mars(50))
+        save("phobos", rocky("4f4741", "7a6e63", 60, 18))
+        save("deimos", rocky("6a5f55", "8f8376", 70, 12))
+        save("jupiter", gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a")))
+        save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
+        europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
+        cracks = np.abs(field(101, 4, 3)) < 0.05
+        save("europa", np.where(cracks[..., None], np.array(hexc("8a5a3a"), dtype=float), europa))
+        save("ganymede", rocky("6c645b", "a59c8f", 110, 22))
+        save("callisto", rocky("3f3a35", "6d655c", 120, 50))
+        save("saturn", gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15))
+        save("titan", mix(hexc("c98a3a"), hexc("e8b45e"), field(140, 3, 1) * 0.5 + 0.5 + 0.15 * np.sin(lat * 4)))
+        save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
+        save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
+        save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
+    plain = np.full((128, 256, 3), 255.0)
+    rnd = np.random.default_rng(180)  # ring: bands and gaps across the radius, Cassini division at 0.62
+    x = np.linspace(0, 1, 256)
+    dens = 0.55 + 0.35 * np.convolve(rnd.random(256), np.ones(5) / 5, "same") - 0.5 * np.exp(-((x - 0.62) / 0.03) ** 2)
+    dens *= np.clip(x / 0.08, 0, 1) * np.clip((1 - x) / 0.05, 0, 1)
+    ring = np.zeros((128, 256, 4))
+    ring[..., :3] = np.array([226, 208, 168]) * (0.85 + 0.15 * np.sin(x * 40))[:, None]
+    ring[..., 3] = np.clip(dens, 0, 1) * 255
+    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((128, 256), 255.0)]) for k in CELESTIAL_ATLAS[:-2]]
+    atlas += [np.dstack([plain, np.full((128, 256), 255.0)]), ring]
+    out = OUT / "celestial" / "bodies.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.vstack(atlas).astype(np.uint8), "RGBA").save(out)
 
 
 def jump_drive():

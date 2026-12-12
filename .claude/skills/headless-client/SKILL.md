@@ -111,6 +111,15 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 - Client neu starten, während der Server läuft: `setsid nohup ./gradlew runClient …` (sonst beendet das Stoppen der
   aufrufenden Shell den Client mit).
 
+- **Himmelskörper im Systemraum ansehen** (Teil 17j): Bahnpositionen aus `celestial_body/*.json` und `time query gametime`
+  nachrechnen (`SphereMap.orbit`, Eltern rekursiv), Spieler als Zuschauer `execute in spacers:system run tp Dev <pos>
+  facing <körper>`; Phobos wandert ≈ 0,3–0,5 Blöcke/Tick, also gleich nach dem `tp` aufnehmen. `tick freeze` hilft
+  nicht (der Client rechnet die Bahnen weiter). Im Systemraum werden nur **Schiffe** übertragen (Block-Displays u. a.
+  erscheinen nicht). Ein Schiff innerhalb der `atmosphere`-Kugel eines Körpers wechselt in dessen Dimension – auch per
+  `spacers ship move`; zurück mit `execute in <dim> run spacers ship move <id> x <über space_boundary> z`. Den Zuschauer
+  betrifft das nicht. Verdeckung prüfen: Schiff seitlich der Bahn (> atmosphere), Kamera auf der anderen Seite knapp
+  außerhalb von `radius`, Server `view-distance=16` und `renderDistance:16` (Schiffe ≈ 250 Blöcke weg fehlen sonst).
+
 ## Zweiter Client (Mehrspieler-Prüfung)
 
 - `./gradlew runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus
