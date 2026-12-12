@@ -291,7 +291,15 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
             return null;
         }
         try {
-            return Shipyard.placement((ServerLevel) level, ship);
+            List<BlockPos[]> moves = Shipyard.placement((ServerLevel) level, ship);
+            Set<BlockPos> spots = new HashSet<>();
+            for (BlockPos[] m : moves) spots.add(m[1]);
+            // landed: some block stands on something solid (a hovering ship has no drift either)
+            if (spots.stream().noneMatch(p -> !spots.contains(p.below()) && !level.getBlockState(p.below()).canBeReplaced())) {
+                player.sendOverlayMessage(Component.translatable("message.spacers.gantry.ship_moving"));
+                return null;
+            }
+            return moves;
         } catch (CommandSyntaxException e) {
             player.sendOverlayMessage(Component.translatable("message.spacers.ship_not_disassembled", ComponentUtils.fromMessage(e.getRawMessage())));
             return null;

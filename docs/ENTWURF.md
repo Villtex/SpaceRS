@@ -841,7 +841,8 @@ gebaut wird; korrigierbar.
 - **12.12.2026 – Werftportal zerlegt 17r (Nutzer + Umsetzung):** Nutzer: Start über den Prüfbildschirm (Knopf
   „Zerlegen“), das Schiff wird erst am Ende in einem Tick zu Blöcken, nur aufrecht (Gierwinkel wird auf 90° gerundet),
   halbe Kosten. Umsetzung: Ein Schiff gilt als „im Portal“, wenn der Mittelpunkt seiner Lage zwischen den Schienen
-  liegt; es muss ruhen (Drift und Drehung < 0,05), höchstens 15° geneigt sein, und alle Blöcke müssen nach dem Runden
+  liegt; es muss gelandet sein (ein Block steht auf festem Grund; Schweben hat auch keine Drift) und ruhen (Drift und
+  Drehung < 0,05), höchstens 15° geneigt sein, und alle Blöcke müssen nach dem Runden
   zwischen den Schienen auf freien Plätzen landen (sonst Meldung, Überstehendes rot im Hologramm). Zum Start wird es
   festgehalten (`held`, Bewegung 0, kein Pilot hebt ab); die Brücke läuft von der letzten zur ersten Scheibe, 12 FE je
   Block, Scheibe 10 + Blöcke/8 Ticks (Schweißen 20 + Blöcke/4); am Ende `Shipyard.disassemble`. Wird die Steuerung
