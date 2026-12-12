@@ -170,7 +170,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Review Teil 12 (05.12.2026)
 
-- Volle Tanks/Akkus als Item zeigen ihren Inhalt nicht im Tooltip und stapeln nicht mit leeren.
 - Setzen eines vollen Items nur über den Bytecode geprüft (`BlockItem.place` → `applyComponentsFromItemStack`), nicht
   im Spiel; Kern-Verfolgung (Phase 3) und Fortsetzen nach Neuladen (Phase 2) nicht im Kampf nachgespielt.
 
@@ -180,7 +179,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Mitfahrer an der Front (Nutzer 17a: Mitfahrer bleiben verschont; Speichern → Paket 17q).
 - Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
 - Hitzeschild-Multiblock: Kosten hängen nicht von der Luftdichte ab (Mars kostet so viel wie die Erde); die
-  Steuerung zeigt nur Energie, kein Menü. Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz). Beides → Paket 17q.
+  Steuerung zeigt nur Energie (Fenster seit 17e). Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz). Beides → Paket 17q.
 - Der Testflug mit Spieler an Bord (Drift 3 Blöcke/Tick hinauf, dann in die Erde) nahm den Spieler beim Wechsel in den
   Systemraum und zurück nicht mit; bei Drift 1 (Teil 11b) ging es. Ursache nicht untersucht.
 - Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage) → Paket 17q; Wetter ändert sie nicht (Nutzer: bleibt so).
@@ -190,17 +189,16 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Elektrolyseur ohne GeckoLib-Modell für die fertige Maschine und ohne Bausatz-Item (SQ-Nuclear hat beides); die
   Blöcke bleiben sichtbar, das Glasfenster zeigt kein Wasser.
-- Keine GUI: Maschinenzustand nur als Meldung beim Klick auf die Steuerung.
+- Das Fenster (17e) zeigt nur an; Pausieren oder Umschalten gibt es nicht.
 - Fortschritt „Heimkehr“ zählt jeden Flug aus dem Systemraum zur Erde, nicht nur den vom Mond.
 - Treibstoffbedarf für den Mondflug nur geschätzt (8–10 Eimer), im Überleben einmal ganz nachfliegen.
-- Zwei Steuerungen, die sich Blöcke teilen, laufen beide; Anschlüsse geben die erste gefundene.
+- Zwei Steuerungen verschiedener Maschinen auf gemeinsamen Blöcken (z. B. Elektrolyseur und Hitzeschild an einem Energieanschluss) laufen beide; der Anschluss gibt die erste gefundene (gleiche Maschinen: seit 17e nur eine).
 
 ## Mondrohstoffe, Titan, Strom (Teil 12c)
 
 - Helium-3 hat noch keine Verwendung (Nutzer 17a: später in Maschinen; Beute in 12b).
 - Kabel sucht das Netz bei jedem Einspeisen neu (≤ 512 Kabel); bei vielen Panels an langen Kabeln je Netz zwischenspeichern.
-  Kabel-Arme verbinden sich nur optisch beim Setzen/Nachbaränderung; ein Elektrolyseur, der erst später vollständig
-  wird, zeigt am Energieanschluss keinen Arm (Strom fließt trotzdem). Kabel-Modell ist schlicht (Teil 15).
+  Kabel-Modell ist schlicht (Teil 15).
 - Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
 - JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
 - Mondeis-Platzierung nutzt den festen Polwert des Mondes (|z| > 7.500), nicht den Körper.
@@ -272,8 +270,8 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Sprungantrieb und Sprungkristall haben noch kein Rezept (Nutzer, erneut 11.12.2026: vorerst ohne); der Antrieb
   braucht dann einen Mondkern.
-- Kein Aufladen, keine Effekte am Antrieb (Partikel, Leuchten bei voller Ladung); nur Abblende und Ton.
-- Ladestand nur in der HUD-Zeile (als Pilot) oder per `data get`; Jade/Tooltip zeigen ihn nicht.
+- Keine Partikel am Antrieb; nur Abblende, Ton und (seit 17e) Leuchten bei voller Ladung.
+- Ladestand am Block nur in der HUD-Zeile (als Pilot) oder per `data get`; abgebaut zeigt der Tooltip ihn (17e).
 - Unter 50 Blöcken vor dem Haltepunkt wird nicht gesprungen („schon am Ziel“); darüber kostet jeder Sprung
   mindestens einen Kristall.
 - Der Haltepunkt liegt auf der Linie Ziel → Schiff; liegt dort ausnahmsweise ein anderer Körper, landet das Schiff
@@ -281,13 +279,11 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Ölkette (06.12.2026)
 
-- Ölsand nur per Rechtsklick auf die Raffinerie-Steuerung (kein Trichter, kein Item-Anschluss).
-- Versteckte Gehäuse behalten ihre volle Kollision: Man steht auf unsichtbaren Kanten, wo das Modell tiefer ist.
+- Versteckte Gehäuse kollidieren je Zelle nur bis zur mittleren Modellhöhe (17e): an dünnen Teilen (Pumpenturm) geht man hindurch, kleine Aufbauten im Sockel sind begehbar; die Steuerung selbst bleibt ein voller Block.
 - Teertümpel nur an Land; an steilen Hängen fällt er weg (über Wasser liegt stattdessen ein Ölteppich).
 - Pleuel und Kurbel sind gerechnet; das Pleuel in der Animation hat eine feste Länge, kleine Abweichung zwischen den
   24 Stützstellen.
-- Seismik-Station: vermisst nur geladene Chunks, die Messung wird nicht gespeichert (nach dem Neuladen von vorn);
-  zählt nur Rohöl-Quellblöcke, kein Ölsand.
+- Seismik-Station: vermisst nur geladene Chunks; zählt nur Rohöl-Quellblöcke, kein Ölsand.
 
 ## Kompatibilität und Release (Teil 15a, 07.12.2026)
 
@@ -375,7 +371,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Sounds nur am Server und im Spektrum geprüft: der Testclient hat kein OpenAL, gehört wurde nichts (Lautstärken,
   Triebwerk folgt dem Schiff, Umgebung/Musik auf Mond und Mars im Spiel anhören).
-- Steuerstände, die vor 15b gesetzt wurden, haben keine Block-Entity und zeigen die Kugel erst nach neuem Setzen.
 - Eisenhüllen sind absichtlich schwer (320 t heben mit 4 Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht
   (Titan-Hüllenplatte → Paket 17p). Treibstoff wiegt seit 17c mit (Kerosin 0,8 kg/mB, Wasserstoff 0,07): ein Triebwerk
   (200 kN) trägt mit vollem Tank nur ≈ 20 t Rumpf; Werte im Spieltest prüfen (17m).

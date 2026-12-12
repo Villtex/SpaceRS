@@ -787,3 +787,11 @@ gebaut wird; korrigierbar.
   Mesh-Bau (Ecken abgefangen, durchscheinend). Selbst zielende Items (Eimer, Flasche, Seerose, Boot) treffen Schiffsblöcke
   über `ItemMixin` auf `Item.getPlayerPOVHitResult`. Ackerboden wird in der Werft feucht und Weizen wächst dort mit den
   Zufallsticks der Werft-Chunks ([Bild](bilder/schiff-feld.png), [Eimer](bilder/schiff-feld-eimer.png)).
+- **12.12.2026 – Anzeigen und Komfort 17e (Nutzer: eigenes Fenster, Stapeln wie bisher), Umsetzung:** Das Fenster von
+  Elektrolyseur und Hitzeschild ist ein Bildschirm ohne Menü wie bei der Seismik-Station (`MachinePayload` öffnet ihn
+  und hält ihn jede Sekunde für Spieler im Umkreis von 8 Blöcken aktuell); die Textzeile beim Klick entfällt. Volle
+  Items: Tooltip aus den `stored_*`-Komponenten, gleich volle stapeln, volle nicht mit leeren. Eine zweite Steuerung
+  derselben Form, deren Zellen schon zu einer fertigen Maschine gehören, wird nicht fertig (zwei Steuerungen
+  verschiedener Formen auf gemeinsamen Blöcken prüft niemand). Ölsand nimmt die Raffinerie-Steuerung über die
+  Item-Capability an (auch unfertig, wie die Tanks). Versteckte Gehäuse: Höhe je Zelle (`HEIGHT`, 2 px) = Median der
+  Modelloberkante in der Zelle, beim Verstecken gesetzt; Zellen mit dünnen Teilen (Pumpenturm) kollidieren gar nicht.

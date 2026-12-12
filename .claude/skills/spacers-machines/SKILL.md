@@ -31,8 +31,16 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
   Der Provider rechnet für jede der 4 Richtungen die Steuerung zurück (Zelle des Anschlussbuchstabens:
   `cell(pos, facing, 2 - x, -y, -z)`), prüft Block, `FACING`, `FORMED` und gibt deren Speicher – sonst `null`.
 - Bei Wechsel von `FORMED`: `level.invalidateCapabilities(anschluss)` für jeden Anschluss, sonst halten Nachbarn
-  (Rohre, Panels mit Cache) den alten Handler.
-- Klick mit leerer Hand auf die Steuerung: Zustand als `player.sendOverlayMessage(Component.translatable(…))` – ohne GUI.
+  (Rohre, Panels mit Cache) den alten Handler; dazu `state.updateNeighbourShapes(level, anschluss, UPDATE_ALL)`, damit
+  Kabel ihren Arm neu ausrichten (`Multiblock.update` macht beides). Eine zweite Steuerung derselben Form auf schon
+  belegten Zellen wird nicht fertig (`Multiblock.taken`).
+- Klick mit leerer Hand auf die Steuerung: Anzeige-Fenster ohne Menü über `power/MachinePayload` (Balken + Zustand
+  als Übersetzungsschlüssel mit einer Zahl), Bildschirm `client/MachineScreen`; die Block-Entity schickt jede Sekunde
+  `payload(false).send(level)` an Spieler im Umkreis von 8 Blöcken (Vorbild Seismik/`SurveyPayload`).
+- Items von Trichtern annehmen: `Capabilities.Item.BLOCK` mit eigenem `ResourceHandler<ItemResource>`; NeoForges
+  Trichter fragt zuerst `ResourceHandlerUtil.isFull` mit **leerer** Ressource – `getCapacityAsLong` muss dafür > 0
+  liefern, sonst gilt der Handler als voll und es kommt nie etwas an (`RefineryBlockEntity.sand`, presst in den Tank
+  innerhalb derselben Transaktion).
 - Eimer am Anschluss: `FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null)` in
   `useItemOn` (`net.neoforged.neoforge.transfer.fluid.FluidUtil`) – nutzt die Capability, füllt/leert passend.
 
@@ -106,6 +114,10 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
   der Steuerung über alle Zellen (`getRenderBoundingBox` vergrößern). Gehäuse sind `power/CasingBlock` mit `HIDDEN`;
   `Multiblock.update(…, true)` versteckt sie beim Formen, beim Abbau der Steuerung werden sie wieder sichtbar.
 - Versteckt: unsichtbar **und** `getOcclusionShape` leer (sonst Löcher in Nachbarflächen, kein Licht).
+- Kollision versteckter Gehäuse: `CasingBlock.HEIGHT` (2 px) je Zelle, Tabelle als dritter `Multiblock`-Parameter aus
+  `python3 tools/casing_heights.py <modell> <schichten>` (nach jeder Modelländerung neu erzeugen). Ausrichtung:
+  GeckoLib spiegelt x, und für eine nach Norden blickende Steuerung ist Layout-Spalte 0 Welt-+x = Modell-−x; das
+  Modell reicht nach +z (hinter die Steuerung). Die Steuerung selbst rendert ohne Drehung bei NORTH.
 - Animation „run“ nur, solange LIT (LIT sofort an, aus höchstens einmal je Sekunde gegen Flackern).
 - Modell und Textur aus `tools/textures.py` (Stil: Skill `spacers-style`, „Große Maschinen“).
 

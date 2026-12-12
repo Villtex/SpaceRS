@@ -36,6 +36,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -52,7 +53,8 @@ public final class ServerTests {
             "shared_controllers", new Test(ServerTests::sharedControllers, 100, 8),
             "refinery_hopper", new Test(ServerTests::refineryHopper, 100, 8),
             "seismic_saves", new Test(ServerTests::seismicSaves, 20, 8),
-            "casing_heights", new Test(ServerTests::casingHeights, 100, 8));
+            "casing_heights", new Test(ServerTests::casingHeights, 100, 8),
+            "old_cockpit", new Test(ServerTests::oldCockpit, 20, 8));
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
 
@@ -205,6 +207,19 @@ public final class ServerTests {
                 .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(base).getValue(CasingBlock.HEIGHT) == CasingBlock.FULL
                         && !level.getBlockState(base).getValue(CasingBlock.HIDDEN), "broken: full casing again"))
                 .thenSucceed();
+    }
+
+    /** A cockpit without block entity (placed before Teil 15b) gets one when its chunk loads. */
+    private static void oldCockpit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Content.COCKPIT.get().defaultBlockState());
+        var chunk = level.getChunkAt(pos);
+        chunk.removeBlockEntity(pos);
+        helper.assertTrue(!chunk.getBlockEntities().containsKey(pos), "cockpit without block entity");
+        de.spacers.ship.CockpitBlock.onChunkLoad(new ChunkEvent.Load(chunk, false));
+        helper.assertTrue(chunk.getBlockEntities().get(pos) instanceof de.spacers.ship.CockpitBlock.Entity, "block entity made on load");
+        helper.succeed();
     }
 
     /** A glass box (outer corner {@code lo}, size 5) around a powered oxygen generator; returns the generator's position. */
