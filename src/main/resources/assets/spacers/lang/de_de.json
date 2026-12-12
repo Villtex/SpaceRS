@@ -428,5 +428,8 @@
   "item.spacers.seismic_station_blueprint": "Bauplan: Seismik-Station",
   "item.spacers.blueprint.tip": "Rechtsklick: baut die Maschine zu dir gewandt aus den Blöcken im Inventar",
   "item.spacers.blueprint.blocked": "Im Weg: %s bei %s %s %s",
-  "item.spacers.blueprint.missing": "Es fehlen: %s × %s"
+  "item.spacers.blueprint.missing": "Es fehlen: %s × %s",
+  "block.spacers.titanium_block": "Titanblock",
+  "block.spacers.titanium_hull": "Titan-Hüllenplatte",
+  "block.spacers.pressure_door": "Drucktür"
 }

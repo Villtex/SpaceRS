@@ -125,11 +125,11 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
         return seen;
     }
 
-    /** Full collision blocks keep air in, and stairs, glass panes (user's wish) and closed doors (airlocks), whole block positions each. */
+    /** Full collision blocks keep air in, and stairs, glass panes (user's wish) and closed pressure doors (airlocks, Teil 17p), whole block positions each. */
     static boolean seals(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS) || state.is(Tags.BlockItems.GLASS_PANES.block())
-                || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN);
+                || state.is(Content.PRESSURE_DOOR) && !state.getValue(DoorBlock.OPEN);
     }
 
     /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */

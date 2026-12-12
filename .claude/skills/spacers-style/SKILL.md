@@ -15,7 +15,8 @@ Gilt für alle Texturen und GUIs von SpaceRS. Vorlage: `villtex/sq-nuclear-263` 
 Koordinaten in `tools/textures.py` im 32er-Raster (`S = 32`); `panel()` hat Kante, Fuge und Nieten an den Ecken.
 
 Generator: `python3 tools/textures.py` (Pillow), schreibt nach `src/main/resources/assets/spacers/textures/`.
-Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit `rect`/`px`.
+Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit `rect`/`px`. Nur eine Funktion
+erzeugen (aus dem Repo-Wurzelverzeichnis, `OUT` ist relativ): `python3 -c "import sys; sys.path.insert(0,'tools'); import textures; textures.<fn>()"`.
 
 | Rolle | Farbe |
 |---|---|

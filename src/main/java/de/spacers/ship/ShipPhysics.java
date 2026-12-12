@@ -109,7 +109,7 @@ public final class ShipPhysics {
     }
 
     /** Mass of a block, kg: ship parts weigh what they are (not a cube of steel, Teil 15b), others by their sound type. */
-    static double density(BlockState state) {
+    public static double density(BlockState state) {
         Double part = Parts.MASS.get(state.getBlock());
         return part != null ? part : DENSITY.getOrDefault(state.getSoundType(), DEFAULT_DENSITY);
     }
@@ -130,9 +130,18 @@ public final class ShipPhysics {
 
     /** Loaded on first use, after the blocks are registered. */
     private static final class Parts {
-        static final Map<Block, Double> MASS = Map.of(Content.ENGINE.get(), 1000.0, Content.TITANIUM_ENGINE.get(), 1500.0,
-                Content.FUEL_TANK.get(), 1500.0, Content.TITANIUM_FUEL_TANK.get(), 2500.0, Content.COCKPIT.get(), 800.0,
-                Content.NAV_COMPUTER.get(), 300.0, Content.JUMP_DRIVE.get(), 3000.0, Content.CABLE.get(), 50.0);
+        static final Map<Block, Double> MASS = Map.ofEntries(
+                Map.entry(Content.ENGINE.get(), 1000.0),
+                Map.entry(Content.TITANIUM_ENGINE.get(), 1500.0),
+                Map.entry(Content.FUEL_TANK.get(), 1500.0),
+                Map.entry(Content.TITANIUM_FUEL_TANK.get(), 2500.0),
+                Map.entry(Content.COCKPIT.get(), 800.0),
+                Map.entry(Content.NAV_COMPUTER.get(), 300.0),
+                Map.entry(Content.JUMP_DRIVE.get(), 3000.0),
+                Map.entry(Content.CABLE.get(), 50.0),
+                Map.entry(Content.TITANIUM_BLOCK.get(), 4500.0),
+                Map.entry(Content.TITANIUM_HULL.get(), 2000.0),
+                Map.entry(Content.PRESSURE_DOOR.get(), 500.0));
     }
 
     /** Reads the ship's blocks from the shipyard. */

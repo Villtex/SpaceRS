@@ -129,8 +129,10 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Sauerstoff und Anzug (Teil 11a)
 
-- Dicht = volle Kollisionsblöcke, Treppen (`#minecraft:stairs`) und Glasscheiben (`#c:glass_panes`), je ganze
-  Blockposition. Türen, Falltüren, Halbstufen und Gitter lassen Luft durch; Luftschleusen erst mit dicht schließenden Türen (dichte Tür → Paket 17p).
+- Dicht = volle Kollisionsblöcke, Treppen (`#minecraft:stairs`), Glasscheiben (`#c:glass_panes`) und die geschlossene
+  Drucktür, je ganze Blockposition. Andere Türen, Falltüren, Halbstufen und Gitter lassen Luft durch.
+- Vor 17p erzeugte Eis-/Wolkenstationen und Schwefelminen haben Eisentüren und sind damit undicht; von Hand gegen
+  Drucktüren tauschen. Eigene Luftschleusen mit Vanilla-Türen ebenso.
 - Der Raum wird jede Sekunde neu gesucht (≤ 2.000 Blöcke je Erzeuger); viele Erzeuger in großen Basen kosten mehr –
   dann nur bei Blockänderungen neu suchen. Zwei Erzeuger im selben Raum rechnen doppelt.
 - Ein Raum, der nach einem Leck noch Luft „hat“, verliert sie sofort (kein langsames Entweichen, kein Sog).
@@ -168,7 +170,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
 - JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
 - Mondeis-Platzierung nutzt den festen Polwert des Mondes (|z| > 7.500), nicht den Körper.
-- Kein Titanblock (→ Paket 17p); Titanwerkzeuge/-rüstung will der Nutzer nicht (17a).
 
 ## Monddungeon (Teil 12b)
 
@@ -334,8 +335,8 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Sounds nur am Server und im Spektrum geprüft: der Testclient hat kein OpenAL, gehört wurde nichts (Lautstärken,
   Triebwerk folgt dem Schiff, Umgebung/Musik auf Mond und Mars im Spiel anhören).
-- Eisenhüllen sind absichtlich schwer (320 t heben mit 4 Triebwerken nicht ab), leichte Hüllenplatten gibt es nicht
-  (Titan-Hüllenplatte → Paket 17p). Treibstoff wiegt seit 17c mit (Kerosin 0,8 kg/mB, Wasserstoff 0,07): ein Triebwerk
+- Eisenhüllen sind absichtlich schwer (320 t heben mit 4 Triebwerken nicht ab), leicht baut man mit der
+  Titan-Hüllenplatte (2 t, seit 17p). Treibstoff wiegt seit 17c mit (Kerosin 0,8 kg/mB, Wasserstoff 0,07): ein Triebwerk
   (200 kN) trägt mit vollem Tank nur ≈ 20 t Rumpf; Werte im Spieltest prüfen (17m).
 - Bosskämpfe nur gerechnet, nicht im Überleben gespielt (braucht einen Spieler am echten Client): mit Diamantschwert
   und Raumanzug je 2–3 min. Der Koloss-Schlag (12) trifft im Anzug (7 Rüstung) mit ~11, zwei Schläge töten auf

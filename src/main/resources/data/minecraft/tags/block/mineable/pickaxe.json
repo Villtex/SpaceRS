@@ -57,6 +57,9 @@
     "spacers:metal_frost",
     "spacers:tellurium_ore",
     "spacers:sulfur_crust",
-    "spacers:acid_vent"
+    "spacers:acid_vent",
+    "spacers:titanium_block",
+    "spacers:titanium_hull",
+    "spacers:pressure_door"
   ]
 }

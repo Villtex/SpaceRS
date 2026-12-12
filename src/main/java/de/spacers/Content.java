@@ -111,6 +111,9 @@ import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -178,6 +181,18 @@ public final class Content {
     // carbon tier (Teil 13i, docs/planeten/merkur.md): 2× the titanium thrust for the same fuel
     public static final DeferredBlock<EngineBlock> CARBON_ENGINE = BLOCKS.registerBlock("carbon_engine",
             p -> new EngineBlock(p, 1_000_000, 4, () -> Content.HYDROGEN.get()), () -> metal().noOcclusion());
+    // titanium building blocks (Teil 17p): ingot storage, a light hull plate (iron's strength, a quarter of its mass), an airtight door
+    public static final DeferredBlock<Block> TITANIUM_BLOCK = BLOCKS.registerSimpleBlock("titanium_block",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<Block> TITANIUM_HULL = BLOCKS.registerSimpleBlock("titanium_hull",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY));
+    /** Opens by hand like a wooden door; the only door that keeps air in when closed (OxygenGeneratorBlockEntity.seals). */
+    private static final BlockSetType TITANIUM = BlockSetType.register(new BlockSetType("spacers_titanium", true, false, false,
+            BlockSetType.PressurePlateSensitivity.MOBS, SoundType.METAL, SoundEvents.IRON_DOOR_CLOSE, SoundEvents.IRON_DOOR_OPEN,
+            SoundEvents.IRON_TRAPDOOR_CLOSE, SoundEvents.IRON_TRAPDOOR_OPEN, SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF,
+            SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundEvents.STONE_BUTTON_CLICK_ON));
+    public static final DeferredBlock<DoorBlock> PRESSURE_DOOR = BLOCKS.registerBlock("pressure_door", p -> new DoorBlock(TITANIUM, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_DOOR).mapColor(MapColor.COLOR_LIGHT_GRAY));
     /** Ceramic tiles on a titanium frame: the body of the heat shield multiblock ({@link HeatShieldBlockEntity}). */
     public static final DeferredBlock<Block> HEAT_SHIELD = BLOCKS.registerSimpleBlock("heat_shield", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK).strength(3, 6).sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops());
@@ -498,6 +513,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(GENERATOR);
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
         ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
+        ITEMS.registerSimpleBlockItem(TITANIUM_BLOCK);
+        ITEMS.registerSimpleBlockItem(TITANIUM_HULL);
+        ITEMS.registerItem("pressure_door", p -> new net.minecraft.world.item.DoubleHighBlockItem(PRESSURE_DOOR.get(), p), p -> p.useBlockDescriptionPrefix());
         ITEMS.registerSimpleBlockItem(CARBON_ENGINE);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD_CONTROLLER);

@@ -3912,6 +3912,39 @@ def cleopatra():
     (a / "models/item/guardian_trophy.json").write_text(json.dumps({"parent": "spacers:block/guardian_trophy"}, indent=2) + "\n")
 
 
+def titanium_blocks():
+    """Teil 17p: titanium block, light hull plate and the airtight pressure door, pale bluish like the titanium tier."""
+    b = Tex().panel(rivets=False)  # storage block: four thick plates
+    for x0, y0 in ((4, 4), (17, 4), (4, 17), (17, 17)):
+        b.panel(x0, y0, x0 + 10, y0 + 10, FACE2, rivets=False)
+    b.im = _titanium(b.im)
+    b.save("block/titanium_block")
+    h = Tex().panel(rivets=False)  # hull plate: thin sheet, one seam, rivet rows along the edges
+    h.rect(3, 15, S - 4, 15, EDGE).rect(3, 16, S - 4, 16, HI)
+    for x in range(5, S - 5, 4):
+        for y in (4, 12, 19, 27):
+            h.px(x, y, HI).px(x + 1, y + 1, EDGE)
+    h.im = _titanium(h.im)
+    h.save("block/titanium_hull")
+    top = Tex().panel(rivets=False)  # door top: round-cornered window in a thick frame
+    top.rect(7, 6, 24, 25, DEEP).rect(9, 8, 22, 23, "2b4a5e").rect(10, 9, 14, 10, "6fa6c4").rect(10, 11, 11, 14, "6fa6c4")
+    top.rect(7, 6, 7, 6, FACE).rect(24, 6, 24, 6, FACE).rect(7, 25, 7, 25, FACE).rect(24, 25, 24, 25, FACE)
+    top.rect(3, 29, S - 4, 29, EDGE)  # gasket line to the lower half
+    bottom = Tex().panel(rivets=False)  # door bottom: locking wheel, warning stripes at the foot
+    bottom.rect(3, 2, S - 4, 2, EDGE)
+    bottom.frame(10, 6, 21, 17, EDGE).frame(11, 7, 20, 16, HI).rect(15, 7, 16, 16, HI).rect(11, 11, 20, 12, HI).rect(14, 10, 17, 13, EDGE)
+    for x in range(3, S - 3):
+        for y in range(22, 28):
+            bottom.px(x, y, ORANGE if (x + y) // 3 % 2 else "26282c")
+    bottom.px(25, 4, GREEN)  # seal light
+    for t, name in ((top, "block/pressure_door_top"), (bottom, "block/pressure_door_bottom")):
+        t.im = _titanium(t.im)
+        t.save(name)
+    item = Tex(fill=None)  # item: both halves side by side scaled to a door shape
+    item.im.paste(top.im.resize((16, 16)), (8, 0)); item.im.paste(bottom.im.resize((16, 16)), (8, 16))
+    item.save("item/pressure_door")
+
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -3943,3 +3976,4 @@ if __name__ == "__main__":
     oil()
     gantry()
     ship_blocks()
+    titanium_blocks()

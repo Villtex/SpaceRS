@@ -115,7 +115,7 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
   Exakte Höhen der zwei Enden mit `getBaseHeight`; der Plan bekommt nur den Höhenunterschied (`rise`).
 - Plan in lokalen Achsen (u bergauf, v quer), Bauteil dreht mit `Direction up`/`up.getClockWise()` (Umkehrung = Transponierte).
 - Stelzen/Fundament: im Writer von der Zelle nach unten füllen, solange `canBeReplaced()` (≤ 24 Blöcke).
-- Dichte Räume: geschlossene Türen dichten ab; JUnit prüft, dass Innenluft nur an Wand/Tür/Möbel grenzt; am Server mit
+- Dichte Räume: nur die geschlossene Drucktür (`Content.PRESSURE_DOOR`, seit 17p) dichtet ab, Vanilla-Türen nicht; JUnit prüft, dass Innenluft nur an Wand/Tür/Möbel grenzt; am Server mit
   Strom im Erzeuger (`data merge block … {energy:100000}`) und einem Schwein innen und außen.
 
 ## Platzierung

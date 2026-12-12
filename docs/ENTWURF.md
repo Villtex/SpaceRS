@@ -835,3 +835,10 @@ gebaut wird; korrigierbar.
 - **Spielwerte 17n (12.12.2026):** Springer und Roller spawnen in Gruppen von 1–2 und nicht mehr, wenn im Umkreis von 48 Blöcken schon 3 leben (`PhobosMob.crowded`); die Rissbrut der Venus kommt zu jedem Spieler höchstens alle 90 s (`VenusMob.SWARM_COOLDOWN`); der Pilot sieht „NAVIGATIONSCOMPUTER VERLOREN“ im HUD, wenn sein Schiff keinen Navigationscomputer mehr hat.
 
 - **Mond 17o (12.12.2026):** Mare-Regolith (`spacers:mare_regolith`) liegt als oberste Schicht (2 Blöcke, wie Regolith) im Biom `spacers:mare`; Helium-3 bleibt im hellen Regolith (Erzflecken im dunklen Mare sahen wie Fehler aus), Mondeis ersetzt beide. Die Kern-Arena bekommt hellen Kammerbasalt und Seelaternen in der Kuppelwand (12 unten je 3 hoch, 6 oben); sie gehen in der Finsternisphase nicht aus, dort sorgt der Effekt „Dunkelheit“ für das Dunkel. Um jede Laterne wird fester Boden zu Kammerbasalt (die Laterne ist abbaubar, die Wand nur 1,5 dick).
+
+- **Titan 17p (12.12.2026):** Titanblock (9 Barren, zurück in 9; 4,5 t), Titan-Hüllenplatte (4 Barren → 4 Platten,
+  fest wie ein Eisenblock, 2 t statt 7,8 t) und Drucktür (5 Barren + Glasscheibe → 3 Türen, 0,5 t je Hälfte; öffnet
+  von Hand wie eine Holztür, Wind-Charges öffnen sie nicht). Nutzer 12.12.2026: **nur die geschlossene Drucktür dichtet**
+  Räume ab, Vanilla-Türen lassen wieder Luft durch (seit 13k dichteten alle geschlossenen Türen). Eisstation,
+  Wolkenstation und Schwefelmine haben deshalb Drucktüren statt Eisentüren (dort stehen Sauerstofferzeuger); die
+  Lavaröhre behält ihre Eisentür (Rätsel mit Druckplatte).

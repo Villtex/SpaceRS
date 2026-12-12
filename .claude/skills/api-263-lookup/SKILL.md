@@ -7,6 +7,9 @@ description: "26.3-Signaturen (javap) und Vanilla-Datenformate nachschlagen stat
 
 ## Werkzeuge (lokal, ohne Netz; nach dem ersten `./gradlew build`)
 
+Frische Session: die Jars fehlen, bis einmal `CI=true ./gradlew compileJava -q` lief. `JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=`
+vor `javap` spart die Proxy-Zeilen.
+
 ```
 V=$(grep ^neo_version= /home/user/SpaceRS/gradle.properties | cut -d= -f2)   # aktuelle NeoForge-Version
 J=$(ls -t /root/.gradle/caches/neoformruntime/intermediate_results/applyDevTransforms_*_output.jar | head -1)  # Minecraft, Mojang-Namen (neuestes)

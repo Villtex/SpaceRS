@@ -281,7 +281,7 @@ public final class SulfurMine extends Structure {
                     default -> RailShape.ASCENDING_SOUTH;
                 });
                 case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, this.plus.getOpposite());
-                case DOOR_LOWER, DOOR_UPPER -> Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, this.plus.getOpposite())
+                case DOOR_LOWER, DOOR_UPPER -> Content.PRESSURE_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING, this.plus.getOpposite())
                         .setValue(DoorBlock.HALF, k == Kind.DOOR_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
                 case BUTTON_NEG, BUTTON_POS -> Blocks.STONE_BUTTON.defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.WALL)
                         .setValue(HorizontalDirectionalBlock.FACING, k == Kind.BUTTON_NEG ? this.plus.getOpposite() : this.plus);

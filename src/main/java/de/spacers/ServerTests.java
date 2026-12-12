@@ -31,6 +31,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -58,6 +61,8 @@ public final class ServerTests {
             "blueprint", new Test(ServerTests::blueprint, 100, 8)));
     static {
         TESTS.put("phobos_crowd", new Test(ServerTests::phobosCrowd, 20, 8));
+        TESTS.put("pressure_door", new Test(ServerTests::pressureDoor, 200, 8));
+        TESTS.put("titanium_mass", new Test(ServerTests::titaniumMass, 20, 8));
     }
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
@@ -253,6 +258,42 @@ public final class ServerTests {
                 .thenExecute(() -> level.setBlockAndUpdate(pane, Blocks.AIR.defaultBlockState()))
                 .thenWaitUntil(() -> helper.assertTrue(!level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "leaks without the pane"))
                 .thenSucceed();
+    }
+
+    /** A closed pressure door in the wall of a glass box keeps it sealed, open it leaks; an iron door never seals (Teil 17p). */
+    private static void pressureDoor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos lo = helper.absolutePos(new BlockPos(1, 1, 1)), gen = glassBox(level, lo), low = lo.offset(0, 1, 1), up = low.above();
+        var door = Content.PRESSURE_DOOR.get();
+        Runnable place = () -> {
+            // flag 18 = clients + known shape: the lower half must not drop while the upper half is still glass
+            level.setBlock(low, door.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST), 18);
+            level.setBlock(up, door.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
+        };
+        helper.startSequence()
+                .thenExecute(place)
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "sealed with the door closed"))
+                .thenExecute(() -> door.setOpen(null, level, level.getBlockState(low), low, true))
+                .thenWaitUntil(() -> helper.assertTrue(!level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "leaks with the door open"))
+                .thenExecute(() -> door.setOpen(null, level, level.getBlockState(low), low, false))
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "sealed again"))
+                .thenExecute(() -> {
+                    level.setBlock(low, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST), 18);
+                    level.setBlock(up, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "an iron door leaks"))
+                .thenSucceed();
+    }
+
+    /** The hull plate is as strong as iron at about a quarter of its mass; the titanium block weighs what titanium does. */
+    private static void titaniumMass(GameTestHelper helper) {
+        BlockState hull = Content.TITANIUM_HULL.get().defaultBlockState(), iron = Blocks.IRON_BLOCK.defaultBlockState();
+        double ratio = de.spacers.ship.ShipPhysics.density(hull) / de.spacers.ship.ShipPhysics.density(iron);
+        helper.assertTrue(ratio > 0.2 && ratio < 0.3, "hull/iron mass " + ratio);
+        helper.assertTrue(hull.getBlock().defaultDestroyTime() == iron.getBlock().defaultDestroyTime()
+                && hull.getBlock().getExplosionResistance() == iron.getBlock().getExplosionResistance(), "hull as strong as iron");
+        helper.assertTrue(de.spacers.ship.ShipPhysics.density(Content.TITANIUM_BLOCK.get().defaultBlockState()) == 4500, "titanium block 4.5 t");
+        helper.succeed();
     }
 
     /** A survival player mining an eater's ore makes the eater nearby go for them. */

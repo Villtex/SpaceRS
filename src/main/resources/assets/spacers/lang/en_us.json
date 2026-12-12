@@ -428,5 +428,8 @@
   "item.spacers.seismic_station_blueprint": "Seismic Station Blueprint",
   "item.spacers.blueprint.tip": "Right-click: builds the machine facing you from the blocks in your inventory",
   "item.spacers.blueprint.blocked": "In the way: %s at %s %s %s",
-  "item.spacers.blueprint.missing": "Missing: %s × %s"
+  "item.spacers.blueprint.missing": "Missing: %s × %s",
+  "block.spacers.titanium_block": "Titanium Block",
+  "block.spacers.titanium_hull": "Titanium Hull Plate",
+  "block.spacers.pressure_door": "Pressure Door"
 }

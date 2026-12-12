@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "G": "#c:glass_panes"
+  },
+  "pattern": [
+    "TT",
+    "GT",
+    "TT"
+  ],
+  "result": {
+    "id": "spacers:pressure_door",
+    "count": 3
+  }
+}

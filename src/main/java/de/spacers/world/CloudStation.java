@@ -235,7 +235,7 @@ public final class CloudStation extends Structure {
                 case SOLAR -> Content.ADVANCED_SOLAR_PANEL.get().defaultBlockState();
                 case CARPET -> Blocks.CARPET.gray().defaultBlockState();
                 case BARS -> bars(dx, dy, dz);
-                case DOOR_LOWER, DOOR_UPPER -> Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, fwd)
+                case DOOR_LOWER, DOOR_UPPER -> Content.PRESSURE_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING, fwd)
                         .setValue(DoorBlock.HALF, a == Art.DOOR_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
                 case BUTTON_NEG, BUTTON_POS -> Blocks.STONE_BUTTON.defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.WALL)
                         .setValue(HorizontalDirectionalBlock.FACING, a == Art.BUTTON_NEG ? fwd : labUp);

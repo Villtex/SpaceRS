@@ -15,6 +15,9 @@
     "spacers:heat_shield_emitter",
     "spacers:gantry",
     "spacers:gantry_rail",
-    "spacers:carbon_engine"
+    "spacers:carbon_engine",
+    "spacers:titanium_block",
+    "spacers:titanium_hull",
+    "spacers:pressure_door"
   ]
 }
