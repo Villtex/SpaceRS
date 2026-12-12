@@ -3701,15 +3701,22 @@ def ship_blocks():
             r = math.hypot(x - 15.5, y - 15.5)
             core.px(x, y, "ffffff" if r < 1.5 else "d6f2ff" if r < 2.5 else BLUE if r < 3.5 else "3f6fd0")  # the rod shows the middle 8 px
     core.save("block/jump_drive_core")
+    full = Tex(fill="d6f2ff")  # fully charged (LIT): the rod glows white-hot
+    for y in range(S):
+        for x in range(S):
+            r = math.hypot(x - 15.5, y - 15.5)
+            full.px(x, y, "ffffff" if r < 3.5 else "eaf8ff" if r < 5 else "d6f2ff" if r < 6.5 else BLUE)
+    full.save("block/jump_drive_core_full")
     plate = {"up": "top", "down": "top", "north": "frame", "south": "frame", "east": "frame", "west": "frame"}
     boxes = [([0, 0, 0], [16, 2, 16], plate), ([0, 14, 0], [16, 16, 16], plate)]
     boxes += [([x, 2, z], [x + 2, 14, z + 2], {d: "post" for d in ("north", "south", "east", "west")}) for x in (0, 14) for z in (0, 14)]
     els = _elements(boxes) + [{**e, **lit} for e in _elements(_cross("y", (8, 8), 4, 5, 11, {d: "core" for d in SIDES}))]
     els += _elements([([7.5, 2, 7.5], [8.5, 5, 8.5], {d: "post" for d in ("north", "south", "east", "west")}),
                       ([7.5, 11, 7.5], [8.5, 14, 8.5], {d: "post" for d in ("north", "south", "east", "west")})])
-    (models / "jump_drive.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {
-        "particle": "spacers:block/jump_drive_frame", "frame": "spacers:block/jump_drive_frame", "top": "spacers:block/jump_drive_top",
-        "post": "spacers:block/fuel_tank_post", "core": "spacers:block/jump_drive_core"}, "elements": els}, indent=2) + "\n")
+    for name, c in (("jump_drive", "jump_drive_core"), ("jump_drive_full", "jump_drive_core_full")):
+        (models / f"{name}.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {
+            "particle": "spacers:block/jump_drive_frame", "frame": "spacers:block/jump_drive_frame", "top": "spacers:block/jump_drive_top",
+            "post": "spacers:block/fuel_tank_post", "core": f"spacers:block/{c}"}, "elements": els}, indent=2) + "\n")
     # --- cockpit (pilot looks north): plinth, seat with back and arm rests, a stick, the console with a tilted screen;
     # the attitude ball on the desk turns (GeckoLib) ---
     side = _plate()

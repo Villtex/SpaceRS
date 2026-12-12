@@ -13,12 +13,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * The refinery: distils crude oil into kerosene (the rocket fuel, {@code spacers:fuel}). {@link #OIL} mB of oil and
- * {@link #COST} FE give 1 mB a tick (a combustion generator runs it). Oil sand used on the controller gives
- * {@link #SAND_OIL} mB oil each.
+ * {@link #COST} FE give 1 mB a tick (a combustion generator runs it). Oil sand used on the controller (or fed into it by
+ * a hopper) gives {@link #SAND_OIL} mB oil each.
  */
 public class RefineryBlockEntity extends RigBlockEntity {
     static final int OIL = 2, COST = 40, SAND_OIL = 125;
@@ -36,9 +40,52 @@ public class RefineryBlockEntity extends RigBlockEntity {
         case 'F' -> Content.FUEL_PORT.get();
         case 'O' -> Content.OIL_PORT.get();
         default -> null;
+    }, new String[][]{ // hidden casings: collision height in 2 px (tools/casing_heights.py)
+            {"666", "868", "688"},
+            {"000", "705", "085"},
+            {"000", "000", "080"},
+            {"000", "000", "080"},
     });
 
     final FluidStacksResourceHandler fuel = tank(Content.FUEL.get());
+    /** Oil sand from a hopper or pipe into the controller, pressed out at once (the oil tank keeps the transaction). */
+    final ResourceHandler<ItemResource> sand = new ResourceHandler<>() {
+        @Override
+        public int size() {
+            return 1;
+        }
+
+        @Override
+        public ItemResource getResource(int index) {
+            return ItemResource.EMPTY;
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return 0;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, ItemResource resource) {
+            return 64; // asked with the empty resource too (hoppers: "is it full?")
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource) {
+            return resource.is(Content.OIL_SAND.asItem());
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
+            int n = isValid(index, resource) ? Math.min(amount, (CAPACITY - amount(oil)) / SAND_OIL) : 0;
+            return n <= 0 ? 0 : oil.insert(FluidResource.of(Content.CRUDE_OIL.get()), n * SAND_OIL, tx) / SAND_OIL;
+        }
+
+        @Override
+        public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
+            return 0;
+        }
+    };
 
     public RefineryBlockEntity(BlockPos pos, BlockState state) {
         super(Content.REFINERY_BE.get(), pos, state);

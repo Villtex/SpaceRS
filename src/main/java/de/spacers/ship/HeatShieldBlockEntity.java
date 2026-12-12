@@ -3,7 +3,10 @@ package de.spacers.ship;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import java.util.List;
+
 import de.spacers.power.ElectrolyzerBlock;
+import de.spacers.power.MachinePayload;
 import de.spacers.power.Multiblock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
@@ -68,6 +71,15 @@ public class HeatShieldBlockEntity extends BlockEntity {
         boolean lit = state.getValue(ElectrolyzerBlock.FORMED);
         if (e.is(Content.HEAT_SHIELD_EMITTER.get()) && e.getValue(BlockStateProperties.LIT) != lit)
             level.setBlock(emitter, e.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_ALL);
+        if (level.getGameTime() % 20 == 0) be.payload(false).send((ServerLevel) level);
+    }
+
+    /** Its screen: stored power and whether it is complete. */
+    MachinePayload payload(boolean open) {
+        int missing = getBlockState().getValue(ElectrolyzerBlock.FORMED) ? 0 : SHAPE.missing(level, worldPosition, getBlockState().getValue(ElectrolyzerBlock.FACING));
+        return new MachinePayload(worldPosition,
+                List.of(new MachinePayload.Bar("gui.spacers.machine.energy", (int) energy.getAmountAsLong(), CAPACITY, MachinePayload.ENERGY)),
+                missing > 0 ? "block.spacers.heat_shield_controller.incomplete" : "gui.spacers.machine.ready", missing, open);
     }
 
     /** Takes the power to shield {@code columns} exposed columns for a tick from a complete heat shield on {@code ship}; false if none has it. */

@@ -34,6 +34,10 @@ public class PumpjackBlockEntity extends RigBlockEntity {
         case 'E' -> Content.ENERGY_PORT.get();
         case 'O' -> Content.OIL_PORT.get();
         default -> null;
+    }, new String[][]{ // hidden casings: collision height in 2 px (tools/casing_heights.py)
+            {"666", "666", "686"},
+            {"000", "000", "060"},
+            {"000", "070", "000"},
     });
 
     /** mB still to pump from the last source block taken. */

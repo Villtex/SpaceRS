@@ -56,6 +56,7 @@ public class SpaceRS {
                 .playToClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC)
                 .playToClient(de.spacers.ship.EnginePayload.TYPE, de.spacers.ship.EnginePayload.CODEC)
                 .playToClient(de.spacers.oil.SurveyPayload.TYPE, de.spacers.oil.SurveyPayload.CODEC)
+                .playToClient(de.spacers.power.MachinePayload.TYPE, de.spacers.power.MachinePayload.CODEC)
                 .playToServer(de.spacers.life.TankMenu.Open.TYPE, de.spacers.life.TankMenu.Open.CODEC, de.spacers.life.TankMenu.Open::handle)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)
                 .playToServer(SteerPayload.TYPE, SteerPayload.CODEC, SteerPayload::handle)
@@ -69,6 +70,7 @@ public class SpaceRS {
             ShipSync.onJoin((ServerPlayer) e.getEntity());
         });
         NeoForge.EVENT_BUS.addListener(LowGravity::onJoin);
+        NeoForge.EVENT_BUS.addListener(de.spacers.ship.CockpitBlock::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(Air::onBreathe);
         NeoForge.EVENT_BUS.addListener(Air::onDrown);
         NeoForge.EVENT_BUS.addListener(de.spacers.life.TankSlots::onDrops);

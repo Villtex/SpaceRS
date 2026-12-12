@@ -179,6 +179,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         }
         e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->
                 at(level, pos, 'F', RefineryBlockEntity.SHAPE) instanceof RefineryBlockEntity m ? m.fuel : null, Content.FUEL_PORT.get());
+        e.registerBlockEntity(Capabilities.Item.BLOCK, Content.REFINERY_BE.get(), (be, side) -> be.sand);
     }
 
     private static @Nullable BlockEntity at(Level level, BlockPos pos, char port, Multiblock shape) {

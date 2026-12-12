@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.Content;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,10 +21,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Controller of the electrolyzer multiblock ({@link ElectrolyzerBlockEntity#SHAPE}): faces the player who placed it,
- * the machine extends behind it. Its light shows whether the structure is complete; using it shows what is inside.
+ * the machine extends behind it. Its light shows whether the structure is complete; using it opens its screen.
  */
 public class ElectrolyzerBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -59,11 +60,8 @@ public class ElectrolyzerBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ElectrolyzerBlockEntity be)
-            player.sendOverlayMessage(state.getValue(FORMED)
-                    ? Component.translatable("block.spacers.electrolyzer.status",
-                            be.water.getAmountAsLong(0), be.hydrogen.getAmountAsLong(0), be.energy.getAmountAsLong())
-                    : Component.translatable("block.spacers.electrolyzer.incomplete", ElectrolyzerBlockEntity.SHAPE.missing(level, pos, state.getValue(FACING))));
+        if (player instanceof ServerPlayer p && level.getBlockEntity(pos) instanceof ElectrolyzerBlockEntity be)
+            PacketDistributor.sendToPlayer(p, be.payload(true));
         return InteractionResult.SUCCESS;
     }
 }

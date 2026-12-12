@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 
 import de.spacers.mob.MercuryMob;
 import de.spacers.power.BatteryBlock;
+import de.spacers.power.CasingBlock;
 import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import de.spacers.power.Multiblock;
@@ -18,7 +19,13 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
@@ -33,7 +40,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-/** GameTests of machines, sealed rooms and mobs that had only been checked by hand (Teil 17d). */
+/** GameTests of machines, sealed rooms and mobs that had only been checked by hand (Teil 17d, 17e). */
 public final class ServerTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, SpaceRS.MODID);
     /** Name → test; padding keeps machines built beyond the (empty) template apart from the next test. */
@@ -41,7 +48,11 @@ public final class ServerTests {
             "electrolyzer_facings", new Test(ServerTests::electrolyzer, 200, 40),
             "oxygen_glass_box", new Test(ServerTests::glassBox, 100, 8),
             "graphite_eater_anger", new Test(h -> eaterAnger(h, Content.GRAPHITE_EATER.get(), Content.GRAPHITE_ORE.get()), 20, 8),
-            "frost_eater_anger", new Test(h -> eaterAnger(h, Content.FROST_EATER.get(), Content.METAL_FROST.get()), 20, 8));
+            "frost_eater_anger", new Test(h -> eaterAnger(h, Content.FROST_EATER.get(), Content.METAL_FROST.get()), 20, 8),
+            "shared_controllers", new Test(ServerTests::sharedControllers, 100, 8),
+            "refinery_hopper", new Test(ServerTests::refineryHopper, 100, 8),
+            "seismic_saves", new Test(ServerTests::seismicSaves, 20, 8),
+            "casing_heights", new Test(ServerTests::casingHeights, 100, 8));
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
 
@@ -72,13 +83,7 @@ public final class ServerTests {
             // 2 × 2 close to the test: block entities beyond the test's chunks do not tick
             BlockPos pos = helper.absolutePos(new BlockPos(4 + 10 * (i % 2), 1, 4 + 10 * (i / 2)));
             controllers[i] = pos;
-            var shape = ElectrolyzerBlockEntity.SHAPE;
-            for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 3; x++) {
-                char c = shape.layout()[y][z].charAt(x);
-                Block b = shape.blocks().apply(c);
-                if (b != null && c != '@') level.setBlockAndUpdate(Multiblock.cell(pos, f, x, y, z), b.defaultBlockState());
-            }
-            level.setBlockAndUpdate(pos, Content.ELECTROLYZER.get().defaultBlockState().setValue(ElectrolyzerBlock.FACING, f));
+            build(level, ElectrolyzerBlockEntity.SHAPE, pos, f);
             // left of the energy port: two cables, then a battery whose front faces them
             level.setBlockAndUpdate(Multiblock.cell(pos, f, -1, 0, 0), Content.CABLE.get().defaultBlockState());
             level.setBlockAndUpdate(Multiblock.cell(pos, f, -2, 0, 0), Content.CABLE.get().defaultBlockState());
@@ -93,6 +98,9 @@ public final class ServerTests {
                 .thenExecute(() -> {
                     for (int i = 0; i < 4; i++) {
                         Direction f = facings[i];
+                        // the cable was laid before the machine was complete: it reaches for the port now
+                        helper.assertTrue(level.getBlockState(Multiblock.cell(controllers[i], f, -1, 0, 0)).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(f.getCounterClockWise())),
+                                "cable arm to the energy port facing " + f);
                         var battery = level.getCapability(Capabilities.Energy.BLOCK, Multiblock.cell(controllers[i], f, -3, 0, 0), Direction.UP);
                         var water = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], f, 1, 2, 1), null);
                         helper.assertTrue(battery != null && water != null, "battery and water port facing " + f);
@@ -112,8 +120,95 @@ public final class ServerTests {
                 .thenSucceed();
     }
 
+    /** Builds the multiblock {@code shape} with its controller at {@code pos} facing {@code f}, the controller last. */
+    private static void build(ServerLevel level, Multiblock shape, BlockPos pos, Direction f) {
+        for (int y = 0; y < shape.layout().length; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 3; x++) {
+            char c = shape.layout()[y][z].charAt(x);
+            Block b = shape.blocks().apply(c);
+            if (b != null && c != '@') level.setBlockAndUpdate(Multiblock.cell(pos, f, x, y, z), b.defaultBlockState());
+        }
+        level.setBlockAndUpdate(pos, shape.blocks().apply('@').defaultBlockState().setValue(ElectrolyzerBlock.FACING, f));
+    }
+
+    /**
+     * Two complete electrolyzers facing apart that share their back row: only one forms (else both would hand out the
+     * shared blocks), and it stays the only one.
+     */
+    private static void sharedControllers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos a = helper.absolutePos(new BlockPos(2, 1, 1)), b = a.south(4);
+        build(level, ElectrolyzerBlockEntity.SHAPE, a, Direction.NORTH);
+        build(level, ElectrolyzerBlockEntity.SHAPE, b, Direction.SOUTH);
+        helper.assertTrue(ElectrolyzerBlockEntity.SHAPE.missing(level, a, Direction.NORTH) == 0
+                && ElectrolyzerBlockEntity.SHAPE.missing(level, b, Direction.SOUTH) == 0, "both complete");
+        java.util.function.IntSupplier formed = () -> (level.getBlockState(a).getValue(ElectrolyzerBlock.FORMED) ? 1 : 0)
+                + (level.getBlockState(b).getValue(ElectrolyzerBlock.FORMED) ? 1 : 0);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(formed.getAsInt() > 0, "one formed"))
+                .thenIdle(45) // both have checked again
+                .thenExecute(() -> helper.assertTrue(formed.getAsInt() == 1, "only one formed, not " + formed.getAsInt()))
+                .thenSucceed();
+    }
+
+    /** A hopper with oil sand on a refinery controller: each grain is pressed out into the oil tank (125 mB). */
+    private static void refineryHopper(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Content.REFINERY.get().defaultBlockState());
+        level.setBlockAndUpdate(pos.above(), Blocks.HOPPER.defaultBlockState());
+        if (level.getBlockEntity(pos.above()) instanceof HopperBlockEntity hopper)
+            hopper.setItem(0, new ItemStack(Content.OIL_SAND.asItem(), 2));
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    var be = level.getBlockEntity(pos);
+                    Integer oil = be == null ? null : be.collectComponents().get(Content.STORED_OIL.get());
+                    helper.assertTrue(oil != null && oil == 250, "oil from two oil sand, got " + oil);
+                })
+                .thenSucceed();
+    }
+
+    /** The seismic station's survey survives saving and loading. */
+    private static void seismicSaves(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Content.SEISMIC_STATION.get().defaultBlockState());
+        var be = level.getBlockEntity(pos);
+        helper.assertTrue(be != null, "station block entity");
+        var tag = be.saveWithoutMetadata(level.registryAccess());
+        int[] survey = tag.getIntArray("survey").orElseThrow();
+        helper.assertTrue(survey.length == de.spacers.oil.SeismicBlockEntity.SIDE * de.spacers.oil.SeismicBlockEntity.SIDE, "survey saved");
+        survey[7] = 42;
+        tag.putIntArray("survey", survey);
+        tag.putInt("next", 8);
+        be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        var again = be.saveWithoutMetadata(level.registryAccess());
+        helper.assertTrue(again.getIntArray("survey").orElseThrow()[7] == 42 && again.getIntOr("next", 0) == 8, "survey loaded");
+        helper.succeed();
+    }
+
+    /** A formed pumpjack hides its casings; they collide only as high as the model in their cell. */
+    private static void casingHeights(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 1));
+        var shape = de.spacers.oil.PumpjackBlockEntity.SHAPE;
+        build(level, shape, pos, Direction.NORTH);
+        BlockPos base = Multiblock.cell(pos, Direction.NORTH, 0, 0, 1), tower = Multiblock.cell(pos, Direction.NORTH, 1, 1, 1);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(pos).getValue(ElectrolyzerBlock.FORMED), "formed"))
+                .thenExecute(() -> {
+                    var s = level.getBlockState(base);
+                    helper.assertTrue(s.getValue(CasingBlock.HIDDEN) && s.getValue(CasingBlock.HEIGHT) == 6
+                            && s.getCollisionShape(level, base).max(Direction.Axis.Y) == 0.75, "base casing 12 px high");
+                    helper.assertTrue(level.getBlockState(tower).getCollisionShape(level, tower).isEmpty(), "thin tower: no collision");
+                    level.setBlockAndUpdate(tower, Blocks.AIR.defaultBlockState());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(base).getValue(CasingBlock.HEIGHT) == CasingBlock.FULL
+                        && !level.getBlockState(base).getValue(CasingBlock.HIDDEN), "broken: full casing again"))
+                .thenSucceed();
+    }
+
     /** A glass box (outer corner {@code lo}, size 5) around a powered oxygen generator; returns the generator's position. */
-    private static BlockPos glassBox(net.minecraft.server.level.ServerLevel level, BlockPos lo) {
+    private static BlockPos glassBox(ServerLevel level, BlockPos lo) {
         BlockPos hi = lo.offset(4, 4, 4), gen = lo.offset(2, 1, 2);
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             boolean shell = p.getX() == lo.getX() || p.getX() == hi.getX() || p.getY() == lo.getY() || p.getY() == hi.getY()

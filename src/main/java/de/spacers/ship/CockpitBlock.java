@@ -11,6 +11,10 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.GeoBlockEntity;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.core.Direction;
@@ -85,6 +89,21 @@ public class CockpitBlock extends HorizontalDirectionalBlock implements EntityBl
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new Entity(pos, state);
+    }
+
+    /** Cockpits placed before Teil 15b have no block entity (no turning ball): make it when their chunk loads, on both sides. */
+    public static void onChunkLoad(ChunkEvent.Load e) {
+        if (e.isNewChunk()) return;
+        LevelChunk chunk = e.getChunk();
+        Block cockpit = Content.COCKPIT.get();
+        LevelChunkSection[] sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            if (sections[i].hasOnlyAir() || !sections[i].maybeHas(b -> b.is(cockpit))) continue;
+            int y0 = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+            for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++)
+                if (sections[i].getBlockState(x, y, z).is(cockpit))
+                    chunk.getBlockEntity(chunk.getPos().getBlockAt(x, y0 + y, z), LevelChunk.EntityCreationType.IMMEDIATE);
+        }
     }
 
     /** Only there for its look: the attitude ball on the desk turns in its gimbal (GeckoLib, the rest is the block model). */

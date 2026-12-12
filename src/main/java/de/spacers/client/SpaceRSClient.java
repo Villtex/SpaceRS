@@ -1,5 +1,9 @@
 package de.spacers.client;
 
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CockpitBlock;
@@ -61,6 +65,7 @@ public class SpaceRSClient {
             e.register(de.spacers.ship.EnginePayload.TYPE, EngineSound::receive);
             e.register(de.spacers.ship.GantryPreviewPayload.TYPE, GantryHologram::receive);
             e.register(de.spacers.oil.SurveyPayload.TYPE, SurveyScreen::receive);
+            e.register(de.spacers.power.MachinePayload.TYPE, MachineScreen::receive);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
@@ -172,6 +177,7 @@ public class SpaceRSClient {
             GantryHologram.tick();
         });
         NeoForge.EVENT_BUS.addListener(TankScreen::onInit);
+        NeoForge.EVENT_BUS.addListener(SpaceRSClient::storedTooltip);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fog);
         NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
         NeoForge.EVENT_BUS.addListener(VenusSkyFx::fog);
@@ -239,5 +245,14 @@ public class SpaceRSClient {
         };
         // raw: GeckoLib's mixin makes every render state a GeoRenderState at runtime, the compile classpath does not see it
         return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));
+    }
+
+    /** What a broken tank, battery or machine still holds (its stored_* components), so full and empty items differ visibly. */
+    private static void storedTooltip(ItemTooltipEvent e) {
+        for (var c : List.of(Content.STORED_ENERGY, Content.STORED_WATER, Content.STORED_FUEL, Content.STORED_HYDROGEN, Content.STORED_OIL)) {
+            Integer v = e.getItemStack().get(c.get());
+            if (v != null) e.getToolTip().add(Component.translatable("tooltip.spacers." + c.getId().getPath(), String.format("%,d", v))
+                    .withStyle(ChatFormatting.GRAY));
+        }
     }
 }

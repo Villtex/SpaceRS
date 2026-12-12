@@ -18,8 +18,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * @param layout layers bottom to top; rows front (the controller's side) to back; three columns left to right seen
  *               from the front; space = anything
  * @param blocks the block each layout letter stands for, null for any
+ * @param heights for machines that hide their casings: per layout cell the collision height of the hidden casing in
+ *                2 px ({@link CasingBlock#HEIGHT}, from the GeckoLib model with {@code tools/casing_heights.py}); or null
  */
-public record Multiblock(String[][] layout, Function<Character, @Nullable Block> blocks) {
+public record Multiblock(String[][] layout, Function<Character, @Nullable Block> blocks, String @Nullable [][] heights) {
+    public Multiblock(String[][] layout, Function<Character, @Nullable Block> blocks) {
+        this(layout, blocks, null);
+    }
+
     /** World position of layout cell (column {@code x}, layer {@code y}, row {@code z}) for a controller at {@code pos}. */
     public static BlockPos cell(BlockPos pos, Direction facing, int x, int y, int z) {
         // seen from the front the viewer's right is the controller's counter-clockwise side; rows go away from the front
@@ -42,17 +48,28 @@ public record Multiblock(String[][] layout, Function<Character, @Nullable Block>
     public @Nullable BlockPos controller(Level level, BlockPos pos, char letter) {
         Block controller = blocks.apply('@');
         for (int y = 0; y < layout.length; y++)
-            for (int z = 0; z < layout[y].length; z++) {
-                int x = layout[y][z].indexOf(letter);
-                if (x < 0) continue;
-                for (Direction facing : Direction.Plane.HORIZONTAL) {
-                    // the controller sits at layout (1, 0, 0): step back from the letter's cell
-                    BlockPos c = cell(pos, facing, 2 - x, -y, -z);
-                    BlockState s = level.getBlockState(c);
-                    if (s.is(controller) && s.getValue(ElectrolyzerBlock.FACING) == facing && s.getValue(ElectrolyzerBlock.FORMED)) return c;
+            for (int z = 0; z < layout[y].length; z++)
+                for (int x = 0; x < 3; x++) {
+                    if (layout[y][z].charAt(x) != letter) continue;
+                    for (Direction facing : Direction.Plane.HORIZONTAL) {
+                        // the controller sits at layout (1, 0, 0): step back from the letter's cell
+                        BlockPos c = cell(pos, facing, 2 - x, -y, -z);
+                        BlockState s = level.getBlockState(c);
+                        if (s.is(controller) && s.getValue(ElectrolyzerBlock.FACING) == facing && s.getValue(ElectrolyzerBlock.FORMED)) return c;
+                    }
                 }
-            }
         return null;
+    }
+
+    /** Whether a cell of the machine at {@code pos} already belongs to another formed machine of this shape. */
+    boolean taken(Level level, BlockPos pos, Direction facing) {
+        for (int y = 0; y < layout.length; y++) for (int z = 0; z < layout[y].length; z++) for (int x = 0; x < 3; x++) {
+            char letter = layout[y][z].charAt(x);
+            if (letter == ' ' || letter == '@') continue;
+            BlockPos other = controller(level, cell(pos, facing, x, y, z), letter);
+            if (other != null && !other.equals(pos)) return true;
+        }
+        return false;
     }
 
     /**
@@ -67,12 +84,21 @@ public record Multiblock(String[][] layout, Function<Character, @Nullable Block>
     public BlockState update(Level level, BlockPos pos, BlockState state, String ports, boolean hide) {
         if ((level.getGameTime() + pos.hashCode()) % 20 != 0) return state;
         Direction facing = state.getValue(ElectrolyzerBlock.FACING);
-        boolean formed = missing(level, pos, facing) == 0;
-        if (state.getValue(ElectrolyzerBlock.FORMED) == formed) return state;
+        boolean was = state.getValue(ElectrolyzerBlock.FORMED);
+        // a second controller on the same blocks stays unformed: one machine, one owner of its ports
+        boolean formed = missing(level, pos, facing) == 0 && (was || !taken(level, pos, facing));
+        if (was == formed) {
+            if (hide && formed) hide(level, pos, facing, true); // machines formed before the casings had HEIGHT
+            return state;
+        }
         level.setBlock(pos, state = state.setValue(ElectrolyzerBlock.FORMED, formed), Block.UPDATE_ALL);
         if (hide) hide(level, pos, facing, formed);
         for (int y = 0; y < layout.length; y++) for (int z = 0; z < layout[y].length; z++) for (int x = 0; x < 3; x++)
-            if (ports.indexOf(layout[y][z].charAt(x)) >= 0) level.invalidateCapabilities(cell(pos, facing, x, y, z));
+            if (ports.indexOf(layout[y][z].charAt(x)) >= 0) {
+                BlockPos c = cell(pos, facing, x, y, z);
+                level.invalidateCapabilities(c);
+                level.getBlockState(c).updateNeighbourShapes(level, c, Block.UPDATE_ALL); // cables reach for the port (or let go)
+            }
         return state;
     }
 
@@ -81,8 +107,10 @@ public record Multiblock(String[][] layout, Function<Character, @Nullable Block>
         for (int y = 0; y < layout.length; y++) for (int z = 0; z < layout[y].length; z++) for (int x = 0; x < 3; x++) {
             BlockPos c = cell(pos, facing, x, y, z);
             BlockState s = level.getBlockState(c);
-            if (s.getBlock() instanceof CasingBlock && s.getValue(CasingBlock.HIDDEN) != hidden)
-                level.setBlock(c, s.setValue(CasingBlock.HIDDEN, hidden), Block.UPDATE_ALL);
+            if (!(s.getBlock() instanceof CasingBlock)) continue;
+            int h = hidden && heights != null ? heights[y][z].charAt(x) - '0' : CasingBlock.FULL;
+            if (s.getValue(CasingBlock.HIDDEN) != hidden || s.getValue(CasingBlock.HEIGHT) != h)
+                level.setBlock(c, s.setValue(CasingBlock.HIDDEN, hidden).setValue(CasingBlock.HEIGHT, h), Block.UPDATE_ALL);
         }
     }
 }

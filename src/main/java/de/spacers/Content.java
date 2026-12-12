@@ -158,7 +158,8 @@ public final class Content {
 
     public static final DeferredBlock<CockpitBlock> COCKPIT = BLOCKS.registerBlock("cockpit", CockpitBlock::new, () -> metal().noOcclusion());
     public static final DeferredBlock<NavComputerBlock> NAV_COMPUTER = BLOCKS.registerBlock("nav_computer", NavComputerBlock::new, () -> metal().noOcclusion());
-    public static final DeferredBlock<JumpDriveBlock> JUMP_DRIVE = BLOCKS.registerBlock("jump_drive", JumpDriveBlock::new, () -> metal().noOcclusion());
+    public static final DeferredBlock<JumpDriveBlock> JUMP_DRIVE = BLOCKS.registerBlock("jump_drive", JumpDriveBlock::new,
+            () -> metal().noOcclusion().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 12 : 0));
     // shipyard gantry (docs/ENTWURF.md 12, 07.12.2026); the truss is never placed, only its model is drawn as the bridge
     public static final DeferredBlock<de.spacers.ship.GantryBlock> GANTRY = BLOCKS.registerBlock("gantry", de.spacers.ship.GantryBlock::new, Content::metal);
     public static final DeferredBlock<de.spacers.ship.GantryRailBlock> GANTRY_RAIL = BLOCKS.registerBlock("gantry_rail", de.spacers.ship.GantryRailBlock::new,

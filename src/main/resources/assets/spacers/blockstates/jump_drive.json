@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "spacers:block/jump_drive"
+    },
+    "lit=true": {
+      "model": "spacers:block/jump_drive_full"
     }
   }
 }

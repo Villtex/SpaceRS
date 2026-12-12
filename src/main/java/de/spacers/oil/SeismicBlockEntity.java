@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -34,6 +36,10 @@ public class SeismicBlockEntity extends RigBlockEntity {
         case 'C' -> Content.MACHINE_CASING.get();
         case 'E' -> Content.ENERGY_PORT.get();
         default -> null;
+    }, new String[][]{ // hidden casings: collision height in 2 px (tools/casing_heights.py)
+            {"666", "666", "666"},
+            {"000", "040", "000"},
+            {"000", "080", "000"},
     });
 
     /** Oil source blocks per chunk, rows north to south, west to east; -1 = not surveyed (yet, or not loaded). */
@@ -59,9 +65,12 @@ public class SeismicBlockEntity extends RigBlockEntity {
     boolean work(ServerLevel level) {
         if (!use(COST)) return false;
         int cx = (worldPosition.getX() >> 4) + next % SIDE - RADIUS, cz = (worldPosition.getZ() >> 4) + next / SIDE - RADIUS;
-        // shortcut: only chunks already loaded (a player stands at the station, so nearly all are); never saved, a reload surveys anew
+        // shortcut: only chunks already loaded (a player stands at the station, so nearly all are)
         LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-        if (chunk != null) survey[next] = count(chunk, Content.CRUDE_OIL_BLOCK.get());
+        if (chunk != null) {
+            survey[next] = count(chunk, Content.CRUDE_OIL_BLOCK.get());
+            setChanged();
+        }
         next = (next + 1) % survey.length;
         if (level.getGameTime() % 20 == 0) // keeps open screens up to date
             for (ServerPlayer p : level.players())
@@ -85,6 +94,20 @@ public class SeismicBlockEntity extends RigBlockEntity {
 
     SurveyPayload payload(boolean open) {
         return new SurveyPayload(worldPosition, Arrays.stream(survey).boxed().toList(), open);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        in.getIntArray("survey").filter(a -> a.length == survey.length).ifPresent(a -> System.arraycopy(a, 0, survey, 0, a.length));
+        next = Math.floorMod(in.getIntOr("next", 0), survey.length);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        out.putIntArray("survey", survey);
+        out.putInt("next", next);
     }
 
     @Override

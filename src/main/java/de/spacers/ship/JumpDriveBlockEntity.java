@@ -10,7 +10,9 @@ import de.spacers.Content;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -26,6 +28,9 @@ public class JumpDriveBlockEntity extends BlockEntity implements GeoBlockEntity 
         @Override
         protected void onEnergyChanged(int previous) {
             setChanged();
+            boolean full = getAmountAsLong() == CAPACITY;
+            if (level != null && !level.isClientSide() && getBlockState().getValue(BlockStateProperties.LIT) != full)
+                level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, full), Block.UPDATE_ALL);
         }
     };
 

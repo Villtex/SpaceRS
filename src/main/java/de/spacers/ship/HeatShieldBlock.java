@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -59,11 +61,8 @@ public class HeatShieldBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof HeatShieldBlockEntity be)
-            player.sendOverlayMessage(state.getValue(ElectrolyzerBlock.FORMED)
-                    ? Component.translatable("block.spacers.heat_shield_controller.status", be.energy.getAmountAsLong(), HeatShieldBlockEntity.CAPACITY)
-                    : Component.translatable("block.spacers.heat_shield_controller.incomplete",
-                            HeatShieldBlockEntity.SHAPE.missing(level, pos, state.getValue(ElectrolyzerBlock.FACING))));
+        if (player instanceof ServerPlayer p && level.getBlockEntity(pos) instanceof HeatShieldBlockEntity be)
+            PacketDistributor.sendToPlayer(p, be.payload(true));
         return InteractionResult.SUCCESS;
     }
 

@@ -4,7 +4,10 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import net.minecraft.sounds.SoundSource;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.world.level.Level;
@@ -97,14 +100,33 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
 
     static void tick(Level level, BlockPos pos, BlockState state, ElectrolyzerBlockEntity be) {
         state = SHAPE.update(level, pos, state, "EWF");
-        if (!state.getValue(ElectrolyzerBlock.FORMED)) return;
+        if (level.getGameTime() % 20 == 0) be.payload(false).send((ServerLevel) level);
+        if (!state.getValue(ElectrolyzerBlock.FORMED) || be.waiting() != null) return;
         int w = (int) be.water.getAmountAsLong(0), f = (int) be.hydrogen.getAmountAsLong(0);
         int e = (int) be.energy.getAmountAsLong();
-        if (w < RATE || f + RATE > CAPACITY || e < RATE * COST) return;
         be.energy.set(e - RATE * COST);
         be.water.set(0, w == RATE ? FluidResource.EMPTY : FluidResource.of(Fluids.WATER), w - RATE);
         be.hydrogen.set(0, FluidResource.of(Content.HYDROGEN.get()), f + RATE);
         if (level.getGameTime() % 40 == 0) level.playSound(null, pos, Content.ELECTROLYZER_SOUND.get(), SoundSource.BLOCKS, 0.6f, 1);
+    }
+
+    /** Why the formed machine stands still (a translation key), or null while it runs. */
+    @Nullable String waiting() {
+        if (water.getAmountAsLong(0) < RATE) return "gui.spacers.machine.no_water";
+        if (hydrogen.getAmountAsLong(0) + RATE > CAPACITY) return "gui.spacers.machine.full";
+        if (energy.getAmountAsLong() < RATE * COST) return "gui.spacers.machine.no_power";
+        return null;
+    }
+
+    /** Its screen: power, water, hydrogen and what it is doing. */
+    MachinePayload payload(boolean open) {
+        int missing = getBlockState().getValue(ElectrolyzerBlock.FORMED) ? 0 : SHAPE.missing(level, worldPosition, getBlockState().getValue(ElectrolyzerBlock.FACING));
+        String w = waiting();
+        return new MachinePayload(worldPosition, List.of(
+                new MachinePayload.Bar("gui.spacers.machine.energy", (int) energy.getAmountAsLong(), (int) energy.getCapacityAsLong(), MachinePayload.ENERGY),
+                new MachinePayload.Bar("gui.spacers.machine.water", (int) water.getAmountAsLong(0), CAPACITY, MachinePayload.WATER),
+                new MachinePayload.Bar("gui.spacers.machine.hydrogen", (int) hydrogen.getAmountAsLong(0), CAPACITY, MachinePayload.HYDROGEN)),
+                missing > 0 ? "block.spacers.electrolyzer.incomplete" : w != null ? w : "gui.spacers.machine.running", missing, open);
     }
 
     @Override
