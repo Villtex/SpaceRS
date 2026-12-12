@@ -849,7 +849,7 @@ gebaut wird; korrigierbar.
   abgebaut, kommt das Schiff frei; ist am Ende etwas im Weg, bleibt es ein Schiff und kommt frei. Der Brenner setzt auch
   auf Schiffsblöcken auf (`Shipyard.clip` nimmt dafür einen `CollisionContext` statt einer Entity).
 
-- **Spielwerte 17n (12.12.2026):** Springer und Roller spawnen in Gruppen von 1–2 und nicht mehr, wenn im Umkreis von 48 Blöcken schon 3 leben (`PhobosMob.crowded`); die Rissbrut der Venus kommt zu jedem Spieler höchstens alle 90 s (`VenusMob.SWARM_COOLDOWN`); der Pilot sieht „NAVIGATIONSCOMPUTER VERLOREN“ im HUD, wenn sein Schiff keinen Navigationscomputer mehr hat.
+- **Spielwerte 17n (12.12.2026):** Springer und Roller spawnen in Gruppen von 1–2 und nicht mehr, wenn im Umkreis von 48 Blöcken schon 2 leben (`PhobosMob.crowded`; Nutzer 12.12.2026, vorher 3); die Rissbrut der Venus kommt zu jedem Spieler höchstens alle 90 s (`VenusMob.SWARM_COOLDOWN`); der Pilot sieht „NAVIGATIONSCOMPUTER VERLOREN“ im HUD, wenn sein Schiff keinen Navigationscomputer mehr hat.
 
 - **Mond 17o (12.12.2026):** Mare-Regolith (`spacers:mare_regolith`) liegt als oberste Schicht (2 Blöcke, wie Regolith) im Biom `spacers:mare`; Helium-3 bleibt im hellen Regolith (Erzflecken im dunklen Mare sahen wie Fehler aus), Mondeis ersetzt beide. Die Kern-Arena bekommt hellen Kammerbasalt und Seelaternen in der Kuppelwand (12 unten je 3 hoch, 6 oben); sie gehen in der Finsternisphase nicht aus, dort sorgt der Effekt „Dunkelheit“ für das Dunkel. Um jede Laterne wird fester Boden zu Kammerbasalt (die Laterne ist abbaubar, die Wand nur 1,5 dick).
 

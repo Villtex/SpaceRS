@@ -217,8 +217,11 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
   (Zeitleiste `sky_light_level` × 0,2667), im Freien spawnte so nie etwas. `PhobosMob.surfaceSpawn` prüft deshalb
   selbst: Licht ≤ 7 und kein Blocklicht (Dämmerung bis Morgen und Höhlen, nie Mittag); siehe `docs/ENTWURF.md` 12.
   Mond und Mars haben dieselbe Zeitleiste und dasselbe Licht 0; kommen dort Oberflächen-Monster hinzu, gilt dasselbe.
-- Dichte (17n): Gruppen 1–2 und höchstens 3 Springer/Roller in 48 Blöcken. Gemessen (Testclient, Phobos, 3000 Ticks
-  Nacht, 128 Blöcke): vorher 71 (61 + 10), mit Grenze 8 weiter 71 (48 + 23), mit Grenze 3 nur 42 (29 + 13).
+- Dichte (17n): Gruppen 1–2 und höchstens 2 Springer/Roller in 48 Blöcken (Nutzer 12.12.2026: Grenze 2 statt 3).
+  Gemessen (Testclient, Phobos, 3000 Ticks Nacht, 128 Blöcke um den Spieler): vorher 71 (61 + 10), Grenze 8 weiter 71,
+  Grenze 3 42 (29 + 13), Grenze 2 an zwei Stellen je 28 (19 + 9 bei 300/300, 20 + 8 bei −1000/−800), also ≈ 40 %.
+- Weltgrenze von Phobos ist 4.000 Blöcke breit (±2.000): außerhalb spawnt nichts, an ihrem Rand nur auf der Innenseite.
+  Spawn-Messungen deshalb nahe der Mitte machen.
 - Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
   infinite 4 true` und `regeneration infinite 5 true`.
 

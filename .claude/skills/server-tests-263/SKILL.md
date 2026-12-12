@@ -86,6 +86,10 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
 
 ## Stolperfallen
 
+- **Spawns zählen: erst die Weltgrenze prüfen** (`execute in <dim> run worldborder get`). Kleine Körper haben eine
+  kleine Grenze (Phobos 4.000 breit, ±2.000); außerhalb spawnt nichts, am Rand nur innen – sieht aus wie „Spawnen
+  kaputt“. Zählen mit `execute as Dev at Dev if entity @e[type=…,distance=..128]` (kein Treffer = leere Antwort);
+  `@e` ohne `distance` sucht trotz `execute in` in allen Dimensionen.
 - **Natürliches Spawnen braucht einen Spieler** in der Nähe (Chunks mit `forceload` reichen nicht, `tick sprint` ohne
   Spieler spawnt nichts): Testclient beitreten (Skill `headless-client`), `gamemode creative`, in die Dimension `tp`en
   und ~8.000 Ticks `tick sprint` (Friedliche versuchen es nur alle 400 Ticks). `execute in <dim> run time set …` stellt die

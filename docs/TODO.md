@@ -4,11 +4,6 @@ Nur, was wirklich zu tun ist; Erledigtes sofort löschen. Anmerkungen, bekannte 
 kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs/ENTWURF.md` Abschnitt 12. Die Pakete
 („Starte Teil 17i“) beschreibt `docs/PLAN.md`, Teil 17.
 
-## Frage an den Nutzer
-
-- Phobos-Dichte (17n): gewünscht war etwa ein Drittel, gemessen sind −40 % (71 → 42 Gegner, Werte in `docs/NOTIZEN.md`).
-  Für ≈ 24 die Grenze auf 2 senken oder nur Einzeltiere spawnen lassen?
-
 ## Fehler
 
 - Flachwelt: `FlatLevelSource` erzeugt Werft-Chunks mit Gelände (17b fängt nur den Noise-Generator ab). Der
