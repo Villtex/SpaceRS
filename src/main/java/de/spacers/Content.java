@@ -188,6 +188,9 @@ public final class Content {
     // moon surface (docs/planeten/mond.md)
     public static final DeferredBlock<Block> REGOLITH = BLOCKS.registerSimpleBlock("regolith",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5f).sound(SoundType.SAND));
+    /** Dark top layer of the maria, so they look dark from above and from space (Teil 17o). */
+    public static final DeferredBlock<Block> MARE_REGOLITH = BLOCKS.registerSimpleBlock("mare_regolith",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.5f).sound(SoundType.SAND));
     public static final DeferredBlock<Block> MOON_STONE = BLOCKS.registerSimpleBlock("moon_stone",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.STONE));
     public static final DeferredBlock<Block> MARE_BASALT = BLOCKS.registerSimpleBlock("mare_basalt",
@@ -474,6 +477,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ENGINE);
         ITEMS.registerSimpleBlockItem(FUEL_TANK);
         ITEMS.registerSimpleBlockItem(REGOLITH);
+        ITEMS.registerSimpleBlockItem(MARE_REGOLITH);
         ITEMS.registerSimpleBlockItem(MOON_STONE);
         ITEMS.registerSimpleBlockItem(MARE_BASALT);
         ITEMS.registerSimpleBlockItem(OXYGEN_GENERATOR);

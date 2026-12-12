@@ -113,8 +113,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Mond (Teil 10)
 
-- Mare sind an der Oberfläche nicht dunkler: wie im Steckbrief liegt überall Regolith oben, der Mare-Basalt erst
-  darunter. Nutzer (17a): Maria dunkel, dunkler Mare-Regolith oben (Steckbrief angepasst) → Paket 17o.
 - Krater sind reine Höhenform (keine Auswurfstrahlen, keine Blöcke anderer Art); ein großer Krater kann im Mare liegen.
 - Polgebiet (|z| > 7.500) hat keine eigene Form; Mondeis in Polkratern mit den Rohstoffen (Teil 12).
 - Die Erde am Mondhimmel steht immer an derselben Stelle (nicht nach Länge/Breite), einfarbig ohne Textur; ihre Phase
@@ -176,7 +174,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Kern: Die Geschosse der Trabanten stoßen Spieler in Mondschwerkraft weit weg (bis an die Kuppelwand); prüfen, ob das
   im echten Kampf zu stark ist (Rückstoß des `Shard` ggf. abschwächen) → im Spieltest 17m bewerten (Nutzer 17a).
-- Kern: Die dunklen Platten sind ohne Nachtsicht kaum zu sehen, nur die leuchtenden Fugen; Nutzer (17a): heller → Paket 17o.
 - Kern: Phasenwechsel und Sieg nur mit Befehlen geprüft (Leben gesetzt, `damage … by Dev`); ein ganzer Kampf mit
   dem Schwert von 300 bis 0 steht aus (Balance: Dauer, Schaden der Splitter, Sog-Stärke).
 - Mondkern hat noch keine Verwendung; Nutzer (17a): wird Zutat des Sprungantriebs, sobald dieser ein Rezept bekommt.

@@ -46,6 +46,7 @@
   "message.spacers.autopilot.manual": "Autopilot aus: Handsteuerung",
   "message.spacers.autopilot.arrived": "Autopilot: angekommen, der Flugassistent hält das Schiff",
   "block.spacers.regolith": "Regolith",
+  "block.spacers.mare_regolith": "Mare-Regolith",
   "block.spacers.moon_stone": "Mondgestein",
   "block.spacers.mare_basalt": "Mare-Basalt",
   "biome.spacers.mare": "Mare",

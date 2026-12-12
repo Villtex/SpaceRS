@@ -147,6 +147,7 @@ def moon():
     rock("regolith", "a3a3a0", 7, 1, ("8a8a87", "bdbdb9"))
     rock("moon_stone", "8c8c8a", 9, 2, ("6e6e6c", "a6a6a3"))
     rock("mare_basalt", "4b4b4e", 6, 3, ("3a3a3d", "626266"))
+    rock("mare_regolith", "605f5d", 7, 4, ("4d4c4a", "75746f"))  # dark dust of the maria (Teil 17o)
 
 
 def oxygen_generator():
@@ -514,10 +515,10 @@ def dungeon():
             r_, g_, b_, a_ = t.im.getpixel((x, y))
             t.im.putpixel((x, y), (int(r_ * 0.32), int(g_ * 0.34), int(b_ * 0.42), a_))
     t.save("block/selenite_off")
-    rock("chamber_basalt", "34343a", 4, 22, ("2a2a30", "45454c"))
+    rock("chamber_basalt", "74747e", 4, 22, ("66666f", "84848d"))  # lighter since 17o: dark slabs vanished without night vision
     c = Tex()
     c.im = Image.open(OUT / "block/chamber_basalt.png").convert("RGBA")
-    c.rect(0, 15, S - 1, 15, "26262b").rect(15, 0, 15, 14, "26262b").rect(7, 16, 7, S - 1, "26262b").rect(23, 16, 23, S - 1, "26262b")
+    c.rect(0, 15, S - 1, 15, "55555e").rect(15, 0, 15, 14, "55555e").rect(7, 16, 7, S - 1, "55555e").rect(23, 16, 23, S - 1, "55555e")
     c.save("block/chamber_basalt")
     r = Tex()
     r.im = Image.open(OUT / "block/chamber_basalt.png").convert("RGBA")

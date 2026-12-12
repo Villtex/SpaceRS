@@ -177,6 +177,7 @@ public final class LavaTube extends Structure {
                 for (int[] n : p.niches) niche(p.tubes.get(n[0]), n[1], n[2]);
                 for (LavaTubeLayout.Room m : p.rooms) roomInside(m);
                 rings();
+                lamps();
                 seal();
                 summoner();
             }
@@ -216,7 +217,7 @@ public final class LavaTube extends Structure {
             void skylight() {
                 double cx = p.holeX + 0.5, cz = p.holeZ + 0.5;
                 if (!touches(cx, cz, 7)) return;
-                BlockState regolith = Content.REGOLITH.get().defaultBlockState();
+                BlockState regolith = Content.MARE_REGOLITH.get().defaultBlockState();
                 for (int x = p.holeX - 7; x <= p.holeX + 7; x++) {
                     for (int z = p.holeZ - 7; z <= p.holeZ + 7; z++) {
                         double d = LavaTubeLayout.dist(x + 0.5, z + 0.5, cx, cz);
@@ -364,6 +365,38 @@ public final class LavaTube extends Structure {
                         double d = LavaTubeLayout.dist(x + 0.5, z + 0.5, cx, cz);
                         if (Math.abs(d - 6) < 0.5 || Math.abs(d - 11) < 0.5) set(x, f - 1, z, selenite);
                     }
+                }
+            }
+
+            /** Sea lanterns in the dome's wall (Teil 17o: selenite alone left the arena dark); they stay lit in the eclipse, darkness comes as an effect. */
+            void lamps() {
+                double cx = p.domeX + 0.5, cz = p.domeZ + 0.5, r = LavaTubeLayout.DOME_R, h = LavaTubeLayout.DOME_H;
+                if (!touches(cx, cz, r + 1)) return;
+                for (int x = (int) Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+                    for (int z = (int) Math.floor(cz - r - 1); z <= cz + r + 1; z++) {
+                        double d = LavaTubeLayout.dist(x + 0.5, z + 0.5, cx, cz), a = Math.atan2(z + 0.5 - cz, x + 0.5 - cx);
+                        for (int y = f + 2; y <= f + 12; y++) {
+                            boolean low = y <= f + 4 && Math.abs(Math.sin(6 * a)) > 0.97, high = y == f + 12 && Math.abs(Math.sin(3 * a)) > 0.97;
+                            double air = r * Math.sqrt(1 - Math.pow((y - f) / h, 2)); // inner radius of the dome at this height
+                            if ((low || high) && d >= air && d < air + 1) {
+                                this.at.set(x, y, z);
+                                if (this.box.isInside(this.at) && this.level.getBlockState(this.at).is(Content.CHAMBER_BASALT.get())) set(x, y, z, Blocks.SEA_LANTERN.defaultBlockState());
+                                encase(x, y, z);
+                            }
+                        }
+                    }
+                }
+            }
+
+            /**
+             * The dome's wall is only 1.5 thick, and a lantern can be broken: turn the solid ground around it into chamber
+             * basalt, or digging in from outside skips the seal. Air (the dome, a tube's mouth) stays.
+             */
+            void encase(int x, int y, int z) {
+                for (BlockPos b : BlockPos.betweenClosed(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1)) {
+                    if (!this.box.isInside(b)) continue;
+                    BlockState s = this.level.getBlockState(b);
+                    if (!s.isAir() && !s.is(Blocks.SEA_LANTERN) && !s.is(Content.CHAMBER_BASALT.get())) this.level.setBlock(b, chamber, Block.UPDATE_CLIENTS);
                 }
             }
 

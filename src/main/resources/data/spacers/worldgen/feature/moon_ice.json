@@ -14,6 +14,13 @@
       "state": "spacers:moon_ice",
       "target": {
         "predicate_type": "minecraft:block_match",
+        "block": "spacers:mare_regolith"
+      }
+    },
+    {
+      "state": "spacers:moon_ice",
+      "target": {
+        "predicate_type": "minecraft:block_match",
         "block": "spacers:moon_stone"
       }
     },

@@ -18,6 +18,7 @@
     "minecraft:bedrock",
     { "id": "#c:ores", "required": false },
     "spacers:regolith",
+    "spacers:mare_regolith",
     "spacers:moon_stone",
     "spacers:mare_basalt",
     "spacers:moon_iron_ore",

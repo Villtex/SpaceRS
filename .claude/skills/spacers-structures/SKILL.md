@@ -102,6 +102,9 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Geschichte erzählen:** verlassen = Staub an den Wänden, abgebrochene Masten, fehlende Paneele, ein einziges Licht;
   Kleinteile daneben (Fässer, Trümmer) machen die Größe lesbar. Innen nicht leer: Läufer, Vorräte, Möbel.
 - **Ort:** ein Bauwerk wirkt in passender Umgebung (Station am Rand eines großen Kraters statt neben einem kleinen).
+- **Licht in großen Räumen:** Stufe 7 (Selenit) am Boden lässt eine Kuppel mit 15 Blöcken Radius ohne Nachtsicht
+  schwarz, hellere Texturen allein helfen nicht; Leuchten mit Stufe 15 in die Wand (Kern-Arena, 17o). Abbaubare
+  Leuchten in unzerstörbaren Wänden mit unzerstörbarem Block umgeben (`LavaTube.encase`), sonst ein Weg hinein.
 - **Prüfen:** im Testclient von drei Seiten und nah am Eingang ansehen (Nachtsicht, `tp … facing …`), Bilder an den
   Nutzer; was schwer, leer oder unklar wirkt, sofort nachbessern. Pro Runde neue Chunks (`locate` an neuer Stelle).
 
@@ -131,6 +134,9 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
    `python3 tools/structure_map.py run/server/world/dimensions/spacers/moon/region <x> <z> <boden> 118 build/map.png`
    und das Bild ansehen. Einzelne Blöcke: `tools/mca.py` (`World(dir).block(x, y, z)`; Paletten in 26.3 als
    `{'id':…, 'properties':…}`). Kisten: `data get block` (LootTable), Rätsel: Item per `summon` auf die Platte.
+   Lage aus dem Plan (z. B. Bosskammer): NBT mit `World(region).start(x, z, "spacers:<id>")`, dann den Plan mit dem
+   JDK 25 als Einzeldatei rechnen: `~/.gradle/jdks/eclipse_adoptium-25-*/bin/java -cp build/classes/java/main D.java`
+   (`new LavaTubeLayout(Seed, HoleX, HoleZ, false).domeX`; Java 21 lehnt die Klassen ab).
 3. Client (Skill `headless-client`): Überleben mit Anzug, Bilder von Eingang, Röhre, Räumen; Mechaniken wie Sprung über
    Spalten mit `xdotool keydown ctrl w … space` und Gegenprobe (Mond-Modifikatoren per `attribute … modifier remove`).
    Nachtsicht (`effect give … night_vision`) für Formbilder, ohne für Licht.
