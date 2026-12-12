@@ -60,8 +60,9 @@ public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu
                     if (by > top) g.fill(gx + 4 + b * 4, by, gx + 5 + b * 4, by + 1, 0xC0FFFFFF);
                 }
             g.centeredText(font, Component.translatable("gui.spacers.electrolyzer." + KEYS[i] + "_short"), gx + GAUGE_W / 2, gy + GAUGE_H + 4, MUTED);
-            String pct = Math.min(100, Math.round(100 * f)) + "%";
-            g.centeredText(font, pct, gx + GAUGE_W / 2, gy + GAUGE_H + 14, TEXT);
+            int v = value(i); // 5 digits do not fit under a gauge: 12.3k
+            String amount = v < 10_000 ? Integer.toString(v) : String.format("%.1fk", v / 1000f);
+            g.centeredText(font, amount, gx + GAUGE_W / 2, gy + GAUGE_H + 14, TEXT);
             if (mx >= gx && mx < gx + GAUGE_W && my >= gy && my < gy + GAUGE_H)
                 g.setTooltipForNextFrame(Component.translatable("gui.spacers.machine." + KEYS[i],
                         String.format("%,d", value(i)), String.format("%,d", CAP[i])), mx, my);
