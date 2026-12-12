@@ -28,9 +28,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
 - Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler); ein Spieler auf
   dem Schiff wartet so lange in der Luft (Teil 4, `EntityMixin`).
-- Zu prüfen: Nach `disassemble` + `assemble` im selben Tick ohne Spieler (Chunks nur per `forceload`, gleich wieder
-  entladen) blieb am alten Ort ein Licht-„Schatten“ auf dem Boden. Vermutlich gespeichert, bevor das Licht fertig war;
-  mit Spieler in der Nähe nachstellen.
 
 ## Klicks und Bauen (Teil 3)
 
@@ -57,9 +54,9 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Fremde Entities auf dem Schiff erscheinen im Client um die Verzögerung der Lage (≈ 1 Tick) versetzt, ruhig, ohne
   Zittern; bei schnellen Schiffen (Teil 6) messen.
 - Server-Lage und Fallhöhe des Spielers auf dem Schiff kommen vom Client (`OnGround` liest der Server als 0b, der
-  Fallschaden stimmt trotzdem). Statistik „Sprünge“ und Erschöpfung beim Springen auf dem Schiff prüfen.
-- Einmal ist ein Item (Diamant, per `summon` auf das Floß direkt nach `ship move` zurück) durchgefallen; dreimal
-  nachgestellt ohne Fehler. Beobachten.
+  Fallschaden stimmt trotzdem). Folge (17d, mit Testclient gemessen): auf dem Schiff zählt der Server keinen Sprung –
+  Statistik „Sprünge“ bleibt 0, keine Erschöpfung (am Boden 5 Sprünge = +0,25). Vanilla springt nur, wenn `onGround()`
+  vor dem Paket wahr war; Behebung im Mitfahr-Code (Mixin auf `handlePlayerPositionChange`).
 - Sprung-Erkennung (`Ship.isJump`: > 2 Blöcke oder > 10° je Tick) teleportiert Spieler; schnellere Schiffe (Teil 6)
   brauchen eine andere Grenze.
 
@@ -147,7 +144,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   darunter. Nutzer (17a): Maria dunkel, dunkler Mare-Regolith oben (Steckbrief angepasst) → Paket 17o.
 - Krater sind reine Höhenform (keine Auswurfstrahlen, keine Blöcke anderer Art); ein großer Krater kann im Mare liegen.
 - Polgebiet (|z| > 7.500) hat keine eigene Form; Mondeis in Polkratern mit den Rohstoffen (Teil 12).
-- Wasser verdampft über das Vanilla-Attribut `water_evaporates`; nicht im Spiel geprüft.
 - Die Erde am Mondhimmel steht immer an derselben Stelle (nicht nach Länge/Breite), einfarbig ohne Textur; ihre Phase
   folgt Vanillas Sonnenstand, nicht der echten Lage von Sonne, Erde und Mond im Systemraum.
 - Musik und Umgebungsgeräusche wie in der Overworld (Teil 15).
@@ -171,15 +167,12 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Die Anzeige zeigt den Sauerstoff, sobald der Anzug getragen wird, auch auf der Erde.
 - Anzug hat keine Animation (keine Datei; GeckoLib lehnt leere Animationsdateien ab) und kein Equipment-Asset.
 - Overworld über y ≈ 660 ist nicht atembar (halbe Luftdichte); Mobs auf hohen Schiffen ersticken dort.
-- Raumsuche des Sauerstofferzeugers nur von Hand geprüft; GameTest (Glaskasten dicht/undicht) fehlt.
 
 ## Review Teil 12 (05.12.2026)
 
 - Volle Tanks/Akkus als Item zeigen ihren Inhalt nicht im Tooltip und stapeln nicht mit leeren.
 - Setzen eines vollen Items nur über den Bytecode geprüft (`BlockItem.place` → `applyComponentsFromItemStack`), nicht
   im Spiel; Kern-Verfolgung (Phase 3) und Fortsetzen nach Neuladen (Phase 2) nicht im Kampf nachgespielt.
-- Offen aus dem Review: kein GameTest für den Elektrolyseur in allen vier Richtungen und das Kabelnetz; Beschwörer
-  `.replaceable()`; ≈ 12 überflüssige Zeilen in Core/Satellite/Room.
 
 ## Temperatur und Wiedereintritt (Teil 11b)
 
@@ -192,7 +185,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Systemraum und zurück nicht mit; bei Drift 1 (Teil 11b) ging es. Ursache nicht untersucht.
 - Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage) → Paket 17q; Wetter ändert sie nicht (Nutzer: bleibt so).
 - Kein besserer Anzug für Merkur/Venus (> 150 °C) → Paket 17q (Anzug-Upgrade mit Magmakern); kein Heizen/Kühlen außer dichten Räumen.
-- Der dichte Raum schützt vor Temperatur nur im RCON-ungeprüften Weg über `inSealedRoom` (wie beim Atmen).
 
 ## Grundkette (Teil 12a)
 
@@ -328,8 +320,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   dunkel wie die Rückseite.
 - Monolith (Teil 13e) steht ([Monolith](bilder/teil13e-monolith.png)). Das Sondenwrack ist durch den gestrandeten
   Frachter ersetzt (Teil 13g, `world/FreighterWreck`). Häufigkeit: `random_spread` Abstand 40, Trennung 20 Chunks
-  (≈ ein Frachter je 640 × 640 Blöcke, in allen vier Biomen); nur mit `place structure` am Server geprüft, nicht
-  gezählt; bei Bedarf in `worldgen/structure_set/freighter_wreck.json` ändern. Schleifspur und Solarflügel
+  (≈ ein Frachter je 640 × 640 Blöcke, in allen vier Biomen); 17d gezählt: 36 auf ganz Phobos (2,3 je km²); bei Bedarf in `worldgen/structure_set/freighter_wreck.json` ändern. Schleifspur und Solarflügel
   folgen nur der Drehung, nicht der Neigung (Boden), die Kette hängt immer senkrecht.
 - **Kreaturen (Teil 13f):** Leuchtfalter fertig (`mob/PhobosMob.Moth`, `client/MothRenderer`; Server und Client geprüft, siehe `docs/PLAN.md`).
   Die Gegner (Brockenroller, Staubspringer) sind danach fertig geworden, siehe den Abschnitt „Phobos-Gegner“.
@@ -347,7 +338,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Oberflächen-Monster hinzukommen, gilt dasselbe Problem.
 - Dichte: Auf Phobos füllen Springer (Gewicht 100, Gruppen 2–3) und Roller nach 2.000 Ticks Nacht das ganze
   Monster-Limit (61 Springer, 10 Roller in der Nähe des Spielers). Nutzer (17a): deutlich senken → Paket 17n.
-- Nicht geprüft: Deimos (gleiche Spawnregel, nur Phobos per `tick sprint` getestet), Pfeile am geschlossenen Roller
+- Deimos nachts mit Spieler (17d): 72 Springer, 1 Roller in 128 Blöcken (Dichte → 17n). Nicht geprüft: Pfeile am geschlossenen Roller
   (Prall, halber Nahkampfschaden), Geräusche (kein Audiogerät, Vanilla-Klänge als Platzhalter), mehrere Spieler.
 - Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
   infinite 4 true` und `regeneration infinite 5 true`.
@@ -363,7 +354,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Förderarm nur in 4 Richtungen (Achsen), nicht 8; Modul bleibt ein Quader (muss dicht sein), gebrochen sind Turm und Flügel.
 - Polkrater sind oft kleiner als die Station: sie steht dann eher neben als in einem Krater.
-- Häufigkeit nur über `locate` von drei Punkten geschätzt (nach 64/30 gemessen, dann auf 56/28 gesenkt, nicht neu gemessen).
+- Häufigkeit (17d, `locate`-Raster): 84 in beiden Polstreifen |z| 11.000–14.250 (≈ 0,26 je km²).
 - Glutgräber aus dem Spawner im Eisschacht nicht im Kampf beobachtet.
 
 ## Graphit-Stufe (Teil 13i)
@@ -377,7 +368,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 - Glutgräber kühlt über die Nacht nicht ab (Textur glüht gleich stark); Hitzeflimmern nur als Rauch.
 - Klippenschreiter lauert nicht gezielt an Kanten von Steilstufen; er springt nur, wenn er zufällig höher steht.
-- Graphitfresser: Wut beim Abbau von Graphit-Erz (`BreakBlockEvent`) nicht mit echtem Spieler geprüft.
 - Merkur hat seit 13h flache Höhlen; dass `MercuryMob.spawn` dort spawnt (dunkel), ist nicht geprüft.
 - Ton: nur Vanilla-Klänge (Gürteltier, Magmawürfel, Amethyst, Schleim).
 
@@ -399,8 +389,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Venus-Kreaturen (Teil 13o)
 
-- Nicht geprüft: Wolkenqualle an der Leine auf einem Schiff, Lavaschlinger beim Vulkanausbruch
-  (`VenusVolcanoes` → `Slinger.comeWithLava`), Kämpfe im Überleben ohne Resistenz, Ton.
+- Nicht geprüft: Kämpfe im Überleben ohne Resistenz, Ton.
 
 ## Venus-Kreaturen (Teil 13p)
 
@@ -409,9 +398,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Reiffresser: Panzer wächst wie beim Graphitfresser bis Stufe 3 (+6 Rüstung), daher höchstens 1 + 3 Tellur; ohne
   sichtbare Stufen am Modell (fester Kristallkamm).
 - Nicht geprüft: Pfeil eines echten Spielers gegen den Reiffresser (nur beschworener Pfeil), Ätzbiss gegen die Rüstung
-  eines echten Spielers (nur Zombie), Zorn beim Abbau von Metallreif durch einen Spieler, Ton.
-- Auf der Venus liefert `ServerLevel.getHeightmapPos` an der Oberfläche y ≈ −61 (Höhenkarten der Venus-Chunks unbrauchbar);
-  `tickBrood` sucht den Boden deshalb selbst. Ursache im Generator nicht untersucht.
+  eines echten Spielers (nur Zombie), Ton.
 
 ## Cleopatra-Wächter (Teil 13q)
 
@@ -422,9 +409,10 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 ## Venus-Bauwerke (Teil 13r)
 
 - Nicht geprüft: Kapsel an steilen Hängen (Anker ist die Mittelsäule, der Hitzeschild folgt dem Boden, die Kapsel
-  nicht), Häufigkeit über eine große Fläche (nur `locate` und `place structure`).
+  nicht), Häufigkeit 17d gezählt: 160 auf 8 × 8 km (2,5 je km²).
 - Schwefelmine (13s): die Vulkane der Venus sind flach; die Mine sucht nur den steilsten Anstieg im Umkreis von 24
   Blöcken. Bei wenig Anstieg ragt die Ausmauerung von Eingang und Schachtkragen als Ziegelsockel aus dem Boden (wirkt
   als Fundament, aber nicht in jeder Lage). Maschinenhaus nur per JUnit auf Dichtheit geprüft, nicht mit Strom am
-  Server. Häufigkeit (`random_spread` 32/12) nur mit `locate` geprüft.
+  Server. 17d: mit Strom dicht (`sealed=true`); Häufigkeit 59 auf 24 × 24 km, nur in drei großen Vulkan-/Schwefelgebieten
+  (dort dicht, um den Ursprung keine).
 

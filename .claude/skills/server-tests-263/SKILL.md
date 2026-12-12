@@ -140,3 +140,16 @@ grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-
   die eigene Shell. Der Testclient (quickPlay) verbindet sich nicht neu, also auch ihn neu starten.
 - Vorübergehende Log-Zeilen immer als eigene Zeile mit `// DEBUG` einfügen, nie um vorhandenen Code wickeln: Beim
   Entfernen per Zeilenfilter geht sonst der Code mit (13p: `addFreshEntity` verschwand mit dem Log).
+
+## Gelernt in 17d
+
+- GameTest-Server hat nur die Oberwelt (`TestData` mit Dimension `spacers:moon` → „Missing level“): Mond/Venus per RCON.
+- Aufbauten über die leere Vorlage hinaus: nahe am Ursprung halten (≤ ~16 Blöcke), weiter draußen ticken Block-Entities
+  nicht; `TestData`-Langform mit `padding` hält Nachbartests fern. Mock-`ServerPlayer` kann unsere Payloads nicht
+  empfangen („may not be sent to the client“) → `FakePlayerFactory.getMinecraft(level)`.
+- Inline-Prädikat in 26.3: Schlüssel `type`, z. B. Licht:
+  `execute positioned x y z if predicate {type:"minecraft:location_check",predicate:{light:{light:{min:15}}}}`.
+- Zählen mit `fill … X replace X` geht nicht (meldet 0, nichts ändert sich): `execute if block` oder ein Zustandspaar
+  hin und zurück (Suche per Halbierung, Sauerstofferzeuger `sealed=true/false`).
+- Häufigkeit von Strukturen: `locate` auf einem Raster (Schritt ≈ halbe `separation`), eindeutige Fundorte zählen.
+- Mit Spieler in der Nähe fließt per `setblock` gesetztes Wasser: Testflächen getrennt halten.
