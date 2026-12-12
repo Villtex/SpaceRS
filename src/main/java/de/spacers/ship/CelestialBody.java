@@ -69,6 +69,15 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             return night + (day - night) * daylight;
         }
 
+        /** Deep underground the rock is this warm, °C; {@link #DEPTH} blocks below the surface it is reached. */
+        public static final double MILD = 20, DEPTH = 32;
+
+        /** Without open sky, {@code depth} blocks below the surface: the day/night mean, nearing {@link #MILD} with depth. */
+        public double underground(int depth) {
+            double mean = at(0.5);
+            return mean + (MILD - mean) * Math.clamp(depth / DEPTH, 0, 1);
+        }
+
         /** °C in system space at {@code distance} blocks from the sun's centre. */
         public static double space(double distance) {
             return EARTH_KELVIN * Math.sqrt(EARTH_DISTANCE / Math.max(distance, 1)) - 273.15;

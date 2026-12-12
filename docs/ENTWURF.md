@@ -832,6 +832,13 @@ gebaut wird; korrigierbar.
   ein Pfeil fällt nicht, solange er in einem Schiffsblock steckt. Der Block unter den Füßen (`Entity.getOnPos`) kommt
   vom Schiff, wenn die Welt dort Luft hat (Eis, Schleim, Heuballen, Seelensand, Schritte); Schleichen hält am Deckrand.
 
+- **12.12.2026 – Hitze 17q (Nutzer + Umsetzung):** Nutzer: Anzug-Upgrade bleibt wie seit 13i; unter Tage geht die
+  Temperatur mit der Tiefe gegen 20 °C. Umsetzung: ohne freien Himmel Mittel aus Tag und Nacht, linear zu 20 °C bis
+  32 Blöcke unter der Höhenkarte (`MOTION_BLOCKING`, `CelestialBody.Temperature.underground`). Hitzeschild: 20 FE je
+  Spalte, Tick und Einheit Luftdichte; ein Schild deckt den Anteil seiner stehenden Zellen (von 10) und davon so viel,
+  wie sein Strom reicht, und zahlt anteilig; Schilde eines Schiffs addieren sich bis 1; der Rest brennt mit
+  `Chance × (1 − Anteil)`. Restticks des Wiedereintritts im `shipyard`-SavedData (alte Saves: nur Schiffsliste).
+
 - **Spielwerte 17n (12.12.2026):** Springer und Roller spawnen in Gruppen von 1–2 und nicht mehr, wenn im Umkreis von 48 Blöcken schon 3 leben (`PhobosMob.crowded`); die Rissbrut der Venus kommt zu jedem Spieler höchstens alle 90 s (`VenusMob.SWARM_COOLDOWN`); der Pilot sieht „NAVIGATIONSCOMPUTER VERLOREN“ im HUD, wenn sein Schiff keinen Navigationscomputer mehr hat.
 
 - **Mond 17o (12.12.2026):** Mare-Regolith (`spacers:mare_regolith`) liegt als oberste Schicht (2 Blöcke, wie Regolith) im Biom `spacers:mare`; Helium-3 bleibt im hellen Regolith (Erzflecken im dunklen Mare sahen wie Fehler aus), Mondeis ersetzt beide. Die Kern-Arena bekommt hellen Kammerbasalt und Seelaternen in der Kuppelwand (12 unten je 3 hoch, 6 oben); sie gehen in der Finsternisphase nicht aus, dort sorgt der Effekt „Dunkelheit“ für das Dunkel. Um jede Laterne wird fester Boden zu Kammerbasalt (die Laterne ist abbaubar, die Wand nur 1,5 dick).

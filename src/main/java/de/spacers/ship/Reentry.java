@@ -21,8 +21,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Re-entry (docs/ENTWURF.md 5, rule 3): a ship coming down from system space into a body with air glows for
  * {@link #TICKS}. Each tick the frontmost block of every column along its flight burns away with a chance that grows
- * with the air's density, unless a powered heat shield multiblock on the ship ({@link HeatShieldBlockEntity}) holds the
- * heat off; a burnt block bares the one behind it.
+ * with the air's density, less the share a heat shield multiblock on the ship ({@link HeatShieldBlockEntity}) holds off;
+ * a burnt block bares the one behind it. The ticks left are saved, so a restart carries on.
  */
 public final class Reentry {
     /** How long re-entry lasts after arrival (5 s). */
@@ -43,27 +43,31 @@ public final class Reentry {
     static void tick(ServerLevel level, ShipyardData data) {
         if (data.reentry.isEmpty()) return;
         CelestialBody body = CelestialBody.of(level);
-        double chance = BURN * (body == null ? 0 : body.airDensity()) * (SPEC.isLoaded() ? DAMAGE.get() : 1);
+        double density = body == null ? 0 : body.airDensity();
+        double chance = BURN * density * (SPEC.isLoaded() ? DAMAGE.get() : 1);
+        data.setDirty();
         data.reentry.entrySet().removeIf(e -> {
             Ship ship = data.get(e.getKey());
             if (ship == null || chance <= 0) return true;
-            heat(level, ship, chance);
+            heat(level, ship, chance, density);
             e.setValue(e.getValue() - 1);
             return e.getValue() <= 0;
         });
     }
 
-    /** Shield the ship with its heat shield, or glow at and maybe burn the front block of each column. */
-    private static void heat(ServerLevel level, Ship ship, double chance) {
+    /** Shield the ship with its heat shields; what they leave glows at and maybe burns the front block of each column. */
+    private static void heat(ServerLevel level, Ship ship, double chance, double density) {
         Direction d = front(ship);
         Map<Long, BlockPos> front = frontBlocks(level, ship, d);
-        if (HeatShieldBlockEntity.shield(level, ship, front.size())) {
+        double held = HeatShieldBlockEntity.shield(level, ship, front.size(), density);
+        if (held > 0) {
             PacketDistributor.sendToPlayersInDimension(level, new HeatShieldPayload(ship.plot()));
             if (level.getGameTime() % 20 == 0) {
                 Vec3 at = ship.toWorld(ship.pose(), Vec3.atCenterOf(ship.anchor()));
                 level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 2f, 0.6f);
             }
-            return;
+            if (held >= 1) return;
+            chance *= 1 - held;
         }
         Vec3 out = new Vec3(d.getStepX(), d.getStepY(), d.getStepZ()).scale(0.6);
         for (BlockPos p : front.values()) {

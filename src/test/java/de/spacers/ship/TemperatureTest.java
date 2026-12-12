@@ -20,4 +20,14 @@ class TemperatureTest {
         assertEquals(-170, moon.at(0), 1e-9);
         assertEquals(-25, moon.at(0.5), 1e-9);
     }
+
+    @Test
+    void cavesNearMildWithDepth() {
+        CelestialBody.Temperature venus = new CelestialBody.Temperature(460, 460);
+        assertEquals(460, venus.underground(0), 1e-9); // shade at the surface: the mean
+        assertEquals(240, venus.underground(16), 1e-9);
+        assertEquals(20, venus.underground(32), 1e-9);
+        assertEquals(20, venus.underground(200), 1e-9);
+        assertEquals(-25, new CelestialBody.Temperature(120, -170).underground(-3), 1e-9); // under an overhang
+    }
 }

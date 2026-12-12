@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 
@@ -35,14 +36,16 @@ public final class Heat {
 
     /**
      * °C at {@code pos} (eye height); {@code null} where SpaceRS sets none (Overworld and other vanilla dimensions). Without
-     * open sky above (caves, shade) a body stays at the mean of day and night, whatever the hour: Mercury 125 °C, which a
-     * plain suit holds.
+     * open sky above (caves, shade) a body stays at the mean of day and night, whatever the hour (Mercury 125 °C, which a
+     * plain suit holds), and nears a mild 20 °C deeper down ({@link CelestialBody.Temperature#underground}).
      */
     public static @Nullable Double temperature(Level level, Vec3 pos) {
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
-            double light = level.canSeeSky(BlockPos.containing(pos)) ? daylight(level) : 0.5;
-            return body.temperature().map(t -> t.at(light)).orElse(null);
+            BlockPos at = BlockPos.containing(pos);
+            if (level.canSeeSky(at)) return body.temperature().map(t -> t.at(daylight(level))).orElse(null);
+            int depth = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) - at.getY();
+            return body.temperature().map(t -> t.underground(depth)).orElse(null);
         }
         if (level.dimension() != CelestialBody.SYSTEM) return null;
         Registry<CelestialBody> bodies = CelestialBody.all(level);

@@ -147,13 +147,12 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Temperatur und Wiedereintritt (Teil 11b)
 
-- Wiedereintritt ist nicht gespeichert (Neustart mitten im Glühen beendet ihn); er wirkt nur auf Blöcke, nicht auf
-  Mitfahrer an der Front (Nutzer 17a: Mitfahrer bleiben verschont; Speichern → Paket 17q).
+- Wiedereintritt wirkt nur auf Blöcke, nicht auf Mitfahrer an der Front (Nutzer 17a: Mitfahrer bleiben verschont).
 - Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
-- Hitzeschild-Multiblock: Kosten hängen nicht von der Luftdichte ab (Mars kostet so viel wie die Erde); die
-  Steuerung zeigt nur Energie (Fenster seit 17e). Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz). Beides → Paket 17q.
-- Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage) → Paket 17q; Wetter ändert sie nicht (Nutzer: bleibt so).
-- Kein besserer Anzug für Merkur/Venus (> 150 °C) → Paket 17q (Anzug-Upgrade mit Magmakern); kein Heizen/Kühlen außer dichten Räumen.
+- Hitzeschild: Venus (Luftdichte 3) kostet dreimal so viel wie die Erde; eine 5×5-Front braucht dort 150.000 FE,
+  mehr als ein Schild speichert (zwei Schilde oder Teilschaden). Teilschutz bei zu wenig Strom nur im Code, im Spiel
+  nur bei fehlenden Kacheln gemessen (17q). Wetter ändert die Temperatur nicht (Nutzer: bleibt so); kein Heizen/Kühlen
+  außer dichten Räumen.
 
 ## Grundkette (Teil 12a)
 
@@ -207,8 +206,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   eine Textur mit Maske und einen eigenen Renderer (`getRenderType` plus `AutoGlowingGeoLayer#getTextureResource`).
 - Koloss: ganzer Kampf im Überleben ohne Befehle nicht durchgespielt (Phasen am Testclient per `data merge` gesetzt);
   Balance (300 Leben, Fontänen 8 Schaden, Stampfen 5) offen.
-- Magmakern ist nur ein Item; Nutzer (17a): Zutat des Hitzeschutz-Upgrades für den Anzug → Paket 17q. Phobos/Deimos bringen
-  keine neue Stufe (Nutzer, 09.12.2026).
+- Phobos/Deimos bringen keine neue Stufe (Nutzer, 09.12.2026).
 - Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
   `swingForAttack` beim Angriff schnappen nicht.
 

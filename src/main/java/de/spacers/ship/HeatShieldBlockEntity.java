@@ -25,9 +25,9 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
  * The heat shield: a 3×3 multiblock of heat shield tiles with an emitter on top. During re-entry ({@link Reentry}) a
- * complete one on the ship takes {@link #COST} FE per tick and exposed column and keeps every block from burning; the
- * client draws a plasma sheath around the ship. Out of power, the ship burns as without a shield.
- * A 5×5 front for the 5 s of re-entry takes 50,000 FE: half the store.
+ * complete one on the ship takes {@link #COST} FE per tick, exposed column and unit of air density and keeps every block
+ * from burning; the client draws a plasma sheath around the ship. Short of power or cells it holds off that share of
+ * the heat. A 5×5 front for the 5 s of re-entry takes 50,000 FE on Earth (half the store), 1,000 on Mars, 150,000 on Venus.
  */
 public class HeatShieldBlockEntity extends BlockEntity {
     static final int COST = 20, CAPACITY = 100_000;
@@ -43,6 +43,8 @@ public class HeatShieldBlockEntity extends BlockEntity {
         case 'X' -> Content.HEAT_SHIELD_EMITTER.get();
         default -> null;
     });
+    /** Cells of {@link #SHAPE}. */
+    static final int SIZE = 10;
 
     final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 1_000, 0) {
         @Override
@@ -82,13 +84,21 @@ public class HeatShieldBlockEntity extends BlockEntity {
                 missing > 0 ? "block.spacers.heat_shield_controller.incomplete" : "gui.spacers.machine.ready", missing, open);
     }
 
-    /** Takes the power to shield {@code columns} exposed columns for a tick from a complete heat shield on {@code ship}; false if none has it. */
-    static boolean shield(ServerLevel level, Ship ship, int columns) {
+    /**
+     * Shields the ship's {@code columns} exposed columns for a tick in air of {@code density} with the heat shields on
+     * {@code ship}: 0 (none) to 1 (fully held off). Each shield covers the share of its cells that stand and of the power
+     * it needs that it has, and takes that power.
+     */
+    static double shield(ServerLevel level, Ship ship, int columns, double density) {
+        double held = 0;
         for (int cx = ship.minChunk().x(); cx <= ship.maxChunk().x(); cx++)
             for (int cz = ship.minChunk().z(); cz <= ship.maxChunk().z(); cz++)
                 for (BlockEntity b : level.getChunk(cx, cz).getBlockEntities().values())
-                    if (b instanceof HeatShieldBlockEntity be && inside(b.getBlockPos(), ship) && be.take(columns * COST)) return true;
-        return false;
+                    if (b instanceof HeatShieldBlockEntity be && inside(b.getBlockPos(), ship)) {
+                        held += be.take(columns * COST * density, 1 - held);
+                        if (held >= 1) return 1;
+                    }
+        return held;
     }
 
     private static boolean inside(BlockPos p, Ship ship) {
@@ -96,11 +106,21 @@ public class HeatShieldBlockEntity extends BlockEntity {
                 && p.getX() <= ship.max().getX() && p.getY() <= ship.max().getY() && p.getZ() <= ship.max().getZ();
     }
 
-    private boolean take(int cost) {
+    /** Covers up to {@code wanted} of the ship for a tick that fully shielded costs {@code cost}; the share it covers (paid pro rata). */
+    private double take(double cost, double wanted) {
+        BlockState state = getBlockState();
+        int missing = state.getValue(ElectrolyzerBlock.FORMED) ? 0 : SHAPE.missing(level, worldPosition, state.getValue(ElectrolyzerBlock.FACING));
+        // whole but not formed: another controller owns these cells
+        double cells = state.getValue(ElectrolyzerBlock.FORMED) ? 1 : missing == 0 ? 0 : 1 - missing / (double) SIZE;
+        double share = Math.min(wanted, cells), need = cost * share;
         int e = (int) energy.getAmountAsLong();
-        if (!getBlockState().getValue(ElectrolyzerBlock.FORMED) || e < cost) return false;
-        energy.set(e - cost);
-        return true;
+        if (share <= 0 || e <= 0) return 0;
+        if (e >= need) {
+            energy.set(e - (int) Math.ceil(need));
+            return share;
+        }
+        energy.set(0);
+        return share * e / need;
     }
 
     @Override

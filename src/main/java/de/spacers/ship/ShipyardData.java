@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import org.joml.Vector3d;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import de.spacers.SpaceRS;
 import net.minecraft.core.Direction;
@@ -20,7 +21,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** The ships of one dimension, keyed by plot (which is also the ship id). */
 public class ShipyardData extends SavedData {
-    private static final Codec<ShipyardData> CODEC = Ship.CODEC.listOf().xmap(ShipyardData::new, d -> List.copyOf(d.ships.values()));
+    // NBT map keys are strings
+    private static final Codec<Map<Integer, Integer>> TICKS = Codec.unboundedMap(Codec.STRING.xmap(Integer::parseInt, String::valueOf), Codec.INT);
+    // saves before Teil 17q hold only the list of ships
+    private static final Codec<ShipyardData> CODEC = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
+            Ship.CODEC.listOf().fieldOf("ships").forGetter(d -> List.copyOf(d.ships.values())),
+            TICKS.optionalFieldOf("reentry", Map.of()).forGetter(d -> d.reentry)
+    ).apply(i, ShipyardData::new)), Ship.CODEC.listOf().xmap(l -> new ShipyardData(l, Map.of()), d -> List.copyOf(d.ships.values())));
     private static final SavedDataType<ShipyardData> TYPE =
             new SavedDataType<>(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"), ShipyardData::new, CODEC);
 
@@ -42,7 +49,7 @@ public class ShipyardData extends SavedData {
     /** How far the body carrying each ship moved it last tick; it keeps that as drift when it leaves the body's reach (not saved). */
     final Map<Integer, Vector3d> carried = new HashMap<>();
 
-    /** Ticks of re-entry each ship has left ({@link Reentry}, not saved). */
+    /** Ticks of re-entry each ship has left ({@link Reentry}); saved, so a restart carries on glowing. */
     final Map<Integer, Integer> reentry = new HashMap<>();
 
     /** Who flies a ship this tick: set by its {@link Seat}, cleared after the tick (not saved). */
@@ -53,8 +60,9 @@ public class ShipyardData extends SavedData {
 
     private ShipyardData() {}
 
-    private ShipyardData(List<Ship> list) {
+    private ShipyardData(List<Ship> list, Map<Integer, Integer> reentry) {
         list.forEach(s -> ships.put(s.plot(), s));
+        this.reentry.putAll(reentry);
     }
 
     public static ShipyardData get(ServerLevel level) {

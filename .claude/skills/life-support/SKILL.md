@@ -92,7 +92,8 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
 ## Temperatur und Wiedereintritt (Teil 11b)
 
 - `life/Heat`: `temperature(level, pos)` – Körper mit `temperature: {day, night}` (Datapack) nach
-  `level.getSkyDarken()` (0 Mittag … 11 Nacht, auch am Mond richtig); Systemraum `CelestialBody.Temperature.space(d)`;
+  `level.getSkyDarken()` (0 Mittag … 11 Nacht, auch am Mond richtig); ohne freien Himmel Mittel, mit Tiefe unter der
+  Höhenkarte bis 32 Blöcke linear zu 20 °C (`Temperature.underground`, 17q); Hitzeschutz-Anzug (13i) bis 500 °C; Systemraum `CelestialBody.Temperature.space(d)`;
   sonst `null` (keine Wirkung, keine Anzeige). Grenzen `BARE_*`/`SUIT_*`, dichter Raum schützt.
 - Wirkung im selben `LivingBreatheEvent` (zweiter Listener): Kälte über `setTicksFrozen` (Vanilla taut 2/Tick ab und
   schadet alle 40 Ticks erst bei `>= getTicksRequiredToFreeze()` → +3/Tick, Deckel +2 darüber); Hitze `igniteForSeconds`.
@@ -101,7 +102,8 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   `Temperature` in `CelestialBody`, nicht im Record.
 - `ship/Reentry`: Zähler `ShipyardData.reentry` (Plot → Ticks), gesetzt in `Space.move` beim Wechsel System → Körper
   mit Luft; je Tick vorderster Block jeder Spalte (`frontBlocks`) brennt mit Chance, außer ein geladener
-  Hitzeschild-Multiblock auf dem Schiff zahlt (`HeatShieldBlockEntity.shield`, 20 FE je Spalte und Tick); dann
+  Hitzeschild-Multiblock auf dem Schiff zahlt (`HeatShieldBlockEntity.shield` → Anteil 0–1, 20 FE je Spalte, Tick und
+  Luftdichte; fehlende Zellen/Strom = Teilschutz, 17q); Restticks in `shipyard.dat` gespeichert; dann
   `HeatShieldPayload` an alle in der Dimension → `client/ShieldFx` (Schildblase + Plasma, Skill `render-api-263`).
   Konfig `ModConfig.Type.STARTUP` (`Reentry.SPEC`, `reentryDamage`). Client: `TransitionPayload(glow, reentry)` →
   `ShipHud.renderFade` zeichnet Bänder am Rand für `Reentry.TICKS`.
@@ -110,5 +112,11 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   Dimension). Danach Werftblöcke zählen: `fill <anker ±4> spruce_planks replace oak_planks` gibt die Zahl zurück.
   Temperatur: Schweine mit `NoGravity`; `item replace` erst in einem **zweiten** RCON-Aufruf nach `summon` (sonst
   „No entity was found“); `data get entity … TicksFrozen` / `Fire`.
+- **RCON-Zeit läuft weiter:** zwischen zwei `rcon.py`-Aufrufen tickt der Server mit 20/s – für den Wiedereintritt
+  (100 Ticks) erst `tick freeze`, dann `tick step n`, alles in einer Sitzung (Skript mit `from rcon import packet`).
+  Zurück in die Erde: im Systemraum `ship move` auf die Erdmitte, gerechnet aus `time query gametime`
+  (`50000·cos a, 0, −50000·sin a`, `a = 2π·(t mod 864000)/864000`); mit `drift` kam das Schiff im Test 17q kaum voran. Ein Schiff in ungeladenen
+  Chunks der Overworld bewegt sich nicht (`forceload` um seine Lage). Werft-Lage des Controllers suchen statt raten.
+- Venus ohne Atemluft: Testschweine brauchen den vollen Anzug, sonst ersticken sie vor der Hitze.
 - Client: Spieler im Systemraum fällt durch ein Schiff, wenn er per `tp` direkt aufs Deck kommt, bevor die Werft-Chunks
   da sind, und stirbt unter y −128: vorher `effect give Dev slow_falling`, dann `tp` 2 Blöcke über das Deck.
