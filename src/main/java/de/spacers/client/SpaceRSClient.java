@@ -80,6 +80,7 @@ public class SpaceRSClient {
             e.registerBlockEntityRenderer(Content.PUMPJACK_BE.get(), ctx -> rig(ctx, Content.PUMPJACK_BE.get()));
             e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
             e.registerBlockEntityRenderer(Content.SEISMIC_STATION_BE.get(), ctx -> rig(ctx, Content.SEISMIC_STATION_BE.get()));
+            e.registerBlockEntityRenderer(Content.ELECTROLYZER_BE.get(), ElectrolyzerRenderer::new);
             e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
             e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));
             e.registerBlockEntityRenderer(Content.COCKPIT_BE.get(), SpaceRSClient::cockpit);
@@ -129,6 +130,7 @@ public class SpaceRSClient {
         modBus.addListener((RegisterMenuScreensEvent e) -> {
             e.register(Content.NAV_MENU.get(), NavScreen::new);
             e.register(Content.TANK_MENU.get(), TankScreen::new);
+            e.register(Content.ELECTROLYZER_MENU.get(), ElectrolyzerScreen::new);
         });
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.registerCategory(ShipHud.CATEGORY);
@@ -167,6 +169,7 @@ public class SpaceRSClient {
             e.register(fluid("fuel"), Content.FUEL, Content.FLOWING_FUEL);
             e.register(fluid("crude_oil"), Content.CRUDE_OIL, Content.FLOWING_CRUDE_OIL);
             e.register(fluid("hydrogen"), Content.HYDROGEN, Content.FLOWING_HYDROGEN);
+            e.register(fluid("oxygen"), Content.LIQUID_OXYGEN, Content.FLOWING_OXYGEN);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             ClientShips.tick();
@@ -249,7 +252,7 @@ public class SpaceRSClient {
 
     /** What a broken tank, battery or machine still holds (its stored_* components), so full and empty items differ visibly. */
     private static void storedTooltip(ItemTooltipEvent e) {
-        for (var c : List.of(Content.STORED_ENERGY, Content.STORED_WATER, Content.STORED_FUEL, Content.STORED_HYDROGEN, Content.STORED_OIL)) {
+        for (var c : List.of(Content.STORED_ENERGY, Content.STORED_WATER, Content.STORED_FUEL, Content.STORED_HYDROGEN, Content.STORED_OXYGEN, Content.STORED_OIL)) {
             Integer v = e.getItemStack().get(c.get());
             if (v != null) e.getToolTip().add(Component.translatable("tooltip.spacers." + c.getId().getPath(), String.format("%,d", v))
                     .withStyle(ChatFormatting.GRAY));

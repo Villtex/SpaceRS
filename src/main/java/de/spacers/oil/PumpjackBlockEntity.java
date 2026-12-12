@@ -51,12 +51,12 @@ public class PumpjackBlockEntity extends RigBlockEntity {
     }
 
     @Override
-    String ports() {
+    protected String ports() {
         return "EO";
     }
 
     @Override
-    SoundEvent sound() {
+    protected SoundEvent sound() {
         return Content.PUMPJACK_SOUND.get();
     }
 
@@ -66,7 +66,7 @@ public class PumpjackBlockEntity extends RigBlockEntity {
     }
 
     @Override
-    boolean work(ServerLevel level) {
+    protected boolean work(ServerLevel level) {
         int o = amount(oil);
         if (o + RATE > CAPACITY || energy.getAmountAsLong() < COST) return false;
         if (reserve < RATE) {

@@ -55,7 +55,8 @@
       "spacers:titanium_ingot_from_blasting",
       "spacers:titanium_ingot_from_smelting",
       "spacers:water_bucket_from_moon_ice",
-      "spacers:water_port"
+      "spacers:water_port",
+      "spacers:oxygen_port"
     ]
   }
 }

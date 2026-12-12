@@ -795,3 +795,11 @@ gebaut wird; korrigierbar.
   verschiedener Formen auf gemeinsamen Blöcken prüft niemand). Ölsand nimmt die Raffinerie-Steuerung über die
   Item-Capability an (auch unfertig, wie die Tanks). Versteckte Gehäuse: Höhe je Zelle (`HEIGHT`, 2 px) = Median der
   Modelloberkante in der Zelle, beim Verstecken gesetzt; Zellen mit dünnen Teilen (Pumpenturm) kollidieren gar nicht.
+- **12.12.2026 – Elektrolyseur 17f (Nutzer: Sauerstoff über Anschluss und Slot, kein Bausatz), Umsetzung:** Der
+  Elektrolyseur ist jetzt eine `RigBlock`-Maschine wie die Ölanlagen (Steuerung unsichtbar, Gehäuse und Anschlüsse
+  versteckt, `lit` = läuft); die vier Glasblöcke bleiben echte Blöcke, das Modell zeichnet Wasser dahinter durchscheinend
+  (`entityTranslucent`), Höhe = Wasserstand, Blasen nur im Betrieb. Je mB Wasser 1 mB Wasserstoff und ½ mB
+  Flüssigsauerstoff (eigenes Fluid `spacers:oxygen`, Tank 4000 mB); Sauerstoffanschluss (neuer Block) hinten unten in der
+  Mitte – bestehende Elektrolyseure sind ohne ihn unvollständig. Der Slot im Fenster füllt Flasche oder Anzug mit 5 s
+  Luft je Tick, 1 mB = 1 s. Das Fenster ist jetzt ein echtes Menü (wegen des Slots), Werte über `ContainerData`; das
+  Hitzeschild-Fenster bleibt ohne Menü, im selben Stil (`ModernGui`).

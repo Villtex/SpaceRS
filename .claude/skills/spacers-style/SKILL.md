@@ -45,7 +45,8 @@ Neue Textur = neue Funktion dort, mit `Tex().panel()` beginnen, dann Details mit
 
 - Normale Schrift (keine Mono-/Uniform-Schrift), ohne Schatten in Panels; Beschriftung gedämpft links, Wert rechts
   bündig in Textfarbe oder Zustandsfarbe; Zustände als kleine farbige Plakette (an = grün mit dunkler Schrift `0xFF14171D`).
-- Vorlage im Projekt: `client/ShipHud.java` (Panel, Kopfzeile mit Plakette, Zeilen, Balken).
+- Vorlage im Projekt: `client/ShipHud.java` (Panel, Kopfzeile mit Plakette, Zeilen, Balken); für Maschinenfenster
+  `client/ModernGui.java` (`panel`, `well` für Slots, `gauge` stehende Füllanzeige, `bar`), Beispiel `ElectrolyzerScreen`.
 - 26.3-GUI-API: Skill `client-render-263` (`GuiGraphicsExtractor.fill/text`, GUI-Ebenen über `RegisterGuiLayersEvent`).
 
 ## Große Maschinen als GeckoLib-Modell (Nutzerwunsch 06.12.2026)
@@ -69,6 +70,9 @@ Engineering (`refinery.obj`, `diesel_generator.obj`), nichts davon kopiert. Vorb
   Ring (Energie rot, Öl braun, Kerosin gelb), auch auf der Rückseite gemalt.
 - **Bewegte Gelenke** ausrechnen statt schätzen: Pumpe als Viergelenk (`_pumpjack_linkage`, Balken, Pleuel und Kurbel
   aus einem Kurbelwinkel), sonst schweben Teile in der Luft.
+- **Durchsichtiges** (Wasser hinter Glas): Pixel mit Alpha (`rgb("rrggbbaa")`, Detail `water`) und im Renderer
+  `getRenderType` → `RenderTypes.entityTranslucent`; Füllhöhe per Knochen-Skalierung aus einem DataTicket
+  (`client/ElectrolyzerRenderer`, Pivot am Boden, Kinder wie Blasen skalieren mit).
 - **Ansehen ohne Client:** `python3 tools/model_preview.py <geo.json|obj> <textur.png> out.png [--bones beam=-11,0,0 …]`
   zeichnet vier Ansichten (von vorn links, vorn rechts, hinten); mit `--bones` eine Pose der Animation. Danach einmal
   im Testclient (Skill `headless-client`) mit Bildserie.

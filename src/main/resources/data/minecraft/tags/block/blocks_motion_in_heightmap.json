@@ -19,6 +19,7 @@
     "spacers:electrolyzer",
     "spacers:energy_port",
     "spacers:water_port",
+    "spacers:oxygen_port",
     "spacers:fuel_port",
     "spacers:battery",
     "spacers:cable",

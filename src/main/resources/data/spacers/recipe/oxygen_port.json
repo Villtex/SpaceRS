@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "spacers:machine_casing",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "spacers:oxygen_port"
+  }
+}

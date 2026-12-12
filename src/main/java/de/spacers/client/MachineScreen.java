@@ -9,12 +9,11 @@ import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Screen of a multiblock controller ({@link MachinePayload}): a bar per store behind glass and the machine's state;
+ * Screen of a multiblock controller ({@link MachinePayload}, the heat shield) in the Modern style: a bar per store and the machine's state;
  * only shows, holds nothing. Kept up to date by the controller while open.
  */
 public class MachineScreen extends Screen {
-    private static final int HI = 0xFF717B88, LO = 0xFF353C45, FACE = 0xFF4F5762, DEEP = 0xFF24292F, GLASS = 0xFF070A0E;
-    private static final int TEXT = 0xFFDDDDE0, MUTED = 0xFF9AA5B1, W = 200, BAR = 8, ROW = 24;
+    private static final int W = 200, BAR = 8, ROW = 24;
 
     private MachinePayload data;
 
@@ -37,27 +36,23 @@ public class MachineScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractRenderState(g, mx, my, partial);
-        var status = font.split(Component.translatable(data.status(), data.arg()), W - 20);
-        int h = 30 + data.bars().size() * ROW + status.size() * 10 + 6;
-        int x0 = (width - W) / 2, y0 = (height - h) / 2, x = x0 + 10;
-        g.fill(x0, y0, x0 + W, y0 + h, LO); // casing as the seismic station's: plate with a light top-left edge
-        g.fill(x0 + 1, y0 + 1, x0 + W - 1, y0 + h - 1, FACE);
-        g.fill(x0 + 1, y0 + 1, x0 + W - 1, y0 + 2, HI);
-        g.fill(x0 + 1, y0 + 1, x0 + 2, y0 + h - 1, HI);
-        g.text(font, title, x, y0 + 8, TEXT, false);
-        int y = y0 + 24;
+        var status = font.split(Component.translatable(data.status(), data.arg()), W - 24);
+        int h = ModernGui.HEAD_H + 10 + data.bars().size() * ROW + status.size() * 10 + 8;
+        int x0 = (width - W) / 2, y0 = (height - h) / 2, x = x0 + 8;
+        boolean ok = !data.status().endsWith(".incomplete");
+        ModernGui.panel(g, font, x0, y0, W, h, title, Component.translatable(ok ? "gui.spacers.machine.ready_badge" : "gui.spacers.machine.incomplete_badge"),
+                ok ? ModernGui.GOOD : ModernGui.BAD);
+        int y = y0 + ModernGui.HEAD_H + 7;
         for (MachinePayload.Bar b : data.bars()) {
-            g.text(font, Component.translatable(b.key(), String.format("%,d", b.value()), String.format("%,d", b.max())), x, y, TEXT, false);
-            int by = y + 11, len = (int) ((long) (W - 22) * b.value() / Math.max(1, b.max()));
-            g.fill(x - 1, by - 1, x0 + W - 9, by + BAR + 1, DEEP);
-            g.fill(x, by, x0 + W - 10, by + BAR, GLASS);
-            g.fill(x, by, x + len, by + BAR, b.color());
-            g.fill(x, by, x + len, by + 1, 0x40FFFFFF); // glint along the top
+            g.text(font, Component.translatable(b.key(), String.format("%,d", b.value()), String.format("%,d", b.max())), x, y, ModernGui.TEXT, false);
+            ModernGui.bar(g, x, y + 11, W - 16, BAR, b.value() / (float) Math.max(1, b.max()), b.color());
             y += ROW;
         }
-        y += 4;
+        g.fill(x0 + 6, y, x0 + W - 6, y + 1, ModernGui.EDGE);
+        y += 5;
+        g.fill(x, y + 2, x + 4, y + 6, ok ? ModernGui.GOOD : ModernGui.BAD);
         for (FormattedCharSequence line : status) {
-            g.text(font, line, x, y, MUTED, false);
+            g.text(font, line, x + 8, y, ModernGui.TEXT, false);
             y += 10;
         }
     }

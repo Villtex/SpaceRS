@@ -25,6 +25,9 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
   buchstabe)` (formierte Steuerung zu einem Anschluss), `update(level, pos, state, "EWF")` (Prüfung alle 20 Ticks,
   setzt `FORMED`, invalidiert die Anschlüsse), `Multiblock.cell(...)`. Steuerungen nutzen
   `ElectrolyzerBlock.FACING/FORMED`. Nutzer: Elektrolyseur (`power/`), Hitzeschild (`ship/HeatShieldBlockEntity`).
+- **Große Maschine mit Modell:** `oil/RigBlock` + Unterklasse von `RigBlockEntity` (Energie, Tanks, `work()`, `open()`,
+  `registerPorts`); Pumpe, Raffinerie, Seismik, Elektrolyseur. Fenster mit Slot = Menü mit `ContainerData`
+  (nur Shorts, Werte ≤ 32767), Beispiel `ElectrolyzerMenu`; ohne Slot reicht `MachinePayload`.
 - **Ein Anschlussblock für mehrere Maschinen** (`energy_port`): je Maschine ein eigenes `registerBlock` für denselben
   Block; NeoForge fragt die Provider der Reihe nach und nimmt den ersten Nicht-null-Wert (`BlockCapability.getCapability`).
 - **Anschlüsse ohne Block-Entity:** `RegisterCapabilitiesEvent.registerBlock(cap, (level, pos, state, be, side) -> …, block)`.

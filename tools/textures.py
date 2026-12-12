@@ -24,7 +24,7 @@ VISOR, VISOR_HI, VISOR_LO = "d9a441", "f3d27a", "8a6420"
 
 
 def rgb(c):
-    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (int(c[6:8], 16) if len(c) == 8 else 255,)
 
 
 class Tex:
@@ -207,7 +207,8 @@ def machines():
         f.rect(6, 23, 25, 23, SEAM).rect(6, 24, 25, 24, FACE2)
         f.rect(22, 25, 26, 27, EDGE).rect(23, 26, 25, 26, led)
         f.save(f"block/electrolyzer_front_{name}")
-    for name, ring, mid in (("energy_port", RED, "ffe27a"), ("water_port", "3a78c9", BLUE), ("fuel_port", FUEL_LO, FUEL)):
+    for name, ring, mid in (("energy_port", RED, "ffe27a"), ("water_port", "3a78c9", BLUE), ("fuel_port", FUEL_LO, FUEL),
+                            ("oxygen_port", "e4e7ec", "8fb8ff")):
         p = Tex().panel()  # port: coloured socket in the middle
         p.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, ring).rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, mid)
         p.rect(15, 15, 16, 16, DEEP)
@@ -2051,6 +2052,65 @@ MOB_ANIMS["gantry"] = {"run": (1.2, {  # the torch traces a seam while welding
     "arm": {"position": {"0.0": [0, 0, 0], "0.3": [0, -2, 0], "0.6": [0, 0, 0], "0.9": [0, -2, 0], "1.2": [0, 0, 0]}}})}
 MOB_BOUNDS["gantry"] = (4, 1)
 
+H2_TANK = ("b7bcc2", "dfe3e6", "8a8f95")
+O2_TANK = ("e4e7ec", "f6f7f9", "b9bec7")
+MOBS["electrolyzer"] = {  # 3x3x3: water cell behind the four glass blocks, gas tanks in the corners (12.12.2026)
+    "base": ([0, 0, 0], None, [
+        ([-24, 0, -8], [48, 16, 48], GUN, None),                                     # housing
+        ([-21, 4, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([-6, 4, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
+        ([11, 4, -9], [10, 7, 1], DARK, "socket_fuel"),                               # hydrogen port
+        ([-5, 4, 40], [10, 7, 1], DARK, "socket_oxygen"),                             # oxygen port at the back
+        ([-25, 3, 10], [1, 10, 12], GUN, "vents"),
+        ([24, 3, 10], [1, 10, 12], GUN, "vents"),
+        ([-5, 16, 10], [2, 14, 12], COPPER, None),                                   # anode
+        ([3, 16, 10], [2, 14, 12], CHROME, None),                                    # cathode
+        ([-0.5, 16, 9], [1, 15, 14], ("c9ced6", "e4e7ec", "9aa1ac"), None),          # membrane
+        ([-22, 16, -6], [12, 12, 12], GUN, "vents"),                                 # rectifier
+        ([-21, 28, -5], [10, 1, 10], DARK, None),
+        *_round("y", (-18.5, -1.5), 4, 29, 5, COPPER),                               # transformer coil
+        ([-13, 28, -2], [2, 10, 2], COPPER, None),                                   # busbar to the anode
+        ([-13, 36, -2], [2, 2, 14], COPPER, None),
+        ([-13, 36, 12], [8, 2, 2], COPPER, None),
+        *_round("y", (16, 0), 12, 16, 26, H2_TANK, "bands"),                         # hydrogen tanks
+        *_round("y", (16, 32), 12, 16, 26, H2_TANK, "bands"),
+        *_round("y", (-16, 32), 12, 16, 26, O2_TANK, "bands"),                       # oxygen tank
+        *_round("y", (16, 0), 8, 42, 2, STEEL),
+        *_round("y", (16, 32), 8, 42, 2, STEEL),
+        *_round("y", (-16, 32), 8, 42, 2, STEEL),
+        ([-8, 32, -8], [16, 4, 48], GUN, None),                                      # lid over the cell
+        ([-24, 32, 8], [48, 4, 16], GUN, None),
+        ([-7, 36, 9], [14, 3, 14], STEEL, None),                                     # cell head
+        *_pipe("y", (0, 16), 4, 39, 6),                                              # water inlet
+        ([-4, 45, 12], [8, 1, 8], DARK, "socket_water"),
+        *_pipe("x", (38, 16), 2, 7, 6),                                              # hydrogen off the cathode side
+        *_pipe("z", (12, 38), 2, 0, 32),
+        *_pipe("x", (38, 16), 2, -13, 6),                                            # oxygen off the anode side
+        *_pipe("z", (-12, 38), 2, 16, 16),
+        ([-8, 16, -8], [1, 16, 1], STEEL, None),                                     # glass frame posts
+        ([7, 16, -8], [1, 16, 1], STEEL, None),
+        ([-8, 16, 39], [1, 16, 1], STEEL, None),
+        ([7, 16, 39], [1, 16, 1], STEEL, None),
+        ([-24, 16, 8], [1, 16, 1], STEEL, None),
+        ([-24, 16, 23], [1, 16, 1], STEEL, None),
+        ([23, 16, 8], [1, 16, 1], STEEL, None),
+        ([23, 16, 23], [1, 16, 1], STEEL, None),
+        ([5, 32, -8.5], [2, 2, 1], WEIGHT, "led")]),                                 # running light
+    "water": ([0, 16, 0], "base", [
+        ([-7.5, 16, -7.5], [15, 15.5, 47], ("3a78c9", "7bb4ee", "2a5c9e"), "water"),
+        ([-23.5, 16, 8.5], [16, 15.5, 15], ("3a78c9", "7bb4ee", "2a5c9e"), "water"),
+        ([7.5, 16, 8.5], [16, 15.5, 15], ("3a78c9", "7bb4ee", "2a5c9e"), "water")]),
+    "bubbles": ([0, 16, 0], "water", [
+        ([x, y, z], [1, 1, 1], ("e8f4ff", "ffffff", "c7dcff"), "bubble")
+        for x, zs in ((-2.5, (11, 15, 19)), (1.5, (10.5, 13, 15.5, 18, 20.5))) for z in zs for y in (17, 21, 25)
+        if not (x < 0 and y == 21 and z == 15)]),
+}
+MACHINES += ("electrolyzer",)
+MOB_FOLDER["electrolyzer"] = "block"
+MOB_ANIMS["electrolyzer"] = {"run": (0.5, {  # the bubbles rise one 4 px step, then the stream repeats
+    "bubbles": {"position": {"0.0": [0, 0, 0], "0.5": [0, 4, 0]}}})}
+MOB_BOUNDS["electrolyzer"] = (4, 1.5)
+
 
 def oil():
     """Oil chain blocks, fluids and buckets (06.12.2026)."""
@@ -2112,7 +2172,8 @@ def oil():
     t = Tex().panel()  # generator top: exhaust
     t.rect(11, 11, 20, 20, EDGE).rect(12, 12, 19, 19, DEEP).rect(13, 13, 18, 18, "141518")
     t.save("block/generator_top")
-    for name, base, hi, lo in (("crude_oil", "1c1712", "3a2e22", "0e0b09"), ("hydrogen", "bfe9f5", "e6f8fd", "9fd3e6")):
+    for name, base, hi, lo in (("crude_oil", "1c1712", "3a2e22", "0e0b09"), ("hydrogen", "bfe9f5", "e6f8fd", "9fd3e6"),
+                               ("oxygen", "8fb8ff", "c7dcff", "6f98e6")):  # liquid oxygen is pale blue
         for kind, w, h in (("still", S, S), ("flow", 2 * S, 2 * S)):
             t = Tex(w, h, base)
             for y in range(h):
@@ -2127,7 +2188,7 @@ def oil():
         b.rect(5, 4, 26, 5, SEAM).rect(4, 5, 5, 9, SEAM).rect(26, 5, 27, 9, SEAM)
         b.rect(6, 8, 25, 9, EDGE).rect(8, 10, 23, 11, hi).rect(8, 12, 23, 13, base)
         b.rect(6, 10, 7, 25, HI).rect(24, 10, 25, 25, EDGE).rect(8, 14, 23, 25, FACE2).rect(8, 26, 23, 27, EDGE)
-        b.rect(10, 17, 21, 18, "4a3524" if name == "crude_oil" else BLUE)
+        b.rect(10, 17, 21, 18, {"crude_oil": "4a3524", "oxygen": "e4e7ec"}.get(name, BLUE))
         b.save(f"item/{name}_bucket")
 
 
@@ -2773,8 +2834,9 @@ def mobs():
                 glow(x0 + 3, y1 - 3, AMBER)
             elif detail and detail.startswith("socket_"):  # port marker: coloured ring around a dark socket
                 ring, mid = {"socket_energy": (RED, "ffe27a"), "socket_oil": ("4a3524", "141110"),
-                             "socket_fuel": (FUEL_LO, FUEL)}[detail]
-                for x0, y0, x1, y1 in (f["front"], f["back"]):  # the oil port of the refinery faces back
+                             "socket_fuel": (FUEL_LO, FUEL), "socket_oxygen": ("e4e7ec", "8fb8ff"),
+                             "socket_water": ("3a78c9", BLUE)}[detail]
+                for x0, y0, x1, y1 in (f["front"], f["back"]) if detail != "socket_water" else (f["top"],):
                     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
                     t.rect(cx - 5, cy - 5, cx + 5, cy + 5, EDGE).rect(cx - 4, cy - 4, cx + 4, cy + 4, ring)
                     t.rect(cx - 2, cy - 2, cx + 2, cy + 2, mid)
@@ -2805,6 +2867,18 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             glow(x, y, "fff2a8" if (y - y0) > (y1 - y0) * 0.6 else "ffb347" if (x + y) % 2 else "ff7a2a")
+            elif detail == "water":  # see-through water (the electrolyzer renders translucent), a bright rippled surface
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            c = hi if fn == "top" and (x * 3 + y * 5) % 11 < 3 else base
+                            t.px(x, y, c + ("b4" if fn == "top" else "78"))
+                    if fn not in ("top", "bottom"):
+                        t.rect(x0, y0, x1, y0 + 1, hi + "d0")
+            elif detail == "bubble":
+                for x0, y0, x1, y1 in f.values():
+                    t.rect(x0, y0, x1, y1, base + "c8")
+                    t.px(x0, y0, "ffffff")
             elif detail == "led":  # warning light: every face glowing
                 for x0, y0, x1, y1 in f.values():
                     for y in range(y0, y1 + 1):

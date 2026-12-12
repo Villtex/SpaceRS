@@ -74,7 +74,8 @@ public final class ServerTests {
 
     /**
      * One electrolyzer per facing, each fed by a battery through two cables into its energy port: all four form, take
-     * water through the water port and give hydrogen at the fuel port.
+     * water through the water port and give hydrogen at the fuel port, oxygen at the oxygen port and into an empty
+     * oxygen bottle in the screen's slot.
      */
     private static void electrolyzer(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -106,6 +107,11 @@ public final class ServerTests {
                         var battery = level.getCapability(Capabilities.Energy.BLOCK, Multiblock.cell(controllers[i], f, -3, 0, 0), Direction.UP);
                         var water = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], f, 1, 2, 1), null);
                         helper.assertTrue(battery != null && water != null, "battery and water port facing " + f);
+                        if (i == 0 && level.getBlockEntity(controllers[i]) instanceof ElectrolyzerBlockEntity e) {
+                            ItemStack empty = new ItemStack(Content.OXYGEN_TANK.get());
+                            empty.set(Content.OXYGEN.get(), 0);
+                            e.bottle.setItem(0, empty);
+                        }
                         try (var tx = Transaction.openRoot()) {
                             for (int k = 0; k < 50; k++) battery.insert(200, tx);
                             helper.assertTrue(water.insert(FluidResource.of(Fluids.WATER), 1000, tx) == 1000, "water in facing " + f);
@@ -117,7 +123,11 @@ public final class ServerTests {
                     for (int i = 0; i < 4; i++) {
                         var fuel = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], facings[i], 2, 0, 0), null);
                         helper.assertTrue(fuel != null && fuel.getAmountAsLong(0) >= 20, "hydrogen facing " + facings[i]);
+                        var oxygen = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], facings[i], 1, 0, 2), null);
+                        helper.assertTrue(oxygen != null && (i == 0 || oxygen.getAmountAsLong(0) >= 10), "oxygen facing " + facings[i]);
                     }
+                    helper.assertTrue(level.getBlockEntity(controllers[0]) instanceof ElectrolyzerBlockEntity e
+                            && e.bottle.getItem(0).getOrDefault(Content.OXYGEN.get(), 0) >= 10, "bottle filled");
                 })
                 .thenSucceed();
     }

@@ -28,7 +28,7 @@ import de.spacers.oil.RigBlock;
 import de.spacers.oil.RigBlockEntity;
 import de.spacers.power.CableBlock;
 import de.spacers.power.CasingBlock;
-import de.spacers.power.ElectrolyzerBlock;
+import de.spacers.power.ElectrolyzerMenu;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import de.spacers.power.PortBlock;
 import de.spacers.power.SolarPanelBlock;
@@ -389,10 +389,12 @@ public final class Content {
     public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", p -> new SolarPanelBlock(p, 1), () -> metal().noOcclusion());
     public static final DeferredBlock<SolarPanelBlock> ADVANCED_SOLAR_PANEL = BLOCKS.registerBlock("advanced_solar_panel", p -> new SolarPanelBlock(p, 2), () -> metal().noOcclusion());
     public static final DeferredBlock<CasingBlock> MACHINE_CASING = BLOCKS.registerBlock("machine_casing", CasingBlock::new, Content::metal);
-    public static final DeferredBlock<ElectrolyzerBlock> ELECTROLYZER = BLOCKS.registerBlock("electrolyzer", ElectrolyzerBlock::new, Content::metal);
+    public static final DeferredBlock<RigBlock> ELECTROLYZER = BLOCKS.registerBlock("electrolyzer",
+            p -> new RigBlock(p, ElectrolyzerBlockEntity::new, ElectrolyzerBlockEntity.SHAPE), Content::metal);
     public static final DeferredBlock<PortBlock> ENERGY_PORT = BLOCKS.registerBlock("energy_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> WATER_PORT = BLOCKS.registerBlock("water_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> FUEL_PORT = BLOCKS.registerBlock("fuel_port", PortBlock::new, Content::metal);
+    public static final DeferredBlock<PortBlock> OXYGEN_PORT = BLOCKS.registerBlock("oxygen_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", BatteryBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
@@ -436,6 +438,17 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.ICE));
     public static final DeferredItem<BucketItem> HYDROGEN_BUCKET = ITEMS.registerItem("hydrogen_bucket",
             p -> new BucketItem(HYDROGEN.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+    /** Liquid oxygen, the electrolyzer's second product (Teil 17f); fills bottles and suits in its screen. */
+    public static final DeferredHolder<FluidType, FluidType> OXYGEN_TYPE = FLUID_TYPES.register("oxygen",
+            () -> new FluidType(FluidType.Properties.create().density(1140).viscosity(200).temperature(90).isWaterLike(true)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LIQUID_OXYGEN = FLUIDS.register("oxygen", () -> new BaseFlowingFluid.Source(oxygenProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_OXYGEN = FLUIDS.register("flowing_oxygen", () -> new BaseFlowingFluid.Flowing(oxygenProperties()));
+    public static final DeferredBlock<LiquidBlock> OXYGEN_BLOCK = BLOCKS.registerBlock("oxygen", p -> new LiquidBlock(LIQUID_OXYGEN.get(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_LIGHT_BLUE));
+    public static final DeferredItem<BucketItem> OXYGEN_BUCKET = ITEMS.registerItem("oxygen_bucket",
+            p -> new BucketItem(LIQUID_OXYGEN.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_OXYGEN = COMPONENTS.registerComponentType("stored_oxygen",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_OIL = COMPONENTS.registerComponentType("stored_oil",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_HYDROGEN = COMPONENTS.registerComponentType("stored_hydrogen",
@@ -469,6 +482,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ENERGY_PORT);
         ITEMS.registerSimpleBlockItem(WATER_PORT);
         ITEMS.registerSimpleBlockItem(FUEL_PORT);
+        ITEMS.registerSimpleBlockItem(OXYGEN_PORT);
         ITEMS.registerSimpleBlockItem(OIL_PORT);
         ITEMS.registerSimpleBlockItem(OIL_SAND);
         ITEMS.registerSimpleBlockItem(OIL_SOAKED_DIRT);
@@ -543,6 +557,8 @@ public final class Content {
             () -> new BlockEntityType<>(CockpitBlock.Entity::new, COCKPIT.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<NavMenu>> NAV_MENU = MENUS.register("nav_computer",
             () -> new MenuType<>(NavMenu::new, FeatureFlags.VANILLA_SET));
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectrolyzerMenu>> ELECTROLYZER_MENU = MENUS.register("electrolyzer",
+            () -> new MenuType<>(ElectrolyzerMenu::new, FeatureFlags.VANILLA_SET));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.ship.GantryBlockEntity>> GANTRY_BE = BLOCK_ENTITIES.register("gantry",
             () -> new BlockEntityType<>(de.spacers.ship.GantryBlockEntity::new, GANTRY.get()));
@@ -744,6 +760,10 @@ public final class Content {
         // thick: spreads slowly and not far, like lava in the Overworld
         return new BaseFlowingFluid.Properties(CRUDE_OIL_TYPE, CRUDE_OIL, FLOWING_CRUDE_OIL).block(CRUDE_OIL_BLOCK).bucket(CRUDE_OIL_BUCKET)
                 .tickRate(30).slopeFindDistance(2).levelDecreasePerBlock(2);
+    }
+
+    private static BaseFlowingFluid.Properties oxygenProperties() {
+        return new BaseFlowingFluid.Properties(OXYGEN_TYPE, LIQUID_OXYGEN, FLOWING_OXYGEN).block(OXYGEN_BLOCK).bucket(OXYGEN_BUCKET);
     }
 
     private static BaseFlowingFluid.Properties hydrogenProperties() {

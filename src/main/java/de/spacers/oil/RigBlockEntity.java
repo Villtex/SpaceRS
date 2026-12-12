@@ -46,10 +46,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
  * its GeckoLib animation ("run" while {@code LIT}).
  */
 public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEntity {
-    static final int CAPACITY = 8_000;
+    protected static final int CAPACITY = 8_000;
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 
-    final SimpleEnergyHandler energy = new SimpleEnergyHandler(20_000, 200, 0) {
+    protected final SimpleEnergyHandler energy = new SimpleEnergyHandler(20_000, 200, 0) {
         @Override
         protected void onEnergyChanged(int previous) {
             setChanged();
@@ -58,11 +58,11 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     final FluidStacksResourceHandler oil = tank(Content.CRUDE_OIL.get());
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    RigBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+    protected RigBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
 
-    FluidStacksResourceHandler tank(Fluid fluid) {
+    protected FluidStacksResourceHandler tank(Fluid fluid) {
         return new FluidStacksResourceHandler(1, CAPACITY) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
@@ -76,16 +76,16 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         };
     }
 
-    static int amount(FluidStacksResourceHandler tank) {
+    protected static int amount(FluidStacksResourceHandler tank) {
         return (int) tank.getAmountAsLong(0);
     }
 
-    static void set(FluidStacksResourceHandler tank, Fluid fluid, int amount) {
+    protected static void set(FluidStacksResourceHandler tank, Fluid fluid, int amount) {
         tank.set(0, amount == 0 ? FluidResource.EMPTY : FluidResource.of(fluid), amount);
     }
 
     /** Takes {@code cost} FE if there is that much. */
-    boolean use(int cost) {
+    protected boolean use(int cost) {
         int e = (int) energy.getAmountAsLong();
         if (e < cost) return false;
         energy.set(e - cost);
@@ -93,7 +93,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     }
 
     /** One tick of work of the formed machine; whether it ran. */
-    abstract boolean work(ServerLevel level);
+    protected abstract boolean work(ServerLevel level);
 
     /** What the formed machine holds, for its controller's overlay. */
     Component status() {
@@ -106,15 +106,15 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     }
 
     /** Used with an empty hand on the formed controller: shows what it holds. */
-    void open(ServerPlayer player) {
+    protected void open(ServerPlayer player) {
         player.sendOverlayMessage(status());
     }
 
     /** The layout letters of the ports. */
-    abstract String ports();
+    protected abstract String ports();
 
     /** Its working sound, played again each time it ends (after {@link #soundTicks}) while the machine runs. */
-    abstract SoundEvent sound();
+    protected abstract SoundEvent sound();
 
     int soundTicks() {
         return 40;

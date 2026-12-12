@@ -3,16 +3,29 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
-import net.minecraft.sounds.SoundSource;
-import java.util.List;
-
+import de.spacers.life.SpaceSuitItem;
+import de.spacers.oil.RigBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
@@ -20,23 +33,24 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /**
- * The electrolyzer: a 3×3×3 multiblock (like the big machines of SQ-Nuclear) that splits water into hydrogen (fuel of
- * the titanium engines; kerosene comes from the refinery) with
- * power. Checks its structure every second; works only while complete. Ports reach it through {@link #at}.
- * {@link #RATE} mB water → as much hydrogen each tick for {@link #COST} FE a mB: two solar panels in full sun run it, a full
- * ship tank (16 buckets) takes ≈ 13 minutes.
+ * The electrolyzer: a 3×3×3 multiblock drawn as one GeckoLib machine ({@link de.spacers.oil.RigBlock}) that splits water
+ * into hydrogen (fuel of the titanium engines) and oxygen with power: each tick {@link #RATE} mB water and {@link #COST}
+ * FE give as much hydrogen and half as much liquid oxygen. Oxygen leaves at its own port or fills the bottle or suit
+ * in its screen's slot ({@link ElectrolyzerMenu}), {@link #FILL} seconds a tick (1 mB = 1 s of air). Two solar panels
+ * in full sun run it; a full ship tank (16 buckets of hydrogen) takes ≈ 13 minutes.
  */
-public class ElectrolyzerBlockEntity extends BlockEntity {
-    static final int RATE = 1, COST = 40, CAPACITY = 8_000;
+public class ElectrolyzerBlockEntity extends RigBlockEntity {
+    static final int RATE = 1, COST = 40, OXYGEN_CAPACITY = 4_000, FILL = 5;
+    /** Why it stands still, as {@link ElectrolyzerMenu} shows it. */
+    static final int RUNNING = 0, NO_WATER = 1, NO_POWER = 2, HYDROGEN_FULL = 3, OXYGEN_FULL = 4;
 
-    /** @ controller, C casing, G glass, E energy port, W water port, F fuel port (hydrogen out). */
+    /** @ controller, C casing, G glass, E energy port, W water port, F fuel port (hydrogen out), X oxygen port. */
     public static final Multiblock SHAPE = new Multiblock(new String[][]{
-            {"E@F", "CCC", "CCC"},
+            {"E@F", "CCC", "CXC"},
             {"CGC", "G G", "CGC"},
             {"CCC", "CWC", "CCC"},
     }, c -> switch (c) {
@@ -46,34 +60,68 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         case 'E' -> Content.ENERGY_PORT.get();
         case 'W' -> Content.WATER_PORT.get();
         case 'F' -> Content.FUEL_PORT.get();
+        case 'X' -> Content.OXYGEN_PORT.get();
         default -> null;
+    }, new String[][]{ // hidden casings: collision height in 2 px (tools/casing_heights.py)
+            {"888", "888", "888"},
+            {"688", "888", "888"},
+            {"025", "242", "525"},
     });
 
-    final SimpleEnergyHandler energy = new SimpleEnergyHandler(20_000, 200, 0) {
+    final FluidStacksResourceHandler water = tank(Fluids.WATER);
+    final FluidStacksResourceHandler hydrogen = tank(Content.HYDROGEN.get());
+    final FluidStacksResourceHandler oxygen = new FluidStacksResourceHandler(1, OXYGEN_CAPACITY) {
         @Override
-        protected void onEnergyChanged(int previous) {
+        public boolean isValid(int index, FluidResource resource) {
+            return resource.getFluid() == Content.LIQUID_OXYGEN.get();
+        }
+
+        @Override
+        protected void onContentsChanged(int index, FluidStack previous) {
             setChanged();
         }
     };
-    final FluidStacksResourceHandler water = tank(true);
-    final FluidStacksResourceHandler hydrogen = tank(false);
+    /** The bottle or suit being filled with oxygen. */
+    public final SimpleContainer bottle = new SimpleContainer(1) {
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return stack.has(Content.OXYGEN.get());
+        }
+
+        @Override
+        public void setChanged() {
+            ElectrolyzerBlockEntity.this.setChanged();
+        }
+    };
+    /** Half a mB of oxygen not yet in the tank. */
+    private boolean half;
+    /** Water level as the client last saw it (16ths of the tank), for the water in the glass. */
+    private int shownWater = -1;
+
+    /** What the screen shows: energy, water, hydrogen, oxygen, state. */
+    final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int i) {
+            return switch (i) {
+                case 0 -> (int) energy.getAmountAsLong();
+                case 1 -> amount(water);
+                case 2 -> amount(hydrogen);
+                case 3 -> amount(oxygen);
+                default -> state();
+            };
+        }
+
+        @Override
+        public void set(int i, int value) {}
+
+        @Override
+        public int getCount() {
+            return ElectrolyzerMenu.DATA;
+        }
+    };
 
     public ElectrolyzerBlockEntity(BlockPos pos, BlockState state) {
         super(Content.ELECTROLYZER_BE.get(), pos, state);
-    }
-
-    private FluidStacksResourceHandler tank(boolean isWater) {
-        return new FluidStacksResourceHandler(1, CAPACITY) {
-            @Override
-            public boolean isValid(int index, FluidResource resource) {
-                return resource.is(isWater ? Fluids.WATER.getFluidType() : Content.HYDROGEN_TYPE.get());
-            }
-
-            @Override
-            protected void onContentsChanged(int index, FluidStack previous) {
-                setChanged();
-            }
-        };
     }
 
     /** The complete electrolyzer whose {@code port} (a layout letter) is at {@code pos}, or null. */
@@ -82,7 +130,7 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
         return c != null && level.getBlockEntity(c) instanceof ElectrolyzerBlockEntity be ? be : null;
     }
 
-    /** Ports: energy in, water in, hydrogen out, through whichever machine they belong to. */
+    /** Ports: energy and water in, hydrogen and oxygen out, through whichever machine they belong to. */
     public static void registerPorts(RegisterCapabilitiesEvent e) {
         e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> {
             ElectrolyzerBlockEntity m = at(level, pos, 'E');
@@ -96,72 +144,117 @@ public class ElectrolyzerBlockEntity extends BlockEntity {
             ElectrolyzerBlockEntity m = at(level, pos, 'F');
             return m == null ? null : m.hydrogen;
         }, Content.FUEL_PORT.get());
+        e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
+            ElectrolyzerBlockEntity m = at(level, pos, 'X');
+            return m == null ? null : m.oxygen;
+        }, Content.OXYGEN_PORT.get());
     }
 
-    static void tick(Level level, BlockPos pos, BlockState state, ElectrolyzerBlockEntity be) {
-        state = SHAPE.update(level, pos, state, "EWF");
-        if (level.getGameTime() % 20 == 0) be.payload(false).send((ServerLevel) level);
-        if (!state.getValue(ElectrolyzerBlock.FORMED) || be.waiting() != null) return;
-        int w = (int) be.water.getAmountAsLong(0), f = (int) be.hydrogen.getAmountAsLong(0);
-        int e = (int) be.energy.getAmountAsLong();
-        be.energy.set(e - RATE * COST);
-        be.water.set(0, w == RATE ? FluidResource.EMPTY : FluidResource.of(Fluids.WATER), w - RATE);
-        be.hydrogen.set(0, FluidResource.of(Content.HYDROGEN.get()), f + RATE);
-        if (level.getGameTime() % 40 == 0) level.playSound(null, pos, Content.ELECTROLYZER_SOUND.get(), SoundSource.BLOCKS, 0.6f, 1);
+    /** {@link #RUNNING} or why the machine stands still. */
+    int state() {
+        if (amount(water) < RATE) return NO_WATER;
+        if (amount(hydrogen) + RATE > CAPACITY) return HYDROGEN_FULL;
+        if (amount(oxygen) + RATE > OXYGEN_CAPACITY) return OXYGEN_FULL;
+        if (energy.getAmountAsLong() < RATE * COST) return NO_POWER;
+        return RUNNING;
     }
 
-    /** Why the formed machine stands still (a translation key), or null while it runs. */
-    @Nullable String waiting() {
-        if (water.getAmountAsLong(0) < RATE) return "gui.spacers.machine.no_water";
-        if (hydrogen.getAmountAsLong(0) + RATE > CAPACITY) return "gui.spacers.machine.full";
-        if (energy.getAmountAsLong() < RATE * COST) return "gui.spacers.machine.no_power";
-        return null;
+    @Override
+    protected boolean work(ServerLevel level) {
+        fillBottle();
+        int w = amount(water);
+        if (w * 16 / CAPACITY != shownWater) { // the client draws the water in the glass
+            shownWater = w * 16 / CAPACITY;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+        if (state() != RUNNING || !use(RATE * COST)) return false;
+        set(water, Fluids.WATER, w - RATE);
+        set(hydrogen, Content.HYDROGEN.get(), amount(hydrogen) + RATE);
+        half = !half;
+        if (!half) set(oxygen, Content.LIQUID_OXYGEN.get(), amount(oxygen) + RATE);
+        return true;
     }
 
-    /** Its screen: power, water, hydrogen and what it is doing. */
-    MachinePayload payload(boolean open) {
-        int missing = getBlockState().getValue(ElectrolyzerBlock.FORMED) ? 0 : SHAPE.missing(level, worldPosition, getBlockState().getValue(ElectrolyzerBlock.FACING));
-        String w = waiting();
-        return new MachinePayload(worldPosition, List.of(
-                new MachinePayload.Bar("gui.spacers.machine.energy", (int) energy.getAmountAsLong(), (int) energy.getCapacityAsLong(), MachinePayload.ENERGY),
-                new MachinePayload.Bar("gui.spacers.machine.water", (int) water.getAmountAsLong(0), CAPACITY, MachinePayload.WATER),
-                new MachinePayload.Bar("gui.spacers.machine.hydrogen", (int) hydrogen.getAmountAsLong(0), CAPACITY, MachinePayload.HYDROGEN)),
-                missing > 0 ? "block.spacers.electrolyzer.incomplete" : w != null ? w : "gui.spacers.machine.running", missing, open);
+    /** Oxygen from the tank into the bottle or suit in the slot. */
+    private void fillBottle() {
+        ItemStack s = bottle.getItem(0);
+        int have = s.getOrDefault(Content.OXYGEN.get(), SpaceSuitItem.CAPACITY);
+        int n = Math.min(FILL, Math.min(SpaceSuitItem.CAPACITY - have, amount(oxygen)));
+        if (n <= 0) return;
+        s.set(Content.OXYGEN.get(), have + n);
+        set(oxygen, Content.LIQUID_OXYGEN.get(), amount(oxygen) - n);
+    }
+
+    @Override
+    protected String ports() {
+        return "EWFX";
+    }
+
+    @Override
+    protected SoundEvent sound() {
+        return Content.ELECTROLYZER_SOUND.get();
+    }
+
+    @Override
+    protected void open(ServerPlayer player) {
+        player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ElectrolyzerMenu(id, inv, bottle, data,
+                ContainerLevelAccess.create(level, worldPosition)), Component.translatable("block.spacers.electrolyzer")));
+    }
+
+    /** The water level in the glass, 0–1, as the client knows it. */
+    public float waterLevel() {
+        return amount(water) / (float) CAPACITY;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) Containers.dropContents(level, pos, bottle);
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        energy.deserialize(in.childOrEmpty("energy"));
         water.deserialize(in.childOrEmpty("water"));
         // saves from before 06.12.2026 call the tank "fuel"
         in.child("hydrogen").or(() -> in.child("fuel")).ifPresent(hydrogen::deserialize);
-    }
-
-    /** Broken, the controller keeps power, water and hydrogen in the dropped item (loot copy_components). */
-    @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder b) {
-        super.collectImplicitComponents(b);
-        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
-        if (water.getAmountAsLong(0) > 0) b.set(Content.STORED_WATER.get(), (int) water.getAmountAsLong(0));
-        if (hydrogen.getAmountAsLong(0) > 0) b.set(Content.STORED_HYDROGEN.get(), (int) hydrogen.getAmountAsLong(0));
-    }
-
-    @Override
-    protected void applyImplicitComponents(DataComponentGetter in) {
-        super.applyImplicitComponents(in);
-        energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
-        int w = in.getOrDefault(Content.STORED_WATER.get(), 0);
-        int f = in.getOrDefault(Content.STORED_HYDROGEN.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0)); // or an older item
-        if (w > 0) water.set(0, FluidResource.of(Fluids.WATER), w);
-        if (f > 0) hydrogen.set(0, FluidResource.of(Content.HYDROGEN.get()), f);
+        oxygen.deserialize(in.childOrEmpty("oxygen"));
+        bottle.setItem(0, in.read("bottle", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        energy.serialize(out.child("energy"));
         water.serialize(out.child("water"));
         hydrogen.serialize(out.child("hydrogen"));
+        oxygen.serialize(out.child("oxygen"));
+        out.store("bottle", ItemStack.OPTIONAL_CODEC, bottle.getItem(0));
+    }
+
+    /** Broken, the controller keeps power, water, hydrogen and oxygen in the dropped item (loot copy_components). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder b) {
+        super.collectImplicitComponents(b);
+        if (amount(water) > 0) b.set(Content.STORED_WATER.get(), amount(water));
+        if (amount(hydrogen) > 0) b.set(Content.STORED_HYDROGEN.get(), amount(hydrogen));
+        if (amount(oxygen) > 0) b.set(Content.STORED_OXYGEN.get(), amount(oxygen));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter in) {
+        super.applyImplicitComponents(in);
+        set(water, Fluids.WATER, in.getOrDefault(Content.STORED_WATER.get(), 0));
+        set(hydrogen, Content.HYDROGEN.get(), in.getOrDefault(Content.STORED_HYDROGEN.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0))); // or an older item
+        set(oxygen, Content.LIQUID_OXYGEN.get(), in.getOrDefault(Content.STORED_OXYGEN.get(), 0));
     }
 }

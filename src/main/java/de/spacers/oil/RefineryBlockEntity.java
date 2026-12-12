@@ -92,17 +92,17 @@ public class RefineryBlockEntity extends RigBlockEntity {
     }
 
     @Override
-    String ports() {
+    protected String ports() {
         return "EFO";
     }
 
     @Override
-    SoundEvent sound() {
+    protected SoundEvent sound() {
         return Content.REFINERY_SOUND.get();
     }
 
     @Override
-    boolean work(ServerLevel level) {
+    protected boolean work(ServerLevel level) {
         int o = amount(oil), f = amount(fuel);
         if (o < OIL || f + 1 > CAPACITY || !use(COST)) return false;
         set(oil, Content.CRUDE_OIL.get(), o - OIL);

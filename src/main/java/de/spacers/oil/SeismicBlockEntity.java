@@ -52,17 +52,17 @@ public class SeismicBlockEntity extends RigBlockEntity {
     }
 
     @Override
-    String ports() {
+    protected String ports() {
         return "E";
     }
 
     @Override
-    SoundEvent sound() {
+    protected SoundEvent sound() {
         return Content.SEISMIC_STATION_SOUND.get();
     }
 
     @Override
-    boolean work(ServerLevel level) {
+    protected boolean work(ServerLevel level) {
         if (!use(COST)) return false;
         int cx = (worldPosition.getX() >> 4) + next % SIDE - RADIUS, cz = (worldPosition.getZ() >> 4) + next / SIDE - RADIUS;
         // shortcut: only chunks already loaded (a player stands at the station, so nearly all are)
@@ -111,7 +111,7 @@ public class SeismicBlockEntity extends RigBlockEntity {
     }
 
     @Override
-    void open(ServerPlayer player) {
+    protected void open(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, payload(true));
     }
 }

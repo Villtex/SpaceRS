@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * What the multiblock controller at {@code pos} shows in its screen (electrolyzer, heat shield): bars and a status line
+ * What the multiblock controller at {@code pos} shows in its screen (heat shield): bars and a status line
  * (translation key with one number); opens the screen ({@code open}) or updates it if open.
  */
 public record MachinePayload(BlockPos pos, List<Bar> bars, String status, int arg, boolean open) implements CustomPacketPayload {
@@ -34,7 +34,7 @@ public record MachinePayload(BlockPos pos, List<Bar> bars, String status, int ar
                 ByteBufCodecs.INT, Bar::color, Bar::new);
     }
 
-    public static final int ENERGY = 0xFFE05A5A, WATER = 0xFF4A8FE0, HYDROGEN = 0xFF7BD4FF;
+    public static final int ENERGY = 0xFFE05A5A;
 
     /** Keeps open screens of players near the controller up to date (once a second). */
     public void send(ServerLevel level) {
