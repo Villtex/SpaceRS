@@ -300,7 +300,7 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   selbst: Licht ≤ 7 und kein Blocklicht (Dämmerung bis Morgen und Höhlen, nie Mittag). Entschieden vom Umsetzer, siehe
   `docs/ENTWURF.md`, Abschnitt 12. Mond und Mars haben dieselbe Zeitleiste und dasselbe Licht 0; falls dort einmal
   Oberflächen-Monster hinzukommen, gilt dasselbe Problem.
-- Dichte (17n): Gruppen 1–2 und höchstens 8 Springer/Roller in 48 Blöcken; die Wirkung in der Nacht mit Spieler noch nicht gemessen. Nicht geprüft: Pfeile am geschlossenen Roller
+- Dichte (17n): Gruppen 1–2 und höchstens 3 Springer/Roller in 48 Blöcken. Gemessen (Testclient, Phobos, 3000 Ticks Nacht, 128 Blöcke): vorher 71 (61 + 10), mit Grenze 8 weiter 71 (48 + 23), mit Grenze 3 nur 42 (29 + 13), also −40 % statt −67 %. Für ein Drittel (≈ 24) Grenze 2 oder Gruppen 1 probieren; Nutzer fragen. Nicht geprüft: Pfeile am geschlossenen Roller
   (Prall, halber Nahkampfschaden), Geräusche (kein Audiogerät, Vanilla-Klänge als Platzhalter), mehrere Spieler.
 - Testhinweis: Spieler im Vakuum ohne Anzug stirbt schnell; für Kampftests `effect give <Spieler> minecraft:resistance
   infinite 4 true` und `regeneration infinite 5 true`.

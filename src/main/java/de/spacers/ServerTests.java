@@ -269,17 +269,17 @@ public final class ServerTests {
         helper.succeed();
     }
 
-    /** Eight hoppers and rollers together crowd their surroundings, seven do not. */
+    /** CROWD_MAX hoppers and rollers together crowd their surroundings, one less does not. */
     private static void phobosCrowd(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         var mobs = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < de.spacers.mob.PhobosMob.CROWD_MAX; i++) {
             net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type = i % 2 == 0 ? Content.DUST_HOPPER.get() : Content.BOULDER_ROLLER.get();
-            mobs.add(helper.spawnWithNoFreeWill(type, 1 + i % 4, 1, 1 + i / 4));
+            mobs.add(helper.spawnWithNoFreeWill(type, 1 + i, 1, 1));
         }
-        helper.assertTrue(de.spacers.mob.PhobosMob.crowded(helper.getLevel(), pos), "8 mobs crowd");
+        helper.assertTrue(de.spacers.mob.PhobosMob.crowded(helper.getLevel(), pos), "CROWD_MAX mobs crowd");
         mobs.get(0).discard();
-        helper.assertTrue(!de.spacers.mob.PhobosMob.crowded(helper.getLevel(), pos), "7 mobs do not");
+        helper.assertTrue(!de.spacers.mob.PhobosMob.crowded(helper.getLevel(), pos), "one less does not");
         helper.succeed();
     }
 

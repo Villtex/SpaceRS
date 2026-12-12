@@ -88,7 +88,7 @@ public final class PhobosMob {
         return (dark || DungeonMob.rareByDay(type, level, pos, random)) && level.getBlockState(pos.below()).isSolid() && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
-    static final int CROWD_RANGE = 48, CROWD_MAX = 8;
+    public static final int CROWD_RANGE = 48, CROWD_MAX = 3;
 
     /** True when {@link #CROWD_MAX} or more hoppers and rollers already live within {@link #CROWD_RANGE} blocks (the night fills the whole mob cap otherwise). */
     public static boolean crowded(LevelAccessor level, BlockPos pos) {
