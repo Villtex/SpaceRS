@@ -9,6 +9,7 @@ import org.joml.Quaterniond;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.ship.Pose;
+import de.spacers.ship.RidePayload;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import de.spacers.ship.ShipsPayload;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** The ships of the client's level as last sent by the server, with the poses of the last two ticks for smooth drawing. */
@@ -28,6 +30,11 @@ public final class ClientShips {
     static final class Entry {
         Ship ship;
         Pose prev, cur;
+        /**
+         * Numbers of the payloads {@link #prev} and {@link #cur} came in, about one a tick while the ship moves: the client
+         * may skip ticks (loading a level), which is no jump.
+         */
+        long prevTick, curTick;
         boolean dirty = true;
         ShipRenderer.Mesh mesh = ShipRenderer.Mesh.EMPTY;
         /** Pose between the last two client ticks. */
@@ -39,11 +46,14 @@ public final class ClientShips {
 
     static final Map<Integer, Entry> SHIPS = new HashMap<>();
     private static ClientLevel level;
+    /** Number of the newest poses received, and the one the server was last told ({@code RidePayload}). */
+    private static long received, told = Long.MIN_VALUE;
 
     private ClientShips() {}
 
     static void receive(ShipsPayload payload, IPayloadContext context) {
         checkLevel();
+        received = payload.stamp();
         Map<Integer, Entry> old = new HashMap<>(SHIPS);
         SHIPS.clear();
         for (Ship ship : payload.ships()) {
@@ -51,12 +61,17 @@ public final class ClientShips {
             if (e == null) {
                 e = new Entry();
                 e.prev = e.cur = ship.pose();
+                e.prevTick = e.curTick = received;
             } else if (!e.ship.min().equals(ship.min()) || !e.ship.max().equals(ship.max())) {
                 e.dirty = true;
             }
             e.ship = ship;
             SHIPS.put(ship.plot(), e);
         }
+        // a new ship collides at once: a player put on it (dimension change, login) must not fall into it before the tick
+        List<Ship> now = new ArrayList<>(SHIPS.size());
+        for (Entry e : SHIPS.values()) now.add(e.ship.withPose(e.cur));
+        Shipyard.clientShips = List.copyOf(now);
     }
 
     /**
@@ -69,11 +84,30 @@ public final class ClientShips {
         for (Entry e : SHIPS.values()) {
             e.prev = e.cur;
             e.cur = e.ship.pose();
+            e.prevTick = e.curTick;
+            e.curTick = received;
             now.add(e.ship.withPose(e.cur));
             carry(Minecraft.getInstance().level, e);
         }
         Shipyard.clientShips = List.copyOf(now);
+        // the player's next move packets are made in these poses
+        if (told != received && Minecraft.getInstance().getConnection() != null) {
+            told = received;
+            ClientPacketDistributor.sendToServer(new RidePayload(received));
+        }
         animate(Minecraft.getInstance());
+    }
+
+    /**
+     * Takes a position from the server ({@code apply}): it is on the ships as last received, while this tick's poses may
+     * still be older (they move on after the tick, and carry everything along once more). So the entity goes to the
+     * newest poses, takes the position there (vanilla shifts an interpolation target along with the entity) and comes
+     * back with it: a spot on a ship on the server is the same spot here.
+     */
+    public static void fromServer(Entity entity, Runnable apply) {
+        for (Entry e : SHIPS.values()) if (!e.cur.equals(e.ship.pose())) e.ship.carry(entity, e.cur, e.ship.pose());
+        apply.run();
+        for (Entry e : SHIPS.values()) if (!e.cur.equals(e.ship.pose())) e.ship.carry(entity, e.ship.pose(), e.cur);
     }
 
     /**
@@ -82,7 +116,7 @@ public final class ClientShips {
      * ({@code Ship.isJump}) are left to the server, which teleports the player.
      */
     private static void carry(@Nullable ClientLevel level, Entry e) {
-        if (level == null || e.prev.equals(e.cur) || e.ship.isJump(e.prev, e.cur)) return;
+        if (level == null || e.prev.equals(e.cur) || e.ship.isJump(e.prev, e.cur, Math.max(1, e.curTick - e.prevTick))) return;
         for (Entity entity : level.getEntities((Entity) null, e.ship.rideArea(e.prev), entity -> !entity.isPassenger()))
             e.ship.carry(entity, e.prev, e.cur);
     }
@@ -104,6 +138,7 @@ public final class ClientShips {
         if (level == Minecraft.getInstance().level) return;
         SHIPS.clear();
         Shipyard.clientShips = List.of();
+        told = Long.MIN_VALUE;
         level = Minecraft.getInstance().level;
     }
 
@@ -114,6 +149,10 @@ public final class ClientShips {
             if (sectionX >= (s.min().getX() >> 4) - 1 && sectionX <= (s.max().getX() >> 4) + 1
                     && sectionZ >= (s.min().getZ() >> 4) - 1 && sectionZ <= (s.max().getZ() >> 4) + 1) e.dirty = true;
         }
+    }
+
+    public static boolean onShip(Vec3 world) {
+        return riding(world) != null;
     }
 
     /** The ship carrying a point of the world (an entity's feet) this tick, if any. */

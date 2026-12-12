@@ -122,7 +122,11 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         if (!carries(yard)) return;
         Quaterniond turn = turn(from, to);
         float yaw = Pose.yawChange(turn, e.getYRot());
+        Vec3 was = e.position();
         e.setPos(toWorld(to, yard));
+        // vanilla shifts interpolation targets along only at the entity's next tick, and forgets that when a new
+        // position comes in before: shift them now (clients)
+        if (e.isInterpolating()) e.getInterpolation().applyPredictedMovement(e.position().subtract(was));
         e.setYRot(e.getYRot() + yaw);
         e.setYHeadRot(e.getYHeadRot() + yaw);
         if (e instanceof LivingEntity living) living.yBodyRot += yaw;
@@ -145,11 +149,11 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
     /**
      * A pose change too big for flight (commands {@code move}, {@code rotate}): the server teleports players along
      * instead of their clients moving them, which the movement check would refuse. Allows a few ticks at the ship's own
-     * speed, since the client can get two or three poses at once.
+     * speed per tick between the poses, since the client can get two or three poses at once.
      */
-    public boolean isJump(Pose from, Pose to) {
-        double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z(), reach = 2 + 3 * drift.length();
-        return dx * dx + dy * dy + dz * dz > reach * reach || Pose.angle(from.rot(), to.rot()) > 10 + 3 * spin.length();
+    public boolean isJump(Pose from, Pose to, long ticks) {
+        double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z(), reach = 2 + 3 * ticks * drift.length();
+        return dx * dx + dy * dy + dz * dz > reach * reach || Pose.angle(from.rot(), to.rot()) > 10 + 3 * ticks * spin.length();
     }
 
     /** Chunks holding the ship's blocks and the blocks right next to them (their light and faces show at the edge). */

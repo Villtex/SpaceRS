@@ -5,11 +5,12 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import org.joml.Quaterniond;
+import org.jspecify.annotations.Nullable;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import org.joml.Quaterniond;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
+import de.spacers.mixin.ServerGamePacketListenerAccessor;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -25,6 +28,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class ShipSync {
     /** Shipyard chunks sent to each player (vanilla only tracks the chunks around the player); see {@code ChunkMapMixin}. */
     private static final Map<ServerPlayer, LongSet> TRACKED = new WeakHashMap<>();
+    /** Number of the sent ship poses each player's client makes its move packets in ({@link RidePayload}). */
+    private static final Map<ServerPlayer, Long> STAMPS = new WeakHashMap<>();
+    /** Sent poses kept for {@link #STAMPS} (one per tick while a ship moves): a client lagging more moves unchanged. */
+    private static final int KEPT_SENDS = 100;
+    /** Numbers sent so far, in all dimensions: a late stamp from the dimension a player left is found nowhere. */
+    private static long sends;
     /** Player data key: ship and shipyard position the player logged out on. */
     private static final String ON_SHIP = "spacers:on_ship";
 
@@ -56,28 +65,87 @@ public final class ShipSync {
             PacketDistributor.sendToPlayersInDimension(level, payload(data));
         }
         int range = level.getServer().getPlayerList().getViewDistance() * 16;
-        for (ServerPlayer player : level.players()) updateChunks(level, data, player, range);
+        for (ServerPlayer player : List.copyOf(level.players())) {
+            leaveYard(level, player);
+            updateChunks(level, data, player, range);
+        }
+    }
+
+    /**
+     * Nobody stands in the shipyard (a teleport there by command, or out of an old save): its blocks are drawn on the
+     * ships, not where they are. A player there goes to the same spot of the ship in the world, or to the spawn point.
+     */
+    private static void leaveYard(ServerLevel level, ServerPlayer player) {
+        if (!Shipyard.isYardChunk(player.chunkPosition().x(), player.chunkPosition().z())) return;
+        Ship ship = Shipyard.shipAt(level, player.getX(), player.getZ());
+        if (ship != null) {
+            Vec3 to = ship.toWorld(ship.pose(), player.position());
+            player.teleportTo(to.x, to.y, to.z);
+            return;
+        }
+        // the spawn point is the overworld's in every level (system space has no ground there)
+        ServerLevel overworld = level.getServer().overworld();
+        Vec3 to = Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, overworld.getRespawnData().pos()));
+        player.teleport(new TeleportTransition(overworld, to, Vec3.ZERO, player.getYRot(), player.getXRot(), TeleportTransition.DO_NOTHING));
     }
 
     /** A player joined the level (login, dimension change, respawn): start from scratch. */
     public static void onJoin(ServerPlayer player) {
         TRACKED.remove(player);
-        PacketDistributor.sendToPlayer(player, payload(ShipyardData.get(player.level())));
+        ShipsPayload payload = payload(ShipyardData.get(player.level()));
+        PacketDistributor.sendToPlayer(player, payload);
+        // the client was just put here in these poses (on a ship after a dimension change or login)
+        STAMPS.put(player, payload.stamp());
+    }
+
+    static void stamp(ServerPlayer player, long stamp) {
+        // one from the dimension the player just left would undo the one set on joining
+        if (ShipyardData.get(player.level()).sentPoses.containsKey(stamp)) STAMPS.put(player, stamp);
+    }
+
+    /** A move packet's position and yaw, moved to the same spot on the ship where it is now. */
+    public record Ride(Vec3 pos, float yaw) {}
+
+    /**
+     * Where a player's move packet ({@code pos}, {@code yaw}) is on the server: the client made it in older ship poses
+     * (by the latency), so a spot on a ship is moved to where that spot is now. {@code null} if it is on no ship, or the
+     * client's poses are unknown (then the packet stands as it is).
+     */
+    public static @Nullable Ride ride(ServerPlayer player, Vec3 pos, float yaw) {
+        Long stamp = STAMPS.get(player);
+        ShipyardData data = ShipyardData.get(player.level());
+        Map<Integer, Pose> sent = stamp == null ? null : data.sentPoses.get(stamp);
+        if (sent == null) return null;
+        for (Map.Entry<Integer, Pose> e : sent.entrySet()) {
+            Ship ship = data.get(e.getKey());
+            if (ship == null) continue;
+            Vec3 yard = ship.toYard(e.getValue(), pos);
+            if (!ship.carries(yard)) continue;
+            return new Ride(ship.toWorld(ship.pose(), yard), yaw + Pose.yawChange(Ship.turn(e.getValue(), ship.pose()), yaw));
+        }
+        return null;
     }
 
     /**
-     * Moves the entities riding a ship from where the ship was last tick to where it is now. Players move themselves on
-     * their clients (the server only checks their moves), except on jumps, where the server teleports them.
+     * Moves the entities riding a ship from where the ship was last tick to where it is now. Clients move their player
+     * the same way ({@code ClientShips}), except on jumps, where the server teleports them.
      */
     private static void carry(ServerLevel level, Ship ship, Pose last) {
-        boolean jump = ship.isJump(last, ship.pose());
+        boolean jump = ship.isJump(last, ship.pose(), 1);
         for (Entity e : level.getEntities((Entity) null, ship.rideArea(last), e -> !e.isPassenger())) {
-            if (!(e instanceof ServerPlayer player)) {
+            if (!(e instanceof ServerPlayer player) || !jump) {
                 ship.carry(e, last, ship.pose());
+                // a client that has not confirmed a teleport yet (still loading after a dimension change) is put there
+                // on confirming: that spot rides along too
+                if (e instanceof ServerPlayer player && player.connection instanceof ServerGamePacketListenerAccessor c
+                        && c.spacers$awaiting() != null) {
+                    Vec3 yard = ship.toYard(last, c.spacers$awaiting());
+                    if (ship.carries(yard)) c.spacers$setAwaiting(ship.toWorld(ship.pose(), yard));
+                }
                 continue;
             }
             Vec3 yard = ship.toYard(last, player.position());
-            if (!jump || !ship.carries(yard)) continue;
+            if (!ship.carries(yard)) continue;
             Vec3 to = ship.toWorld(ship.pose(), yard);
             player.connection.teleport(to.x, to.y, to.z, player.getYRot() + Pose.yawChange(Ship.turn(last, ship.pose()), player.getYRot()),
                     player.getXRot());
@@ -121,7 +189,12 @@ public final class ShipSync {
     }
 
     private static ShipsPayload payload(ShipyardData data) {
-        return new ShipsPayload(List.copyOf(data.ships.values()));
+        Map<Integer, Pose> poses = new java.util.HashMap<>();
+        for (Ship ship : data.all()) poses.put(ship.plot(), ship.pose());
+        long stamp = ++sends;
+        data.sentPoses.put(stamp, poses);
+        if (data.sentPoses.size() > KEPT_SENDS) data.sentPoses.pollFirstEntry();
+        return new ShipsPayload(stamp, List.copyOf(data.ships.values()));
     }
 
     private static void updateChunks(ServerLevel level, ShipyardData data, ServerPlayer player, int range) {

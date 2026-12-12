@@ -413,7 +413,7 @@ public final class ShipPhysics {
     }
 
     /** Whether the chunks the boxes reach when moving by {@code v} are loaded and their entities tick. */
-    private static boolean loaded(ServerLevel level, List<AABB> boxes, Vec3 v) {
+    static boolean loaded(ServerLevel level, List<AABB> boxes, Vec3 v) {
         AABB all = boxes.get(0);
         for (AABB b : boxes) all = all.minmax(b);
         all = all.expandTowards(v);

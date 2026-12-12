@@ -13,8 +13,10 @@
     "InventoryMenuMixin",
     "ItemMixin",
     "NoiseBasedChunkGeneratorMixin",
+    "PlayerChunkSenderMixin",
     "PlayerListMixin",
     "PlayerMixin",
+    "ServerGamePacketListenerAccessor",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
     "ServerPlayerGameModeMixin",
@@ -22,6 +24,7 @@
   ],
   "client": [
     "ClientChunkCacheMixin",
+    "ClientPacketListenerMixin",
     "ClientLevelMixin",
     "GeoArmorRendererMixin",
     "IrisMixin",

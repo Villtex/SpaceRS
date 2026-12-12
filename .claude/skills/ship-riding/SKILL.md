@@ -3,7 +3,7 @@ name: ship-riding
 description: "Entities auf Schiffen: Kollision, Mitfahren/Mitdrehen, „moved wrongly“/Flug-Kick, Ein-/Ausloggen auf dem Schiff, Zittern."
 ---
 
-# Entities auf Schiffen (Stand Teil 9)
+# Entities auf Schiffen (Stand Teil 17g)
 
 Grundsatz: Entities leben in der **Welt**, nur die Blöcke in der Werft. Schiffsblöcke werden je Bewegung in
 Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity um die Lageänderung eines Ticks.
@@ -15,7 +15,11 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 | Kollision | `mixin/EntityMixin` (`collide` RETURN) | nach der Welt-Kollision: Hitbox (gleich groß, dreht mit) und Bewegung in die Werft drehen, privates `collide` dort noch einmal (Stufen, Halbstufen, Landen wie Vanilla), Ergebnis zurückdrehen |
 | Schiffe eines Levels | `Shipyard.ships(level)` | Server: `ShipyardData`; Client: `Shipyard.clientShips` (Lage des aktuellen Client-Ticks, gesetzt in `ClientShips.tick`) |
 | Mitfahren, Volumen | `Ship.carries(yardPos)`, `Ship.rideArea(pose)`, `Ship.carry(entity, from, to)` | Kasten des Schiffs + 3 Blöcke darüber; Position und Geschwindigkeit voll mitdrehen, vom Blick nur der Gieranteil (`Pose.yawChange`) |
-| Server | `ShipSync.tick` → `carry` | alle Nicht-Spieler im Volumen je Tick; Spieler nur bei Sprüngen (`Ship.isJump`) per `connection.teleport` |
+| Server | `ShipSync.tick` → `carry` | alle Entities im Volumen je Tick (auch Spieler und deren offenes `awaitingPositionFromClient`); bei Sprüngen (`Ship.isJump`) Spieler per `connection.teleport` |
+| Bewegungspakete | `ShipSync.ride` + `ServerGamePacketListenerImplMixin` (`@WrapOperation` von `handlePlayerPositionChange` in `handleMovePlayer` und `handleAcceptTeleportPacket`) | Position aus der Lage, die der Client sah (Stempel), in die aktuelle Lage rechnen; Vanilla-Prüfungen bleiben |
+| Lage-Stempel | `ShipsPayload.stamp`, `ShipyardData.sentPoses` (100 je Level), `RidePayload` (Client nach jedem `ClientShips.tick`), `ShipSync.onJoin` | globale laufende Nummer, nicht Spielzeit (Dimensionswechsel!) |
+| Server→Client | `ClientPacketListenerMixin` → `ClientShips.fromServer` | Server-Positionen fremder Entities in die Client-Lage; Interpolation auf dem Schiff nur zum Pfad-Ende |
+| Werft | `PlayerChunkSenderMixin` (Werft-Chunks zuerst), `ShipSync.leaveYard` (Spieler in Werft-Chunk → Schiff oder Spawn) | |
 | Client | `ClientShips.tick` (`ClientTickEvent.Post`) → `carry` | eigener Spieler **und** fremde Entities |
 | Flug-Kick | `mixin/ServerGamePacketListenerImplMixin` (`noBlocksAround`) | Schiffsblöcke unter dem Spieler zählen als Boden |
 | Setzen | `mixin/BlockItemMixin` (`canPlace` RETURN) | Entities an der Weltposition gegen die Kollisionsform in der Werft |
@@ -29,8 +33,16 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 - **Fremde Entities im Client mitführen:** sonst kommen sie über Server-Pakete + 3-Schritt-Interpolation zu spät,
   wirken ¼ Block versetzt und „laufen“. `AbstractInterpolationHandler.adjustInterpolationTargetFromDeltas` verschiebt
   das Ziel automatisch mit, wenn man die Position von außen ändert.
-- **Server prüft `ServerPlayer` nicht gegen Schiffsblöcke**: seine Lage ist der des Clients um die Latenz voraus, an
-  Wänden gäbe es „moved wrongly“ und Zurücksetzen (Lücke in `docs/TODO.md`).
+- **Server prüft Spieler gegen Schiffsblöcke** (seit 17g): die Paketposition wird von der gestempelten in die aktuelle
+  Lage gerechnet, sonst wäre der Server um die Latenz voraus („moved wrongly“ an Wänden). Stempel erst übernehmen, wenn
+  er in `sentPoses` des Spieler-Levels liegt (ein später Stempel aus der alten Dimension überschreibt sonst den von
+  `onJoin`). Auch `handleAcceptTeleportPacket` umrechnen und `awaitingPositionFromClient` mitführen, sonst schnappt der
+  Spieler nach Dimensionswechsel/Sprung auf eine alte Stelle und fällt.
+- **Client kennt neue Schiffe sofort:** `ClientShips.receive` setzt `Shipyard.clientShips` gleich, sonst fällt der
+  Spieler nach dem Wechsel einen Tick ins Deck.
+- **Interpolation fremder Entities:** ein neues Paket setzt das Ziel neu und verliert die träge Verschiebung von
+  `adjustInterpolationTargetFromDeltas` → `Ship.carry` ruft `getInterpolation().applyPredictedMovement(delta)` (sonst
+  Mob einen Tick hinter dem Schiff); `PositionPath` (Stepped) nur zum Endpunkt.
 - **Teile unverändert lassen:** `Entity.move` vergleicht `delta.y != movement.y` exakt (Landen) und x/z mit
   `Mth.equal`; Bewegung daher als Vektor drehen (`rot.transformInverse`), nicht über Punkte bei 27 Mio. (Rundung),
   und Unverändertes exakt übernehmen. **Vanilla setzt Bewegungen unter 1e-7 auf 0** (`Shapes.collide`): eine gedrehte
@@ -41,13 +53,13 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
   ein Kasten schon steckt → fällt durch. Hat nur das Deck (Werft-y) gestoppt: Welt-x/z behalten, Höhe so wählen, dass
   der Abstand entlang der Deck-Normalen stimmt (`(result.y − up.x·mx − up.z·mz)/up.y`), mit einem zweiten `collide`
   prüfen → Vanilla sieht eine normale Landung, kein Rutschen; ab 60° Neigung rutscht es.
-- **Sprung oder Mitfahren** (`Ship.isJump(from, to)`, Server `ShipSync` und Client `ClientShips`): Sprung, wenn die
-  Lage mehr als `2 + 3·|drift|` Blöcke bzw. `10° + 3·|spin|` springt. Fest 2 Blöcke reichte nicht: der Client bekommt
+- **Sprung oder Mitfahren** (`Ship.isJump(from, to, ticks)`, Server `ShipSync` und Client `ClientShips`): Sprung, wenn
+  die Lage mehr als `2 + 3·ticks·|drift|` Blöcke bzw. `10° + 3·ticks·|spin|` springt (Client: Ticks zwischen zwei
+  empfangenen Lagen, z. B. Ladepause beim Dimensionswechsel). Fest 2 Blöcke reichte nicht: der Client bekommt
   bei 1,5 Blöcken/Tick oft zwei Ticks in einem Paket → galt als Sprung → Mitfahrer fielen herunter.
-- **„moved too quickly“** (`movedDist − expected > 100·Pakete`, in `shouldCheckPlayerMovement`): ab ≈ 5 Blöcken/Tick
-  setzt der Server den Spieler zurück. `ServerGamePacketListenerImplMixin` liefert `false` für Spieler in
-  `rideArea` (+ 5 Ticks Weg) eines Schiffs mit > 1 Block/Tick. Stehende Mitfahrer sieht der Server ≈ 3 Ticks hinter dem Schiff.
-- **Warten, bis die Werft-Chunks da sind:** sie kommen nach dem Login zuletzt; ohne Warten fällt der Spieler durch.
+- **„moved too quickly“** bleibt Vanilla (17g): dank Umrechnung sieht der Server nur den eigenen Schritt.
+- **Warten, bis die Werft-Chunks da sind:** `PlayerChunkSenderMixin` schickt sie zuerst (sonst zuletzt, 27 Mio. weit);
+  festgehaltene Schiffe mit `drift` warten wie freie auf geladene Chunks (`ShipPhysics.loaded`).
 
 ## 26.3-Fallen (javap/dekompiliert geprüft)
 

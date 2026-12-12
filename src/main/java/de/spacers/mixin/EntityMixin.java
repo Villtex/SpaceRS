@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -36,9 +35,7 @@ abstract class EntityMixin {
     @Inject(method = "collide", at = @At("RETURN"), cancellable = true)
     private void spacers$collideWithShips(Vec3 movement, CallbackInfoReturnable<Vec3> cir) {
         Entity self = (Entity) (Object) this;
-        // shortcut: the server does not check players against ship blocks (its ship pose is ahead of the client's, so
-        // the check would rubber-band players at walls); upgrade with ship-relative positions in the move packets.
-        if (spacers$inShipyard || self instanceof ServerPlayer) return;
+        if (spacers$inShipyard) return;
         Vec3 move = cir.getReturnValue();
         AABB box = self.getBoundingBox();
         Vec3 centre = box.getCenter();

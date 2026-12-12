@@ -24,10 +24,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Mesh wird bei jeder Änderung für das ganze Schiff neu gebaut (Floß 3–6 ms); bei großen Schiffen je Abschnitt bauen.
 - Lage-Payload nutzt den NBT-Codec von `Ship` und geht jeden Tick an alle Spieler der Dimension, solange sich ein
   Schiff bewegt; bei vielen Schiffen auf Nähe beschränken und kompakter kodieren.
-- Die Werft liegt in der Overworld innerhalb der Vanilla-Weltgrenze (27 Mio.): Ein Spieler, der dorthin teleportiert,
-  sieht die Werft-Chunks nicht normal (sie landen in der Schiffs-Ablage). Weltgrenze bzw. Sperre überlegen.
-- Werft-Chunks kommen nach dem Login als letzte (der Chunk-Sender sortiert nach Nähe zum Spieler); ein Spieler auf
-  dem Schiff wartet so lange in der Luft (Teil 4, `EntityMixin`).
 
 ## Klicks und Bauen (Teil 3)
 
@@ -41,9 +37,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Mitfahren und Kollision (Teil 4)
 
-- Der Server prüft Spieler nicht gegen Schiffsblöcke (`EntityMixin` überspringt `ServerPlayer`): ein veränderter
-  Client könnte durch Schiffswände laufen. Grund: die Schiffslage des Servers ist der des Clients um die Latenz voraus,
-  die Vanilla-Prüfung gäbe an Wänden „moved wrongly“. Lösung später: Bewegungspakete mit Position relativ zum Schiff.
 - Mitfahren gilt für alles im Kasten des Schiffs plus 3 Blöcke darüber (`Ship.carries`), nicht für den Rumpf: wer in
   einem U-förmigen Schiff auf dem Boden steht, fährt mit.
 - Blockeigenschaften unter den Füßen kommen aus der Welt, nicht vom Schiff: Reibung (Eis), Tempo (Seelensand),
@@ -51,14 +44,14 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Ersticken in Schiffsblöcken. Bei Bedarf einzeln über `Entity.getOnPos…`/`getBlockPosBelowThatAffectsMyMovement`.
 - Geschosse (Pfeile, Schneebälle, Dreizack) fliegen durch Schiffe (eigener `clip`, nicht `collide`).
 - Mobs an Bord: Kollision und Mitfahren gehen, Wegfindung kennt das Schiff nicht (Entwurf 12: später).
-- Fremde Entities auf dem Schiff erscheinen im Client um die Verzögerung der Lage (≈ 1 Tick) versetzt, ruhig, ohne
-  Zittern; bei schnellen Schiffen (Teil 6) messen.
-- Server-Lage und Fallhöhe des Spielers auf dem Schiff kommen vom Client (`OnGround` liest der Server als 0b, der
-  Fallschaden stimmt trotzdem). Folge (17d, mit Testclient gemessen): auf dem Schiff zählt der Server keinen Sprung –
-  Statistik „Sprünge“ bleibt 0, keine Erschöpfung (am Boden 5 Sprünge = +0,25). Vanilla springt nur, wenn `onGround()`
-  vor dem Paket wahr war; Behebung im Mitfahr-Code (Mixin auf `handlePlayerPositionChange`).
-- Sprung-Erkennung (`Ship.isJump`: > 2 Blöcke oder > 10° je Tick) teleportiert Spieler; schnellere Schiffe (Teil 6)
-  brauchen eine andere Grenze.
+- Server-Lage auf dem Schiff (17g): Bewegungspakete werden über einen Lage-Stempel (`RidePayload`) von der Lage, die
+  der Client sah, in die aktuelle umgerechnet; Drehung der Interpolationsziele fremder Entities nur als Verschiebung,
+  laufende Mobs auf dem Schiff interpolieren nur zum Pfad-Ende (kein Zwischenschritt). `ShipSync.ride` hat keinen
+  GameTest (nur Testclient). Mit zweitem echtem Spieler
+  nicht geprüft.
+- Nach `spacers ship move` (Sprung) einmal ein harmloses „moved too quickly“ (Vanilla setzt den Spieler auf dieselbe
+  Stelle zurück).
+- Einmal nach dem Neu-Einloggen war das Schiff unsichtbar (nicht nachstellbar in drei Versuchen).
 
 ## Physik (Teil 5)
 
@@ -106,8 +99,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Höchstgeschwindigkeit bleibt 1,5 Blöcke/Tick, auch im All; Reiseantrieb in Teil 9.
 - Ein zweiter Spieler als Passagier ist nicht im Spiel geprüft (nur Pilot + Rüstungsständer/Schwein). Code-Pfad ist
   derselbe wie für den Piloten ohne Sitz.
-- Fremde Entities auf schnellen Schiffen (≈ 30 m/s) erscheinen im Client sichtbar neben dem Deck (≈ 1 Tick Verzug,
-  siehe Teil 4); am Server stehen sie richtig.
 - `/spacers ship move` (Sprung) über die Grenze: Mobs auf dem Deck fallen einen Tick und stecken danach im Deck
   (fallen durch). Gilt für jeden Sprung, nicht nur hier; im Flug tritt es nicht auf.
 - Schiffe ohne Spieler im Systemraum halten ihre Chunks nicht geladen (siehe Physik); nach dem Wechsel hält ein
@@ -128,15 +119,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Reiseantrieb verzehnfacht Schub der vorhandenen Triebwerke und des Kreisels bei gleichem Verbrauch (kein eigener Block);
   am Rand eines Mitnahme-Bereichs wird die Geschwindigkeit sofort auf 1,5 Blöcke/Tick gekappt. Eigener Block,
   Anzeige der Flugziele und Autopilot gehören zu Navigation (Entwurf 7).
-- Spieler auf einem fahrenden Schiff (> 1 Block/Tick) sind von Vanillas „moved too quickly“ ausgenommen (sonst setzt
-  der Server einen ruckelnden Client neben das Schiff zurück); der Server sieht stehende Mitfahrer bis zu ≈ 3 Ticks
-  hinter dem Schiff. Beim Dimensionswechsel mit > 1 Block/Tick kann ein stehender Spieler (nicht der Pilot) dadurch
-  außerhalb des Kastens liegen und zurückbleiben – nicht geprüft.
-  Die Ausnahme gilt im ganzen Bereich (Schiffskasten + 5 Ticks Weg): ein veränderter Client kann dort beliebig weit
-  springen. Besser: Prüfung behalten und nur die Schiffsbewegung zur erlaubten Strecke addieren.
-- Über 10 Blöcke/Tick nicht geprüft: Bei per Befehl gesetzter Drift von 20 und 50 Blöcken/Tick (festgehaltenes Schiff)
-  blieb der sitzende Pilot zurück. Der Reiseantrieb kappt bei 10; wer schneller will (Navigation, Entwurf 7), muss das
-  Mitnehmen des Piloten bei hoher Geschwindigkeit zuerst lösen.
 
 ## Mond (Teil 10)
 
@@ -148,7 +130,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   folgt Vanillas Sonnenstand, nicht der echten Lage von Sonne, Erde und Mond im Systemraum.
 - Musik und Umgebungsgeräusche wie in der Overworld (Teil 15).
 - Lebewesen im Systemraum haben Vanilla-Schwerkraft (Überleben/Schwerelosigkeit: Teil 11).
-- Ein festgehaltenes Schiff mit `drift` (Testbefehl) wartet nicht auf geladene Chunks: Mitfahrer können zurückbleiben.
 - Testschiffe nur mit Hubtriebwerken können im All nicht vor- oder zurückfliegen (siehe Teil 8); im Test per `drift`
   in die Anflugkugel geschoben. Ein außermittiges Heck-Triebwerk bringt ein kleines Schiff ins Rollen.
 - Weltgrenze: wer sie mit `/worldborder` im Mond ändert, behält seine Grenze; der Mod setzt sie nur, solange sie Vanillas
@@ -180,8 +161,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 - Verbrannte Blöcke geben nichts zurück; Block-Entities (Tanks) verlieren ihren Inhalt.
 - Hitzeschild-Multiblock: Kosten hängen nicht von der Luftdichte ab (Mars kostet so viel wie die Erde); die
   Steuerung zeigt nur Energie (Fenster seit 17e). Ein ungeladener oder unvollständiger Schild schützt gar nicht (kein Teilschutz). Beides → Paket 17q.
-- Der Testflug mit Spieler an Bord (Drift 3 Blöcke/Tick hinauf, dann in die Erde) nahm den Spieler beim Wechsel in den
-  Systemraum und zurück nicht mit; bei Drift 1 (Teil 11b) ging es. Ursache nicht untersucht.
 - Temperatur in Höhlen = Oberfläche (keine Dämpfung unter Tage) → Paket 17q; Wetter ändert sie nicht (Nutzer: bleibt so).
 - Kein besserer Anzug für Merkur/Venus (> 150 °C) → Paket 17q (Anzug-Upgrade mit Magmakern); kein Heizen/Kühlen außer dichten Räumen.
 

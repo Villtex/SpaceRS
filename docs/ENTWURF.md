@@ -809,3 +809,14 @@ gebaut wird; korrigierbar.
   angeklickten Block, und nimmt die Blöcke aus dem Inventar (Kreativ: gratis); der Plan bleibt. Ein Bausatz aus den
   Blöcken passt nicht in die Werkbank (bis 26 Blöcke, 9 Felder). Ist ein Feld belegt oder fehlt etwas, sagt eine
   Meldung was; Abbauen gibt die Einzelblöcke zurück, Bauen von Hand geht weiter.
+- **12.12.2026 – Mitfahren im Netz 17g, Umsetzung:** Bewegungspakete eines Spielers auf dem Schiff werden umgerechnet,
+  statt die Prüfung abzuschalten. Jede Lage-Nachricht (`ShipsPayload`) trägt eine laufende Nummer; der Server merkt sich
+  die Lagen der letzten 100 Nachrichten je Dimension, der Client meldet nach jedem Tick per `RidePayload`, welche er
+  zuletzt angewandt hat. Eine Paketposition, die in dieser Lage im Mitfahr-Volumen eines Schiffs liegt, wird in die
+  aktuelle Lage gerechnet (auch beim Teleport-Bestätigen); danach laufen Vanillas „moved wrongly“/„too quickly“
+  unverändert, und der Server prüft Spieler wie alle Entities gegen Schiffsblöcke und führt sie jeden Tick mit. Der
+  Client rechnet Server-Positionen fremder Entities auf dem Schiff in seine eigene Lage um und verschiebt deren
+  Interpolationsziele beim Mitfahren sofort. Festgehaltene Schiffe mit `drift` warten wie freie auf geladene Chunks
+  (ein Pilot bei Drift 20 bleibt sitzen, das Schiff fährt dann so schnell, wie Chunks laden). Werft-Chunks gehen beim
+  Login vor allen anderen raus. Wer in einen Werft-Chunk gerät (`tp`), kommt an die Weltstelle des Schiffs dieses
+  Platzes oder sonst an den Spawn der Overworld; eine Weltgrenze vor der Werft war nicht nötig.

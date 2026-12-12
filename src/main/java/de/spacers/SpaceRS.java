@@ -60,6 +60,7 @@ public class SpaceRS {
                 .playToServer(de.spacers.life.TankMenu.Open.TYPE, de.spacers.life.TankMenu.Open.CODEC, de.spacers.life.TankMenu.Open::handle)
                 .playToServer(AssistPayload.TYPE, AssistPayload.CODEC, AssistPayload::handle)
                 .playToServer(SteerPayload.TYPE, SteerPayload.CODEC, SteerPayload::handle)
+                .playToServer(de.spacers.ship.RidePayload.TYPE, de.spacers.ship.RidePayload.CODEC, de.spacers.ship.RidePayload::handle)
                 .playToServer(de.spacers.ship.GantryStartPayload.TYPE, de.spacers.ship.GantryStartPayload.CODEC, de.spacers.ship.GantryStartPayload::handle));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ShipCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {

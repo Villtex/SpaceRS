@@ -29,6 +29,8 @@ public class ShipyardData extends SavedData {
     boolean changed;
     /** Pose of each ship at the end of the last tick, to move riders along (not saved). */
     final Map<Integer, Pose> lastPoses = new HashMap<>();
+    /** The last poses sent to clients by number: move packets name the one they were made in ({@link RidePayload}). */
+    final java.util.TreeMap<Long, Map<Integer, Pose>> sentPoses = new java.util.TreeMap<>();
     /** Fuel burnt but not yet taken from the tanks per ship and fluid, mB below 1 (not saved). */
     final Map<Integer, Map<net.minecraft.world.level.material.Fluid, Double>> fuelOwed = new HashMap<>();
     /** Mass and collision boxes of each free ship, dropped when its blocks change (not saved). */
@@ -107,6 +109,9 @@ public class ShipyardData extends SavedData {
                 }
             } else {
                 if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;
+                // like a free ship: wait for the chunks ahead, or riders there are not found and stay behind
+                ShipPhysics.Body b = body(level, s);
+                if (!b.boxes().isEmpty() && !ShipPhysics.loaded(level, ShipPhysics.worldBoxes(b, s.pose()), s.drift())) continue;
                 next = s.withPose(s.pose().turnedAround(new Vector3d(), new Vector3d(s.spin().x, s.spin().y, s.spin().z))
                         .moved(s.drift().x, s.drift().y, s.drift().z));
             }
