@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import de.spacers.mob.MercuryMob;
-import de.spacers.mob.VenusMob;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.ElectrolyzerBlockEntity;
@@ -42,8 +41,7 @@ public final class ServerTests {
             "electrolyzer_facings", new Test(ServerTests::electrolyzer, 200, 40),
             "oxygen_glass_box", new Test(ServerTests::glassBox, 100, 8),
             "graphite_eater_anger", new Test(h -> eaterAnger(h, Content.GRAPHITE_EATER.get(), Content.GRAPHITE_ORE.get()), 20, 8),
-            "frost_eater_anger", new Test(h -> eaterAnger(h, Content.FROST_EATER.get(), Content.METAL_FROST.get()), 20, 8),
-            "slinger_with_lava", new Test(ServerTests::slinger, 20, 4));
+            "frost_eater_anger", new Test(h -> eaterAnger(h, Content.FROST_EATER.get(), Content.METAL_FROST.get()), 20, 8));
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
 
@@ -154,16 +152,6 @@ public final class ServerTests {
         helper.getLevel().setBlockAndUpdate(at, ore.defaultBlockState());
         helper.assertTrue(player.gameMode.destroyBlock(at), "the player mines the ore");
         helper.assertTrue(eater.getLastHurtByMob() == player, "the eater is angry at the player");
-        helper.succeed();
-    }
-
-    /** A slinger called by an eruption appears on the lava spill. */
-    private static void slinger(GameTestHelper helper) {
-        BlockPos at = helper.absolutePos(new BlockPos(2, 1, 2));
-        helper.getLevel().setBlockAndUpdate(at, Blocks.LAVA.defaultBlockState());
-        VenusMob.Slinger.comeWithLava(helper.getLevel(), at);
-        helper.assertTrue(!helper.getLevel().getEntitiesOfClass(VenusMob.Slinger.class, new net.minecraft.world.phys.AABB(at).inflate(2)).isEmpty(),
-                "a slinger rides the lava");
         helper.succeed();
     }
 }

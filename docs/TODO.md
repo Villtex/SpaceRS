@@ -389,7 +389,8 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
 
 ## Venus-Kreaturen (Teil 13o)
 
-- Nicht geprüft: Kämpfe im Überleben ohne Resistenz, Ton.
+- Nicht geprüft: Lavaschlinger beim Vulkanausbruch (`VenusVolcanoes.act` → `Slinger.comeWithLava`; der GameTest-Server
+  hat keine Venus, mit Spieler einen Ausbruch abwarten), Kämpfe im Überleben ohne Resistenz, Ton.
 
 ## Venus-Kreaturen (Teil 13p)
 
