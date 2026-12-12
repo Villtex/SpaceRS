@@ -3,7 +3,6 @@ package de.spacers.mixin;
 import java.util.Set;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -34,23 +33,14 @@ abstract class ClientPacketListenerMixin {
     @WrapOperation(method = {"handleMoveEntity", "handleEntityPositionSync"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;moveOrInterpolateTo(Lnet/minecraft/world/entity/PositionPath;FF)V"))
     private void spacers$moveOnShip(Entity entity, PositionPath path, float yRot, float xRot, Operation<Void> original) {
-        PositionPath end = spacers$end(entity, path);
+        PositionPath end = ClientShips.fromServer(path);
         ClientShips.fromServer(entity, () -> original.call(entity, end, yRot, xRot));
     }
 
     @WrapOperation(method = "handleMoveEntity", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;moveOrInterpolateTo(Lnet/minecraft/world/entity/PositionPath;)V"))
     private void spacers$moveOnShip(Entity entity, PositionPath path, Operation<Void> original) {
-        PositionPath end = spacers$end(entity, path);
+        PositionPath end = ClientShips.fromServer(path);
         ClientShips.fromServer(entity, () -> original.call(entity, end));
-    }
-
-    /**
-     * The steps of a path (one per tick since the last packet) lie in older and older ship poses: on a ship only its end
-     * counts, the ship's own motion moves the entity in between.
-     */
-    @Unique
-    private static PositionPath spacers$end(Entity entity, PositionPath path) {
-        return ClientShips.onShip(entity.position()) ? PositionPath.of(path.endPosition()) : path;
     }
 }

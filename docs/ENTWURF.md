@@ -815,8 +815,8 @@ gebaut wird; korrigierbar.
   zuletzt angewandt hat. Eine Paketposition, die in dieser Lage im Mitfahr-Volumen eines Schiffs liegt, wird in die
   aktuelle Lage gerechnet (auch beim Teleport-Bestätigen); danach laufen Vanillas „moved wrongly“/„too quickly“
   unverändert, und der Server prüft Spieler wie alle Entities gegen Schiffsblöcke und führt sie jeden Tick mit. Der
-  Client rechnet Server-Positionen fremder Entities auf dem Schiff in seine eigene Lage um und verschiebt deren
-  Interpolationsziele beim Mitfahren sofort. Festgehaltene Schiffe mit `drift` warten wie freie auf geladene Chunks
+  Client rechnet Server-Positionen fremder Entities auf dem Schiff in seine eigene Lage um (jeden Pfadschritt aus der Lage seines
+  Server-Ticks) und bewegt und dreht deren Interpolationsziele beim Mitfahren sofort mit. Festgehaltene Schiffe mit `drift` warten wie freie auf geladene Chunks
   (ein Pilot bei Drift 20 bleibt sitzen, das Schiff fährt dann so schnell, wie Chunks laden). Werft-Chunks gehen beim
   Login vor allen anderen raus. Wer in einen Werft-Chunk gerät (`tp`), kommt an die Weltstelle des Schiffs dieses
   Platzes oder sonst an den Spawn der Overworld; eine Weltgrenze vor der Werft war nicht nötig.

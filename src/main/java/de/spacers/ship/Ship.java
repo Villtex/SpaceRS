@@ -122,11 +122,9 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
         if (!carries(yard)) return;
         Quaterniond turn = turn(from, to);
         float yaw = Pose.yawChange(turn, e.getYRot());
-        Vec3 was = e.position();
         e.setPos(toWorld(to, yard));
-        // vanilla shifts interpolation targets along only at the entity's next tick, and forgets that when a new
-        // position comes in before: shift them now (clients)
-        if (e.isInterpolating()) e.getInterpolation().applyPredictedMovement(e.position().subtract(was));
+        if (e.isInterpolating() && e.getInterpolation() instanceof RidingInterpolation targets)
+            targets.spacers$carry(p -> toWorld(to, toYard(from, p)), turn);
         e.setYRot(e.getYRot() + yaw);
         e.setYHeadRot(e.getYHeadRot() + yaw);
         if (e instanceof LivingEntity living) living.yBodyRot += yaw;

@@ -44,14 +44,6 @@ Paket steht, ist eine bekannte Grenze und wird erst angefasst, wenn es im Spiel 
   Ersticken in Schiffsblöcken. Bei Bedarf einzeln über `Entity.getOnPos…`/`getBlockPosBelowThatAffectsMyMovement`.
 - Geschosse (Pfeile, Schneebälle, Dreizack) fliegen durch Schiffe (eigener `clip`, nicht `collide`).
 - Mobs an Bord: Kollision und Mitfahren gehen, Wegfindung kennt das Schiff nicht (Entwurf 12: später).
-- Server-Lage auf dem Schiff (17g): Bewegungspakete werden über einen Lage-Stempel (`RidePayload`) von der Lage, die
-  der Client sah, in die aktuelle umgerechnet; Drehung der Interpolationsziele fremder Entities nur als Verschiebung,
-  laufende Mobs auf dem Schiff interpolieren nur zum Pfad-Ende (kein Zwischenschritt). `ShipSync.ride` hat keinen
-  GameTest (nur Testclient). Mit zweitem echtem Spieler
-  nicht geprüft.
-- Nach `spacers ship move` (Sprung) einmal ein harmloses „moved too quickly“ (Vanilla setzt den Spieler auf dieselbe
-  Stelle zurück).
-- Einmal nach dem Neu-Einloggen war das Schiff unsichtbar (nicht nachstellbar in drei Versuchen).
 
 ## Physik (Teil 5)
 

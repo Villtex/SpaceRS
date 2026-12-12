@@ -41,8 +41,11 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 - **Client kennt neue Schiffe sofort:** `ClientShips.receive` setzt `Shipyard.clientShips` gleich, sonst fällt der
   Spieler nach dem Wechsel einen Tick ins Deck.
 - **Interpolation fremder Entities:** ein neues Paket setzt das Ziel neu und verliert die träge Verschiebung von
-  `adjustInterpolationTargetFromDeltas` → `Ship.carry` ruft `getInterpolation().applyPredictedMovement(delta)` (sonst
-  Mob einen Tick hinter dem Schiff); `PositionPath` (Stepped) nur zum Endpunkt.
+  `adjustInterpolationTargetFromDeltas` (nur Verschiebung, ohne Drehung) → `Ship.carry` bewegt und dreht alle Ziele
+  sofort (`RidingInterpolation`, `AbstractInterpolationHandlerMixin`, Schritte über `SteppedInterpolationDataAccessor`).
+  Schritte eines `PositionPath.Stepped` liegen in der Schiffslage ihres Server-Ticks: `ClientShips.fromServer(path)`
+  rechnet jeden mit den letzten 20 empfangenen Lagen (`Entry.sent`, eine je Tick) in die neueste. Gemessen: laufendes
+  Schwein bei 2°/Tick + Drift 1,5 höchstens 0,145 Blöcke/Tick in Werft-Koordinaten, keine Sprünge.
 - **Teile unverändert lassen:** `Entity.move` vergleicht `delta.y != movement.y` exakt (Landen) und x/z mit
   `Mth.equal`; Bewegung daher als Vektor drehen (`rot.transformInverse`), nicht über Punkte bei 27 Mio. (Rundung),
   und Unverändertes exakt übernehmen. **Vanilla setzt Bewegungen unter 1e-7 auf 0** (`Shapes.collide`): eine gedrehte

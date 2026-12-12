@@ -9,6 +9,8 @@ import org.joml.Quaterniond;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.ship.Pose;
+import net.minecraft.world.entity.PositionPath;
+import net.minecraft.world.entity.PositionStep;
 import de.spacers.ship.RidePayload;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
@@ -35,6 +37,8 @@ public final class ClientShips {
          * may skip ticks (loading a level), which is no jump.
          */
         long prevTick, curTick;
+        /** Poses received, newest first, one a server tick while the ship moves: the steps of an entity's path lie in them. */
+        final List<Pose> sent = new ArrayList<>();
         boolean dirty = true;
         ShipRenderer.Mesh mesh = ShipRenderer.Mesh.EMPTY;
         /** Pose between the last two client ticks. */
@@ -45,6 +49,8 @@ public final class ClientShips {
     }
 
     static final Map<Integer, Entry> SHIPS = new HashMap<>();
+    /** Ticks of poses kept for paths (vanilla sends a mob's steps every few ticks). */
+    private static final int KEPT_POSES = 20;
     private static ClientLevel level;
     /** Number of the newest poses received, and the one the server was last told ({@code RidePayload}). */
     private static long received, told = Long.MIN_VALUE;
@@ -66,6 +72,8 @@ public final class ClientShips {
                 e.dirty = true;
             }
             e.ship = ship;
+            e.sent.addFirst(ship.pose());
+            if (e.sent.size() > KEPT_POSES) e.sent.removeLast();
             SHIPS.put(ship.plot(), e);
         }
         // a new ship collides at once: a player put on it (dimension change, login) must not fall into it before the tick
@@ -151,8 +159,29 @@ public final class ClientShips {
         }
     }
 
-    public static boolean onShip(Vec3 world) {
-        return riding(world) != null;
+    /**
+     * A path from the server: each step lies on the ships as they were in its tick ({@code back} ticks before the
+     * newest poses). A step on a ship goes to the same spot in the newest poses, where {@link #fromServer} takes it.
+     */
+    public static PositionPath fromServer(PositionPath path) {
+        if (!(path instanceof PositionPath.Stepped stepped)) return path;
+        List<PositionStep> steps = new ArrayList<>(stepped.steps());
+        int back = 0;
+        for (int i = steps.size() - 1; i >= 0; i--) {
+            PositionStep step = steps.get(i);
+            steps.set(i, new PositionStep(toNewest(step.position(), back), step.tickOffset()));
+            back += step.tickOffset();
+        }
+        return PositionPath.stepped(steps);
+    }
+
+    private static Vec3 toNewest(Vec3 world, int back) {
+        for (Entry e : SHIPS.values()) {
+            Pose then = e.sent.get(Math.min(back, e.sent.size() - 1));
+            Vec3 yard = e.ship.toYard(then, world);
+            if (e.ship.carries(yard)) return e.ship.toWorld(e.ship.pose(), yard);
+        }
+        return world;
     }
 
     /** The ship carrying a point of the world (an entity's feet) this tick, if any. */
