@@ -14,6 +14,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Arrows and tridents hit ship blocks and stay stuck in them: vanilla lets a stuck arrow fall once the world has no block
@@ -24,7 +25,7 @@ abstract class AbstractArrowMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;clipIncludingBorder(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"))
     private BlockHitResult spacers$ships(Level level, ClipContext ctx, Operation<BlockHitResult> original) {
-        return Shipyard.clip(level, ctx, original.call(level, ctx), (AbstractArrow) (Object) this);
+        return Shipyard.clip(level, ctx, original.call(level, ctx), CollisionContext.of((AbstractArrow) (Object) this));
     }
 
     @Inject(method = "shouldFall", at = @At("RETURN"), cancellable = true)

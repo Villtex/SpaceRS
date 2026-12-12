@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * Check screen of the shipyard gantry: a small isometric hologram of what the gantry found between the rails (ship blue,
  * ground that stays orange, blocks cut off at the rails red; a click turns it a quarter), the figures as rows (label
  * left, value right) with bars for thrust against weight and for power, short warnings, and buttons to start welding
- * or close. Style as {@link ShipHud} (TermKit modern).
+ * (or taking a landed ship apart) or close. Style as {@link ShipHud} (TermKit modern).
  */
 public class GantryScreen extends Screen {
     private static final int CARD = 0xFF2A2A2D, HEAD = 0xF019191B, EDGE = 0xFF38383C, TRACK = 0xFF161618;
@@ -122,7 +122,7 @@ public class GantryScreen extends Screen {
         figures(g, vx + VIEW_W + 10, vy, x0 + W - 8);
 
         int[][] b = buttons();
-        String[] keys = {"gui.spacers.gantry.start", "gui.spacers.gantry.close"};
+        String[] keys = {data.docked() ? "gui.spacers.gantry.dismantle" : "gui.spacers.gantry.start", "gui.spacers.gantry.close"};
         for (int i = 0; i < 2; i++) {
             boolean hover = mx >= b[i][0] && mx < b[i][2] && my >= b[i][1] && my < b[i][3];
             int accent = i == 0 ? GREEN : MUTED;
@@ -135,7 +135,20 @@ public class GantryScreen extends Screen {
     /** The figures between {@code x} and {@code x1}, from {@code y} down: rows, bars, then warnings or ready. */
     private void figures(GuiGraphicsExtractor g, int x, int y, int x1) {
         GantryPreviewPayload d = data;
-        int needed = d.ship().size() * GantryBlockEntity.COST;
+        int needed = d.ship().size() * (d.docked() ? GantryBlockEntity.CUT_COST : GantryBlockEntity.COST);
+        if (d.docked()) {
+            y = row(g, x, y, x1, "blocks", Component.literal(String.valueOf(d.ship().size() + d.cut().size())), TEXT);
+            y = row(g, x, y, x1, "mass", Component.literal(Math.round(d.mass() / 1000) + " t"), TEXT);
+            y = power(g, x, y, x1, needed);
+            if (!d.cut().isEmpty()) y = row(g, x, y, x1, "outside", Component.literal(String.valueOf(d.cut().size())), 0xFF000000 | COLORS[2]);
+            y += 4;
+            g.fill(x, y, x1, y + 1, EDGE);
+            y += 5;
+            if (!d.cut().isEmpty()) badge(g, x, y, "!", RED, Component.translatable("gui.spacers.gantry.warn.outside"));
+            else if (d.stored() < needed) badge(g, x, y, "!", AMBER, Component.translatable("gui.spacers.gantry.warn.power_cut"));
+            else badge(g, x, y, "✔", GREEN, Component.translatable("gui.spacers.gantry.ready_dismantle"));
+            return;
+        }
         float ratio = d.weight() > 0 ? d.lift() / d.weight() : 0;
         boolean lifts = d.weight() == 0 ? d.lift() > 0 : ratio > 1;
         y = row(g, x, y, x1, "blocks", Component.literal(String.valueOf(d.ship().size())), TEXT);
@@ -148,8 +161,7 @@ public class GantryScreen extends Screen {
             y = bar(g, x, y, x1, ratio / 2, lifts ? GREEN : RED, 0.5f); // full bar = twice the weight, tick at 1
         }
         y = row(g, x, y, x1, "fuel", Component.literal(d.fuel() + " mB"), d.engines() && d.fuel() == 0 ? RED : TEXT);
-        y = row(g, x, y, x1, "power", Component.literal(needed + " / " + (d.stored() < 10_000 ? String.valueOf(d.stored()) : d.stored() / 1000 + "k") + " FE"), d.stored() < needed ? AMBER : TEXT);
-        y = bar(g, x, y, x1, d.stored() / (float) needed, d.stored() < needed ? AMBER : GREEN, -1);
+        y = power(g, x, y, x1, needed);
         if (!d.ground().isEmpty()) y = row(g, x, y, x1, "ground", Component.literal(String.valueOf(d.ground().size())), 0xFF000000 | COLORS[1]);
         if (!d.cut().isEmpty()) y = row(g, x, y, x1, "cut", Component.literal(String.valueOf(d.cut().size())), 0xFF000000 | COLORS[2]);
 
@@ -166,6 +178,13 @@ public class GantryScreen extends Screen {
         // short of power only pauses the welding
         if (d.stored() < needed) y = badge(g, x, y, "!", AMBER, Component.translatable("gui.spacers.gantry.warn.power"));
         else if (warnings.isEmpty()) badge(g, x, y, "✔", GREEN, Component.translatable("gui.spacers.gantry.ready"));
+    }
+
+    /** Power needed against stored, with a bar. */
+    private int power(GuiGraphicsExtractor g, int x, int y, int x1, int needed) {
+        int stored = data.stored();
+        y = row(g, x, y, x1, "power", Component.literal(needed + " / " + (stored < 10_000 ? String.valueOf(stored) : stored / 1000 + "k") + " FE"), stored < needed ? AMBER : TEXT);
+        return bar(g, x, y, x1, stored / (float) needed, stored < needed ? AMBER : GREEN, -1);
     }
 
     /** Label (muted, left) and value (right-aligned); returns the next row's y. */

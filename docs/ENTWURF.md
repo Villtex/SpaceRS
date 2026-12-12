@@ -838,6 +838,15 @@ gebaut wird; korrigierbar.
   Spalte, Tick und Einheit Luftdichte; ein Schild deckt den Anteil seiner stehenden Zellen (von 10) und davon so viel,
   wie sein Strom reicht, und zahlt anteilig; Schilde eines Schiffs addieren sich bis 1; der Rest brennt mit
   `Chance × (1 − Anteil)`. Restticks des Wiedereintritts im `shipyard`-SavedData (alte Saves: nur Schiffsliste).
+- **12.12.2026 – Werftportal zerlegt 17r (Nutzer + Umsetzung):** Nutzer: Start über den Prüfbildschirm (Knopf
+  „Zerlegen“), das Schiff wird erst am Ende in einem Tick zu Blöcken, nur aufrecht (Gierwinkel wird auf 90° gerundet),
+  halbe Kosten. Umsetzung: Ein Schiff gilt als „im Portal“, wenn der Mittelpunkt seiner Lage zwischen den Schienen
+  liegt; es muss ruhen (Drift und Drehung < 0,05), höchstens 15° geneigt sein, und alle Blöcke müssen nach dem Runden
+  zwischen den Schienen auf freien Plätzen landen (sonst Meldung, Überstehendes rot im Hologramm). Zum Start wird es
+  festgehalten (`held`, Bewegung 0, kein Pilot hebt ab); die Brücke läuft von der letzten zur ersten Scheibe, 12 FE je
+  Block, Scheibe 10 + Blöcke/8 Ticks (Schweißen 20 + Blöcke/4); am Ende `Shipyard.disassemble`. Wird die Steuerung
+  abgebaut, kommt das Schiff frei; ist am Ende etwas im Weg, bleibt es ein Schiff und kommt frei. Der Brenner setzt auch
+  auf Schiffsblöcken auf (`Shipyard.clip` nimmt dafür einen `CollisionContext` statt einer Entity).
 
 - **Spielwerte 17n (12.12.2026):** Springer und Roller spawnen in Gruppen von 1–2 und nicht mehr, wenn im Umkreis von 48 Blöcken schon 3 leben (`PhobosMob.crowded`); die Rissbrut der Venus kommt zu jedem Spieler höchstens alle 90 s (`VenusMob.SWARM_COOLDOWN`); der Pilot sieht „NAVIGATIONSCOMPUTER VERLOREN“ im HUD, wenn sein Schiff keinen Navigationscomputer mehr hat.
 

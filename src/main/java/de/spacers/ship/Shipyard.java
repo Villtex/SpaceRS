@@ -45,6 +45,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
@@ -93,14 +94,14 @@ public final class Shipyard {
      * where the projectile stops.
      */
     // shortcut: a target block measures its signal from that world point, so the strength does not match the spot hit
-    public static BlockHitResult clip(Level level, ClipContext ctx, BlockHitResult hit, Entity entity) {
+    public static BlockHitResult clip(Level level, ClipContext ctx, BlockHitResult hit, CollisionContext collision) {
         Vec3 from = ctx.getFrom(), to = ctx.getTo();
         double best = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.getLocation().distanceToSqr(from);
         AABB ray = new AABB(from, to);
         for (Ship ship : ships(level)) {
             if (!ship.rideArea(ship.pose()).intersects(ray)) continue;
             Vec3 a = ship.toYard(ship.pose(), from);
-            BlockHitResult yard = level.clip(new ClipContext(a, ship.toYard(ship.pose(), to), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            BlockHitResult yard = level.clip(new ClipContext(a, ship.toYard(ship.pose(), to), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, collision));
             if (yard.getType() == HitResult.Type.MISS || yard.getLocation().distanceToSqr(a) >= best) continue;
             best = yard.getLocation().distanceToSqr(a);
             hit = new BlockHitResult(ship.toWorld(ship.pose(), yard.getLocation()), yard.getDirection(), yard.getBlockPos(), yard.isInside());
@@ -282,6 +283,17 @@ public final class Shipyard {
         Pose pose = ship.pose().snapped();
         Rotation rotation = Rotation.values()[pose.quarterTurns()];
         UnaryOperator<BlockState> turn = pose.rot().transform(new Vector3d(0, 1, 0)).y > 0.5 ? s -> s.rotate(rotation) : s -> tilted(s, pose);
+        List<BlockPos[]> moves = placement(level, ship);
+        for (BlockPos[] m : moves) copy(level, m[0], level, m[1], turn);
+        for (BlockPos[] m : moves) level.setBlock(m[0], Blocks.AIR.defaultBlockState(), FLAGS);
+        settle(level, moves.stream().map(m -> m[1]).toList());
+        forceChunks(level, ship, false);
+        ShipyardData.get(level).remove(ship.plot());
+    }
+
+    /** Where {@link #disassemble} puts each block: {shipyard, world} pairs; fails if a world spot is taken. */
+    public static List<BlockPos[]> placement(ServerLevel level, Ship ship) throws CommandSyntaxException {
+        Pose pose = ship.pose().snapped();
         List<BlockPos[]> moves = new ArrayList<>();
         for (BlockPos yard : BlockPos.betweenClosed(ship.min(), ship.max())) {
             if (level.getBlockState(yard).isAir()) continue;
@@ -291,11 +303,7 @@ public final class Shipyard {
             if (!level.isInWorldBounds(world) || !level.getBlockState(world).canBeReplaced()) throw BLOCKED.create(world.getX(), world.getY(), world.getZ());
             moves.add(new BlockPos[] {yard.immutable(), world});
         }
-        for (BlockPos[] m : moves) copy(level, m[0], level, m[1], turn);
-        for (BlockPos[] m : moves) level.setBlock(m[0], Blocks.AIR.defaultBlockState(), FLAGS);
-        settle(level, moves.stream().map(m -> m[1]).toList());
-        forceChunks(level, ship, false);
-        ShipyardData.get(level).remove(ship.plot());
+        return moves;
     }
 
     /**

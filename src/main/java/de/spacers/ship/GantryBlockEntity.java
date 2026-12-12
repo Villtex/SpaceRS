@@ -1,10 +1,13 @@
 package de.spacers.ship;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import com.geckolib.animatable.GeoBlockEntity;
@@ -44,7 +47,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.material.Fluid;
@@ -57,10 +64,20 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  * slice, for {@link #COST} FE per block. At the end the ship moves into the shipyard in one tick ({@link Shipyard}).
  * Phases: idle (bridge parked over the first rail), raise (legs extend over the ship, bridge to the first slice),
  * weld, return. The client gets every phase and slice change and runs the ticks in between itself.
+ * <p>
+ * A ship landed upright between the rails is taken apart the other way round (17r, Nutzer 12.12.2026): held from the
+ * start, the bridge cuts from the last slice back to the first for {@link #CUT_COST} FE per block, and at the end the
+ * ship is put back as blocks in one tick ({@link Shipyard#disassemble}).
  */
 public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Power per block welded, FE. */
     public static final int COST = 25;
+    /** Power per block cut when taking a ship apart, FE (half of welding, Nutzer). */
+    public static final int CUT_COST = COST / 2;
+    /** Upright enough to take apart: the ship's up at most 15° off vertical. */
+    private static final double UPRIGHT = Math.cos(Math.toRadians(15));
+    /** At rest: drift below this, blocks/tick (spin likewise, rad/tick). */
+    private static final double AT_REST = 0.05;
     static final int MAX_SPAN = 2 * Shipyard.MAX_REACH + 1;
     static final int IDLE_HEIGHT = 4;
     static final int MOVE_TICKS = 60;
@@ -86,6 +103,9 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     int slice, firstSlice, lastSlice;
     int ticks, sliceTicks = 1, sliceBlocks;
     boolean powered = true;
+    /** Taking a ship apart (slices run backwards) rather than welding one; the ship's plot. */
+    boolean cutting;
+    int plot;
     /** Blocks of the ship in each slice (server). */
     private int[] counts = new int[0];
     private @Nullable UUID starter;
@@ -174,9 +194,25 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
      */
     void use(ServerPlayer player) {
         if (phase != IDLE) {
-            int done = 100 * (slice - firstSlice) / Math.max(1, lastSlice - firstSlice + 1);
-            player.sendOverlayMessage(Component.translatable(powered ? "message.spacers.gantry.working" : "message.spacers.gantry.no_power",
-                    done, energy.getAmountAsLong()));
+            int done = 100 * (cutting ? lastSlice - slice : slice - firstSlice) / Math.max(1, lastSlice - firstSlice + 1);
+            String key = !powered ? "no_power" : cutting ? "cutting" : "working";
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry." + key, done, energy.getAmountAsLong()));
+            return;
+        }
+        detect();
+        Ship docked = docked();
+        if (docked != null) {
+            List<BlockPos[]> moves = placement(player, docked);
+            if (moves == null) return;
+            double mass = 0;
+            List<BlockPos> in = new ArrayList<>(), out = new ArrayList<>();
+            for (BlockPos[] m : moves) {
+                mass += ShipPhysics.density(level.getBlockState(m[0]));
+                (area().isInside(m[1]) ? in : out).add(m[1]);
+            }
+            PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, in, List.of(), out, (float) mass, 0, 0, 0,
+                    (int) energy.getAmountAsLong(), false, true));
+            checkedBy = player.getUUID();
             return;
         }
         Set<BlockPos> blocks = ship(player);
@@ -192,9 +228,30 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
             player.sendOverlayMessage(Component.translatable("message.spacers.gantry.check_again"));
             return;
         }
+        detect();
+        Ship docked = docked();
+        if (docked != null) {
+            List<BlockPos[]> moves = placement(player, docked);
+            if (moves == null) return;
+            if (moves.stream().anyMatch(m -> !area().isInside(m[1]))) {
+                player.sendOverlayMessage(Component.translatable("message.spacers.gantry.ship_outside"));
+                return;
+            }
+            // held from now on: no pilot can fly it off while it is cut
+            ShipyardData.get((ServerLevel) level).put(docked.withHeld(true).withMotion(docked.pose(), Vec3.ZERO, Vec3.ZERO));
+            plot = docked.plot();
+            run(player, true, moves.stream().map(m -> m[1]).toList());
+            return;
+        }
         Set<BlockPos> blocks = ship(player);
         if (blocks == null) return;
+        run(player, false, blocks);
+    }
+
+    /** Starts the bridge over {@code blocks} (world spots): welding them into a ship, or cutting the held ship apart. */
+    private void run(ServerPlayer player, boolean cut, Collection<BlockPos> blocks) {
         checkedBy = null;
+        cutting = cut;
         counts = new int[length];
         int top = first().getY();
         for (BlockPos p : blocks) {
@@ -209,8 +266,46 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         starter = player.getUUID();
         phase = RAISE;
         ticks = 0;
-        enter(firstSlice);
-        player.sendOverlayMessage(Component.translatable("message.spacers.gantry.started", blocks.size(), blocks.size() * COST));
+        enter(cut ? lastSlice : firstSlice);
+        player.sendOverlayMessage(Component.translatable(cut ? "message.spacers.gantry.cut_started" : "message.spacers.gantry.started", blocks.size(),
+                blocks.size() * (cut ? CUT_COST : COST)));
+    }
+
+    /** A ship standing between the rails (its pose's centre is), if any; call {@link #detect} first. */
+    private @Nullable Ship docked() {
+        if (span == 0) return null;
+        BoundingBox area = area();
+        for (Ship s : ShipyardData.get((ServerLevel) level).all())
+            if (area.isInside(BlockPos.containing(s.pose().x(), s.pose().y(), s.pose().z()))) return s;
+        return null;
+    }
+
+    /** Where the docked ship's blocks go ({@link Shipyard#placement}), or null after telling the player why it cannot be taken apart. */
+    private @Nullable List<BlockPos[]> placement(ServerPlayer player, Ship ship) {
+        if (ship.drift().length() > AT_REST || ship.spin().length() > AT_REST) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.ship_moving"));
+            return null;
+        }
+        if (ship.pose().rot().transform(new Vector3d(0, 1, 0)).y < UPRIGHT) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry.ship_tilted"));
+            return null;
+        }
+        try {
+            return Shipyard.placement((ServerLevel) level, ship);
+        } catch (CommandSyntaxException e) {
+            player.sendOverlayMessage(Component.translatable("message.spacers.ship_not_disassembled", ComponentUtils.fromMessage(e.getRawMessage())));
+            return null;
+        }
+    }
+
+    /** Broken while cutting: the held ship goes free again. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (!cutting || phase == IDLE || phase == RETURN || !(level instanceof ServerLevel server)) return;
+        ShipyardData data = ShipyardData.get(server);
+        Ship ship = data.get(plot);
+        if (ship != null) data.put(ship.withHeld(false));
     }
 
     /** The ship between the rails as it stands, or null after telling the player why there is none. */
@@ -261,13 +356,13 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         for (BlockPos p : blocks)
             if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.getResource(0).getFluid())) fuel += t.fuel();
         PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut),
-                (float) mass, (float) lift, (float) (mass * ShipPhysics.gravity(level)), fuel, (int) energy.getAmountAsLong(), !burnt.isEmpty()));
+                (float) mass, (float) lift, (float) (mass * ShipPhysics.gravity(level)), fuel, (int) energy.getAmountAsLong(), !burnt.isEmpty(), false));
     }
 
     private void enter(int s) {
         slice = s;
         sliceBlocks = counts[s];
-        sliceTicks = sliceBlocks == 0 ? 5 : 20 + sliceBlocks / 4;
+        sliceTicks = sliceBlocks == 0 ? 5 : cutting ? 10 + sliceBlocks / 8 : 20 + sliceBlocks / 4;
         sync();
     }
 
@@ -308,7 +403,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     }
 
     private void weld(ServerLevel level) {
-        int cost = Mth.positiveCeilDiv(sliceBlocks * COST, sliceTicks);
+        int cost = Mth.positiveCeilDiv(sliceBlocks * (cutting ? CUT_COST : COST), sliceTicks);
         int stored = (int) energy.getAmountAsLong();
         boolean on = stored >= cost;
         if (on) energy.set(stored - cost);
@@ -323,11 +418,12 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         if (++ticks < sliceTicks) return;
         ticks = 0;
-        if (slice < lastSlice) {
-            enter(slice + 1);
+        if (slice != (cutting ? firstSlice : lastSlice)) {
+            enter(cutting ? slice - 1 : slice + 1);
             return;
         }
-        finish(level);
+        if (cutting) cut(level);
+        else finish(level);
     }
 
     /** Welding done: moves the ship (as it stands now) into the shipyard and sends the bridge back. */
@@ -345,6 +441,29 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                 level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 0.8f);
             } catch (CommandSyntaxException e) {
                 message = Component.translatable("message.spacers.ship_not_assembled", ComponentUtils.fromMessage(e.getRawMessage()));
+            }
+        }
+        if (player != null) player.sendOverlayMessage(message);
+        phase = RETURN;
+        ticks = 0;
+        sync();
+    }
+
+    /** Cutting done: puts the held ship back as blocks and sends the bridge back. */
+    private void cut(ServerLevel level) {
+        ServerPlayer player = starter == null ? null : level.getServer().getPlayerList().getPlayer(starter);
+        ShipyardData data = ShipyardData.get(level);
+        Ship ship = data.get(plot);
+        Component message;
+        if (ship == null) message = Component.translatable("message.spacers.gantry.ship_gone");
+        else {
+            try {
+                Shipyard.disassemble(level, ship);
+                message = Component.translatable("message.spacers.gantry.cut_done");
+                level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 0.8f);
+            } catch (CommandSyntaxException e) { // something landed in the way meanwhile
+                data.put(ship.withHeld(false));
+                message = Component.translatable("message.spacers.ship_not_disassembled", ComponentUtils.fromMessage(e.getRawMessage()));
             }
         }
         if (player != null) player.sendOverlayMessage(message);
@@ -378,6 +497,11 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                 break;
             }
         }
+        // a ship between the rails is drawn from the shipyard: its top counts too
+        Vec3 bottom = new Vec3(tip.x, first().getY(), tip.z);
+        BlockHitResult ship = Shipyard.clip(level, new ClipContext(tip, bottom, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty()),
+                BlockHitResult.miss(bottom, Direction.UP, BlockPos.containing(bottom)), CollisionContext.empty());
+        if (ship.getType() != HitResult.Type.MISS) top = Math.max(top, ship.getLocation().y);
         float max = beam(0) + 1 - 51 / 16f; // tip may come down to the rails' bottom
         return Mth.clamp((float) (tip.y - top) - 0.15f, 0, max);
     }
@@ -403,9 +527,9 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     /** Bridge centre along the rails, blocks behind the centre of the first rail. */
     public float along(float partialTick) {
         return switch (phase) {
-            case RAISE -> Mth.lerp(eased(partialTick), 0, firstSlice - 0.5f);
-            case WELD -> slice - 0.5f + sliceProgress(partialTick);
-            case RETURN -> Mth.lerp(eased(partialTick), lastSlice + 0.5f, 0);
+            case RAISE -> Mth.lerp(eased(partialTick), 0, cutting ? lastSlice + 0.5f : firstSlice - 0.5f);
+            case WELD -> cutting ? slice + 0.5f - sliceProgress(partialTick) : slice - 0.5f + sliceProgress(partialTick);
+            case RETURN -> Mth.lerp(eased(partialTick), cutting ? firstSlice - 0.5f : lastSlice + 0.5f, 0);
             default -> 0;
         };
     }
@@ -487,6 +611,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         sliceTicks = Math.max(1, in.getIntOr("slice_ticks", 1));
         sliceBlocks = in.getIntOr("slice_blocks", 0);
         powered = in.getBooleanOr("powered", true);
+        cutting = in.getBooleanOr("cutting", false);
+        plot = in.getIntOr("plot", 0);
         counts = in.getIntArray("counts").orElse(new int[0]);
         starter = in.read("starter", UUIDUtil.CODEC).orElse(null);
         // a run saved without its counts (should not happen) is dropped
@@ -508,6 +634,8 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         out.putInt("slice_ticks", sliceTicks);
         out.putInt("slice_blocks", sliceBlocks);
         out.putBoolean("powered", powered);
+        out.putBoolean("cutting", cutting);
+        out.putInt("plot", plot);
         out.putIntArray("counts", counts);
         out.storeNullable("starter", UUIDUtil.CODEC, starter);
     }

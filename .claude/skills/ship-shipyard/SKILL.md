@@ -108,7 +108,19 @@ Lesen `forceload add` auf Ziel und Werft. Gelände bleibt immer liegen (`spacers
 - Teleskoparm: Knochen `rod` (Innenrohr 12 px, Drehpunkt oben) mit `setScaleY` strecken, Kind `torch` hängt am `arm`
   und wird mit `setTranslateY(getTranslateY() - px)` gesenkt. Ausfahrweite `reach` rechnet der Client je Tick (Spalte
   unter dem Brenner, Form-Oberkante per `getShape(...).max(Y)`), geglättet, interpoliert mit `prevReach`.
-- Test ohne Spieler: temporärer FakePlayer-Befehl ruft `be.use(fakePlayer)`, dann `tick sprint`, `data get block … phase`.
+- Test ohne Spieler: temporärer Befehl (`@EventBusSubscriber`, `RegisterCommandsEvent`, nie committen) mit einem
+  `new FakePlayer(level, new GameProfile(fixeUUID, "gt")) { sendOverlayMessage → LOGGER }` (Meldungen landen im Log,
+  `start` braucht dieselbe UUID wie `use`): `gt <pos> use|start|state`, dann `tick sprint`. Strom setzen:
+  `data merge block <pos> {energy:{energy:100000}}` – ein zweites Merge mit `{energy:100000}` macht den Speicher zu 0.
+  Abschlussmeldungen gehen nur an Spieler in der Spielerliste (FakePlayer: keine).
+- **Flachwelt-Falle:** `FlatLevelSource` erzeugt Werft-Chunks mit Gelände (nur Noise-Generator abgefangen), der
+  Schiffskasten wächst hinein → Zerlegen „Blocked“ eine Reihe unter dem Deck. Im Test nach jedem Zusammensetzen
+  `fill 26999990 -64 26999990 27000010 -61 27000010 air` (Platz 0) oder eine normale Welt nehmen.
+- **Zerlegen (17r):** `docked()` = Schiff, dessen Lage-Mittelpunkt in `area()` liegt; `placement()` prüft Ruhe,
+  Neigung ≤ 15° und `Shipyard.placement` (dieselbe Abbildung wie `disassemble`); `start` hält das Schiff
+  (`withHeld(true).withMotion(pose, 0, 0)`), `cutting` dreht die Scheibenfolge und `along()` um, `cut()` zerlegt am
+  Ende. `preRemoveSideEffects` gibt das Schiff frei, wenn die Steuerung abgebaut wird (nicht bei `setblock` ohne
+  `destroy`). Brenner auf Schiffen: `Shipyard.clip(level, ctx, miss, CollisionContext.empty())`.
 - Prüfen vor dem Start: erster Klick → `preview` (Masse `ShipPhysics.density`, Schub der Triebwerke mit `FACING` DOWN,
   Treibstoff der Tanks mit passender Flüssigkeit, `ShipPhysics.gravity`), `GantryPreviewPayload` (Blöcke und Zahlen, der
   Client macht daraus Zeilen, Balken und Warnungen) öffnet `client/GantryScreen` (isometrische Würfel aus
