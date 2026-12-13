@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Entities spawned on a ship (drops, experience) appear at the ship's place in the world, not in the shipyard; block
- * cracks reach the players near the ship; a block change in the shipyard makes the ship's physics body be read again and may grow the ship.
+ * cracks reach the players near the ship; a block change in the shipyard makes the ship's physics body be read again and may grow the ship; cable networks are searched again.
  */
 @Mixin(ServerLevel.class)
 abstract class ServerLevelMixin {
@@ -44,5 +44,6 @@ abstract class ServerLevelMixin {
     @Inject(method = "updatePOIOnBlockStateChange", at = @At("HEAD"))
     private void spacers$shipChanged(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
         Shipyard.blockChanged((ServerLevel) (Object) this, pos, newState);
+        de.spacers.power.CableBlock.changed((ServerLevel) (Object) this, oldState, newState);
     }
 }

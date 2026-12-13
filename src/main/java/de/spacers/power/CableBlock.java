@@ -1,8 +1,13 @@
 package de.spacers.power;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +63,49 @@ public class CableBlock extends PipeBlock {
                 || level instanceof Level l && l.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite()) != null;
     }
 
+    /** Per level and start cable: the faces next to its network that may take power, in search order. */
+    private static final Map<Level, Map<BlockPos, List<Face>>> NETS = new WeakHashMap<>();
+
+    /** A block next to a network, entered from {@code side}. */
+    private record Face(BlockPos pos, Direction side) {}
+
+    /**
+     * Any block change in a level, whatever the update flags (ships move blocks without neighbour updates): a cable or a
+     * possible machine came or went, so the networks of that level are searched again.
+     */
+    public static void changed(Level level, BlockState old, BlockState now) {
+        if (candidate(old) || candidate(now)) {
+            Map<BlockPos, List<Face>> nets = NETS.get(level);
+            if (nets != null) nets.clear();
+        }
+    }
+
+    private static boolean candidate(BlockState s) {
+        return s.getBlock() instanceof CableBlock || s.hasBlockEntity() || s.getBlock() instanceof PortBlock;
+    }
+
+    /** The faces of the network around {@code start} (≤ {@link #MAX_CABLES} cables), searched once until a block changes. */
+    private static List<Face> faces(Level level, BlockPos start) {
+        return NETS.computeIfAbsent(level, l -> new HashMap<>()).computeIfAbsent(start, s -> {
+            List<Face> faces = new ArrayList<>();
+            Set<BlockPos> seen = new HashSet<>();
+            ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+            queue.add(s);
+            seen.add(s);
+            while (!queue.isEmpty()) {
+                BlockPos c = queue.poll();
+                for (Direction d : Direction.values()) {
+                    BlockPos n = c.relative(d);
+                    BlockState state = level.getBlockState(n);
+                    if (state.getBlock() instanceof CableBlock) {
+                        if (seen.size() < MAX_CABLES && seen.add(n)) queue.add(n);
+                    } else if (candidate(state)) faces.add(new Face(n, d.getOpposite()));
+                }
+            }
+            return faces;
+        });
+    }
+
     /** The capability of every cable: a view of the whole network from that cable. */
     public static EnergyHandler net(Level level, BlockPos pos) {
         return new Net(level, pos);
@@ -68,8 +116,8 @@ public class CableBlock extends PipeBlock {
         private static boolean busy;
 
         /**
-         * Offers the power to every non-cable block with energy next to the network, in search order.
-         * shortcut: searches the network on every insert (≤ 512 cables); cache it per network if many panels feed long cables.
+         * Offers the power to every non-cable block with energy next to the network, in search order; the network is
+         * searched once ({@link #faces}), the machines are asked each time (a port has power only while its machine is whole).
          */
         @Override
         public int insert(int amount, TransactionContext tx) {
@@ -77,22 +125,10 @@ public class CableBlock extends PipeBlock {
             busy = true;
             int left = amount;
             try {
-                Set<BlockPos> seen = new HashSet<>();
-                ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-                queue.add(start);
-                seen.add(start);
-                while (!queue.isEmpty() && left > 0) {
-                    BlockPos c = queue.poll();
-                    for (Direction d : Direction.values()) {
-                        BlockPos n = c.relative(d);
-                        if (level.getBlockState(n).getBlock() instanceof CableBlock) {
-                            if (seen.size() < MAX_CABLES && seen.add(n)) queue.add(n);
-                            continue;
-                        }
-                        EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, n, d.getOpposite());
-                        if (target != null) left -= target.insert(left, tx);
-                        if (left <= 0) break;
-                    }
+                for (Face f : faces(level, start)) {
+                    EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, f.pos(), f.side());
+                    if (target != null) left -= target.insert(left, tx);
+                    if (left <= 0) break;
                 }
             } finally {
                 busy = false;
