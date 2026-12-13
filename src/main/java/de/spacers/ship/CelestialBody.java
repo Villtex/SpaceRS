@@ -60,14 +60,16 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
 
     /**
      * How it looks in the sky, fields in the body's own file (a part of its own because a codec takes at most 16 fields):
-     * {@code color}, {@code ring}, and for a tidally locked moon whose planet stands over x = 0, z = 0 that planet's width
-     * in its sky in degrees, {@code locked_width} (docs/planeten/phobos.md).
+     * {@code color}, {@code ring}, and for a tidally locked moon its planet's width in its sky in degrees,
+     * {@code locked_width} (docs/planeten/phobos.md), standing overhead at x = 0 and the latitude {@code locked_latitude}
+     * (degrees, north positive; off 0 the moon's orbit is tilted, so the planet keeps off the sun's path and casts no shadow).
      */
-    public record Look(int color, double ring, Optional<Double> lockedWidth) {
+    public record Look(int color, double ring, Optional<Double> lockedWidth, double lockedLatitude) {
         static final MapCodec<Look> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(Look::color),
                 Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(Look::ring),
-                Codec.DOUBLE.optionalFieldOf("locked_width").forGetter(Look::lockedWidth)).apply(i, Look::new));
+                Codec.DOUBLE.optionalFieldOf("locked_width").forGetter(Look::lockedWidth),
+                Codec.DOUBLE.optionalFieldOf("locked_latitude", 0.0).forGetter(Look::lockedLatitude)).apply(i, Look::new));
     }
 
     public int color() {
@@ -152,5 +154,31 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         Vector3d c = depth > 8 ? new Vector3d() // parents in a circle: stop instead of looping forever
                 : parent.flatMap(bodies::getOptional).map(p -> p.centre(bodies, time, depth + 1)).orElseGet(Vector3d::new);
         return c.add(SphereMap.orbit(distance, period, phase, time));
+    }
+
+    /** Where this tidally locked moon's planet stands in its sky seen from surface x/z ({@link SphereMap#planetInSky}). */
+    public Vector3d planetInSky(double x, double z) {
+        return SphereMap.planetInSky(x, z, circumference, look.lockedLatitude());
+    }
+
+    /** Angle sun–planet–this moon in system space at {@code time}, radians: 0 = the moon sees its planet full, π = new. */
+    public double planetPhase(Registry<CelestialBody> bodies, double time) {
+        CelestialBody planet = parent.flatMap(bodies::getOptional).orElse(null);
+        CelestialBody star = planet == null ? null : planet.parent.flatMap(bodies::getOptional).orElse(null);
+        if (star == null) return 0;
+        Vector3d p = planet.centre(bodies, time);
+        return star.centre(bodies, time).sub(p).angle(centre(bodies, time).sub(p));
+    }
+
+    /**
+     * Share of the sun this moon's planet hides from it at {@code time} (0–1, {@link SphereMap#shadow}); a tilted orbit
+     * ({@code locked_latitude}) passes the shadow at that angle above or below.
+     */
+    public double eclipse(Registry<CelestialBody> bodies, double time) {
+        CelestialBody planet = parent.flatMap(bodies::getOptional).orElse(null);
+        CelestialBody star = planet == null ? null : planet.parent.flatMap(bodies::getOptional).orElse(null);
+        if (star == null) return 0;
+        return SphereMap.shadow(star.centre(bodies, time), planet.centre(bodies, time), centre(bodies, time), planet.radius, radius,
+                distance * Math.sin(Math.toRadians(look.lockedLatitude())));
     }
 }

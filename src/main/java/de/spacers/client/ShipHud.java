@@ -31,7 +31,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -68,6 +70,9 @@ public final class ShipHud {
     private static final long FADE_MS = 1500;
     private static long fadeStart = -FADE_MS;
     private static int fadeColor;
+    /** Clouds rush past after passing through air: down when leaving for space, up when coming in (re-entry). */
+    private static int cloudsDir;
+    private static final Identifier CLOUDS = Identifier.withDefaultNamespace("textures/environment/clouds.png");
     /** Re-entry glow at the screen edges until then (ms). */
     private static long plasmaEnd;
     private static final int PLASMA = 0xFF7A2E, COLD = 0xFF7BD4FF;
@@ -79,6 +84,7 @@ public final class ShipHud {
     static void receiveTransition(TransitionPayload payload, IPayloadContext context) {
         fadeStart = Util.getMillis();
         fadeColor = payload.reentry() ? PLASMA : payload.glow() ? 0xFFFFFF : 0;
+        cloudsDir = payload.reentry() ? -1 : payload.glow() ? 1 : 0;
         if (payload.reentry()) plasmaEnd = fadeStart + Reentry.TICKS * 50L;
     }
 
@@ -97,8 +103,20 @@ public final class ShipHud {
             }
         }
         if (t >= FADE_MS) return;
-        int alpha = (int) (255 * (1 - (double) t / FADE_MS));
-        g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24 | fadeColor);
+        double f = (double) t / FADE_MS;
+        int w = g.guiWidth(), h = g.guiHeight();
+        if (cloudsDir == 0) {
+            g.fill(0, 0, w, h, (int) (255 * (1 - f)) << 24 | fadeColor);
+            return;
+        }
+        // a short white-out, then vanilla's blocky clouds in two layers sweep across the screen and thin out
+        g.fill(0, 0, w, h, (int) (255 * Math.max(0, 1 - 3 * f)) << 24 | fadeColor);
+        for (int layer = 0; layer < 2; layer++) {
+            int cells = 24 + 24 * layer, rows = cells * h / Math.max(1, w); // texture pixels across the screen: near layer coarse
+            float v = (float) (64 * layer + (cloudsDir > 0 ? 1 - f : f) * (128 - rows));
+            float alpha = (float) ((1 - f) * (layer == 0 ? 0.9 : 0.6));
+            g.blit(RenderPipelines.GUI_TEXTURED, CLOUDS, 0, 0, 96 * layer, v, w, h, cells, rows, 256, 256, ARGB.white(alpha));
+        }
     }
 
     static void receive(PilotPayload payload, IPayloadContext context) {

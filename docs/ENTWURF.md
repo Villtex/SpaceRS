@@ -864,3 +864,11 @@ gebaut wird; korrigierbar.
   in ihrer Farbe. Eigendrehung fest: Planeten einmal je Minecraft-Tag, Sonne in 25 Tagen, Monde gebunden (Länge 0 zum
   Planeten bzw. zum Betrachter). Luftkante nur bei `air_density` > 0, Dicke aus `atmosphere`/`radius` (3–10 %).
   Tiefe: nur Körper in echter Größe (vor der Fernebene) schreiben Tiefe, verkleinerte bleiben reine Maler-Reihenfolge.
+- **Himmel von den Oberflächen (13.12.2026, Teil 17j2):** Jeder gebundene Mond stellt seinen Planeten nach Länge/Breite
+  (`locked_width`, neues Feld `locked_latitude` = Breite des Punkts mit dem Planeten im Zenit); der Mond hat −35°, damit
+  die Erde am Startpunkt wie in Teil 10 55° über Süd steht und nie auf dem Sonnenweg liegt. Phase aus dem Systemraum,
+  helle Seite zur Vanilla-Sonne gedreht (wie die Planetenpunkte). Finsternis nach dem Systemraum (Mond im Planetenschatten;
+  eine geneigte Bahn = `locked_latitude` ≠ 0 verfehlt ihn), Wirkung nur fürs Auge: schwarze Scheibe über der Sonne,
+  `sky_light_factor` auf Nachtniveau; Marslicht ebenso nur über `sky_light_factor`/`sky_light_color` (Spawns,
+  Solarstrom und Tageslichtsensoren unverändert). Overworld: Planetenpunkte nur mit den Sternen. Übergang: Vanillas
+  `clouds.png` als zwei bildschirmfüllende Ebenen statt eigener Wolkengeometrie.

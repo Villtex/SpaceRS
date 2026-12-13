@@ -10,13 +10,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Schiffskasten wächst in die Grasschicht hinein, Zerlegen scheitert dann mit „Blocked“ eine Reihe unter dem Deck
   (gefunden in 17r). Auch die Geländeerzeugung des Flachgenerators für Werft-Chunks abfangen.
 
-## 17j2 Himmel von den Oberflächen
-
-- Andere Körper am Overworld-Himmel (heute nur Sterne über der Bauhöhe, Sonne/Mond von Vanilla).
-- Erde am Mondhimmel nach Länge/Breite, mit Textur und echter Phase (Lage von Sonne, Erde, Mond im Systemraum).
-- Mars-Finsternis (Phobos im Marsschatten) und Marslicht auf der Nachtseite.
-- Übergang in den Systemraum mit Wolken (heute nur weißes bzw. oranges Ausblenden).
-
 ## 17k Leistung (vorher messen, nur was stört)
 
 - Culling der Schiffe (Frustum, Entfernung); heute wird jedes Schiff mit geladenen Werft-Chunks gezeichnet.

@@ -74,6 +74,8 @@ final class SystemRenderer {
     private static final double DAY = 24000;
     /** Brightness of a neighbouring planet: sqrt(this · radius² / (sun distance² · distance²)), Venus seen from Earth at its closest = 1. */
     private static final double SHINE = 7.6e10;
+    /** Even a far planet point shines like the faintest stars. */
+    private static final double MIN_SHINE = 0.6;
     private static final int SUN_GLOW = 0xFFFFE2A0;
     private static final int STARS = 1500;
     /** Share of the light a body's night side still gets, so it shows against the black sky. */
@@ -85,15 +87,21 @@ final class SystemRenderer {
     /** Width of a sister moon seen from a moon, degrees: a small point. */
     private static final double SISTER_SIZE = 0.6;
     /** Width of a neighbouring planet seen from a planet, degrees: a bright point. */
-    private static final double PLANET_POINT = 0.5;
+    private static final double PLANET_POINT = 0.9;
+    /** Half-width of the disc that covers vanilla's sun in an eclipse, degrees (vanilla's square sun reaches ≈ 12° to a corner). */
+    private static final double ECLIPSE_SIZE = 12;
     /**
      * A body to draw, relative to the camera: its atlas {@code row} tinted by {@code tint}, turned by {@code spin} (radians,
      * longitude 0 of the map then points that way from +x towards +z), with a rim of air {@code rim} radii thick (0 = none)
      * in {@code rimColor} (alpha = strength); a {@code glow} body (the sun) is unlit and has a halo. Lit from {@code light}
-     * (a direction), else from the sun.
+     * (a direction), else from the sun; a {@code point} (a far planet) has a clear night side, so only its lit part shows.
      */
     private record Body(Vector3d centre, double radius, int row, int tint, double ring, boolean glow, double spin, double rim,
-            int rimColor, @Nullable Vector3d light) {}
+            int rimColor, @Nullable Vector3d light, boolean point) {
+        Body lit(Vector3d light) {
+            return new Body(centre, radius, row, tint, ring, glow, spin, rim, rimColor, light, point);
+        }
+    }
 
     private static RenderType type(String name, RenderPipeline pipeline) {
         return RenderType.create(name, RenderSetup.builder(pipeline)
@@ -108,7 +116,7 @@ final class SystemRenderer {
         // thin air glows faintly (Mars), thick air strongly; thickness from the atmosphere sphere, at most a tenth
         double rim = b.airDensity() > 0 ? Math.clamp(b.atmosphere() / b.radius() - 1, 0.03, 0.1) : 0;
         int rimColor = ARGB.color((int) (200 * Math.min(1, Math.pow(b.airDensity(), 0.3))), ARGB.srgbLerp(0.45f, b.color(), 0xFFFFFFFF));
-        return new Body(centre, radius, row, row == PLAIN ? b.color() : 0xFFFFFFFF, b.ring(), b.parent().isEmpty(), spin, rim, rimColor, null);
+        return new Body(centre, radius, row, row == PLAIN ? b.color() : 0xFFFFFFFF, b.ring(), b.parent().isEmpty(), spin, rim, rimColor, null, false);
     }
 
     /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; outside system space at most a moon's planet. */
@@ -146,12 +154,13 @@ final class SystemRenderer {
     }
 
     /**
-     * On a moon, its planet stands still in the sky (docs/planeten/mond.md): 55° above the southern horizon, 20° wide,
-     * lit from vanilla's sun, so it shows phases over the day. On a moon with {@code locked_width} (Phobos, Deimos) the planet
-     * stands where the place on the tidally locked moon puts it: overhead at x = 0, z = 0, sinking towards the edge of
-     * the near side, below the horizon on the far side (docs/planeten/phobos.md). On a planet, its own moons cross the
-     * sky (docs/planeten/mars.md: Phobos and Deimos), hidden by a dust storm; on a moon, so do its sister moons, as small
-     * points. Vanilla draws sun and stars there.
+     * On a moon, its planet stands still where the place on the tidally locked moon puts it ({@link CelestialBody#planetInSky}):
+     * the Earth 55° above the south at x = 0, z = 0 (docs/planeten/mond.md), Mars overhead there (docs/planeten/phobos.md),
+     * below the horizon on the far side. It shows its true phase (sun, planet and moon in system space), its lit side
+     * turned towards vanilla's sun; while the moon is in the planet's shadow a dark disc covers vanilla's sun. On a planet,
+     * its own moons cross the sky (docs/planeten/mars.md: Phobos and Deimos), hidden by a dust storm; on a moon, so do its
+     * sister moons, as small points. The nearest planets shine as points, in the overworld only when the stars show.
+     * Vanilla draws sun and stars there.
      */
     private static void planetInSky(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies) {
         CelestialBody body = CelestialBody.of(e.getLevel());
@@ -163,30 +172,25 @@ final class SystemRenderer {
         double d = 100_000;
         CelestialBody planet = body.parent().flatMap(bodies::getOptional).orElse(null);
         boolean moon = planet != null && planet.parent().isPresent(); // a planet's parent is the sun
-        if (moon) {
-            Double width = body.look().lockedWidth().orElse(null);
-            Vector3d dir;
-            if (width == null) {
-                double up = Math.toRadians(55);
-                dir = new Vector3d(0, Math.sin(up), Math.cos(up));
-                width = 20.0;
-            } else {
-                // the place's longitude and latitude (north is -z), then the planet's direction in east/up/south
-                var cam = e.getCamera().position();
-                double lon = 2 * Math.PI * cam.x / body.circumference(), lat = Math.clamp(-2 * Math.PI * cam.z / body.circumference(), -Math.PI / 2, Math.PI / 2);
-                dir = new Vector3d(-Math.sin(lon), Math.cos(lat) * Math.cos(lon), Math.sin(lat) * Math.cos(lon));
-            }
-            double r = Math.sin(Math.toRadians(width / 2));
-            double time = e.getLevel().getGameTime() + partial;
-            if (dir.y > -r) BODIES.add(body(bodies, planet, dir.mul(d), d * r, 2 * Math.PI * time / DAY));
-        }
-        // the overworld's moon is vanilla's; a dust storm hides the sky
-        if (e.getLevel().dimension() == Level.OVERWORLD || Mars.storm(e.getLevel()) > 0.3f) return;
         double time = e.getLevel().getGameTime() + partial;
+        if (moon) {
+            double share = body.eclipse(bodies, time);
+            if (share > 0) { // the sun behind the planet: a disc of the black sky over vanilla's sun (painted first, a bit further)
+                double r = Math.sin(Math.toRadians(ECLIPSE_SIZE * CelestialBody.sunScale(e.getLevel())));
+                BODIES.add(new Body(new Vector3d(sun).normalize(d * 1.01), d * 1.01 * r, PLAIN, ARGB.color((float) share, 0xFF000000), 0, false, 0, 0, 0, null, false));
+            }
+            var cam = e.getCamera().position();
+            Vector3d dir = body.planetInSky(cam.x, cam.z).mul(d);
+            double r = Math.sin(Math.toRadians(body.look().lockedWidth().orElse(20.0) / 2));
+            if (dir.y > -r * d)
+                BODIES.add(body(bodies, planet, dir, d * r, 2 * Math.PI * time / DAY).lit(phaseLight(dir, body.planetPhase(bodies, time))));
+        }
+        boolean overworld = e.getLevel().dimension() == Level.OVERWORLD;
+        if (!overworld && Mars.storm(e.getLevel()) > 0.3f) return; // a dust storm hides the sky
         int i = 0;
         var self = bodies.getResourceKey(body).map(ResourceKey::identifier);
         var around = moon ? body.parent() : self;
-        for (CelestialBody other : bodies) {
+        for (CelestialBody other : overworld ? List.<CelestialBody>of() : bodies) { // the overworld's moon is vanilla's
             if (!other.parent().equals(around) || bodies.getResourceKey(other).map(ResourceKey::identifier).equals(self)) continue;
             // the moon runs ahead of the sky along its orbit, so it lags behind the sun's daily path; the orbits are
             // tilted to the south so the moons do not keep crossing the sun
@@ -197,7 +201,10 @@ final class SystemRenderer {
             BODIES.add(body(bodies, other, c, d * Math.sin(Math.toRadians(width / 2)), Math.atan2(-c.z, -c.x)));
             i++;
         }
-        if (!moon && planet != null) neighbours(bodies, body, a, time, d);
+        // in the overworld the planets come out with the stars (and above the build height, where those get bright)
+        float shine = overworld ? Math.min(1, 2 * e.getCamera().attributeProbe().getValue(EnvironmentAttributes.STAR_BRIGHTNESS, partial))
+                * (1 - e.getLevel().getRainLevel(partial)) : 1;
+        if (!moon && planet != null && shine > 0) neighbours(bodies, body, a, time, d, shine);
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
 
@@ -206,7 +213,7 @@ final class SystemRenderer {
      * Venus and Earth), at their true angle from the sun as seen from here, as bright as their size and distances make
      * them ({@link #SHINE}) and lit at their true phase angle, so a near inner planet shows as a sickle.
      */
-    private static void neighbours(Registry<CelestialBody> bodies, CelestialBody self, double sunAngle, double time, double d) {
+    private static void neighbours(Registry<CelestialBody> bodies, CelestialBody self, double sunAngle, double time, double d, float fade) {
         CelestialBody star = self.parent().flatMap(bodies::getOptional).orElse(null);
         if (star == null) return;
         Vector3d here = self.centre(bodies, time), toSun = star.centre(bodies, time).sub(here);
@@ -218,14 +225,17 @@ final class SystemRenderer {
                     Vector3d c = new Vector3d(-Math.sin(m), Math.cos(m), 0.05).normalize().mul(d);
                     Vector3d oSun = star.centre(bodies, time).sub(other.centre(bodies, time));
                     double phase = oSun.angle(new Vector3d(to).negate()); // sun–planet–us
-                    double shine = Math.clamp(Math.sqrt(SHINE * other.radius() * other.radius() / (oSun.lengthSquared() * to.lengthSquared())), 0.25, 1);
-                    // light comes from the angle 'phase' away from us, turned towards the sun in our sky
-                    Vector3d view = new Vector3d(c).normalize().negate(), side = new Vector3d(sun).normalize();
-                    side.sub(new Vector3d(view).mul(side.dot(view)));
-                    Vector3d light = side.lengthSquared() < 1e-9 ? view : view.mul(Math.cos(phase)).add(side.normalize().mul(Math.sin(phase)));
-                    int tint = ARGB.scaleRGB(ARGB.srgbLerp(0.5f, other.color(), 0xFFFFFFFF), (float) shine);
-                    BODIES.add(new Body(c, d * Math.sin(Math.toRadians(PLANET_POINT / 2)), PLAIN, tint, 0, false, 0, 0, 0, light));
+                    double shine = Math.clamp(Math.sqrt(SHINE * other.radius() * other.radius() / (oSun.lengthSquared() * to.lengthSquared())), MIN_SHINE, 1);
+                    int tint = ARGB.color(fade, ARGB.scaleRGB(ARGB.srgbLerp(0.5f, other.color(), 0xFFFFFFFF), (float) shine));
+                    BODIES.add(new Body(c, d * Math.sin(Math.toRadians(PLANET_POINT / 2)), PLAIN, tint, 0, false, 0, 0, 0, phaseLight(c, phase), true));
                 });
+    }
+
+    /** Light on a body at {@code c} (from the camera) seen at {@code phase} (sun–body–us): from that angle away from us, turned towards the sun in our sky. */
+    private static Vector3d phaseLight(Vector3d c, double phase) {
+        Vector3d view = new Vector3d(c).normalize().negate(), side = new Vector3d(sun).normalize();
+        side.sub(new Vector3d(view).mul(side.dot(view)));
+        return side.lengthSquared() < 1e-9 ? view : view.mul(Math.cos(phase)).add(side.normalize().mul(Math.sin(phase)));
     }
 
     static void submit(SubmitCustomGeometryEvent e) {
@@ -274,7 +284,7 @@ final class SystemRenderer {
                 for (int k = 0; k < 4; k++) {
                     double sunlit = Math.max(0, n[k].dot(toSun)), light = b.glow ? 1 : AMBIENT + (1 - AMBIENT) * sunlit;
                     // a planet point's night side is clear, not dark: only the lit sickle shows against a bright sky
-                    int color = b.light != null ? ARGB.color((int) (255 * Math.sqrt(sunlit)), b.tint) : ARGB.scaleRGB(b.tint, (float) light);
+                    int color = b.point ? ARGB.color((int) (ARGB.alpha(b.tint) * Math.sqrt(sunlit)), b.tint) : ARGB.scaleRGB(b.tint, (float) light);
                     double v = b.row + Math.clamp((double) ij[k][0] / lat, ROW_EDGE, 1 - ROW_EDGE);
                     vertex(vc, pose, c.x + n[k].x * r, c.y + n[k].y * r, c.z + n[k].z * r, (double) ij[k][1] / lon, v, color);
                 }

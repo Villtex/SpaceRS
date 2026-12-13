@@ -120,6 +120,13 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   betrifft das nicht. Verdeckung prüfen: Schiff seitlich der Bahn (> atmosphere), Kamera auf der anderen Seite knapp
   außerhalb von `radius`, Server `view-distance=16` und `renderDistance:16` (Schiffe ≈ 250 Blöcke weg fehlen sonst).
 
+- **Himmel auf Oberflächen** (Teil 17j2): `tp Dev x y z` per RCON landet in der Overworld (Quelle der Konsole), immer
+  `execute in <dim> run tp …`. Auf den Boden: erst `tp` auf y 100 (Chunks laden, ~10 s), dann `execute in <dim> positioned x 0 z
+  positioned over motion_blocking run tp Dev ~ ~3 ~ <yaw> <pitch>` (in ungeladenen Chunks landet man im Leeren). Helligkeit
+  vergleichen: `convert shot.png -crop 1280x300+0+420 -colorspace gray -format '%[fx:mean]' info:`. Bahnstand (Finsternis,
+  Phase) hängt an `gameTime`, nicht an `time set`: mit `tick sprint <n>` hinspulen (≈ 5.000 Ticks/s). Übergangseffekte (1,5 s)
+  mit einer Bildserie im Hintergrund (`import` alle 0,25 s) während `spacers ship drift <id> 0 1 0` von y 980 aufnehmen.
+
 ## Zweiter Client (Mehrspieler-Prüfung)
 
 - `./gradlew runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus

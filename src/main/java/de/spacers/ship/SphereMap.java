@@ -29,4 +29,27 @@ public final class SphereMap {
         double a = Math.toRadians(phase) + (period > 0 ? 2 * Math.PI * (time % period) / period : 0);
         return new Vector3d(distance * Math.cos(a), 0, -distance * Math.sin(a));
     }
+
+    /**
+     * Where a tidally locked moon's planet stands in the sky seen from surface x/z: a unit vector east (+x), up (+y), south
+     * (+z); overhead at x = 0 and {@code latitude} (degrees), below the horizon on the far side.
+     */
+    static Vector3d planetInSky(double x, double z, double circumference, double latitude) {
+        double lon = 2 * Math.PI * x / circumference;
+        double lat = Math.clamp(-2 * Math.PI * z / circumference, -Math.PI / 2, Math.PI / 2) - Math.toRadians(latitude);
+        return new Vector3d(-Math.sin(lon), Math.cos(lat) * Math.cos(lon), Math.sin(lat) * Math.cos(lon));
+    }
+
+    /**
+     * Share of the sun a planet (centre {@code planet}, radius {@code planetRadius}) hides from a moon at {@code moon} (radius
+     * {@code moonRadius}) with the sun at {@code sun}: in the planet's shadow, with a soft edge as wide as the moon. A moon
+     * whose orbit is tilted passes {@code above} blocks above or below the shadow's axis.
+     */
+    static double shadow(Vector3d sun, Vector3d planet, Vector3d moon, double planetRadius, double moonRadius, double above) {
+        Vector3d axis = new Vector3d(planet).sub(sun).normalize(), rel = new Vector3d(moon).sub(planet);
+        double along = rel.dot(axis);
+        if (along <= 0 || moonRadius <= 0) return 0;
+        double off = Math.hypot(rel.sub(axis.mul(along)).length(), above);
+        return Math.clamp((planetRadius + moonRadius - off) / (2 * moonRadius), 0.0, 1.0);
+    }
 }

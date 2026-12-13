@@ -97,6 +97,11 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 
 ## Mond (Teil 10)
 
+- Himmel (17j2): Erde und Mars am Mondhimmel zeigen die Phase aus dem Systemraum, die Vanilla-Sonne läuft nach der
+  Overworld-Uhr; die helle Seite zeigt zur Sonne, der Winkel passt aber nicht zum Abstand am Himmel. Steht die Sonne genau
+  hinter dem Planeten, gilt er als voll. Die Finsternis-Scheibe deckt Vanillas Sonne, ein schwacher Ring ihres Rands bleibt
+  sichtbar (wirkt wie eine Korona). Bei Finsternis bleiben Spawns und Solarstrom wie am Tag.
+
 - Krater sind reine Höhenform (keine Auswurfstrahlen, keine Blöcke anderer Art); ein großer Krater kann im Mare liegen.
 - Weltgrenze: wer sie mit `/worldborder` im Mond ändert, behält seine Grenze; der Mod setzt sie nur, solange sie
   Vanillas Standard ist. Die Werft-Ausnahme gilt für den ganzen Werftstreifen jeder Dimension.

@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import de.spacers.ship.CelestialBody;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeLayer;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
@@ -17,6 +18,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Above the build height of a planet the sky turns black and the stars come out, fully at its space boundary
  * (docs/ENTWURF.md 6.2), the same way the air thins for ships ({@code ShipPhysics.drag}). System space is black throughout.
+ * On a tidally locked moon its planet lights the night as far as it stands above the horizon and shows its day side
+ * (Marslicht, docs/planeten/phobos.md), and the day darkens while the moon is in the planet's shadow; both only for the
+ * eye ({@code sky_light_factor}, {@code sky_light_color}), spawning and solar power keep vanilla's sky light.
  */
 @Mixin(EnvironmentAttributeSystem.class)
 abstract class EnvironmentAttributeSystemMixin {
@@ -24,6 +28,7 @@ abstract class EnvironmentAttributeSystemMixin {
     private static void spacers$space(EnvironmentAttributeSystem.Builder builder, Level level, CallbackInfo ci) {
         CelestialBody body = level.registryAccess().lookup(CelestialBody.REGISTRY).isPresent() ? CelestialBody.of(level) : null;
         boolean system = level.dimension() == CelestialBody.SYSTEM; // all space; else the void biome tints its sky blue
+        if (body != null && body.look().lockedWidth().isPresent()) planetLight(builder, level, body);
         if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
         int top = system ? Integer.MIN_VALUE / 2 : level.getMaxY(), boundary = system ? top + 1 : body.spaceBoundary().get();
         EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> dark = (color, pos, biomes) ->
@@ -32,6 +37,28 @@ abstract class EnvironmentAttributeSystemMixin {
         builder.addPositionalLayer(EnvironmentAttributes.FOG_COLOR, dark);
         builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> Math.max(stars, space(pos, top, boundary)));
+    }
+
+    /** Night sky light factor of the moon timelines (docs/ENTWURF.md 12) and what a full planet overhead adds to it. */
+    private static final float NIGHT = 0.24f, PLANET_LIGHT = 0.45f;
+
+    private static void planetLight(EnvironmentAttributeSystem.Builder builder, Level level, CelestialBody moon) {
+        var bodies = CelestialBody.all(level);
+        int planet = moon.parent().flatMap(bodies::getOptional).map(CelestialBody::color).orElse(0xFFFFFFFF);
+        double half = Math.toRadians(moon.look().lockedWidth().orElseThrow() / 2);
+        float size = (float) Math.min(1, Math.pow(Math.sin(half) / Math.sin(Math.toRadians(20)), 2)); // Mars from Phobos = 1
+        // how much of a full planet overhead lights the place: day side seen from here × height above the horizon × size
+        java.util.function.ToDoubleFunction<Vec3> lit = pos -> (1 + Math.cos(moon.planetPhase(bodies, level.getGameTime()))) / 2
+                * Math.max(0, moon.planetInSky(pos.x, pos.z).y) * size;
+        builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) -> {
+            float dark = Mth.lerp((float) moon.eclipse(bodies, level.getGameTime()), factor, Math.min(factor, NIGHT));
+            return Math.max(dark, NIGHT + PLANET_LIGHT * (float) lit.applyAsDouble(pos));
+        });
+        // the night light takes on the planet's colour; only as far as it is night: the timelines turn white (day) towards
+        // #7a7aff (night), so 1 − red measures the night
+        Vector3f tint = new Vector3f(ARGB.redFloat(planet), ARGB.greenFloat(planet), ARGB.blueFloat(planet));
+        builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_COLOR, (EnvironmentAttributeLayer.Positional<org.joml.Vector3fc>) (color, pos, biomes) ->
+                new Vector3f(color).lerp(tint, Math.min(1, 1.2f * (1 - color.x())) * (float) lit.applyAsDouble(pos)));
     }
 
     private static float space(Vec3 pos, int top, int boundary) {
