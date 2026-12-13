@@ -23,15 +23,13 @@ import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import com.geckolib.animatable.GeoAnimatable;
-import de.spacers.mob.DungeonMob;
+import de.spacers.mob.Core;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -70,12 +68,18 @@ public class SpaceRSClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
             e.registerEntityRenderer(Content.SHARD.get(), ThrownItemRenderer::new);
-            e.registerEntityRenderer(Content.REGOLITH_MITE.get(), ctx -> new GeoEntityRenderer<>(ctx, Content.REGOLITH_MITE.get()));
-            e.registerEntityRenderer(Content.BASALT_GUARDIAN.get(), ctx -> glowing(ctx, Content.BASALT_GUARDIAN.get(), false));
-            // the core and its satellites light themselves, so their plates show shape in the dark dome
-            e.registerEntityRenderer(Content.CORE.get(), ctx -> glowing(ctx, Content.CORE.get(), true));
+            // moon dungeon (17l: lively like the Mars creatures)
+            e.registerEntityRenderer(Content.REGOLITH_MITE.get(), ctx -> new LivelyRenderer<>(ctx, Content.REGOLITH_MITE.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.BASALT_GUARDIAN.get(), ctx -> new LivelyRenderer<>(ctx, Content.BASALT_GUARDIAN.get(), "head", "body", false));
+            // the core and its satellites light themselves, so their plates show shape in the dark dome; the core flinches when hit
+            e.registerEntityRenderer(Content.CORE.get(), ctx -> new LivelyRenderer<Core>(ctx, Content.CORE.get(), null, "body", false) {
+                @Override
+                protected int getBlockLightLevel(Core core, BlockPos pos) {
+                    return 15;
+                }
+            });
             e.registerEntityRenderer(Content.SATELLITE.get(), ctx -> glowing(ctx, Content.SATELLITE.get(), true));
-            e.registerEntityRenderer(Content.SHADOW_SHARD.get(), ctx -> glowing(ctx, Content.SHADOW_SHARD.get(), false));
+            e.registerEntityRenderer(Content.SHADOW_SHARD.get(), ctx -> new LivelyRenderer<>(ctx, Content.SHADOW_SHARD.get(), null, "body", false));
             e.registerBlockEntityRenderer(Content.CORE_TROPHY_BE.get(), SpaceRSClient::trophy);
             e.registerBlockEntityRenderer(Content.PUMPJACK_BE.get(), ctx -> rig(ctx, Content.PUMPJACK_BE.get()));
             e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
@@ -84,30 +88,24 @@ public class SpaceRSClient {
             e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
             e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));
             e.registerBlockEntityRenderer(Content.COCKPIT_BE.get(), SpaceRSClient::cockpit);
-            // the wisp glows, the wraith is half see-through dust
-            e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wisp, EntityRenderState>(ctx, Content.SELENITE_WISP.get()) {
-                @Override
-                public RenderType getRenderType(EntityRenderState state, Identifier texture) {
-                    return RenderTypes.entityTranslucentEmissive(texture);
-                }
-            });
-            e.registerEntityRenderer(Content.DUST_WRAITH.get(), ctx -> new GeoEntityRenderer<DungeonMob.Wraith, EntityRenderState>(ctx, Content.DUST_WRAITH.get()) {
-                @Override
-                public RenderType getRenderType(EntityRenderState state, Identifier texture) {
-                    return RenderTypes.entityTranslucent(texture);
-                }
-            });
+            // the wisp's heart shines through its crystal, the wraith is half see-through dust
+            e.registerEntityRenderer(Content.SELENITE_WISP.get(), ctx -> new LivelyRenderer<>(ctx, Content.SELENITE_WISP.get(), null, "core", true));
+            e.registerEntityRenderer(Content.DUST_WRAITH.get(), ctx -> new LivelyRenderer<>(ctx, Content.DUST_WRAITH.get(), "head", "body", true));
             // Mars cave life (Teil 13c): heads follow, attacks snap, hits flinch; the rime drifter is see-through ice
             e.registerEntityRenderer(Content.RUST_CRAWLER.get(), ctx -> new LivelyRenderer<>(ctx, Content.RUST_CRAWLER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.TUBE_WORM.get(), ctx -> new LivelyRenderer<>(ctx, Content.TUBE_WORM.get(), "head", "seg1", false));
             e.registerEntityRenderer(Content.DUST_WEAVER.get(), ctx -> new LivelyRenderer<>(ctx, Content.DUST_WEAVER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.AIR_NEWT.get(), ctx -> new LivelyRenderer<>(ctx, Content.AIR_NEWT.get(), "head", "body", false));
-            e.registerEntityRenderer(Content.GLOW_MOTH.get(), MothRenderer::new);
+            // after giving glowstone dust the moth's veins only smoulder
+            e.registerEntityRenderer(Content.GLOW_MOTH.get(), ctx -> new LivelyRenderer<>(ctx, Content.GLOW_MOTH.get(), "head", "body", false,
+                    moth -> moth.isSpent() ? "_dim" : ""));
             e.registerEntityRenderer(Content.RIME_DRIFTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIME_DRIFTER.get(), null, "bell", true));
             // Phobos and Deimos (Teil 13f): the boulder roller turns its whole body, the hopper its head
             e.registerEntityRenderer(Content.BOULDER_ROLLER.get(), ctx -> new LivelyRenderer<>(ctx, Content.BOULDER_ROLLER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.DUST_HOPPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.DUST_HOPPER.get(), "head", "body", false));
-            e.registerEntityRenderer(Content.GLOW_BURROWER.get(), ctx -> new LivelyRenderer<>(ctx, Content.GLOW_BURROWER.get(), "head", "body", false));
+            // cooled down in the night: the embers between its bands only smoulder
+            e.registerEntityRenderer(Content.GLOW_BURROWER.get(), ctx -> new LivelyRenderer<>(ctx, Content.GLOW_BURROWER.get(), "head", "body", false,
+                    b -> b.isCooled() ? "_dim" : ""));
             e.registerEntityRenderer(Content.CLIFF_STRIDER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLIFF_STRIDER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.ASH_SPITTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ASH_SPITTER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.GRAPHITE_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.GRAPHITE_EATER.get(), "head", "body", false));
@@ -121,7 +119,9 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.RIFT_BROOD.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIFT_BROOD.get(), "head", "body", false));
             e.registerEntityRenderer(Content.FROST_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_EATER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.ASH_CLUMP.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.2f, true));
-            e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false));
+            // the cracks glow stronger with each phase
+            e.registerEntityRenderer(Content.COLOSSUS.get(), ctx -> new LivelyRenderer<>(ctx, Content.COLOSSUS.get(), "head", "body", false,
+                    c -> c.getPhase() == 1 ? "_cool" : c.getPhase() == 3 ? "_hot" : ""));
             // drawn 1.6 times its model size: a giant mantis (tools/textures.py, cleopatra_guardian)
             e.registerEntityRenderer(Content.CLEOPATRA_GUARDIAN.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLEOPATRA_GUARDIAN.get(), "head", "body", false).withScale(1.6f));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
@@ -237,7 +237,7 @@ public class SpaceRSClient {
     }
 
     /**
-     * GeckoLib mob whose glow mask (textures/entity/<id>_glowmask.png) is drawn full bright: guardian, core, satellite.
+     * GeckoLib mob whose glow mask (textures/entity/<id>_glowmask.png) is drawn full bright: the satellite.
      * Self-lit ones get block light 15 everywhere (like the blaze).
      */
     @SuppressWarnings({"unchecked", "rawtypes"})

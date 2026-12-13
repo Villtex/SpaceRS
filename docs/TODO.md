@@ -4,17 +4,7 @@ Nur, was wirklich zu tun ist; Erledigtes sofort löschen. Anmerkungen, bekannte 
 kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs/ENTWURF.md` Abschnitt 12. Die Pakete
 („Starte Teil 17i“) beschreibt `docs/PLAN.md`, Teil 17.
 
-## 17l Kreaturen und Bauwerke
-
-Kreaturen:
-- Mond-Gegner (Milbe, Wächter, Irrlicht, Schemen, Splitter) und Kern lebendiger machen wie die Mars-Kreaturen
-  (`LivelyRenderer`, gemalte Texturen, Partikel).
-- Koloss: Risse glühen je Phase stärker (Textur mit Maske je Phase, `getRenderType` plus
-  `AutoGlowingGeoLayer#getTextureResource`).
-- Glutgräber kühlt nachts ab; Klippenschreiter lauert an Kanten von Steilstufen.
-- Irrlicht hält Abstand nach hinten (Vanillas `RangedAttackGoal` bleibt stehen); Staubgeist nimmt auch den Sauerstoff
-  der Flaschen im Inventar.
-- Reiffresser: sichtbare Panzerstufen am Modell.
+## 17l Gelände und Bauwerke (zweite Session; Kreaturen erledigt 13.12.2026)
 
 Gelände und Bauwerke:
 - Monddungeon unter einem großen Krater: Kuppel hält 7 Blöcke Abstand nur über ihrer Mitte, auch am Rand halten.
@@ -36,7 +26,8 @@ Gelände und Bauwerke:
   abbaut (17i, Server-Mixin nicht im Spiel geprüft).
 - Kollision 17h am eigenen Spieler: landendes Schiff schiebt ihn aufs Deck, Schleichen am Deckrand, Eis an Deck.
 - Schwimmen und Strömung in Wasser auf dem Schiff.
-- Leuchtfalter im Client: Größe der Jungtiere, Flackern beim Streifen über den Boden, Ton, Tick-Zeit mit vielen.
+- Leuchtfalter im Client: Größe der Jungtiere, Flackern beim Streifen über den Boden, Ton, Tick-Zeit mit vielen; die
+  glimmende Textur nach dem Glowstone-Staub (seit 17l über `LivelyRenderer`-Variante, nicht im Client geprüft).
 - Pfeile und Bisse echter Spieler: Pfeil am geschlossenen Roller (Prall, halber Nahkampfschaden), Pfeil gegen den
   Reiffresser, Ätzbiss gegen die Rüstung eines Spielers.
 - 17n: Rissbrut-Abklingzeit, HUD-Hinweis „NAVIGATIONSCOMPUTER VERLOREN“.

@@ -35,11 +35,14 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 
@@ -110,6 +113,12 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
         }
 
         @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && this.walkAnimation.isMoving() && this.random.nextInt(3) == 0) this.spawnSprintParticle();
+        }
+
+        @Override
         protected SoundEvent getHurtSound(DamageSource source) {
             return SoundEvents.SILVERFISH_HURT;
         }
@@ -140,6 +149,17 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
         }
 
         @Override
+        public void tick() {
+            super.tick();
+            if (!this.level().isClientSide()) return;
+            if (this.walkAnimation.isMoving() && this.random.nextInt(2) == 0) this.spawnSprintParticle();
+            if (this.random.nextInt(30) == 0) {
+                Vec3 chest = this.position().add(Vec3.directionFromRotation(0, this.yBodyRot).scale(0.4)).add(0, 1.5, 0);
+                this.level().addParticle(ParticleTypes.GLOW, chest.x, chest.y, chest.z, 0, 0.02, 0);
+            }
+        }
+
+        @Override
         protected SoundEvent getHurtSound(DamageSource source) {
             return SoundEvents.IRON_GOLEM_HURT;
         }
@@ -152,6 +172,9 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
 
     /** Floating light crystal: keeps its distance and shoots light shards that blind for a moment. */
     public static class Wisp extends DungeonMob implements RangedAttackMob {
+        /** Closer than this it backs away (Vanilla's RangedAttackGoal only stands still). */
+        static final double TOO_CLOSE = 6;
+
         public Wisp(EntityType<? extends Wisp> type, Level level) {
             super(type, level, 8);
             this.moveControl = new FlyingMoveControl(this, 20, true);
@@ -185,6 +208,23 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
             super.customServerAiStep(level);
             // hover: rise while the block below is not air, so it floats a block or two above the floor
             if (!level.getBlockState(this.blockPosition().below()).isAir()) this.setDeltaMovement(this.getDeltaMovement().add(0, 0.03, 0));
+            // too close: drift away from the target, a little upwards (after the goals, so this move wins)
+            LivingEntity target = this.getTarget();
+            if (target != null && target.isAlive() && this.distanceToSqr(target) < TOO_CLOSE * TOO_CLOSE) {
+                Vec3 away = this.position().subtract(target.position()).multiply(1, 0, 1);
+                if (away.lengthSqr() < 1e-4) away = new Vec3(this.random.nextDouble() - 0.5, 0, this.random.nextDouble() - 0.5);
+                Vec3 to = this.position().add(away.normalize().scale(4)).add(0, 0.5, 0);
+                this.getMoveControl().setWantedPosition(to.x, to.y, to.z, 1.2);
+            }
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && this.random.nextInt(8) == 0) {
+                this.level().addParticle(ParticleTypes.END_ROD, this.getRandomX(0.6), this.getY() + 0.2 + this.random.nextDouble() * 0.7,
+                        this.getRandomZ(0.6), 0, -0.01, 0);
+            }
         }
 
         @Override
@@ -208,7 +248,7 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
         }
     }
 
-    /** Half see-through, now and then invisible; its touch drains the suit's oxygen rather than health. */
+    /** Half see-through, now and then invisible; its touch drains oxygen from the suit and from one bottle rather than health. */
     public static class Wraith extends DungeonMob {
         /** Seconds of suit oxygen a hit takes. */
         static final int DRAIN = 30;
@@ -239,14 +279,33 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
         public boolean doHurtTarget(ServerLevel level, Entity target) {
             boolean hurt = super.doHurtTarget(level, target);
             if (hurt && target instanceof LivingEntity living) {
-                ItemStack suit = de.spacers.life.SpaceSuitItem.piece(living, EquipmentSlot.CHEST);
-                Integer oxygen = suit.get(Content.OXYGEN.get());
-                if (oxygen != null) {
-                    suit.set(Content.OXYGEN.get(), Math.max(0, oxygen - DRAIN));
-                    if (living instanceof net.minecraft.world.entity.player.Player p) de.spacers.life.TankSlots.of(p).setChanged();
+                drain(de.spacers.life.SpaceSuitItem.piece(living, EquipmentSlot.CHEST));
+                if (living instanceof Player p) {
+                    // and one bottle: the tank slots first, then the inventory
+                    for (ItemStack s : com.google.common.collect.Iterables.concat(de.spacers.life.TankSlots.of(p), p.getInventory())) {
+                        if (s.is(Content.OXYGEN_TANK.get()) && s.getOrDefault(Content.OXYGEN.get(), 0) > 0) {
+                            drain(s);
+                            break;
+                        }
+                    }
+                    de.spacers.life.TankSlots.of(p).setChanged();
                 }
             }
             return hurt;
+        }
+
+        private static void drain(ItemStack stack) {
+            Integer oxygen = stack.get(Content.OXYGEN.get());
+            if (oxygen != null) stack.set(Content.OXYGEN.get(), Math.max(0, oxygen - DRAIN));
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && !this.isInvisible() && this.random.nextInt(3) == 0) {
+                this.level().addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, Content.REGOLITH.get().defaultBlockState()),
+                        this.getRandomX(0.5), this.getY() + this.random.nextDouble() * 1.2, this.getRandomZ(0.5), 0, 0, 0);
+            }
         }
 
         @Override
@@ -281,6 +340,14 @@ public abstract class DungeonMob extends Monster implements GeoEntity {
             super.registerGoals();
             this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
             this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (this.level().isClientSide() && this.random.nextInt(this.walkAnimation.isMoving() ? 2 : 6) == 0) {
+                this.level().addParticle(ParticleTypes.REVERSE_PORTAL, this.getRandomX(0.4), this.getY() + this.random.nextDouble() * 0.7, this.getRandomZ(0.4), 0, 0, 0);
+            }
         }
 
         @Override

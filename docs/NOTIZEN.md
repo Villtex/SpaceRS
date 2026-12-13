@@ -144,6 +144,13 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 - Die drei Versuche nahe am Nullpunkt (`lava_tube_first`) können auf einem Seed ohne Mare in 1.350 Blöcken leer
   ausgehen; dann ist der nächste Dungeon der aus `random_spread`.
 - Siegelwand: wer sie mit Befehlen nachbaut, bekommt keine wachende Wand (nur die generierte hat den geplanten Tick).
+- Gegner lebendig (17l, 13.12.2026): neue Modelle für Milbe (Rückenplatten, Knickbeine, Selenit-Splitter), Staubgeist
+  (Saum und Ärmel schwingen nach, Krallen, leuchtende Augen), Irrlicht (Rautenkristall, durchscheinend, Herz leuchtet
+  durch), Schattensplitter (Splitter zittern einzeln); Wächter mit gleichem Modell, neuer Bemalung und Animation; Kern mit
+  schlagendem Herz (Bone `pulse`) und violetten Funken. Das Irrlicht weicht unter 6 Blöcken zurück (RCON: 3,4 → 5,5
+  Blöcke in 120 Ticks). Der Staubgeist nimmt je Treffer 30 s aus dem Anzug und 30 s aus *einer* Flasche (erst die
+  Flaschenplätze, dann das Inventar); RCON: 4 Treffer, erste Flasche 600 → 480, zweite voll. Herzschlag und Treffer-Zucken
+  des Kerns nicht als Bildserie geprüft.
 
 ## Mars (Teil 13a, 13c)
 
@@ -151,6 +158,8 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 - Dünen nur als Querdünen.
 - Mars-Gelände liegt als Höhenfeld in Java (`world/MarsTerrain`), keine Überhänge außer den Vanilla-Höhlen.
 - Phobos/Deimos bringen keine neue Stufe (Nutzer, 09.12.2026).
+- Koloss-Risse je Phase (17l): `colossus_cool` (Risse abgedunkelt, nur jedes zweite Pixel leuchtet), `colossus`,
+  `colossus_hot` (heller, Risse breiter), [Bild](bilder/koloss-phasen-17l.png).
 - Kopf-Folgen, Zuschnappen und Treffer-Zucken kommen aus dem Renderer, nicht aus der Animationsdatei; Mobs ohne
   `swingForAttack` beim Angriff schnappen nicht.
 
@@ -244,12 +253,17 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 - Hochleistungstriebwerk ist ein JSON-Blockmodell (erbt die Form vom Titan-Modell, nur dunkle Texturen).
 - Der geschützte Anzug sieht aus wie der normale, nur der Tooltip zeigt „Heat protected“; der Hitzeschutz gilt nur am
   Brustteil (`space_suit`), Helm, Hose und Stiefel brauchen nichts.
+- Glutgräber kühlt außerhalb des Bodens in 18.000 Ticks (halbe Merkur-Nacht) ab: Fugen glimmen nur (`glow_burrower_dim`),
+  kein Feuer mehr beim Hervorbrechen, kaum Rauch; eingegraben am Tag wieder heiß (RCON: Heat 40 → 0, eingegraben mittags 18.000).
+- Klippenschreiter lauert ohne Beute an Kanten mit ≥ 4 Blöcken Fall im Umkreis von 10 (20–60 s, Blick nach unten); RCON an
+  einer 8 Blöcke hohen Stufe: bei drei Stichproben über 3.600 Ticks jedes Mal an der Kante.
 - Glutgräber: Hitzeflimmern nur als Rauch. Ton der Merkur-Kreaturen nur aus Vanilla (Gürteltier, Magmawürfel,
   Amethyst, Schleim).
 
 ## Venus (Teil 13n–13s)
 
-- Reiffresser: Panzer wächst wie beim Graphitfresser bis Stufe 3 (+6 Rüstung), daher höchstens 1 + 3 Tellur.
+- Reiffresser: Panzer wächst wie beim Graphitfresser bis Stufe 3 (+6 Rüstung), daher höchstens 1 + 3 Tellur. Seit 17l sichtbar: je
+  Stufe ein abgespreiztes dunkles Plattenpaar mit Frostkristall (Rumpf, erstes, zweites Segment; [Bild](bilder/reiffresser-panzer-17l.png)).
 - Cleopatra: die Splitter verlangsamen nach Neuladen der Welt nicht mehr, sondern blenden (Merkmal nicht gespeichert,
   Splitter leben nur 5 s).
 - Kapsel: Anker ist die Mittelsäule, der Hitzeschild folgt dem Boden; Häufigkeit 17d gezählt: 160 auf 8 × 8 km

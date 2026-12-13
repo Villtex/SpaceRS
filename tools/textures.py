@@ -536,15 +536,40 @@ PLATE, PLATE_HI = "4a4b52", "666873"
 SEL, SEL_HI, SEL_LO = "d6e6d2", "f6fbf0", "a9bfa6"
 DUST, DUST_HI, DUST_LO = "8f8574", "b0a690", "675f52"
 GLOW, GLOW_HI = "9cf0d8", "e8fff6"
+def _strut(a, b, w, z, cols, detail=None):
+    """A thin limb from point a to point b (x, y in pixels) at depth z: one cube rotated about its centre."""
+    (x0, y0), (x1, y1) = a, b
+    n = math.hypot(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    ang = math.degrees(math.atan2(x1 - x0, y1 - y0))  # lean of the limb from straight up, about z
+    return ([cx - w / 2, cy - n / 2, z - w / 2], [w, n, w], cols, detail, [0, 0, ang])
+
+
 MOBS = {
+    # regolith mite (17l): a tick of moon dust - overlapping grey back plates over a soft belly, a swollen hind body with
+    # selenite splinters grown through it, glowing amber eyes, working mandibles, feelers, six crab legs with high knees
     "regolith_mite": {
-        "body": ([0, 3, 0], None, [([-3, 1, -3], [6, 4, 7], (MITE, MITE_HI, MITE_LO), "segments"),
-                                   ([-2, 1.5, 4], [4, 3, 3], (MITE, MITE_HI, MITE_LO), "segments")]),
-        "head": ([0, 3, -3], "body", [([-2, 1.5, -6], [4, 3, 3], (MITE_LO, MITE, "55534f"), "eyes"),
-                                      ([-2, 1.5, -7], [1, 1, 1], ("3a3936", "55534f", "2a2927"), None),
-                                      ([1, 1.5, -7], [1, 1, 1], ("3a3936", "55534f", "2a2927"), None)]),
-        **{f"leg_{side}{i}": ([s * 3, 2, z], "body", [([s * 3 if s > 0 else -7, 1, z - 0.5], [4, 1, 1], ("6f6d68", MITE, "4f4d49"), None)])
-           for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-2, 0.5, 3))},
+        "body": ([0, 3, 0], None, [([-3, 1.5, -3.5], [6, 2.5, 6], ("7d7b76", MITE, "55534f"), "segments"),          # belly
+                                   ([-3.5, 3.5, -3.5], [7, 1.5, 3], (MITE, MITE_HI, MITE_LO), "segments"),        # back plates
+                                   ([-3.75, 3.75, -1], [7.5, 1.75, 3], (MITE, MITE_HI, MITE_LO), "segments")]),
+        "abdomen": ([0, 3, 2.5], "body", [([-3.5, 1.25, 2], [7, 4.25, 5], (MITE, MITE_HI, MITE_LO), "segments"),
+                                         ([-2.5, 5.5, 2.5], [5, 1, 4], (MITE_HI, "dad8d2", MITE), None),
+                                         ([-1.5, 1.75, 7], [3, 2.5, 1], (MITE_LO, MITE, "55534f"), None),
+                                         ([-1.75, 5.5, 3], [1.5, 3, 1.5], (SEL, SEL_HI, SEL_LO), "crystal", [-20, 0, 18]),
+                                         ([0.5, 5.75, 4.5], [1, 2, 1], (SEL, SEL_HI, SEL_LO), "crystal", [-28, 0, -20])]),
+        "head": ([0, 3, -3.5], "body", [([-2.5, 1.25, -6.5], [5, 3, 3], (MITE_LO, MITE, "55534f"), "beetle_eyes"),
+                                        ([-3, 4, -6], [6, 1, 2.5], (MITE, MITE_HI, MITE_LO), None)]),       # brow plate
+        **{f"mand_{n}": ([sx * 1.5, 2, -6.5], "head", [([sx * 1.5 - 0.5, 1.25, -8.5], [1, 1, 2.25], ("3a3936", "55534f", "2a2927"), None, [0, -sx * 18, 0])])
+           for n, sx in (("l", 1), ("r", -1))},
+        **{f"ant_{n}": ([sx * 1.5, 4, -6.5], "head", [([sx * 1.5 - 0.25, 3.75, -10.5], [0.5, 0.5, 4], (MITE_LO, MITE, "55534f"), None)], [-30, sx * 22, 0])
+           for n, sx in (("l", 1), ("r", -1))},
+        # crab legs: from under the plates up to a knee beside them, then a shin down to the ground well outside
+        **{f"leg_{side}{i}": ([s * 3, 3, z], "body",
+                              [_strut((s * 2.5, 2.5), (s * 5.5, 5.5), 1, z, ("6f6d68", MITE, "4f4d49")),
+                               ([s * 5.5 - 0.65, 4.85, z - 0.65], [1.3, 1.3, 1.3], (MITE, MITE_HI, MITE_LO), None),
+                               _strut((s * 5.5, 5.5), (s * 7.5, 0), 1, z, ("6f6d68", MITE, "4f4d49"))],
+                              [0, s * yaw, 0])
+           for side, s in (("l", 1), ("r", -1)) for i, (z, yaw) in enumerate(((-2.5, 28), (0, 0), (2.5, -28)))},
     },
     # basalt guardian: built up in layers - plates over a core, glowing selenite eyes, veins and crystals
     "basalt_guardian": {
@@ -581,21 +606,36 @@ MOBS = {
             ([m(-4, 2), 0, -6], [2, 2, 1.5], ("2f3035", BAS, "202025"), None)])
            for n, sg, m in (("r", -1, lambda x, w: x), ("l", 1, lambda x, w: -x - w))},
     },
+    # selenite wisp (17l): a floating crystal with a beating light in it, three splinters circling it one after the other
     "selenite_wisp": {
-        "core": ([0, 9, 0], None, [([-2, 5, -2], [4, 8, 4], (SEL, SEL_HI, SEL_LO), "facets"),
-                                   ([-1, 13, -1], [2, 2, 2], (SEL_HI, "ffffff", SEL), None),
-                                   ([-1, 3, -1], [2, 2, 2], (SEL_HI, "ffffff", SEL), None)]),
-        "orbit": ([0, 9, 0], None, [([5, 8, -0.5], [1, 3, 1], (SEL, SEL_HI, SEL_LO), None),
-                                    ([-6, 8, -0.5], [1, 3, 1], (SEL, SEL_HI, SEL_LO), None),
-                                    ([-0.5, 9, 5], [1, 2, 1], (SEL, SEL_HI, SEL_LO), None)]),
+        # a diamond-shaped main crystal with pointed ends, two side crystals, a cyan heart showing through its faces
+        "core": ([0, 9, 0], None, [([-2, 5, -2], [4, 8, 4], (SEL, SEL_HI, SEL_LO), "facets", [0, 45, 0]),
+                                   ([-1.25, 12.5, -1.25], [2.5, 3, 2.5], (SEL_HI, "ffffff", SEL), "facets", [0, 45, 0]),
+                                   ([-0.5, 15, -0.5], [1, 1.5, 1], (SEL_HI, "ffffff", SEL), "facets", [0, 45, 0]),
+                                   ([-1.25, 2.5, -1.25], [2.5, 3, 2.5], (SEL_HI, "ffffff", SEL), "facets", [0, 45, 0]),
+                                   ([1.5, 8.5, -1], [1.5, 4, 1.5], (SEL, SEL_HI, SEL_LO), "facets", [0, 20, -35]),
+                                   ([-3, 6.5, -0.5], [1.5, 3, 1.5], (SEL, SEL_HI, SEL_LO), "facets", [10, 0, 40])]),
+        "heart": ([0, 9, 0], "core", [([-1.8, 7.2, -1.8], [3.6, 3.6, 3.6], (GLOW, GLOW_HI, GLOW), "heart", [35, 45, 0])]),
+        "orbit": ([0, 9, 0], None, []),
+        **{f"spl{i}": ([0, 9, 0], "orbit", [([x, 8, z], [1, h, 1], (SEL, SEL_HI, SEL_LO), "facets", [0, 0, tilt])])
+           for i, (x, z, h, tilt) in enumerate(((5, -0.5, 3, 12), (-6, -0.5, 3, -15), (-0.5, 5, 2, 8)))},
     },
+    # dust wraith (17l): a hooded shape of moon dust, the hem and sleeves trail behind it in rags, two cold eyes
     "dust_wraith": {
         "body": ([0, 12, 0], None, [([-4, 10, -2.5], [8, 10, 5], (DUST, DUST_HI, DUST_LO), "rags"),
-                                    ([-3, 5, -2], [6, 5, 4], (DUST, DUST_HI, DUST_LO), "rags"),
-                                    ([-1.5, 2, -1.5], [3, 3, 3], (DUST_LO, DUST, "4f493f"), "rags")]),
-        "head": ([0, 20, 0], "body", [([-3.5, 20, -3.5], [7, 7, 7], (DUST, DUST_HI, DUST_LO), "hood")]),
-        "arm_r": ([-5, 19, 0], "body", [([-7, 8, -1.5], [3, 11, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
-        "arm_l": ([5, 19, 0], "body", [([4, 8, -1.5], [3, 11, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
+                                    ([-4.5, 17, -3], [9, 3, 6], (DUST_HI, "c8bea8", DUST), None)]),       # shoulders
+        "hem": ([0, 10, 0], "body", [([-3, 5, -2], [6, 5, 4], (DUST, DUST_HI, DUST_LO), "rags")]),
+        "hem2": ([0, 5, 0], "hem", [([-1.5, 1, -1.5], [3, 4, 3], (DUST_LO, DUST, "4f493f"), "rags")]),
+        "head": ([0, 20, 0], "body", [([-3.5, 20, -3.5], [7, 7, 7], (DUST, DUST_HI, DUST_LO), "hood"),
+                                     ([-4, 25.5, -4.25], [8, 1.5, 2.5], (DUST_HI, "c8bea8", DUST), None),          # brim
+                                     ([-2.5, 21.5, 3], [5, 5, 3], (DUST, DUST_HI, DUST_LO), "rags", [30, 0, 0]),   # cowl point
+                                     ([-1.5, 19, 5], [3, 3, 2], (DUST_LO, DUST, "4f493f"), "rags", [45, 0, 0])]),
+        "arm_r": ([-5, 19, 0], "body", [([-7, 11, -1.5], [3, 8, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
+        "hand_r": ([-5.5, 11, 0], "arm_r", [([-7, 7, -1.5], [3, 4, 3], (DUST_LO, DUST, "4f493f"), "rags"),
+                                             ([-6.75, 4, -1], [0.5, 3.5, 0.5], ("4f493f", DUST_LO, "3a352e"), None, [-15, 0, 12]), ([-5.75, 4, -1], [0.5, 3.5, 0.5], ("4f493f", DUST_LO, "3a352e"), None, [-15, 0, 0]), ([-4.75, 4, -1], [0.5, 3.5, 0.5], ("4f493f", DUST_LO, "3a352e"), None, [-15, 0, -12])]),
+        "arm_l": ([5, 19, 0], "body", [([4, 11, -1.5], [3, 8, 3], (DUST, DUST_HI, DUST_LO), "rags")]),
+        "hand_l": ([5.5, 11, 0], "arm_l", [([4, 7, -1.5], [3, 4, 3], (DUST_LO, DUST, "4f493f"), "rags"),
+                                             ([4.25, 4, -1], [0.5, 3.5, 0.5], ("4f493f", DUST_LO, "3a352e"), None, [-15, 0, -12]), ([5.25, 4, -1], [0.5, 3.5, 0.5], ("4f493f", DUST_LO, "3a352e"), None, [-15, 0, 0]), ([6.25, 4, -1], [0.5, 3.5, 0.5], ("4f493f", DUST_LO, "3a352e"), None, [-15, 0, 12])]),
     },
 }
 
@@ -651,7 +691,8 @@ def _core():
     import math
     c, d = 40, 33  # centre height and inradius (pixels): about 5.5 blocks across, 7.5 with the rings
     bones = {"body": ([0, c, 0], None, []),
-             "heart": ([0, c, 0], "body", [
+             "heart": ([0, c, 0], "body", []),
+             "pulse": ([0, c, 0], "heart", [
                  ([-12, c - 12, -12], [24, 24, 24], (PURPLE, PURPLE_HI, PURPLE_LO), "core_heart"),
                  ([-12, c - 12, -12], [24, 24, 24], (PURPLE, PURPLE_HI, PURPLE_LO), "core_heart", [45, 45, 0]),
                  ([-6, c - 6, -6], [12, 12, 12], (PURPLE_HI, "ffffff", PURPLE), "core_heart_hi", [0, 45, 45])])}
@@ -692,49 +733,20 @@ MOBS["core_trophy"] = {**_poly(_icosahedron(), 8, 3.6, 3.6, 1, 3.6, CORE_PLATE, 
 MOB_FOLDER = {"core_trophy": "block"}
 SHADE, SHADE_HI, SHADE_LO = "241b36", "33284c", "150f20"
 # shadow shard: splinters of dark crystal with violet glowing edges, a faint eye
+# shadow shard (17l): splinters of dark crystal with violet glowing edges round a violet eye; each splinter its own bone,
+# so they jitter apart and snap back
 MOBS["shadow_shard"] = {
     "body": ([0, 4, 0], None, [([-1.5, 2, -1.5], [3, 9, 3], (SHADE, SHADE_HI, SHADE_LO), "shade", [8, 0, 10]),
-                               ([0.5, 1, -1], [2, 5, 2], (SHADE, SHADE_HI, SHADE_LO), "shade", [0, 20, -28]),
-                               ([-3, 1, -0.5], [2, 4, 2], (SHADE, SHADE_HI, SHADE_LO), "shade", [15, 0, 30]),
-                               ([-0.5, 6.5, -2], [1, 1, 1], (PURPLE_HI, "ffffff", PURPLE), "core_heart")]),
+                               ([-0.75, 6, -2.25], [1.5, 1.5, 1], (PURPLE_HI, "ffffff", PURPLE), "core_heart")]),
+    "spl_a": ([1, 3, 0], "body", [([0.5, 1, -1], [2, 5, 2], (SHADE, SHADE_HI, SHADE_LO), "shade", [0, 20, -28])]),
+    "spl_b": ([-2, 3, 0], "body", [([-3, 1, -0.5], [2, 4, 2], (SHADE, SHADE_HI, SHADE_LO), "shade", [15, 0, 30])]),
+    "spl_c": ([0, 9, 1], "body", [([-0.5, 9, 0.5], [1.5, 4, 1.5], (SHADE, SHADE_HI, SHADE_LO), "shade", [-30, 0, -15])]),
 }
 MOBS["satellite"] = _poly(_OCTA, 7, 3.3, 5, 1.5, 4, CORE_PLATE)
 
 # animations: name -> bone -> channel -> {time: [x, y, z]} (degrees / pixels)
-# mite legs: alternate pairs swing forward/back and lift
-_LEGS = {f"leg_{s}{i}": {"rotation": {"0.0": [0, 0, 0], "0.15": [0, 25 * sg * (1 - 2 * (i % 2)), 15 * sg], "0.3": [0, 0, 0]}}
-         for s, sg in (("l", 1), ("r", -1)) for i in range(3)}
-MOB_ANIMS = {
-    "regolith_mite": {
-        "misc.idle": (2.0, {"head": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, 8, 0], "2.0": [0, 0, 0]}}}),
-        "move.walk": (0.3, {**_LEGS, "body": {"rotation": {"0.0": [0, 3, 0], "0.15": [0, -3, 0], "0.3": [0, 3, 0]}}}),
-    },
-    "basalt_guardian": {
-        "misc.idle": (3.0, {"arm_r": {"rotation": {"0.0": [0, 0, 0], "1.5": [-4, 0, 0], "3.0": [0, 0, 0]}},
-                            "arm_l": {"rotation": {"0.0": [0, 0, 0], "1.5": [-4, 0, 0], "3.0": [0, 0, 0]}}}),
-        "move.walk": (1.6, {"leg_r": {"rotation": {"0.0": [25, 0, 0], "0.8": [-25, 0, 0], "1.6": [25, 0, 0]}},
-                            "leg_l": {"rotation": {"0.0": [-25, 0, 0], "0.8": [25, 0, 0], "1.6": [-25, 0, 0]}},
-                            "arm_r": {"rotation": {"0.0": [-20, 0, 0], "0.8": [20, 0, 0], "1.6": [-20, 0, 0]}},
-                            "arm_l": {"rotation": {"0.0": [20, 0, 0], "0.8": [-20, 0, 0], "1.6": [20, 0, 0]}},
-                            "body": {"rotation": {"0.0": [0, 0, 3], "0.8": [0, 0, -3], "1.6": [0, 0, 3]}}}),
-    },
-    "selenite_wisp": {
-        "misc.idle": (4.0, {"core": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, 180, 0], "4.0": [0, 360, 0]},
-                                     "position": {"0.0": [0, 0, 0], "2.0": [0, 1.5, 0], "4.0": [0, 0, 0]}},
-                            "orbit": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, -180, 0], "4.0": [0, -360, 0]}}}),
-        "move.walk": (2.0, {"core": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, 180, 0], "2.0": [0, 360, 0]}},
-                            "orbit": {"rotation": {"0.0": [0, 0, 0], "1.0": [0, -180, 0], "2.0": [0, -360, 0]}}}),
-    },
-    "dust_wraith": {
-        "misc.idle": (3.0, {"body": {"position": {"0.0": [0, 0, 0], "1.5": [0, 1, 0], "3.0": [0, 0, 0]}},
-                            "arm_r": {"rotation": {"0.0": [0, 0, 5], "1.5": [0, 0, -3], "3.0": [0, 0, 5]}},
-                            "arm_l": {"rotation": {"0.0": [0, 0, -5], "1.5": [0, 0, 3], "3.0": [0, 0, -5]}}}),
-        "move.walk": (1.0, {"body": {"rotation": {"0.0": [15, 0, 0], "1.0": [15, 0, 0]},
-                                     "position": {"0.0": [0, 0, 0], "0.5": [0, 1, 0], "1.0": [0, 0, 0]}},
-                            "arm_r": {"rotation": {"0.0": [-60, 0, 0], "0.5": [-70, 0, 0], "1.0": [-60, 0, 0]}},
-                            "arm_l": {"rotation": {"0.0": [-60, 0, 0], "0.5": [-70, 0, 0], "1.0": [-60, 0, 0]}}}),
-    },
-}
+MOON_MOBS = ("regolith_mite", "basalt_guardian", "selenite_wisp", "dust_wraith", "shadow_shard")  # painted like the Mars creatures (17l)
+MOB_ANIMS = {}  # the moon dungeon mobs are animated with the Mars helpers further down (17l)
 _turns = lambda bone, n, length, axis=1: {bone: {"rotation": {f"{t:.1f}": [360 * n * t / length if a == axis else 0 for a in range(3)]
                                                              for t in (0, length / 4, length / 2, 3 * length / 4, length)}}}
 MOB_ANIMS["core"] = {
@@ -757,12 +769,6 @@ MOB_ANIMS["core"]["eclipse"] = (1.0, {
 MOB_ANIMS["core_trophy"] = {"spin": (12.0, {"body": {"rotation": {"0.0": [0, 0, 0], "3.0": [10, 90, 5], "6.0": [0, 180, 0],
                                                                    "9.0": [-10, 270, -5], "12.0": [0, 360, 0]},
                                                       "position": {"0.0": [0, 0, 0], "6.0": [0, 1, 0], "12.0": [0, 0, 0]}}})}
-MOB_ANIMS["shadow_shard"] = {
-    "misc.idle": (2.0, {"body": {"position": {"0.0": [0, 0, 0], "1.0": [0, 1, 0], "2.0": [0, 0, 0]},
-                                 "rotation": {"0.0": [0, 0, 0], "1.0": [0, 90, 0], "2.0": [0, 180, 0]}}}),
-    "move.walk": (0.5, {"body": {"position": {"0.0": [0, 0.5, 0], "0.25": [0, 1.5, 0], "0.5": [0, 0.5, 0]},
-                                 "rotation": {"0.0": [25, 0, -6], "0.25": [25, 0, 6], "0.5": [25, 0, -6]}}}),
-}
 MOB_ANIMS["satellite"] = {"spin": (2.0, {"body": {"rotation": {"0.0": [0, 0, 0], "1.0": [45, 180, 0], "2.0": [0, 360, 0]}}})}
 
 
@@ -930,6 +936,89 @@ MOB_ANIMS["air_newt"] = {
                              **{f"leg_{n}": {"rotation": lambda t, ph=ph: [30 * _s(t, 0.6, ph), 0, 0]}
                                 for n, ph in (("fl", 0), ("br", 0), ("fr", 0.5), ("bl", 0.5))}}),
 }
+
+# moon dungeon mobs and the core, made lively like the Mars creatures (17l)
+MOB_ANIMS["regolith_mite"] = {
+    "misc.idle": _anim(4.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 2), 1 + 0.04 * _b(t, 2), 1]},
+        "abdomen": {"scale": lambda t: [1 + 0.05 * _b(t, 2, 0.15), 1 + 0.07 * _b(t, 2, 0.15), 1 + 0.03 * _b(t, 2, 0.15)],
+                    "rotation": lambda t: [2 * _s(t, 2, 0.2), 0, 0]},
+        "head": {"rotation": lambda t: [-6 * _bump(t, 3.2, 0.4), 0, 12 * _bump(t, 3.2, 0.4)]},
+        "ant_l": {"rotation": lambda t: [6 * _s(t, 1.0) - 25 * _bump(t, 1.4, 0.15), 6 * _s(t, 2, 0.25), 0]},
+        "ant_r": {"rotation": lambda t: [6 * _s(t, 1.0, 0.3) - 25 * _bump(t, 1.6, 0.15), -6 * _s(t, 2), 0]},
+        "mand_l": {"rotation": lambda t: [0, -18 * max(0, _s(t, 0.25)) * _bump(t, 2.4, 0.5), 0]},
+        "mand_r": {"rotation": lambda t: [0, 18 * max(0, _s(t, 0.25)) * _bump(t, 2.4, 0.5), 0]},
+        "leg_l0": {"rotation": lambda t: [0, 0, 18 * _bump(t, 0.8, 0.2)]},
+    }, n=48),
+    "move.walk": _anim(0.3, {**_tripod(0.3, "leg_", 24, 16),
+                             "body": {"rotation": lambda t: [0, 3 * _s(t, 0.3), 0], "position": lambda t: [0, 0.25 * _b(t, 0.15), 0]},
+                             "abdomen": {"rotation": lambda t: [0, -5 * _s(t, 0.3, 0.15), 0]},
+                             "ant_l": {"rotation": lambda t: [10 * _s(t, 0.15, 0.2), 0, 0]},
+                             "ant_r": {"rotation": lambda t: [10 * _s(t, 0.15, 0.35), 0, 0]}}),
+}
+MOB_ANIMS["basalt_guardian"] = {
+    # slow, deep breaths; the arms hang heavy and drift; now and then it looks round and cracks its neck
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.012 * _b(t, 3), 1 + 0.02 * _b(t, 3), 1 + 0.012 * _b(t, 3)],
+                 "rotation": lambda t: [1.5 * _b(t, 3), 0, 0]},
+        "head": {"rotation": lambda t: [-2 * _b(t, 3, 0.1), 25 * _bump(t, 2.0, 0.7) - 20 * _bump(t, 3.6, 0.6), 10 * _bump(t, 5.0, 0.3)]},
+        "arm_r": {"rotation": lambda t: [-3 * _b(t, 3, 0.15) - 10 * _bump(t, 4.6, 0.4), 0, 2 * _b(t, 3)]},
+        "arm_l": {"rotation": lambda t: [-3 * _b(t, 3, 0.2), 0, -2 * _b(t, 3)]},
+    }, n=48),
+    # heavy steps: it sinks at each footfall, the arms swing against the legs, the head comes along late
+    "move.walk": _anim(1.6, {
+        "leg_r": {"rotation": lambda t: [25 * _s(t, 1.6), 0, 0]},
+        "leg_l": {"rotation": lambda t: [-25 * _s(t, 1.6), 0, 0]},
+        "arm_r": {"rotation": lambda t: [-20 * _s(t, 1.6, 0.06), 0, 0]},
+        "arm_l": {"rotation": lambda t: [20 * _s(t, 1.6, 0.06), 0, 0]},
+        "body": {"rotation": lambda t: [3, 3 * _s(t, 1.6), 3 * _s(t, 1.6, 0.1)],
+                 "position": lambda t: [0, -0.8 * (1 - abs(_s(t, 1.6))), 0]},
+        "head": {"rotation": lambda t: [-3, -3 * _s(t, 1.6, 0.2), -2 * _s(t, 1.6, 0.25)]},
+    }, n=32),
+}
+_wisp = lambda length, bob: {
+    "core": {"rotation": lambda t: [6 * _s(t, length, 0.25), 360 * t / length, 6 * _s(t, length)],
+             "position": lambda t: [0, bob * _s(t, length), 0]},
+    "heart": {"scale": lambda t: [1 + 0.5 * _bump(t % 1.0, 0.2, 0.12) + 0.3 * _bump(t % 1.0, 0.45, 0.12)] * 3},
+    "orbit": {"rotation": lambda t: [0, -360 * t / length, 0], "position": lambda t: [0, bob * _s(t, length, 0.15), 0]},
+    **{f"spl{i}": {"position": lambda t, i=i: [0, 1.5 * _s(t, length / 2, i / 3), 0],
+                   "rotation": lambda t, i=i: [0, 0, 10 * _s(t, length / 2, i / 3 + 0.2)]} for i in range(3)}}
+MOB_ANIMS["selenite_wisp"] = {"misc.idle": _anim(4.0, _wisp(4.0, 1.2), n=48), "move.walk": _anim(2.0, _wisp(2.0, 0.6), n=32)}
+MOB_ANIMS["dust_wraith"] = {
+    # drifts up and down, the hem and sleeves trailing after; the hood tilts now and then as if listening
+    "misc.idle": _anim(4.0, {
+        "body": {"position": lambda t: [0, 1 * _s(t, 4), 0], "rotation": lambda t: [0, 0, 3 * _s(t, 4, 0.25)]},
+        "hem": {"rotation": lambda t: [6 * _s(t, 4, 0.12), 0, 5 * _s(t, 4, 0.35)]},
+        "hem2": {"rotation": lambda t: [9 * _s(t, 4, 0.22), 0, 8 * _s(t, 4, 0.45)]},
+        "head": {"rotation": lambda t: [-6 * _bump(t, 2.6, 0.5), 0, 16 * _bump(t, 2.6, 0.5)]},
+        "arm_r": {"rotation": lambda t: [-8 + 6 * _s(t, 4, 0.1), 0, 6 + 3 * _s(t, 4, 0.1)]},
+        "arm_l": {"rotation": lambda t: [-8 + 6 * _s(t, 4, 0.2), 0, -6 - 3 * _s(t, 4, 0.2)]},
+        "hand_r": {"rotation": lambda t: [-10 + 8 * _s(t, 4, 0.25), 0, 0]},
+        "hand_l": {"rotation": lambda t: [-10 + 8 * _s(t, 4, 0.35), 0, 0]},
+    }, n=48),
+    # glides bent forward, reaching out; the rags stream behind
+    "move.walk": _anim(1.0, {
+        "body": {"rotation": lambda t: [-15, 0, 4 * _s(t, 1.0)], "position": lambda t: [0, 1 * _s(t, 1.0), 0]},
+        "hem": {"rotation": lambda t: [25 + 6 * _s(t, 0.5, 0.15), 0, 5 * _s(t, 1.0, 0.2)]},
+        "hem2": {"rotation": lambda t: [20 + 10 * _s(t, 0.5, 0.3), 0, 8 * _s(t, 1.0, 0.35)]},
+        "head": {"rotation": lambda t: [12, 0, -3 * _s(t, 1.0, 0.2)]},
+        "arm_r": {"rotation": lambda t: [-75 + 6 * _s(t, 0.5), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-75 + 6 * _s(t, 0.5, 0.5), 0, 0]},
+        "hand_r": {"rotation": lambda t: [10 + 10 * _s(t, 0.5, 0.2), 0, 0]},
+        "hand_l": {"rotation": lambda t: [10 + 10 * _s(t, 0.5, 0.7), 0, 0]},
+    }, n=32),
+}
+_jitter = lambda length, n: {f"spl_{c}": {"position": lambda t, j=j: [0.8 * _s(t, length / n, j * 0.31) * _b(t, length, j * 0.2), 0.6 * _s(t, length / n, j * 0.53), 0]}
+                             for j, c in enumerate("abc")}
+MOB_ANIMS["shadow_shard"] = {
+    "misc.idle": _anim(2.0, {"body": {"position": lambda t: [0, 1 * _b(t, 2.0), 0], "rotation": lambda t: [0, 180 * t / 2.0, 0]},
+                             **_jitter(2.0, 4)}, n=32),
+    "move.walk": _anim(0.5, {"body": {"position": lambda t: [0, 0.5 + 1 * _b(t, 0.25), 0], "rotation": lambda t: [-25, 0, 6 * _s(t, 0.5)]},
+                             **_jitter(0.5, 1)}, n=16),
+}
+# the core's heart beats twice a second and a half (lub-dub)
+MOB_ANIMS["core"]["spin"][1]["pulse"] = {"scale": _curve(16.0, lambda t: [1 + 0.12 * _bump(t % (16 / 11), 0.15, 0.12) + 0.07 * _bump(t % (16 / 11), 0.42, 0.12)] * 3, n=352)}
+
 
 # Phobos and Deimos (Teil 13f): the glow moth, a peaceful flier. Fur in the Phobos palette (dark red-grey, rock, bluish
 # dust), wings with glowing pale blue-green veins. Painted like the Mars creatures. "glow_moth_dim" is the same
@@ -1269,7 +1358,7 @@ MOB_ANIMS["hollow_snail"] = {
 # Venus life (Teil 13o, docs/planeten/venus-kreaturen.md), painted like the Mercury mobs. Palette from the Venus blocks:
 # basalt 5a4d45, dust 4a3528, sulphur d9c23a, magma for the hot parts.
 VENUS_MOBS = ("cloud_jelly", "glow_ray", "lava_slinger", "crevice_lurker")
-TRANSLUCENT_MOBS = ("cloud_jelly",)
+TRANSLUCENT_MOBS = ("cloud_jelly", "selenite_wisp")
 _JB, _JD, _JT = ("e6d49a", "fff4cf", "b89f5e"), ("f3e6b4", "ffffff", "cdb77a"), ("d8c070", "f0dc90", "a8904a")
 _RB, _RW = ("3e302a", "5c4a40", "231a16"), ("4a3a32", "6a564a", "2a201b")
 _LV = ("8e5a3a", "b07450", "5e3a24")
@@ -1413,15 +1502,6 @@ _FS, _FD, _FC = ("a3b4d0", "e8f0ff", "5e6c88"), ("3c4252", "58607a", "20242e"), 
 FROST_GLOW = "9fe8ff"
 
 
-def _strut(a, b, w, z, cols, detail=None):
-    """A thin limb from point a to point b (x, y in pixels) at depth z: one cube rotated about its centre."""
-    (x0, y0), (x1, y1) = a, b
-    n = math.hypot(x1 - x0, y1 - y0)
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    ang = math.degrees(math.atan2(x1 - x0, y1 - y0))  # lean of the limb from straight up, about z
-    return ([cx - w / 2, cy - n / 2, z - w / 2], [w, n, w], cols, detail, [0, 0, ang])
-
-
 # Acid runner: a small yellow-spotted body slung between six long legs whose knees rise high above it; a swollen
 # abdomen full of glowing acid sacs, green eyes, fangs that drip.
 MOBS["acid_runner"] = {
@@ -1483,6 +1563,16 @@ MOBS["frost_eater"] = {
     "seg3": ([0, 3, 15], "seg2", [([-2, 0.5, 15], [4, 4.5, 5], _FS, "mirror"),
                                   ([-2.5, 0, 14.5], [5, 5.5, 1], _FD, None)]),
     "seg4": ([0, 2, 20], "seg3", [([-1, 0.5, 20], [2, 3, 3], _FS, "mirror"), ([-0.5, 1, 23], [1, 2, 2], _FC, "frost_crystal")]),
+    # armour stages (17l): each ore eaten grows a pair of thick mirror plates on its flanks, front to back
+    "c1": ([0, 4.5, -0.5], "body", [c for sx in (1, -1) for c in (
+        ([sx * 5 - 0.75, 2.5, -4.5], [1.5, 7.5, 7], _FD, "mirror", [0, 0, sx * 25]),
+        ([sx * 6.5 - 0.75, 9, -2], [1.5, 3, 1.5], _FC, "frost_crystal", [0, 0, sx * 35]))]),
+    "c2": ([0, 4, 7], "seg1", [c for sx in (1, -1) for c in (
+        ([sx * 4.5 - 0.6, 2, 4.5], [1.25, 6.5, 5], _FD, "mirror", [0, 0, sx * 25]),
+        ([sx * 6 - 0.6, 7.5, 6], [1.25, 2.5, 1.25], _FC, "frost_crystal", [0, 0, sx * 35]))]),
+    "c3": ([0, 3.5, 12.5], "seg2", [c for sx in (1, -1) for c in (
+        ([sx * 4 - 0.6, 1.5, 10.5], [1.25, 5.5, 4], _FD, "mirror", [0, 0, sx * 25]),
+        ([sx * 5.25 - 0.5, 6.25, 11.75], [1, 2, 1], _FC, "frost_crystal", [0, 0, sx * 35]))]),
 }
 MOB_ANIMS["acid_runner"] = {
     # bobs on its springy legs; the acid sacs swell and glow, the fangs work, a front leg tests the ground
@@ -1517,6 +1607,8 @@ _maw = lambda t: 6 + 6 * _s(t, 2.5) + 30 * _bump(t, 3.9, 0.4)  # the jaws breath
 _sway = lambda length, amp, ph0=0: {f"seg{i}": {"rotation": lambda t, i=i: [0, amp * (1 + 0.3 * i) * _s(t, length, ph0 + 0.12 * i), 0]}
                                     for i in range(1, 5)}
 MOB_ANIMS["frost_eater"] = {
+    **{f"crystals_{n}": _anim(1.0, {c: {"scale": lambda t, v=(1 if i < n else 0.001): [v, v, v]} for i, c in enumerate(("c1", "c2", "c3"))}, n=1)
+       for n in range(4)},
     "misc.idle": _anim(5.0, {
         **_sway(5.0, 6),
         "body": {"scale": lambda t: [1 + 0.03 * _b(t, 2.5), 1 + 0.05 * _b(t, 2.5), 1]},
@@ -2282,7 +2374,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -2329,7 +2421,7 @@ def mobs():
                 x0, y0, x1, y1 = f["top"]
                 for y in range(y0 + 2, y1, 3):
                     t.rect(x0, y, x1, y, lo)
-                    if (name in MARS_MOBS or name in MERCURY_MOBS or name in ("boulder_roller", "dust_hopper")) and y + 1 < y1:
+                    if (name in MARS_MOBS or name in MERCURY_MOBS or name in MOON_MOBS or name in ("boulder_roller", "dust_hopper")) and y + 1 < y1:
                         t.rect(x0, y + 1, x1, y + 1, _mix(hi, "ffffff", 0.15))
                 for x0, y0, x1, y1 in sides:
                     t.rect(x0, y1, x1, y1, lo)
@@ -2401,7 +2493,8 @@ def mobs():
                 for x0, y0, x1, y1 in sides + [f["top"]]:
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
-                            paint(x, y, SEL_HI if (x - x0 + y - y0) % 5 == 0 else SEL if (x - x0) % 4 else SEL_LO)
+                            edge = (x - x0 + y - y0) % 5 == 0  # the wisp: only these light lines glow, the heart shows through the rest
+                            (glow if edge and name == "selenite_wisp" else paint)(x, y, SEL_HI if edge else SEL if (x - x0) % 4 else SEL_LO)
             elif detail == "core_plate":
                 x0, y0, x1, y1 = f["top"]  # outside: dark slab with a raised rim and a faint glowing rune
                 bevel(x0, y0, x1, y1)
@@ -2933,7 +3026,10 @@ def mobs():
                 if detail == "hood":
                     x0, y0, x1, y1 = f["front"]
                     t.rect(x0 + 2, y0 + 3, x1 - 2, y1 - 1, "1d1b18")
-                    t.rect(x0 + 3, y0 + 6, x0 + 4, y0 + 7, "bfe6ff").rect(x1 - 4, y0 + 6, x1 - 3, y0 + 7, "bfe6ff")
+                    for ex in (x0 + 3, x1 - 4):  # two cold eyes deep in the hood
+                        for ey in (y0 + 6, y0 + 7):
+                            glow(ex, ey, "bfe6ff")
+                            glow(ex + 1, ey, "bfe6ff")
         if name == "dust_wraith":  # half see-through dust, the eyes stay solid
             for y in range(t.im.height):
                 for x in range(t.im.width):
@@ -2946,18 +3042,37 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name == "glow_moth":  # spent: the veins only smoulder, one glowing pixel in four
+        if name in ("glow_moth", "glow_burrower"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING, 0.75)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "3a1a10", 0.75)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
             td.save(f"{folder}/{name}_dim")
             gd.save(f"{folder}/{name}_dim_glowmask")
+        if name == "colossus":  # 17l: the cracks glow stronger each phase - cooled dark red (1), as painted (2), white-hot and wider (3)
+            hexc = lambda px: "%02x%02x%02x" % px[:3]
+            for suffix, hot in (("_cool", False), ("_hot", True)):
+                tp, gp = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
+                tp.im = t.im.copy()
+                for y in range(t.im.height):
+                    for x in range(t.im.width):
+                        if not g.im.getpixel((x, y))[3]:
+                            continue
+                        c = _mix(hexc(t.im.getpixel((x, y))), "fff2c0" if hot else "4a1408", 0.45 if hot else 0.7)
+                        tp.px(x, y, c)
+                        if hot or (x + y) % 2 == 0:  # cooled: only every other pixel still glows
+                            gp.px(x, y, c)
+                        lip = (x + 1, y)  # crack() darkens the pixel right of each hot one: phase 3 opens it up
+                        if hot and lip[0] < t.im.width and not g.im.getpixel(lip)[3] and hexc(t.im.getpixel(lip)) == "2a120c":
+                            tp.px(*lip, MAGMA_LO)
+                            gp.px(*lip, MAGMA_LO)
+                tp.save(f"{folder}/{name}{suffix}")
+                gp.save(f"{folder}/{name}{suffix}_glowmask")
         if name in TRANSLUCENT_MOBS:  # see-through except where it glows
             for y in range(t.im.height):
                 for x in range(t.im.width):

@@ -395,6 +395,18 @@ public class Core extends Monster implements GeoEntity {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (!this.level().isClientSide() || this.getPhase() == 3) return; // the eclipse stays dark
+        // violet sparks drift out between the plates from the heart, more while it lies open
+        if (this.random.nextInt(this.isOpen() ? 1 : 3) == 0) {
+            Vec3 d = new Vec3(this.random.nextGaussian(), this.random.nextGaussian(), this.random.nextGaussian()).normalize();
+            Vec3 at = this.position().add(0, 2.5, 0).add(d.scale(2.6));
+            this.level().addParticle(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, d.x * 0.05, d.y * 0.05, d.z * 0.05);
+        }
+    }
+
+    @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>("spin", 0, test -> test.setAndContinue(SPIN)));
         controllers.add(new AnimationController<>("plates", 10,

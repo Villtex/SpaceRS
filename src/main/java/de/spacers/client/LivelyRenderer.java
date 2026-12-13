@@ -4,7 +4,6 @@ import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.DefaultedEntityGeoModel;
-import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
@@ -22,29 +21,43 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.function.Function;
+
 /**
  * Renderer of the Mars creatures (docs/planeten/mars-kreaturen.md, decision 5): the head turns to what the mob looks at,
  * an attack rears back and then snaps forward, a hit squashes the body for a moment; glowing pixels from the glow mask.
- * These add to whatever the keyframe animation does to the same bones.
+ * These add to whatever the keyframe animation does to the same bones. A variant picks a texture by the mob's state
+ * ({@code <id><suffix>.png}, the glow layer finds its own {@code _glowmask}).
  */
 @SuppressWarnings({"unchecked", "rawtypes"}) // GeckoLib's mixin makes every render state a GeoRenderState at runtime only
 public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEntityRenderer<T, EntityRenderState> {
     private static final DataTicket<Float> SWING = DataTickets.create("spacers_swing", Float.class);
     private static final DataTicket<Float> HURT = DataTickets.create("spacers_hurt", Float.class);
+    private static final DataTicket<String> VARIANT = DataTickets.create("spacers_variant", String.class);
     private final String head, root;
     private final boolean translucent;
+    private final Function<T, String> variant;
 
     /** head: bone that follows the look (null: none); root: bone that lunges and flinches. */
     public LivelyRenderer(EntityRendererProvider.Context ctx, EntityType<? extends T> type, String head, String root, boolean translucent) {
-        this(ctx, new DefaultedEntityGeoModel<T>(type), head, root, translucent);
+        this(ctx, type, head, root, translucent, mob -> "");
     }
 
-    /** With an own model, e.g. one that picks the texture from the entity's state. */
-    public LivelyRenderer(EntityRendererProvider.Context ctx, GeoModel<T> model, String head, String root, boolean translucent) {
-        super(ctx, model);
+    /** variant: suffix of the texture for the mob's state, "" for {@code <id>.png} (glow moth, glow burrower, colossus). */
+    public LivelyRenderer(EntityRendererProvider.Context ctx, EntityType<? extends T> type, String head, String root, boolean translucent,
+            Function<T, String> variant) {
+        super(ctx, new DefaultedEntityGeoModel<T>(EntityType.getKey(type)) {
+            @Override
+            public Identifier getTextureResource(GeoRenderState state) {
+                Identifier base = super.getTextureResource(state);
+                String suffix = state.getOrDefaultGeckolibData(VARIANT, "");
+                return suffix.isEmpty() ? base : base.withPath(p -> p.replace(".png", suffix + ".png"));
+            }
+        });
         this.head = head;
         this.root = root;
         this.translucent = translucent;
+        this.variant = variant;
         withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(this));
     }
 
@@ -58,6 +71,7 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
         super.extractRenderState(entity, state, partialTick);
         ((GeoRenderState) state).addGeckolibData(SWING, entity.getSwingAnimation(partialTick));
         ((GeoRenderState) state).addGeckolibData(HURT, Math.max(0, entity.hurtTime - partialTick) / 10f);
+        ((GeoRenderState) state).addGeckolibData(VARIANT, variant.apply(entity));
     }
 
     @Override

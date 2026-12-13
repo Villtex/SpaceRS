@@ -13,6 +13,7 @@ import com.geckolib.util.GeckoLibUtil;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -115,13 +116,17 @@ public final class MercuryMob {
     /**
      * Glow burrower: stores the day's heat (glowing seams between its bands). Lies dug in by day and comes out at night.
      * Hurt, it dives, tunnels to its prey under the dust and bursts out under it: 5 damage, thrown up, set on fire. It
-     * cannot be hurt while dug in.
+     * cannot be hurt while dug in. Out of the ground it cools down over half a Mercury night ({@link #HEAT}); cooled,
+     * the seams only smoulder and it no longer sets its prey on fire. Dug in by day it heats up again.
      */
     public static class Burrower extends DungeonMob {
+        /** Ticks out of the ground until it has cooled (the Mercury night lasts 36,000). */
+        static final int HEAT = 18000;
         private static final EntityDataAccessor<Boolean> BURIED = SynchedEntityData.defineId(Burrower.class, EntityDataSerializers.BOOLEAN);
+        private static final EntityDataAccessor<Boolean> COOLED = SynchedEntityData.defineId(Burrower.class, EntityDataSerializers.BOOLEAN);
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), WALK = RawAnimation.begin().thenLoop("move.walk"),
                 DOWN = RawAnimation.begin().thenLoop("buried");
-        private int cooldown, diveCooldown;
+        private int cooldown, diveCooldown, heat = HEAT;
 
         public Burrower(EntityType<? extends Burrower> type, Level level) {
             super(type, level, 8);
@@ -147,10 +152,20 @@ public final class MercuryMob {
         protected void defineSynchedData(SynchedEntityData.Builder builder) {
             super.defineSynchedData(builder);
             builder.define(BURIED, true);
+            builder.define(COOLED, false);
         }
 
         public boolean isBuried() {
             return this.entityData.get(BURIED);
+        }
+
+        public boolean isCooled() {
+            return this.entityData.get(COOLED);
+        }
+
+        private void setHeat(int heat) {
+            this.heat = heat;
+            if (isCooled() != (heat == 0)) this.entityData.set(COOLED, heat == 0);
         }
 
         private void setBuried(ServerLevel level, boolean buried) {
@@ -177,6 +192,8 @@ public final class MercuryMob {
             super.customServerAiStep(level);
             if (cooldown > 0) cooldown--;
             if (diveCooldown > 0) diveCooldown--;
+            if (!isBuried() && heat > 0) setHeat(heat - 1);
+            else if (isBuried() && day(level) && heat < HEAT) setHeat(HEAT); // the day's heat soaks back in
             LivingEntity target = this.getTarget();
             boolean hunting = target != null && target.isAlive();
             if (isBuried()) {
@@ -218,7 +235,7 @@ public final class MercuryMob {
             this.swingForAttack(InteractionHand.MAIN_HAND);
             if (this.doHurtTarget(level, target)) {
                 shove(this, target, 0.2, 0.9);
-                target.igniteForSeconds(3);
+                if (!isCooled()) target.igniteForSeconds(3);
             }
             cooldown = 30;
             diveCooldown = 100;
@@ -245,10 +262,10 @@ public final class MercuryMob {
             super.tick();
             if (!this.level().isClientSide()) return;
             if (isBuried()) { // heat shimmer over the mound
-                if (this.random.nextInt(6) == 0) this.level().addParticle(ParticleTypes.SMOKE, this.getRandomX(0.5), this.getY() + 0.3, this.getRandomZ(0.5), 0, 0.02, 0);
+                if (this.random.nextInt(isCooled() ? 30 : 6) == 0) this.level().addParticle(ParticleTypes.SMOKE, this.getRandomX(0.5), this.getY() + 0.3, this.getRandomZ(0.5), 0, 0.02, 0);
             } else {
                 if (this.walkAnimation.isMoving() && this.random.nextInt(3) == 0) this.spawnSprintParticle();
-                if (this.random.nextInt(20) == 0) this.level().addParticle(ParticleTypes.SMALL_FLAME, this.getRandomX(0.6), this.getY() + 0.4, this.getRandomZ(0.6), 0, 0.01, 0);
+                if (!isCooled() && this.random.nextInt(20) == 0) this.level().addParticle(ParticleTypes.SMALL_FLAME, this.getRandomX(0.6), this.getY() + 0.4, this.getRandomZ(0.6), 0, 0.01, 0);
             }
         }
 
@@ -256,12 +273,14 @@ public final class MercuryMob {
         protected void addAdditionalSaveData(ValueOutput out) {
             super.addAdditionalSaveData(out);
             out.putBoolean("Buried", isBuried());
+            out.putInt("Heat", heat);
         }
 
         @Override
         protected void readAdditionalSaveData(ValueInput in) {
             super.readAdditionalSaveData(in);
             this.entityData.set(BURIED, in.getBooleanOr("Buried", true));
+            setHeat(in.getIntOr("Heat", HEAT));
         }
 
         @Override
@@ -282,7 +301,8 @@ public final class MercuryMob {
 
     /**
      * Cliff strider: a long-legged climber of the scarps and crater walls (climbs like a spider). From 2.5 or more blocks
-     * above its prey it pounces down onto it; every hit shoves the prey hard away from it, off the slope.
+     * above its prey it pounces down onto it; every hit shoves the prey hard away from it, off the slope. Without prey it
+     * now and then lies in wait at the edge of a drop ({@link LurkGoal}).
      */
     public static class Strider extends Spider implements GeoEntity {
         @Override
@@ -310,6 +330,7 @@ public final class MercuryMob {
         @Override
         protected void registerGoals() { // not the spider's: those only hunt in the dark
             this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1, true));
+            this.goalSelector.addGoal(4, new LurkGoal());
             this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
             this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
             this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -387,6 +408,75 @@ public final class MercuryMob {
         @Override
         public AnimatableInstanceCache getAnimatableInstanceCache() {
             return this.cache;
+        }
+
+        /**
+         * Without prey, now and then: walk to the edge of a drop of {@link #DROP} or more blocks within {@link #RANGE}
+         * and wait there 20-60 s looking down, so prey passing below gets pounced on.
+         */
+        class LurkGoal extends Goal {
+            static final int DROP = 4, RANGE = 10, TRIES = 24;
+            private BlockPos edge;
+            private Direction facing;
+            private int wait;
+
+            LurkGoal() {
+                this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+            }
+
+            @Override
+            public boolean canUse() {
+                if (getTarget() != null || getRandom().nextInt(120) != 0) return false;
+                for (int i = 0; i < TRIES; i++) {
+                    BlockPos p = blockPosition().offset(getRandom().nextInt(2 * RANGE + 1) - RANGE, getRandom().nextInt(7) - 3,
+                            getRandom().nextInt(2 * RANGE + 1) - RANGE);
+                    if (!level().getBlockState(p.below()).isFaceSturdy(level(), p.below(), Direction.UP) || !level().getBlockState(p).isAir()) continue;
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        if (isDrop(p.relative(d))) {
+                            edge = p;
+                            facing = d;
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            /** Air from {@code p} down {@link #DROP} blocks. */
+            private boolean isDrop(BlockPos p) {
+                for (int i = 0; i <= DROP; i++) {
+                    if (!level().getBlockState(p.below(i)).isAir()) return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void start() {
+                wait = 400 + getRandom().nextInt(800);
+                getNavigation().moveTo(edge.getX() + 0.5, edge.getY(), edge.getZ() + 0.5, 0.9);
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return getTarget() == null && wait > 0;
+            }
+
+            @Override
+            public void stop() {
+                getNavigation().stop();
+            }
+
+            @Override
+            public void tick() {
+                if (distanceToSqr(Vec3.atBottomCenterOf(edge)) > 1) {
+                    if (getNavigation().isDone()) wait = 0; // cannot get there
+                    return;
+                }
+                getNavigation().stop();
+                wait--;
+                Vec3 below = Vec3.atCenterOf(edge.relative(facing, 3).below(DROP));
+                getLookControl().setLookAt(below.x, below.y, below.z);
+            }
         }
     }
 

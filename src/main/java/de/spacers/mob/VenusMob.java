@@ -1074,11 +1074,6 @@ public final class VenusMob {
         }
 
         @Override
-        public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-            controllers.add(DefaultAnimations.genericWalkIdleController()); // no crystal stages: its crest is fixed
-        }
-
-        @Override
         protected SoundEvent getHurtSound(DamageSource source) {
             return SoundEvents.CHAIN_HIT;
         }

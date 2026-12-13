@@ -38,7 +38,14 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
     helle Oberkanten, dunkle Konturen, Schatten an Gelenken/Boden, wenig Korn.
   - **Partikel und Licht:** leuchtende Augen, Kerne, Kiemen, Glut im Schlund; Staub beim Laufen, Atem/Frostatem,
     Rauch. Partikel dürfen etwas bedeuten (Molch-Blasen = kann gerade Sauerstoff geben).
-- Ältere Gegner bekommen dieselbe Überarbeitung später (Mond-Gegner und Kern: `docs/TODO.md`, Paket 17l).
+- Mond-Gegner und Kern sind seit 17l (13.12.2026) ebenso überarbeitet (`MOON_MOBS` in `tools/textures.py`).
+- **Stufen am Modell** (Kristalle, Panzerplatten): Bones `c1`–`c3`, Animationen `crystals_0..3` mit Skalierung 0,001/1,
+  Controller in `MercuryMob.Eater` (Reiffresser erbt ihn). Platten seitlich um z gekippt abstehen lassen, sonst sieht man
+  sie neben dem gleichfarbigen Rumpf nicht.
+- **Verhalten an Gelände binden** (Klippenschreiter lauert an Kanten): ein `Goal` mit `Flag.MOVE`/`LOOK`, das in `canUse`
+  zufällige Punkte in Reichweite prüft (fester Boden, Nachbarspalte ≥ 4 Blöcke Luft), hingeht und wartet; Ziel bricht ab.
+- Fernkämpfer, die Abstand halten: in `customServerAiStep` (läuft nach den Goals) `getMoveControl().setWantedPosition`
+  vom Ziel weg; Vanillas `RangedAttackGoal` hält nur an (`DungeonMob.Wisp`).
 
 ## So wird es gebaut
 
@@ -70,10 +77,10 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   bei > 6 absenken); eigene Ziele per `Goal` (Landen, Lichtquelle umkreisen mit `getMoveControl().setWantedPosition`).
 - Sitzen/Fliegen aus `onGround()`: `new AnimationController<Moth>(…, test -> test.setAndContinue(…))` (mit explizitem
   Typ, sonst findet javac `onGround` nicht); Animationen `misc.idle` und `move.fly`.
-- Zweite Textur je Zustand (Flügel glimmen schwach): synchronisiertes Feld am Entity, Renderer legt es im
-  `extractRenderState` als `DataTickets` ab, eigenes `DefaultedEntityGeoModel` wählt in `getTextureResource` `<id>_dim.png`;
-  die Leuchtmaske `<id>_dim_glowmask.png` findet `AutoGlowingGeoLayer` selbst. `LivelyRenderer` hat dafür einen Konstruktor mit Modell
-  (`client/MothRenderer`). Die Dim-Textur erzeugt `tools/textures.py` aus der Leuchtmaske.
+- Zweite Textur je Zustand (Flügel glimmen schwach, Glutgräber abgekühlt, Koloss je Phase): synchronisiertes Feld am
+  Entity, dann `new LivelyRenderer<>(ctx, TYPE, "head", "body", false, mob -> mob.isSpent() ? "_dim" : "")` – das Suffix
+  wählt `<id><suffix>.png`, die Leuchtmaske `<id><suffix>_glowmask.png` findet `AutoGlowingGeoLayer` selbst. Dim-Texturen
+  erzeugt `tools/textures.py` aus der Leuchtmaske (`glow_moth`, `glow_burrower`), Koloss-Phasen `_cool`/`_hot` ebenso.
 - Spawnen an der Oberfläche: eigene Regel (fester Block darunter, Licht egal) in `PhobosMob.mothSpawn`, `ON_GROUND` über
   `RegisterSpawnPlacementsEvent`; Kategorie `creature` im Biom. Natürliches Spawnen gibt es **nur mit Spieler in der Nähe**
   (Skill `server-tests-263`).

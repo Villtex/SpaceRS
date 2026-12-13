@@ -31,6 +31,16 @@
             40,
             0
           ],
+          "cubes": [],
+          "parent": "body"
+        },
+        {
+          "name": "pulse",
+          "pivot": [
+            0,
+            40,
+            0
+          ],
           "cubes": [
             {
               "origin": [
@@ -101,7 +111,7 @@
               ]
             }
           ],
-          "parent": "body"
+          "parent": "heart"
         },
         {
           "name": "f0",
