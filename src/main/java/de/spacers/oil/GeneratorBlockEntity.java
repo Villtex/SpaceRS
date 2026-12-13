@@ -37,7 +37,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * neighbour that takes energy. Burns nothing while its store is full.
  */
 public class GeneratorBlockEntity extends BaseContainerBlockEntity {
-    static final int RATE = 60, CAPACITY = 20_000, OUT = 200, OIL_CAPACITY = 4_000;
+    public static final int RATE = 60, CAPACITY = 20_000, OUT = 200, OIL_CAPACITY = 4_000;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
     public final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 0, OUT) {

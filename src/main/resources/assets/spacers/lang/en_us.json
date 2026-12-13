@@ -444,5 +444,7 @@
   "item.spacers.blueprint.missing": "Missing: %s × %s",
   "block.spacers.titanium_block": "Titanium Block",
   "block.spacers.titanium_hull": "Titanium Hull Plate",
-  "block.spacers.pressure_door": "Pressure Door"
+  "block.spacers.pressure_door": "Pressure Door",
+  "jei.spacers.uses": "Uses %s FE/s",
+  "jei.spacers.makes": "Makes %s FE/s"
 }

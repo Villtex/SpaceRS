@@ -137,6 +137,8 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 
 - Jade zeigt Akku-Ladung (über die Capability) nur, wenn Jade auch auf dem Server läuft; keine eigene Jade-Anbindung.
 - JEI zeigt Rezepte nur, wenn JEI auch auf dem Server liegt (26.3 schickt Rezepte nicht an den Client).
+- JEI 31.25 braucht die Mod `mezz_config` (Modrinth, 0.7.3 für 26.3). Testclient (13.12.2026): Maschinenseite
+  „Electrolyzer Controller“ erscheint mit Wasser → Wasserstoff + Sauerstoff, „Uses 800 FE/s“.
 
 ## Monddungeon (Teil 12b)
 

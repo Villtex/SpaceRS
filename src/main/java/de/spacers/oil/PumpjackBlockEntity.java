@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * for {@link #COST} FE (a bucket in 12.5 s).
  */
 public class PumpjackBlockEntity extends RigBlockEntity {
-    static final int RATE = 4, COST = 30, REACH = 8, RESCAN = 200;
+    public static final int RATE = 4, COST = 30, REACH = 8, RESCAN = 200;
     public static final int PER_BLOCK = 1_000;
 
     /** @ controller, C casing, E energy port, O oil port (out); the walking beam's post stands in the middle. */

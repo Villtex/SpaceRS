@@ -25,7 +25,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * a hopper) gives {@link #SAND_OIL} mB oil each.
  */
 public class RefineryBlockEntity extends RigBlockEntity {
-    static final int OIL = 2, COST = 40, SAND_OIL = 125;
+    public static final int OIL = 2, COST = 40, SAND_OIL = 125;
 
     /** @ controller, C casing, E energy port, F fuel port (kerosene out), O oil port (in); a distillation column at the back. */
     public static final Multiblock SHAPE = new Multiblock(new String[][]{

@@ -880,3 +880,6 @@ gebaut wird; korrigierbar.
   `spacers:polar` ohne `min_z` = ¼ des Umfangs des Körpers. Eisstation: diagonaler Arm durch Scherung (`Shear` im Stück).
   Venus-Kapsel: Anker = tiefster Boden in 4 Blöcken, Steigung > 4 → keine. Monddungeon: Kuppelboden aus 17 Proben über
   Mitte, 8 und 13 Blöcke vom Mittelpunkt.
+- 13.12.2026 JEI-Seiten für Maschinen (`de.spacers.compat.SpaceRSJei`, JEI nur `compileOnly`): je eine Kategorie für
+  Elektrolyseur, Raffinerie (Öl → Kerosin, Ölsand → Öl), Pumpe und Verbrennungsgenerator (Rohöl → Strom); Mengen je
+  Sekunde aus den Konstanten der Maschinen, Strom als Text. Generator mit Brennstoffen (Ofen) zeigt JEI ohnehin.

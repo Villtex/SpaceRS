@@ -44,7 +44,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
  * in full sun run it; a full ship tank (16 buckets of hydrogen) takes ≈ 13 minutes.
  */
 public class ElectrolyzerBlockEntity extends RigBlockEntity {
-    static final int RATE = 1, COST = 40, OXYGEN_CAPACITY = 4_000, FILL = 5;
+    public static final int RATE = 1, COST = 40, OXYGEN_CAPACITY = 4_000, FILL = 5;
     /** Why it stands still, as {@link ElectrolyzerMenu} shows it. */
     static final int RUNNING = 0, NO_WATER = 1, NO_POWER = 2, HYDROGEN_FULL = 3, OXYGEN_FULL = 4;
 

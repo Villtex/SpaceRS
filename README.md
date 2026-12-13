@@ -105,7 +105,8 @@ Spalten für den Mondsprung, Seitenkammern mit Beute und Rätsel und einer versi
 Teil 12c (Mondrohstoffe) erledigt: Auf dem Mond gibt es Eisenerz, Ilmenit (im Mare, → Titan), Helium-3 im
 Regolith und Mondeis im Polgebiet (Mondeis + Eimer → Wasser). Aus Titan: Titan-Triebwerk (500 kN), Titan-Tank
 (64.000 mB) und Sauerstoffflaschen (10 min mehr). Akku und Stromkabel verbinden Panels und Maschinen. JEI und Jade
-laufen mit ([Bild](docs/bilder/teil12c-titan-jei-jade.png)).
+laufen mit ([Bild](docs/bilder/teil12c-titan-jei-jade.png)); JEI zeigt auch, was Elektrolyseur, Raffinerie, Pumpe und
+Generator verarbeiten.
 Teil 12a (Grundkette) erledigt: Alles bis zum Mondflug ist herstellbar – Rezepte für Schiffsblöcke,
 Raumanzug und Sauerstofferzeuger, stehendes Solarpanel (Strom bei Tag, [Bild](docs/bilder/teil12a-solarpanels.png)), Elektrolyseur als 3×3×3-Multiblock wie in SQ-Nuclear
 (Wasser + Strom → Raketentreibstoff, Eimer an den Anschlüssen, [Bild](docs/bilder/teil12a-elektrolyseur.png)),

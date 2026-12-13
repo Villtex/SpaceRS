@@ -1,0 +1,106 @@
+package de.spacers.compat;
+
+import de.spacers.Content;
+import de.spacers.SpaceRS;
+import de.spacers.oil.GeneratorBlockEntity;
+import de.spacers.oil.PumpjackBlockEntity;
+import de.spacers.oil.RefineryBlockEntity;
+import de.spacers.power.ElectrolyzerBlockEntity;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.List;
+
+/**
+ * JEI pages for the machines that work without vanilla recipes. Amounts per second (20 ticks), taken from the
+ * machines' own constants. JEI finds this class by its annotation; without JEI it is never loaded.
+ */
+@JeiPlugin
+public class SpaceRSJei implements IModPlugin {
+    /** One process: items and fluids in, fluids out, energy used (or made, if negative) per second. */
+    record Step(List<ItemStack> items, List<FluidStack> in, List<FluidStack> out, int fe) {
+    }
+
+    record Machine(IRecipeType<Step> type, ItemLike block, List<Step> steps) {
+    }
+
+    static final int S = 20;
+
+    static IRecipeType<Step> type(String name) {
+        return IRecipeType.create(SpaceRS.MODID, name, Step.class);
+    }
+
+    static FluidStack fluid(net.minecraft.world.level.material.Fluid f, int mb) {
+        return new FluidStack(f, mb);
+    }
+
+    static List<Machine> machines() {
+        return List.of(
+                new Machine(type("electrolyzer"), Content.ELECTROLYZER.get(), List.of(new Step(List.of(),
+                        List.of(fluid(Fluids.WATER, ElectrolyzerBlockEntity.RATE * S)),
+                        List.of(fluid(Content.HYDROGEN.get(), ElectrolyzerBlockEntity.RATE * S),
+                                fluid(Content.LIQUID_OXYGEN.get(), ElectrolyzerBlockEntity.RATE * S / 2)),
+                        ElectrolyzerBlockEntity.COST * S))),
+                new Machine(type("refinery"), Content.REFINERY.get(), List.of(
+                        new Step(List.of(), List.of(fluid(Content.CRUDE_OIL.get(), RefineryBlockEntity.OIL * S)),
+                                List.of(fluid(Content.FUEL.get(), S)), RefineryBlockEntity.COST * S),
+                        new Step(List.of(new ItemStack(Content.OIL_SAND.get())), List.of(),
+                                List.of(fluid(Content.CRUDE_OIL.get(), RefineryBlockEntity.SAND_OIL)), 0))),
+                new Machine(type("pumpjack"), Content.PUMPJACK.get(), List.of(new Step(List.of(), List.of(),
+                        List.of(fluid(Content.CRUDE_OIL.get(), PumpjackBlockEntity.RATE * S)), PumpjackBlockEntity.COST * S))),
+                new Machine(type("generator"), Content.GENERATOR.get(), List.of(new Step(List.of(),
+                        List.of(fluid(Content.CRUDE_OIL.get(), S)), List.of(), -GeneratorBlockEntity.RATE * S))));
+    }
+
+    @Override
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath(SpaceRS.MODID, "jei");
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration r) {
+        var gui = r.getJeiHelpers().getGuiHelper();
+        for (Machine m : machines())
+            r.addRecipeCategories(new AbstractRecipeCategory<>(m.type, m.block.asItem().getDefaultInstance().getHoverName(),
+                    gui.createDrawableItemLike(m.block), 120, 40) {
+                @Override
+                public void setRecipe(IRecipeLayoutBuilder b, Step s, IFocusGroup focuses) {
+                    int x = 0;
+                    for (ItemStack i : s.items) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().add(i);
+                    for (FluidStack f : s.in) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
+                    x = 0;
+                    for (FluidStack f : s.out) b.addOutputSlot(66 + x++ * 18, 0).setOutputSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
+                }
+
+                @Override
+                public void createRecipeExtras(IRecipeExtrasBuilder b, Step s, IFocusGroup focuses) {
+                    b.addRecipeArrow().setPosition(38, 0);
+                    if (s.fe != 0) b.addText(Component.translatable(s.fe > 0 ? "jei.spacers.uses" : "jei.spacers.makes", Math.abs(s.fe)), 120, 12).setPosition(0, 26);
+                }
+            });
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration r) {
+        for (Machine m : machines()) r.addRecipes(m.type, m.steps);
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration r) {
+        for (Machine m : machines()) r.addCraftingStation(m.type, m.block);
+    }
+}
