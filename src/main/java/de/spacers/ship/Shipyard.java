@@ -163,12 +163,15 @@ public final class Shipyard {
         return isYardChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4) ? ShipyardData.get(level).get(plotOf(x)) : null;
     }
 
-    /** A block changed in the shipyard: the ship's body is read again, and a block built outside its box grows the box. */
+    /** A block changed: in the world it wakes sleeping ships next to it; in the shipyard the ship's body is read again, and a block built outside its box grows the box. */
     public static void blockChanged(ServerLevel level, BlockPos pos, BlockState state) {
-        if (!isYardChunk(pos.getX() >> 4, pos.getZ() >> 4)) return;
         ShipyardData data = ShipyardData.get(level);
+        if (!isYardChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
+            data.wakeNear(pos);
+            return;
+        }
         int plot = plotOf(pos.getX());
-        data.bodies.remove(plot);
+        data.blocksChanged(plot);
         Ship ship = data.get(plot);
         if (ship == null || ship.yardBox().contains(Vec3.atCenterOf(pos)) || !inReach(ship, pos)) return;
         // of liquids only a source standing on the ship: water running off the deck would fall to the bottom of the world

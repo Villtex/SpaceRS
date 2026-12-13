@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The ships of one dimension, keyed by plot (which is also the ship id). */
@@ -55,6 +56,15 @@ public class ShipyardData extends SavedData {
     /** Who flies a ship this tick: set by its {@link Seat}, cleared after the tick (not saved). */
     final Map<Integer, Control> controls = new HashMap<>();
 
+    /** Ticks a free ship stays unchanged before it sleeps: not stepped until {@link #wake} (17k: 10 rafts of 5,000 blocks cost 25 ms a tick). */
+    private static final int SLEEP_AFTER = 20;
+    /** Ticks each free ship has stayed unchanged (not saved: after loading every ship steps until it is still again). */
+    private final Map<Integer, Integer> quiet = new HashMap<>();
+    /** World box, one block wider, of each sleeping ship: a block change in it wakes the ship. */
+    private final Map<Integer, AABB> sleeping = new HashMap<>();
+    /** World hulls of the ships, obstacles to the others; dropped when a ship's pose or blocks change (not saved). */
+    private final Map<Integer, ShipPhysics.Hull> hulls = new HashMap<>();
+
     /** The pilot of a ship, the forward direction (ship-local) of the cockpit they sit in and their {@link SteerPayload} keys. */
     record Control(ServerPlayer pilot, Direction forward, int keys) {}
 
@@ -79,6 +89,8 @@ public class ShipyardData extends SavedData {
 
     public void put(Ship ship) {
         ships.put(ship.plot(), ship);
+        wake(ship.plot());
+        dropHull(ship.plot());
         changed = true;
         setDirty();
     }
@@ -95,6 +107,36 @@ public class ShipyardData extends SavedData {
         return i;
     }
 
+    /** The ship steps again from the next tick on (its blocks, pose, motion or the ground around it changed). */
+    void wake(int id) {
+        quiet.remove(id);
+        sleeping.remove(id);
+    }
+
+    /** A block changed in the world at {@code pos}: ships asleep next to it wake (ground taken away, a block put against them). */
+    void wakeNear(net.minecraft.core.BlockPos pos) {
+        if (sleeping.isEmpty()) return;
+        Vec3 c = Vec3.atCenterOf(pos);
+        for (Integer id : List.copyOf(sleeping.keySet())) if (sleeping.get(id).contains(c)) wake(id);
+    }
+
+    /** The ship's blocks changed: its body and hull are read again and it wakes. */
+    void blocksChanged(int id) {
+        bodies.remove(id);
+        dropHull(id);
+        wake(id);
+    }
+
+    /** The ship's hull is out of date: ships asleep against where it was wake (one resting on it would hang in the air). */
+    private void dropHull(int id) {
+        ShipPhysics.Hull was = hulls.remove(id);
+        if (was != null) wakeTouching(was.bounds());
+    }
+
+    private void wakeTouching(AABB box) {
+        for (Integer id : List.copyOf(sleeping.keySet())) if (sleeping.get(id).intersects(box)) wake(id);
+    }
+
     ShipPhysics.Body body(ServerLevel level, Ship ship) {
         return bodies.computeIfAbsent(ship.plot(), id -> ShipPhysics.body(level, ship));
     }
@@ -102,12 +144,15 @@ public class ShipyardData extends SavedData {
     public void tickMotion(ServerLevel level) {
         bodies.keySet().removeIf(id -> !ships.containsKey(id));
         carried.keySet().removeIf(id -> !ships.containsKey(id));
+        quiet.keySet().removeIf(id -> !ships.containsKey(id));
+        sleeping.keySet().removeIf(id -> !ships.containsKey(id));
+        hulls.keySet().removeIf(id -> !ships.containsKey(id));
         // the other ships are obstacles to each one (none with one ship); a hull follows its ship as it moves this tick
-        Map<Integer, ShipPhysics.Hull> hulls = new HashMap<>();
-        if (ships.size() > 1) for (Ship s : ships.values()) hull(level, s, hulls);
+        if (ships.size() > 1) for (Ship s : ships.values()) if (!hulls.containsKey(s.plot())) hull(level, s, hulls);
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
             Ship s = e.getValue(), next;
             if (!s.held()) {
+                if (sleeping.containsKey(s.plot()) && !controls.containsKey(s.plot())) continue;
                 List<ShipPhysics.Hull> others = new java.util.ArrayList<>(hulls.values());
                 others.remove(hulls.get(s.plot()));
                 List<ShipPhysics.Contact> contacts = new java.util.ArrayList<>();
@@ -122,6 +167,12 @@ public class ShipyardData extends SavedData {
                     Vector3d lost = along == null ? was : was.sub(along, new Vector3d());
                     if (lost.length() > BODY_CHANGE) next = next.withMotion(next.pose(), next.spin(), next.drift().add(lost.x, lost.y, lost.z));
                 }
+                // a contact alone does not wake: a ship resting on another knocks it every tick, so the top one sleeps first
+                if (!next.equals(s) || controls.containsKey(s.plot()) || s.autopilot()) wake(s.plot());
+                else if (quiet.merge(s.plot(), 1, Integer::sum) >= SLEEP_AFTER) {
+                    ShipPhysics.Body b = body(level, s);
+                    if (!b.boxes().isEmpty()) sleeping.put(s.plot(), ShipPhysics.Hull.of(s.plot(), ShipPhysics.worldBoxes(b, s.pose())).bounds().inflate(1));
+                }
             } else {
                 if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;
                 // like a free ship: wait for the chunks ahead, or riders there are not found and stay behind
@@ -132,7 +183,10 @@ public class ShipyardData extends SavedData {
             }
             if (next.equals(s)) continue;
             e.setValue(next);
-            if (hulls.containsKey(s.plot())) hull(level, next, hulls);
+            if (hulls.containsKey(s.plot()) && !next.pose().equals(s.pose())) {
+                dropHull(s.plot());
+                hull(level, next, hulls);
+            }
             setDirty();
             if (!next.pose().equals(s.pose())) changed = true;
         }
@@ -151,6 +205,7 @@ public class ShipyardData extends SavedData {
         double[] v = Impulse.bump(c.mass(), c.speed(), mb, other.drift().get(c.axis()));
         if (!other.held()) {
             ships.put(other.plot(), other.withMotion(other.pose(), other.spin(), other.drift().with(c.axis(), v[1])));
+            wake(other.plot());
             setDirty();
         }
         return ship.withMotion(ship.pose(), ship.spin(), ship.drift().with(c.axis(), v[0]));
