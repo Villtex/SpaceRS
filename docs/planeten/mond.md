@@ -24,6 +24,9 @@ Rohstoffe kommen mit Teil 12, Sauerstoff und Temperatur mit Teil 11.
 - **Mare** (dunkle Ebenen, etwa 30 % der Fläche): flach um y 64, aus dunklem Mare-Basalt unter Regolith, wenige Krater.
 - **Hochland** (helle, hügelige Gebiete, Rest): y 70–130, aus hellem Mondgestein unter Regolith, dicht mit Kratern.
 - **Krater** überall: viele kleine (5–30 Blöcke), einige große (bis 300 Blöcke) mit erhöhtem Rand und flachem Boden.
+- **Polgebiet** (|z| > 7.500; echt: zerklüftetes Südpol-Hochland, Shackleton, Malapert; Nachtrag 17l, Nutzer
+  13.12.2026): immer Hochland, keine Maria; Krater dichter und tiefer (Rand bis Boden ≈ ein Fünftel des Durchmessers);
+  einzelne hohe Massive auf dem Rand großer Krater; Mondeis in den Böden der Polkrater.
 - Oberste 2–4 Blöcke **Regolith** (heller grauer Staub-Block, abbaubar mit Schaufel), in den Maria **dunkler
   Mare-Regolith** (damit die Maria von oben und aus dem All dunkel wirken; Nutzer, 11.12.2026), darunter **Mondgestein**
   bzw. **Mare-Basalt**, unten Grundgestein. Keine Höhlen, kein Wasser, keine Pflanzen.

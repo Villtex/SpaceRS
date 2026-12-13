@@ -200,6 +200,13 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
   „passed“); vorher `forceload add` (höchstens 256 Chunks je Befehl, sonst liest alles als Luft/Decke).
   `locate biome spacers:<biom>` für die Verteilung.
 - RCON-Befehle laufen in der Overworld: `execute in spacers:<id> run tp Dev …`.
+- **Stellen offline finden (17l):** Salz einer Dichtefunktion = `new XoroshiroRandomSource(seed).forkPositional()
+  .fromHashOf("spacers:<name>").nextLong()` (Seed: RCON `seed`; String-Form, weil `Identifier` FML braucht). Kleine Klasse
+  im Paket `de.spacers.world` im Scratchpad, mit JDK 25 aus `/root/.gradle/jdks/*/bin` gegen `build/classes/java/main`,
+  das neoform-Jar und alle Jars aus `~/.gradle/caches/modules-2` (ohne neoforge) übersetzen; dann z. B.
+  `MarsTerrain.height(x, z, salt)` – stimmt im Spiel blockgenau. Danach nur die gefundenen Chunks `forceload`en,
+  `save-all flush` und mit `tools/terrain_map.py` (Höhenbild, Blöcke markieren) bzw. `tools/mca.py` (`start` gibt die
+  Stück-Daten einer Struktur) ansehen.
 - Anflug ohne Spieler: Floß im Systemraum bauen, `tomoon`-Rechnung (Mitte = Eltern-Mitte + Umlauf, Skill
   `space-dimensions`), `move` 40 Blöcke außerhalb der Kugel, `drift` hinein. Ohne Spieler bleiben Schiffe an
   ungeladenen Chunks stehen und Mitfahrer in entladenen Chunks liegen → Weg mit `forceload` abdecken.

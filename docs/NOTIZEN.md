@@ -247,7 +247,8 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 ## Merkur (Teil 13h–13k)
 
 - Strahlen nur bei mittleren Kratern (r ≤ 40).
-- Eisstation: Modul bleibt ein Quader (muss dicht sein), gebrochen sind Turm und Flügel. Polkrater sind oft kleiner als
+- Eisstation: Modul bleibt ein Quader (muss dicht sein), gebrochen sind Turm und Flügel. Diagonaler Förderarm (17l):
+  geschert, nicht gedreht (jede Reihe um einen Block versetzt); das Modul liegt dann 15 Blöcke seitlich. Polkrater sind oft kleiner als
   die Station: sie steht dann eher neben als in einem Krater. Häufigkeit (17d, `locate`-Raster): 84 in beiden
   Polstreifen |z| 11.000–14.250 (≈ 0,26 je km²).
 - Hochleistungstriebwerk ist ein JSON-Blockmodell (erbt die Form vom Titan-Modell, nur dunkle Texturen).
@@ -266,9 +267,11 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
   Stufe ein abgespreiztes dunkles Plattenpaar mit Frostkristall (Rumpf, erstes, zweites Segment; [Bild](bilder/reiffresser-panzer-17l.png)).
 - Cleopatra: die Splitter verlangsamen nach Neuladen der Welt nicht mehr, sondern blenden (Merkmal nicht gespeichert,
   Splitter leben nur 5 s).
-- Kapsel: Anker ist die Mittelsäule, der Hitzeschild folgt dem Boden; Häufigkeit 17d gezählt: 160 auf 8 × 8 km
+- Kapsel: Anker ist der tiefste Boden in 4 Blöcken um die Mittelsäule (seit 17l; bergauf eingegraben, an Hängen mit mehr
+  als 4 Blöcken Unterschied keine Kapsel); der Hitzeschild folgt dem Boden; Häufigkeit 17d gezählt: 160 auf 8 × 8 km
   (2,5 je km²).
 - Schwefelmine: die Vulkane der Venus sind flach; die Mine sucht nur den steilsten Anstieg im Umkreis von 24 Blöcken.
+  Ausmauerung über dem alten Boden entfällt (17l); geprüft an vier Minen mit Anstieg 1–2, an einem steilen Hang nicht.
   Maschinenhaus mit Strom dicht (17d, `sealed=true`); Häufigkeit 59 auf 24 × 24 km, nur in drei großen
   Vulkan-/Schwefelgebieten (dort dicht, um den Ursprung keine).
 
@@ -299,4 +302,14 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
   - Leuchtfalter: 100 Falter nachts zeigen den Lichtscan in 3 von 115 Proben, Tick-Zeit unverändert.
   - Sauerstoff-Raumsuche: höchstens 2.000 Blöcke je Sekunde und Erzeuger (≈ 0,01 ms je Tick).
   - Bodenprobe beim Schweben, `rideArea`, `SteerPayload`: nur bei geflogenen Schiffen, in keinem Profil sichtbar.
+
+## Gelände 17l (13.12.2026)
+
+- Mars: Barchane setzen die Region auf Dünen (Basaltsand), Biome sind aber nur auf 4 Blöcke genau: Hornspitzen bleiben
+  Marssand. Die Rinnen sind flach (1,5 Blöcke) und von oben nur als feine Linien zu sehen. Unter Hellas entfallen
+  Vulkane und Schluchten, die Lavaröhren eines Vulkans in der Zelle folgen dem Boden des Beckens (ohne Schächte).
+- Mond: Mondeis liegt 1–3 Blöcke unter dem Boden der Polkrater (Boden unter y 76), auch angeschnitten an der Oberfläche;
+  in einem großen Polkrater ≈ 9 % der Bodenspalten. Die Erzflecken unter y 30–80 im ganzen Polgebiet entfallen.
+- Salze der Dichtefunktionen offline nachrechnen: `XoroshiroRandomSource(seed).forkPositional().fromHashOf("spacers:mars")
+  .nextLong()` (Mond: `spacers:craters`); so lassen sich Stellen für Stichproben ohne Server finden.
 

@@ -4,16 +4,6 @@ Nur, was wirklich zu tun ist; Erledigtes sofort löschen. Anmerkungen, bekannte 
 kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs/ENTWURF.md` Abschnitt 12. Die Pakete
 („Starte Teil 17i“) beschreibt `docs/PLAN.md`, Teil 17.
 
-## 17l Gelände und Bauwerke (zweite Session; Kreaturen erledigt 13.12.2026)
-
-Gelände und Bauwerke:
-- Monddungeon unter einem großen Krater: Kuppel hält 7 Blöcke Abstand nur über ihrer Mitte, auch am Rand halten.
-- Mars: Hellas-großes Einschlagbecken, Rinnen an Kraterwänden (Gullies), Barchane (Sicheldünen), Polkappen-Temperatur
-  (−120 °C laut Steckbrief; `Heat` kennt je Körper nur Tag/Nacht).
-- Mond: Polgebiet (|z| > 7.500) mit eigener Form; Mondeis-Platzierung nach Körper statt festem Polwert.
-- Eisstation: Förderarm in 8 Richtungen statt 4.
-- Venus: Kapsel und Schwefelmine an Hängen (die Kapsel folgt dem Boden nicht, die Ausmauerung ragt als Sockel heraus).
-
 ## 17m Prüfen am echten Client (Nutzer spielt)
 
 - Alle Sounds anhören: Lautstärken, Triebwerk folgt dem Schiff, Umgebung und Musik auf Mond und Mars.
@@ -26,6 +16,8 @@ Gelände und Bauwerke:
   abbaut (17i, Server-Mixin nicht im Spiel geprüft).
 - Kollision 17h am eigenen Spieler: landendes Schiff schiebt ihn aufs Deck, Schleichen am Deckrand, Eis an Deck.
 - Schwimmen und Strömung in Wasser auf dem Schiff.
+- Neues Gelände 17l im Client ansehen: Hellas-Becken (x −20.000, z +7.000), Gullies, Barchane, Mond-Polgebiet mit
+  Massiven; diagonale Eisstation auf dem Merkur.
 - Leuchtfalter im Client: Größe der Jungtiere, Flackern beim Streifen über den Boden, Ton, Tick-Zeit mit vielen; die
   glimmende Textur nach dem Glowstone-Staub (seit 17l über `LivelyRenderer`-Variante, nicht im Client geprüft).
 - Pfeile und Bisse echter Spieler: Pfeil am geschlossenen Roller (Prall, halber Nahkampfschaden), Pfeil gegen den

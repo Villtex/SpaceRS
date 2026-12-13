@@ -12,15 +12,18 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
-/** Density function {@code spacers:craters}: the {@link Craters} height offset in blocks, the same for every y. */
+/**
+ * Density functions {@code spacers:craters}, the {@link Craters} height offset in blocks, and {@code spacers:moon_pole},
+ * 0..1 into the moon's polar regions ({@link Craters#pole}); both the same for every y.
+ */
 public enum CraterDensity implements DensityFunction {
-    INSTANCE;
+    INSTANCE, POLE;
 
-    public static final MapCodec<CraterDensity> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<CraterDensity> CODEC = MapCodec.unit(INSTANCE), POLE_CODEC = MapCodec.unit(POLE);
 
     @Override
     public DensitySampler compileSampler(CompileContext context) {
-        return new Sampler(context.createRandom(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "craters")).nextLong());
+        return new Sampler(this, context.createRandom(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "craters")).nextLong());
     }
 
     @Override
@@ -30,7 +33,7 @@ public enum CraterDensity implements DensityFunction {
 
     @Override
     public Interval range() {
-        return Interval.of(Craters.MIN, Craters.MAX);
+        return this == POLE ? Interval.of(0, 1) : Interval.of(Craters.MIN, Craters.MAX);
     }
 
     @Override
@@ -40,16 +43,16 @@ public enum CraterDensity implements DensityFunction {
 
     @Override
     public MapCodec<CraterDensity> codec() {
-        return CODEC;
+        return this == POLE ? POLE_CODEC : CODEC;
     }
 
-    private record Sampler(long salt) implements DensitySampler {
+    private record Sampler(CraterDensity kind, long salt) implements DensitySampler {
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume volume) {
             int index = 0; // z, then x, then y, like the vanilla samplers
             for (int z = 0; z < volume.sizeZ(); z++) {
                 for (int x = 0; x < volume.sizeX(); x++) {
-                    out.setRange(index, volume.sizeY(), (float) Craters.height(volume.blockX(x), volume.blockZ(z), salt));
+                    out.setRange(index, volume.sizeY(), sampleValue(context, volume.blockX(x), 0, volume.blockZ(z)));
                     index += volume.sizeY();
                 }
             }
@@ -57,7 +60,7 @@ public enum CraterDensity implements DensityFunction {
 
         @Override
         public float sampleValue(SamplerContext context, int x, int y, int z) {
-            return (float) Craters.height(x, z, salt);
+            return (float) (kind == POLE ? Craters.pole(z) : Craters.height(x, z, salt));
         }
     }
 }

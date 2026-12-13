@@ -2,6 +2,8 @@ package de.spacers.ship;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
 class TemperatureTest {
@@ -29,5 +31,14 @@ class TemperatureTest {
         assertEquals(20, venus.underground(32), 1e-9);
         assertEquals(20, venus.underground(200), 1e-9);
         assertEquals(-25, new CelestialBody.Temperature(120, -170).underground(-3), 1e-9); // under an overhang
+    }
+
+    @Test
+    void marsCapsHaveTheirOwnValue() {
+        CelestialBody.Temperature mars = new CelestialBody.Temperature(-10, -80, Optional.of(-120.0), 15_000);
+        assertEquals(-10, mars.surface(1, 14_000), 1e-9);
+        assertEquals(-120, mars.surface(1, -16_000), 1e-9);
+        assertEquals(-120, mars.surface(0, 16_000), 1e-9);
+        assertEquals(-170, new CelestialBody.Temperature(120, -170).surface(0, 9_000), 1e-9); // no polar value
     }
 }

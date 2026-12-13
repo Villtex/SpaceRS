@@ -5,6 +5,8 @@ package de.spacers.world;
  * classes. Local frame: u runs uphill from the drill shaft on the crater floor (u = 0) to the living module in the
  * crater wall, v across (mirrored by seed), y up from the first air block above the floor at the shaft. {@code rise}
  * is how much higher the module's floor lies than the shaft. Facings in the kinds are local: "+u" points uphill.
+ * {@code shear} -1, 0 or 1 turns the conveyor arm by 45 degrees: the module (a box, to stay airtight) then sits
+ * {@code shear * (MODULE - 1)} blocks across, so arm and ice field lie in one of 8 directions from it.
  */
 public final class IceStationLayout {
     public enum Kind {
@@ -38,17 +40,23 @@ public final class IceStationLayout {
 
     public final long seed;
     public final boolean mirror;
-    public final int rise;
+    public final int rise, shear;
     /** Sideways offset of the kinked tower top per block up (sign) and where the kink starts above the module floor. */
     final int lean, kink;
 
-    public IceStationLayout(long seed, int rise) {
+    public IceStationLayout(long seed, int rise, int shear) {
         this.seed = seed;
         this.rise = Math.clamp(rise, 0, MAX_RISE);
+        this.shear = Math.clamp(shear, -1, 1);
         long s = mix(seed);
         this.mirror = (s & 1) == 0;
         this.lean = (s & 2) == 0 ? 1 : -1;
         this.kink = 7 + (int) ((s >>> 8) & 1);
+    }
+
+    /** Sideways offset of the module from the shaft. */
+    public int moduleV() {
+        return this.shear * (MODULE - 1);
     }
 
     /** The block at local (u, y, v); NONE leaves the ground as it is. */
@@ -57,34 +65,38 @@ public final class IceStationLayout {
         if (u == -3 && v == 2 && y == 0) return Kind.CHEST_TOOLS; // on the ice next to the shaft
         Kind k = shaft(u, y, v);
         if (k != Kind.NONE) return k;
-        k = module(u, y - this.rise, v);
+        int vm = v - moduleV();
+        k = module(u, y - this.rise, vm);
         if (k != Kind.NONE) return k;
-        k = arm(u, y, v);
+        k = arm(u, y, v - this.shear * u);
         if (k != Kind.NONE) return k;
-        return tower(u, y - this.rise, v);
+        return tower(u, y - this.rise, vm);
     }
 
     /** Pieces lying on the local ground, at the first air block (broken solar wing, scattered bars). */
     public Kind ground(int u, int v) {
         if (this.mirror) v = -v;
+        // abandoned cargo by the ice field
+        if (u >= -5 && u <= -3 && v >= -5 && v <= -4 && unit(u, v, 6) < 0.55) return Kind.BARREL;
+        v -= moduleV();
         // a small solar field beside the module, one mast snapped off
         if (v == 7 && u >= 18 && u <= 24 && u % 2 == 0) return unit(u, v, 1) < 0.25 ? Kind.POST : Kind.SOLAR;
         // dust drifted against the module's walls
         int a = Math.abs(v);
         if (u >= MODULE - 1 && u <= BACK + 1 && (a == 4 && unit(u, v, 7) < 0.6 || a == 5 && unit(u, v, 7) < 0.25)) return Kind.DUST;
         if (u >= 30 && u <= 34 && Math.abs(v) <= 4 && unit(u, v, 2) < 0.12) return Kind.BARS;
-        // abandoned cargo by the ice field and at the foot of the module
-        if ((u >= -5 && u <= -3 && v >= -5 && v <= -4 || u >= 11 && u <= 13 && v >= 4 && v <= 5) && unit(u, v, 6) < 0.55) return Kind.BARREL;
+        // and at the foot of the module
+        if (u >= 11 && u <= 13 && v >= 4 && v <= 5 && unit(u, v, 6) < 0.55) return Kind.BARREL;
         return Kind.NONE;
     }
 
     /** Whether the column under this cell is filled down to the ground (stilts, the module's footing). */
     public boolean footing(int u, int y, int v) {
         if (this.mirror) v = -v;
-        int m = y - this.rise, a = Math.abs(v);
+        int m = y - this.rise, a = Math.abs(v - moduleV());
         if (m == -2 && rib(u) && a == 2) return true; // legs under the ribs
         if (m == -1 && (u == TOWER - 1 || u == TOWER + 1) && a == 1) return true;
-        return arch(u) && a == 1 && y == deck(u) - 1;
+        return arch(u) && Math.abs(v - this.shear * u) == 1 && y == deck(u) - 1;
     }
 
     private static boolean rib(int u) {

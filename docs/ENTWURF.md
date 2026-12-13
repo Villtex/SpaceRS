@@ -390,7 +390,7 @@ gebaut wird; korrigierbar.
   `underground_ores`) in beiden Mond-Biomen: Mond-Eisenerz im Mondgestein (gibt Roheisen), Ilmenit im Mare-Basalt
   (Roh-Ilmenit → Titanbarren im Ofen/Hochofen), Helium-3-Regolith in den obersten Regolith-Schichten (Schaufel, gibt
   Helium-3-Proben; Verwendung ab 12b), Mondeis nur im Polgebiet (|z| > 7.500, Platzierungsfilter `spacers:polar`,
-  y 30–80). Mondeis + Eimer → Wassereimer (Rezept; keine eigene Schmelzmaschine). Titan-Stufe: Titan-Triebwerk
+  seit 17l in den Böden der Polkrater). Mondeis + Eimer → Wassereimer (Rezept; keine eigene Schmelzmaschine). Titan-Stufe: Titan-Triebwerk
   500 kN bei 4 mB/Tick (Raketentriebwerk 200 kN bei 2), Titan-Tank 64.000 mB (Tank 16.000); Triebwerke und Tanks
   tragen ihre Werte selbst (Block-Parameter). Sauerstoffflasche: 600 s, wird genutzt, wenn der Anzug leer ist, füllt
   sich in Luft, wenn der Anzug voll ist; die Anzeige zählt Anzug und Flaschen zusammen. Akku: 200.000 FE, nimmt an
@@ -872,3 +872,11 @@ gebaut wird; korrigierbar.
   `sky_light_factor` auf Nachtniveau; Marslicht ebenso nur über `sky_light_factor`/`sky_light_color` (Spawns,
   Solarstrom und Tageslichtsensoren unverändert). Overworld: Planetenpunkte nur mit den Sternen. Übergang: Vanillas
   `clouds.png` als zwei bildschirmfüllende Ebenen statt eigener Wolkengeometrie.
+- **17l Gelände und Bauwerke (13.12.2026):** Hellas, Gullies und Barchane sind Teil des Mars-Höhenfelds (`MarsTerrain`),
+  Barchane in Kraterböden nur in Kratern ab Radius 40. Polkappen-Temperatur als `polar`/`polar_z` in `temperature` des
+  Körpers (fester Wert unter offenem Himmel, Tag und Nacht). Mond-Polgebiet: neue Dichtefunktion `spacers:moon_pole`
+  (0 → 1 über z 7.500–8.000) hebt die Maria auf; Krater dort (nach dem Mittelpunkt) 80 % häufiger, 1,3-mal tiefer, auf
+  40 % der großen ein Massiv (0,45 r hoch). Mondeis: `heightmap`, `offset` y −3…−1, `spacers:polar` mit `max_y` 76;
+  `spacers:polar` ohne `min_z` = ¼ des Umfangs des Körpers. Eisstation: diagonaler Arm durch Scherung (`Shear` im Stück).
+  Venus-Kapsel: Anker = tiefster Boden in 4 Blöcken, Steigung > 4 → keine. Monddungeon: Kuppelboden aus 17 Proben über
+  Mitte, 8 und 13 Blöcke vom Mittelpunkt.

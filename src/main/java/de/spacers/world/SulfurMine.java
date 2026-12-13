@@ -1,6 +1,8 @@
 package de.spacers.world;
 
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.MapCodec;
@@ -62,6 +64,7 @@ public final class SulfurMine extends Structure {
     public static final MapCodec<SulfurMine> CODEC = simpleCodec(SulfurMine::new);
     public static Supplier<StructureType<SulfurMine>> TYPE;
     public static Supplier<StructurePieceType> PIECE;
+    static final Set<Kind> LINING = EnumSet.of(Kind.BRICK, Kind.COBBLE, Kind.ROCK, Kind.SULFUR, Kind.TELLURIUM);
     static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/venus_mine"));
     /** Footings reach at most this far down. */
     static final int FOOTING = 24;
@@ -195,6 +198,8 @@ public final class SulfurMine extends Structure {
                     for (int dy = SulfurMineLayout.UP; dy >= -SulfurMineLayout.DOWN; dy--) {
                         Kind k = this.plan.kind(u, dy, v);
                         if (k == Kind.NONE) continue;
+                        // on a slope the tunnels can come out of the ground: their lining stays out of the open air
+                        if (this.floor + dy >= g && LINING.contains(k) && !this.plan.inHouse(u, dy, v)) continue;
                         at.set(xx, this.floor + dy, zz);
                         if (k == Kind.CHEST) {
                             createChest(level, box, RandomSource.create(Mth.getSeed(at)), at.immutable(), LOOT,

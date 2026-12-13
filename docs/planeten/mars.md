@@ -68,6 +68,14 @@ rechnerisch, mit JUnit), dazu Vanilla-Höhlen. Nord = −z, wie auf der Erde.
   ein gelappter Fächer aus Bruchstein über Polareis liegt, mit welligen Rippen.
 - **Chasma Boreale** (echt: 500 km lang, 2 km tief): eine gebogene Schlucht vom Rand der Nordkappe fast bis zum Pol,
   durch die geschichtete Eiskuppel bis auf den Grund, mit Dünen am Boden.
+- **Hellas-Becken** (echt: 2.300 km breit, 7 km tief, tiefster Ort des Mars; Nachtrag 17l, Nutzer 13.12.2026): ein
+  einziges Einschlagbecken im Hochland, Mitte ≈ (x −20.000, z +7.000), Radius ≈ 2.500. Flacher Boden auf y ≈ 35 mit
+  Dünen aus Basaltsand und wenigen Kratern, innen sanft abfallende Hänge, Rand aus zerklüfteten Bergen bis y ≈ 140.
+- **Gullies** (echt: Rinnen an polwärtigen Kraterwänden in mittleren Breiten; Nachtrag 17l): ab |z| > 6.000 an der
+  polwärtigen Innenwand großer Krater (Radius ≥ 30) schmale Rinnen, 2–3 Blöcke breit, 1–2 tief, vom Wall bis zum
+  Boden, unten ein kleiner Schuttfächer.
+- **Barchane** (echt: Sicheldünen, wo wenig Sand liegt; Nachtrag 17l): einzelne Sicheldünen aus Basaltsand, 15–40
+  Blöcke breit, bis 6 hoch, Hörner mit dem Ostwind nach Westen; in den Böden großer Krater und am Rand der Dünenfelder.
 Quellen: [Valles Marineris (THEMIS/ASU)](https://themis.asu.edu/vallesspecial),
 [Ius/Tithonium Chasma (JPL)](https://www.jpl.nasa.gov/images/pia22280-investigating-mars-ius-chasma/),
 [Olympus Mons](https://en.wikipedia.org/wiki/Olympus_Mons), [Olympus Rupes (THEMIS)](https://themis.asu.edu/zoom-20260409a),

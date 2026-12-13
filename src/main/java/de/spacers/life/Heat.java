@@ -43,7 +43,7 @@ public final class Heat {
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
             BlockPos at = BlockPos.containing(pos);
-            if (level.canSeeSky(at)) return body.temperature().map(t -> t.at(daylight(level))).orElse(null);
+            if (level.canSeeSky(at)) return body.temperature().map(t -> t.surface(daylight(level), pos.z)).orElse(null);
             int depth = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) - at.getY();
             return body.temperature().map(t -> t.underground(depth)).orElse(null);
         }

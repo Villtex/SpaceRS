@@ -44,6 +44,8 @@ public final class VenusProbe extends Structure {
     public static Supplier<StructurePieceType> PIECE;
     static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/venus_probe"));
     static final int DOWN = 6, UP = 12;
+    /** Ground sampled this far out (about the landing ring); more height difference than STEEP there is a cliff. */
+    static final int FOOT = 4, STEEP = 4;
 
     VenusProbe(StructureSettings settings) {
         super(settings);
@@ -58,13 +60,25 @@ public final class VenusProbe extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         ChunkPos chunk = ctx.chunkPos();
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
-        int surface = ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
+        int surface = surface(ctx, x, z), low = surface, high = surface;
+        // on a slope the capsule rests on the lowest ground under it (dug in uphill, never floating); not on a cliff
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            int h = surface(ctx, x + FOOT * d.getStepX(), z + FOOT * d.getStepZ());
+            low = Math.min(low, h);
+            high = Math.max(high, h);
+        }
+        if (high - low > STEEP) return Optional.empty();
+        int anchor = low;
         // not on a lava lake
         if (!ctx.chunkGenerator().getBaseColumn(x, z, ctx.heightAccessor(), ctx.randomState()).getBlock(surface - 1).getFluidState().isEmpty()) {
             return Optional.empty();
         }
         long seed = ctx.seed() ^ chunk.pack() * 0x9E3779B97F4A7C15L;
-        return Optional.of(new GenerationStub(new BlockPos(x, surface, z), b -> b.addPiece(new Piece(x, surface, z, seed))));
+        return Optional.of(new GenerationStub(new BlockPos(x, anchor, z), b -> b.addPiece(new Piece(x, anchor, z, seed))));
+    }
+
+    private static int surface(GenerationContext ctx, int x, int z) {
+        return ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
     }
 
     /** The one piece: capsule and its ground pieces. */

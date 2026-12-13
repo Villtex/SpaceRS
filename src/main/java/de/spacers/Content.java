@@ -747,6 +747,7 @@ public final class Content {
 
     static {
         DENSITY_FUNCTIONS.register("craters", () -> CraterDensity.CODEC);
+        DENSITY_FUNCTIONS.register("moon_pole", () -> CraterDensity.POLE_CODEC);
         DENSITY_FUNCTIONS.register("mars_height", () -> MarsDensity.HEIGHT_CODEC);
         DENSITY_FUNCTIONS.register("mars_region", () -> MarsDensity.REGION_CODEC);
         DENSITY_FUNCTIONS.register("mars_caves", () -> MarsDensity.CAVES_CODEC);

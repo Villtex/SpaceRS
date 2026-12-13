@@ -117,6 +117,9 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   Zurück in die Erde: im Systemraum `ship move` auf die Erdmitte, gerechnet aus `time query gametime`
   (`50000·cos a, 0, −50000·sin a`, `a = 2π·(t mod 864000)/864000`); mit `drift` kam das Schiff im Test 17q kaum voran. Ein Schiff in ungeladenen
   Chunks der Overworld bewegt sich nicht (`forceload` um seine Lage). Werft-Lage des Controllers suchen statt raten.
-- Venus ohne Atemluft: Testschweine brauchen den vollen Anzug, sonst ersticken sie vor der Hitze.
+- Venus ohne Atemluft: Testschweine brauchen den vollen Anzug, sonst ersticken sie vor der Hitze. Ebenso Mars: Schweine
+  ohne Anzug leben ≈ 15 s, Frost nach 60–100 Ticks ablesen. **Zombies frieren nie** (`canBreatheUnderwater` = true,
+  `Heat` lässt sie aus).
+- Polkappen (17l): `temperature: {…, "polar": -120, "polar_z": 15000}` gilt unter offenem Himmel jenseits von |z|.
 - Client: Spieler im Systemraum fällt durch ein Schiff, wenn er per `tp` direkt aufs Deck kommt, bevor die Werft-Chunks
   da sind, und stirbt unter y −128: vorher `effect give Dev slow_falling`, dann `tp` 2 Blöcke über das Deck.

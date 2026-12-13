@@ -76,11 +76,17 @@ public final class LavaTube extends Structure {
         long seed = ctx.seed() ^ chunk.pack() * 0x9E3779B97F4A7C15L;
         LavaTubeLayout plan = new LavaTubeLayout(seed, x, z, Math.abs(z) > ICE_Z);
         if (!plan.valid) return Optional.empty();
-        int domeSurface = gen.getBaseHeight(plan.domeX, plan.domeZ, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
-        int depth = 30 + (int) Math.floorMod(seed >>> 7, 11L);
-        // the dome's top stays at least 6 blocks under the ground above it
-        int floor = Math.max(ctx.heightAccessor().getMinY() + 14, Math.min(surface - depth, domeSurface - (int) LavaTubeLayout.DOME_H - 7));
-        return Optional.of(new GenerationStub(new BlockPos(x, surface, z), b -> b.addPiece(new Piece(plan, floor, surface))));
+        int depth = 30 + (int) Math.floorMod(seed >>> 7, 11L), floor = surface - depth;
+        // the dome's air stays at least 7 blocks under the ground above it, over its middle and towards its edge (under a crater wall)
+        for (double d : new double[] {0, 8, 13}) {
+            double top = LavaTubeLayout.DOME_H * Math.sqrt(1 - d * d / (LavaTubeLayout.DOME_R * LavaTubeLayout.DOME_R));
+            for (int i = 0; i < (d == 0 ? 1 : 8); i++) {
+                int gx = plan.domeX + (int) Math.round(d * Math.cos(i * Math.PI / 4)), gz = plan.domeZ + (int) Math.round(d * Math.sin(i * Math.PI / 4));
+                floor = Math.min(floor, gen.getBaseHeight(gx, gz, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState()) - (int) Math.ceil(top) - 7);
+            }
+        }
+        int y = Math.max(ctx.heightAccessor().getMinY() + 14, floor);
+        return Optional.of(new GenerationStub(new BlockPos(x, surface, z), b -> b.addPiece(new Piece(plan, y, surface))));
     }
 
     /** The one piece: the whole tube. Saves the skylight, floor and seed; the plan is rebuilt from them. */

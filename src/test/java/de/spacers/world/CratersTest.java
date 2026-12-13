@@ -32,4 +32,36 @@ class CratersTest {
         assertEquals(Craters.height(123, -456, 42), Craters.height(123, -456, 42));
         assertTrue(Craters.height(123, -456, 42) != Craters.height(123, -456, 43) || Craters.height(500, 500, 42) != Craters.height(500, 500, 43));
     }
+
+    @Test
+    void polarRegionDenserDeeperAndWithMassifs() {
+        double lowEq = 0, lowPole = 0, highEq = 0, highPole = 0;
+        int craterEq = 0, craterPole = 0;
+        for (int x = 0; x < 6000; x += 5) {
+            for (int z = 0; z < 2000; z += 5) {
+                double eq = Craters.height(x, z, 42), pole = Craters.height(x, z + 10_000, 42);
+                assertTrue(pole >= Craters.MIN && pole <= Craters.MAX, "height " + pole);
+                lowEq = Math.min(lowEq, eq); lowPole = Math.min(lowPole, pole);
+                highEq = Math.max(highEq, eq); highPole = Math.max(highPole, pole);
+                if (eq < -1) craterEq++;
+                if (pole < -1) craterPole++;
+            }
+        }
+        assertTrue(craterPole > 1.3 * craterEq, craterPole + " vs " + craterEq);
+        assertTrue(lowPole < lowEq, lowPole + " vs " + lowEq);
+        assertTrue(highPole > highEq + 20, "massifs " + highPole + " vs " + highEq);
+        assertEquals(0, Craters.pole(7_000));
+        assertEquals(1, Craters.pole(-8_100));
+    }
+
+    @Test
+    void noCliffsAtTheEdgeOfThePolarRegion() {
+        double worst = 0;
+        for (int x = 0; x < 8000; x += 3) {
+            for (int z = Craters.POLE - 200; z < Craters.POLE + Craters.POLE_RAMP + 200; z++) {
+                worst = Math.max(worst, Math.abs(Craters.height(x, z + 1, 42) - Craters.height(x, z, 42)));
+            }
+        }
+        assertTrue(worst < 6, "step " + worst);
+    }
 }

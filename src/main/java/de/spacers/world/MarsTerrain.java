@@ -5,7 +5,7 @@ package de.spacers.world;
  * lowland north / highland south with mesas along the boundary, weathered rampart craters, rift canyons with stepped
  * walls, chaos terrain and outflow channels with streamlined islands, shield volcanoes with calderas and pit chains,
  * wind-carved yardangs, dune fields, mid-latitude massifs with ice-rich debris aprons, scalloped mid latitudes and two
- * polar caps, the north one cut by Chasma Boreale.
+ * polar caps, the north one cut by Chasma Boreale; the Hellas basin, gullies on crater walls and barchans.
  * North is -z. Pure math, so it is testable without Minecraft classes.
  */
 public final class MarsTerrain {
@@ -19,6 +19,10 @@ public final class MarsTerrain {
     public static final float MIN = -64, MAX = 320;
     /** Centre of the big volcano; its first caldera sits right on it, above the magma chamber. */
     public static final int BIG_VOLCANO_X = 3500, BIG_VOLCANO_Z = 3500;
+    /** The one Hellas basin: centre, radius and floor height (the lowest place on Mars). */
+    static final double HELLAS_X = -20_000, HELLAS_Z = 7_000, HELLAS_R = 2_500, HELLAS_FLOOR = 35;
+    /** Gullies only beyond this |z| (mid latitudes). */
+    static final double GULLY_Z = 6_000;
 
     private MarsTerrain() {}
 
@@ -41,26 +45,40 @@ public final class MarsTerrain {
         h = Math.max(h, low + (high - low) * mesa);
         boolean highland = h > (LOW + HIGH) / 2;
 
+        double[] hel = hellas(x, z, salt);
+        double basin = hel[0];
+        h += (hel[1] - h) * basin + hel[2];
+
         // polar caps (z beyond +-CAP_Z, edge wobbles)
         double zc = z + 300 * fbm(x / 1200, 0.5, 2, salt ^ 5);
         double north = smooth(-CAP_Z, -CAP_Z - 700, zc), south = smooth(CAP_Z, CAP_Z + 500, zc);
 
         double[] v = volcano(x, z, salt), c = canyon(x, z, salt);
-        h += v[0] - c[0];
-        double volcanoMask = v[1], canyonMask = c[1];
+        h += (v[0] - c[0]) * (1 - basin);
+        double volcanoMask = v[1] * (1 - basin), canyonMask = c[1] * (1 - basin);
 
         double[] y = yardangs(x, z, salt);
         double yardangMask = y[1] * (1 - volcanoMask) * (1 - canyonMask);
         h += yardangMask * y[0];
 
         double craterAmount = (1 - volcanoMask) * (1 - north) * (1 - south) * (1 - yardangMask);
-        if (craterAmount > 0) h += craterAmount * craters(x, z, salt, 0.35 + 0.65 * t);
+        double craterFloor = 0;
+        if (craterAmount > 0) {
+            double[] cr = craters(x, z, salt, (0.35 + 0.65 * t) * (1 - 0.7 * basin)); // Hellas' floor is buried, few craters
+            h += craterAmount * cr[0];
+            craterFloor = craterAmount * cr[1];
+        }
 
-        // dune fields: patches in the lowland plus a belt in front of the north cap (Olympia Undae)
+        // dune fields: patches in the lowland and on Hellas' floor, plus a belt in front of the north cap (Olympia Undae)
         double belt = smooth(-12_800, -13_400, zc) * (1 - smooth(-14_600, -15_000, zc));
-        double dunes = Math.max(smooth(0.4, 0.55, fbm(x / 1800, z / 1800, 2, salt ^ 6)) * (1 - t), belt)
+        double patch = smooth(0.4, 0.55, fbm(x / 1800, z / 1800, 2, salt ^ 6));
+        double dunes = Math.max(patch * Math.max(1 - t, smooth(0.9, 0.99, basin)), belt)
                 * (1 - volcanoMask) * (1 - canyonMask) * (1 - north) * (1 - yardangMask);
         if (dunes > 0) h += dunes * dunes(x, z, salt);
+        // barchans where sand is scarce: at the edge of the dune fields and on the floors of big craters
+        double sparse = Math.max(smooth(0.05, 0.2, dunes) * (1 - smooth(0.3, 0.5, dunes)), craterFloor * (1 - dunes));
+        double barchan = sparse > 0 ? sparse * (1 - volcanoMask) * (1 - canyonMask) * barchans(x, z, salt) : 0;
+        h += barchan;
 
         double mid = smooth(MID_Z, MID_Z + 600, Math.abs(zc)) * (1 - smooth(CAP_Z - 600, CAP_Z, Math.abs(zc)));
         double apronMask = 0;
@@ -88,7 +106,7 @@ public final class MarsTerrain {
         if (canyonMask > 0.5) return CANYON;
         if (yardangMask > 0.5) return YARDANGS;
         if (apronMask > 0.5) return APRONS;
-        if (dunes > 0.5) return DUNES;
+        if (dunes > 0.5 || barchan > 0.5) return DUNES;
         return highland ? HIGHLANDS : LOWLANDS;
     }
 
@@ -359,10 +377,26 @@ public final class MarsTerrain {
         return new double[] {cut, cut > 20 ? 1 : 0};
     }
 
-    /** Weathered craters: shallow (depth ~ diameter / 10), filled floors, central peaks in big ones, rampart ejecta. */
-    static double craters(double x, double z, long salt, double density) {
+    /**
+     * Hellas: {share of the basin's own height 0..1, that height, rugged rim mountains to add}. Gentle slopes from the
+     * floor up to a ring of peaks; the edge wobbles.
+     */
+    static double[] hellas(double x, double z, long salt) {
+        double d = Math.hypot(x - HELLAS_X, z - HELLAS_Z);
+        if (d > 1.4 * HELLAS_R) return new double[] {0, 0, 0};
+        double t = (d + 200 * fbm(x / 900, z / 900, 2, salt ^ 20)) / HELLAS_R;
+        double floor = HELLAS_FLOOR + 3 * fbm(x / 400, z / 400, 2, salt ^ 21);
+        double ring = Math.exp(-(t - 1) * (t - 1) / (0.09 * 0.09));
+        return new double[] {smooth(0.95, 0.55, t), floor, ring * 45 * (1 - Math.abs(fbm(x / 250, z / 250, 3, salt ^ 22)))};
+    }
+
+    /**
+     * Weathered craters: shallow (depth ~ diameter / 10), filled floors, central peaks in big ones, rampart ejecta,
+     * gullies on the pole-facing walls of big ones in mid latitudes. {height to add, floor of a big crater 0..1}.
+     */
+    static double[] craters(double x, double z, long salt, double density) {
         double[][] layers = {{64, 0.35, 4, 14}, {256, 0.3, 14, 45}, {1024, 0.3, 45, 180}, {3000, 0.3, 180, 450}};
-        double h = 0;
+        double h = 0, floor = 0, gullyLat = smooth(GULLY_Z, GULLY_Z + 600, Math.abs(z));
         for (int layer = 0; layer < layers.length; layer++) {
             double[] l = layers[layer];
             double cell = l[0];
@@ -375,8 +409,47 @@ public final class MarsTerrain {
                     double r = l[2] + (l[3] - l[2]) * Math.pow(unit(s = mix(s)), 2);
                     if (Math.abs(x - px) > 2 * r || Math.abs(z - pz) > 2 * r) continue;
                     boolean rampart = unit(mix(s)) < 0.6;
-                    h += r * crater(Math.hypot(x - px, z - pz) / r, r, rampart);
+                    double dist = Math.hypot(x - px, z - pz);
+                    h += r * crater(dist / r, r, rampart);
+                    if (r >= 30 && gullyLat > 0) h += gullyLat * gullies(x - px, z - pz, r, z, mix(s ^ 0x6A11));
+                    if (r >= 40) floor = Math.max(floor, smooth(0.6, 0.4, dist / r));
                 }
+            }
+        }
+        return new double[] {h, floor};
+    }
+
+    /**
+     * Gullies on the pole-facing inner wall of a crater (offset dx, dz from its centre, radius r, at latitude z): narrow
+     * channels from below the rim down to the foot of the wall, each ending in a small debris fan on the floor.
+     */
+    static double gullies(double dx, double dz, double r, double z, long s) {
+        double dist = Math.hypot(dx, dz), t = dist / r;
+        if (t < 0.48 || t > 0.97) return 0;
+        double facing = smooth(0.3, 0.7, -Math.signum(z) * dz / dist); // the wall on the equator side faces the pole
+        if (facing == 0) return 0;
+        double spacing = 7, along = (Math.atan2(dz, dx) + Math.PI) * r / spacing; // gully slots along the rim
+        if (unit(mix(s ^ (long) Math.floor(along))) > 0.6) return 0;
+        double across = Math.abs(along - Math.floor(along) - 0.5) * spacing * t; // blocks from the slot's middle line
+        double channel = 1.5 * clamp(1 - across / 1.25) * smooth(0.97, 0.9, t) * smooth(0.63, 0.7, t);
+        double fan = t < 0.66 ? 1.2 * clamp(1 - across / (1.25 + 25 * (0.66 - t))) * (t - 0.48) / 0.18 : 0;
+        return facing * (fan - channel);
+    }
+
+    /** Crescent dunes on an east wind: gentle back to the east, steep slip face to the west, horns reaching west. */
+    static double barchans(double x, double z, long salt) {
+        double cell = 90, h = 0;
+        int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
+        for (int i = cx - 1; i <= cx + 1; i++) {
+            for (int k = cz - 1; k <= cz + 1; k++) {
+                long s = hash(salt ^ 0xBA7C, i, k);
+                if (unit(s) >= 0.5) continue;
+                double px = (i + unit(s = mix(s))) * cell, pz = (k + unit(s = mix(s))) * cell;
+                double w = 15 + 25 * unit(mix(s)), v = 2 * (z - pz) / w;
+                if (Math.abs(v) >= 1) continue;
+                double side = 1 - v * v, d = px - x - 0.6 * w * v * v; // d: blocks downwind (west) of the crest
+                double shape = d <= 0 ? clamp(1 + d / (0.7 * w * side + 2)) : clamp(1 - d / 2);
+                h = Math.max(h, Math.min(6, w / 6) * side * shape * shape * (3 - 2 * shape));
             }
         }
         return h;

@@ -82,32 +82,41 @@ public final class IceStation extends Structure {
         int cx = chunk.getMiddleBlockX(), cz = chunk.getMiddleBlockZ();
         if (Math.abs(cz) < MercuryTerrain.POLE) return Optional.empty();
         RandomState rs = ctx.randomState();
-        // the steepest climb out of a polar crater floor near the chunk: shaft at its foot, module up the slope
-        int bestX = 0, bestZ = 0;
-        Direction up = null;
+        // the steepest climb (of 8 directions) out of a polar crater floor near the chunk: shaft at its foot, module up the slope
+        int bestX = 0, bestZ = 0, sx = 0, sz = 0;
         double best = Double.NEGATIVE_INFINITY;
         for (int x = cx - 24; x <= cx + 24; x += 6) {
             for (int z = cz - 24; z <= cz + 24; z += 6) {
                 if (Math.round(rs.sampleBlockValueUncached(MercuryDensity.MERCURY_REGION, x, 0, z) * 10) != MercuryTerrain.POLAR) continue;
                 double h = height(rs, x, z);
-                for (Direction d : Direction.Plane.HORIZONTAL) {
-                    double climb = height(rs, x + 18 * d.getStepX(), z + 18 * d.getStepZ()) - h;
-                    if (climb > best) {
-                        best = climb;
-                        bestX = x;
-                        bestZ = z;
-                        up = d;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dz == 0) continue;
+                        int step = dx != 0 && dz != 0 ? 13 : 18; // about 18 blocks either way
+                        double climb = height(rs, x + step * dx, z + step * dz) - h;
+                        if (climb > best) {
+                            best = climb;
+                            bestX = x;
+                            bestZ = z;
+                            sx = dx;
+                            sz = dz;
+                        }
                     }
                 }
             }
         }
-        if (up == null) return Optional.empty();
-        int floor = surface(ctx, bestX, bestZ);
-        int rise = surface(ctx, bestX + 21 * up.getStepX(), bestZ + 21 * up.getStepZ()) - floor;
+        if (best == Double.NEGATIVE_INFINITY) return Optional.empty();
         long seed = ctx.seed() ^ chunk.pack() * 0x9E3779B97F4A7C15L;
+        // diagonally: the module faces one of the two neighbouring directions and the arm is sheared towards the other
+        boolean alongX = sz == 0 || sx != 0 && (seed & 4) == 0;
+        Direction up = alongX ? (sx > 0 ? Direction.EAST : Direction.WEST) : (sz > 0 ? Direction.SOUTH : Direction.NORTH);
+        Direction side = up.getClockWise();
+        int across = sx * side.getStepX() + sz * side.getStepZ(); // -1, 0 or 1 in world terms
+        int shear = new IceStationLayout(seed, 0, 0).mirror ? -across : across;
+        int floor = surface(ctx, bestX, bestZ), off = across * (IceStationLayout.MODULE - 1);
+        int rise = surface(ctx, bestX + 21 * up.getStepX() + off * side.getStepX(), bestZ + 21 * up.getStepZ() + off * side.getStepZ()) - floor;
         int x = bestX, z = bestZ;
-        Direction dir = up;
-        return Optional.of(new GenerationStub(new BlockPos(x, floor, z), b -> b.addPiece(new Piece(x, floor, z, dir, rise, seed))));
+        return Optional.of(new GenerationStub(new BlockPos(x, floor, z), b -> b.addPiece(new Piece(x, floor, z, up, rise, shear, seed))));
     }
 
     private static double height(RandomState rs, int x, int z) {
@@ -120,13 +129,13 @@ public final class IceStation extends Structure {
 
     /** The one piece: the whole station. */
     public static final class Piece extends StructurePiece {
-        private final int x, floor, z, rise;
+        private final int x, floor, z, rise, shear;
         private final long seed;
         /** Uphill (local +u) and local +v. */
         private final Direction up, side;
         private final IceStationLayout plan;
 
-        Piece(int x, int floor, int z, Direction up, int rise, long seed) {
+        Piece(int x, int floor, int z, Direction up, int rise, int shear, long seed) {
             super(PIECE.get(), 0, new BoundingBox(x - IceStationLayout.REACH, floor - IceStationLayout.DOWN - FOOTING, z - IceStationLayout.REACH,
                     x + IceStationLayout.REACH, floor + IceStationLayout.UP, z + IceStationLayout.REACH));
             this.x = x;
@@ -135,13 +144,14 @@ public final class IceStation extends Structure {
             this.up = up;
             this.side = up.getClockWise();
             this.rise = rise;
+            this.shear = shear;
             this.seed = seed;
-            this.plan = new IceStationLayout(seed, rise);
+            this.plan = new IceStationLayout(seed, rise, shear);
         }
 
         public Piece(CompoundTag tag) {
             this(tag.getIntOr("X", 0), tag.getIntOr("Floor", 0), tag.getIntOr("Z", 0), Direction.from2DDataValue(tag.getIntOr("Up", 0)),
-                    tag.getIntOr("Rise", 0), tag.getLongOr("Seed", 0));
+                    tag.getIntOr("Rise", 0), tag.getIntOr("Shear", 0), tag.getLongOr("Seed", 0));
         }
 
         @Override
@@ -151,6 +161,7 @@ public final class IceStation extends Structure {
             tag.putInt("Z", this.z);
             tag.putInt("Up", this.up.get2DDataValue());
             tag.putInt("Rise", this.rise);
+            tag.putInt("Shear", this.shear);
             tag.putLong("Seed", this.seed);
         }
 

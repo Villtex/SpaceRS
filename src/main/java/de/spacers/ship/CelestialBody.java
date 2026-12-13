@@ -38,7 +38,9 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
 
     private static final Codec<Temperature> TEMPERATURE_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.DOUBLE.fieldOf("day").forGetter(Temperature::day),
-            Codec.DOUBLE.fieldOf("night").forGetter(Temperature::night)).apply(i, Temperature::new));
+            Codec.DOUBLE.fieldOf("night").forGetter(Temperature::night),
+            Codec.DOUBLE.optionalFieldOf("polar").forGetter(Temperature::polar),
+            Codec.INT.optionalFieldOf("polar_z", 0).forGetter(Temperature::polarZ)).apply(i, Temperature::new));
 
     public static final Codec<CelestialBody> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceKey.codec(Registries.DIMENSION).optionalFieldOf("dimension").forGetter(CelestialBody::dimension),
@@ -81,7 +83,12 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
     }
 
     /** Surface temperature in °C at noon ({@code day}) and at midnight ({@code night}). */
-    public record Temperature(double day, double night) {
+    /** By day and by night, °C; on the surface beyond |z| {@code polarZ} the fixed {@code polar} value, if set (Mars' caps). */
+    public record Temperature(double day, double night, Optional<Double> polar, int polarZ) {
+        public Temperature(double day, double night) {
+            this(day, night, Optional.empty(), 0);
+        }
+
         /** System space at Earth's distance from the sun is this warm, kelvin; closer in it rises with 1/sqrt(distance). */
         static final double EARTH_KELVIN = 278;
         public static final double EARTH_DISTANCE = 50_000;
@@ -89,6 +96,11 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         /** At {@code daylight} 0 (night) to 1 (full day). */
         public double at(double daylight) {
             return night + (day - night) * daylight;
+        }
+
+        /** Under open sky at {@code z}: the polar value beyond {@code polarZ}, else {@link #at}. */
+        public double surface(double daylight, double z) {
+            return polar.filter(p -> Math.abs(z) > polarZ).orElseGet(() -> at(daylight));
         }
 
         /** Deep underground the rock is this warm, °C; {@link #DEPTH} blocks below the surface it is reached. */

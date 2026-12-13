@@ -342,6 +342,12 @@ public final class SulfurMineLayout {
         return Kind.NONE;
     }
 
+    /** Whether the cell belongs to the machine house (whose floor is bricks too, unlike the lining it stands on legs in the open). */
+    public boolean inHouse(int u, int y, int v) {
+        if (this.mirror) v = -v;
+        return house(u - HOUSE_U, y - this.houseY, v - HOUSE_V) != Kind.NONE;
+    }
+
     private Kind lining(int u, int y, int v) {
         double n = unit(u, v, 11 + 7 * y);
         if (roomAt(u, v, 1, new int[2]) != NO_ROOM) return n < 0.2 ? Kind.SULFUR : n < 0.28 ? Kind.TELLURIUM : Kind.ROCK;

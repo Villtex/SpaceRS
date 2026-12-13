@@ -20,6 +20,7 @@ Schreiben immer an einer Vanilla-26.3-Datei prüfen (s. u.).
 | Eigene Block-Modelle | Blockmodell `"loader": "ns:x"` | Blockstate-Variante `{"type": "ns:x", …}` (Skill `render-api-263`, Blockstate-Modelle) |
 | Render-Typ | `"render_type"` im Modell | entfällt (Ebene folgt der Textur); durchscheinend → Textur `{"sprite", "force_translucent": true}` |
 | Rüstung | `textures/models/armor/<n>_layer_1/2.png` | `textures/entity/equipment/humanoid(_leggings)/<n>.png` + `equipment/<n>.json` |
+| Platzierung | `minecraft:random_offset` (`xz_spread`, `y_spread`) | `minecraft:offset` mit IntProvidern `x`, `y`, `z` (z. B. `{"type":"minecraft:uniform","min_inclusive":-3,"max_inclusive":-1}`) |
 
 Sonderfälle von Hand: Brennwert (Data-Map `neoforge:furnace_fuels` gibt es nicht mehr) → Item-Properties
 `cookingFuel(ResourceKey<ContextIntProvider>)` + `data/<ns>/context_int_provider/cooking/<name>.json` (Kopie von Vanilla

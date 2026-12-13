@@ -11,7 +11,9 @@
   "jump_height": 1.6,
   "temperature": {
     "day": -10,
-    "night": -80
+    "night": -80,
+    "polar": -120,
+    "polar_z": 15000
   },
   "period": 1440000,
   "phase": 300,

@@ -40,7 +40,7 @@ public final class CloudStationLayout {
         this.seed = seed;
         Random r = new Random(seed * 0x9E3779B97F4A7C15L + 41);
         this.sag = 0.15 + r.nextDouble() * 0.12;
-        this.lab = new IceStationLayout(seed, 0);
+        this.lab = new IceStationLayout(seed, 0, 0);
     }
 
     /** The block at local (u, y, w); NONE leaves the sky as it is. */
