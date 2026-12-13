@@ -171,7 +171,10 @@ public class ShipyardData extends SavedData {
                 if (!next.equals(s) || controls.containsKey(s.plot()) || s.autopilot()) wake(s.plot());
                 else if (quiet.merge(s.plot(), 1, Integer::sum) >= SLEEP_AFTER) {
                     ShipPhysics.Body b = body(level, s);
-                    if (!b.boxes().isEmpty()) sleeping.put(s.plot(), ShipPhysics.Hull.of(s.plot(), ShipPhysics.worldBoxes(b, s.pose())).bounds().inflate(1));
+                    List<AABB> boxes = b.boxes().isEmpty() ? List.of() : ShipPhysics.worldBoxes(b, s.pose());
+                    // only lying on something: one hovering on its engines burns fuel, one in empty space is carried by bodies
+                    if (!boxes.isEmpty() && ShipPhysics.collide(level, boxes, new Vec3(0, -0.05, 0), others, null).y > -0.05)
+                        sleeping.put(s.plot(), ShipPhysics.Hull.of(s.plot(), boxes).bounds().inflate(1));
                 }
             } else {
                 if (s.spin().equals(Vec3.ZERO) && s.drift().equals(Vec3.ZERO)) continue;

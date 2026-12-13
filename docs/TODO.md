@@ -4,18 +4,6 @@ Nur, was wirklich zu tun ist; Erledigtes sofort löschen. Anmerkungen, bekannte 
 kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs/ENTWURF.md` Abschnitt 12. Die Pakete
 („Starte Teil 17i“) beschreibt `docs/PLAN.md`, Teil 17.
 
-## 17k Leistung (vorher messen, nur was stört)
-
-- Culling der Schiffe (Frustum, Entfernung); heute wird jedes Schiff mit geladenen Werft-Chunks gezeichnet.
-- Schiffs-Mesh je Abschnitt neu bauen statt ganz (Floß 3–6 ms).
-- Lage-Payload auf Nähe beschränken und kompakter kodieren (heute NBT, jeden Tick an alle Spieler der Dimension).
-- Ruhende Schiffe schlafen lassen (≈ 0,2 ms je 1.000 Blöcke und Tick; 10 Schiffe à 5.000 ≈ 10 ms).
-- Bodenprobe des Flugassistenten beim Schweben nur nach einer Landung.
-- `rideArea` genauer (gedrehte Hülle statt Würfel); `SteerPayload` nur bei Änderung senden.
-- Raumsuche der Sauerstofferzeuger nur bei Blockänderung; zwei Erzeuger im selben Raum rechnen doppelt.
-- Kabelnetz je Netz zwischenspeichern (heute bei jedem Einspeisen neu gesucht, ≤ 512 Kabel).
-- Leuchtfalter: Würfelscan nach Licht (33 × 17 × 33) durch eine Chunk-Abfrage ersetzen.
-
 ## 17l Kreaturen und Bauwerke
 
 Kreaturen:

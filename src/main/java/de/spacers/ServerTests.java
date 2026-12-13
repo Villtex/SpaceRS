@@ -64,6 +64,7 @@ public final class ServerTests {
         TESTS.put("pressure_door", new Test(ServerTests::pressureDoor, 200, 8));
         TESTS.put("titanium_mass", new Test(ServerTests::titaniumMass, 20, 8));
         TESTS.put("body_look", new Test(ServerTests::bodyLook, 20, 8));
+        TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
     }
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
@@ -221,6 +222,35 @@ public final class ServerTests {
 
     /** A cockpit without block entity (placed before Teil 15b) gets one when its chunk loads. */
     /** The look fields of a body stay flat in its file (Teil 17j): Phobos' locked width, Saturn's ring and colour. */
+    /**
+     * A raft resting on a stone pad falls asleep (17k: not stepped while still) and still falls at once when the pad is
+     * taken away: a block change next to a sleeping ship wakes it.
+     */
+    private static void shipSleeps(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos lo = helper.absolutePos(new BlockPos(1, 2, 1));
+        for (BlockPos p : BlockPos.betweenClosed(lo.below(), lo.offset(2, -1, 2))) level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
+        for (BlockPos p : BlockPos.betweenClosed(lo, lo.offset(2, 0, 2))) level.setBlockAndUpdate(p, Blocks.OAK_PLANKS.defaultBlockState());
+        de.spacers.ship.Ship ship;
+        try {
+            ship = de.spacers.ship.Shipyard.assemble(level, lo);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw helper.assertionException("assemble: " + e.getMessage());
+        }
+        var data = de.spacers.ship.ShipyardData.get(level);
+        int id = ship.plot();
+        double y0 = ship.pose().y();
+        helper.startSequence()
+                .thenIdle(40) // well past the 20 still ticks
+                .thenExecute(() -> {
+                    helper.assertTrue(Math.abs(data.get(id).pose().y() - y0) < 1e-6, "rests on the pad, y " + data.get(id).pose().y());
+                    for (BlockPos p : BlockPos.betweenClosed(lo.below(), lo.offset(2, -1, 2))) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(data.get(id).pose().y() < y0 - 0.5, "falls once the pad is gone"))
+                .thenExecute(() -> data.remove(id))
+                .thenSucceed();
+    }
+
     private static void bodyLook(GameTestHelper helper) {
         var bodies = de.spacers.ship.CelestialBody.all(helper.getLevel());
         var phobos = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "phobos"));

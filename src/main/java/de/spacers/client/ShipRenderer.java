@@ -76,6 +76,9 @@ public final class ShipRenderer {
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().levelRenderer.blockEntityRenderDispatcher();
         for (ClientShips.Entry ship : ClientShips.SHIPS.values()) {
             ClientLevel level = e.getLevel();
+            Pose pose = ship.pose(partialTick);
+            // out of view: no mesh, no light, no draw (17k); the cube around the ship holds all of it at any turn
+            if (!e.getFrustum().isVisible(ship.ship.rideArea(pose))) continue;
             if (ship.dirty) {
                 ship.dirty = false;
                 ship.mesh = build(level, ship.ship);
@@ -85,7 +88,6 @@ public final class ShipRenderer {
                 ship.litAt = level.getGameTime();
                 worldLight(level, ship.ship, ship.cur, ship.mesh);
             }
-            Pose pose = ship.pose(partialTick);
             BlockPos a = ship.ship.anchor();
             // block entity renderers check their distance to the camera: give them the camera in shipyard coordinates
             dispatcher.prepare(ship.ship.toYard(pose, cam));

@@ -263,3 +263,26 @@ Eine Grenze wird erst angefasst, wenn sie im Spiel stört; dann kommt sie als Au
 - Eisenhüllen sind absichtlich schwer (320 t heben mit 4 Triebwerken nicht ab), leicht baut man mit der
   Titan-Hüllenplatte (2 t, seit 17p). Treibstoff wiegt seit 17c mit (Kerosin 0,8 kg/mB, Wasserstoff 0,07).
 - Bosskämpfe nur gerechnet: mit Diamantschwert und Raumanzug je 2–3 min.
+
+## Leistung (Teil 17k)
+
+Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Threads) und im Testclient (llvmpipe):
+- Ruhende Schiffe: 10 Flöße à 5.000 Blöcke kosteten 25 ms je Tick (Median; ohne Schiffe 1,4 ms), fast alles Physik
+  (Geländeboxen sammeln, Rumpf-Listen). Seit 17k schlafen sie nach 20 unveränderten Ticks: 3,3 ms (Rest = viele
+  dauerhaft geladene Chunks). Nur ein Schiff, das unten aufliegt (Probe 5 cm nach unten), schläft: ein schwebendes
+  verbrennt weiter Treibstoff, eines im leeren Systemraum wird weiter von Körpern mitgenommen. GameTest `ship_sleeps`.
+  Wecken: Blockänderung in der Welt in ihrem Kasten (+1 Block) oder in der Werft, Pilot,
+  `put` (Befehle, Portal, Stöße), ein bewegtes oder umgebautes Schiff, das ihren Kasten berührt. Ein Kontakt allein
+  weckt nicht: zwei gestapelte Schiffe stoßen sich jeden Tick an, das obere schläft zuerst ein.
+- Kabelnetz: 40 Solarpaneele an 500 Kabeln (voller Akku, schlimmster Fall) 8,7 → 4,2 ms je Tick; die Seiten eines Netzes
+  werden zwischengespeichert, die Maschinen weiter jedes Mal gefragt (Ports ohne fertige Maschine geben keinen Strom).
+- Culling: Schiffe außerhalb des Sichtfelds (Würfel `rideArea`) werden weder gebaut noch beleuchtet noch gezeichnet;
+  Extract je Bild mit 7 sichtbaren Flößen ≈ 1,1 ms, abgewandt 6 µs.
+- Nicht geändert, weil es nicht stört:
+  - Mesh-Neubau eines Floßes mit 5.000 Blöcken dauert 9–24 ms (ein Ruckler je gesetztem Block). Neubau je Abschnitt
+    erst, wenn das beim Bauen auf großen Schiffen auffällt.
+  - Lage-Payload: 10 Schiffe 1,4 KB, komprimiert ≈ 380 Bytes je Tick, solange sich eines bewegt (≈ 7,6 KB/s je Spieler).
+  - Leuchtfalter: 100 Falter nachts zeigen den Lichtscan in 3 von 115 Proben, Tick-Zeit unverändert.
+  - Sauerstoff-Raumsuche: höchstens 2.000 Blöcke je Sekunde und Erzeuger (≈ 0,01 ms je Tick).
+  - Bodenprobe beim Schweben, `rideArea`, `SteerPayload`: nur bei geflogenen Schiffen, in keinem Profil sichtbar.
+

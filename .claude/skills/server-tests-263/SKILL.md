@@ -157,3 +157,18 @@ grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-
   hin und zurück (Suche per Halbierung, Sauerstofferzeuger `sealed=true/false`).
 - Häufigkeit von Strukturen: `locate` auf einem Raster (Schritt ≈ halbe `separation`), eindeutige Fundorte zählen.
 - Mit Spieler in der Nähe fließt per `setblock` gesetztes Wasser: Testflächen getrennt halten.
+
+## Leistung messen (17k)
+
+- Tick-Zeit: `python3 tools/rcon.py 'tick query'` (Median P50 vergleichen, vorher/nachher mit gleichen geladenen Chunks;
+  `forceload` erhöht die Grundlast). Nach einem Neustart ~15 s warten, die ersten Ticks sind unruhig.
+- Wo die Zeit hingeht: JFR am laufenden Server, ohne Neustart:
+  `JAVA_TOOL_OPTIONS= jcmd $(pgrep -f devlaunch.Main) JFR.start settings=profile duration=15s filename=<scratchpad>/x.jfr`,
+  dann `jfr print --events jdk.ExecutionSample x.jfr` und in Python je Probe des `Server thread` die Frames
+  (`re.findall(r'^\s+([\w$.<>]+)\(', ev, re.M)`) zählen: oberster Frame = Eigenzeit, `set(frames)` = inklusive.
+- Last bauen: Flöße mit `fill … oak_planks` + `spacers ship assemble`; der Rand muss mit geladen sein (`forceload`),
+  sonst wartet ein drehendes/fahrendes Schiff auf die Chunks und steht still. Flachwelt erzeugt Dörfer (Schiffe
+  landen darauf).
+- Client (llvmpipe): die Bildrate taugt nicht als Maß (bleibt bei ~20); stattdessen die Zeit des eigenen Extract-/Build-
+  Codes per vorübergehendem `System.nanoTime()`-Log messen (nie committen).
+
