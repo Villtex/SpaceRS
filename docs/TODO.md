@@ -4,12 +4,6 @@ Nur, was wirklich zu tun ist; Erledigtes sofort löschen. Anmerkungen, bekannte 
 kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs/ENTWURF.md` Abschnitt 12. Die Pakete
 („Starte Teil 17i“) beschreibt `docs/PLAN.md`, Teil 17.
 
-## Fehler
-
-- Flachwelt: `FlatLevelSource` erzeugt Werft-Chunks mit Gelände (17b fängt nur den Noise-Generator ab). Der
-  Schiffskasten wächst in die Grasschicht hinein, Zerlegen scheitert dann mit „Blocked“ eine Reihe unter dem Deck
-  (gefunden in 17r). Auch die Geländeerzeugung des Flachgenerators für Werft-Chunks abfangen.
-
 ## 17k Leistung (vorher messen, nur was stört)
 
 - Culling der Schiffe (Frustum, Entfernung); heute wird jedes Schiff mit geladenen Werft-Chunks gezeichnet.
