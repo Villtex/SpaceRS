@@ -51,6 +51,7 @@ public final class ShipSync {
                 ship.pushOut(e, last != null ? last : ship.pose(), ship.pose());
         }
         Reentry.tick(level, data);
+        JupiterHazards.tick(level, data);
         Space.tick(level, data);
         data.lastPoses.keySet().removeIf(id -> data.get(id) == null);
         data.fuelOwed.keySet().removeIf(id -> data.get(id) == null);

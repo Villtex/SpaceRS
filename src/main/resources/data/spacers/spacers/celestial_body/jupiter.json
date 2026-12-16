@@ -1,7 +1,19 @@
 {
+  "dimension": "spacers:jupiter",
   "parent": "spacers:sun",
   "distance": 110000,
   "radius": 3000,
+  "atmosphere": 3400,
+  "gravity": 23.1,
+  "air_density": 1.0,
+  "scale_height": 207,
+  "space_boundary": 1000,
+  "circumference": 150000,
+  "jump_height": 0.5,
+  "temperature": {
+    "day": -110,
+    "night": -110
+  },
   "period": 2808000,
   "phase": 45,
   "color": "#C9A57B"

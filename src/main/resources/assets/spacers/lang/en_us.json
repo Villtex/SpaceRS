@@ -446,5 +446,7 @@
   "block.spacers.titanium_hull": "Titanium Hull Plate",
   "block.spacers.pressure_door": "Pressure Door",
   "jei.spacers.uses": "Uses %s FE/s",
-  "jei.spacers.makes": "Makes %s FE/s"
+  "jei.spacers.makes": "Makes %s FE/s",
+  "death.attack.spacers.crushed": "%1$s was crushed by Jupiter's depths",
+  "death.attack.spacers.crushed.player": "%1$s was crushed by Jupiter's depths while fighting %2$s"
 }

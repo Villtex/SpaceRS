@@ -15,6 +15,8 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.world.Jupiter;
+import de.spacers.world.JupiterAir;
 import de.spacers.world.Mars;
 import de.spacers.world.Wind;
 import de.spacers.Content;
@@ -53,6 +55,8 @@ public final class ShipPhysics {
     static final double REST = 1e-4;
     /** Push of a full Mars dust storm at mean gust, m/s² (a quarter of Mars gravity). */
     static final double WIND = 0.9;
+    /** Full push of a Jupiter wind band, m/s² (docs/planeten/jupiter.md): a ship drifts sideways unless it steers against it. */
+    static final double JUPITER_WIND = 3;
 
     // shortcut: density by sound type, kg per full block; a table by block or tag when mass starts to matter (Teil 6)
     private static final Map<SoundType, Double> DENSITY = Map.ofEntries(
@@ -361,6 +365,11 @@ public final class ShipPhysics {
      * {@link #WIND} m/s² (flight assist steers against it). Ships resting on the ground stay put.
      */
     private static void wind(ServerLevel level, Ship ship, Body body, RigidBody rigid, List<Hull> hulls) {
+        if (level.dimension() == Jupiter.DIMENSION) { // the band wind, east or west by latitude; nothing to rest on
+            double t = level.getGameTime();
+            rigid.applyForce(new Vector3d(JUPITER_WIND * rigid.mass() * JupiterAir.wind(ship.pose().z(), ship.pose().y()) * Wind.gust(t), 0, 0), new Vector3d());
+            return;
+        }
         float storm = Mars.storm(level);
         if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0), hulls, null).y > -0.05) return;
         double t = level.getGameTime(), f = WIND * storm * rigid.mass();

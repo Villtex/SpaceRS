@@ -6,6 +6,8 @@ import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.mob.MercuryMob;
 import de.spacers.ship.CelestialBody;
+import de.spacers.world.Jupiter;
+import de.spacers.world.JupiterAir;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -40,6 +42,7 @@ public final class Heat {
      * plain suit holds), and nears a mild 20 °C deeper down ({@link CelestialBody.Temperature#underground}).
      */
     public static @Nullable Double temperature(Level level, Vec3 pos) {
+        if (level.dimension() == Jupiter.DIMENSION) return JupiterAir.temperature(pos.y); // no ground: by height alone
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
             BlockPos at = BlockPos.containing(pos);

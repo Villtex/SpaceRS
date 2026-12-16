@@ -187,6 +187,8 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener(DustStormFx::fogColor);
         NeoForge.EVENT_BUS.addListener(VenusSkyFx::fog);
         NeoForge.EVENT_BUS.addListener(VenusSkyFx::fogColor);
+        NeoForge.EVENT_BUS.addListener(JupiterSkyFx::fog);
+        NeoForge.EVENT_BUS.addListener(JupiterSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
             ShipRenderer.extract(e);
             SystemRenderer.extract(e);
