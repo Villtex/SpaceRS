@@ -254,6 +254,16 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Landekapseln (klein, eine je 800²), **13s** Schwefelmine am Vulkan (Stollennetz, Säureläufer-Spawner), **13t**
     Wolkenstation unter der Wolkendecke (y ≈ 280–315, Ankerkette zum Boden, mehrere).
     **13r erledigt (11.12.2026)**, **13s erledigt (11.12.2026)**, **13t erledigt (11.12.2026)**, Status in der Tabelle unten.
+- **Jupiter** (Steckbrief `docs/planeten/jupiter.md`, freigegeben 16.12.2026: Tauchziel ohne Boden, 2,4 g, Tankstelle
+  des äußeren Systems) in Teilen, zuerst der Kern:
+  - **13u Jupiter-Kern:** Dimension `spacers:jupiter` ohne Boden, Körper im Datapack (23,1 m/s², Luftdichte mit der
+    Tiefe wachsend, Temperatur je Schicht, Weltraumgrenze 1.000, Weltgrenze 150.000), Tag 10 min, Sonnenstrom ein
+    Viertel; Schichten (Dunst, Ammoniak-, braune, Wasserwolken) mit Nebel je Schicht und Band, Blitze und Hagel in den
+    Wasserwolken, Druckgrenze unter y 80 (zerstört Außenblöcke, tötet); Windbänder nach Breite.
+  - **13v Gasschöpfer:** Schiffsblock, füllt beim Durchfliegen Wasserstoff in die Tanks (tiefer mehr), dazu wenig
+    Helium-3; Ammoniak aus Hagel → Dünger.
+  - Später, je mit eigenem Entwurf: Großer Roter Fleck, polare Zyklone, Strahlungsgürtel (mit Io/Europa), Kreaturen
+    (Floater begehbar), Bauwerke. Danach die Monde: Kallisto, Ganymed, Europa, Io.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

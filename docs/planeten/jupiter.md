@@ -1,7 +1,8 @@
 # Steckbrief: Jupiter
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). **Entwurf** als Tauchziel: Grundrichtung B
-gewählt (Nutzer, 16.12.2026), Entscheidungen 2–6 unten offen. Bis zur Freigabe nichts davon bauen.
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als Tauchziel **freigegeben 16.12.2026**
+(Entscheidungen unten: Tauchziel ohne Boden, echte Schwerkraft 2,4 g, Strahlung und Roter Fleck in eigenen Teilen,
+Floater später als begehbare Kreatur, erst Jupiter, dann die Monde).
 
 Jupiter hat keinen Boden. Man landet nie, man **taucht** mit dem Schiff in die Wolken und schöpft Wasserstoff. Oben ist
 die Luft dünn und eisig, darunter liegen bunte Wolkenschichten mit Blitzen und Hagel, ganz unten zerdrückt der Druck
@@ -14,7 +15,7 @@ nach unten: Wer zu tief taucht oder zu schwach motorisiert ist, kommt nicht mehr
 | | |
 |---|---|
 | Dimension | `spacers:jupiter`, leer (nur Luft); Höhe und Schichten siehe unten |
-| Schwerkraft | echt 23,1 m/s² am Äquator, 25,9 im Mittel (2,4–2,6 g); Vorschlag siehe Entscheidung 2 |
+| Schwerkraft | **23,1 m/s²** für Schiffe (echt am Äquator; im Mittel 25,9); Lebewesen `gravity` × 2,4, Sprung ≈ 0,5 Blöcke (Entscheidung 2A; nachmessen, ob ein sinnvolles Schiff herauskommt, sonst 1,6 g) |
 | Atmosphäre | Wasserstoff und Helium, nicht atembar. Dichte **wächst mit der Tiefe**: an der Wolkenobergrenze nur ≈ 0,15 der Erde (echt 0,16 kg/m³ bei 1 bar), unten über 3 (wie die Venus). Oben fliegt ein Schiff leicht, unten zäh |
 | Temperatur | oben **−110 °C** (echt −108 °C bei 1 bar), in den tiefen Wolken um 0 °C, an der Druckgrenze **heiß** (die Galileo-Sonde maß bei 22 bar über 150 °C). Wirkung über das bestehende Temperatur-System |
 | Tag und Nacht | kurzer Tag (echt 9 h 55 min, der schnellste im Sonnensystem): halber Overworld-Tag (10 min) |
@@ -75,9 +76,9 @@ wer aus dem Schiff fällt, stirbt.
 |---|---|
 | Rolle im Fortschritt | **sechstes Ziel**, nach der Venus. Der Anflug und vor allem der Aufstieg brauchen das Hochleistungstriebwerk. Bringt Wasserstoff ohne Strom (Tankstelle für die Monde und die äußeren Planeten) und Helium-3 |
 
-## Entscheidungen (offen)
+## Entscheidungen (getroffen 16.12.2026)
 
-Gewählt: 1B (Tauchziel ohne Boden, Nutzer 16.12.2026).
+Gewählt: 1B, 2A, 3A, 4A, 5A, 6A (Nutzer: Empfehlungen übernommen).
 
 2. **Schwerkraft:** (A, empfohlen) **echt, 2,4 g**: nur leichte Schiffe mit Hochleistungstriebwerken kommen aus den
    Wolken wieder heraus; im Spiel nachmessen, ob das mit einem sinnvollen Schiff klappt, sonst B. (B) abgeschwächt
