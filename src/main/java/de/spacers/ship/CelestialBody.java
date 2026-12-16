@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
  * its air if it is {@code breathable} and at least half as thick as on the ground ({@link #thickness}). Its surface has
  * {@code temperature} (°C, by day and by night; none = vanilla, no effect). A body without ground (Jupiter) has a
  * {@code scale_height} instead: its air is {@code air_density} thick at build height and e-fold thicker every that
- * many blocks further down (thinner further up), up to the space boundary.
+ * many blocks further down (thinner further up), up to the space boundary; below the world it stays as at its bottom.
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
         double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
@@ -151,7 +151,7 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
 
     /** How thick the air is at height y, 1 up to build height, thinning to 0 at the space boundary ({@code scale_height}: see above). */
     public double thickness(Level level, double y) {
-        if (scaleHeight.isPresent()) return y >= spaceBoundary.orElse(Integer.MAX_VALUE) ? 0 : Math.exp((level.getMaxY() - y) / scaleHeight.get());
+        if (scaleHeight.isPresent()) return y >= spaceBoundary.orElse(Integer.MAX_VALUE) ? 0 : Math.exp((level.getMaxY() - Math.max(y, level.getMinY())) / scaleHeight.get());
         return spaceBoundary.map(top -> Math.clamp((top - y) / Math.max(1, top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);
     }
 

@@ -883,3 +883,10 @@ gebaut wird; korrigierbar.
 - 13.12.2026 JEI-Seiten für Maschinen (`de.spacers.compat.SpaceRSJei`, JEI nur `compileOnly`): je eine Kategorie für
   Elektrolyseur, Raffinerie (Öl → Kerosin, Ölsand → Öl), Pumpe und Verbrennungsgenerator (Rohöl → Strom); Mengen je
   Sekunde aus den Konstanten der Maschinen, Strom als Text. Generator mit Brennstoffen (Ofen) zeigt JEI ohnehin.
+- **16.12.2026, Teil 13u – Jupiter ohne Boden:** Die Dimension ist leer (`noise_settings` mit Dichte −1, Luft als
+  Grundblock, ein Biom); die Schichten liegen wie die Venus-Wolken über der Bauhöhe (bis zur Weltraumgrenze 1.000).
+  Luft nach Tiefe über das neue Körperfeld `scale_height` (exponentiell, `air_density` gilt an der Bauhöhe), Temperatur
+  nur nach Höhe (`JupiterAir.temperature`, Tag und Nacht gleich). Sonnenstrom folgt der allgemeinen Formel 1/d²
+  (0,21 statt „ein Viertel“ im Steckbrief). Der Wind schiebt nur Schiffe (sonst ist dort nichts, was nicht ohnehin
+  fällt). Hagel bricht nur Blöcke mit Explosionsresistenz unter 6 (Holz, Glas; Stein und Eisen schützen), ein Blitz
+  den getroffenen Oberblock jeder Art. Ein ganz zerdrücktes Schiff wird entfernt. Ammoniak aus Hagel kommt mit 13v.

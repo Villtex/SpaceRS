@@ -20,6 +20,11 @@ public final class JupiterAir {
         return y >= HAZE ? Layer.HAZE : y >= AMMONIA ? Layer.AMMONIA : y >= BROWN ? Layer.BROWN : y >= FLOOR ? Layer.WATER : Layer.FLOOR;
     }
 
+    /** How far into the cloud tops y is: 0 above y 730 (clear sky, stars), 1 from y 690 down (the sky is hidden). */
+    public static double clouds(double y) {
+        return Math.clamp((730 - y) / 40, 0.0, 1.0);
+    }
+
     /** °C at height y: −110 in the haze, 0 at the top of the water clouds, 150 at the pressure floor and below. */
     public static double temperature(double y) {
         if (y >= HAZE) return -110;

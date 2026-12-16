@@ -7,6 +7,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import de.spacers.ship.CelestialBody;
+import de.spacers.world.Jupiter;
+import de.spacers.world.JupiterAir;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeLayer;
@@ -37,6 +39,9 @@ abstract class EnvironmentAttributeSystemMixin {
         builder.addPositionalLayer(EnvironmentAttributes.FOG_COLOR, dark);
         builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> Math.max(stars, space(pos, top, boundary)));
+        if (level.dimension() == Jupiter.DIMENSION) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
+            builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
+                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - JupiterAir.clouds(pos.y)));
     }
 
     /** Night sky light factor of the moon timelines (docs/ENTWURF.md 12) and what a full planet overhead adds to it. */

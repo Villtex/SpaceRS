@@ -61,7 +61,7 @@ final class JupiterSkyFx {
         var fog = e.getFogData();
         e.setFarPlaneDistance(Mth.lerp(s, e.getFarPlaneDistance(), sight));
         e.setNearPlaneDistance(Mth.lerp(s, e.getNearPlaneDistance(), 0));
-        fog.skyEnd = Mth.lerp(s, fog.skyEnd, sight);
+        fog.skyEnd = Mth.lerp(s, fog.skyEnd, 0); // the black sky dome would show through dark overhead
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, sight);
     }
 

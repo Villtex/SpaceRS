@@ -315,3 +315,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Salze der Dichtefunktionen offline nachrechnen: `XoroshiroRandomSource(seed).forkPositional().fromHashOf("spacers:mars")
   .nextLong()` (Mond: `spacers:craters`); so lassen sich Stellen für Stichproben ohne Server finden.
 
+
+## Jupiter (Teil 13u)
+
+- Ein Schiff ohne Schub fällt in den Wolken mit etwa 25 Blöcken/s (bei y 600 gemessen: 50 Blöcke in 2 s); der Wind
+  treibt es dabei am Äquator etwa 3 Blöcke/s nach Osten.
+- Ein gehaltenes Schiff (`spacers ship hold`) behält seine Drift: zum Prüfen auch `drift <id> 0 0 0` setzen.
+- Unter der Bauhöhe (y 320) gibt es keine Sterne aus der Weltraum-Aufhellung; Sterne und Monde verschwinden ab y 730
+  in den Wolken (`JupiterAir.clouds`), der Nebel deckt den Himmel ganz ab (`skyEnd` 0).
+- Blitze sind echte Vanilla-Blitze an der Weltlage des Schiffs: Lichtblitz, Donner, Schaden an Mitfahrern im Umkreis;
+  Feuer entsteht nicht (dort ist kein Block).

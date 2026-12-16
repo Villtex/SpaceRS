@@ -22,6 +22,8 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
+import de.spacers.world.Jupiter;
+import de.spacers.world.JupiterAir;
 import de.spacers.world.Mars;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -187,6 +189,7 @@ final class SystemRenderer {
         }
         boolean overworld = e.getLevel().dimension() == Level.OVERWORLD;
         if (!overworld && Mars.storm(e.getLevel()) > 0.3f) return; // a dust storm hides the sky
+        if (e.getLevel().dimension() == Jupiter.DIMENSION && JupiterAir.clouds(e.getCamera().position().y) > 0.5) return; // so do Jupiter's clouds
         int i = 0;
         var self = bodies.getResourceKey(body).map(ResourceKey::identifier);
         var around = moon ? body.parent() : self;

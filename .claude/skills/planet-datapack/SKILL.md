@@ -154,6 +154,22 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - `tools/textures.py` nur aus dem Projektordner aufrufen (`python3 -c "import sys; sys.path.insert(0,'tools'); import
   textures; textures.venus()"`): `OUT` ist relativ, sonst landen die Bilder unter `tools/src/…`.
 
+## Körper ohne Boden (Jupiter, Teil 13u)
+
+- Leere Dimension: `noise_settings` mit `default_block` `minecraft:air`, `final_density` −1, alle Router-Felder 0,
+  `material_rule` → `{"type": "minecraft:block", "result_state": "minecraft:air"}`; `multi_noise` mit einem Biom.
+- Was über der Bauhöhe liegt (Schichten bis y 1.000), geht nur für Schiffe und Entities: `fill`/`assemble` dort meldet
+  „out of this world“ → unter der Bauhöhe bauen, dann `spacers ship move <id> x y z`.
+- Luft nach Tiefe: Körperfeld `scale_height` (16. und letztes Feld im Codec!). Werte nach Höhe ohne Datenfeld
+  (Temperatur, Wind, Nebel) in einer reinen Rechenklasse (`world/JupiterAir`) und an `Heat`, `ShipPhysics.wind`,
+  Client-Nebel anschließen.
+- Sterne in Wolken ausblenden: eigene `STAR_BRIGHTNESS`-Ebene im `EnvironmentAttributeSystemMixin` **nach** der
+  Weltraum-Ebene (die hellt über der Bauhöhe auf, `max`); Monde/Planeten in `SystemRenderer.planetInSky` überspringen;
+  im Nebel `fogData.skyEnd` 0, sonst scheint die schwarze Himmelskuppel dunkel durch.
+- Gefahren am Schiff wie beim Wiedereintritt über `Reentry.frontBlocks` (läuft über den ganzen Kasten: nicht jeden
+  Tick, sondern alle 20 Ticks mit 20-facher Chance). Schaden, der Rüstung durchschlagen soll, ins Tag
+  `data/minecraft/tags/damage_type/bypasses_armor.json`.
+
 ## Wetter (Teil 13b, Mars-Staubsturm)
 
 - In 26.3 ist das Wetter **serverweit** (`MinecraftServer.getWeatherData`); jede Dimension mit Himmelslicht und ohne

@@ -28,23 +28,28 @@ import net.minecraft.world.phys.Vec3;
 final class JupiterHazards {
     /** Below the floor: chance per tick and outer block on one side, a random side each tick (a 5×5 side loses one in 2 s). */
     static final double CRUSH = 0.02;
-    /** In the water clouds: chance per tick and top block softer than stone (explosion resistance below {@link #HARD}); 20 wooden blocks lose one in about 25 s. */
-    static final double HAIL = 0.0001;
+    /** Hail and lightning are checked every this many ticks (a ship's top is found by walking its whole box). */
+    static final int EVERY = 20;
+    /** In the water clouds: chance per check and top block softer than stone (explosion resistance below {@link #HARD}); 20 wooden blocks lose one in about 25 s. */
+    static final double HAIL = 0.0001 * EVERY;
     static final float HARD = 6;
-    /** Lightning: chance per tick and ship in the water clouds, about one strike a minute; it burns the top block it hits. */
-    static final double LIGHTNING = 1 / 1200.0;
+    /** Lightning: chance per check and ship in the water clouds, about one strike a minute; it burns the top block it hits. */
+    static final double LIGHTNING = EVERY / 1200.0;
 
     private JupiterHazards() {}
 
     static void tick(ServerLevel level, ShipyardData data) {
         if (level.dimension() != Jupiter.DIMENSION) return;
         RandomSource r = level.getRandom();
+        List<Integer> crushed = new ArrayList<>();
         for (Ship ship : data.all()) {
             JupiterAir.Layer layer = JupiterAir.layer(ship.pose().y());
             if (layer == JupiterAir.Layer.FLOOR) {
-                for (BlockPos p : Reentry.frontBlocks(level, ship, Direction.getRandom(r)).values())
+                var side = Reentry.frontBlocks(level, ship, Direction.getRandom(r)).values();
+                if (side.isEmpty()) crushed.add(ship.plot()); // nothing left: gone, instead of sinking for ever
+                for (BlockPos p : side)
                     if (r.nextDouble() < CRUSH) breakBlock(level, ship, p);
-            } else if (layer == JupiterAir.Layer.WATER) {
+            } else if (layer == JupiterAir.Layer.WATER && level.getGameTime() % EVERY == 0) {
                 List<BlockPos> top = new ArrayList<>(Reentry.frontBlocks(level, ship, up(ship)).values());
                 if (top.isEmpty()) continue;
                 for (BlockPos p : top)
@@ -52,6 +57,7 @@ final class JupiterHazards {
                 if (r.nextDouble() < LIGHTNING) strike(level, ship, top.get(r.nextInt(top.size())));
             }
         }
+        crushed.forEach(data::remove);
     }
 
     /** The shipyard side that faces up in the world. */
