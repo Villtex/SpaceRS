@@ -26,8 +26,9 @@ der Kugel im Systemraum ergibt das wieder Achteck und Fünfeck.
   böiger Wind. Nebel blaugrau statt weiß/ocker, in den braunen Wolken dunkler.
 - **Wirbel:** Größe Frage 1, Wind Frage 2. Am Rand gehen sie wie der Fleck nahtlos in die Umgebung über. Nebel im
   Wirbel dunkler (Wolkenspirale), im Auge klar.
-- **Kugel:** Polkappen bläulich, darauf Achteck und Fünfeck mit geraden Kanten und je einem Wirbel auf den Ecken und
-  dem Pol (Nutzer 17.12.2026: „auf der Kugel auch entsprechend eckig“, dafür die Kartenauflösung auf 1024 × 512 erhöht).
+- **Kugel:** Polkappen bläulich, darauf Spiralstürme dicht an dicht wie auf den Juno-Bildern, sodass Achteck und
+  Fünfeck aus ihrer Anordnung entstehen, ohne gezeichnete Kante (Nutzer 17.12.2026: erst „auf der Kugel auch
+  entsprechend eckig“, dafür die Kartenauflösung auf 1024 × 512; dann Spiralstürme statt Scheiben mit Achteck-Kante).
 - **Polarlicht:** Frage 3.
 - **Prüfen:** Lage und Wind in `JupiterAir` mit JUnit (Drehsinn je Pol, Sog, Aufwind, nahtlose Ränder); am Server ein
   Floß ohne Schub im Auge steigen lassen (RCON); am Client Polgebiet, Wirbel und Polarlicht ansehen.

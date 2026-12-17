@@ -905,6 +905,6 @@ gebaut wird; korrigierbar.
   her anfliegt, kommt nahe x 0 an.
 - **Polare Zyklone auf Karte und Kugel (17.12.2026, Teil 13x):** In der Welt sind die Wirbel rund in Blöcken (Radius
   750 bzw. 1.100) und liegen in einer Reihe entlang x; der Wirbel auf dem Pol ist ein Streifen am Kartenrand, jenseits
-  des Pols gespiegelt. Auf der Kugel sind sie rund wie in den Juno-Bildern gezeichnet, also in der Länge breiter als die
-  Stelle in der Welt: wer auf die Mitte eines Wirbels zielt, kommt in ihm an, am Rand des gezeichneten Wirbels nicht
-  unbedingt. Der Himmelsatlas hat dafür 1024 × 512 Pixel je Körper (`MAP_W`/`MAP_H` in `tools/textures.py`).
+  des Pols gespiegelt. Auf der Kugel sind sie als Spiralstürme gezeichnet, rund und so groß, dass sie sich berühren
+  (wie auf den Juno-Bildern), also größer als die Stelle in der Welt: wer auf die Mitte eines Sturms zielt, kommt in
+  ihm an, am Rand des gezeichneten Sturms nicht. Der Himmelsatlas hat dafür 1024 × 512 Pixel je Körper (`MAP_W`/`MAP_H` in `tools/textures.py`).

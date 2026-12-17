@@ -3576,26 +3576,21 @@ CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos",
 
 def polar_cyclones(col, lat, lon, hexc, mix):
     """Jupiter's polar cyclones on the map (JupiterAir.CYCLONE_*, Teil 13x), drawn in a flat view of each pole so they are
-    true to shape on the sphere: an octagon (north) or pentagon (south) with straight edges from cyclone to cyclone, a
-    darker fill inside, a round whorl on each corner (pale rim, grey-blue eye) and one on the pole."""
+    true to shape on the sphere: spiral storms packed edge to edge round the pole, eight in the north (an octagon), five
+    in the south (a pentagon), one on each pole; turning against the clock in the north, with it in the south, as in
+    the Juno pictures. Drawn wider than in the world (radius 750/1,100) so they touch; their middles are where they are."""
     import numpy as np
-    for count, offset, radius, north in ((8, 9375, 750, 1), (5, 0, 1100, -1)):
-        r, c0 = 2 * math.pi * radius / 150_000, 2 * math.pi * (37_500 - 34_600) / 150_000  # radians on the sphere
-        c = math.pi / 2 - north * lat  # angle from this pole
+    for count, offset, north in ((8, 9375, 1), (5, 0, -1)):
+        c0 = 2 * math.pi * (37_500 - 34_600) / 150_000  # radians from the pole
+        r = c0 * math.sin(math.pi / count) * 1.05  # half the gap between neighbours: they touch
+        c = math.pi / 2 - north * lat
         X, Y = c * np.cos(lon), c * np.sin(lon)
-        corners = [(c0 * math.cos(a), c0 * math.sin(a)) for a in (2 * math.pi * (offset + k * 150_000 / count) / 150_000 for k in range(count))]
-        inside, edge = np.ones_like(c, dtype=bool), np.full_like(c, 9.0)
-        for k in range(count):
-            (x0, y0), (x1, y1) = corners[k], corners[(k + 1) % count]
-            ex, ey = x1 - x0, y1 - y0
-            inside &= (ex * (Y - y0) - ey * (X - x0)) * (ex * -y0 - ey * -x0) >= 0  # same side as the pole
-            t = np.clip(((X - x0) * ex + (Y - y0) * ey) / (ex * ex + ey * ey), 0, 1)
-            edge = np.minimum(edge, np.hypot(X - x0 - t * ex, Y - y0 - t * ey))
-        col = mix(col, hexc("7d8fa8"), np.where(inside, 0.8, 0))
-        col = mix(col, hexc("55657e"), 1 - edge / (0.25 * r))  # the edges as darker lanes
-        for x0, y0 in corners + [(0, 0)]:
+        middles = [(c0 * math.cos(a), c0 * math.sin(a)) for a in (2 * math.pi * (offset + k * 150_000 / count) / 150_000 for k in range(count))]
+        for x0, y0 in middles + [(0, 0)]:
             d = np.hypot(X - x0, Y - y0) / r
-            col = mix(col, mix(hexc("aebccb"), hexc("eef2f6"), d * 1.6), (1 - d) * 6)  # whorl: grey-blue eye, pale rim
+            arms = 0.5 + 0.5 * np.cos(3 * (np.arctan2(Y - y0, X - x0) + north * 2.2 * np.log(d + 0.08)))
+            storm = mix(hexc("6f8099"), hexc("f1ede4"), arms * np.clip(d * 3, 0, 1))  # dark eye, pale arms
+            col = mix(col, storm, np.clip((1 - d) * 4, 0, 1) * 0.95)
     return col
 
 
@@ -3720,7 +3715,7 @@ def planets():
         grs = [2 * math.pi * v / 150_000 for v in (0, -9200, 2700, 1800)]
         jupiter = gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a", *grs))
         if view == "map":  # Teil 13x: blue-grey past 65°, the cyclones where JupiterAir puts them
-            jupiter = mix(jupiter, hexc("9eadbf"), (np.abs(lat) - math.radians(60)) / math.radians(4.8))  # JupiterAir.polar
+            jupiter = mix(jupiter, hexc("9eadbf"), 0.85 * np.clip((np.abs(lat) - math.radians(60)) / math.radians(4.8), 0, 1))  # JupiterAir.polar
             jupiter = polar_cyclones(jupiter, lat, np.arctan2(pz, px), hexc, mix)
         save("jupiter", jupiter)
         save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
