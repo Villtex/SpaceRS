@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 61522093,
+    "separation": 574,
+    "spacing": 575
+  },
+  "structures": [
+    {
+      "structure": "spacers:jupiter_refinery",
+      "weight": 1
+    }
+  ]
+}

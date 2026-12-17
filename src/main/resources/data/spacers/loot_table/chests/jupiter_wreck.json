@@ -1,0 +1,105 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Log",
+                  "author": "Expedition",
+                  "resolved": true,
+                  "pages": [
+                    {
+                      "translate": "book.spacers.tanker_log.1"
+                    },
+                    {
+                      "translate": "book.spacers.tanker_log.2"
+                    },
+                    {
+                      "translate": "book.spacers.tanker_log.3"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_name",
+              "target": "custom_name",
+              "name": {
+                "translate": "book.spacers.tanker_log",
+                "italic": false
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spacers:fuel_bucket",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spacers:hydrogen_bucket",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spacers:titanium_ingot",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spacers:titanium_fuel_tank",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spacers:titanium_engine",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spacers:helium3",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

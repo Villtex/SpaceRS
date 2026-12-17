@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "spacers:block/refinery_burner_side",
+    "top": "spacers:block/refinery_burner_top",
+    "bottom": "spacers:block/refinery_burner_bottom"
+  }
+}

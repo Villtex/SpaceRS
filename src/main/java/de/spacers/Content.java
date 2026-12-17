@@ -420,6 +420,8 @@ public final class Content {
     public static final DeferredBlock<PortBlock> FUEL_PORT = BLOCKS.registerBlock("fuel_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> OXYGEN_PORT = BLOCKS.registerBlock("oxygen_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", BatteryBlock::new, Content::metal);
+    public static final DeferredBlock<de.spacers.ship.RefineryBurnerBlock> REFINERY_BURNER = BLOCKS.registerBlock("refinery_burner", de.spacers.ship.RefineryBurnerBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.ship.RefineryBurnerBlock.LIT) ? 15 : 6));
     public static final DeferredBlock<de.spacers.power.LightningCollectorBlock> LIGHTNING_COLLECTOR = BLOCKS.registerBlock("lightning_collector", de.spacers.power.LightningCollectorBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());

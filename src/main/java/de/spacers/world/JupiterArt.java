@@ -1,8 +1,8 @@
 package de.spacers.world;
 
 /**
- * Cells of the floating Jupiter builds (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure: probe, lightning station and
- * observatory share one palette ({@link JupiterBuild} turns a cell into a block). The observatory's living module comes
+ * Cells of the floating Jupiter builds (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure: probe, lightning station,
+ * observatory, refinery and tanker wreck share one palette ({@link JupiterBuild} turns a cell into a block). The observatory's living module comes
  * from {@link IceStationLayout#module}, so its kinds keep the same names.
  */
 public enum JupiterArt {
@@ -15,7 +15,10 @@ public enum JupiterArt {
     // lightning station: copper conductor, lightning rods up and down, glass insulators, the collector, batteries facing +w / -w
     CONDUCTOR, CROWN, ROD_UP, ROD_DOWN, INSULATOR, COLLECTOR, BATTERY_POS, BATTERY_NEG,
     // decks, the observatory dome and telescope; the one chest of each build
-    DECK, DOME, TUBE, LENS, CHEST;
+    DECK, DOME, TUBE, LENS, CHEST,
+    // refinery (Teil 13y2): the envelope's orange gores and load tapes, the burner on its grate with the dead campfires,
+    // the ladder up the riser, gas scoops on the booms, fuel tank blocks as the pump at the dock
+    ORANGE, SEAM, GRATE, BURNER, CAMPFIRE, LADDER, SCOOP, PUMP;
 
     /** A build in its own frame: u forward, y up from its anchor, w to the side. */
     public interface Plan {
@@ -39,5 +42,11 @@ public enum JupiterArt {
         h *= 0xFF51AFD7ED558CCDL;
         h ^= h >>> 33;
         return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /** Whether the candidate chunk is the one of its grid (cells of {@code grid} chunks) that block x/z falls to. */
+    static boolean fixedChunk(int cx, int cz, int x, int z, int grid) {
+        int half = grid / 2;
+        return Math.floorDiv((x >> 4) - cx + half, grid) == 0 && Math.floorDiv((z >> 4) - cz + half, grid) == 0;
     }
 }

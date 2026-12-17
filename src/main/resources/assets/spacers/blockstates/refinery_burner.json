@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spacers:block/refinery_burner"
+    },
+    "lit=true": {
+      "model": "spacers:block/refinery_burner_lit"
+    }
+  }
+}

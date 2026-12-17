@@ -453,5 +453,11 @@
   "death.attack.spacers.crushed": "%1$s was crushed by Jupiter's depths",
   "death.attack.spacers.crushed.player": "%1$s was crushed by Jupiter's depths while fighting %2$s",
   "block.spacers.lightning_collector": "Lightning Collector",
-  "block.spacers.lightning_collector.tip": "Draws a lightning strike every few seconds in Jupiter's water clouds and charges the batteries below it"
+  "block.spacers.lightning_collector.tip": "Draws a lightning strike every few seconds in Jupiter's water clouds and charges the batteries below it",
+  "block.spacers.refinery_burner": "Refinery Burner",
+  "item.spacers.refinery_map": "Map to the Refinery",
+  "book.spacers.tanker_log": "Tanker Log",
+  "book.spacers.tanker_log.1": "Day 212. Tanks full from the refinery in the Red Spot. Course north to the pole stations.",
+  "book.spacers.tanker_log.2": "Day 219. The cyclone wall caught us. Both engines torn off, the tanks leak. The updraft in the eye holds us up.",
+  "book.spacers.tanker_log.3": "Day 224. No one answers. Whoever finds this: the refinery's burner still has its fuel line. Light it and it will fill your tanks."
 }

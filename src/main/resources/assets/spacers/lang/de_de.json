@@ -453,5 +453,11 @@
   "death.attack.spacers.crushed": "%1$s wurde in Jupiters Tiefe zerdrückt",
   "death.attack.spacers.crushed.player": "%1$s wurde im Kampf mit %2$s in Jupiters Tiefe zerdrückt",
   "block.spacers.lightning_collector": "Blitzfänger",
-  "block.spacers.lightning_collector.tip": "Zieht in Jupiters Wasserwolken alle paar Sekunden einen Blitz an und lädt die Akkus darunter"
+  "block.spacers.lightning_collector.tip": "Zieht in Jupiters Wasserwolken alle paar Sekunden einen Blitz an und lädt die Akkus darunter",
+  "block.spacers.refinery_burner": "Raffineriebrenner",
+  "item.spacers.refinery_map": "Karte zur Raffinerie",
+  "book.spacers.tanker_log": "Logbuch des Tankers",
+  "book.spacers.tanker_log.1": "Tag 212. Tanks voll aus der Raffinerie im Roten Fleck. Kurs nach Norden zu den Polstationen.",
+  "book.spacers.tanker_log.2": "Tag 219. Die Zyklonwand hat uns erwischt. Beide Triebwerke abgerissen, die Tanks lecken. Der Aufwind im Auge hält uns oben.",
+  "book.spacers.tanker_log.3": "Tag 224. Niemand antwortet. Wer das findet: Der Brenner der Raffinerie hat noch seine Leitung. Zündet ihn mit Treibstoff an, dann füllt er eure Tanks."
 }

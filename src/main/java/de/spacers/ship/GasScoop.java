@@ -51,7 +51,7 @@ final class GasScoop {
     }
 
     /** Into the first container next to the scoop with room (a chest, barrel, hopper); without one it is lost. */
-    private static void store(ServerLevel level, BlockPos scoop, Item item) {
+    static void store(ServerLevel level, BlockPos scoop, Item item) {
         for (Direction d : Direction.values()) {
             Container c = HopperBlockEntity.getContainerAt(level, scoop.relative(d));
             if (c != null && HopperBlockEntity.addItem(null, c, new ItemStack(item), d.getOpposite()).isEmpty()) return;

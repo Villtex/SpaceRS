@@ -25,6 +25,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -53,15 +55,17 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * The floating Jupiter builds (docs/planeten/jupiter-bauwerke.md, Teil 13y1): one structure type for probe, lightning
- * station and observatory, told apart by {@code kind} in the structure JSON. Each has a fixed height band; the piece
+ * The floating Jupiter builds (docs/planeten/jupiter-bauwerke.md, Teile 13y1, 13y2): one structure type for probe,
+ * lightning station, observatory, refinery and tanker wreck, told apart by {@code kind} in the structure JSON. Each has a fixed height band; the piece
  * stores kind, anchor, turn and seed, its plan ({@link JupiterArt.Plan}) gives every cell, each chunk writes its own.
  */
 public final class JupiterBuild extends Structure {
     public enum Kind {
         PROBE(JupiterProbeLayout.REACH, JupiterProbeLayout.DOWN, JupiterProbeLayout.UP, 88, 22, JupiterProbeLayout::new),
         LIGHTNING(LightningStationLayout.REACH, LightningStationLayout.DOWN, LightningStationLayout.UP, 160, 55, LightningStationLayout::new),
-        OBSERVATORY(ObservatoryLayout.REACH, ObservatoryLayout.DOWN, ObservatoryLayout.UP, 850, 100, ObservatoryLayout::new);
+        OBSERVATORY(ObservatoryLayout.REACH, ObservatoryLayout.DOWN, ObservatoryLayout.UP, 850, 100, ObservatoryLayout::new),
+        REFINERY(RefineryLayout.REACH, RefineryLayout.DOWN, RefineryLayout.UP, 400, 1, RefineryLayout::new),
+        WRECK(TankerWreckLayout.REACH, TankerWreckLayout.DOWN, TankerWreckLayout.UP, 400, 200, TankerWreckLayout::new);
 
         static final Codec<Kind> CODEC = Codec.STRING.xmap(s -> valueOf(s.toUpperCase(Locale.ROOT)), k -> k.name().toLowerCase(Locale.ROOT));
         final int reach, down, up, low, spread;
@@ -85,6 +89,12 @@ public final class JupiterBuild extends Structure {
     public static Supplier<StructurePieceType> PIECE;
     /** The observatory only over the polar clouds, under the aurora (70°). */
     static final int POLAR_Z = 29_000;
+    /**
+     * Refinery and wrecks stand at fixed places (Teil 13y2): their structure sets spread with no random offset, so the
+     * candidates form a grid of this many chunks for the wrecks (575 for the refinery, whose chunk is on it); a wreck goes
+     * to the grid chunk nearest its cyclone's eye, within ±4 chunks, which keeps it inside the eye and in Vanilla's reach.
+     */
+    static final int WRECK_GRID = 8;
 
     final Kind kind;
 
@@ -103,9 +113,15 @@ public final class JupiterBuild extends Structure {
         ChunkPos chunk = ctx.chunkPos();
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
         if (this.kind == Kind.OBSERVATORY && Math.abs(z) < POLAR_Z) return Optional.empty();
+        if (this.kind == Kind.REFINERY || this.kind == Kind.WRECK) {
+            double[] spot = this.kind == Kind.REFINERY ? new double[] { JupiterAir.SPOT_X, JupiterAir.SPOT_Z } : JupiterAir.ringEye(x, z);
+            if (spot == null || !JupiterArt.fixedChunk(chunk.x(), chunk.z(), (int) Math.floor(spot[0]), (int) Math.floor(spot[1]), this.kind == Kind.REFINERY ? 1 : WRECK_GRID)) return Optional.empty();
+            x = (int) Math.floor(spot[0]);
+            z = (int) Math.floor(spot[1]);
+        }
         long seed = ctx.seed() ^ chunk.pack() * 0x9E3779B97F4A7C15L ^ this.kind.ordinal();
-        int y = this.kind.low + (int) Math.floorMod(seed >>> 7, (long) this.kind.spread);
-        return Optional.of(new GenerationStub(new BlockPos(x, y, z), b -> b.addPiece(new Piece(this.kind, x, y, z, seed))));
+        int y = this.kind.low + (int) Math.floorMod(seed >>> 7, (long) this.kind.spread), bx = x, bz = z;
+        return Optional.of(new GenerationStub(new BlockPos(x, y, z), b -> b.addPiece(new Piece(this.kind, bx, y, bz, seed))));
     }
 
     /** The one piece; +u along {@code fwd}, +w along {@code side} (the probe turns itself and keeps u = x, w = z). */
@@ -123,7 +139,7 @@ public final class JupiterBuild extends Structure {
             this.y = y;
             this.z = z;
             this.seed = seed;
-            boolean turns = kind != Kind.PROBE;
+            boolean turns = kind != Kind.PROBE && kind != Kind.WRECK;
             this.fwd = turns ? Direction.from2DDataValue((int) (seed >>> 3) & 3) : Direction.EAST;
             this.side = turns && (seed >>> 5 & 1) == 0 ? this.fwd.getCounterClockWise() : this.fwd.getClockWise();
             this.plan = kind.plan.apply(seed);
@@ -167,7 +183,7 @@ public final class JupiterBuild extends Structure {
                         if (!box.isInside(at)) continue;
                         if (a == JupiterArt.CHEST || a == JupiterArt.CHEST_SUPPLIES) {
                             createChest(level, box, RandomSource.create(Mth.getSeed(at)), at.immutable(), this.kind.loot,
-                                    Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, this.fwd.getOpposite()));
+                                    Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, this.kind == Kind.REFINERY ? this.fwd : this.fwd.getOpposite()));
                             continue;
                         }
                         level.setBlock(at, this.state(a, u, dy, w), Block.UPDATE_CLIENTS);
@@ -198,7 +214,7 @@ public final class JupiterBuild extends Structure {
                 case CARPET -> Blocks.CARPET.gray().defaultBlockState();
                 case BARREL -> Blocks.BARREL.defaultBlockState();
                 case BARS -> this.bars(u, y, w);
-                case DOOR_LOWER, DOOR_UPPER -> Content.PRESSURE_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING, this.kind == Kind.LIGHTNING ? this.fwd : back)
+                case DOOR_LOWER, DOOR_UPPER -> Content.PRESSURE_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING, this.kind == Kind.OBSERVATORY ? back : this.fwd)
                         .setValue(DoorBlock.HALF, a == JupiterArt.DOOR_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
                 case BUTTON_NEG, BUTTON_POS -> Blocks.STONE_BUTTON.defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.WALL)
                         .setValue(HorizontalDirectionalBlock.FACING, a == JupiterArt.BUTTON_NEG ? back : this.fwd);
@@ -232,6 +248,15 @@ public final class JupiterBuild extends Structure {
                 case DOME -> Blocks.CONCRETE.white().defaultBlockState();
                 case TUBE -> Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState();
                 case LENS -> Blocks.STAINED_GLASS.lightBlue().defaultBlockState();
+                // refinery
+                case ORANGE -> Blocks.CONCRETE.orange().defaultBlockState();
+                case SEAM -> Blocks.CONCRETE.lightGray().defaultBlockState();
+                case GRATE -> Blocks.COPPER_GRATE.waxed().weathered().defaultBlockState();
+                case BURNER -> Content.REFINERY_BURNER.get().defaultBlockState();
+                case CAMPFIRE -> Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
+                case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, this.fwd);
+                case SCOOP -> Content.GAS_SCOOP.get().defaultBlockState();
+                case PUMP -> Content.TITANIUM_FUEL_TANK.get().defaultBlockState();
                 default -> Blocks.AIR.defaultBlockState();
             };
         }

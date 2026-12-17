@@ -4187,6 +4187,37 @@ def lightning_collector():
                 top.px(x, y, COPPER[0] if d % 4 > 1 else COPPER[2])  # eight spokes
     top.save("block/lightning_collector_top")
 
+
+def refinery_burner():
+    """Teil 13y2: the refinery burner, a dark casing with a grilled fire window and a nozzle ring on top; glowing embers, lit a bright fire."""
+    for lit in (False, True):
+        hot = ("fff3a8", "ffc23a", "f07818", "b8380c") if lit else ("c8501a", "8e2a0e", "5e1808", "3a1006")
+        suffix = "_lit" if lit else ""
+        side = Tex(fill=DEEP).panel(inner="3a3b42", rivets=True)
+        side.rect(6, 9, S - 7, S - 7, "141418")
+        for y in range(10, S - 7):
+            for x in range(7, S - 7):
+                t = (S - 7 - y) / (S - 17) + 0.25 * ((x * 7 + y * 3) % 5) / 5  # hotter at the bottom
+                side.px(x, y, hot[min(3, int(t * 3))] if lit or (x + y) % 3 else "141418")
+        for x in range(8, S - 7, 3):  # the grille
+            side.rect(x, 9, x, S - 7, "55565e")
+        side.save("block/refinery_burner_side" + suffix)
+        top = Tex(fill=DEEP).panel(inner="3a3b42", rivets=False)
+        c = (S - 1) / 2
+        for y in range(S):
+            for x in range(S):
+                d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5
+                if d < 4:
+                    top.px(x, y, hot[0] if lit else hot[1])
+                elif d < 7:
+                    top.px(x, y, hot[1] if lit else hot[2])
+                elif d < 9.5:
+                    top.px(x, y, "6a6b73" if d < 8.5 else "1c1c21")  # the nozzle ring
+                elif d < 13 and int((x + y) / 2) % 3 == 0:
+                    top.px(x, y, "55565e")  # grate
+        top.save("block/refinery_burner_top" + suffix)
+    Tex(fill=DEEP).panel(inner="2c2d33", rivets=True).save("block/refinery_burner_bottom")
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -4221,3 +4252,4 @@ if __name__ == "__main__":
     titanium_blocks()
     gas_scoop()
     lightning_collector()
+    refinery_burner()

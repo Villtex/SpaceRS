@@ -103,4 +103,81 @@ class JupiterBuildsTest {
             for (int u = -1; u <= 13; u++) assertTrue(p.block(u, -2, 5) == JupiterArt.DECK && p.block(u, -1, 5) == JupiterArt.NONE, "walkway " + u);
         }
     }
+
+    @Test
+    void refinery() {
+        Set<Integer> burst = new HashSet<>(), broken = new HashSet<>();
+        for (long seed = 0; seed < 40; seed++) {
+            RefineryLayout p = new RefineryLayout(seed * 7919 + 5);
+            Map<JupiterArt, Integer> n = scan(p, RefineryLayout.REACH, RefineryLayout.DOWN, RefineryLayout.UP, seed);
+            assertEquals(1, n.getOrDefault(JupiterArt.CHEST, 0), "chests " + seed);
+            assertEquals(1, n.getOrDefault(JupiterArt.BURNER, 0), "burner " + seed);
+            assertEquals(0, n.getOrDefault(JupiterArt.LANTERN, 0) + n.getOrDefault(JupiterArt.LIGHT, 0), "the burner is the one light");
+            assertEquals(4, n.getOrDefault(JupiterArt.DOOR_LOWER, 0) + n.getOrDefault(JupiterArt.DOOR_UPPER, 0), "airlock doors");
+            assertEquals(54, n.getOrDefault(JupiterArt.SCOOP, 0), "three booms with 3 × 3 × 2 scoops");
+            assertTrue(n.getOrDefault(JupiterArt.DOME, 0) + n.getOrDefault(JupiterArt.ORANGE, 0) >= 2000 && n.getOrDefault(JupiterArt.SEAM, 0) >= 200, "envelope " + n);
+            assertTrue(n.getOrDefault(JupiterArt.CHAIN, 0) >= 120, "chains " + n);
+            sealed(p, RefineryLayout.REACH, RefineryLayout.DOWN, RefineryLayout.UP, RefineryLayout.HOUSE_BACK, RefineryLayout.HOUSE_FRONT, "control house");
+            // the envelope is open below: straight up from the burner no block until the top
+            for (int y = RefineryLayout.PLATFORM + 2; y < RefineryLayout.EQ + RefineryLayout.R - 1; y++) assertEquals(JupiterArt.NONE, p.block(0, y, 0), "mouth " + y);
+            // the ladder climbs from the deck to the grate, beside the riser, and comes out next to the burner with head room
+            for (int y = 0; y <= RefineryLayout.PLATFORM; y++) assertEquals(JupiterArt.LADDER, p.block(1, y, 0), "ladder " + y);
+            assertEquals(JupiterArt.NONE, p.block(1, RefineryLayout.PLATFORM + 1, 0));
+            assertEquals(JupiterArt.BARREL, p.block(-1, RefineryLayout.PLATFORM + 1, 0), "helium-3 barrel next to the burner");
+            // the dock is open towards the deck
+            for (int w = -5; w <= 5; w++) assertEquals(JupiterArt.DECK, p.block(RefineryLayout.HALF_U, -1, w));
+            burst.add(p.burst);
+            broken.add(p.broken);
+        }
+        assertEquals(4, burst.size(), "burst tank varies");
+        assertEquals(4, broken.size(), "broken boom varies");
+    }
+
+    @Test
+    void tankerWreck() {
+        Set<Integer> yaws = new HashSet<>();
+        int bowUp = 0;
+        for (long seed = 0; seed < 300; seed++) {
+            TankerWreckLayout p = new TankerWreckLayout(seed * 7919 + 5);
+            Map<JupiterArt, Integer> n = scan(p, TankerWreckLayout.REACH, TankerWreckLayout.DOWN, TankerWreckLayout.UP, seed);
+            assertEquals(2, n.getOrDefault(JupiterArt.CHEST, 0), "chests " + seed);
+            assertEquals(1, n.getOrDefault(JupiterArt.LIGHT, 0), "light " + seed);
+            assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 300 && n.getOrDefault(JupiterArt.BAND, 0) >= 40, "tanks " + n);
+            for (int[] c : new int[][] { p.captain, p.cargo }) {
+                boolean open = false;
+                for (int[] d : SIDES) open |= p.block(c[0] + d[0], c[1] + d[1], c[2] + d[2]) == JupiterArt.AIR;
+                assertTrue(open, "chest walled in " + seed);
+            }
+            double[] back = p.local(p.world(3, -1, 2)[0], p.world(3, -1, 2)[1], p.world(3, -1, 2)[2]);
+            assertEquals(3, back[0], 1e-9);
+            assertEquals(-1, back[1], 1e-9);
+            assertEquals(2, back[2], 1e-9);
+            yaws.add(p.yawDeg / 45);
+            if (p.pitchDeg > 0) bowUp++;
+        }
+        assertEquals(8, yaws.size(), "yaw in all directions");
+        assertTrue(bowUp > 100 && bowUp < 200, "bow up and down " + bowUp);
+    }
+
+    @Test
+    void fixedPlaces() {
+        // the refinery's chunk (0, 575) lies on the 575-chunk grid of its structure set and is the only one taken there
+        int sx = (int) JupiterAir.SPOT_X, sz = (int) JupiterAir.SPOT_Z;
+        assertEquals(0, Math.floorMod(sx >> 4, 575));
+        assertEquals(0, Math.floorMod(sz >> 4, 575));
+        assertTrue(JupiterArt.fixedChunk(0, 575, sx, sz, 1));
+        assertTrue(!JupiterArt.fixedChunk(0, 576, sx, sz, 1) && !JupiterArt.fixedChunk(1, 575, sx, sz, 1));
+        // each ring cyclone gets exactly one wreck chunk on the 8-chunk grid, inside its calm eye, none at the pole
+        int wrecks = 0;
+        for (int cx = -75_000 >> 4; cx <= 75_000 >> 4; cx += 8) {
+            for (int cz : new int[] { -2168, -2160, -2152, 2152, 2160, 2168, -2344, 2344 }) {
+                int x = cx * 16 + 8, z = cz * 16 + 8;
+                double[] eye = JupiterAir.ringEye(x, z);
+                if (eye == null || !JupiterArt.fixedChunk(cx, cz, (int) Math.floor(eye[0]), (int) Math.floor(eye[1]), 8)) continue;
+                wrecks++;
+                assertTrue(JupiterAir.cyclone(x, z) < JupiterAir.EYE, "wreck chunk in the eye " + cx + "," + cz);
+            }
+        }
+        assertEquals(13, wrecks, "eight cyclones in the north, five in the south");
+    }
 }

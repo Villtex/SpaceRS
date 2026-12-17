@@ -129,6 +129,13 @@ public final class JupiterAir {
         return u - spacing * Math.rint(u / spacing);
     }
 
+    /** Middle {x, z} of the nearest ring cyclone (not the pole's), blocks; null outside the polar regions. */
+    public static double[] ringEye(double x, double z) {
+        if (Math.abs(z) <= POLAR) return null;
+        boolean north = z < 0;
+        return new double[] { x - ringX(x, north), north ? -CYCLONE_Z : CYCLONE_Z };
+    }
+
     /** Distance from the middle of the nearest polar cyclone (ring or pole) in radii, as {@link #spot}; far away outside the polar regions. */
     public static double cyclone(double x, double z) {
         if (Math.abs(z) <= POLAR) return Double.MAX_VALUE;
