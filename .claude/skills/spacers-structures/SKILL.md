@@ -192,3 +192,20 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Mobs, die beim Bau entstehen und bleiben: in `postProcess` nur im Chunk der Mitte, `setPersistenceRequired()`,
   `setHomeTo(pos, r)` (wird gespeichert, Zufallsflug bleibt in der Heimat).
 - Herabhängender Stoff als geschlossener Woll-Vorhang wirkt wie eine Wand: nur einzelne Fetzen mit Lücken.
+
+## Mehrere kleine Bauwerke in einer Struktur, Jupiter ohne Boden (Teil 13y1)
+
+- Mehrere Bauwerksarten ohne Boden: **ein** `StructureType` mit Feld `kind` (`RecordCodecBuilder.mapCodec(i -> i.group(
+  settingsCodec(i), Kind.CODEC.fieldOf("kind")…))`), je Art eine Struktur-JSON mit `"kind"` und eigenem `structure_set`
+  (`world/JupiterBuild`). Gemeinsame Zellarten in einem reinen Enum (`JupiterArt`, mit `Plan`-Interface, `segment`, `hash`),
+  je Art ein Plan; Höhe = festes Band + `floorMod(seed >>> 7, spread)` in `findGenerationPoint`.
+- Lage eines per `place structure` erzeugten Bauwerks ohne NBT-Lesen nachrechnen: gleiche Formel wie im Code mit dem
+  Welt-Seed (`seed`) und `ChunkPos.pack()` in Python (64-Bit-Arithmetik von Hand).
+- **Bauhöhe anheben** (Jupiter 1.088): alles prüfen, was `level.getMaxY()` liest – Luftdichte (`CelestialBody.thickness`)
+  und Weltraum-Aufhellung (`EnvironmentAttributeSystemMixin`) rechnen ab `CelestialBody.airTop` (319).
+- **Im dichten Nebel ansehen:** Formen vorübergehend ohne Nebel prüfen (Abfrage einer Datei `run/client/nofog` in
+  `JupiterSkyFx.fog`, nie committen; Client-Neustart nötig), danach Bilder mit Nebel für den Nutzer.
+- Block-Entities beim Bau füllen: nach `setBlock` in `postProcess` `level.getBlockEntity(at)` (Akkus halb bis ganz voll,
+  `BatteryBlockEntity.charge`).
+- Energie aus einer Welt-Quelle (Blitzfänger) **gesamt je Ereignis** begrenzen und auf alle Abnehmer verteilen, sonst
+  bringt Stapeln von Akkus unbegrenzt Strom.

@@ -14,14 +14,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Lightning collector on the crown of the lightning station (docs/planeten/jupiter-bauwerke.md, Teil 13y1): in Jupiter's
- * water clouds it draws a real bolt every few seconds and charges every battery in the column below it. Elsewhere it
+ * water clouds it draws a real bolt every few seconds and charges the batteries in the column below it with {@link #CHARGE}
+ * FE in all (about 250 FE a tick, so stacking batteries gains nothing). Elsewhere it
  * waits; it keeps its own scheduled tick going (the structure schedules the first).
  */
 public class LightningCollectorBlock extends Block {
     /** Ticks between strikes: MIN plus up to SPREAD. */
     static final int MIN = 40, SPREAD = 80;
-    /** FE per strike and battery; batteries within REACH blocks sideways and DEPTH below. */
-    static final int CHARGE = 10_000, REACH = 5, DEPTH = 40;
+    /** FE per strike, shared out among the batteries within REACH blocks sideways and DEPTH below. */
+    static final int CHARGE = 20_000, REACH = 5, DEPTH = 40;
 
     public LightningCollectorBlock(Properties p) {
         super(p);
@@ -41,11 +42,10 @@ public class LightningCollectorBlock extends Block {
         if (bolt == null) return;
         bolt.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
         level.addFreshEntity(bolt);
+        int left = CHARGE;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-REACH, -DEPTH, -REACH), pos.offset(REACH, -1, REACH))) {
-            if (level.getBlockEntity(p) instanceof BatteryBlockEntity b) {
-                b.energy.set((int) Math.min(BatteryBlockEntity.CAPACITY, b.energy.getAmountAsLong() + CHARGE));
-                b.setChanged();
-            }
+            if (left == 0) break;
+            if (level.getBlockEntity(p) instanceof BatteryBlockEntity b) left -= b.charge(left);
         }
     }
 }

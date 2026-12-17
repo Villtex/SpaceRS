@@ -15,7 +15,7 @@ public final class ObservatoryLayout implements Plan {
     /** The module from u = 0 (airlock) to 10; the dome around (DOME_U, -2, 0); deck from u = FRONT to BACK. */
     static final int MODULE_U = 16, DOME_U = 17, FRONT = -9, BACK = 22, HALF = 6;
     static final double DOME_R = 4.6;
-    static final double[] TUBE_FOOT = { 15.6, 0.6, 0 }, TUBE_HEAD = { 20.6, 3.8, 0 }, KEEL = { 7, -15, 0 };
+    static final double[] TUBE_FOOT = { 15.5, 0.5, 0 }, TUBE_HEAD = { 21.5, 6.5, 0 }, KEEL = { 7, -15, 0 };
     static final double[][] KEEL_FEET = { { -4, -3, 4 }, { -4, -3, -4 }, { 18, -3, 4 }, { 18, -3, -4 } };
 
     public final long seed;
@@ -37,8 +37,9 @@ public final class ObservatoryLayout implements Plan {
         int b = Math.abs(w);
         int out = Math.max(0, Math.max(-5 - u, u - (BACK - 4))); // how far into the chamfered ends
         if (y == -2 && u >= FRONT && u <= BACK && b + out <= HALF) {
-            if (u >= -8 && u <= -3 && b <= 3) return u == -8 || u == -3 || b == 3 ? JupiterArt.ACCENT : JupiterArt.DECK; // landing pad
-            return b + out == HALF || u == FRONT || u == BACK ? JupiterArt.FRAME : JupiterArt.DECK;
+            if (b + out == HALF || u == FRONT || u == BACK) return JupiterArt.FRAME;
+            if (u >= -7 && u <= -3 && b <= 3) return u == -7 || u == -3 || b == 3 ? JupiterArt.ACCENT : JupiterArt.DECK; // landing pad
+            return JupiterArt.DECK;
         }
         // railing on the rim, open towards the pad
         if (y == -1 && u > -2 && u <= BACK && b + out == HALF) return JupiterArt.BARS;
@@ -57,7 +58,7 @@ public final class ObservatoryLayout implements Plan {
     static JupiterArt dome(int u, int y, int w) {
         if (y < -1) return JupiterArt.NONE;
         double du = u - DOME_U, dy = y + 2, d = Math.sqrt(du * du + dy * dy + w * w);
-        if (JupiterArt.segment(u, y + 0.5, w, TUBE_FOOT, TUBE_HEAD) <= 0.6) return u >= 20 && y >= 3 ? JupiterArt.LENS : JupiterArt.TUBE;
+        if (JupiterArt.segment(u, y + 0.5, w, TUBE_FOOT, TUBE_HEAD) <= 0.75) return u >= 21 && y >= 5 ? JupiterArt.LENS : JupiterArt.TUBE;
         if (u == DOME_U && w == 0 && y <= 0) return JupiterArt.POST; // the telescope's pier
         if (d > DOME_R) return JupiterArt.NONE;
         if (d <= DOME_R - 1) return JupiterArt.AIR;

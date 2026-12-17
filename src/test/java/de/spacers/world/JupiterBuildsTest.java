@@ -55,7 +55,7 @@ class JupiterBuildsTest {
             assertEquals(1, n.getOrDefault(JupiterArt.LIGHT, 0), "light " + seed);
             assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 20, "hull " + n);
             assertTrue(n.getOrDefault(JupiterArt.CHUTE_WHITE, 0) + n.getOrDefault(JupiterArt.CHUTE_ORANGE, 0) >= 80, "canopy " + n);
-            assertTrue(n.getOrDefault(JupiterArt.CHAIN, 0) >= 30, "lines " + n);
+            assertTrue(n.getOrDefault(JupiterArt.CHAIN, 0) >= 18, "lines " + n);
             // the chest lies open to the air inside, so it can be reached through the torn side
             int[] c = p.chest;
             boolean open = false;
@@ -98,7 +98,7 @@ class JupiterBuildsTest {
             assertTrue(n.getOrDefault(JupiterArt.SOLAR, 0) >= 40, "solar " + n);
             sealed(p, ObservatoryLayout.REACH, ObservatoryLayout.DOWN, ObservatoryLayout.UP, 0, 10, "module");
             // the telescope pokes out of the dome through the slit
-            assertEquals(JupiterArt.LENS, p.block(20, 3, 0));
+            assertEquals(JupiterArt.LENS, p.block(21, 6, 0));
             // the deck carries the airlock porch and leads round the module to the dome door
             for (int u = -1; u <= 13; u++) assertTrue(p.block(u, -2, 5) == JupiterArt.DECK && p.block(u, -1, 5) == JupiterArt.NONE, "walkway " + u);
         }

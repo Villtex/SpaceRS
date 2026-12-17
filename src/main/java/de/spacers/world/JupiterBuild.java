@@ -12,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.power.BatteryBlock;
+import de.spacers.power.BatteryBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -171,6 +172,8 @@ public final class JupiterBuild extends Structure {
                         }
                         level.setBlock(at, this.state(a, u, dy, w), Block.UPDATE_CLIENTS);
                         if (a == JupiterArt.COLLECTOR) level.scheduleTick(at, Content.LIGHTNING_COLLECTOR.get(), 20);
+                        // the station's batteries were left half to fully charged: the loot
+                        if (level.getBlockEntity(at) instanceof BatteryBlockEntity b) b.charge(100_000 + (int) Math.floorMod(Mth.getSeed(at), 100_001L));
                     }
                 }
             }
@@ -206,7 +209,7 @@ public final class JupiterBuild extends Structure {
                 case LANTERN -> Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
                 // probe
                 case TITANIUM -> Content.TITANIUM_HULL.get().defaultBlockState();
-                case BAND -> Blocks.CUT_COPPER.waxed().weathered().defaultBlockState();
+                case BAND -> Blocks.CUT_COPPER.waxed().exposed().defaultBlockState();
                 case SHIELD -> Content.HEAT_SHIELD.get().defaultBlockState();
                 case MELT -> Blocks.MAGMA_BLOCK.defaultBlockState();
                 case SCORCH -> Blocks.BLACKSTONE.defaultBlockState();
@@ -226,7 +229,6 @@ public final class JupiterBuild extends Structure {
                 case BATTERY_NEG -> Content.BATTERY.get().defaultBlockState().setValue(BatteryBlock.FACING, this.side.getOpposite());
                 // decks, dome, telescope
                 case DECK -> Blocks.POLISHED_ANDESITE.defaultBlockState();
-                case RIM -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
                 case DOME -> Blocks.CONCRETE.white().defaultBlockState();
                 case TUBE -> Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState();
                 case LENS -> Blocks.STAINED_GLASS.lightBlue().defaultBlockState();

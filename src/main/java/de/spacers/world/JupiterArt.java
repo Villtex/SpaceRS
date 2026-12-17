@@ -15,7 +15,7 @@ public enum JupiterArt {
     // lightning station: copper conductor, lightning rods up and down, glass insulators, the collector, batteries facing +w / -w
     CONDUCTOR, CROWN, ROD_UP, ROD_DOWN, INSULATOR, COLLECTOR, BATTERY_POS, BATTERY_NEG,
     // decks, the observatory dome and telescope; the one chest of each build
-    DECK, RIM, DOME, TUBE, LENS, CHEST;
+    DECK, DOME, TUBE, LENS, CHEST;
 
     /** A build in its own frame: u forward, y up from its anchor, w to the side. */
     public interface Plan {

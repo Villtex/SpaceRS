@@ -8,7 +8,7 @@ import de.spacers.world.JupiterArt.Plan;
  * Plan of the sunken probe just above Jupiter's pressure floor (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure. A
  * Galileo-like descent module still hanging under its parachute: a titanium frustum with a copper band, the heat-shield
  * underside half melted and dripping, a torn hole in one side with the chest inside, a mast with the one light, the
- * canopy of white and orange gores on eight lines. The probe has its own frame (a along its axis, b, c across, origin =
+ * canopy of white and orange gores on six lines. The probe has its own frame (a along its axis, b, c across, origin =
  * centre of the underside); {@link #block} undoes yaw and tilt cell by cell, so any lean has no holes. Plan
  * coordinates are world offsets from the anchor (the piece does not turn this build).
  */
@@ -18,7 +18,7 @@ public final class JupiterProbeLayout implements Plan {
     static final double R_BOTTOM = 2.6, R_TOP = 1.7, BODY = 4, WALL = 1.0, CAP = 0.9, MAST_TOP = 8;
     /** Canopy: part of a sphere around the axis point CHUTE_C, from the vent out to OPEN (polar angles). */
     static final double CHUTE_C = 8, CHUTE_R = 6.5, OPEN = Math.toRadians(62), VENT = Math.toRadians(11);
-    static final int GORES = 12, LINES = 8;
+    static final int GORES = 12, LINES = 6;
 
     public final long seed;
     public final int tiltDeg;
@@ -77,7 +77,7 @@ public final class JupiterProbeLayout implements Plan {
         JupiterArt chute = this.chute(dx, dy, dz, b, a, c);
         if (chute != JupiterArt.NONE) return chute;
         for (int k = 0; k < LINES; k++) {
-            if (JupiterArt.segment(b, a, c, this.lineFoot[k], this.lineTop[k]) <= 0.5) return JupiterArt.CHAIN;
+            if (JupiterArt.segment(b, a, c, this.lineFoot[k], this.lineTop[k]) <= 0.45) return JupiterArt.CHAIN;
         }
         // melt dripping from the underside, in columns
         if (a < 0 && radial < 2.2 && JupiterArt.hash(this.seed, dx, 0, dz, 3) < 0.3 && dy >= this.world(b, 0, c)[1] - 1 - 3 * JupiterArt.hash(this.seed, dx, 0, dz, 4)) {

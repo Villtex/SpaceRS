@@ -37,6 +37,13 @@ public class BatteryBlockEntity extends BlockEntity {
         }
     };
 
+    /** Adds up to {@code fe} past the transfer rate (lightning collector, generated stations); returns what went in. */
+    public int charge(int fe) {
+        int in = (int) Math.min(fe, CAPACITY - energy.getAmountAsLong());
+        energy.set((int) energy.getAmountAsLong() + in);
+        return in;
+    }
+
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(Content.BATTERY_BE.get(), pos, state);
     }

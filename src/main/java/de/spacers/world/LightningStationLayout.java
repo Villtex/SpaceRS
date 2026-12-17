@@ -6,7 +6,7 @@ import de.spacers.world.JupiterArt.Plan;
 
 /**
  * Plan of the lightning station in Jupiter's water clouds (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure. A
- * spindle hanging in the cloud: an airtight octagonal house with rows of batteries in the middle, a lattice mast above
+ * spindle hanging in the cloud: an airtight octagonal titanium house with rows of batteries in the middle, a lattice mast above
  * and below with a copper conductor in its core, glass insulators by the house, a crown of lightning rods at each end
  * and the collector on the top crown that draws the strikes ({@code power/LightningCollectorBlock}). Guy chains run from
  * the house's edges to both masts; a landing porch with a yellow rim lies before the door. Frame: u towards the door,
@@ -49,7 +49,7 @@ public final class LightningStationLayout implements Plan {
         int a = Math.abs(u), b = Math.abs(w);
         JupiterArt h = this.house(u, y, w, a, b);
         if (h != JupiterArt.NONE) return h;
-        if (u > R && u <= PORCH && b <= 3 && y == -1) return u == PORCH || b == 3 ? JupiterArt.ACCENT : JupiterArt.DECK;
+        if (u > R && u <= PORCH && b <= 3 && y == -1) return u == PORCH || b == 3 ? JupiterArt.FRAME : JupiterArt.DECK;
         // the conductor down the core, the collector and a rod on top, a rod pointing down at the bottom
         if (a == 0 && b == 0) {
             if (y == this.top + 1) return JupiterArt.COLLECTOR;
@@ -70,6 +70,7 @@ public final class LightningStationLayout implements Plan {
         // lattice: four posts, a slab ring every five blocks; glass insulators flaring out by the house
         boolean mast = y > ROOF && y < this.top - 2 || y < -1 && y > this.bottom + 2;
         if (mast && a == 1 && b == 1) return JupiterArt.POST;
+        if (y == ROOF + 1 && a <= 2 && b <= 2) return JupiterArt.SLAB; // a low cap on the roof round the mast foot
         if (mast && a <= 1 && b <= 1 && Math.floorMod(y, 5) == 0) return JupiterArt.SLAB;
         if ((y == ROOF + 2 || y == -4) && (a == 0 || b == 0) && a + b <= 2) return JupiterArt.INSULATOR;
         for (int k = 0; k < 8; k++) {
@@ -96,6 +97,6 @@ public final class LightningStationLayout implements Plan {
         boolean corner = a + b == CUT && (a == R || b == R);
         if (corner || y == 0 || y == ROOF) return JupiterArt.FRAME;
         if (y == 2 && (a == R || b == R)) return JupiterArt.GLASS;
-        return JupiterArt.HULL;
+        return JupiterArt.TITANIUM; // pale walls in the dark frame
     }
 }

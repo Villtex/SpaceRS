@@ -331,3 +331,4 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
   in der Kiste neben dem Schöpfer an.
 - Ein Schiff, das an einem ungeladenen Chunk stehen bleibt (nur ohne Spieler), behält seine Drift und schöpft weiter.
 - Eine Kiste oben auf dem Schiff kann der Hagel zerschlagen (Holz): Behälter unter Deck setzen.
+- Bauwerke (13y1): In den Wasserwolken sieht man nur ≈ 10–20 Blöcke weit; die Sonde zeigt sich zuerst als Lampe und Schirm. Formen im Testclient prüfen: Nebel vorübergehend abschalten (nicht committen), danach Bilder mit Nebel. Blitzkraftwerk am Server: 8 Blitze in 31 s, je 20.000 FE.
