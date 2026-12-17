@@ -105,6 +105,10 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
 - `data merge entity … {Health:…}` ist ein Laden: Es ruft `readAdditionalSaveData`. Was dort synchronisierte Daten
   setzt, umgeht die Logik des Tick (z. B. Boss-Phase ohne `enterPhase`). Beim Laden auf den Ausgangswert setzen und den
   Tick den Wechsel machen lassen. Bosse prüfen: Leben setzen → Phase wechselt; `damage @e[…] N minecraft:player_attack by Dev`.
+- **Schiff per RCON fliegen** (z. B. Gasschöpfer, Teil 13v): bauen unter der Bauhöhe (Jupiter: über y 320 „out of this
+  world“), `spacers ship assemble`, dann `hold`, `move <id> x y z`, `drift <id> 0.5 0 0`. Ohne Spieler bleibt das Schiff am
+  ersten nicht geladenen Chunk stehen (behält aber die Drift): vorher die Strecke laden (`forceload add 0 0 400 15`).
+  Blöcke des Schiffs liegen in der Werft: Anker aus `ship list`, Nachbarn relativ dazu (`data get block <werft-pos>`).
 - Blockzustand per RCON: `execute in <dim> if block x y z <id>[prop=wert]` → „Test passed/failed“.
 
 - Vor `runServer` mit `pgrep -af "net.neoforged"` prüfen, ob noch ein Server (z. B. eines abgebrochenen Agents) läuft;

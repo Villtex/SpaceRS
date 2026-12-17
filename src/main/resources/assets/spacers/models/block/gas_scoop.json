@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "spacers:block/gas_scoop_side",
+    "top": "spacers:block/gas_scoop_intake",
+    "bottom": "spacers:block/gas_scoop_intake"
+  }
+}

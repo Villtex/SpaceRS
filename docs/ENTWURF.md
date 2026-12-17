@@ -890,3 +890,11 @@ gebaut wird; korrigierbar.
   (0,21 statt „ein Viertel“ im Steckbrief). Der Wind schiebt nur Schiffe (sonst ist dort nichts, was nicht ohnehin
   fällt). Hagel bricht nur Blöcke mit Explosionsresistenz unter 6 (Holz, Glas; Stein und Eisen schützen), ein Blitz
   den getroffenen Oberblock jeder Art. Ein ganz zerdrücktes Schiff wird entfernt. Ammoniak aus Hagel kommt mit 13v.
+- **Jupiter 13v Gasschöpfer (17.12.2026):** einfacher Schiffsblock ohne Block-Entity; das Schiff zählt seine Schöpfer
+  wie Tanks (`ShipPhysics.Body.scoops`), `ship/GasScoop` prüft auf Jupiter alle 20 Ticks. Wasserstoff je Schöpfer
+  = 5 mB je geflogenem Block × Luftdichte (`JupiterAir.scooped`), erst ab 0,1 Blöcke/Tick; „fliegen“ heißt Geschwindigkeit
+  gegen die Welt (wie der Luftwiderstand im Spiel), Treiben im Wind zählt mit. Er füllt nur Tanks mit Wasserstoff oder
+  leere. Helium-3 und Ammoniak legt er in einen Behälter direkt daneben (Kiste, Fass, Trichter; ohne Behälter gehen sie
+  verloren), statt eines eigenen Inventars mit Menü: Helium-3 je Prüfung 1/15 in den Wasserwolken, sonst 1/150;
+  Ammoniakeis 1/10 in den Ammoniakwolken und im Hagel der Wasserwolken. Ammoniakeis ist ein Vanilla-`BoneMealItem`
+  (düngt wie Knochenmehl, ohne Spender-Verhalten). Rezept: Titantank, 2 Trichter, 6 Titan; freigeschaltet mit Titan.

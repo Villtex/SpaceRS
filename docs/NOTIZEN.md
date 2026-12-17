@@ -325,3 +325,9 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
   in den Wolken (`JupiterAir.clouds`), der Nebel deckt den Himmel ganz ab (`skyEnd` 0).
 - Blitze sind echte Vanilla-Blitze an der Weltlage des Schiffs: Lichtblitz, Donner, Schaden an Mitfahrern im Umkreis;
   Feuer entsteht nicht (dort ist kein Block).
+- Gasschöpfer (Teil 13v), gemessen mit einem Schöpfer, gehaltenes Schiff, 0,5 Blöcke/Tick über 300 Blöcke: Dunst
+  (y 850) +136 mB, Ammoniakwolken (y 650) +340, braune Wolken (y 400) +1.156, Wasserwolken (y 150) +3.955 Wasserstoff;
+  in den Wasserwolken also ≈ 6,6 mB/Tick, ein Titantriebwerk verbraucht unter Volllast 4. Helium-3 und Ammoniak kamen
+  in der Kiste neben dem Schöpfer an.
+- Ein Schiff, das an einem ungeladenen Chunk stehen bleibt (nur ohne Spieler), behält seine Drift und schöpft weiter.
+- Eine Kiste oben auf dem Schiff kann der Hagel zerschlagen (Holz): Behälter unter Deck setzen.

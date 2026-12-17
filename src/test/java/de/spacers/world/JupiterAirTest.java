@@ -37,4 +37,12 @@ class JupiterAirTest {
         assertEquals(0, JupiterAir.wind(0, 1000), 1e-9);
         assertEquals(0.4, Math.abs(JupiterAir.wind(36_000, 400)), 0.05); // near the pole
     }
+
+    @Test
+    void scoopTakesMoreDeeperAndFaster() {
+        assertEquals(0, JupiterAir.scooped(3, 0.05)); // hovering: nothing
+        assertEquals(2.5, JupiterAir.scooped(1, 0.5), 1e-9); // 5 mB a block
+        assertTrue(JupiterAir.scooped(3, 0.5) > JupiterAir.scooped(0.16, 0.5));
+        assertTrue(JupiterAir.scooped(1, 1) > JupiterAir.scooped(1, 0.5));
+    }
 }

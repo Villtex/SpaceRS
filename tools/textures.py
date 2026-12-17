@@ -4096,6 +4096,42 @@ def titanium_blocks():
     item.save("item/pressure_door")
 
 
+def gas_scoop():
+    """Teil 13v: gas scoop, titanium block with a round intake (top and bottom) and louvred sides; ammonia ice item."""
+    side = Tex().panel(rivets=False)
+    for x0 in (4, 10, 16, 22):  # four intake louvres, dark slot with a lit lip
+        side.rect(x0, 4, x0 + 5, 25, DEEP).rect(x0, 4, x0 + 5, 4, EDGE).rect(x0, 25, x0 + 5, 25, HI)
+        for y in range(7, 25, 3):
+            side.rect(x0 + 1, y, x0 + 4, y, RECESS).rect(x0 + 1, y + 1, x0 + 4, y + 1, EDGE)
+    side.rect(4, 27, S - 5, 28, BLUE).rect(4, 27, S - 5, 27, "b9e8ff")  # hydrogen line
+    side.im = _titanium(side.im)
+    side.save("block/gas_scoop_side")
+    top = Tex().panel(rivets=True)
+    c = (S - 1) / 2
+    for y in range(S):
+        for x in range(S):
+            d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5
+            if d < 3:
+                top.px(x, y, EDGE)       # hub
+            elif d < 11:
+                top.px(x, y, RECESS if int(d) % 3 else DEEP)  # throat, rings going in
+            elif d < 12.5:
+                top.px(x, y, HI if y < c else EDGE)  # rim
+            elif d < 13.5:
+                top.px(x, y, FACE2)
+    for i in range(3, 11):  # grille cross in the throat
+        for x, y in ((c + i, c), (c - i, c), (c, c + i), (c, c - i)):
+            top.px(int(x), int(y), EDGE)
+    top.im = _titanium(top.im)
+    top.save("block/gas_scoop_intake")
+    a = Tex(fill=None)  # ammonia ice: pale cyan crystal clump
+    for x0, y0, x1, y1 in ((9, 12, 15, 26), (15, 7, 21, 26), (20, 14, 25, 26), (6, 19, 10, 26)):
+        a.rect(x0, y0, x1, y1, "c9eef2").rect(x0, y0, x0, y1, "f2fdff").rect(x1, y0, x1, y1, "8fc6cf").rect(x0, y1, x1, y1, "6fa5ae")
+        a.rect(x0 + 1, y0 - 2, x1 - 1, y0 - 1, "e3f8fb")
+    a.px(17, 11, "ffffff").px(11, 16, "ffffff").px(22, 18, "ffffff")
+    a.save("item/ammonia")
+
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -4128,3 +4164,4 @@ if __name__ == "__main__":
     gantry()
     ship_blocks()
     titanium_blocks()
+    gas_scoop()

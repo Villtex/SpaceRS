@@ -11,6 +11,10 @@ public final class JupiterAir {
     static final double BAND = 3000;
     /** z from the equator to a pole (a quarter of the 150,000-block circumference). */
     static final double POLE = 37_500;
+    /** Gas scoop (Teil 13v): hydrogen per scoop, mB per block flown through air as thick as Earth's at sea level. */
+    static final double SCOOP = 5;
+    /** Slower than this, blocks per tick, a gas scoop catches nothing: hovering is not flying through. */
+    public static final double SCOOP_SPEED = 0.1;
 
     public enum Layer { HAZE, AMMONIA, BROWN, WATER, FLOOR }
 
@@ -46,6 +50,11 @@ public final class JupiterAir {
         double lat = 1 - 0.6 * Math.min(1, Math.abs(z) / POLE);
         double height = y > HAZE ? 0.2 * Math.max(0, 1000 - y) / (1000 - HAZE) : 1;
         return band(z) * lat * height;
+    }
+
+    /** Hydrogen one gas scoop takes in a tick, mB, at air {@code thickness} (body air density × thickness) and {@code speed} blocks per tick. */
+    public static double scooped(double thickness, double speed) {
+        return speed < SCOOP_SPEED ? 0 : SCOOP * thickness * speed;
     }
 
     /** 1 in the middle of an eastward band, −1 in a westward one, 0 where they meet. */

@@ -32,6 +32,7 @@
     "recipes": [
       "spacers:titanium_engine",
       "spacers:titanium_fuel_tank",
+      "spacers:gas_scoop",
       "spacers:oxygen_tank",
       "spacers:heat_shield"
     ]

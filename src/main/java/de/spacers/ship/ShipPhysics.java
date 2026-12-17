@@ -85,10 +85,10 @@ public final class ShipPhysics {
     /**
      * Mass properties and the collision boxes (ship-local, from the anchor block centre) of the outer blocks; engines,
      * fuel tanks (shipyard positions), the number of cockpits (each a reaction wheel), the forward of the first one and
-     * the navigation computers.
+     * the navigation computers, jump drives and gas scoops.
      */
     record Body(RigidBody rigid, List<AABB> boxes, List<Engine> engines, List<BlockPos> tanks, int cockpits, @Nullable Direction facing,
-            List<BlockPos> navs, List<BlockPos> drives) {
+            List<BlockPos> navs, List<BlockPos> drives, List<BlockPos> scoops) {
         /** Full thrust of the engines pushing along each ship-local direction, N. */
         double[] thrust() {
             double[] cap = new double[6];
@@ -142,6 +142,7 @@ public final class ShipPhysics {
                 Map.entry(Content.COCKPIT.get(), 800.0),
                 Map.entry(Content.NAV_COMPUTER.get(), 300.0),
                 Map.entry(Content.JUMP_DRIVE.get(), 3000.0),
+                Map.entry(Content.GAS_SCOOP.get(), 1200.0),
                 Map.entry(Content.CABLE.get(), 50.0),
                 Map.entry(Content.TITANIUM_BLOCK.get(), 4500.0),
                 Map.entry(Content.TITANIUM_HULL.get(), 2000.0),
@@ -153,7 +154,7 @@ public final class ShipPhysics {
         RigidBody rigid = new RigidBody();
         List<AABB> boxes = new ArrayList<>();
         List<Engine> engines = new ArrayList<>();
-        List<BlockPos> tanks = new ArrayList<>(), navs = new ArrayList<>(), drives = new ArrayList<>();
+        List<BlockPos> tanks = new ArrayList<>(), navs = new ArrayList<>(), drives = new ArrayList<>(), scoops = new ArrayList<>();
         int cockpits = 0;
         Direction facing = null;
         BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
@@ -168,11 +169,12 @@ public final class ShipPhysics {
             else if (state.getBlock() instanceof CockpitBlock && cockpits++ == 0) facing = state.getValue(CockpitBlock.FACING);
             else if (state.getBlock() instanceof NavComputerBlock) navs.add(p.immutable());
             else if (state.getBlock() instanceof JumpDriveBlock) drives.add(p.immutable());
+            else if (state.is(Content.GAS_SCOOP.get())) scoops.add(p.immutable());
             VoxelShape shape = state.getCollisionShape(level, p);
             if (shape.isEmpty() || !exposed(level, p, n)) continue;
             for (AABB box : shape.toAabbs()) boxes.add(box.move(l.x - 0.5, l.y - 0.5, l.z - 0.5));
         }
-        return new Body(rigid, boxes, engines, tanks, cockpits, facing, navs, drives);
+        return new Body(rigid, boxes, engines, tanks, cockpits, facing, navs, drives, scoops);
     }
 
     /** Terrain can only reach a block with a neighbour that does not fill its whole block. */
@@ -227,6 +229,20 @@ public final class ShipPhysics {
             tx.commit();
         }
         return got;
+    }
+
+    /** Puts up to {@code amount} mB of {@code fluid} into the tanks (not into one holding another fuel); returns what went in. */
+    static int fill(ServerLevel level, Body body, int amount, Fluid fluid) {
+        int put = 0;
+        try (Transaction tx = Transaction.openRoot()) {
+            FluidResource f = FluidResource.of(fluid);
+            for (BlockPos p : body.tanks()) {
+                if (put >= amount) break;
+                if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) put += t.tank.insert(0, f, amount - put, tx);
+            }
+            tx.commit();
+        }
+        return put;
     }
 
     /**

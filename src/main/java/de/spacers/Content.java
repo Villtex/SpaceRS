@@ -186,6 +186,8 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY));
     public static final DeferredBlock<Block> TITANIUM_HULL = BLOCKS.registerSimpleBlock("titanium_hull",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY));
+    /** Ship block: on Jupiter it fills the ship's tanks with hydrogen while flying (ship/GasScoop, Teil 13v). */
+    public static final DeferredBlock<Block> GAS_SCOOP = BLOCKS.registerSimpleBlock("gas_scoop", () -> metal());
     /** Opens by hand like a wooden door; the only door that keeps air in when closed (OxygenGeneratorBlockEntity.seals). */
     private static final BlockSetType TITANIUM = BlockSetType.register(new BlockSetType("spacers_titanium", true, false, false,
             BlockSetType.PressurePlateSensitivity.MOBS, SoundType.METAL, SoundEvents.IRON_DOOR_CLOSE, SoundEvents.IRON_DOOR_OPEN,
@@ -369,6 +371,8 @@ public final class Content {
     public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
+    /** Ammonia ice from Jupiter's clouds (gas scoop); fertilizes like bone meal. */
+    public static final DeferredItem<net.minecraft.world.item.BoneMealItem> AMMONIA = ITEMS.registerItem("ammonia", net.minecraft.world.item.BoneMealItem::new);
 
     // life support (docs/superpowers/plans/2026-12-04-teil11a-sauerstoff.md)
     /** Oxygen in a space suit, seconds. */
@@ -515,6 +519,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TITANIUM_FUEL_TANK);
         ITEMS.registerSimpleBlockItem(TITANIUM_BLOCK);
         ITEMS.registerSimpleBlockItem(TITANIUM_HULL);
+        ITEMS.registerSimpleBlockItem(GAS_SCOOP);
         ITEMS.registerItem("pressure_door", p -> new net.minecraft.world.item.DoubleHighBlockItem(PRESSURE_DOOR.get(), p), p -> p.useBlockDescriptionPrefix());
         ITEMS.registerSimpleBlockItem(CARBON_ENGINE);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
