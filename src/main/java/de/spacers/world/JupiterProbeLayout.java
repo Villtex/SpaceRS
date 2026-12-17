@@ -42,8 +42,8 @@ public final class JupiterProbeLayout implements Plan {
         double rim = CHUTE_R * Math.sin(OPEN), rimA = CHUTE_C + CHUTE_R * Math.cos(OPEN);
         for (int k = 0; k < LINES; k++) {
             double az = (k + 0.5) * 2 * Math.PI / LINES;
-            this.lineTop[k] = new double[] { rim * Math.cos(az), rimA, rim * Math.sin(az) };
-            this.lineFoot[k] = new double[] { 1.1 * Math.cos(az), BODY + CAP, 1.1 * Math.sin(az) };
+            this.lineTop[k] = this.world(rim * Math.cos(az), rimA, rim * Math.sin(az));
+            this.lineFoot[k] = this.world(1.1 * Math.cos(az), BODY + CAP, 1.1 * Math.sin(az));
         }
         this.chest = cell(this.world(0, 0.5, 0));
         this.light = cell(this.world(0, MAST_TOP + 0.5, 0));
@@ -77,7 +77,7 @@ public final class JupiterProbeLayout implements Plan {
         JupiterArt chute = this.chute(dx, dy, dz, b, a, c);
         if (chute != JupiterArt.NONE) return chute;
         for (int k = 0; k < LINES; k++) {
-            if (JupiterArt.segment(b, a, c, this.lineFoot[k], this.lineTop[k]) <= 0.45) return JupiterArt.CHAIN;
+            if (JupiterArt.crosses(dx, dy, dz, this.lineFoot[k], this.lineTop[k])) return JupiterArt.BARS;
         }
         // melt dripping from the underside, in columns
         if (a < 0 && radial < 2.2 && JupiterArt.hash(this.seed, dx, 0, dz, 3) < 0.3 && dy >= this.world(b, 0, c)[1] - 1 - 3 * JupiterArt.hash(this.seed, dx, 0, dz, 4)) {

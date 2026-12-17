@@ -139,7 +139,7 @@ public final class JupiterBuild extends Structure {
             this.y = y;
             this.z = z;
             this.seed = seed;
-            boolean turns = kind != Kind.PROBE && kind != Kind.WRECK;
+            boolean turns = kind != Kind.PROBE;
             this.fwd = turns ? Direction.from2DDataValue((int) (seed >>> 3) & 3) : Direction.EAST;
             this.side = turns && (seed >>> 5 & 1) == 0 ? this.fwd.getCounterClockWise() : this.fwd.getClockWise();
             this.plan = kind.plan.apply(seed);

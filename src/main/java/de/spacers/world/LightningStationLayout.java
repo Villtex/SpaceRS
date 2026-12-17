@@ -8,7 +8,7 @@ import de.spacers.world.JupiterArt.Plan;
  * Plan of the lightning station in Jupiter's water clouds (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure. A
  * spindle hanging in the cloud: an airtight octagonal titanium house with rows of batteries in the middle, a lattice mast above
  * and below with a copper conductor in its core, glass insulators by the house, a crown of lightning rods at each end
- * and the collector on the top crown that draws the strikes ({@code power/LightningCollectorBlock}). Guy chains run from
+ * and the collector on the top crown that draws the strikes ({@code power/LightningCollectorBlock}). Guy lines (bars) run from
  * the house's edges to both masts; a landing porch with a yellow rim lies before the door. Frame: u towards the door,
  * y up from the house floor's top (floor shell at -1), w across.
  */
@@ -74,7 +74,7 @@ public final class LightningStationLayout implements Plan {
         if (mast && a <= 1 && b <= 1 && Math.floorMod(y, 5) == 0) return JupiterArt.SLAB;
         if ((y == ROOF + 2 || y == -4) && (a == 0 || b == 0) && a + b <= 2) return JupiterArt.INSULATOR;
         for (int k = 0; k < 8; k++) {
-            if (k != this.snapped && JupiterArt.segment(u, y + 0.5, w, this.guyFoot[k], this.guyHead[k]) <= 0.5) return JupiterArt.CHAIN;
+            if (k != this.snapped && JupiterArt.crosses(u, y, w, this.guyFoot[k], this.guyHead[k])) return JupiterArt.BARS;
         }
         return JupiterArt.NONE;
     }

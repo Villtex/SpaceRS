@@ -48,7 +48,7 @@ public final class ObservatoryLayout implements Plan {
         // keel: four struts from under the deck to a point, an antenna hanging from it
         if (y < -2) {
             if (u == (int) KEEL[0] && w == 0 && y >= KEEL[1] - 2 && y < KEEL[1]) return JupiterArt.ROD_DOWN;
-            for (double[] f : KEEL_FEET) if (JupiterArt.segment(u, y + 0.5, w, f, KEEL) <= 0.55) return JupiterArt.POST;
+            for (double[] f : KEEL_FEET) if (JupiterArt.crosses(u, y, w, f, KEEL)) return JupiterArt.FRAME; // face to face, so the struts join up
             if (y == -3 && (u == -4 || u == 18) && b <= 4) return JupiterArt.SLAB; // cross beams under the deck ends
         }
         return JupiterArt.NONE;

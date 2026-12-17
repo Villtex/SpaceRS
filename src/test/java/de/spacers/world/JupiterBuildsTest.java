@@ -55,7 +55,7 @@ class JupiterBuildsTest {
             assertEquals(1, n.getOrDefault(JupiterArt.LIGHT, 0), "light " + seed);
             assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 20, "hull " + n);
             assertTrue(n.getOrDefault(JupiterArt.CHUTE_WHITE, 0) + n.getOrDefault(JupiterArt.CHUTE_ORANGE, 0) >= 80, "canopy " + n);
-            assertTrue(n.getOrDefault(JupiterArt.CHAIN, 0) >= 18, "lines " + n);
+            assertTrue(n.getOrDefault(JupiterArt.BARS, 0) >= 30, "lines " + n);
             // the chest lies open to the air inside, so it can be reached through the torn side
             int[] c = p.chest;
             boolean open = false;
@@ -79,7 +79,7 @@ class JupiterBuildsTest {
             assertEquals(JupiterArt.COLLECTOR, p.block(0, p.collector(), 0));
             assertEquals(12, n.getOrDefault(JupiterArt.BATTERY_POS, 0) + n.getOrDefault(JupiterArt.BATTERY_NEG, 0), "batteries");
             assertEquals(2, n.getOrDefault(JupiterArt.DOOR_LOWER, 0) + n.getOrDefault(JupiterArt.DOOR_UPPER, 0), "door");
-            assertTrue(n.getOrDefault(JupiterArt.ROD_UP, 0) >= 9 && n.getOrDefault(JupiterArt.CHAIN, 0) >= 80, "crown and guys " + n);
+            assertTrue(n.getOrDefault(JupiterArt.ROD_UP, 0) >= 9 && n.getOrDefault(JupiterArt.BARS, 0) >= 80, "crown and guys " + n);
             // the collector must sit in the water clouds (y 80..250) whatever height the station gets (house floor 160..214)
             assertTrue(214 + p.collector() < 250 && 160 + p.bottom > 80, "collector out of the water clouds");
             sealed(p, LightningStationLayout.REACH, LightningStationLayout.DOWN, LightningStationLayout.UP, -LightningStationLayout.REACH, LightningStationLayout.REACH, "house");
@@ -135,28 +135,63 @@ class JupiterBuildsTest {
 
     @Test
     void tankerWreck() {
-        Set<Integer> yaws = new HashSet<>();
-        int bowUp = 0;
+        Set<Integer> burst = new HashSet<>();
+        int bowUp = 0, lost = 0;
         for (long seed = 0; seed < 300; seed++) {
             TankerWreckLayout p = new TankerWreckLayout(seed * 7919 + 5);
             Map<JupiterArt, Integer> n = scan(p, TankerWreckLayout.REACH, TankerWreckLayout.DOWN, TankerWreckLayout.UP, seed);
             assertEquals(2, n.getOrDefault(JupiterArt.CHEST, 0), "chests " + seed);
             assertEquals(1, n.getOrDefault(JupiterArt.LIGHT, 0), "light " + seed);
-            assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 200 && n.getOrDefault(JupiterArt.BAND, 0) >= 40 && n.getOrDefault(JupiterArt.HULL, 0) >= 150, "tanks, bridge and engine block " + n);
+            assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 200 && n.getOrDefault(JupiterArt.BAND, 0) >= 40 && n.getOrDefault(JupiterArt.HULL, 0) >= 150,
+                    "tanks, bridge and engine block " + n);
             for (int[] c : new int[][] { p.captain, p.cargo }) {
                 boolean open = false;
                 for (int[] d : SIDES) open |= p.block(c[0] + d[0], c[1] + d[1], c[2] + d[2]) == JupiterArt.AIR;
                 assertTrue(open, "chest walled in " + seed);
             }
-            double[] back = p.local(p.world(3, -1, 2)[0], p.world(3, -1, 2)[1], p.world(3, -1, 2)[2]);
+            double[] w = p.world(3, -1, 2), back = p.local(w[0], w[1], w[2]);
             assertEquals(3, back[0], 1e-9);
             assertEquals(-1, back[1], 1e-9);
             assertEquals(2, back[2], 1e-9);
-            yaws.add(p.yawDeg / 45);
+            burst.add(p.burst);
             if (p.pitchDeg > 0) bowUp++;
+            if (p.lost >= 0) lost++;
+            assertTrue(p.lost != p.burst, "the burst tank is not the lost one");
         }
-        assertEquals(8, yaws.size(), "yaw in all directions");
+        assertEquals(3, burst.size(), "burst tank varies");
         assertTrue(bowUp > 100 && bowUp < 200, "bow up and down " + bowUp);
+        assertTrue(lost > 100 && lost < 200, "a tank torn away in about half " + lost);
+    }
+
+    /** Chains only join straight up and down: every chain has a block above and below it. */
+    @Test
+    void chainsHangStraight() {
+        JupiterArt.Plan[] plans = { new RefineryLayout(5), new JupiterProbeLayout(5), new LightningStationLayout(5), new ObservatoryLayout(5) };
+        for (JupiterArt.Plan p : plans) {
+            for (int u = -40; u <= 40; u++) {
+                for (int w = -40; w <= 40; w++) {
+                    for (int y = -40; y <= 70; y++) {
+                        if (p.block(u, y, w) != JupiterArt.CHAIN) continue;
+                        assertTrue(p.block(u, y + 1, w) != JupiterArt.NONE && p.block(u, y - 1, w) != JupiterArt.NONE, "loose chain " + p + " " + u + "," + y + "," + w);
+                    }
+                }
+            }
+        }
+    }
+
+    /** A line drawn with crosses() steps face to face, so bars and blocks along it join up. */
+    @Test
+    void linesJoinUp() {
+        double[] a = { -3.2, 0.4, 1.7 }, b = { 6.6, 11.3, -4.1 };
+        Set<String> cells = new HashSet<>();
+        for (int u = -10; u <= 10; u++) for (int y = -2; y <= 13; y++) for (int w = -10; w <= 10; w++) if (JupiterArt.crosses(u, y, w, a, b)) cells.add(u + "," + y + "," + w);
+        assertTrue(cells.contains("-3,0,2") && cells.contains("7,11,-4"), "ends " + cells);
+        for (String s : cells) {
+            String[] q = s.split(",");
+            int u = Integer.parseInt(q[0]), y = Integer.parseInt(q[1]), w = Integer.parseInt(q[2]), faces = 0;
+            for (int[] d : SIDES) if (cells.contains((u + d[0]) + "," + (y + d[1]) + "," + (w + d[2]))) faces++;
+            assertTrue(faces >= 1, "cell without a face neighbour " + s);
+        }
     }
 
     @Test

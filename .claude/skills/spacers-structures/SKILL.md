@@ -225,3 +225,14 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Bauwerk wieder in Gang setzen ohne Block-Entity: Zustand als `IntegerProperty` (Stufen), geplanter Tick je Sekunde,
   Zufallschance je Tick zum Herunterzählen; Nachbarblöcke (Lagerfeuer `LIT`) beim Wechsel mitschalten. Geplante Ticks
   laufen nur mit Spieler in der Nähe: im Testclient prüfen.
+
+## Ketten, Leinen, Streben (Nutzer, 17.12.2026: „Ketten nicht verbunden“)
+
+- **Ketten nur senkrecht.** Ein Kettenblock verbindet sich nur oben/unten; schräg gesetzt (Abstand zur Strecke ≤ 0,5)
+  zerfällt die Kette in lose Stücke. Hängendes hängt gerade (Deck an senkrechten Ketten bis zur Hülle darüber).
+- **Schräge Linien Fläche an Fläche** zeichnen: `JupiterArt.crosses(u, y, w, a, b)` nimmt jede Zelle, durch die die
+  Strecke läuft; Gitter (`BARS`, Verbindungen aus den Nachbarn des Plans setzen) für Leinen/Seile, volle Blöcke für
+  Streben und Ausleger. Wände (`POST`) bekommen im Worldgen keine Seitenverbindungen: für Schräges nicht nehmen.
+- **Nicht um drei Achsen drehen**, was gerade Kanten hat (Kasten, Zylinder): jede Fläche wird zackig („Tanker sieht
+  schlecht aus“). Eine Neigung um eine Achse plus 4 Richtungen reicht; Kugeln bleiben in jeder Lage sauber.
+- JUnit: jede Kette hat oben und unten einen Block (`chainsHangStraight`).

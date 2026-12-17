@@ -7,8 +7,8 @@ import de.spacers.world.JupiterArt.Plan;
 /**
  * Plan of the abandoned gas refinery in the eye of the Great Red Spot (docs/planeten/jupiter-bauwerke.md, Teil 13y2),
  * pure. One huge envelope of hot hydrogen, open at the bottom (white and orange gores, load tapes, soot round the mouth),
- * the burner on a grate under its mouth (the one light, a barrel for its helium-3 beside it, {@code ship/RefineryBurnerBlock}), reached by a ladder up the gas
- * riser from the deck. The deck hangs from the envelope on chains: a row of tanks (one burst) under a header pipe,
+ * the burner on a grate hanging under its mouth (the one light, a barrel for its helium-3 beside it, {@code ship/RefineryBurnerBlock}), reached by a ladder up the gas
+ * riser from the deck. The deck hangs from the envelope on straight chains: a row of tanks (one burst) under a header pipe,
  * two compressors, an airtight control house with an airlock at the back, the docking pad with a yellow rim at the front,
  * and four booms with gas scoops reaching down and out (one broken off). Frame: u towards the dock, y up from the deck
  * (deck blocks at -1), w across.
@@ -30,7 +30,7 @@ public final class RefineryLayout implements Plan {
     public final long seed;
     /** The burst tank (index in TANK_U) and the boom broken off (index in BOOM_ROOT). */
     public final int burst, broken;
-    private final double[][] cableFoot, cableHead, boomEnd = new double[4][];
+    private final double[][] boomEnd = new double[4][];
 
     public RefineryLayout(long seed) {
         this.seed = seed;
@@ -41,15 +41,16 @@ public final class RefineryLayout implements Plan {
             double[] root = BOOM_ROOT[k];
             this.boomEnd[k] = new double[] { root[0], -12, Math.signum(root[2]) * 21 };
         }
-        // chains from the envelope down to the deck corners, its sides and the dock's far corners
-        double[][] feet = { { 15, 0.5, 10 }, { 15, 0.5, -10 }, { -15, 0.5, 10 }, { -15, 0.5, -10 }, { 3, 0.5, 11 }, { 3, 0.5, -11 },
-                { 29, 0.5, 5 }, { 29, 0.5, -5 } };
-        this.cableFoot = feet;
-        this.cableHead = new double[feet.length][];
-        for (int k = 0; k < feet.length; k++) {
-            double y = k < 6 ? 24 : 30, rho = radius(y) - 0.5, a = Math.atan2(feet[k][2], feet[k][0]);
-            this.cableHead[k] = new double[] { rho * Math.cos(a), y, rho * Math.sin(a) };
-        }
+    }
+
+    /**
+     * Chains hang straight down (a chain block only joins up and down): the deck's from the envelope's underside at its
+     * corners and sides, the grate's from the mouth hoop.
+     */
+    static boolean hangs(int u, int y, int w) {
+        int a = Math.abs(u), b = Math.abs(w);
+        if (a == 5 && b == 5) return y > PLATFORM && y <= MOUTH;
+        return y >= 0 && y < EQ && (a == 15 && b == 8 || (u == 3 || u == -9) && b == 11);
     }
 
     /** Radius of the envelope at height y: a widening throat from the mouth to the equator, a half sphere above. */
@@ -75,16 +76,14 @@ public final class RefineryLayout implements Plan {
         if (a != JupiterArt.NONE) return a;
         a = this.plant(u, y, w);
         if (a != JupiterArt.NONE) return a;
-        for (int k = 0; k < this.cableFoot.length; k++) {
-            if (JupiterArt.segment(u, y + 0.5, w, this.cableFoot[k], this.cableHead[k]) <= 0.5) return JupiterArt.CHAIN;
-        }
+        if (hangs(u, y, w)) return JupiterArt.CHAIN;
         if (y < -1) return this.booms(u, y, w);
         return JupiterArt.NONE;
     }
 
     /** One-block shell of the envelope: gores in white and orange, load tapes on every other seam and round the equator, soot near the mouth. */
     private JupiterArt envelope(int u, int y, int w) {
-        if (!inside(u, y, w)) return JupiterArt.NONE;
+        if (!inside(u, y, w)) return hangs(u, y, w) ? JupiterArt.CHAIN : JupiterArt.NONE;
         if (inside(u + 1, y, w) && inside(u - 1, y, w) && inside(u, y, w + 1) && inside(u, y, w - 1) && inside(u, y + 1, w) && inside(u, y - 1, w)) {
             return JupiterArt.NONE; // inside the envelope: the hot gas
         }
@@ -110,12 +109,8 @@ public final class RefineryLayout implements Plan {
             if (u == 0 && w == 0) return JupiterArt.TUBE;
             if (u == 1 && w == 0) return JupiterArt.LADDER;
         }
-        if (y > PLATFORM && y < MOUTH) {
-            for (int k = 0; k < 4; k++) {
-                double a = Math.PI / 4 + k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
-                if (JupiterArt.segment(u, y + 0.5, w, new double[] { 4 * c, PLATFORM + 0.5, 4 * s }, new double[] { 6.5 * c, MOUTH, 6.5 * s }) <= 0.5) return JupiterArt.CHAIN;
-            }
-        }
+        int a = Math.abs(u), b = Math.abs(w);
+        if (y == PLATFORM && a >= 4 && a <= 5 && b >= 4 && b <= 5) return JupiterArt.FRAME; // arms out to the four chains
         return JupiterArt.NONE;
     }
 
@@ -160,7 +155,7 @@ public final class RefineryLayout implements Plan {
             return rim && !(u == HALF_U && b < DOCK_W) ? JupiterArt.FRAME : JupiterArt.DECK;
         }
         if (y == 0 && main && (a == HALF_U || b == HALF_W || a + b == CUT) && !(u == HALF_U && b <= DOCK_W)) return JupiterArt.BARS;
-        if (y == -2 && (main && a < HALF_U && (w == -8 || w == 0 || w == 8) || (dock || u == HALF_U) && b == DOCK_W - 1)) return JupiterArt.FRAME;
+        if (y == -2 && (main && a < HALF_U && (w == -8 || w == 0 || w == 8) || u >= 4 && u <= DOCK && b == DOCK_W - 1)) return JupiterArt.FRAME; // the pad rests on two beams reaching in under the deck
         return JupiterArt.NONE;
     }
 
@@ -203,11 +198,11 @@ public final class RefineryLayout implements Plan {
             double[] root = BOOM_ROOT[k], end = this.boomEnd[k];
             if (k == this.broken) {
                 double[] half = { root[0], (root[1] + end[1]) / 2, (root[2] + end[2]) / 2 };
-                if (JupiterArt.segment(u, y + 0.5, w, root, half) <= 0.6) return JupiterArt.hash(this.seed, u, y, w, 3) < 0.3 ? JupiterArt.SCORCH : JupiterArt.FRAME;
+                if (JupiterArt.crosses(u, y, w, root, half)) return JupiterArt.hash(this.seed, u, y, w, 3) < 0.3 ? JupiterArt.SCORCH : JupiterArt.FRAME;
                 continue;
             }
             if (Math.abs(u - end[0]) <= 1 && Math.abs(w - end[2]) <= 1 && y >= end[1] - 1 && y <= end[1]) return JupiterArt.SCOOP;
-            if (JupiterArt.segment(u, y + 0.5, w, root, end) <= 0.6) return JupiterArt.FRAME;
+            if (JupiterArt.crosses(u, y, w, root, end)) return JupiterArt.FRAME;
         }
         return JupiterArt.NONE;
     }

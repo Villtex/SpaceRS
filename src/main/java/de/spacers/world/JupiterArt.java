@@ -33,6 +33,27 @@ public enum JupiterArt {
         return Math.sqrt(px * px + py * py + pz * pz);
     }
 
+    /**
+     * Whether the segment a → b passes through the cell (u ± 0.5, y .. y + 1, w ± 0.5): the cells of a line drawn this way
+     * share faces, so bars along it join up (a chain only joins straight up and down).
+     */
+    static boolean crosses(int u, int y, int w, double[] a, double[] b) {
+        double t0 = 0, t1 = 1;
+        double[] lo = { u - 0.5, y, w - 0.5 };
+        for (int i = 0; i < 3; i++) {
+            double d = b[i] - a[i];
+            if (Math.abs(d) < 1e-9) {
+                if (a[i] < lo[i] || a[i] > lo[i] + 1) return false;
+                continue;
+            }
+            double ta = (lo[i] - a[i]) / d, tb = (lo[i] + 1 - a[i]) / d;
+            t0 = Math.max(t0, Math.min(ta, tb));
+            t1 = Math.min(t1, Math.max(ta, tb));
+            if (t0 > t1) return false;
+        }
+        return true;
+    }
+
     /** Deterministic noise in [0, 1) per cell. */
     static double hash(long seed, int x, int y, int z, int salt) {
         long h = seed ^ salt * 0x632BE59BD9B4E019L;
