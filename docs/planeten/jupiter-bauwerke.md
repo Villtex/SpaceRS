@@ -1,4 +1,4 @@
-# Entwurf: Jupiter-Bauwerke (Teil 13y)
+# Entwurf: Jupiter-Bauwerke (Teil 13y1 und 13y2)
 
 Status: **freigegeben** (Nutzer, 17.12.2026). Auswahl: Versunkene Sonde, Gasraffinerie, Blitzkraftwerk, Wrack im
 Zyklonauge, Polarlicht-Observatorium; Kometenbrocken und Messbojen entfallen. Bauhöhe bis 1.000 (Frage 2B),

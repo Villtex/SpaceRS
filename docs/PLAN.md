@@ -268,11 +268,11 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   - **13x Polare Zyklone und Polarlicht** (Entwurf `docs/planeten/jupiter-zyklone.md`, freigegeben 17.12.2026: 1A, 2A,
     3A; **erledigt 17.12.2026**, Status in der Tabelle unten): Polgebiete ohne Bänder, acht bzw. fünf Wirbel und je
     einer auf dem Pol mit Sog und Aufwind, Achteck/Fünfeck auf der Kugel, Polarlicht über den Wolken.
-  - **13y Jupiter-Bauwerke** (Entwurf `docs/planeten/jupiter-bauwerke.md`, freigegeben 17.12.2026), je eine Session:
-    - **13y1** Bauhöhe bis 1.000 und versunkene Sonde an der Druckgrenze.
-    - **13y2** Gasraffinerie im Auge des Roten Flecks (y 400), wieder anwerfbar (Tankstelle für angedockte Schiffe).
-    - **13y3** Blitzkraftwerk in den Wasserwolken (Akkus laden bei Einschlägen).
-    - **13y4** Wrack im Zyklonauge und Polarlicht-Observatorium.
+  - **13y Jupiter-Bauwerke** (Entwurf `docs/planeten/jupiter-bauwerke.md`, freigegeben 17.12.2026), zwei Teile:
+    - **13y1** Bauhöhe bis 1.000 und die verstreuten Bauwerke: versunkene Sonde an der Druckgrenze, Blitzkraftwerk in
+      den Wasserwolken (Akkus laden bei Einschlägen), Polarlicht-Observatorium über den Wolken.
+    - **13y2** die Bauwerke an festen Orten: Gasraffinerie im Auge des Roten Flecks (y 400), wieder anwerfbar
+      (Tankstelle für angedockte Schiffe), und Wracks in den Augen der polaren Zyklone.
   - Später, je mit eigenem Entwurf: Strahlungsgürtel (mit Io/Europa), Kreaturen
     (Floater begehbar; Gegner für die Raffinerie). Danach die Monde: Kallisto, Ganymed, Europa, Io.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
