@@ -7,8 +7,10 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import de.spacers.ship.CelestialBody;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import net.minecraft.core.BlockPos;
@@ -31,6 +33,12 @@ abstract class EntityMixin {
     @Shadow
     private Vec3 collide(Vec3 movement) {
         throw new AssertionError();
+    }
+
+    /** System space has no bottom: nothing falls out of the world there, however far below it goes. */
+    @Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
+    private void spacers$spaceHasNoBottom(CallbackInfo ci) {
+        if (((Entity) (Object) this).level().dimension() == CelestialBody.SYSTEM) ci.cancel();
     }
 
     @Inject(method = "collide", at = @At("RETURN"), cancellable = true)
