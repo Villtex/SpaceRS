@@ -35,10 +35,20 @@ abstract class EntityMixin {
         throw new AssertionError();
     }
 
-    /** System space has no bottom: nothing falls out of the world there, however far below it goes. */
+    /** In system space things fall out of the world only below this y, not just under the build height. */
+    @Unique
+    private static final double SPACE_BOTTOM = -10_000;
+
+    @Shadow
+    protected abstract void onBelowWorld();
+
+    /** System space reaches far below the orbits: vanilla's check (minimum y − 64) is replaced by {@link #SPACE_BOTTOM}. */
     @Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
-    private void spacers$spaceHasNoBottom(CallbackInfo ci) {
-        if (((Entity) (Object) this).level().dimension() == CelestialBody.SYSTEM) ci.cancel();
+    private void spacers$deepSpaceBottom(CallbackInfo ci) {
+        Entity self = (Entity) (Object) this;
+        if (self.level().dimension() != CelestialBody.SYSTEM) return;
+        ci.cancel();
+        if (self.getY() < SPACE_BOTTOM) onBelowWorld();
     }
 
     @Inject(method = "collide", at = @At("RETURN"), cancellable = true)

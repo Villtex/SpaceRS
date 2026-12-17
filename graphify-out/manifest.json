@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/EntityMixin.java": {
-    "mtime": 1797534675.969168,
-    "seen": 1797534946.229539,
-    "ast_hash": "e50589f47cda6d5f0b2530179d9d699f",
+    "mtime": 1797535137.3582895,
+    "seen": 1797535216.5449224,
+    "ast_hash": "2381a9776ed8e09cd5973eefa4e70720",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/ServerGamePacketListenerImplMixin.java": {

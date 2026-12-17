@@ -908,6 +908,6 @@ gebaut wird; korrigierbar.
   des Pols gespiegelt. Auf der Kugel sind sie als Spiralstürme gezeichnet, rund und so groß, dass sie sich berühren
   (wie auf den Juno-Bildern), also größer als die Stelle in der Welt: wer auf die Mitte eines Sturms zielt, kommt in
   ihm an, am Rand des gezeichneten Sturms nicht. Der Himmelsatlas hat dafür 1024 × 512 Pixel je Körper (`MAP_W`/`MAP_H` in `tools/textures.py`).
-- **Systemraum ohne Boden (17.12.2026, Nutzerwunsch):** Im Systemraum fällt nichts mehr aus der Welt: `EntityMixin`
-  bricht Vanillas `checkBelowWorld` dort ab (sonst tötete es unter y −128). Spieler, Gegenstände und Schiffe können
-  beliebig weit unter die Bahnebene; Lebewesen ohne Anzug ersticken dort wie überall im Vakuum.
+- **Systemraum mit tiefem Boden (17.12.2026, Nutzerwunsch):** Im Systemraum fällt man erst unter y −10.000 aus der
+  Welt (`EntityMixin`, ersetzt Vanillas Grenze y −128). Bis dahin reicht man unter jeden Körper (Jupiter, Radius 3.000);
+  Lebewesen ohne Anzug ersticken dort wie überall im Vakuum.
