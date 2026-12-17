@@ -451,5 +451,7 @@
   "jei.spacers.uses": "Uses %s FE/s",
   "jei.spacers.makes": "Makes %s FE/s",
   "death.attack.spacers.crushed": "%1$s was crushed by Jupiter's depths",
-  "death.attack.spacers.crushed.player": "%1$s was crushed by Jupiter's depths while fighting %2$s"
+  "death.attack.spacers.crushed.player": "%1$s was crushed by Jupiter's depths while fighting %2$s",
+  "block.spacers.lightning_collector": "Lightning Collector",
+  "block.spacers.lightning_collector.tip": "Draws a lightning strike every few seconds in Jupiter's water clouds and charges the batteries below it"
 }

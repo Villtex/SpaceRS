@@ -451,5 +451,7 @@
   "jei.spacers.uses": "Braucht %s FE/s",
   "jei.spacers.makes": "Erzeugt %s FE/s",
   "death.attack.spacers.crushed": "%1$s wurde in Jupiters Tiefe zerdrückt",
-  "death.attack.spacers.crushed.player": "%1$s wurde im Kampf mit %2$s in Jupiters Tiefe zerdrückt"
+  "death.attack.spacers.crushed.player": "%1$s wurde im Kampf mit %2$s in Jupiters Tiefe zerdrückt",
+  "block.spacers.lightning_collector": "Blitzfänger",
+  "block.spacers.lightning_collector.tip": "Zieht in Jupiters Wasserwolken alle paar Sekunden einen Blitz an und lädt die Akkus darunter"
 }

@@ -32,7 +32,7 @@ abstract class EnvironmentAttributeSystemMixin {
         boolean system = level.dimension() == CelestialBody.SYSTEM; // all space; else the void biome tints its sky blue
         if (body != null && body.look().lockedWidth().isPresent()) planetLight(builder, level, body);
         if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
-        int top = system ? Integer.MIN_VALUE / 2 : level.getMaxY(), boundary = system ? top + 1 : body.spaceBoundary().get();
+        int top = system ? Integer.MIN_VALUE / 2 : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
         EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> dark = (color, pos, biomes) ->
                 new Vector3f(color).mul(1 - space(pos, top, boundary));
         builder.addPositionalLayer(EnvironmentAttributes.SKY_COLOR, dark);

@@ -151,9 +151,16 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
 
     /** How thick the air is at height y, 1 up to build height, thinning to 0 at the space boundary ({@code scale_height}: see above). */
     public double thickness(Level level, double y) {
-        if (scaleHeight.isPresent()) return y >= spaceBoundary.orElse(Integer.MAX_VALUE) ? 0 : Math.exp((level.getMaxY() - Math.max(y, level.getMinY())) / scaleHeight.get());
-        return spaceBoundary.map(top -> Math.clamp((top - y) / Math.max(1, top - level.getMaxY()), 0.0, 1.0)).orElse(1.0);
+        if (scaleHeight.isPresent()) return y >= spaceBoundary.orElse(Integer.MAX_VALUE) ? 0 : Math.exp((airTop(level) - Math.max(y, level.getMinY())) / scaleHeight.get());
+        return spaceBoundary.map(top -> Math.clamp((top - y) / Math.max(1, top - airTop(level)), 0.0, 1.0)).orElse(1.0);
     }
+
+    /** Where air and sky are reckoned from: the usual build top, also where a world reaches higher (Jupiter, for its floating structures, Teil 13y1). */
+    public static int airTop(Level level) {
+        return Math.min(level.getMaxY(), AIR_TOP);
+    }
+
+    static final int AIR_TOP = 319;
 
     private static boolean reportedCircle;
 

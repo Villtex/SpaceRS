@@ -1,0 +1,7 @@
+{
+  "type": "spacers:jupiter_build",
+  "kind": "observatory",
+  "biomes": "#spacers:has_structure/jupiter_observatory",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

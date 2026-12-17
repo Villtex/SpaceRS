@@ -4165,6 +4165,28 @@ def gas_scoop():
     a.save("item/ammonia")
 
 
+def lightning_collector():
+    """Teil 13y1: lightning collector, a titanium post wound with copper coils between glass insulator rings; copper star on top."""
+    side = Tex().panel(rivets=False)
+    side.rect(11, 0, 20, S - 1, DEEP)  # the core
+    for y0 in range(3, S - 3, 4):  # copper windings with a lit upper edge
+        side.rect(7, y0, 24, y0 + 2, COPPER[0]).rect(7, y0, 24, y0, COPPER[1]).rect(7, y0 + 2, 24, y0 + 2, COPPER[2])
+    for y0 in (0, S - 2):  # insulator rings
+        side.rect(3, y0, S - 4, y0 + 1, "7fc8e8").rect(3, y0, S - 4, y0, "c8ecff")
+    side.im = _titanium(side.im)
+    side.save("block/lightning_collector_side")
+    top = Tex().panel(rivets=True)
+    c = (S - 1) / 2
+    for y in range(S):
+        for x in range(S):
+            dx, dy = abs(x - c), abs(y - c)
+            d = (dx * dx + dy * dy) ** 0.5
+            if d < 3.5:
+                top.px(x, y, COPPER[1])  # the tip
+            elif min(dx, dy) < 1.6 and d < 12 or abs(dx - dy) < 1.2 and d < 9:
+                top.px(x, y, COPPER[0] if d % 4 > 1 else COPPER[2])  # eight spokes
+    top.save("block/lightning_collector_top")
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -4198,3 +4220,4 @@ if __name__ == "__main__":
     ship_blocks()
     titanium_blocks()
     gas_scoop()
+    lightning_collector()
