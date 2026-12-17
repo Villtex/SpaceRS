@@ -14,6 +14,7 @@ Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergan
 |---|---|
 | `spacers/celestial_body/<id>.json` | `dimension`, `atmosphere` (Kugel, in der der Übergang passiert; ohne Luft knapp über `radius`), `gravity`, `air_density` (0 → schwarzes Ausblenden), `space_boundary`, `circumference`, `jump_height` (Blöcke, optional), `color`, `ring`, `locked_width` (gebundener Mond: Breite des Planeten am Himmel, °) |
 | Himmelsbild | neue Zeile im Atlas: Name in `CELESTIAL_ATLAS` (`tools/textures.py`, planets()) und `SystemRenderer.ATLAS` gleich einfügen, `python3 -c "import sys; sys.path.insert(0,'tools'); import textures; textures.planets()"` im Projektordner |
+| Kleines auf der Kugel (Flecken, Polwirbel) | Atlaszeile ist `MAP_W` × `MAP_H` (1024 × 512, `SystemRenderer.ROW_EDGE` passend). Formen nahe am Pol in einer Ebene um den Pol zeichnen (Winkel vom Pol · cos/sin Länge), sonst werden sie auf der Kugel verzerrt; Lage aus denselben Zahlen wie die Welt (x ↔ Länge 2πx/Umfang). Vorschau: Kugel von oben aus der Atlaszeile in Python rendern (Teil 13x) |
 | `dimension_type/<id>.json` | Kopie von Vanilla `overworld.json`, Umgebung unter `attributes` (s. u.), `timelines` als Liste |
 | `timeline/<id>_day.json` | Tag/Nacht ohne Vanillas Himmelsfarben (s. u.) |
 | `dimension/<id>.json` | `minecraft:noise`, `settings` = eigene `noise_settings`, `biome_source` `minecraft:multi_noise` mit `biomes: [{biome, parameters:{temperature, humidity, continentalness, erosion, depth, weirdness, offset}}]` |

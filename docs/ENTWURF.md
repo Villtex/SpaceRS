@@ -903,3 +903,8 @@ gebaut wird; korrigierbar.
   sodass ein Fleck auf der Karte nicht dort lag, wo man ankam. Jetzt nehmen Renderer und `Space` dieselbe Drehung
   (`CelestialBody.spin`): wer auf den Großen Roten Fleck zufliegt, kommt in ihm an; wer einen Mond von seinem Planeten
   her anfliegt, kommt nahe x 0 an.
+- **Polare Zyklone auf Karte und Kugel (17.12.2026, Teil 13x):** In der Welt sind die Wirbel rund in Blöcken (Radius
+  750 bzw. 1.100) und liegen in einer Reihe entlang x; der Wirbel auf dem Pol ist ein Streifen am Kartenrand, jenseits
+  des Pols gespiegelt. Auf der Kugel sind sie rund wie in den Juno-Bildern gezeichnet, also in der Länge breiter als die
+  Stelle in der Welt: wer auf die Mitte eines Wirbels zielt, kommt in ihm an, am Rand des gezeichneten Wirbels nicht
+  unbedingt. Der Himmelsatlas hat dafür 1024 × 512 Pixel je Körper (`MAP_W`/`MAP_H` in `tools/textures.py`).

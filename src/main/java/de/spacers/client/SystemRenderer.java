@@ -64,14 +64,14 @@ final class SystemRenderer {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true)).build();
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SpaceRS.MODID, "textures/celestial/bodies.png");
     /** Unsorted on purpose: one buffer keeps the painter's order. */
-    private static final RenderType SKY = type("spacers_system_sky", PIPELINE), DEPTH = type("spacers_system_depth", DEPTH_PIPELINE);
+    static final RenderType SKY = type("spacers_system_sky", PIPELINE), DEPTH = type("spacers_system_depth", DEPTH_PIPELINE);
     /** Rows of {@link #TEXTURE}, top to bottom (same list as {@code CELESTIAL_ATLAS} in tools/textures.py). */
     private static final List<String> ATLAS = List.of("sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter",
             "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring");
     /** White row (stars, glows, bodies of other datapacks in their colour) and the ring's row. */
-    private static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
-    /** Half a pixel of a 128 pixel row: linear filtering never reaches the next row. */
-    private static final double ROW_EDGE = 0.5 / 128;
+    static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
+    /** Half a pixel of a 512 pixel row (tools/textures.py MAP_H): linear filtering never reaches the next row. */
+    private static final double ROW_EDGE = 0.5 / 512;
     /** Brightness of a neighbouring planet: sqrt(this · radius² / (sun distance² · distance²)), Venus seen from Earth at its closest = 1. */
     private static final double SHINE = 7.6e10;
     /** Even a far planet point shines like the faintest stars. */
@@ -357,7 +357,7 @@ final class SystemRenderer {
     }
 
     /** {@code row} counts atlas rows (a fraction is the place within the row). */
-    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, double x, double y, double z, double u, double row, int color) {
+    static void vertex(VertexConsumer vc, PoseStack.Pose pose, double x, double y, double z, double u, double row, int color) {
         vc.addVertex(pose, (float) x, (float) y, (float) z).setUv((float) u, (float) (row / ATLAS.size())).setColor(color);
     }
 

@@ -3568,13 +3568,40 @@ def magma_chamber():
 
 
 # Rows of the surface atlas (textures/celestial/bodies.png), top to bottom; SystemRenderer.ATLAS lists the same.
+# Size of one atlas row (one body's map); SystemRenderer.ROW_EDGE is half a pixel of MAP_H.
+MAP_W, MAP_H = 1024, 512
 CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter", "io", "europa", "ganymede",
                    "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring"]
 
 
+def polar_cyclones(col, lat, lon, hexc, mix):
+    """Jupiter's polar cyclones on the map (JupiterAir.CYCLONE_*, Teil 13x), drawn in a flat view of each pole so they are
+    true to shape on the sphere: an octagon (north) or pentagon (south) with straight edges from cyclone to cyclone, a
+    darker fill inside, a round whorl on each corner (pale rim, grey-blue eye) and one on the pole."""
+    import numpy as np
+    for count, offset, radius, north in ((8, 9375, 750, 1), (5, 0, 1100, -1)):
+        r, c0 = 2 * math.pi * radius / 150_000, 2 * math.pi * (37_500 - 34_600) / 150_000  # radians on the sphere
+        c = math.pi / 2 - north * lat  # angle from this pole
+        X, Y = c * np.cos(lon), c * np.sin(lon)
+        corners = [(c0 * math.cos(a), c0 * math.sin(a)) for a in (2 * math.pi * (offset + k * 150_000 / count) / 150_000 for k in range(count))]
+        inside, edge = np.ones_like(c, dtype=bool), np.full_like(c, 9.0)
+        for k in range(count):
+            (x0, y0), (x1, y1) = corners[k], corners[(k + 1) % count]
+            ex, ey = x1 - x0, y1 - y0
+            inside &= (ex * (Y - y0) - ey * (X - x0)) * (ex * -y0 - ey * -x0) >= 0  # same side as the pole
+            t = np.clip(((X - x0) * ex + (Y - y0) * ey) / (ex * ex + ey * ey), 0, 1)
+            edge = np.minimum(edge, np.hypot(X - x0 - t * ex, Y - y0 - t * ey))
+        col = mix(col, hexc("7d8fa8"), np.where(inside, 0.8, 0))
+        col = mix(col, hexc("55657e"), 1 - edge / (0.25 * r))  # the edges as darker lanes
+        for x0, y0 in corners + [(0, 0)]:
+            d = np.hypot(X - x0, Y - y0) / r
+            col = mix(col, mix(hexc("aebccb"), hexc("eef2f6"), d * 1.6), (1 - d) * 6)  # whorl: grey-blue eye, pale rim
+    return col
+
+
 def planets():
     """Map icons of the bodies for the navigation computer (64x64, lit from the upper left), drawn from noise on the sphere;
-    from the same noise the surface atlas for the sky (Teil 17j): one 256x128 row per body, longitude along x (0 at the
+    from the same noise the surface atlas for the sky (Teil 17j): one MAP_W x MAP_H row per body, longitude along x (0 at the
     left, eastward), north pole at the top, unlit; then a plain white row (stars, glows, bodies without a map) and
     Saturn's ring (x = inner to outer edge, alpha = density)."""
     import numpy as np
@@ -3590,8 +3617,8 @@ def planets():
             px, py, pz = xs, -ys * math.cos(tilt) + z * math.sin(tilt), ys * math.sin(tilt) + z * math.cos(tilt)
         else:
             # same axes as SystemRenderer.sphere: polar angle t from +y, longitude p from +x towards +z
-            t, p = np.mgrid[0:128, 0:256] + 0.5
-            t, p = t * math.pi / 128, p * 2 * math.pi / 256
+            t, p = np.mgrid[0:MAP_H, 0:MAP_W] + 0.5
+            t, p = t * math.pi / MAP_H, p * 2 * math.pi / MAP_W
             xs = px = np.sin(t) * np.cos(p)
             py, pz = np.cos(t), np.sin(t) * np.sin(p)
             z, ys = np.ones_like(t), np.zeros_like(t)  # only the icons use them (sun limb, light)
@@ -3691,7 +3718,11 @@ def planets():
         save("deimos", rocky("6a5f55", "8f8376", 70, 12))
         # the Great Red Spot on the map where JupiterAir.SPOT_* puts it (x 0, z 9200, half axes 2700 x 1800 of 150,000)
         grs = [2 * math.pi * v / 150_000 for v in (0, -9200, 2700, 1800)]
-        save("jupiter", gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a", *grs)))
+        jupiter = gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a", *grs))
+        if view == "map":  # Teil 13x: blue-grey past 65°, the cyclones where JupiterAir puts them
+            jupiter = mix(jupiter, hexc("9eadbf"), (np.abs(lat) - math.radians(60)) / math.radians(4.8))  # JupiterAir.polar
+            jupiter = polar_cyclones(jupiter, lat, np.arctan2(pz, px), hexc, mix)
+        save("jupiter", jupiter)
         save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
         europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
         cracks = np.abs(field(101, 4, 3)) < 0.05
@@ -3703,16 +3734,17 @@ def planets():
         save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
         save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
         save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
-    plain = np.full((128, 256, 3), 255.0)
+    plain = np.full((MAP_H, MAP_W, 3), 255.0)
     rnd = np.random.default_rng(180)  # ring: bands and gaps across the radius, Cassini division at 0.62
-    x = np.linspace(0, 1, 256)
-    dens = 0.55 + 0.35 * np.convolve(rnd.random(256), np.ones(5) / 5, "same") - 0.5 * np.exp(-((x - 0.62) / 0.03) ** 2)
+    x = np.linspace(0, 1, MAP_W)
+    noise = np.interp(x, np.linspace(0, 1, 256), np.convolve(rnd.random(256), np.ones(5) / 5, "same"))  # same bands at any size
+    dens = 0.55 + 0.35 * noise - 0.5 * np.exp(-((x - 0.62) / 0.03) ** 2)
     dens *= np.clip(x / 0.08, 0, 1) * np.clip((1 - x) / 0.05, 0, 1)
-    ring = np.zeros((128, 256, 4))
+    ring = np.zeros((MAP_H, MAP_W, 4))
     ring[..., :3] = np.array([226, 208, 168]) * (0.85 + 0.15 * np.sin(x * 40))[:, None]
     ring[..., 3] = np.clip(dens, 0, 1) * 255
-    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((128, 256), 255.0)]) for k in CELESTIAL_ATLAS[:-2]]
-    atlas += [np.dstack([plain, np.full((128, 256), 255.0)]), ring]
+    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-2]]
+    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring]
     out = OUT / "celestial" / "bodies.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.vstack(atlas).astype(np.uint8), "RGBA").save(out)

@@ -1,7 +1,7 @@
 {
   "build.gradle": {
-    "mtime": 1797526446.916002,
-    "seen": 1797526543.488732,
+    "mtime": 1797527433.5600374,
+    "seen": 1797527490.4712915,
     "ast_hash": "614d28fbb606874b894557d68e4d13cb",
     "semantic_hash": ""
   },
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SpaceRSClient.java": {
-    "mtime": 1797525444.5919662,
-    "seen": 1797526543.4887826,
-    "ast_hash": "906fefd69931c89f4201683bbd3e4e5e",
+    "mtime": 1797526899.1716552,
+    "seen": 1797527490.4713464,
+    "ast_hash": "8cb3d86cabfbe6194fe67c9ded0de043",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/ChunkMapMixin.java": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SystemRenderer.java": {
-    "mtime": 1797525919.7485833,
-    "seen": 1797526543.4887872,
-    "ast_hash": "57957de4d4136e7e78879d8335e05159",
+    "mtime": 1797527168.498506,
+    "seen": 1797527490.4713528,
+    "ast_hash": "cbee2010f39990a139ca26aa925872f7",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/EnvironmentAttributeSystemMixin.java": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/JupiterSkyFx.java": {
-    "mtime": 1797525919.7468977,
-    "seen": 1797526543.4887674,
-    "ast_hash": "9b9b76364debf89533e749e2c578f8be",
+    "mtime": 1797526899.1714373,
+    "seen": 1797527490.471331,
+    "ast_hash": "da1a77606d2b90db0ba174365b71b737",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/compat/SpaceRSJei.java": {
@@ -1368,15 +1368,15 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/JupiterAir.java": {
-    "mtime": 1797525919.7485833,
-    "seen": 1797526543.4889421,
-    "ast_hash": "a70ae424ffc364b8ba712e5b88a21a78",
+    "mtime": 1797526849.6131482,
+    "seen": 1797527490.4715464,
+    "ast_hash": "e9275926003978ece6fc2e0d3de5e0f9",
     "semantic_hash": ""
   },
   "src/test/java/de/spacers/world/JupiterAirTest.java": {
-    "mtime": 1797525919.7485833,
-    "seen": 1797526543.4889848,
-    "ast_hash": "7fe239e2fcf4e3eb6988f17b55beae29",
+    "mtime": 1797526849.6140215,
+    "seen": 1797527490.4715905,
+    "ast_hash": "75473f30da5445f79c50a63b9ed60e4d",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/GasScoop.java": {

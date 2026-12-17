@@ -192,10 +192,12 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
             ShipRenderer.extract(e);
             SystemRenderer.extract(e);
+            JupiterSkyFx.extract(e);
             ShieldFx.extract(e);
         });
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> {
             SystemRenderer.submit(e);
+            JupiterSkyFx.submit(e);
             ShipRenderer.submit(e);
             ShieldFx.submit(e);
             GantryHologram.submit(e);
