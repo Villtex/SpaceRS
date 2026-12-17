@@ -35,4 +35,12 @@ class SphereMapTest {
         assertEquals(1, east.z, 1e-9);
         assertEquals(1, SphereMap.toSphere(3, 7, U).length(), 1e-12);
     }
+
+    @Test
+    void turnedSphereKeepsItsMap() { // as Space crosses: rotateY(spin) in, rotateY(-spin) out; the sky draws longitude 0 at angle spin
+        double spin = 1.1;
+        assertEquals(0, SphereMap.toSurface(new Vector3d(Math.cos(spin), 0, Math.sin(spin)).rotateY(spin), U)[0], 1e-6);
+        Vector3d out = SphereMap.toSphere(U / 8, 0, U).rotateY(-spin); // 45 degrees east
+        assertEquals(Math.atan2(out.z, out.x), spin + Math.PI / 4, 1e-9);
+    }
 }

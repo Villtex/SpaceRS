@@ -41,7 +41,7 @@ abstract class EnvironmentAttributeSystemMixin {
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> Math.max(stars, space(pos, top, boundary)));
         if (level.dimension() == Jupiter.DIMENSION) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
             builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
-                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - JupiterAir.clouds(pos.y)));
+                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - JupiterAir.clouds(pos.x, pos.z, pos.y)));
     }
 
     /** Night sky light factor of the moon timelines (docs/ENTWURF.md 12) and what a full planet overhead adds to it. */

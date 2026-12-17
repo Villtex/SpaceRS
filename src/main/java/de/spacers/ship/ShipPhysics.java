@@ -381,9 +381,9 @@ public final class ShipPhysics {
      * {@link #WIND} m/s² (flight assist steers against it). Ships resting on the ground stay put.
      */
     private static void wind(ServerLevel level, Ship ship, Body body, RigidBody rigid, List<Hull> hulls) {
-        if (level.dimension() == Jupiter.DIMENSION) { // the band wind, east or west by latitude; nothing to rest on
+        if (level.dimension() == Jupiter.DIMENSION) { // the band wind by latitude, or the Great Red Spot's whirl; nothing to rest on
             double t = level.getGameTime();
-            rigid.applyForce(new Vector3d(JUPITER_WIND * rigid.mass() * JupiterAir.wind(ship.pose().z(), ship.pose().y()) * Wind.gust(t), 0, 0), new Vector3d());
+            rigid.applyForce(JupiterAir.wind(ship.pose().x(), ship.pose().z(), ship.pose().y()).mul(JUPITER_WIND * rigid.mass() * Wind.gust(t)), new Vector3d());
             return;
         }
         float storm = Mars.storm(level);

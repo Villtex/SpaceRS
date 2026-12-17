@@ -898,3 +898,8 @@ gebaut wird; korrigierbar.
   verloren), statt eines eigenen Inventars mit Menü: Helium-3 je Prüfung 1/15 in den Wasserwolken, sonst 1/150;
   Ammoniakeis 1/10 in den Ammoniakwolken und im Hagel der Wasserwolken. Ammoniakeis ist ein Vanilla-`BoneMealItem`
   (düngt wie Knochenmehl, ohne Spender-Verhalten). Rezept: Titantank, 2 Trichter, 6 Titan; freigeschaltet mit Titan.
+- **Eintrittsstelle folgt der Drehung (17.12.2026, Teil 13w):** Die Kugeln im Systemraum drehen sich (Planeten einmal
+  am Tag, Monde halten Länge 0 zum Planeten). Bisher rechnete der Übergang Systemraum ⇄ Oberfläche ohne diese Drehung,
+  sodass ein Fleck auf der Karte nicht dort lag, wo man ankam. Jetzt nehmen Renderer und `Space` dieselbe Drehung
+  (`CelestialBody.spin`): wer auf den Großen Roten Fleck zufliegt, kommt in ihm an; wer einen Mond von seinem Planeten
+  her anfliegt, kommt nahe x 0 an.

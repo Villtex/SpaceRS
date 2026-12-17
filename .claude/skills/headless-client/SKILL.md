@@ -120,6 +120,11 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   betrifft das nicht. Verdeckung prüfen: Schiff seitlich der Bahn (> atmosphere), Kamera auf der anderen Seite knapp
   außerhalb von `radius`, Server `view-distance=16` und `renderDistance:16` (Schiffe ≈ 250 Blöcke weg fehlen sonst).
 
+- **Eine Stelle der Oberfläche im Systemraum treffen** (Teil 13w): Richtung = `toSphere(x, z)` um +spin gedreht
+  (x' = x·cos s − z·sin s, z' = x·sin s + z·cos s, s = 2π·t/24.000 für Planeten), dazu der Mittelpunkt aus der Bahn;
+  ein Schiff dort mit Abstand < `atmosphere` per `spacers ship move` kommt bei x/z an (± 6 Blöcke je Tick Verzug bei
+  Jupiter). Zuschauer nicht unter den Boden des Systemraums setzen (y −2.600 → „fell out of the world“): für Flecken
+  im Süden aus der Bahnebene (y 0) mit `facing` schräg nach unten blicken.
 - **Himmel auf Oberflächen** (Teil 17j2): `tp Dev x y z` per RCON landet in der Overworld (Quelle der Konsole), immer
   `execute in <dim> run tp …`. Auf den Boden: erst `tp` auf y 100 (Chunks laden, ~10 s), dann `execute in <dim> positioned x 0 z
   positioned over motion_blocking run tp Dev ~ ~3 ~ <yaw> <pitch>` (in ungeladenen Chunks landet man im Leeren). Helligkeit

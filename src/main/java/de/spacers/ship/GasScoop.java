@@ -20,8 +20,11 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 final class GasScoop {
     /** Checked every this many ticks. */
     static final int EVERY = 20;
-    /** Chances per check and scoop: helium-3 in the water clouds (about one in 15 s), elsewhere; ammonia in its clouds and the hail. */
-    static final double HELIUM3_WATER = 1 / 15.0, HELIUM3 = 1 / 150.0, AMMONIA = 1 / 10.0;
+    /**
+     * Chances per check and scoop: helium-3 in the water clouds (about one in 15 s), elsewhere, in the eye of the Great Red
+     * Spot (three times the water clouds, docs/planeten/jupiter-fleck.md); ammonia in its clouds and the hail.
+     */
+    static final double HELIUM3_WATER = 1 / 15.0, HELIUM3 = 1 / 150.0, HELIUM3_EYE = 3 * HELIUM3_WATER, AMMONIA = 1 / 10.0;
 
     private GasScoop() {}
 
@@ -38,8 +41,10 @@ final class GasScoop {
             if (b.scoops().isEmpty()) continue;
             ShipPhysics.fill(level, b, b.scoops().size() * (int) Math.round(JupiterAir.scooped(body.airDensity() * body.thickness(level, y), speed) * EVERY), Content.HYDROGEN.get());
             boolean ammonia = layer == JupiterAir.Layer.AMMONIA || layer == JupiterAir.Layer.WATER;
+            double helium3 = layer != JupiterAir.Layer.HAZE && JupiterAir.spot(ship.pose().x(), ship.pose().z()) < JupiterAir.EYE ? HELIUM3_EYE
+                    : layer == JupiterAir.Layer.WATER ? HELIUM3_WATER : HELIUM3;
             for (BlockPos p : b.scoops()) {
-                if (r.nextDouble() < (layer == JupiterAir.Layer.WATER ? HELIUM3_WATER : HELIUM3)) store(level, p, Content.HELIUM3.get());
+                if (r.nextDouble() < helium3) store(level, p, Content.HELIUM3.get());
                 if (ammonia && r.nextDouble() < AMMONIA) store(level, p, Content.AMMONIA.get());
             }
         }

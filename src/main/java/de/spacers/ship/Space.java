@@ -77,7 +77,8 @@ public final class Space {
                 for (Ship ship : data.all()) {
                     Vector3d d = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z()).sub(centre);
                     if (d.length() >= body.atmosphere()) continue;
-                    double[] xz = SphereMap.toSurface(d, body.circumference());
+                    // the point of the turning sphere under the ship, as the sky draws it (a red spot seen is the red spot reached)
+                    double[] xz = SphereMap.toSurface(d.rotateY(body.spin(bodies, level.getGameTime())), body.circumference());
                     double y = body.spaceBoundary().orElse(to.getMaxY()) - MARGIN;
                     moves.add(new Move(ship, to, new Pose(xz[0], y, xz[1], ship.pose().rot())));
                 }
@@ -89,7 +90,7 @@ public final class Space {
             for (Ship ship : data.all()) {
                 if (ship.pose().y() <= body.spaceBoundary().get()) continue;
                 Vector3d at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference())
-                        .mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
+                        .rotateY(-body.spin(bodies, level.getGameTime())).mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
                 moves.add(new Move(ship, to, new Pose(at.x, at.y, at.z, ship.pose().rot())));
             }
         }

@@ -21,6 +21,7 @@ Physik: `ship-physics`; Mitfahren: `ship-riding`.
 | `client/SystemRenderer` | Körper und Sterne im Systemraum (unten „Darstellung“) |
 | `mixin/EnvironmentAttributeSystemMixin` | Himmel: Positions-Ebene in `addDynamicLayers` (unten) |
 | `ship/SphereMap` | reine Mathematik (JUnit `SphereMapTest`): `toSphere(x, z, umfang)` → Richtung, `toSurface(dir, umfang)` → {x, z}. Länge = x (läuft um), Breite = −z (Norden = +y), z auf ±Umfang/4 abgeschnitten |
+| `CelestialBody.spin(bodies, t)` | Drehung der Kugel (Planet 2π·t/24.000, Sonne 25-mal langsamer, Mond: Länge 0 zum Planeten). Renderer und `Space` nutzen sie: Eintritt `toSurface(d.rotateY(spin))`, Austritt `toSphere(...).rotateY(-spin)`, so liegt, was die Karte zeigt, dort, wo man ankommt (Teil 13w) |
 | `ship/Space` | `tick(level, data)` nach der Physik (aus `ShipSync.tick`): über `space_boundary` → Systemraum; im Systemraum in der Atmosphärenkugel → Dimension des Körpers. `move(from, ship, to, pose)` = Umzug |
 | `Shipyard.transfer(from, ship, to, pose)` | ganzer Kasten `min..max` (auch Luft) in freien Platz der Zieldimension; neue Schiffs-ID = Platz |
 | `ShipPhysics.gravity(level)`, `drag(level, y)` | aus dem Körper; über `level.getMaxY()` linear dünner bis zur Grenze; Systemraum 0 / keine Luft |

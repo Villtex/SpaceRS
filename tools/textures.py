@@ -3643,10 +3643,14 @@ def planets():
             col *= (1 + 0.08 * np.sin(lat * 38 + field(seed + 5, 3, 2) * 2))[..., None]  # fine bands
             if spot:
                 d = ((px - spot[0]) / 0.28) ** 2 + ((py - spot[1]) / 0.14) ** 2
-                if view == "map":
+                front = pz > 0
+                if view == "map" and len(spot) > 3:  # where the dimension has it: longitude, latitude, half widths (radians)
+                    dl = (np.arctan2(pz, px) - spot[3] + math.pi) % (2 * math.pi) - math.pi
+                    d, front = (dl / spot[5]) ** 2 + ((lat - spot[4]) / spot[6]) ** 2, True
+                elif view == "map":
                     d = np.where(pz > 0, d, 9)  # only on the front, as in the icon
                 col = mix(col, hexc(spot[2]), (1 - d) * 3) if pz.any() else col
-                col = np.where(((d < 1) & (pz > 0))[..., None], mix(col, hexc(spot[2]), 1 - d), col)
+                col = np.where(((d < 1) & front)[..., None], mix(col, hexc(spot[2]), 1 - d), col)
             return col
 
         def earth(seed):
@@ -3685,7 +3689,9 @@ def planets():
         save("mars", mars(50))
         save("phobos", rocky("4f4741", "7a6e63", 60, 18))
         save("deimos", rocky("6a5f55", "8f8376", 70, 12))
-        save("jupiter", gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a")))
+        # the Great Red Spot on the map where JupiterAir.SPOT_* puts it (x 0, z 9200, half axes 2700 x 1800 of 150,000)
+        grs = [2 * math.pi * v / 150_000 for v in (0, -9200, 2700, 1800)]
+        save("jupiter", gas(["c9a77a", "e8d8b8", "a8714a", "f0e4c8", "b98b5e", "efe2c4", "a8714a", "e8d8b8", "c9a77a"], 80, 0.3, (0.35, -0.3, "c0563a", *grs)))
         save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
         europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
         cracks = np.abs(field(101, 4, 3)) < 0.05

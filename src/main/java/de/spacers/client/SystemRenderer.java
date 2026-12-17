@@ -72,8 +72,6 @@ final class SystemRenderer {
     private static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
     /** Half a pixel of a 128 pixel row: linear filtering never reaches the next row. */
     private static final double ROW_EDGE = 0.5 / 128;
-    /** A planet turns once in a Minecraft day (the sun much slower). */
-    private static final double DAY = 24000;
     /** Brightness of a neighbouring planet: sqrt(this · radius² / (sun distance² · distance²)), Venus seen from Earth at its closest = 1. */
     private static final double SHINE = 7.6e10;
     /** Even a far planet point shines like the faintest stars. */
@@ -141,16 +139,9 @@ final class SystemRenderer {
         double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var cam = e.getCamera().position();
         for (CelestialBody b : bodies) {
-            Vector3d centre = b.centre(bodies, time), c = new Vector3d(centre).sub(cam.x, cam.y, cam.z);
-            CelestialBody parent = b.parent().flatMap(bodies::getOptional).orElse(null);
-            double spin;
-            if (parent == null) spin = 2 * Math.PI * time / (DAY * 25);
-            else if (parent.parent().isPresent()) { // a moon keeps its near side (longitude 0) towards its planet
-                Vector3d to = parent.centre(bodies, time).sub(centre);
-                spin = Math.atan2(to.z, to.x);
-            } else spin = 2 * Math.PI * time / DAY;
-            BODIES.add(body(bodies, b, c, b.radius(), spin));
-            if (parent == null) sun = c;
+            Vector3d c = b.centre(bodies, time).sub(cam.x, cam.y, cam.z);
+            BODIES.add(body(bodies, b, c, b.radius(), b.spin(bodies, time)));
+            if (b.parent().isEmpty()) sun = c;
         }
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
@@ -185,11 +176,11 @@ final class SystemRenderer {
             Vector3d dir = body.planetInSky(cam.x, cam.z).mul(d);
             double r = Math.sin(Math.toRadians(body.look().lockedWidth().orElse(20.0) / 2));
             if (dir.y > -r * d)
-                BODIES.add(body(bodies, planet, dir, d * r, 2 * Math.PI * time / DAY).lit(phaseLight(dir, body.planetPhase(bodies, time))));
+                BODIES.add(body(bodies, planet, dir, d * r, planet.spin(bodies, time)).lit(phaseLight(dir, body.planetPhase(bodies, time))));
         }
         boolean overworld = e.getLevel().dimension() == Level.OVERWORLD;
         if (!overworld && Mars.storm(e.getLevel()) > 0.3f) return; // a dust storm hides the sky
-        if (e.getLevel().dimension() == Jupiter.DIMENSION && JupiterAir.clouds(e.getCamera().position().y) > 0.5) return; // so do Jupiter's clouds
+        if (e.getLevel().dimension() == Jupiter.DIMENSION && JupiterAir.clouds(e.getCamera().position().x, e.getCamera().position().z, e.getCamera().position().y) > 0.5) return; // so do Jupiter's clouds
         int i = 0;
         var self = bodies.getResourceKey(body).map(ResourceKey::identifier);
         var around = moon ? body.parent() : self;

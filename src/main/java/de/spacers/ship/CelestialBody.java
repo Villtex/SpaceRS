@@ -172,6 +172,22 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         return c.add(SphereMap.orbit(distance, period, phase, time));
     }
 
+    /** A planet turns once in a Minecraft day, the sun in 25. */
+    static final double DAY = 24000;
+
+    /**
+     * How far the sphere has turned about its axis at {@code time}, radians: its longitude 0 (surface x = 0) then points
+     * this far from +x towards +z. A moon keeps longitude 0 towards its planet. The sky draws the surface map turned so,
+     * and ships cross between system space and the surface at the point under them ({@code Space}).
+     */
+    public double spin(Registry<CelestialBody> bodies, double time) {
+        CelestialBody planet = parent.flatMap(bodies::getOptional).orElse(null);
+        if (planet == null) return 2 * Math.PI * time / (DAY * 25);
+        if (planet.parent.isEmpty()) return 2 * Math.PI * time / DAY;
+        Vector3d to = planet.centre(bodies, time).sub(centre(bodies, time));
+        return Math.atan2(to.z, to.x);
+    }
+
     /** Where this tidally locked moon's planet stands in its sky seen from surface x/z ({@link SphereMap#planetInSky}). */
     public Vector3d planetInSky(double x, double z) {
         return SphereMap.planetInSky(x, z, circumference, look.lockedLatitude());

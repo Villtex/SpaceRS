@@ -27,6 +27,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Wiedereintritt auf Mars und Venus; Teilschutz des Hitzeschilds bei zu wenig gespeichertem Strom.
 - Jupiter (13u) mit echtem Schiff: Anflug, Tauchen durch die Schichten, Wind und Blitz vom Cockpit aus, Aufstieg aus den
   Wasserwolken bei 2,4 g mit Hochleistungstriebwerken (Steckbrief: sonst 1,6 g).
+- Großer Roter Fleck (13w) mit echtem Schiff: Ring durchqueren (Gegensteuern gegen den Druck nach außen), Auge, Helium-3.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
 
