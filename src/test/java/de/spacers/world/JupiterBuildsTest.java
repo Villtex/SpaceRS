@@ -142,7 +142,7 @@ class JupiterBuildsTest {
             Map<JupiterArt, Integer> n = scan(p, TankerWreckLayout.REACH, TankerWreckLayout.DOWN, TankerWreckLayout.UP, seed);
             assertEquals(2, n.getOrDefault(JupiterArt.CHEST, 0), "chests " + seed);
             assertEquals(1, n.getOrDefault(JupiterArt.LIGHT, 0), "light " + seed);
-            assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 300 && n.getOrDefault(JupiterArt.BAND, 0) >= 40, "tanks " + n);
+            assertTrue(n.getOrDefault(JupiterArt.TITANIUM, 0) >= 200 && n.getOrDefault(JupiterArt.BAND, 0) >= 40 && n.getOrDefault(JupiterArt.HULL, 0) >= 150, "tanks, bridge and engine block " + n);
             for (int[] c : new int[][] { p.captain, p.cargo }) {
                 boolean open = false;
                 for (int[] d : SIDES) open |= p.block(c[0] + d[0], c[1] + d[1], c[2] + d[2]) == JupiterArt.AIR;

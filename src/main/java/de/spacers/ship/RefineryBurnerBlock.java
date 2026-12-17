@@ -50,6 +50,12 @@ public class RefineryBurnerBlock extends Block {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(this) && state.getValue(FUEL) > 0) level.scheduleTick(pos, this, 20);
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!stack.is(Content.FUEL_BUCKET.get())) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (state.getValue(FUEL) > MAX - BUCKET) return InteractionResult.FAIL;

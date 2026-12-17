@@ -209,3 +209,19 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
   `BatteryBlockEntity.charge`).
 - Energie aus einer Welt-Quelle (Blitzfänger) **gesamt je Ereignis** begrenzen und auf alle Abnehmer verteilen, sonst
   bringt Stapeln von Akkus unbegrenzt Strom.
+
+## Struktur an festem Ort, mit `/locate` und Karte (Teil 13y2)
+
+- Feature findet weder `/locate` noch `exploration_map`. Stattdessen Struktur mit `random_spread` und
+  `separation` = `spacing` − 1: dann ist der Versatz immer 0, die Kandidaten liegen auf einem Raster von `spacing` Chunks.
+  `spacing` so wählen, dass der Zielchunk darauf liegt (Fleckmitte Chunk 575 → `spacing` 575), oder ein feines Raster
+  (8) nehmen und in `findGenerationPoint` nur den Rasterchunk am nächsten zum Ziel annehmen (`JupiterArt.fixedChunk`),
+  Anker dann genau aufs Ziel setzen (≤ 4 Chunks vom Startchunk, bleibt in der 8-Chunk-Grenze).
+- Karte in der Beute: Item `minecraft:filled_map` mit `exploration_map` (`destination` = Struktur-Tag,
+  `skip_existing_chunks` false, `zoom` 2), danach `filtered` auf `map_id` (sonst leere Karte) und `set_name` `item_name`
+  übersetzbar. Die Suche läuft in Rastern: bei `spacing` 8 reicht `search_radius` 50 nur 6.400 Blöcke weit.
+- Buch in der Beute: `set_components` mit `written_book_content` (`title` ≤ 32 Zeichen, Seiten als `{"translate": …}`),
+  Anzeigename per `set_name` `custom_name` (`italic` false), weil der Buchtitel nicht übersetzbar ist.
+- Bauwerk wieder in Gang setzen ohne Block-Entity: Zustand als `IntegerProperty` (Stufen), geplanter Tick je Sekunde,
+  Zufallschance je Tick zum Herunterzählen; Nachbarblöcke (Lagerfeuer `LIT`) beim Wechsel mitschalten. Geplante Ticks
+  laufen nur mit Spieler in der Nähe: im Testclient prüfen.

@@ -104,7 +104,7 @@ public final class TankerWreckLayout implements Plan {
         return Math.abs(da) < 0.5 ? JupiterArt.BAND : JupiterArt.TITANIUM;
     }
 
-    /** The bridge: dark floor and edges, titanium walls, a band of windows (some broken), an open hatch, a mast on the roof; a neck back to the tanks. */
+    /** The bridge: dark floor and edges, casing walls, a band of windows (some broken), an open hatch, a mast on the roof; a neck back to the tanks. */
     private JupiterArt bridge(int x, int y, int z, double a, double b, double c) {
         if (a < BRIDGE) { // the neck
             return Math.abs(c) <= 1.5 && b > -3 && b <= 1 ? JupiterArt.HULL : JupiterArt.NONE;
@@ -119,7 +119,7 @@ public final class TankerWreckLayout implements Plan {
         if (b > 0.5 && b < 1.5 && Math.abs(c) < cw - 0.6 + (a > BOW - 3 ? 1 : 0)) {
             return JupiterArt.hash(this.seed, x, y, z, 2) < 0.35 ? JupiterArt.AIR : JupiterArt.GLASS;
         }
-        return b > top - 1 && Math.abs(c) > cw - 1 ? JupiterArt.FRAME : JupiterArt.TITANIUM;
+        return b > top - 1 && Math.abs(c) > cw - 1 ? JupiterArt.FRAME : JupiterArt.HULL; // casing like the engine block, set off from the tanks
     }
 
     /** Engine block: casing with dark edges, torn open at the back, the stumps of two engines, soot. */
