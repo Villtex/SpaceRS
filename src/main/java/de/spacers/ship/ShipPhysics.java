@@ -384,6 +384,8 @@ public final class ShipPhysics {
         if (level.dimension() == Jupiter.DIMENSION) { // the band wind by latitude, or the Great Red Spot's whirl; nothing to rest on
             double t = level.getGameTime();
             rigid.applyForce(JupiterAir.wind(ship.pose().x(), ship.pose().z(), ship.pose().y()).mul(JUPITER_WIND * rigid.mass() * Wind.gust(t)), new Vector3d());
+            // the storm leviathan's whirl in its second phase (Teil 13z4)
+            rigid.applyForce(de.spacers.mob.StormLeviathan.gale(level, ship.pose().x(), ship.pose().y(), ship.pose().z()).mul(rigid.mass()), new Vector3d());
             return;
         }
         float storm = Mars.storm(level);

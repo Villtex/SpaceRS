@@ -134,6 +134,14 @@ public class SpaceRSClient {
                     eel -> eel.isCharged() ? "" : "_dim"));
             e.registerEntityRenderer(Content.ICE_SWARMER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ICE_SWARMER.get(), "head", "body", true));
             e.registerEntityRenderer(Content.AURORA_WRAITH.get(), ctx -> new LivelyRenderer<>(ctx, Content.AURORA_WRAITH.get(), "head", "body", true));
+            // drawn 6 times its model size, wings far past its body box; the storm organs only smoulder before phase 3
+            e.registerEntityRenderer(Content.STORM_LEVIATHAN.get(), ctx -> new LivelyRenderer<de.spacers.mob.StormLeviathan>(ctx, Content.STORM_LEVIATHAN.get(),
+                    "head", "body", false, s -> s.getPhase() == 3 ? "" : "_dim") {
+                @Override
+                protected AABB getBoundingBoxForCulling(de.spacers.mob.StormLeviathan s, float partialTick) {
+                    return super.getBoundingBoxForCulling(s, partialTick).inflate(14, 3, 14);
+                }
+            }.withScale(6f));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);

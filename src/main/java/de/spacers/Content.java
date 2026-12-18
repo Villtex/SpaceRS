@@ -300,6 +300,11 @@ public final class Content {
     public static final DeferredBlock<BustBlock> GUARDIAN_TROPHY = BLOCKS.registerBlock("guardian_trophy", BustBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.METAL).sound(SoundType.CHAIN).strength(1.5f).lightLevel(s -> 7).noOcclusion());
     public static final DeferredItem<Item> TELLURIUM = ITEMS.registerSimpleItem("tellurium");
+    // storm leviathan in the Great Red Spot (docs/planeten/jupiter-kreaturen.md, Teil 13z4)
+    public static final DeferredBlock<de.spacers.world.StormAltarBlock> STORM_ALTAR = BLOCKS.registerBlock("storm_altar", de.spacers.world.StormAltarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
+    public static final DeferredBlock<BustBlock> LEVIATHAN_TROPHY = BLOCKS.registerBlock("leviathan_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_RED).strength(1.5f).lightLevel(s -> 7).noOcclusion());
     public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> SULFURIC_ACID = ITEMS.registerSimpleItem("sulfuric_acid", () -> new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
@@ -575,6 +580,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ACID_VENT);
         ITEMS.registerSimpleBlockItem(CLEOPATRA_ALTAR);
         ITEMS.registerSimpleBlockItem(GUARDIAN_TROPHY, p -> p.rarity(Rarity.EPIC));
+        ITEMS.registerSimpleBlockItem(STORM_ALTAR);
+        ITEMS.registerSimpleBlockItem(LEVIATHAN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -704,6 +711,9 @@ public final class Content {
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.StormLeviathan>> STORM_LEVIATHAN = ENTITIES.register("storm_leviathan",
+            id -> EntityType.Builder.of(de.spacers.mob.StormLeviathan::new, MobCategory.MONSTER).sized(10f, 2.5f).fireImmune().clientTrackingRange(16)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
@@ -881,6 +891,7 @@ public final class Content {
             e.put(GLOW_MOTH.get(), PhobosMob.Moth.attributes().build());
             e.put(COLOSSUS.get(), Colossus.attributes().build());
             e.put(CLEOPATRA_GUARDIAN.get(), de.spacers.mob.CleopatraGuardian.attributes().build());
+            e.put(STORM_LEVIATHAN.get(), de.spacers.mob.StormLeviathan.attributes().build());
             e.put(BOULDER_ROLLER.get(), PhobosMob.Roller.attributes().build());
             e.put(DUST_HOPPER.get(), PhobosMob.Hopper.attributes().build());
             e.put(GLOW_BURROWER.get(), MercuryMob.Burrower.attributes().build());

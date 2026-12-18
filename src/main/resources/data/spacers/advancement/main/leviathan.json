@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "leviathan": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:storm_leviathan"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:helium3"
+    },
+    "title": {
+      "translate": "advancements.spacers.leviathan.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.leviathan.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "leviathan"
+    ]
+  ],
+  "parent": "spacers:main/cleopatra"
+}

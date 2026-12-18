@@ -22,6 +22,8 @@ public final class RefineryLayout implements Plan {
     static final int HALF_U = 17, HALF_W = 12, CUT = 25, DOCK = 30, DOCK_W = 6;
     /** Burner platform (grate) at PLATFORM, the burner on it; the riser and the ladder from the deck up to it. */
     static final int PLATFORM = 15, TANK_W = -9, TANK_TOP = 6, HEADER = 8;
+    /** The storm altar (Teil 13z4) at the middle of the deck: the leviathan circles it. */
+    static final int ALTAR_U = -1;
     static final int[] TANK_U = { -6, 0, 6, 12 };
     /** Control house: u from HOUSE_BACK to HOUSE_FRONT (outer door), |w| ≤ HOUSE_W, roof at HOUSE_ROOF. */
     static final int HOUSE_BACK = -17, HOUSE_FRONT = -11, HOUSE_W = 4, HOUSE_ROOF = 3;
@@ -68,6 +70,7 @@ public final class RefineryLayout implements Plan {
     @Override
     public JupiterArt block(int u, int y, int w) {
         if (y >= MOUTH) return this.envelope(u, y, w);
+        if (u == ALTAR_U && y == 0 && w == 0) return JupiterArt.ALTAR; // beside the riser, opposite the ladder
         JupiterArt a = this.burner(u, y, w);
         if (a != JupiterArt.NONE) return a;
         a = this.house(u, y, w);

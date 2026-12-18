@@ -18,7 +18,9 @@ public enum JupiterArt {
     DECK, DOME, TUBE, LENS, CHEST,
     // refinery (Teil 13y2): the envelope's orange gores and load tapes, the burner on its grate with the dead campfires,
     // the ladder up the riser, gas scoops on the booms, fuel tank blocks as the pump at the dock
-    ORANGE, SEAM, GRATE, BURNER, CAMPFIRE, LADDER, SCOOP, PUMP;
+    ORANGE, SEAM, GRATE, BURNER, CAMPFIRE, LADDER, SCOOP, PUMP,
+    // the storm altar on the refinery deck (Teil 13z4)
+    ALTAR;
 
     /** A build in its own frame: u forward, y up from its anchor, w to the side. */
     public interface Plan {

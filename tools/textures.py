@@ -2628,6 +2628,85 @@ MOB_ANIMS["aurora_wraith"] = {
 MOB_BOUNDS.update({"deep_eater": (4, 0.5), "lightning_eel": (5, 0.3), "ice_swarmer": (1, 0.2), "aurora_wraith": (3, 1)})
 
 
+# Boss of the Great Red Spot (Teil 13z4): the storm leviathan, a giant ray drawn 6 times its model size (≈ 30 blocks
+# from its head lobes to the sting, 27 across). Brick red back swirled with cream like the spot itself, a pale belly
+# with gill slits, three-part wings that beat in a wave out to their tips, curled head lobes beside a wide toothed mouth,
+# a ridge of storm organs (glowing; "_dim" before phase 3) and a long whip tail with a hooked sting.
+JUPITER_MOBS += ("storm_leviathan",)
+_SR, _SW, _SP = ("a8402a", "d0704a", "5a1c12"), ("b4522f", "de8456", "64220f"), ("e8d6bc", "fbf0e0", "b09a80")
+_SK2 = ("3a1810", "5a2a1c", "1a0a06")
+STORM_GLOW, STORM_GLOW_HI = "9fe6ff", "f0fcff"
+_ORGANS = ((-9, 2.2), (-4, 2.6), (1, 2.6), (6, 2.2), (11, 1.6))
+_wing = lambda sx, x0, x1, z0, z1, y, h, cols, det: ([x0 if sx > 0 else -x1, y, z0], [x1 - x0, h, z1 - z0], cols, det)
+MOBS["storm_leviathan"] = {
+    "body": ([0, 3, 0], None, [([-12, 1, -14], [24, 4, 28], _SR, "storm_back"), ([-9, 1, -17], [18, 4, 34], _SR, "storm_back"),
+                               ([-7, 5, -11], [14, 1.5, 22], _SR, "storm_back"),                       # the hump of the back
+                               ([-11, 0.5, -13], [22, 0.5, 26], _SP, "gill_slits"),                     # pale belly
+                               *[([-w / 2, 6.5, z], [w, 1.2, 3], _SK2, "storm_organ") for z, w in _ORGANS],
+                               *[([sx * 9 - 0.6, 5, -4 + 6 * i], [1.2, 0.8, 2], _SK2, "storm_organ") for sx in (1, -1) for i in range(3)]]),
+    "head": ([0, 3, -16], "body", [([-7, 1.5, -21], [14, 3.5, 5], _SR, "storm_head"), ([-5.5, 4.5, -19], [11, 1, 4], _SR, "storm_back"),
+                                   *[([sx * 6.8 - 0.8, 2.6, -20.5], [1.6, 1.6, 2.2], _SK2, "storm_eye") for sx in (1, -1)]]),
+    "jaw": ([0, 2, -20], "head", [([-6, 0.8, -22.5], [12, 1.2, 3], _SK2, "storm_maw")]),
+    **{f"lobe_{n}": ([sx * 6, 2.5, -21], "head", [([sx * 6 - 1.25, 1.4, -28], [2.5, 1.8, 7], _SW, "storm_lobe")], [0, sx * 10, 0]) for n, sx in (("l", 1), ("r", -1))},
+    **{f"lobe2_{n}": ([sx * 6, 2.5, -28], f"lobe_{n}", [([sx * 6 - 1, 1.6, -31.5], [2, 1.4, 3.5], _SW, "storm_lobe")], [0, -sx * 28, 0])
+       for n, sx in (("l", 1), ("r", -1))},
+    # wings: stepped so the leading edge sweeps back and the chord narrows to a sickle tip
+    **{f"wing_{n}": ([sx * 12, 3, -4], "body", [_wing(sx, a, b, z0, z1, 2.25 + (1.5 - h) / 2, h, _SW, "storm_wing")
+                                               for a, b, z0, z1, h in ((12, 15, -13, 10, 1.5), (15, 18, -12, 8, 1.4), (18, 21, -10.5, 6.5, 1.3), (21, 23, -9, 5, 1.2))])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"wmid_{n}": ([sx * 23, 3, -2], f"wing_{n}", [_wing(sx, a, b, z0, z1, 2.25 + (1.5 - h) / 2, h, _SW, "storm_wing")
+                                                    for a, b, z0, z1, h in ((23, 26, -7.5, 4.5, 1.1), (26, 29, -5.5, 4, 1), (29, 31, -3.5, 3.5, 0.9))])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"wtip_{n}": ([sx * 31, 3, 1], f"wmid_{n}", [_wing(sx, a, b, z0, z1, 2.25 + (1.5 - h) / 2, h, _SW, "storm_wing")
+                                                   for a, b, z0, z1, h in ((31, 33, -2, 3.5, 0.8), (33, 35, -0.5, 3.5, 0.7), (35, 37, 1, 3.5, 0.6))], [0, -sx * 12, 0])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"pelvic_{n}": ([sx * 6, 2, 13], "body", [_wing(sx, 5, 10, 11, 17, 1.5, 0.8, _SW, "storm_wing")]) for n, sx in (("l", 1), ("r", -1))},
+    "tail": ([0, 3, 16], "body", [([-1.5, 2, 16], [3, 2.5, 8], _SR, "storm_tail")]),
+    "tail2": ([0, 3, 24], "tail", [([-1, 2.25, 24], [2, 2, 9], _SR, "storm_tail")]),
+    "tail3": ([0, 3, 33], "tail2", [([-0.6, 2.5, 33], [1.2, 1.5, 9], _SR, "storm_tail")]),
+    "sting": ([0, 3.2, 42], "tail3", [([-0.75, 2.6, 42], [1.5, 1.5, 3], _SK2, "hook"), ([-0.5, 3.6, 41.5], [1, 1.2, 1], _SK2, "hook", [-30, 0, 0])]),
+}
+_beat = lambda length, amp, ph=0: (lambda t: [0, 0, amp * _s(t, length, ph)])
+_storm_wings = lambda length, amp, sweep=0, lift=0: {
+    **{f"wing_{n}": {"rotation": (lambda t, sx=sx: [0, sx * sweep, sx * (lift + amp * _s(t, length))])} for n, sx in (("l", 1), ("r", -1))},
+    **{f"wmid_{n}": {"rotation": (lambda t, sx=sx: [0, 0, sx * (lift * 0.5 + amp * 1.1 * _s(t, length, -0.1))])} for n, sx in (("l", 1), ("r", -1))},
+    **{f"wtip_{n}": {"rotation": (lambda t, sx=sx: [0, 0, sx * amp * 1.3 * _s(t, length, -0.2)])} for n, sx in (("l", 1), ("r", -1))},
+    **{f"pelvic_{n}": {"rotation": (lambda t, sx=sx: [0, 0, sx * 6 * _s(t, length, -0.3)])} for n, sx in (("l", 1), ("r", -1))},
+    "tail": {"rotation": lambda t: [3 * _s(t, length, -0.25), 5 * _s(t, 2 * length, 0.1), 0]},
+    "tail2": {"rotation": lambda t: [5 * _s(t, length, -0.4), 9 * _s(t, 2 * length, 0.25), 0]},
+    "tail3": {"rotation": lambda t: [7 * _s(t, length, -0.55), 14 * _s(t, 2 * length, 0.4), 0]},
+    "sting": {"rotation": lambda t: [0, 10 * _s(t, 2 * length, 0.55), 0]},
+}
+MOB_ANIMS["storm_leviathan"] = {
+    # gliding: slow, deep beats rippling out to the tips, the body rising and dipping with them, the whip tail trailing in
+    # an S; the lobes curl and uncurl, the mouth gapes now and then, the storm organs throb
+    "move.walk": _anim(6.0, {**_storm_wings(3.0, 16),
+                             "body": {"position": lambda t: [0, -0.8 * _s(t, 3.0, 0.05), 0], "rotation": lambda t: [1.5 * _s(t, 3.0, 0.2), 0, 2 * _s(t, 6.0)]},
+                             "lobe_l": {"rotation": lambda t: [0, 6 * _s(t, 6.0), 0]}, "lobe_r": {"rotation": lambda t: [0, -6 * _s(t, 6.0, 0.1), 0]},
+                             "lobe2_l": {"rotation": lambda t: [0, -18 * _bump(t, 4.2, 0.6), 0]}, "lobe2_r": {"rotation": lambda t: [0, 18 * _bump(t, 4.3, 0.6), 0]},
+                             "jaw": {"rotation": lambda t: [14 * _bump(t, 1.6, 0.5), 0, 0]},
+                             "head": {"rotation": lambda t: [0, 0, 4 * _bump(t, 5.0, 0.6)]}}, n=96),
+    # stoop: wings swept back and folded down, lobes unfurled forward, the mouth wide, the tail straight
+    "dive": _anim(1.0, {**_storm_wings(0.5, 3, 18, -14), "body": {"rotation": lambda t: [-18, 0, 0]},
+                        "lobe_l": {"rotation": lambda t: [-10, 14, 0]}, "lobe_r": {"rotation": lambda t: [-10, -14, 0]},
+                        "lobe2_l": {"rotation": lambda t: [0, 20, 0]}, "lobe2_r": {"rotation": lambda t: [0, -20, 0]},
+                        "jaw": {"rotation": lambda t: [22, 0, 0]}}, n=16),
+    # roar: rears up, wings raised high and shivering, lobes spread, mouth wide open
+    "misc.roar": _anim(2.0, {"body": {"rotation": lambda t: [22 * _bump(t, 1.0, 1.0), 0, 0]},
+                             **{f"wing_{n}": {"rotation": (lambda t, sx=sx: [0, 0, sx * (28 * _bump(t, 1.0, 1.0) + 3 * _s(t, 0.25))])} for n, sx in (("l", 1), ("r", -1))},
+                             **{f"wmid_{n}": {"rotation": (lambda t, sx=sx: [0, 0, sx * 16 * _bump(t, 1.1, 0.9)])} for n, sx in (("l", 1), ("r", -1))},
+                             "lobe_l": {"rotation": lambda t: [0, 25 * _bump(t, 1.0, 1.0), 0]}, "lobe_r": {"rotation": lambda t: [0, -25 * _bump(t, 1.0, 1.0), 0]},
+                             "jaw": {"rotation": lambda t: [35 * _bump(t, 1.0, 0.9), 0, 0]},
+                             "head": {"rotation": lambda t: [12 * _bump(t, 1.0, 0.9), 0, 0]}}, n=32),
+    # lightning breath: head lifts, mouth opens slowly as it charges, snaps on the bolt
+    "attack.breath": _anim(1.6, {"head": {"rotation": lambda t: [10 * min(1, t / 1.2) * (1 if t < 1.5 else 0), 0, 0]},
+                                 "jaw": {"rotation": lambda t: [30 * min(1, t / 1.2) if t < 1.5 else 0, 0, 0]},
+                                 "lobe_l": {"rotation": lambda t: [0, 20 * min(1, t / 1.2), 0]}, "lobe_r": {"rotation": lambda t: [0, -20 * min(1, t / 1.2), 0]}}, n=24),
+}
+MOB_ANIMS["storm_leviathan"]["misc.idle"] = MOB_ANIMS["storm_leviathan"]["move.walk"]
+MOB_BOUNDS["storm_leviathan"] = (14, 1)
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -3231,6 +3310,89 @@ def mobs():
                     if fn in ("right", "left") and x1 - x0 > 4:
                         rx = rnd.randint(x0 + 2, x1 - 2)
                         t.rect(rx, y0 + 2, rx, y1, "8a4a2a").px(rx + 1, y1 - 1, "a85a30")
+            elif detail in ("storm_back", "storm_head"):  # the Great Red Spot on its back: cream and orange streaks swirling round
+                x0, y0, x1, y1 = f["top"]
+                cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        dx, dy = (x - cx) / max(1, x1 - x0) * 2, (y - cy) / max(1, y1 - y0) * 2
+                        rr, aa = math.hypot(dx, dy), math.atan2(dy, dx)
+                        v = math.sin(aa * 2 + rr * 9)
+                        if v > 0.8:
+                            t.px(x, y, _mix("ecd2a8", base, 0.2 + 0.4 * min(1, rr)))
+                        elif v < -0.9:
+                            t.px(x, y, _mix("e0884a", base, 0.3))
+                for x0, y0, x1, y1 in sides:
+                    t.rect(x0, y0, x1, y0, _mix(hi, "ecd2a8", 0.5))
+                    if detail == "storm_head":  # pale freckles along the brow
+                        for x in range(x0 + 1, x1, 3):
+                            t.px(x, y0 + 2, "ecd2a8")
+            elif detail == "gill_slits":  # pale belly, two rows of dark gill slits behind the mouth
+                x0, y0, x1, y1 = f["bottom"]
+                t.rect(x0, y0, x1, y1, _mix(base, hi, 0.3))
+                for y in range(y0, y1 + 1):  # darker towards the rim, a scatter of dusky spots like a manta's
+                    for x in range(x0, x1 + 1):
+                        e = min(x - x0, x1 - x, y - y0, y1 - y)
+                        if e < 4:
+                            t.px(x, y, _mix(base, lo, 0.5 - 0.1 * e))
+                for _ in range((x1 - x0) * (y1 - y0) // 60):
+                    cx, cy = rnd.randint(x0 + 4, x1 - 5), rnd.randint(y0 + (y1 - y0) // 3, y1 - 5)
+                    t.rect(cx, cy, cx + rnd.randint(1, 2), cy + rnd.randint(0, 1), _mix(lo, "5a3a2c", 0.5))
+                for i in range(5):
+                    yy = y0 + int((y1 - y0) * 0.12) + 3 * i
+                    for xa, xb in ((x0 + int((x1 - x0) * 0.12), x0 + int((x1 - x0) * 0.32)), (x0 + int((x1 - x0) * 0.68), x0 + int((x1 - x0) * 0.88))):
+                        t.rect(xa, yy, xb, yy, "5a3a2c").rect(xa, yy + 1, xb, yy + 1, _mix(base, lo, 0.5))
+            elif detail == "storm_organ":  # crystal blisters full of lightning
+                for fn, (x0, y0, x1, y1) in f.items():
+                    if fn == "bottom":
+                        continue
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, STORM_GLOW_HI if (x + 2 * y) % 5 == 0 else STORM_GLOW)
+            elif detail == "storm_eye":  # a glowing eye with a dark slit pupil
+                for fn in ("front", "right", "left"):
+                    x0, y0, x1, y1 = f[fn]
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, STORM_GLOW if (x + y) % 3 else STORM_GLOW_HI)
+                    cx = (x0 + x1) // 2
+                    t.rect(cx, y0 + 1, cx, y1 - 1, "10141a")
+                    g.rect(cx, y0 + 1, cx, y1 - 1, None)
+            elif detail == "storm_maw":  # a dark gape with a row of pale teeth, a glow deep inside
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0, y0, x1, y1, "1a0a06")
+                for x in range(x0, x1 + 1, 2):
+                    t.px(x, y0, "f0e6d0")
+                cx = (x0 + x1) // 2
+                for x in range(cx - 3, cx + 4):
+                    glow(x, y1, STORM_GLOW if abs(x - cx) < 2 else "3a6a80")
+                x0, y0, x1, y1 = f["top"]
+                t.rect(x0, y0, x1, y1, "2a120c")
+            elif detail == "storm_lobe":  # a rolled head fin: dark ridges across
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0 + 1, y1, 3):
+                        t.rect(x0, y, x1, y, _mix(lo, base, 0.4))
+            elif detail == "storm_wing":  # cream bands along the span, lights along the edge; the underside pale with a dark margin
+                x0, y0, x1, y1 = f["top"]
+                for x in range(x0, x1 + 1):
+                    wob = 1.2 * math.sin(x * 0.4)
+                    for y in range(y0, y1 + 1):
+                        if int((y - y0 + wob) // 4) % 3 == 1:
+                            t.px(x, y, _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], "ecd2a8", 0.45))
+                for x in range(x0 + 1, x1, 3):
+                    glow(x, y0, STORM_GLOW)
+                x0, y0, x1, y1 = f["bottom"]
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        t.px(x, y, _mix(_SP[0], _SP[2], 0.15 if x0 < x < x1 and y0 < y < y1 else 0.7))
+            elif detail == "storm_tail":  # pale rings round the whip
+                x0, y0, x1, y1 = f["top"]
+                for y in range(y0 + 2, y1, 4):
+                    t.rect(x0, y, x1, y, _mix("ecd2a8", base, 0.3))
+                for fn in ("right", "left"):
+                    x0, y0, x1, y1 = f[fn]
+                    for x in range(x0 + 2, x1, 4):
+                        t.rect(x, y0, x, y1, _mix("ecd2a8", base, 0.3))
             elif detail == "eel_cells":  # flanks lined with two rows of electric cells, a lit dotted ridge on the back
                 for fn in ("right", "left"):
                     x0, y0, x1, y1 = f[fn]
@@ -3665,13 +3827,13 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name == "lightning_eel" else "3a1a10", 0.75)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan") else "3a1a10", 0.75)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
@@ -4721,6 +4883,66 @@ def cleopatra():
     (a / "models/item/guardian_trophy.json").write_text(json.dumps({"parent": "spacers:block/guardian_trophy"}, indent=2) + "\n")
 
 
+def storm():
+    """Teil 13z4: storm altar on the refinery deck (titanium, an orange ring, a cold storm glow where the helium-3 goes)
+    and the leviathan trophy (a little storm ray on a titanium plinth)."""
+    import json
+    ti = Image.open(OUT / "block/titanium_hull.png").convert("RGBA")
+    top = Tex(fill=None)
+    top.im = ti.copy()
+    for y in range(S):
+        for x in range(S):
+            d = ((x - 15.5) ** 2 + (y - 15.5) ** 2) ** 0.5
+            a = math.atan2(y - 15.5, x - 15.5)
+            if 9 < d < 12:
+                top.px(x, y, "e0884a" if math.sin(a * 3 + d * 0.8) > 0 else "c0602e")   # orange ring, swirling
+            elif 12 <= d < 13 or 8 < d <= 9:
+                top.px(x, y, "1a1c22")
+            elif d <= 8:
+                top.px(x, y, STORM_GLOW_HI if d < 2.5 else STORM_GLOW if math.sin(a * 2 - d) > 0.3 else "3a6a80")
+    top.save("block/storm_altar_top")
+    side = Tex(fill=None)
+    side.im = ti.copy()
+    side.rect(0, 0, S - 1, 2, "e0884a").rect(0, 3, S - 1, 3, "1a1c22").rect(0, S - 3, S - 1, S - 1, "3a3e48")
+    for x0 in (6, 22):  # a zigzag of lightning down each face
+        for y in range(5, S - 4):
+            side.px(x0 + (2 if (y // 3) % 2 else 0), y, STORM_GLOW if y % 4 else STORM_GLOW_HI)
+    side.save("block/storm_altar_side")
+    a = OUT.parent
+    (a / "models/block/storm_altar.json").write_text(json.dumps({"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": "spacers:block/storm_altar_top", "side": "spacers:block/storm_altar_side", "bottom": "spacers:block/titanium_hull"}}, indent=2) + "\n")
+    # trophy sheet: brick back swirled with cream above, pale belly and a glowing organ row in the middle, plinth below
+    t = Tex(fill=None)
+    for y in range(S):
+        for x in range(S):
+            if y < 12:
+                c = _mix(_SR[1], _SR[0], y / 12)
+                if math.sin(math.atan2(y - 6, x - 16) * 2 + math.hypot(x - 16, y - 6) * 0.7) > 0.75:
+                    c = _mix(c, "ecd2a8", 0.6)
+            elif y < 18:
+                c = _SP[0] if x >= 8 else STORM_GLOW if (x + y) % 2 else STORM_GLOW_HI
+            elif y < 24:
+                c = _SK2[0]
+            else:
+                c = "5a606c" if y > 24 else "8a92a0"
+            t.px(x, y, c)
+    t.save("block/leviathan_trophy")
+    box = lambda f, to, uv: {"from": f, "to": to, "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}}
+    (a / "models/block/leviathan_trophy.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {"t": "spacers:block/leviathan_trophy",
+        "particle": "spacers:block/leviathan_trophy"}, "elements": [
+        box([3, 0, 3], [13, 3, 13], [0, 12, 16, 16]),            # plinth
+        box([7.5, 3, 7.5], [8.5, 6, 8.5], [0, 12, 2, 16]),        # stand
+        box([5, 6, 3], [11, 8, 12], [2, 0, 14, 6]),               # body, facing north
+        box([1, 6.5, 6], [5, 7.25, 11], [0, 0, 8, 4]),            # wings
+        box([11, 6.5, 6], [15, 7.25, 11], [0, 0, 8, 4]),
+        box([0, 6.75, 9], [1, 7.25, 12], [0, 0, 2, 4]),           # sickle tips
+        box([15, 6.75, 9], [16, 7.25, 12], [0, 0, 2, 4]),
+        box([5.5, 6.5, 1.5], [6.5, 7.75, 3], [0, 6, 2, 8]),       # head lobes
+        box([9.5, 6.5, 1.5], [10.5, 7.75, 3], [0, 6, 2, 8]),
+        box([7, 8, 5], [9, 8.75, 10], [0, 6, 8, 9]),              # storm organs
+        box([7.75, 6.75, 12], [8.25, 7.25, 16], [0, 9, 4, 12])]}, indent=2) + "\n")   # whip tail
+
+
 def titanium_blocks():
     """Teil 17p: titanium block, light hull plate and the airtight pressure door, pale bluish like the titanium tier."""
     b = Tex().panel(rivets=False)  # storage block: four thick plates
@@ -4868,6 +5090,7 @@ if __name__ == "__main__":
     dust()
     magma_chamber()
     cleopatra()
+    storm()
     planets()
     jump_drive()
     heat_shield_machine()

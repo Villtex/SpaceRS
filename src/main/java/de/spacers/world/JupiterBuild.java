@@ -253,6 +253,7 @@ public final class JupiterBuild extends Structure {
                 case SEAM -> Blocks.CONCRETE.lightGray().defaultBlockState();
                 case GRATE -> Blocks.COPPER_GRATE.waxed().weathered().defaultBlockState();
                 case BURNER -> Content.REFINERY_BURNER.get().defaultBlockState();
+                case ALTAR -> Content.STORM_ALTAR.get().defaultBlockState();
                 case CAMPFIRE -> Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
                 case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, this.fwd);
                 case SCOOP -> Content.GAS_SCOOP.get().defaultBlockState();
