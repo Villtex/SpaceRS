@@ -709,6 +709,9 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.AuroraWraith>> AURORA_WRAITH = ENTITIES.register("aurora_wraith",
             id -> EntityType.Builder.of(JupiterMob.AuroraWraith::new, MobCategory.MONSTER).sized(0.9f, 1.8f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.GasLeech>> GAS_LEECH = ENTITIES.register("gas_leech",
+            id -> EntityType.Builder.of(JupiterMob.GasLeech::new, MobCategory.MONSTER).sized(1.0f, 0.7f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -777,6 +780,7 @@ public final class Content {
         egg("lightning_eel", LIGHTNING_EEL);
         egg("ice_swarmer", ICE_SWARMER);
         egg("aurora_wraith", AURORA_WRAITH);
+        egg("gas_leech", GAS_LEECH);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -913,6 +917,7 @@ public final class Content {
             e.put(LIGHTNING_EEL.get(), JupiterMob.LightningEel.attributes().build());
             e.put(ICE_SWARMER.get(), JupiterMob.IceSwarmer.attributes().build());
             e.put(AURORA_WRAITH.get(), JupiterMob.AuroraWraith.attributes().build());
+            e.put(GAS_LEECH.get(), JupiterMob.GasLeech.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

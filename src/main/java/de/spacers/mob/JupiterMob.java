@@ -1,6 +1,7 @@
 package de.spacers.mob;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.BiPredicate;
 
@@ -21,6 +22,7 @@ import de.spacers.life.SpaceSuitItem;
 import de.spacers.life.TankSlots;
 import de.spacers.power.BatteryBlockEntity;
 import de.spacers.ship.Pose;
+import de.spacers.ship.RefineryBurnerBlock;
 import de.spacers.ship.Ship;
 import de.spacers.ship.ShipyardData;
 import de.spacers.world.Jupiter;
@@ -58,7 +60,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -82,7 +88,7 @@ import org.joml.Vector3d;
 
 /**
  * The life of Jupiter (docs/planeten/jupiter-kreaturen.md). Teil 13z1: the floater, a giant gas bag you can stand on, the
- * sinklings it feeds on and the cloud hunter that hunts both and the player. Teil 13z2: the deep eater that bites ships,
+ * sinklings it feeds on and the cloud hunter that hunts both and the player. Teil 13z3: the gas leech of the refinery. Teil 13z2: the deep eater that bites ships,
  * the lightning eel, ice swarmers and the aurora wraith over the poles. Jupiter has no ground, so
  * Vanilla's spawner never places anything: {@link #tick} keeps each player's layer stocked. All stand the cold and the
  * air (tag {@code can_breathe_under_water}).
@@ -115,6 +121,8 @@ public final class JupiterMob {
                 if (at != null) spawn(level, Content.FLOATER.get(), at);
             }
             if (level.getDifficulty() == Difficulty.PEACEFUL) continue;
+            // 13z3: gas leeches only in the refinery, whatever the time of day
+            if (GasLeech.nearRefinery(player, 90) && level.getEntitiesOfClass(GasLeech.class, new AABB(GasLeech.BURNER).inflate(GasLeech.CAP_RANGE)).size() < GasLeech.CAP) GasLeech.spawnOne(level);
             if (y > HUNTER_LOW && y < HUNTER_HIGH && r.nextInt(2) == 0 && near(level, Hunter.class, player, 64) < HUNTERS_NEAR)
                 pack(level, Content.CLOUD_HUNTER.get(), around(level, player, 24, 40, HUNTER_LOW + MARGIN, HUNTER_HIGH - MARGIN), 2 + r.nextInt(2));
             // 13z2: deep eaters and lightning eels below, ice swarmers in the ammonia clouds, aurora wraiths over the poles
@@ -1087,6 +1095,157 @@ public final class JupiterMob {
         @Override
         protected SoundEvent getDeathSound() {
             return SoundEvents.ALLAY_DEATH;
+        }
+    }
+
+    // --- gas leech ---
+
+    /**
+     * Gas leech (Teil 13z3): swollen see-through leeches that nest in the tanks and pipes of the refinery and drink hydrogen.
+     * They crawl over the deck and are harmless (they drink at the tanks, and fight back only when hit) until the burner
+     * burns; then they come out and go for players. They burst when they die: a small jet of flame sets whatever is within
+     * {@link #BURST} blocks alight, but burns no blocks. Spawned by {@link #tick} only at the refinery, at most {@link #CAP}.
+     */
+    public static class GasLeech extends DungeonMob {
+        static final int CAP = 6, BURST = 2, BURN_SECONDS = 4;
+        static final double CAP_RANGE = 40;
+        /** The burner stands on its platform 16 blocks above the deck (RefineryLayout.PLATFORM + 1), deck at y 400. */
+        static final BlockPos BURNER = BlockPos.containing(JupiterAir.SPOT_X, 416, JupiterAir.SPOT_Z);
+        private boolean burning;
+
+        public GasLeech(EntityType<? extends GasLeech> type, Level level) {
+            super(type, level, 4);
+        }
+
+        public static AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 16).add(Attributes.ATTACK_DAMAGE, 3)
+                    .add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.FOLLOW_RANGE, 24).add(Attributes.ATTACK_KNOCKBACK, 0.2);
+        }
+
+        /** True when {@code e} is within {@code range} blocks (and 80 in height) of the refinery's middle. */
+        static boolean nearRefinery(Entity e, double range) {
+            return Math.abs(e.getY() - BURNER.getY()) < 80 && Math.hypot(e.getX() - BURNER.getX(), e.getZ() - BURNER.getZ()) < range;
+        }
+
+        /** One leech on a free spot of the deck (a few tries; none when all are blocked). */
+        static void spawnOne(ServerLevel level) {
+            RandomSource r = level.getRandom();
+            for (int i = 0; i < 6; i++) {
+                BlockPos at = new BlockPos(BURNER.getX() + r.nextInt(21) - 10, BURNER.getY() - 16, BURNER.getZ() + r.nextInt(21) - 10);
+                if (!level.hasChunkAt(at)) return;
+                Mob mob = Content.GAS_LEECH.get().create(level, EntitySpawnReason.NATURAL);
+                if (mob == null) return;
+                mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, r.nextFloat() * 360, 0);
+                if (level.noCollision(mob) && !level.noCollision(mob.getBoundingBox().move(0, -0.5, 0))) {
+                    level.addFreshEntity(mob);
+                    return;
+                }
+            }
+        }
+
+        /** Does the refinery's burner burn? */
+        static boolean burnerLit(ServerLevel level) {
+            if (!level.hasChunkAt(BURNER)) return false;
+            BlockState s = level.getBlockState(BURNER);
+            return s.getBlock() instanceof RefineryBurnerBlock && s.getValue(RefineryBurnerBlock.LIT);
+        }
+
+        @Override
+        protected void registerGoals() {
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1, false));
+            this.goalSelector.addGoal(5, new DrinkGoal());
+            this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
+            this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
+            this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+            this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+                @Override
+                public boolean canUse() {
+                    return GasLeech.this.burning && super.canUse();
+                }
+            });
+        }
+
+        @Override
+        protected void customServerAiStep(ServerLevel level) {
+            super.customServerAiStep(level);
+            if (this.tickCount % 20 == 0) this.burning = level.dimension() == Jupiter.DIMENSION && burnerLit(level);
+            LivingEntity target = this.getTarget();
+            // the burner went out: only the one that hit it is still fought
+            if (!this.burning && target != null && this.getLastHurtByMob() != target) this.setTarget(null);
+        }
+
+        /** Bursts: flames, and a few seconds of fire on everything near (not other leeches), no block damage. */
+        @Override
+        public void die(DamageSource source) {
+            super.die(source);
+            if (!(this.level() instanceof ServerLevel level)) return;
+            level.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY(0.5), this.getZ(), 40, 0.5, 0.4, 0.5, 0.08);
+            level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY(0.5), this.getZ(), 12, 0.4, 0.3, 0.4, 0.03);
+            this.playSound(SoundEvents.FIRECHARGE_USE, 1, 1.2f);
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(BURST), e -> e != this && !(e instanceof GasLeech)))
+                e.igniteForSeconds(BURN_SECONDS);
+        }
+
+        /** Walks to a tank and drinks there for a few seconds (bubbles rise from the tank). */
+        private class DrinkGoal extends Goal {
+            private BlockPos tank;
+            private int drinking;
+
+            DrinkGoal() {
+                this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+            }
+
+            @Override
+            public boolean canUse() {
+                if (GasLeech.this.getTarget() != null || GasLeech.this.getRandom().nextInt(80) != 0) return false;
+                BlockPos here = GasLeech.this.blockPosition(), best = null;
+                for (BlockPos p : BlockPos.betweenClosed(here.offset(-8, -1, -8), here.offset(8, 3, 8))) {
+                    if (GasLeech.this.level().getBlockState(p).is(Content.TITANIUM_FUEL_TANK.get()) && (best == null || p.distSqr(here) < best.distSqr(here))) best = p.immutable();
+                }
+                this.tank = best;
+                return best != null;
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return GasLeech.this.getTarget() == null && this.drinking < 100 && this.tank != null;
+            }
+
+            @Override
+            public void start() {
+                this.drinking = 0;
+                GasLeech.this.getNavigation().moveTo(this.tank.getX() + 0.5, this.tank.getY(), this.tank.getZ() + 0.5, 0.8);
+            }
+
+            @Override
+            public void tick() {
+                Vec3 c = Vec3.atCenterOf(this.tank);
+                GasLeech.this.getLookControl().setLookAt(c);
+                if (GasLeech.this.position().distanceTo(c) < 2.6) {
+                    this.drinking++;
+                    GasLeech.this.getNavigation().stop();
+                    if (this.drinking % 10 == 0 && GasLeech.this.level() instanceof ServerLevel level)
+                        level.sendParticles(ParticleTypes.BUBBLE_POP, c.x, c.y + 0.5, c.z, 3, 0.3, 0.3, 0.3, 0.02);
+                } else if (GasLeech.this.getNavigation().isDone()) {
+                    this.tank = null; // cannot get there
+                }
+            }
+
+            @Override
+            public void stop() {
+                this.tank = null;
+            }
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return SoundEvents.BUBBLE_POP;
+        }
+
+        @Override
+        protected @Nullable SoundEvent getAmbientSound() {
+            return null;
         }
     }
 }

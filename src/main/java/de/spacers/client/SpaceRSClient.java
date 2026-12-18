@@ -142,6 +142,7 @@ public class SpaceRSClient {
                     return super.getBoundingBoxForCulling(s, partialTick).inflate(14, 3, 14);
                 }
             }.withScale(6f));
+            e.registerEntityRenderer(Content.GAS_LEECH.get(), ctx -> new LivelyRenderer<>(ctx, Content.GAS_LEECH.get(), "head", "body", true));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);

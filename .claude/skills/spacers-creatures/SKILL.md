@@ -217,3 +217,11 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - Testen: Ziel im Anzug als Zombie mit `equipment:{chest:{id:"spacers:space_suit"}}`; Schiff mit `tick freeze` bauen und
   sofort `spacers ship hold`, sonst sinkt es unter die Druckgrenze. Jupiter-Nacht: `time set 9000`. Die Spawnsperre zählt
   beschworene Wesen mit: vor Spawn-Tests alte Testwesen entfernen.
+
+## Jupiter (Teil 13z3): Gasegel an der Raffinerie
+
+- `JupiterMob.GasLeech` (Bodenläufer auf dem Deck, `DungeonMob`): Ziel-Goal `NearestAttackableTargetGoal` mit überschriebenem `canUse()` (`burning && super`), Zustand des Brenners (`RefineryBurnerBlock.LIT` bei 0/416/9200) alle 20 Ticks lesen; Ziel löschen, wenn der Brenner aus ist und es nicht der Angreifer ist (`getLastHurtByMob`).
+- Platzen: `die(DamageSource)` überschreiben, `igniteForSeconds`, Partikel mit `sendParticles`, nie Blöcke.
+- **Durchscheinende Mobs:** innere Würfel mit Glanzmaske bleiben unsichtbar (Tiefentest gegen die Haut): Leuchtendes als Flecken auf die Außenhaut malen (`leech_skin` in `tools/textures.py`).
+- Testen mit Spieler: Testclient `Dev` auf Display :97, `setblock 0 416 9200 spacers:refinery_burner[fuel=15,lit=true]` zündet, `fuel=0,lit=false` löscht; `execute as @e[type=spacers:gas_leech] on target run data get entity @s Health` zeigt die Ziele. Deckplätze frei wählen (Tanks/Haus).
+

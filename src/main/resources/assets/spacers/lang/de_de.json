@@ -424,6 +424,8 @@
   "item.spacers.ice_swarmer_spawn_egg": "Eisschwärmer-Spawn-Ei",
   "entity.spacers.aurora_wraith": "Polarlichtgeist",
   "item.spacers.aurora_wraith_spawn_egg": "Polarlichtgeist-Spawn-Ei",
+  "entity.spacers.gas_leech": "Gasegel",
+  "item.spacers.gas_leech_spawn_egg": "Gasegel-Spawn-Ei",
   "tooltip.spacers.stored_energy": "Energie: %s FE",
   "tooltip.spacers.stored_water": "Wasser: %s mB",
   "tooltip.spacers.stored_fuel": "Kerosin: %s mB",
