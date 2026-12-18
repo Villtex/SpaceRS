@@ -273,8 +273,11 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
       den Wasserwolken (Akkus laden bei Einschlägen), Polarlicht-Observatorium über den Wolken.
     - **13y2** (**erledigt 17.12.2026**, Status in der Tabelle unten) die Bauwerke an festen Orten: Gasraffinerie im Auge des Roten Flecks (y 400), wieder anwerfbar
       (Tankstelle für angedockte Schiffe), und Wracks in den Augen der polaren Zyklone.
-  - Später, je mit eigenem Entwurf: Strahlungsgürtel (mit Io/Europa), Kreaturen
-    (Floater begehbar; Gegner für die Raffinerie). Danach die Monde: Kallisto, Ganymed, Europa, Io.
+  - **13z Jupiter-Kreaturen** (Entwurf `docs/planeten/jupiter-kreaturen.md`, freigegeben 18.12.2026: alle acht Arten,
+    Boss Sturmleviathan), vier Teile: **13z1** Floater (begehbar, Wasserstoff anzapfen), Sinkling, Wolkenjäger und der
+    Spawner um die Spieler; **13z2** Tiefenfresser, Blitzaal, Eisschwärmer, Polarlichtgeist; **13z3** Gasegel in der
+    Raffinerie; **13z4** Sturmleviathan im Roten Fleck.
+  - Später, je mit eigenem Entwurf: Strahlungsgürtel (mit Io/Europa). Danach die Monde: Kallisto, Ganymed, Europa, Io.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)
