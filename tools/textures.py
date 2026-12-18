@@ -2633,7 +2633,7 @@ MOB_BOUNDS.update({"deep_eater": (4, 0.5), "lightning_eel": (5, 0.3), "ice_swarm
 # puff gas. The segments trail one behind the other, so it ripples as it crawls and the bladder pulses.
 JUPITER_MOBS += ("gas_leech",)
 TRANSLUCENT_MOBS += ("gas_leech",)
-_GL = ("b9c870", "e8f0b0", "66783a")
+_GL = ("d2dc88", "f6fad0", "7e8e46")
 GAS_GLOW, GAS_GLOW_HI = "ffa63c", "fff0b0"
 def _seg(z, length, hw, y, h):
     """One plump segment: a wide low box and a narrower tall one crossed, so the edges are cut off round."""
@@ -2643,8 +2643,7 @@ def _seg(z, length, hw, y, h):
 
 _LM, _LE = ("8a2a2a", "d85a4a", "4a1414"), ("1a1410", "3a3028", "0a0806")
 MOBS["gas_leech"] = {
-    "body": ([0, 5, 0], None, [*_seg(-4, 6, 6.5, 0.5, 10), ([-4.5, 2.5, -3.5], [9, 6, 9], ("ffc060", "fff0b0", "e07a20"), "leech_gas"),
-                               ([-3.5, 10.5, -2], [1, 2, 1], _GL, "leech_vent"), ([2.5, 10.5, -1], [1, 2, 1], _GL, "leech_vent")]),
+    "body": ([0, 5, 0], None, [*_seg(-4, 6, 6.5, 0.5, 10), ([-3.5, 10.5, -2], [1, 2, 1], _GL, "leech_vent"), ([2.5, 10.5, -1], [1, 2, 1], _GL, "leech_vent")]),
     "head": ([0, 5, -4], "body", [*_seg(-9, 5, 4.5, 1.5, 7.5), ([-3.5, 2.5, -10.5], [7, 5, 1.5], _LM, "leech_mouth"),
                                   ([-3.5, 8, -8.5], [1, 1, 1], _LE, "leech_eye"), ([2.5, 8, -8.5], [1, 1, 1], _LE, "leech_eye"),
                                   ([-1, 8.2, -9], [2, 1, 1], _LE, "leech_eye")]),
@@ -3343,18 +3342,26 @@ def mobs():
                     for x in range(x0 + 1, x1, 3):
                         t.rect(x, y0 + 1, x, y1 - 1, _mix(lo, base, 0.5))
                     glow(x1, (y0 + y1) // 2, "ffffff")
-            elif detail == "leech_skin":  # see-through skin: pale rings round each segment, a darker back stripe, fine veins
+            elif detail == "leech_skin":
+                def gas_patch(x0, y0, x1, y1):  # the bladder shines through the skin: a glowing patch, brightest in the middle
+                    cx, cy, ax, ay = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 * 0.8 + 0.5, (y1 - y0) / 2 * 0.75 + 0.5
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            dd = ((x - cx) / ax) ** 2 + ((y - cy) / ay) ** 2
+                            if dd < 1:
+                                glow(x, y, GAS_GLOW_HI if dd < 0.2 or (x * 5 + y * 7) % 11 == 0 else _mix(GAS_GLOW_HI, GAS_GLOW, dd))
+  # see-through skin: pale rings round each segment, a darker back stripe, fine veins
                 for x0, y0, x1, y1 in sides:
                     for y in range(y0 + 2, y1, 3):
                         t.rect(x0, y, x1, y, _mix(lo, base, 0.4))
                     for x in range(x0, x1 + 1, 4):
                         t.rect(x, y0, x, y0 + 1, lo)
-                    if name == "gas_leech":  # the gas shines through along one seam
-                        for x in range(x0, x1 + 1):
-                            if x % 2 == 0:
-                                glow(x, (y0 + y1) // 2, GAS_GLOW)
+                    if name == "gas_leech":
+                        gas_patch(x0, y0, x1, y1)
                 x0, y0, x1, y1 = f["top"]
                 t.rect((x0 + x1) // 2 - 1, y0, (x0 + x1) // 2, y1, lo)
+                if name == "gas_leech":
+                    gas_patch(x0 + 1, y0, x1 - 1, y1)
             elif detail == "leech_gas":  # the bladder: glowing orange-yellow gas with pale bubbles
                 for x0, y0, x1, y1 in f.values():
                     for y in range(y0, y1 + 1):
