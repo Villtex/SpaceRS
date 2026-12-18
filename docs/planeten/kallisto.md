@@ -1,7 +1,7 @@
 # Steckbrief: Kallisto
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
-Freigabe** (18.12.2026, Entscheidungen unten offen).
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+18.12.2026** (Entscheidungen unten: 1B, 2A, 3A, 4A, 5A; Strahlung gibt es nicht).
 
 Kallisto ist der **ruhige Stützpunkt im Jupitersystem**: weit draußen, mit wenig
 Schwerkraft und Eis im Boden. Er ist der am dichtesten verkraterte Körper des Sonnensystems und sieht auf den ersten
@@ -15,7 +15,7 @@ feststehend am Himmel**, das **Ringbecken Valhalla** (helle Mitte, Ringe aus Ste
 | Schwerkraft | **1,24 m/s²** für Schiffe (0,13 g, etwas weniger als der Mond); Lebewesen wie auf dem Mond (Variante B: echt, Sprung gedämpft) |
 | Atmosphäre | keine (echt nur eine Spur CO₂; Dichte 0, nicht atembar); kein Wiedereintritt, kein Hitzeschild nötig |
 | Temperatur | Tag **−110 °C**, Nacht **−190 °C** (echt 165 K bzw. 80 K). Der Anzug hält bis −200 °C: er reicht, ohne Anzug ist es tödlich |
-| Tag und Nacht | Entscheidung 1 (echt gebunden an den Umlauf: 16,7 Erdtage) |
+| Tag und Nacht | **60 Minuten** (30 Tag, 30 Nacht; echt gebunden an den Umlauf: 16,7 Erdtage) |
 | Himmel | schwarz, Sterne auch am Tag. **Jupiter steht fest** am Himmel, ≈ 23° breit (Abstand 15.000 : Radius 3.000) mit seinen Bändern und Phasen; Zenit bei x = 0, auf der Rückseite hinter dem Horizont (wie der Mars über Phobos). Sonne **0,45×** so groß wie auf der Erde (Abstand 110.000 : 50.000), die anderen Monde als kleine Scheiben |
 | Sonnenstrom | ein Viertel (wie beim Jupiter; Tellur-Panel gleicht teilweise aus) |
 | Weltraumgrenze | y = 600 → Systemraum (wie Mond und Merkur) |
@@ -58,13 +58,13 @@ JUnit), Krater mit dem vorhandenen Krater-Code des Mondes. Maßstab echt ≈ 2,3
 
 | | |
 |---|---|
-| Rohstoffe | **Eisgestein + Eimer → Wassereimer** (wie Mondeis, überall statt nur am Pol): Wasser für Elektrolyseur und Sauerstofferzeuger ohne Rückflug. Neuer Rohstoff → Entscheidung 2 |
+| Rohstoffe | **Eisgestein + Eimer → Wassereimer** (wie Mondeis, überall statt nur am Pol): Wasser für Elektrolyseur und Sauerstofferzeuger ohne Rückflug. Kein neuer Rohstoff (Entscheidung 2A) |
 | Gefahren | Kälte (Anzug nötig, aber genug), schwacher Sonnenstrom (Nachtstrom aus Akkus), lange Stürze bei geringer Schwerkraft fühlen sich harmlos an. Bewusst ruhig: Kallisto ist der Ort zum Bauen |
-| Kreaturen | Entscheidung 4 |
-| Bauwerke | Entscheidung 5 |
+| Kreaturen | eigener Entwurf mit zwei bis drei ruhigen Arten im Eis (Entscheidung 4A, Skill `spacers-creatures`) |
+| Bauwerke | verlassene Forschungsbasis, eigener Entwurf (Entscheidung 5A, Skill `spacers-structures`) |
 | Rolle im Fortschritt | **siebtes Ziel**, nach dem Jupiter (Entscheidung 6A dort). Mit dem Hochleistungstriebwerk leicht zu erreichen (Start bei 0,13 g kostet wenig); Wasserstoff holt man am Jupiter. Kallisto ist der **Stützpunkt** für die inneren Monde: Wasser aus dem Boden, Platz für eine Basis |
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 18.12.2026: 1B, 2A, 3A, 4A, 5A)
 
 1. **Länge von Tag und Nacht:** (A) wie die Overworld, 20 Minuten. (B, empfohlen) **60 Minuten** wie auf dem Merkur:
    mit schwachem Sonnenstrom plant man den Strom um die Nacht herum. (C) noch länger.
@@ -78,11 +78,12 @@ JUnit), Krater mit dem vorhandenen Krater-Code des Mondes. Maßstab echt ≈ 2,3
 5. **Bauwerke:** (A, empfohlen) eigener Entwurf: eine **verlassene Forschungsbasis** (Wohnmodul, Reaktor,
    Treibstoffanlage, Landeplatz), die man wieder anwerfen kann, nach dem Vorbild der NASA-Studie HOPE. (B) keine.
 
-## Teile (Vorschlag)
+## Teile
 
 - **13za Kallisto-Gelände:** Dimension, Körper im Datapack, Himmel mit feststehendem Jupiter, Blöcke, Höhenfeld mit
   Kraterebene, Kraterketten, Eiszacken, Reif, Valhalla und Asgard; Eisgestein → Wasser.
-- **13zb** je nach Entscheidung 2, 4, 5: Tholin, Kreaturen-Entwurf, Forschungsbasis.
+- **13zb Forschungsbasis:** erst Entwurf zur Auswahl, dann bauen.
+- **13zc Kallisto-Kreaturen:** erst Entwurf `docs/planeten/kallisto-kreaturen.md` zur Auswahl, dann bauen.
 
 Quellen: [Callisto Facts (NASA)](https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/),
 [Callisto (Space.com)](https://www.space.com/16448-callisto-facts-about-jupiters-dead-moon.html),

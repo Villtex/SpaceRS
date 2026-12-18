@@ -277,7 +277,12 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Boss Sturmleviathan), vier Teile: **13z1** (**erledigt 18.12.2026**, Status in der Tabelle unten) Floater (begehbar, Wasserstoff anzapfen), Sinkling, Wolkenjäger und der
     Spawner um die Spieler; **13z2** (**erledigt 18.12.2026**, Status in der Tabelle unten) Tiefenfresser, Blitzaal, Eisschwärmer, Polarlichtgeist; **13z3** (**erledigt 18.12.2026**, Status in der Tabelle unten) Gasegel in der
     Raffinerie; **13z4** (**erledigt 18.12.2026**, Status in der Tabelle unten) Sturmleviathan im Roten Fleck.
-  - Danach die Monde, je mit eigenem Steckbrief: Kallisto (Entwurf `docs/planeten/kallisto.md`), Ganymed, Europa, Io.
+  - **Kallisto** (Steckbrief `docs/planeten/kallisto.md`, freigegeben 18.12.2026: 60-Minuten-Tag, nur Wasser als
+    Rohstoff, Valhalla und Asgard in echter Größe, Kreaturen, Forschungsbasis), drei Teile: **13za Kallisto-Gelände**
+    (Dimension, Himmel mit feststehendem Jupiter, Blöcke, Kraterebene, Kraterketten, Eiszacken, Reif, Ringbecken,
+    Eisgestein → Wasser), **13zb Forschungsbasis** (Entwurf zur Auswahl, dann bauen), **13zc Kallisto-Kreaturen**
+    (Entwurf zur Auswahl, dann bauen).
+  - Danach die Monde, je mit eigenem Steckbrief: Ganymed, Europa, Io.
     Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
