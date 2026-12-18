@@ -25,7 +25,7 @@ public final class CallistoBaseLayout {
         /** Bed, foot and head; head lies towards {@link #facing}. */
         BED_FOOT, BED_HEAD,
         BARREL, BARS, CARPET, LECTERN, BREWING, CRAFTING, LANTERN, SPAWNER,
-        /** Energy: reactor core, cable, the battery in the hub's floor (front up) and the oxygen generator on it. */
+        /** Energy: reactor core, cable, the battery in the hub's floor and the oxygen generator it feeds. */
         REACTOR, CABLE, BATTERY, GENERATOR,
         /** Solar panel (facing south), fuel port, electrolyzer, rail (east-west), copper pipe along x (lightning rod), rod pointing up. */
         SOLAR, FUEL_PORT, ELECTROLYZER, RAIL, PIPE, ROD, PLATE,
@@ -45,7 +45,7 @@ public final class CallistoBaseLayout {
     static final double CRATER_R = 6;
     /** Dish: mast foot, centre height, radius, focal length, aim (40° up towards Jupiter in the east). */
     static final int MAST_X = -11, MAST_Z = -16, DISH_Y = 12;
-    static final double DISH_R = 5.5, FOCUS = 6, AIM = Math.toRadians(40);
+    static final double DISH_R = 5, FOCUS = 7, AIM = Math.toRadians(40);
 
     public final long seed;
 
@@ -83,11 +83,11 @@ public final class CallistoBaseLayout {
         return y == -1 && k != Kind.NONE && k != Kind.AIR && k != Kind.CABLE || k == Kind.POST && y == 0;
     }
 
-    /** Facing of directed blocks: 0 south (+z), 1 west, 2 north, 3 east, 4 up (Minecraft's 2D data values; up for the battery). */
+    /** Facing of directed blocks: 0 south (+z), 1 west, 2 north, 3 east (Minecraft's 2D data values). */
     public int facing(int x, int y, int z) {
         Kind k = kind(x, y, z);
         switch (k) {
-            case BATTERY: return 4;
+            case BATTERY: return 1;
             case DOOR_LOWER: case DOOR_UPPER: return x == porchDoor() || x == hubDoor() ? 3 : 1; // porch doors face the pad, the bulkhead west
             case BED_FOOT: case BED_HEAD: return 2; // heads north
             case LECTERN: case CHEST_RADIO: case CHEST_LAB: return 0;
@@ -104,10 +104,9 @@ public final class CallistoBaseLayout {
     private Kind special(int x, int y, int z) {
         // the reactor's cable: north from the core, west, north past the porch, then under the hub's floor to its battery
         if (cable(x, y, z)) return Kind.CABLE;
-        if (x == HUB_X + 3 && z == 3) {
-            if (y == -1) return Kind.BATTERY;
-            if (y == 0) return Kind.GENERATOR;
-        }
+        // battery and oxygen generator lie in the floor: the battery pushes west into the generator, which fills the room above
+        if (y == -1 && z == 3 && x == HUB_X + 3) return Kind.BATTERY;
+        if (y == -1 && z == 3 && x == HUB_X + 2) return Kind.GENERATOR;
         return Kind.NONE;
     }
 
@@ -283,6 +282,7 @@ public final class CallistoBaseLayout {
             return unit(x, z, 1) < 0.08 ? Kind.PAD_DARK : Kind.PAD;
         }
         for (int i = 0; i < 8; i++) {
+            if (i == 4) continue; // none in front of the porch
             double t = i * Math.PI / 4;
             if (x == (int) Math.round((PAD_R + 2) * Math.cos(t)) && z == (int) Math.round((PAD_R + 2) * Math.sin(t)) && y >= 0 && y <= 1)
                 return y == 0 ? Kind.POST : Kind.LAMP;
@@ -369,15 +369,32 @@ public final class CallistoBaseLayout {
             if (Math.abs(dx) == 1 && Math.abs(dz) == 1) return Kind.POST;
             return y % 4 == 3 ? Kind.SLAB : Kind.NONE;
         }
-        // in the dish's frame: n along the aim (x-y plane), p across it in that plane, z across
-        double ex = dx, ey = y - DISH_Y, ez = dz;
-        double nx = Math.cos(AIM), ny = Math.sin(AIM);
-        double along = ex * nx + ey * ny, across = -ex * ny + ey * nx;
-        double r = Math.sqrt(across * across + ez * ez);
-        if (r <= DISH_R && Math.abs(along - r * r / (4 * FOCUS)) <= 0.75) return Kind.DISH;
-        // feed arm to the focus
-        if (r <= 0.6 && along > 1 && along <= FOCUS - 1.5) return Kind.FRAME;
-        return Kind.NONE;
+        Kind k = DISH_CELLS.get(cell(dx, y - DISH_Y, dz));
+        return k == null ? Kind.NONE : k;
+    }
+
+    /**
+     * The dish as cells, mapped forwards from points on its surface so the bowl is one block thick without holes: a
+     * shallow paraboloid aimed along n (in the x-y plane), its rim dark, and the feed arm out to the focus.
+     */
+    private static final java.util.Map<Long, Kind> DISH_CELLS = new java.util.HashMap<>();
+
+    static {
+        double nx = Math.cos(AIM), ny = Math.sin(AIM), px = -ny, py = nx;
+        for (double a = -DISH_R; a <= DISH_R; a += 0.2) {
+            for (double b = -DISH_R; b <= DISH_R; b += 0.2) {
+                double r = Math.sqrt(a * a + b * b);
+                if (r > DISH_R) continue;
+                double along = r * r / (4 * FOCUS);
+                long key = cell((int) Math.round(a * px + along * nx), (int) Math.round(a * py + along * ny), (int) Math.round(b));
+                DISH_CELLS.merge(key, r > DISH_R - 0.6 ? Kind.FRAME : Kind.DISH, (old, now) -> old == Kind.DISH ? old : now);
+            }
+        }
+        for (double t = 0.6; t <= FOCUS - 1; t += 0.2) DISH_CELLS.putIfAbsent(cell((int) Math.round(t * nx), (int) Math.round(t * ny), 0), Kind.FRAME);
+    }
+
+    private static long cell(int x, int y, int z) {
+        return ((long) x & 0xFFFF) << 32 | ((long) y & 0xFFFF) << 16 | (z & 0xFFFF);
     }
 
     /** Small impact crater by the lab's end with a ragged dust rim and scattered debris. */

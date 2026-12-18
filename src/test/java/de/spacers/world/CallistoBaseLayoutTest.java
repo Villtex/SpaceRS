@@ -29,7 +29,7 @@ class CallistoBaseLayoutTest {
         for (long seed = 0; seed < 50; seed++) {
             CallistoBaseLayout p = new CallistoBaseLayout(seed);
             Set<Kind> found = EnumSet.noneOf(Kind.class);
-            int size = flood(p, new int[] {CallistoBaseLayout.HUB_X + 3, 1, 3}, found);
+            int size = flood(p, new int[] {CallistoBaseLayout.HUB_X + 2, 0, 3}, found);
             assertTrue(size > 0 && size < 2000, "seed " + seed + ": room " + size);
             assertTrue(found.containsAll(EnumSet.of(Kind.CHEST_SUPPLIES, Kind.CHEST_RADIO, Kind.CHEST_LAB, Kind.CHEST_STORES, Kind.LANTERN)), "seed " + seed + ": " + found);
             assertFalse(found.contains(Kind.SPAWNER), "the torn end lies behind the bulkhead");
@@ -77,7 +77,7 @@ class CallistoBaseLayoutTest {
             for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) open.add(new int[] {c[0] + d[0], c[1] + d[1], c[2] + d[2]});
         }
         assertTrue(battery, "cable cells " + seen.size());
-        assertEquals(Kind.GENERATOR, p.kind(CallistoBaseLayout.HUB_X + 3, 0, 3));
+        assertEquals(Kind.GENERATOR, p.kind(CallistoBaseLayout.HUB_X + 2, -1, 3));
     }
 
     /** Everything within the piece's box; one light still on; the empty spawner, the reactor and its barrel once each. */

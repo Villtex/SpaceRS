@@ -344,3 +344,8 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Gemessen (Server, RCON): Valhalla-Mitte y 66 aus Becken-Eis; Kraterebene y 68–78; auf einer Strecke von 1.200 Blöcken drei äußere Ringstufen, 14–20 Blöcke hoch mit 4–6 Blöcke tiefem Graben davor; in einem Zackenfeld tragen ≈ 6 % der Säulen Reif.
 - Die Eiszacken stehen durch das Dichteraster schräg und gestuft (4-Block-Zellen); sieht nach Zacken aus, ist aber nicht die gerechnete Kegelform.
 
+## Kallisto-Forschungsbasis (Teil 13zb)
+
+- Gemessen (Server, RCON, mit Spieler in der Nähe): Reaktor an → Erzeuger im Knoten lädt mit 1.900 FE/s (2.000 rein, 100 Verbrauch), Raum „dicht“; Kupferlampen an; Testschiff über dem Landeplatz 500 mB Wasserstoff in 10 s. Der Akku im Boden bleibt leer, bis der Erzeuger voll ist (er gibt alles sofort weiter).
+- `setblock` eines Reaktors über einen Reaktor löst keinen Tick aus (`onPlace` nur bei neuem Block, wie beim Brenner): zum Testen erst Luft setzen.
+- Der Spawner im aufgerissenen Laborende ist leer (zeigt kein Wesen), bis 13zc ihn füllt.

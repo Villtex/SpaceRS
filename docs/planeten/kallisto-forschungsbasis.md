@@ -1,6 +1,6 @@
 # Entwurf: Verlassene Forschungsbasis (Kallisto, Teil 13zb)
 
-Status: **freigegeben** (Nutzer, 18.12.2026: Frage 1 B – eine Basis und Außenposten, Frage 2 a+b+c – Strom, Tankstelle,
+Status: **gebaut** (Teil 13zb, 18.12.2026), **freigegeben** (Nutzer, 18.12.2026: Frage 1 B – eine Basis und Außenposten, Frage 2 a+b+c – Strom, Tankstelle,
 Anschluss, Frage 3 A – Helium-3, Frage 4 B – leerer Spawner, den 13zc füllt). Grundlage: Steckbrief `kallisto.md`, Entscheidung 5A („verlassene
 Forschungsbasis: Wohnmodul, Reaktor, Treibstoffanlage, Landeplatz, wieder anwerfbar, nach dem Vorbild der NASA-Studie
 HOPE“). Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
@@ -56,6 +56,10 @@ dann läuft der Reaktor einige Minuten je Stück, höchstens etwa eine Stunde (e
 - **(b) Tankstelle am Landeplatz:** Der Elektrolyseur macht aus dem Eisgestein des Grabens Wasserstoff und Sauerstoff
   und füllt die Tanks eines Schiffs auf dem Landeplatz langsam (wie die Raffinerie, nur hier am Boden).
 - **(c) Stromanschluss für eigene Bauten:** ein Energieanschluss außen am Reaktor, an den man eigene Kabel legen kann.
+
+Umsetzung (18.12.2026): Die Tankstelle ist Teil des Reaktors (Wasserstoff in Schiffe im Umkreis 40); Elektrolyseur,
+Tanks und Rohr sind Kulisse. Strom kommt über einen Akku im Boden des Knotens in den Sauerstofferzeuger daneben (ein
+Kabel durch die Wand ließe die Luft entweichen). Leuchten sind Kupferlampen, die mit dem Reaktor an- und ausgehen.
 
 ## Beute (nur vorhandene Items)
 

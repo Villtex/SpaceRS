@@ -236,3 +236,16 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Nicht um drei Achsen drehen**, was gerade Kanten hat (Kasten, Zylinder): jede Fläche wird zackig („Tanker sieht
   schlecht aus“). Eine Neigung um eine Achse plus 4 Richtungen reicht; Kugeln bleiben in jeder Lage sauber.
 - JUnit: jede Kette hat oben und unten einen Block (`chainsHangStraight`).
+
+## Basis mit Strom und Luft (Kallisto-Forschungsbasis, Teil 13zb)
+
+- **Strom in einen dichten Raum:** Kabel dichten nicht (`OxygenGeneratorBlockEntity.seals`), ein Kabel durch Wand/Boden
+  lässt die Luft entlang der Kabelkette entweichen. Akku in den Boden, Kabel darunter, Sauerstofferzeuger daneben im Boden:
+  der Akku schiebt aus seiner Front (nur waagrecht! `FACING` kennt kein `up`, sonst Absturz im Worldgen) in den Erzeuger.
+- Quelle mit geplantem Tick je Sekunde: eine Sekunde Strom auf einmal geben und Abnehmer wiederholt fragen, solange sie
+  nehmen (Akku nimmt je Aufruf nur 200).
+- **Schräge Schüssel ohne Löcher:** Fläche vorwärts abtasten (Schritt 0,2) und die Zellen in einer statischen Map
+  sammeln (`CallistoBaseLayout.DISH_CELLS`), Rand dunkel; die Rückwärtsprüfung „Abstand zur Fläche ≤ d“ gab einen Klumpen.
+- Lampen, die mit einer Maschine angehen: Kupferlampen mit `LIT` setzen (bleiben ohne Redstone so), beim Umschalten nur
+  geladene Chunks und Abschnitte mit `LevelChunkSection.maybeHas` durchsuchen.
+- `setblock` eines Blocks über denselben Block ruft `onPlace` mit `old.is(this)`: kein Tick. Zum Testen erst Luft setzen.

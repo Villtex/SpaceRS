@@ -57,6 +57,12 @@ public class FusionReactorBlock extends Block {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(this) && state.getValue(FUEL) > 0) level.scheduleTick(pos, this, 20);
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!stack.is(Content.HELIUM3.get())) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (state.getValue(FUEL) == MAX) return InteractionResult.FAIL;
@@ -72,13 +78,15 @@ public class FusionReactorBlock extends Block {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int fuel = state.getValue(FUEL);
         if (fuel == 0) return;
+        // a second's worth at once; takers that accept only so much per call (batteries: 200) are asked again
         int left = POWER * 20;
         for (Direction d : Direction.values()) {
             EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
-            if (target == null || left <= 0) continue;
-            try (var tx = Transaction.openRoot()) {
-                left -= target.insert(left, tx);
-                tx.commit();
+            for (int moved = 1; target != null && left > 0 && moved > 0; left -= moved) {
+                try (var tx = Transaction.openRoot()) {
+                    moved = target.insert(left, tx);
+                    tx.commit();
+                }
             }
         }
         if (level.dimension() == CallistoDensity.DIMENSION) {

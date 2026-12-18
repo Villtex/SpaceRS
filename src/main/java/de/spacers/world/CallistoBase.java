@@ -103,12 +103,9 @@ public final class CallistoBase extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         ChunkPos chunk = ctx.chunkPos();
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
-        boolean base = this.kind == Site.BASE;
-        if (base != (chunk.x() == BASE_CHUNK_X && chunk.z() == BASE_CHUNK_Z)) {
-            if (base) return Optional.empty();
-            int bx = BASE_CHUNK_X * 16 + 8, bz = BASE_CHUNK_Z * 16 + 8;
-            if (Math.abs(x - bx) < OUTPOST_GAP && Math.abs(z - bz) < OUTPOST_GAP) return Optional.empty();
-        }
+        if (this.kind == Site.BASE && (chunk.x() != BASE_CHUNK_X || chunk.z() != BASE_CHUNK_Z)) return Optional.empty();
+        if (this.kind == Site.OUTPOST && Math.abs(x - (BASE_CHUNK_X * 16 + 8)) < OUTPOST_GAP && Math.abs(z - (BASE_CHUNK_Z * 16 + 8)) < OUTPOST_GAP)
+            return Optional.empty();
         int floor = ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
         long seed = ctx.seed() ^ chunk.pack() * 0x9E3779B97F4A7C15L;
         return Optional.of(new GenerationStub(new BlockPos(x, floor, z), b -> b.addPiece(new Piece(this.kind, x, floor, z, seed))));
@@ -235,7 +232,7 @@ public final class CallistoBase extends Structure {
                 case FROST -> Content.HOARFROST.get().defaultBlockState();
                 case DOOR_LOWER, DOOR_UPPER -> Content.PRESSURE_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING, dir(f))
                         .setValue(DoorBlock.HALF, k == Kind.DOOR_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
-                case LAMP -> Blocks.COPPER_BULB.waxed().weathered().defaultBlockState().setValue(CopperBulbBlock.LIT, false);
+                case LAMP -> Blocks.COPPER_BULB.waxed().exposed().defaultBlockState().setValue(CopperBulbBlock.LIT, false);
                 case BED_FOOT, BED_HEAD -> Blocks.BED.white().defaultBlockState().setValue(BedBlock.FACING, dir(f))
                         .setValue(BedBlock.PART, k == Kind.BED_FOOT ? BedPart.FOOT : BedPart.HEAD);
                 case BARREL, BARREL_HELIUM -> Blocks.BARREL.defaultBlockState();
@@ -248,7 +245,7 @@ public final class CallistoBase extends Structure {
                 case SPAWNER -> Blocks.SPAWNER.defaultBlockState(); // empty: Callisto's creatures (13zc) move in later
                 case REACTOR -> Content.FUSION_REACTOR.get().defaultBlockState();
                 case CABLE -> cable(u, y, v);
-                case BATTERY -> Content.BATTERY.get().defaultBlockState().setValue(BatteryBlock.FACING, Direction.UP);
+                case BATTERY -> Content.BATTERY.get().defaultBlockState().setValue(BatteryBlock.FACING, dir(f));
                 case GENERATOR -> Content.OXYGEN_GENERATOR.get().defaultBlockState();
                 case SOLAR -> Content.SOLAR_PANEL.get().defaultBlockState().setValue(de.spacers.power.SolarPanelBlock.FACING, dir(f));
                 case FUEL_PORT -> Content.FUEL_PORT.get().defaultBlockState();

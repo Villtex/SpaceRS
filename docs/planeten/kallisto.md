@@ -82,8 +82,8 @@ JUnit), Krater mit dem vorhandenen Krater-Code des Mondes. Maßstab echt ≈ 2,3
 
 - **13za Kallisto-Gelände:** Dimension, Körper im Datapack, Himmel mit feststehendem Jupiter, Blöcke, Höhenfeld mit
   Kraterebene, Kraterketten, Eiszacken, Reif, Valhalla und Asgard; Eisgestein → Wasser.
-- **13zb Forschungsbasis:** erst Entwurf zur Auswahl, dann bauen.
-- **13zc Kallisto-Kreaturen:** erst Entwurf `docs/planeten/kallisto-kreaturen.md` zur Auswahl, dann bauen.
+- **13zb Forschungsbasis:** Entwurf `kallisto-forschungsbasis.md`, gebaut 18.12.2026.
+- **13zc Kallisto-Kreaturen:** erst Entwurf `docs/planeten/kallisto-kreaturen.md` zur Auswahl, dann bauen; eine Art kommt in den leeren Spawner im aufgerissenen Labor der Forschungsbasis (13zb).
 
 Quellen: [Callisto Facts (NASA)](https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/),
 [Callisto (Space.com)](https://www.space.com/16448-callisto-facts-about-jupiters-dead-moon.html),
