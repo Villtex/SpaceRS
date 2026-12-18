@@ -3943,7 +3943,7 @@ def mobs():
                 for x in range(t.im.width):
                     c = t.im.getpixel((x, y))
                     if c[3] == 255 and g.im.getpixel((x, y))[3] == 0:
-                        t.im.putpixel((x, y), c[:3] + (150,))
+                        t.im.putpixel((x, y), c[:3] + (215 if name == "gas_leech" else 150,))  # the leech: swollen skin, see-through only a little (dark on the deck at 150)
         t.save(f"{folder}/{name}")
         mask = OUT / f"{folder}/{name}_glowmask.png"
         if g.im.getbbox():

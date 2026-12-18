@@ -225,3 +225,17 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Durchscheinende Mobs:** innere Würfel mit Glanzmaske bleiben unsichtbar (Tiefentest gegen die Haut): Leuchtendes als Flecken auf die Außenhaut malen (`leech_skin` in `tools/textures.py`).
 - Testen mit Spieler: Testclient `Dev` auf Display :97, `setblock 0 416 9200 spacers:refinery_burner[fuel=15,lit=true]` zündet, `fuel=0,lit=false` löscht; `execute as @e[type=spacers:gas_leech] on target run data get entity @s Health` zeigt die Ziele. Deckplätze frei wählen (Tanks/Haus).
 
+
+## Jupiter (Teil 13z4): Riesenboss, der fliegt
+
+- Riesenflieger (`StormLeviathan`): `noPhysics` + `isNoGravity`, `travel` überschreiben und Position selbst setzen
+  (keine Reibung, keine Kollision), `isPushable` false, `pushEntities` leer. Gierwinkel mit `Mth.wrapDegrees` halten.
+- Modell × 6 im Renderer (`withScale`): `getBoundingBoxForCulling` um die Spannweite aufblasen, sonst verschwindet er
+  am Bildrand; `clientTrackingRange` hoch.
+- Phasen nach Leben in synchronisierten Daten, Leuchten nur in Phase 3 über die `_dim`-Textur (Suffix im Renderer).
+- Boss darf nicht von weit weg beschossen oder ausgesessen werden: Treffer nur von Angreifern in der Arena, Obergrenze je
+  Treffer; ohne Spieler heilen und nach einer Minute abziehen.
+- Wind auf Schiffe: statische Funktion im Boss (`gale`), `ShipPhysics.wind` addiert sie als Beschleunigung × Masse.
+- Testen: ein toter Spieler zählt als abwesend (Boss heilt/zieht ab) – erst Respawn. Kreative greift er nicht an:
+  Überleben + Resistenz. Bilder vom Herabstoßen mit einem Fangskript (RCON-Position, `tp … facing entity`, `import`),
+  F1 gegen den Frostrand. Fremde Xvfb nie mit `pkill Xvfb` beenden, nur die eigene Nummer.

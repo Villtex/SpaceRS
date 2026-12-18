@@ -88,8 +88,9 @@ import org.joml.Vector3d;
 
 /**
  * The life of Jupiter (docs/planeten/jupiter-kreaturen.md). Teil 13z1: the floater, a giant gas bag you can stand on, the
- * sinklings it feeds on and the cloud hunter that hunts both and the player. Teil 13z3: the gas leech of the refinery. Teil 13z2: the deep eater that bites ships,
- * the lightning eel, ice swarmers and the aurora wraith over the poles. Jupiter has no ground, so
+ * sinklings it feeds on and the cloud hunter that hunts both and the player. Teil 13z2: the deep eater that bites ships,
+ * the lightning eel, ice swarmers and the aurora wraith over the poles. Teil 13z3: the gas leech of the refinery
+ * (the boss of Teil 13z4 lives in {@link StormLeviathan}). Jupiter has no ground, so
  * Vanilla's spawner never places anything: {@link #tick} keeps each player's layer stocked. All stand the cold and the
  * air (tag {@code can_breathe_under_water}).
  */
