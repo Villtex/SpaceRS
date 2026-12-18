@@ -62,6 +62,8 @@
     "spacers:titanium_hull",
     "spacers:gas_scoop",
     "spacers:pressure_door",
-    "spacers:lightning_collector"
+    "spacers:lightning_collector",
+    "spacers:ice_rock",
+    "spacers:basin_ice"
   ]
 }

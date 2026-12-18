@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:sequence",
+  "sequence": [
+    "minecraft:bedrock_floor",
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:biome",
+        "biome_is": [
+          "spacers:callisto_bright"
+        ]
+      },
+      "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:stone_depth",
+              "add_surface_depth": false,
+              "offset": 2,
+              "secondary_depth_range": 0,
+              "surface_type": "floor"
+            },
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "spacers:basin_ice"
+            }
+          },
+          {
+            "type": "minecraft:block",
+            "result_state": "spacers:ice_rock"
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:sequence",
+      "sequence": [
+        {
+          "type": "minecraft:condition",
+          "if_true": {
+            "type": "minecraft:steep"
+          },
+          "then_run": {
+            "type": "minecraft:block",
+            "result_state": "spacers:ice_rock"
+          }
+        },
+        {
+          "type": "minecraft:condition",
+          "if_true": {
+            "type": "minecraft:stone_depth",
+            "add_surface_depth": false,
+            "offset": 1,
+            "secondary_depth_range": 0,
+            "surface_type": "floor"
+          },
+          "then_run": {
+            "type": "minecraft:block",
+            "result_state": "spacers:callisto_dust"
+          }
+        },
+        {
+          "type": "minecraft:block",
+          "result_state": "spacers:ice_rock"
+        }
+      ]
+    }
+  ]
+}

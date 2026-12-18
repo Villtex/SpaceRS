@@ -4219,6 +4219,14 @@ def venus():
     b.save("item/sulfuric_acid")
 
 
+
+def callisto():
+    """Callisto (docs/planeten/kallisto.md, Teil 13za): dark dust, ice rock (rock and ice mixed), hoarfrost, bright basin ice."""
+    rock("callisto_dust", "3f3a35", 6, 201, ("332f2b", "4d4741"))
+    rock("ice_rock", "6d675f", 9, 202, ("4f4a44", "a9b4c0", "8a8f94"))
+    rock("hoarfrost", "e3e9f1", 5, 203, ("cfd9e6", "f8fbff", "c2cedc"))
+    rock("basin_ice", "c4c1b9", 6, 204, ("b0ada5", "dad8d1", "9ea6ae"))
+
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
     pale blue hollow dust, reddish-beige vent ash, the graphite item, carbon fibre, heat protection, carbon engine
@@ -4590,7 +4598,17 @@ def planets():
         cracks = np.abs(field(101, 4, 3)) < 0.05
         save("europa", np.where(cracks[..., None], np.array(hexc("8a5a3a"), dtype=float), europa))
         save("ganymede", rocky("6c645b", "a59c8f", 110, 22))
-        save("callisto", rocky("3f3a35", "6d655c", 120, 50))
+        # Teil 13za: the ring basins where CallistoTerrain.BASINS puts them (x, z, centre, outer ring, rings of 35,000)
+        callisto = rocky("3f3a35", "6d655c", 120, 50)
+        lon = np.arctan2(pz, px)
+        for bx, bz, inner, outer, count in ((-5450, -1350, 700, 4000, 10), (-13600, -3100, 350, 1850, 6)):
+            l0, b0 = 2 * math.pi * bx / 35_000, -2 * math.pi * bz / 35_000
+            ang = np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)) * 35_000 / (2 * math.pi)
+            callisto = mix(callisto, hexc("b9b4aa"), np.clip((inner * 1.1 - ang) / (0.3 * inner), 0, 0.85))
+            for k in range(1, count + 1):
+                rk = inner * (outer / inner) ** (k / count)
+                callisto = mix(callisto, hexc("8c857b"), 0.5 * np.exp(-((ang - rk) / (0.012 * outer)) ** 2))
+        save("callisto", callisto)
         save("saturn", gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15))
         save("titan", mix(hexc("c98a3a"), hexc("e8b45e"), field(140, 3, 1) * 0.5 + 0.5 + 0.15 * np.sin(lat * 4)))
         save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
@@ -5164,6 +5182,7 @@ if __name__ == "__main__":
     mars()
     phobos()
     mercury()
+    callisto()
     venus()
     lava_blob()
     ash_puff()

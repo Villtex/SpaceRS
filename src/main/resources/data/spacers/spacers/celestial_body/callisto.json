@@ -1,8 +1,20 @@
 {
+  "dimension": "spacers:callisto",
   "parent": "spacers:jupiter",
   "distance": 15000,
   "radius": 700,
+  "atmosphere": 760,
+  "gravity": 1.24,
+  "air_density": 0.0,
+  "space_boundary": 600,
+  "circumference": 35000,
+  "jump_height": 2.0,
+  "temperature": {
+    "day": -110,
+    "night": -190
+  },
   "period": 316800,
   "phase": 270,
-  "color": "#5E564E"
+  "color": "#5E564E",
+  "locked_width": 23.0
 }

@@ -28,6 +28,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Jupiter (13u) mit echtem Schiff: Anflug, Tauchen durch die Schichten, Wind und Blitz vom Cockpit aus, Aufstieg aus den
   Wasserwolken bei 2,4 g mit Hochleistungstriebwerken (Steckbrief: sonst 1,6 g).
 - Großer Roter Fleck (13w) mit echtem Schiff: Ring durchqueren (Gegensteuern gegen den Druck nach außen), Auge, Helium-3.
+- Kallisto (13za) mit echtem Schiff: Anflug und Landung (Kugel 760), Abflug bei 0,13 g; Valhalla aus der Luft.
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber

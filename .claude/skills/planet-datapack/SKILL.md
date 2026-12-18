@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13l, Mond, Mars, Phobos/Deimos, Merkur, Venus)
+# Landbaren Himmelskörper bauen (Stand Teil 13za, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -94,6 +94,25 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
   Weltseed → `execute in spacers:<id> positioned x y z run locate biome spacers:<biom>`.
 - Erz nur an der Oberfläche (dünne Sandschicht): Platzierung `minecraft:heightmap` (`WORLD_SURFACE_WG`) statt
   `height_range`. Eigener Pol-Filter: `spacers:polar` mit `min_z`.
+
+## Feine Oberflächen und Details nach echter Blockhöhe (Kallisto, Teil 13za)
+
+- **Das Dichteraster verschmiert schmale Formen:** `final_density` wird in Zellen von 4 Blöcken (waagrecht) und 8 (senkrecht)
+  interpoliert. Zacken von 3–10 Blöcken Breite stehen dann schräg und gestuft, ihre echte Spitze liegt nicht dort, wo die
+  Formel sie hat; steile Ringstufen ragen in den Graben davor. Was an der Höhe hängt (Reif auf Spitzen), deshalb nach der
+  echten Blockhöhe entscheiden, nicht nach der Formel.
+- Muster: reine Rechenklasse liefert je Säule `Point(height, region, frost, ground)` (`ground` = ohne die schmalen Formen);
+  ein Feature (`world/HoarfrostFeature`, `"placement": []`, Schritt `top_layer_modification`, Biom-Modifier) läuft je Chunk
+  über alle 256 Säulen, holt das Salz aus dem kompilierten Sampler (`CallistoDensity.salt(level.getLevel().getChunkSource().randomState())`)
+  und setzt den obersten Block (`WORLD_SURFACE_WG` − 1). Bedingung für Zacken: Form vorhanden (`height − ground > 1`) **und**
+  echte Höhe − `ground` ≥ Schwelle, sonst trifft es auch verschmierte Steilstufen.
+- `minecraft:steep` in der Oberflächenregel zeigt an Zackenflanken und Stufenwänden das Gestein (dort kein Staub).
+- Gebundene Monde: in Tests oft **Finsternis** (Mond im Schatten des Planeten, `CelestialBody.eclipse`): mittags dunkel, Temperatur
+  zwischen Tag und Nacht. Mit `tick sprint 30000` herausspulen.
+- `tools/textures.py`, `planets()`: Die Schleife zeichnet Icons mit der Variablen `n` (Bildgröße); eigene Schleifen dort nicht
+  `n` nennen, sonst werden alle folgenden Icons falsch. Prüfen: `git status` darf nur das eigene Icon und `celestial/bodies.png` zeigen.
+- Flächen auf der Kugel (Ringbecken): Länge `arctan2(pz, px)`, Breite aus `py`; Ort aus der Welt `lon = 2πx/Umfang`,
+  `lat = −2πz/Umfang` (Norden = −z); Winkelabstand per Kugel-Kosinussatz × Umfang/2π = Blöcke.
 
 ## Erze und Features (Teil 12c)
 

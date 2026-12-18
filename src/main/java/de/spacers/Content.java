@@ -266,6 +266,15 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).mapColor(MapColor.STONE));
     public static final DeferredBlock<Block> MERCURY_BRICKS = BLOCKS.registerSimpleBlock("mercury_bricks",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.STONE));
+    // callisto surface (docs/planeten/kallisto.md, Teil 13za)
+    public static final DeferredBlock<ColoredFallingBlock> CALLISTO_DUST = BLOCKS.registerBlock("callisto_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF3F3A35), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BLACK));
+    public static final DeferredBlock<Block> ICE_ROCK = BLOCKS.registerSimpleBlock("ice_rock",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> HOARFROST = BLOCKS.registerSimpleBlock("hoarfrost",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SNOW_BLOCK).mapColor(MapColor.SNOW));
+    public static final DeferredBlock<Block> BASIN_ICE = BLOCKS.registerSimpleBlock("basin_ice",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.QUARTZ));
     public static final DeferredBlock<Block> GRAPHITE_STONE = BLOCKS.registerSimpleBlock("graphite_stone",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK));
     public static final DeferredBlock<DropExperienceBlock> GRAPHITE_ORE = BLOCKS.registerBlock("graphite_ore",
@@ -565,6 +574,10 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(MERCURY_STONE);
         ITEMS.registerSimpleBlockItem(MERCURY_COBBLESTONE);
         ITEMS.registerSimpleBlockItem(MERCURY_BRICKS);
+        ITEMS.registerSimpleBlockItem(CALLISTO_DUST);
+        ITEMS.registerSimpleBlockItem(ICE_ROCK);
+        ITEMS.registerSimpleBlockItem(HOARFROST);
+        ITEMS.registerSimpleBlockItem(BASIN_ICE);
         ITEMS.registerSimpleBlockItem(GRAPHITE_STONE);
         ITEMS.registerSimpleBlockItem(GRAPHITE_ORE);
         ITEMS.registerSimpleBlockItem(HOLLOW_DUST);
@@ -809,10 +822,12 @@ public final class Content {
         for (PhobosDensity f : PhobosDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.MercuryDensity f : de.spacers.world.MercuryDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.VenusDensity f : de.spacers.world.VenusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.CallistoDensity f : de.spacers.world.CallistoDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);
         FEATURE_TYPES.register("acid_geysers", () -> de.spacers.world.AcidGeyserFeature.CODEC);
+        FEATURE_TYPES.register("hoarfrost", () -> de.spacers.world.HoarfrostFeature.CODEC);
         FEATURE_TYPES.register("cleopatra", () -> de.spacers.world.CleopatraFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);

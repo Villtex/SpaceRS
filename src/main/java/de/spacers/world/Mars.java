@@ -34,13 +34,14 @@ public final class Mars {
     }
 
     /**
-     * A water bucket emptied on Mars leaves ice (cold, but unlike the moon there is air pressure to keep it). The
+     * A water bucket emptied on Mars or Callisto leaves ice (cold, but unlike the moon there is air pressure to keep it; on
+     * Callisto it is too cold even in vacuum, docs/planeten/kallisto.md). The
      * dimension otherwise lets water evaporate like the moon, so broken or melting ice leaves nothing behind (else
      * broken ice would turn to water and freeze again for ever).
      */
     public static void pourWater(PlayerInteractEvent.RightClickItem e) {
         Level level = e.getLevel();
-        if (level.dimension() != DIMENSION || !e.getItemStack().is(Items.WATER_BUCKET)) return;
+        if (level.dimension() != DIMENSION && level.dimension() != CallistoDensity.DIMENSION || !e.getItemStack().is(Items.WATER_BUCKET)) return;
         Player player = e.getEntity();
         BlockHitResult hit = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
         if (hit.getType() != HitResult.Type.BLOCK) return;

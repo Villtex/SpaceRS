@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:callisto_plains",
+    "spacers:callisto_knobs",
+    "spacers:callisto_polar"
+  ],
+  "features": [
+    "spacers:hoarfrost"
+  ],
+  "step": "top_layer_modification"
+}

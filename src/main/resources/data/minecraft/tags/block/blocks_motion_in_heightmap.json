@@ -69,6 +69,10 @@
     "spacers:metal_frost",
     "spacers:tellurium_ore",
     "spacers:sulfur_crust",
-    "spacers:acid_vent"
+    "spacers:acid_vent",
+    "spacers:callisto_dust",
+    "spacers:ice_rock",
+    "spacers:hoarfrost",
+    "spacers:basin_ice"
   ]
 }

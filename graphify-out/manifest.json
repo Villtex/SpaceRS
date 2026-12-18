@@ -1,7 +1,7 @@
 {
   "build.gradle": {
-    "mtime": 1797619259.6717181,
-    "seen": 1797619404.0863068,
+    "mtime": 1797623045.4466927,
+    "seen": 1797623147.4551992,
     "ast_hash": "614d28fbb606874b894557d68e4d13cb",
     "semantic_hash": ""
   },
@@ -18,8 +18,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/SpaceRS.java": {
-    "mtime": 1797616971.2275822,
-    "seen": 1797619404.0863326,
+    "mtime": 1797620975.5866187,
+    "seen": 1797623147.4552352,
     "ast_hash": "d68d2ce24d13cdbf471d932a15572cef",
     "semantic_hash": ""
   },
@@ -72,8 +72,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SpaceRSClient.java": {
-    "mtime": 1797618942.8794873,
-    "seen": 1797619404.0863686,
+    "mtime": 1797620975.5866187,
+    "seen": 1797623147.4553037,
     "ast_hash": "f1e7bf0c54fbc020c2cefa19e0aea513",
     "semantic_hash": ""
   },
@@ -96,8 +96,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/ShipSync.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0865495,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4556615,
     "ast_hash": "066250058ff3647aee09ed6d3864bc0d",
     "semantic_hash": ""
   },
@@ -174,8 +174,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/EntityMixin.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0864108,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4553857,
     "ast_hash": "2381a9776ed8e09cd5973eefa4e70720",
     "semantic_hash": ""
   },
@@ -192,8 +192,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/ShipPhysics.java": {
-    "mtime": 1797618926.9436984,
-    "seen": 1797619404.0865483,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.455659,
     "ast_hash": "231a690cbb6ec92eb8a3004bb93aa408",
     "semantic_hash": ""
   },
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/Content.java": {
-    "mtime": 1797618937.1465297,
-    "seen": 1797619404.086325,
-    "ast_hash": "2a21dbac6ed91ded533e6c59b6144813",
+    "mtime": 1797622094.731099,
+    "seen": 1797623147.4552233,
+    "ast_hash": "43f7c89196296749858b0c0244a5d0c8",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/ShipHud.java": {
@@ -276,14 +276,14 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/CelestialBody.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0865011,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4555707,
     "ast_hash": "ac94cd8701ec918b49244b913d64ff51",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/Space.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0865548,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.455672,
     "ast_hash": "6108deafe93378ecf0d14f6c7cf51d69",
     "semantic_hash": ""
   },
@@ -300,20 +300,20 @@
     "semantic_hash": ""
   },
   "src/test/java/de/spacers/ship/SphereMapTest.java": {
-    "mtime": 1797616971.2515821,
-    "seen": 1797619404.086681,
+    "mtime": 1797620975.6066186,
+    "seen": 1797623147.4558928,
     "ast_hash": "2eb4a1db07658689002640ca00efe864",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/SystemRenderer.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0863752,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4553146,
     "ast_hash": "cbee2010f39990a139ca26aa925872f7",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/EnvironmentAttributeSystemMixin.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0864122,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4553883,
     "ast_hash": "8a832fc61659025aba0fee51c035abae",
     "semantic_hash": ""
   },
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/Air.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.086382,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4553258,
     "ast_hash": "6672998c11c699b26c23de9a893cab76",
     "semantic_hash": ""
   },
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/power/BatteryBlockEntity.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0864816,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.455528,
     "ast_hash": "8ee2ce830f499d0f6fe49ee13dbc0ebd",
     "semantic_hash": ""
   },
@@ -486,8 +486,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/Heat.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0863836,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4553294,
     "ast_hash": "78576c461ea974a6f7032106d5a6dd09",
     "semantic_hash": ""
   },
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/Mars.java": {
-    "mtime": 1797450141.7869885,
-    "seen": 1797505318.9068625,
-    "ast_hash": "a579184c7eee0ea3f58cb4b0d515d841",
+    "mtime": 1797622094.7315154,
+    "seen": 1797623147.4557714,
+    "ast_hash": "81b999ad3f5eddc2c012bb5c75821b85",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/Wind.java": {
@@ -1344,8 +1344,8 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/JupiterSkyFx.java": {
-    "mtime": 1797616971.2275822,
-    "seen": 1797619404.0863519,
+    "mtime": 1797620975.5866187,
+    "seen": 1797623147.4552708,
     "ast_hash": "da1a77606d2b90db0ba174365b71b737",
     "semantic_hash": ""
   },
@@ -1356,111 +1356,135 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/JupiterHazards.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0865283,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.45562,
     "ast_hash": "a207dffe3bf160ad1d0aad3bed838041",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/Jupiter.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.086593,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4557388,
     "ast_hash": "85063562321215154a69047015146d33",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/JupiterAir.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0865948,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4557416,
     "ast_hash": "e64ac58d350f2a9c19f44b3ac6dbe4d6",
     "semantic_hash": ""
   },
   "src/test/java/de/spacers/world/JupiterAirTest.java": {
-    "mtime": 1797616971.2515821,
-    "seen": 1797619404.086691,
+    "mtime": 1797620975.6066186,
+    "seen": 1797623147.4559157,
     "ast_hash": "75473f30da5445f79c50a63b9ed60e4d",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/GasScoop.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.086516,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4555972,
     "ast_hash": "ccafdfc14aa292508137fe32e9d5919b",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/power/LightningCollectorBlock.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0864909,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.455547,
     "ast_hash": "099069cbcc7fd955059ce2ff27ff02a5",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/JupiterArt.java": {
-    "mtime": 1797618926.9436984,
-    "seen": 1797619404.086597,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.455744,
     "ast_hash": "78f79e26d342a8a1e863bc7c9a04c20f",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/JupiterBuild.java": {
-    "mtime": 1797618926.9436984,
-    "seen": 1797619404.0865989,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4557467,
     "ast_hash": "28d2539a823fc33d33322da4f2c10db5",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/JupiterProbeLayout.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.086601,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.45575,
     "ast_hash": "f43a9ca5c93fea15f5dfde8a731d83a9",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/LightningStationLayout.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0866072,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4557583,
     "ast_hash": "ab72efda7b0ec5916cf409f034c8c544",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/ObservatoryLayout.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.086633,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4557946,
     "ast_hash": "92250c35943cb9f65e17d8b173cf0762",
     "semantic_hash": ""
   },
   "src/test/java/de/spacers/world/JupiterBuildsTest.java": {
-    "mtime": 1797616971.2515821,
-    "seen": 1797619404.0866923,
+    "mtime": 1797620975.6066186,
+    "seen": 1797623147.455919,
     "ast_hash": "4774e21653f9ee7393c378ba991a67bc",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/RefineryBurnerBlock.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.086539,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4556417,
     "ast_hash": "283e6ae4d06fc20abcd5df6fdc126d5a",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/RefineryLayout.java": {
-    "mtime": 1797618926.9436984,
-    "seen": 1797619404.0866408,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4558048,
     "ast_hash": "1ac83d585082da3295c2d6a57469beb4",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/TankerWreckLayout.java": {
-    "mtime": 1797616971.2315822,
-    "seen": 1797619404.0866532,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4558208,
     "ast_hash": "97e985bf9d5f3060282604ffef6824f6",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/JupiterMob.java": {
-    "mtime": 1797619271.6634316,
-    "seen": 1797619404.086452,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4554698,
     "ast_hash": "1f97126dc78d1899cbf45b3779066c97",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/StormLeviathan.java": {
-    "mtime": 1797619361.9651005,
-    "seen": 1797619404.086462,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4554868,
     "ast_hash": "b47d6f235851305c3f6496c9cfaa3029",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/StormAltarBlock.java": {
-    "mtime": 1797618926.9436984,
-    "seen": 1797619404.086647,
+    "mtime": 1797620975.5906188,
+    "seen": 1797623147.4558127,
     "ast_hash": "d0f3f0247384db530f4f0f8e520a4c86",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/world/CallistoDensity.java": {
+    "mtime": 1797622082.9032855,
+    "seen": 1797623147.4556928,
+    "ast_hash": "9eb5ada6c44addb7a19fedcb568fa1ac",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/world/CallistoTerrain.java": {
+    "mtime": 1797622571.7105663,
+    "seen": 1797623147.455695,
+    "ast_hash": "d920deaeac025d892eb339a41700ebd7",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/world/HoarfrostFeature.java": {
+    "mtime": 1797622870.1323564,
+    "seen": 1797623147.455728,
+    "ast_hash": "1415a87f87db9463ed8196c5d45ca9dc",
+    "semantic_hash": ""
+  },
+  "src/test/java/de/spacers/world/CallistoTerrainTest.java": {
+    "mtime": 1797622114.7555282,
+    "seen": 1797623147.4559007,
+    "ast_hash": "1adb0cee8e76c6130839136977be4891",
     "semantic_hash": ""
   }
 }
