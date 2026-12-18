@@ -77,7 +77,7 @@ public final class Air {
     }
 
     /** The first bottle in a player's {@link TankSlots} with oxygen left ({@code full}) or room left; null for none or a non-player. */
-    private static @Nullable ItemStack bottle(LivingEntity living, boolean full) {
+    public static @Nullable ItemStack bottle(LivingEntity living, boolean full) {
         if (!(living instanceof Player player)) return null;
         for (ItemStack s : TankSlots.of(player)) {
             if (!s.is(Content.OXYGEN_TANK.get())) continue;

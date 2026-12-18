@@ -44,6 +44,11 @@ public class BatteryBlockEntity extends BlockEntity {
         return in;
     }
 
+    /** FE stored; {@link #charge} with a negative amount up to this takes it out (lightning eel). */
+    public int stored() {
+        return (int) energy.getAmountAsLong();
+    }
+
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(Content.BATTERY_BE.get(), pos, state);
     }

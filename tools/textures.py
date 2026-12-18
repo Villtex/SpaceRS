@@ -2450,6 +2450,184 @@ MOB_ANIMS["cloud_hunter"] = {
 MOB_BOUNDS.update({"floater": (14, 2.5), "cloud_hunter": (3, 0.5)})
 
 
+# Jupiter life, second part (Teil 13z2): deep eater, lightning eel, ice swarmer, aurora wraith.
+JUPITER_MOBS += ("deep_eater", "lightning_eel", "ice_swarmer", "aurora_wraith")
+TRANSLUCENT_MOBS += ("ice_swarmer", "aurora_wraith")
+_DE, _DP, _DB = ("4a3a32", "6e5a4c", "2a1e18"), ("5c4638", "86705c", "33241a"), ("7a5a44", "9a7a60", "48321f")
+_DM = ("8a8e96", "c8ccd4", "565a62")  # hull metal it ate, grown into plates
+_EE, _EB = ("2e3a4e", "506686", "161e2c"), ("c8d4e0", "eef4fa", "8a98a8")
+EEL_GLOW, EEL_GLOW_HI = "8ff0ff", "eaffff"
+_IC, _IW = ("cfefff", "f6fdff", "8cc4e0"), ("d8f6ff", "ffffff", "a8dcf4")
+_AW, _AV, _AH = ("5ae8b0", "c8ffe8", "3a7ad0"), ("a070ff", "e0c8ff", "6040c0"), ("1a1430", "3a2c5a", "0a0818")
+AURORA = ("6affa8", "48e0d0", "5a9cff", "9a6aff", "ff78c8")
+
+# Deep eater: a flying armoured isopod from the hot depths. Five overlapping basalt plates over a pale belly, glowing heat
+# seams between them, a broad head with a row of six ember eyes, a lower jaw and two hooked mandibles, long feelers, five
+# pairs of feathered swimming paddles that row in a wave, a tail with a fan; c1-c3 are hull plates it grew from what it ate.
+_DSEG = ((-7.5, 5.5), (-4.5, 6.5), (-1.5, 7), (1.5, 6.5), (4.5, 5.5))
+MOBS["deep_eater"] = {
+    "body": ([0, 6, 0], None, [([-5, 2.5, -7], [10, 3, 14], _DB, "deep_belly"),
+                               *[([-w, 4.5 + (i in (1, 2, 3)) * 0.5, z], [2 * w, 3.5 - (i in (0, 4)) * 0.5, 3.5], _DP, "deep_plate") for i, (z, w) in enumerate(_DSEG)],
+                               *[([-w + 2, 8 + (i in (1, 2, 3)) * 0.5 - (i in (0, 4)) * 0.5, z + 0.25], [2 * w - 4, 1, 3], _DP, "deep_plate") for i, (z, w) in enumerate(_DSEG)],
+                               *[([sx * (w - 0.5) - 0.5, 4.5, z + 2.5], [1, 1, 1.5], _DE, "fang", [0, 0, sx * 30]) for z, w in _DSEG for sx in (1, -1)]]),
+    "head": ([0, 6, -7], "body", [([-4.5, 3, -11.5], [9, 4.5, 4.5], _DE, "deep_head"), ([-5, 7, -11], [10, 1.5, 4.5], _DP, "deep_plate")]),
+    "jaw": ([0, 3.5, -10], "head", [([-3.5, 2, -13], [7, 1.5, 3], _DB, "deep_maw")]),
+    **{f"mandible_{n}": ([sx * 2.6, 4, -11.5], "head", [([sx * 2.6 - 0.75, 3.25, -15], [1.5, 1.5, 4], _DE, "fang", [0, -sx * 18, 0])]) for n, sx in (("l", 1), ("r", -1))},
+    **{f"feeler_{n}": ([sx * 3.5, 7.5, -11.5], "head", [([sx * 3.5 - 0.25, 7.25, -19.5], [0.5, 0.5, 8], _DP, "feeler")], [-18, sx * 28, 0]) for n, sx in (("l", 1), ("r", -1))},
+    **{f"p{n}{i}": ([sx * 5, 3, -5.5 + 3 * i], "body", [([5 if sx > 0 else -9.5, 2.75, -6.5 + 3 * i], [4.5, 0.5, 2], _DB, "paddle")])
+       for n, sx in (("l", 1), ("r", -1)) for i in range(5)},
+    "tail": ([0, 6, 8], "body", [([-4, 4.5, 8], [8, 2.5, 3], _DP, "deep_plate"), ([-2.5, 5, 11], [5, 2, 2.5], _DP, "deep_plate")]),
+    "fan": ([0, 6, 13.5], "tail", [([-2, 5.5, 13.5], [4, 0.75, 3], _DE, "deep_fan"),
+                                  ([1.5, 5.5, 13], [3, 0.75, 4], _DE, "deep_fan", [0, -30, 0]), ([-4.5, 5.5, 13], [3, 0.75, 4], _DE, "deep_fan", [0, 30, 0])]),
+    "c1": ([6, 7, 0], "body", [([5.5, 6, -4], [1, 4, 7], _DM, "hull_plate", [0, 0, -35])]),
+    "c2": ([-6, 7, 0], "body", [([-6.5, 6, -3], [1, 4, 7], _DM, "hull_plate", [0, 0, 35])]),
+    "c3": ([0, 8.5, 0], "body", [([-0.75, 8, -5], [1.5, 3, 4], _DM, "hull_plate", [-15, 0, 0]), ([-0.75, 8, 0], [1.5, 2.5, 4], _DM, "hull_plate", [-15, 0, 0])]),
+}
+# Lightning eel: a long eel of seven segments that taper to a tall tail fin, slate blue with a pale belly; rows of
+# electric cells along the flanks and a lit ridge on the back glow when it is charged ("_dim" when not). A blunt head
+# with big eyes, a lower jaw full of needle teeth, two barbels with glowing tips, little pectoral fins.
+_EZ = -12  # the model is shifted forward so the entity's middle sits in the middle of the eel
+_EW = ((4.5, 4.25), (4.25, 4), (3.75, 3.75), (3.25, 3.5), (2.75, 3), (2.25, 2.5))
+MOBS["lightning_eel"] = {
+    "body": ([0, 4, _EZ], None, [([-2.5, 1.75, _EZ - 3], [5, 4.5, 6], _EE, "eel_cells"), ([-0.25, 6.25, _EZ - 2], [0.5, 2, 5], _EE, "eel_fin"),
+                                 ([-2, 1.5, _EZ - 3], [4, 0.75, 6], _EB, None)]),
+    "head": ([0, 4, _EZ - 3], "body", [([-3, 2, _EZ - 8], [6, 4.5, 5], _EE, "eel_head"), ([-2.25, 3, _EZ - 11], [4.5, 3, 3], _EE, "eel_snout"),
+                                       ([-2.5, 6.25, _EZ - 7.5], [5, 0.75, 3.5], _EE, None),   # brow over the eyes
+                                       *[([sx * 2 - 0.25, 6.5, _EZ - 6], [0.5, 4, 0.5], _EE, "eel_rod", [50, 0, sx * 25]) for sx in (1, -1)]]),  # two antlers
+    "jaw": ([0, 2.75, _EZ - 4], "head", [([-2.25, 1.25, _EZ - 10.5], [4.5, 1.25, 6.5], _EB, "eel_teeth")]),
+    **{f"barbel_{n}": ([sx * 1.5, 2.5, _EZ - 9], "head", [([sx * 1.5 - 0.25, -1, _EZ - 9.25], [0.5, 3.5, 0.5], _EE, "eel_barbel")], [20, 0, sx * 15])
+       for n, sx in (("l", 1), ("r", -1))},
+    **{f"pec_{n}": ([sx * 2.5, 3.5, _EZ - 1.5], "body", [([2.5 if sx > 0 else -5.5, 3.25, _EZ - 2.5], [3, 0.5, 2.5], _EE, "eel_fin")]) for n, sx in (("l", 1), ("r", -1))},
+    **{f"s{i + 1}": ([0, 4, _EZ + 3 + 5 * i], "body" if i == 0 else f"s{i}",
+                     [([-w / 2, 4 - h / 2, _EZ + 3 + 5 * i], [w, h, 5], _EE, "eel_cells"), ([-0.25, 4 + h / 2, _EZ + 3 + 5 * i], [0.5, 2 - 0.2 * i, 5], _EE, "eel_fin"),
+                      *([([-0.25, 4 - h / 2 - 1.5, _EZ + 3 + 5 * i], [0.5, 1.5, 5], _EE, "eel_fin")] if i >= 2 else []),
+                      *([([sx * 0.9 - 0.25, 4 + h / 2 + 0.5, _EZ + 4.5 + 5 * i], [0.5, 3 - 0.4 * i, 0.5], _EE, "eel_rod", [40, 0, sx * 20]) for sx in (1, -1)] if i < 4 else [])])
+       for i, (w, h) in enumerate(_EW)},
+    "tail": ([0, 4, _EZ + 33], "s6", [([-1, 3, _EZ + 33], [2, 2, 3], _EE, "eel_cells"), ([-0.25, -1, _EZ + 33], [0.5, 10, 5], _EE, "eel_fin"),
+                                      ([-0.25, -2, _EZ + 37], [0.5, 12, 3], _EE, "eel_fin"), ([-0.25, -0.5, _EZ + 40], [0.5, 9, 2], _EE, "eel_fin")]),
+}
+# Ice swarmer: a splinter of ammonia ice the size of a hand - a faceted body round a glowing heart, a small head with two
+# deep blue eyes, frost spikes on its back, a tail shard and two pairs of crystal dragonfly wings that buzz.
+MOBS["ice_swarmer"] = {
+    "body": ([0, 3, 0], None, [([-1.5, 1.5, -2], [3, 3, 4], _IC, "ice_body", [0, 45, 0]), ([-1.25, 1.75, -1.75], [2.5, 2.5, 3.5], _IC, "ice_body", [45, 0, 0]),
+                               ([-0.75, 2.25, -0.75], [1.5, 1.5, 1.5], ("bff4ff", "ffffff", "6ac8f0"), "ice_heart"),
+                               ([-0.4, 4, -0.8], [0.8, 2.2, 0.8], _IC, "frost_crystal", [-25, 0, 18]), ([-0.3, 3.8, 0.6], [0.6, 1.6, 0.6], _IC, "frost_crystal", [22, 0, -25])]),
+    "head": ([0, 3.5, -2], "body", [([-1, 2.5, -4], [2, 2, 2], _IC, "swarm_eyes"), ([-0.25, 3.25, -5], [0.5, 0.5, 1], _IC, "frost_crystal")]),
+    "tail": ([0, 3, 2], "body", [([-0.5, 2.5, 2], [1, 1, 2.5], _IC, "frost_crystal"), ([-0.25, 2.75, 4.5], [0.5, 0.5, 2], _IC, "frost_crystal")]),
+    **{f"wing_{n}{j}": ([sx * 1, 4.2, z], "body", [([1 if sx > 0 else -1 - L_, 4.2, z - 1], [L_, 0.25, 2], _IW, "ice_wing"),
+                                                   ([1 + L_ if sx > 0 else -2 - L_ - 1.5, 4.2, z - 0.5], [2.5, 0.25, 1], _IW, "ice_wing")])
+       for n, sx in (("l", 1), ("r", -1)) for j, (z, L_) in enumerate(((-1, 6), (0.8, 4.5)))},
+}
+# Aurora wraith: a hooded veil in the colours of the aurora. An empty dark hood with two pale eyes and a drooping point,
+# a mantle over thin shoulders, three layers of curtain that flare and fade downwards, two long ribbons trailing behind
+# and two thin arms with three long claws each, reaching for the air in your suit.
+def _shroud(y, h, hw, hd, flare, cols, detail):
+    """A hollow ring of four thin curtains (y..y+h, half width hw, half depth hd), each with its hem tilted out by flare degrees."""
+    return [([-hw, y, -hd - 0.25], [2 * hw, h, 0.5], cols, detail, [-flare, 0, 0]), ([-hw, y, hd - 0.25], [2 * hw, h, 0.5], cols, detail, [flare, 0, 0]),
+            ([hw - 0.25, y, -hd], [0.5, h, 2 * hd], cols, detail, [0, 0, flare]), ([-hw - 0.25, y, -hd], [0.5, h, 2 * hd], cols, detail, [0, 0, -flare])]
+
+
+MOBS["aurora_wraith"] = {
+    "body": ([0, 21, 0], None, [([-3.5, 18, -2], [7, 6, 4], _AW, "aurora"), ([-5, 22.5, -2.5], [10, 2, 5], _AV, "aurora")]),
+    "head": ([0, 24, 0], "body", [([-3, 24, -3.5], [6, 6, 6], _AH, "wraith_hood"), ([-2, 29, -1], [4, 2, 4], _AH, "wraith_hood"),
+                                  ([-1, 30, 1], [2, 2, 2], _AH, "wraith_hood", [35, 0, 0])]),
+    "veil1": ([0, 18, 0], "body", _shroud(11.5, 7, 4.5, 3, 8, _AW, "aurora")),
+    "veil2": ([0, 12, 0], "veil1", _shroud(5.5, 7, 5.5, 3.75, 12, _AW, "aurora")),
+    "veil3": ([0, 6, 0], "veil2", _shroud(-0.5, 7, 6.5, 4.5, 16, _AV, "aurora_hem")),
+    **{f"ribbon_{n}": ([sx * 2.5, 22, 2], "body", [([sx * 2.5 - 1, 6, 2], [2, 16, 0.5], _AV, "aurora")], [18, 0, sx * 6]) for n, sx in (("l", 1), ("r", -1))},
+    **{f"arm_{n}": ([sx * 5, 23, 0], "body", [([4.5 if sx > 0 else -5.5, 15, -0.5], [1, 8, 1], _AV, "aurora")], [-45, 0, sx * 12]) for n, sx in (("l", 1), ("r", -1))},
+    **{f"hand_{n}": ([sx * 5, 15, 0], f"arm_{n}", [([sx * 5 + dx - 0.25, 10, -0.25 + dz], [0.5, 5, 0.5], _AH, "wraith_claw") for dx, dz in ((0, -0.5), (sx * 0.6, 0.2), (-sx * 0.6, 0.2))],
+                     [-20, 0, 0]) for n, sx in (("l", 1), ("r", -1))},
+}
+MOB_ANIMS["deep_eater"] = {
+    # hovering: the paddles row in a slow wave front to back, the feelers sweep and now and then twitch, the mandibles
+    # scissor, the jaw chews once, the plates breathe, the tail fan tilts
+    "misc.idle": _anim(5.0, {
+        "body": {"scale": lambda t: [1 + 0.03 * _b(t, 2.5), 1 + 0.05 * _b(t, 2.5), 1], "position": lambda t: [0, 0.4 * _s(t, 5), 0]},
+        **{f"p{n}{i}": {"rotation": lambda t, sx=sx, i=i: [0, 0, sx * (12 + 14 * _s(t, 1.25, -0.15 * i))]} for n, sx in (("l", 1), ("r", -1)) for i in range(5)},
+        "feeler_l": {"rotation": lambda t: [6 * _s(t, 2.5), 10 * _s(t, 5) + 25 * _bump(t, 1.2, 0.25), 0]},
+        "feeler_r": {"rotation": lambda t: [6 * _s(t, 2.5, 0.2), -10 * _s(t, 5, 0.1) - 25 * _bump(t, 3.4, 0.25), 0]},
+        "mandible_l": {"rotation": lambda t: [0, -12 * _b(t, 1.25) - 18 * _bump(t, 4, 0.3), 0]},
+        "mandible_r": {"rotation": lambda t: [0, 12 * _b(t, 1.25) + 18 * _bump(t, 4, 0.3), 0]},
+        "jaw": {"rotation": lambda t: [22 * _bump(t, 4, 0.4), 0, 0]},
+        "head": {"rotation": lambda t: [-6 * _bump(t, 2.5, 0.6), 0, 7 * _bump(t, 2.5, 0.6)]},
+        "tail": {"rotation": lambda t: [4 * _s(t, 2.5, -0.3), 0, 0]}, "fan": {"rotation": lambda t: [8 * _s(t, 2.5, -0.4), 0, 0]},
+    }, n=40),
+    # swimming: the paddles beat harder and faster, the tail pumps
+    "move.walk": _anim(1.0, {
+        "body": {"rotation": lambda t: [3 * _s(t, 1), 0, 0]},
+        **{f"p{n}{i}": {"rotation": lambda t, sx=sx, i=i: [-15 * _s(t, 1, -0.15 * i + 0.25), 0, sx * (10 + 28 * _s(t, 1, -0.15 * i))]} for n, sx in (("l", 1), ("r", -1)) for i in range(5)},
+        "feeler_l": {"rotation": lambda t: [10, -8, 0]}, "feeler_r": {"rotation": lambda t: [10, 8, 0]},
+        "tail": {"rotation": lambda t: [12 * _s(t, 1, -0.2), 0, 0]}, "fan": {"rotation": lambda t: [18 * _s(t, 1, -0.35), 0, 0]},
+    }, n=16),
+    **{f"crystals_{n}": _anim(1.0, {c: {"scale": lambda t, v=(1 if i < n else 0.001): [v, v, v]} for i, c in enumerate(("c1", "c2", "c3"))}, n=1)
+       for n in range(4)},
+}
+_eel = lambda length, amp: {f"s{i + 1}": {"rotation": lambda t, i=i: [0, amp * (0.5 + 0.12 * i) * _s(t, length, -0.13 * (i + 1)), 0]} for i in range(6)}
+MOB_ANIMS["lightning_eel"] = {
+    # hanging in the cloud: a slow wave runs down the body to the tail fin, the head sways against it, pectoral fins
+    # flutter, the barbels drift; now and then it gapes and snaps the jaw shut
+    "misc.idle": _anim(4.0, {
+        "body": {"rotation": lambda t: [0, 4 * _s(t, 2), 0], "position": lambda t: [0, 0.5 * _s(t, 4), 0]},
+        "head": {"rotation": lambda t: [-8 * _bump(t, 3, 0.35), -5 * _s(t, 2, 0.05), 0]},
+        "jaw": {"rotation": lambda t: [35 * _bump(t, 3, 0.35), 0, 0]},
+        **_eel(2.0, 14),
+        "tail": {"rotation": lambda t: [0, 14 * _s(t, 2, -0.95), 0]},
+        "pec_l": {"rotation": lambda t: [0, 0, 20 * _s(t, 0.5)]}, "pec_r": {"rotation": lambda t: [0, 0, -20 * _s(t, 0.5)]},
+        "barbel_l": {"rotation": lambda t: [10 * _s(t, 2, 0.2), 0, 8 * _s(t, 4)]}, "barbel_r": {"rotation": lambda t: [10 * _s(t, 2, 0.3), 0, -8 * _s(t, 4)]},
+    }, n=48),
+    # swimming: the wave runs faster and wider
+    "move.walk": _anim(1.0, {
+        "body": {"rotation": lambda t: [0, 6 * _s(t, 1), 0]},
+        "head": {"rotation": lambda t: [0, -7 * _s(t, 1, 0.05), 0]},
+        **_eel(1.0, 24),
+        "tail": {"rotation": lambda t: [0, 24 * _s(t, 1, -0.95), 0]},
+        "pec_l": {"rotation": lambda t: [0, 0, 30 * _s(t, 0.25)]}, "pec_r": {"rotation": lambda t: [0, 0, -30 * _s(t, 0.25)]},
+        "barbel_l": {"rotation": lambda t: [40, 0, 0]}, "barbel_r": {"rotation": lambda t: [40, 0, 0]},
+    }, n=24),
+}
+_buzz = lambda length, amp: {f"wing_{n}{j}": {"rotation": lambda t, sx=sx, j=j: [0, 0, sx * amp * _s(t, length / 20, 0.25 * j)]}
+                             for n, sx in (("l", 1), ("r", -1)) for j in range(2)}
+MOB_ANIMS["ice_swarmer"] = {
+    # hovering: the wings whir (20 beats a loop), the body bobs and tilts, the tail flicks, the head cocks now and then
+    "misc.idle": _anim(2.0, {
+        **_buzz(2.0, 35),
+        "body": {"position": lambda t: [0, 0.6 * _s(t, 1), 0], "rotation": lambda t: [5 * _s(t, 2), 0, 6 * _s(t, 1, 0.3)]},
+        "head": {"rotation": lambda t: [0, 0, 20 * _bump(t, 1.4, 0.2)]},
+        "tail": {"rotation": lambda t: [12 * _s(t, 1, 0.2), 15 * _bump(t, 0.6, 0.15), 0]},
+    }, n=80),
+    "move.walk": _anim(1.0, {
+        **_buzz(1.0, 45),
+        "body": {"rotation": lambda t: [12, 0, 4 * _s(t, 0.5)]},
+        "tail": {"rotation": lambda t: [-8 + 10 * _s(t, 0.5, 0.2), 0, 0]},
+    }, n=80),
+}
+MOB_ANIMS["aurora_wraith"] = {
+    # drifting: the veils ripple down one after another and flare, the ribbons stream, the arms float and the claws
+    # curl; now and then it tilts its hood
+    "misc.idle": _anim(6.0, {
+        "body": {"position": lambda t: [0, 0.8 * _s(t, 6), 0]},
+        "head": {"rotation": lambda t: [-6 * _s(t, 6), 0, 14 * _bump(t, 4, 0.7)]},
+        "veil1": {"rotation": lambda t: [6 * _s(t, 3, -0.1), 0, 4 * _s(t, 6)], "scale": lambda t: [1 + 0.05 * _b(t, 3), 1, 1]},
+        "veil2": {"rotation": lambda t: [8 * _s(t, 3, -0.2), 0, 6 * _s(t, 6, -0.1)], "scale": lambda t: [1 + 0.08 * _b(t, 3, -0.1), 1, 1]},
+        "veil3": {"rotation": lambda t: [12 * _s(t, 3, -0.3), 0, 8 * _s(t, 6, -0.2)], "scale": lambda t: [1 + 0.12 * _b(t, 3, -0.2), 1, 1]},
+        "ribbon_l": {"rotation": lambda t: [10 * _s(t, 2, -0.2), 0, 6 * _s(t, 3)]}, "ribbon_r": {"rotation": lambda t: [10 * _s(t, 2, -0.4), 0, -6 * _s(t, 3, 0.2)]},
+        "arm_l": {"rotation": lambda t: [8 * _s(t, 3), 0, 4 * _s(t, 6)]}, "arm_r": {"rotation": lambda t: [8 * _s(t, 3, 0.3), 0, -4 * _s(t, 6)]},
+        "hand_l": {"rotation": lambda t: [-15 * _b(t, 3), 0, 0]}, "hand_r": {"rotation": lambda t: [-15 * _b(t, 3, 0.3), 0, 0]},
+    }, n=48),
+    # gliding at its prey: veils and ribbons stream back, the arms reach out, the claws open
+    "move.walk": _anim(2.0, {
+        "body": {"rotation": lambda t: [10, 0, 0]},
+        "veil1": {"rotation": lambda t: [15 + 4 * _s(t, 1, -0.1), 0, 0]}, "veil2": {"rotation": lambda t: [15 + 6 * _s(t, 1, -0.2), 0, 0]},
+        "veil3": {"rotation": lambda t: [20 + 8 * _s(t, 1, -0.3), 0, 0]},
+        "ribbon_l": {"rotation": lambda t: [35 + 8 * _s(t, 1, -0.2), 0, 0]}, "ribbon_r": {"rotation": lambda t: [35 + 8 * _s(t, 1, -0.4), 0, 0]},
+        "arm_l": {"rotation": lambda t: [-30 + 4 * _s(t, 2), 0, 0]}, "arm_r": {"rotation": lambda t: [-30 + 4 * _s(t, 2, 0.3), 0, 0]},
+        "hand_l": {"rotation": lambda t: [20, 0, 0]}, "hand_r": {"rotation": lambda t: [20, 0, 0]},
+    }, n=32),
+}
+MOB_BOUNDS.update({"deep_eater": (4, 0.5), "lightning_eel": (5, 0.3), "ice_swarmer": (1, 0.2), "aurora_wraith": (3, 1)})
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -2982,6 +3160,188 @@ def mobs():
                     for y in range(y0, y1 + 1):
                         for x in range(x0, x1 + 1):
                             t.px(x, y, _mix("e8dcc4", "7a6a58", (y - y0) / max(1, y1 - y0)))
+            elif detail == "deep_plate":  # basalt armour plate: pitted, a pale rim, a seam of heat glowing at the bottom of each side
+                x0, y0, x1, y1 = f["top"]
+                t.rect(x0, y0, x1, y0, hi)
+                for _ in range((x1 - x0) * (y1 - y0) // 12):
+                    t.px(rnd.randint(x0, x1), rnd.randint(y0 + 1, y1), lo)
+                for x in range(x0 + 1, x1, 3):
+                    glow(x, y1, MAGMA if (x // 3) % 2 else MAGMA_LO)
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1):
+                        glow(x, y1, MAGMA_HI if x % 4 == 0 else MAGMA)
+                        t.px(x, y1 - 1, lo)
+            elif detail == "deep_belly":  # soft ribbed underside, warmer between the ribs
+                for x0, y0, x1, y1 in [f["bottom"]] + sides:
+                    for y in range(y0 + 1, y1, 3):
+                        t.rect(x0, y, x1, y, lo)
+                x0, y0, x1, y1 = f["bottom"]
+                for y in range(y0 + 2, y1, 3):
+                    for x in range(x0 + 2, x1 - 1, 4):
+                        glow(x, y, MAGMA_LO)
+            elif detail == "deep_head":  # a row of six ember eyes under the brow, a dark gape below
+                x0, y0, x1, y1 = f["front"]
+                w_ = x1 - x0
+                for i in range(6):
+                    ex = x0 + 1 + round(i * (w_ - 3) / 5)
+                    ey = y0 + 1 + (0 if i in (0, 5) else 1 if i in (1, 4) else 2) // 1
+                    t.rect(ex - 1, ey - 1, ex + 2, ey + 2, "140a06")
+                    glow(ex, ey, MAGMA_HI)
+                    glow(ex + 1, ey, MAGMA)
+                    glow(ex, ey + 1, MAGMA)
+                    glow(ex + 1, ey + 1, MAGMA_LO)
+                t.rect(x0 + 3, y1 - 2, x1 - 3, y1, "1a0c06")
+                for fn in ("right", "left"):
+                    x0, y0, x1, y1 = f[fn]
+                    for y in range(y0 + 2, y1 - 1, 2):
+                        glow(x1 - 1 if fn == "right" else x0 + 1, y, MAGMA_LO)  # gill slits behind the eyes
+            elif detail == "deep_maw":  # hot throat behind a row of blunt grinding teeth
+                x0, y0, x1, y1 = f["top"]
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        glow(x, y, MAGMA_HI if (x + y) % 5 == 0 else MAGMA if y > y0 + 1 else MAGMA_LO)
+                for x in range(x0, x1 + 1, 2):
+                    t.px(x, y0, "e8dcc4")
+                    g.rect(x, y0, x, y0, None)
+            elif detail == "feeler":  # jointed feeler, glowing tip
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0, y1 + 1, 3):
+                        t.px(x0, y, hi)
+                x0, y0, x1, y1 = f["front"]
+                t.rect(x0, y0, x1, y1, MAGMA)
+                g.rect(x0, y0, x1, y1, MAGMA)
+            elif detail == "paddle":  # feathered swimming paddle: dark barbs across, the rim glowing faintly
+                for x0, y0, x1, y1 in (f["top"], f["bottom"]):
+                    for x in range(x0 + 1, x1, 2):
+                        t.rect(x, y0, x, y1, lo)
+                    for x in range(x0, x1 + 1, 3):
+                        glow(x, y1, MAGMA_LO)
+            elif detail == "deep_fan":  # tail fan: ribs spreading back, glowing dots at the rim
+                for x0, y0, x1, y1 in (f["top"], f["bottom"]):
+                    for x in range(x0 + 1, x1, 2):
+                        t.rect(x, y0, x, y1, lo)
+                    for x in range(x0, x1 + 1, 2):
+                        glow(x, y1, MAGMA)
+            elif detail == "hull_plate":  # a plate of eaten ship hull: brushed metal, rivets, a rust run
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0, y1 + 1, 2):
+                        t.rect(x0, y, x1, y, _mix(base, hi, 0.3))
+                    for x_, y_ in ((x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1)):
+                        t.px(x_, y_, lo).px(x_, y_ - 1, hi)
+                    if fn in ("right", "left") and x1 - x0 > 4:
+                        rx = rnd.randint(x0 + 2, x1 - 2)
+                        t.rect(rx, y0 + 2, rx, y1, "8a4a2a").px(rx + 1, y1 - 1, "a85a30")
+            elif detail == "eel_cells":  # flanks lined with two rows of electric cells, a lit dotted ridge on the back
+                for fn in ("right", "left"):
+                    x0, y0, x1, y1 = f[fn]
+                    for row, yy in enumerate((y0 + (y1 - y0) // 3, y0 + 2 * (y1 - y0) // 3)):
+                        for x in range(x0 + 1 + row, x1, 3):
+                            t.rect(x - 1, yy - 1, x + 1, yy + 1, lo)
+                            glow(x, yy, EEL_GLOW_HI if (x + row) % 2 else EEL_GLOW)
+                    t.rect(x0, y1, x1, y1, _mix(_EB[0], base, 0.4))
+                x0, y0, x1, y1 = f["top"]
+                for y in range(y0, y1 + 1, 2):
+                    glow((x0 + x1) // 2, y, EEL_GLOW)
+            elif detail == "eel_fin":  # thin membrane, rays, a glowing rim
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for x in range(x0 + 1, x1, 2):
+                        t.rect(x, y0, x, y1, lo)
+                    if fn in ("right", "left"):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y0, EEL_GLOW if x % 2 else EEL_GLOW_HI)
+            elif detail == "eel_head":  # a big round eye on each side, cells along the cheek
+                for fn in ("right", "left"):
+                    x0, y0, x1, y1 = f[fn]
+                    ex = x0 + 2 if fn == "right" else x1 - 3
+                    t.rect(ex - 1, y0 + 1, ex + 2, y0 + 4, lo)
+                    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                        glow(ex + dx, y0 + 2 + dy, EEL_GLOW_HI if (dx, dy) == (0, 0) else EEL_GLOW)
+                    t.px(ex + 1, y0 + 3, "05080c")
+                    g.rect(ex + 1, y0 + 3, ex + 1, y0 + 3, None)
+                    for x in range(x0 + 1, x1, 3):
+                        glow(x, y1 - 1, EEL_GLOW)
+            elif detail == "eel_rod":  # a little lightning rod of horn, its tip glowing
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0, y0 + 3):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, EEL_GLOW_HI if y == y0 else EEL_GLOW)
+                x0, y0, x1, y1 = f["top"]
+                for y in range(y0, y1 + 1):
+                    for x in range(x0, x1 + 1):
+                        glow(x, y, EEL_GLOW_HI)
+            elif detail == "eel_snout":  # two nostrils
+                x0, y0, x1, y1 = f["front"]
+                t.px(x0 + 1, y0 + 1, lo).px(x1 - 1, y0 + 1, lo)
+            elif detail == "eel_teeth":  # needle teeth along the jaw
+                x0, y0, x1, y1 = f["top"]
+                t.rect(x0 + 1, y0 + 1, x1 - 1, y1, "2a1a20")
+                for y in range(y0, y1 + 1, 2):
+                    t.px(x0, y, "ffffff").px(x1, y, "ffffff")
+                for x in range(x0, x1 + 1, 2):
+                    t.px(x, y0, "ffffff")
+            elif detail == "eel_barbel":  # glowing tip
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y1 - 2, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, EEL_GLOW_HI)
+            elif detail == "ice_body":  # clear ammonia ice: light diagonal facets, glinting edges
+                for x0, y0, x1, y1 in f.values():
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            if (x - y) % 4 == 0:
+                                t.px(x, y, hi)
+                            elif (x + y) % 6 == 0:
+                                t.px(x, y, lo)
+                    glow(x0, y0, "ffffff")
+            elif detail == "ice_wing":  # crystal wing: frosted veins, a glinting rim
+                for x0, y0, x1, y1 in (f["top"], f["bottom"]):
+                    t.rect(x0, y0, x1, y0, hi).rect(x0, y1, x1, y1, hi)
+                    for x in range(x0 + 1, x1, 3):
+                        t.rect(x, y0 + 1, x, y1 - 1, _mix(lo, base, 0.5))
+                    glow(x1, (y0 + y1) // 2, "ffffff")
+            elif detail == "swarm_eyes":  # two deep blue glowing eyes
+                x0, y0, x1, y1 = f["front"]
+                for ex in (x0, x1 - 1):
+                    t.rect(ex, y0 + 1, ex + 1, y0 + 2, "1a4aa0")
+                    glow(ex, y0 + 1, "6ac8ff")
+            elif detail == "aurora":  # curtain of the aurora: green above, blue, violet, a pink hem; brighter rays
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0, y1 + 1):
+                        tt = (y - y0) / max(1, y1 - y0) if fn not in ("top", "bottom") else 0.3
+                        i_ = min(len(AURORA) - 2, int(tt * (len(AURORA) - 1)))
+                        c = _mix(AURORA[i_], AURORA[i_ + 1], tt * (len(AURORA) - 1) - i_)
+                        for x in range(x0, x1 + 1):
+                            ray = (x + int(2 * math.sin(y * 0.4))) % 4 == 0
+                            glow(x, y, _mix(c, "ffffff", 0.45) if ray else c)
+            elif detail == "aurora_hem":  # the lowest curtain: aurora colours, a ragged hem that thins away
+                for fn, (x0, y0, x1, y1) in f.items():
+                    for y in range(y0, y1 + 1):
+                        tt = (y - y0) / max(1, y1 - y0) if fn not in ("top", "bottom") else 0.3
+                        c = _mix(AURORA[2], AURORA[4], tt)
+                        for x in range(x0, x1 + 1):
+                            glow(x, y, _mix(c, "ffffff", 0.45) if (x + int(2 * math.sin(y * 0.4))) % 4 == 0 else c)
+                    if fn not in ("top", "bottom"):
+                        for x in range(x0, x1 + 1):
+                            for y in range(y1 - int(3 + 2.5 * math.sin(x * 0.9) + 2 * math.sin(x * 0.37)), y1 + 1):
+                                t.im.putpixel((x, y), (0, 0, 0, 0))
+                                g.im.putpixel((x, y), (0, 0, 0, 0))
+            elif detail == "wraith_hood":  # dark cloth, aurora light at the rim; in front a hollow with two pale eyes
+                for x0, y0, x1, y1 in sides:
+                    for x in range(x0, x1 + 1):
+                        glow(x, y1, AURORA[0] if x % 2 else AURORA[1])
+                x0, y0, x1, y1 = f["front"]
+                if x1 - x0 > 8:
+                    t.rect(x0 + 2, y0 + 2, x1 - 2, y1, "05040c")
+                    for ex in (x0 + 3, x1 - 4):
+                        glow(ex, y0 + 5, "e8fff8")
+                        glow(ex + 1, y0 + 5, "e8fff8")
+                        glow(ex, y0 + 6, "9affd8")
+                        glow(ex + 1, y0 + 6, "9affd8")
+            elif detail == "wraith_claw":  # pale claw, glowing tip
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0, y1 + 1):
+                        for x in range(x0, x1 + 1):
+                            (glow if y > y1 - 2 else t.px)(x, y, "e8fff8" if y > y1 - 2 else _mix("6a5a9a", "c8b8f0", (y - y0) / max(1, y1 - y0)))
             elif detail == "tendril":  # a string of glowing beads
                 for x0, y0, x1, y1 in sides:
                     for y in range(y0 + 2, y1 + 1, 4):
@@ -3293,19 +3653,25 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and (r_, g_, b_) != (0xbf, 0xe6, 0xff):
                         t.im.putpixel((x, y), (r_, g_, b_, 150))
+        if name in ("ice_swarmer", "aurora_wraith"):  # 13z2: ice and aurora are see-through, eyes and heart stay solid
+            for y in range(t.im.height):
+                for x in range(t.im.width):
+                    r_, g_, b_, a_ = t.im.getpixel((x, y))
+                    if a_ and (r_, g_, b_) not in ((0xe8, 0xff, 0xf8), (0xbf, 0xf4, 0xff), (0xff, 0xff, 0xff), (0x6a, 0xc8, 0xff), (0x1a, 0x4a, 0xa0)):
+                        t.im.putpixel((x, y), (r_, g_, b_, 130 if name == "aurora_wraith" else 170))
         if name == "rime_drifter":  # ice jelly: see-through except the glowing heart
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "3a1a10", 0.75)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name == "lightning_eel" else "3a1a10", 0.75)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
@@ -3354,7 +3720,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "graphite_eater": (*_EG, EATER_EYE), "hollow_snail": (*_SC, _SB[0]),
         "cloud_jelly": (*_JB, JELLY_GLOW), "glow_ray": (*_RB, MAGMA), "lava_slinger": (*_LB, MAGMA), "crevice_lurker": (*_KS, MAGMA_LO),
         "acid_runner": (*_AY, ACID), "rift_brood": (*_BS, AMBER), "frost_eater": (*_FS, FROST_GLOW),
-        "floater": (*_FB, FLOAT_GLOW), "sinkling": (*_SK, "ffffff"), "cloud_hunter": (*_HB, "7fe8ff")}
+        "floater": (*_FB, FLOAT_GLOW), "sinkling": (*_SK, "ffffff"), "cloud_hunter": (*_HB, "7fe8ff"),
+        "deep_eater": (*_DP, MAGMA), "lightning_eel": (*_EE, EEL_GLOW), "ice_swarmer": (*_IC, "6ac8ff"), "aurora_wraith": (*_AV, AURORA[0])}
 
 
 def eggs():

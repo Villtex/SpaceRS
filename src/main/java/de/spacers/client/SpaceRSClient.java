@@ -128,6 +128,12 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.FLOATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.FLOATER.get(), null, "body", false).withScale(4f));
             e.registerEntityRenderer(Content.SINKLING.get(), ctx -> new LivelyRenderer<>(ctx, Content.SINKLING.get(), null, "body", true));
             e.registerEntityRenderer(Content.CLOUD_HUNTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLOUD_HUNTER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.DEEP_EATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.DEEP_EATER.get(), "head", "body", false));
+            // uncharged the eel's stripes only smoulder (lightning_eel_dim.png)
+            e.registerEntityRenderer(Content.LIGHTNING_EEL.get(), ctx -> new LivelyRenderer<>(ctx, Content.LIGHTNING_EEL.get(), "head", "body", false,
+                    eel -> eel.isCharged() ? "" : "_dim"));
+            e.registerEntityRenderer(Content.ICE_SWARMER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ICE_SWARMER.get(), "head", "body", true));
+            e.registerEntityRenderer(Content.AURORA_WRAITH.get(), ctx -> new LivelyRenderer<>(ctx, Content.AURORA_WRAITH.get(), "head", "body", true));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);

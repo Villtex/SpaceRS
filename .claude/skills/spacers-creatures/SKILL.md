@@ -203,3 +203,17 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - Kreisen um die Beute: Winkelschritt so klein, dass der Punkt auf dem Kreis langsamer ist als der Mob (0,02 rad/Tick bei
   12 Blöcken), sonst kreist er eng innen. Nach dem Treffer in Flugrichtung weiter (`getDeltaMovement`), nicht vom Ziel weg
   (sonst dreht er über das Ziel zurück).
+
+## Jupiter (Teil 13z2): an Schiffen fressen, Blitze, Frost, Sauerstoff
+
+- Gemeinsame Flieger-Basis `JupiterMob.Flier` (`chase`: anfliegen, Biss bei Berührung mit Pause; `keepIn`: in der Schicht
+  halten). Bissreichweite `inflate(0.9)`: mit 0,5 kam der langsame Polarlichtgeist nie heran (blieb 0,8 Blöcke davor).
+- **An Schiffen hängen:** `JupiterMob.Hull.nearest(level, mob, range, test)` sucht den nächsten Werftblock (Mob-Position mit
+  `ship.toYard` umrechnen, Abstand in der Werft = Abstand in der Welt), `cling` fliegt vor dessen Fläche. Blöcke mit
+  Block-Entity nie fressen. Akkus: `BatteryBlockEntity.charge(-n)` mit `n ≤ stored()`.
+- Blitze: `thunderHit` überschreiben (sonst Feuer und Schaden); Blitz in der Nähe über `getEntitiesOfClass(LightningBolt…)`.
+- Frost: `setTicksFrozen` (Vanilla taut 2 je Tick ab, Schaden erst ab `getTicksRequiredToFreeze()`).
+- Sauerstoff nehmen: Komponente `Content.OXYGEN` am Brustteil, sonst `Air.bottle(e, true)`; danach `TankSlots.of(p).setChanged()`.
+- Testen: Ziel im Anzug als Zombie mit `equipment:{chest:{id:"spacers:space_suit"}}`; Schiff mit `tick freeze` bauen und
+  sofort `spacers ship hold`, sonst sinkt es unter die Druckgrenze. Jupiter-Nacht: `time set 9000`. Die Spawnsperre zählt
+  beschworene Wesen mit: vor Spawn-Tests alte Testwesen entfernen.
