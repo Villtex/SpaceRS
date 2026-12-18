@@ -132,7 +132,6 @@ public final class JupiterMob {
 
         public Floater(EntityType<? extends Floater> type, Level level) {
             super(type, level);
-            this.setNoGravity(true);
         }
 
         public static AttributeSupplier.Builder attributes() {
@@ -162,6 +161,12 @@ public final class JupiterMob {
 
         @Override
         protected void pushEntities() {} // they stand on it, it does not shove them
+
+        /** Always: a summon with NBT would load NoGravity:0 over a flag set in the constructor. */
+        @Override
+        public boolean isNoGravity() {
+            return true;
+        }
 
         @Override
         public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
@@ -304,11 +309,16 @@ public final class JupiterMob {
 
         public Sinkling(EntityType<? extends Sinkling> type, Level level) {
             super(type, level);
-            this.setNoGravity(true);
         }
 
         public static AttributeSupplier.Builder attributes() {
             return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 2).add(Attributes.MOVEMENT_SPEED, 0.1);
+        }
+
+        /** Always: a summon with NBT would load NoGravity:0 over a flag set in the constructor. */
+        @Override
+        public boolean isNoGravity() {
+            return true;
         }
 
         @Override
@@ -356,7 +366,7 @@ public final class JupiterMob {
      * on it (5 damage, only a small push: a fall from a ship is death on Jupiter) and jets off into the fog again.
      */
     public static class Hunter extends DungeonMob {
-        static final double STOOP = 0.8, CIRCLE = 9, ABOVE = 4;
+        static final double STOOP = 0.8, CIRCLE = 12, ABOVE = 4;
         private static final EntityDataAccessor<Boolean> DIVING = SynchedEntityData.defineId(Hunter.class, EntityDataSerializers.BOOLEAN);
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), JET = RawAnimation.begin().thenLoop("move.walk"),
                 DIVE = RawAnimation.begin().thenLoop("dive");
@@ -367,7 +377,6 @@ public final class JupiterMob {
         public Hunter(EntityType<? extends Hunter> type, Level level) {
             super(type, level, 8);
             this.moveControl = new FlyingMoveControl(this, 10, true);
-            this.setNoGravity(true);
         }
 
         public static AttributeSupplier.Builder attributes() {
@@ -400,6 +409,12 @@ public final class JupiterMob {
 
         public boolean isDiving() {
             return this.entityData.get(DIVING);
+        }
+
+        /** Always: a summon with NBT would load NoGravity:0 over a flag set in the constructor. */
+        @Override
+        public boolean isNoGravity() {
+            return true;
         }
 
         @Override
@@ -441,7 +456,7 @@ public final class JupiterMob {
                 if (phase == 0) phase = 60 + this.random.nextInt(60);
             } else {
                 double r = CIRCLE + target.getBbWidth() * 0.5;
-                angle += 0.05;
+                angle += 0.02; // slow enough that it keeps up with the point on the circle
                 this.getMoveControl().setWantedPosition(target.getX() + r * Math.cos(angle), aim.y + ABOVE, target.getZ() + r * Math.sin(angle), 1.2);
                 this.getLookControl().setLookAt(target, 30, 30);
                 if (--phase <= 0 && this.hasLineOfSight(target)) {
@@ -454,16 +469,16 @@ public final class JupiterMob {
 
         private void flee() {
             this.entityData.set(DIVING, false);
-            LivingEntity target = this.getTarget();
-            angle = target == null ? angle : Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX());
+            Vec3 v = this.getDeltaMovement(); // shoots on past its prey and climbs away
+            angle = Math.atan2(v.z, v.x);
             phase = -40;
         }
 
         @Override
         public void tick() {
             super.tick();
-            // the siphon jets puffs of gas behind it
-            if (this.level().isClientSide() && this.random.nextInt(isDiving() ? 1 : 5) == 0) {
+            // the siphon jets puffs of gas behind it, only when it shoots along
+            if (this.level().isClientSide() && (isDiving() || this.getDeltaMovement().lengthSqr() > 0.04) && this.random.nextInt(3) == 0) {
                 float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
                 this.level().addParticle(ParticleTypes.POOF, this.getX() + Mth.sin(yaw) * 0.8, this.getY() + 0.2, this.getZ() - Mth.cos(yaw) * 0.8, 0, 0, 0);
             }

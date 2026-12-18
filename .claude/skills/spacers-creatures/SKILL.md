@@ -186,3 +186,20 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   den negativen Wert als Option). Schlafpose immer auch im Client ansehen: Beine ragten durch den Körper.
 - Altar-Rechtsklick im Testclient: im Kreativmodus kam er nicht an, im Überleben ja.
 
+
+## Jupiter (Teil 13z1): ohne Boden, Riesen zum Draufstehen
+
+- Muster `mob/JupiterMob`: alle Wesen fliegen; Spawner `JupiterMob.tick` (wie `tickJellies`) je Spieler und Schicht,
+  Platz mit `level.noCollision(mob)` prüfen. Ohne Spieler in der Dimension spawnt nichts.
+- **Fliegende Mobs: `isNoGravity()` überschreiben**, nicht `setNoGravity(true)` im Konstruktor – `summon … {…}` lädt
+  `NoGravity:0` darüber, der Mob fällt (beim Wolkenjäger gemessen).
+- **Begehbares Wesen** (Floater): `canBeCollidedWith(Entity)` → `isAlive()` (wie Shulker/Boot), `isPushable` false,
+  `pushEntities()` leer. Spieler stehen darauf (Server und Client). Bewegt es sich, rutscht der Spieler weg: still
+  halten, solange jemand oben steht (`carrying()`: Lebewesen in einem flachen Kasten über `maxY`).
+- **Riesenmodell:** in `tools/textures.py` klein bauen (Floater 40 × 20 px) und im Renderer `.withScale(4f)`; runde
+  Rümpfe aus gekreuzten Kästen je Schicht (`_layer`), sonst sieht es aus wie ein Haus.
+- Ziel ohne Spieler: Der `damage … by <zombie>` im selben RCON-Aufruf wie `summon` setzt kein Ziel (Mob hat noch nicht
+  getickt): erst `tick sprint 5`, dann `damage`.
+- Kreisen um die Beute: Winkelschritt so klein, dass der Punkt auf dem Kreis langsamer ist als der Mob (0,02 rad/Tick bei
+  12 Blöcken), sonst kreist er eng innen. Nach dem Treffer in Flugrichtung weiter (`getDeltaMovement`), nicht vom Ziel weg
+  (sonst dreht er über das Ziel zurück).
