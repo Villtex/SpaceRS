@@ -419,6 +419,8 @@
   "item.spacers.ice_swarmer_spawn_egg": "Ice Swarmer Spawn Egg",
   "entity.spacers.aurora_wraith": "Aurora Wraith",
   "item.spacers.aurora_wraith_spawn_egg": "Aurora Wraith Spawn Egg",
+  "entity.spacers.gas_leech": "Gas Leech",
+  "item.spacers.gas_leech_spawn_egg": "Gas Leech Spawn Egg",
   "tooltip.spacers.stored_energy": "Energy: %s FE",
   "tooltip.spacers.stored_water": "Water: %s mB",
   "tooltip.spacers.stored_fuel": "Kerosene: %s mB",

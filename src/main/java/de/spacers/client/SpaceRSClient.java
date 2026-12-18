@@ -134,6 +134,7 @@ public class SpaceRSClient {
                     eel -> eel.isCharged() ? "" : "_dim"));
             e.registerEntityRenderer(Content.ICE_SWARMER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ICE_SWARMER.get(), "head", "body", true));
             e.registerEntityRenderer(Content.AURORA_WRAITH.get(), ctx -> new LivelyRenderer<>(ctx, Content.AURORA_WRAITH.get(), "head", "body", true));
+            e.registerEntityRenderer(Content.GAS_LEECH.get(), ctx -> new LivelyRenderer<>(ctx, Content.GAS_LEECH.get(), "head", "body", true));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);
