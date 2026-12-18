@@ -83,7 +83,7 @@ Gewählt: 1B, 2A, 3A, 4A, 5A, 6A (Nutzer: Empfehlungen übernommen).
 2. **Schwerkraft:** (A, empfohlen) **echt, 2,4 g**: nur leichte Schiffe mit Hochleistungstriebwerken kommen aus den
    Wolken wieder heraus; im Spiel nachmessen, ob das mit einem sinnvollen Schiff klappt, sonst B. (B) abgeschwächt
    1,6 g.
-3. **Strahlung:** (A, empfohlen) später, als eigener Teil zusammen mit den Monden (Io, Europa). (B) gleich beim
+3. **Strahlung** (Nutzer 18.12.2026: **komplett gestrichen**, kein Strahlungsgürtel, auch nicht auf den Monden): (A, empfohlen) später, als eigener Teil zusammen mit den Monden (Io, Europa). (B) gleich beim
    Jupiter. (C) gar nicht.
 4. **Großer Roter Fleck:** (A, empfohlen) eigener zweiter Teil nach dem Kern (Schichten, Wind, Gasschöpfer). (B) gleich
    mit. (C) nur als Farbe auf der Kugel.

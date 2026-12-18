@@ -277,7 +277,8 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Boss Sturmleviathan), vier Teile: **13z1** (**erledigt 18.12.2026**, Status in der Tabelle unten) Floater (begehbar, Wasserstoff anzapfen), Sinkling, Wolkenjäger und der
     Spawner um die Spieler; **13z2** (**erledigt 18.12.2026**, Status in der Tabelle unten) Tiefenfresser, Blitzaal, Eisschwärmer, Polarlichtgeist; **13z3** (**erledigt 18.12.2026**, Status in der Tabelle unten) Gasegel in der
     Raffinerie; **13z4** (**erledigt 18.12.2026**, Status in der Tabelle unten) Sturmleviathan im Roten Fleck.
-  - Später, je mit eigenem Entwurf: Strahlungsgürtel (mit Io/Europa). Danach die Monde: Kallisto, Ganymed, Europa, Io.
+  - Danach die Monde, je mit eigenem Steckbrief: Kallisto (Entwurf `docs/planeten/kallisto.md`), Ganymed, Europa, Io.
+    Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

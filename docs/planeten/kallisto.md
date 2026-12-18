@@ -3,7 +3,7 @@
 Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
 Freigabe** (18.12.2026, Entscheidungen unten offen).
 
-Kallisto ist der **ruhige Stützpunkt im Jupitersystem**: weit draußen, außerhalb der Strahlungsgürtel, mit wenig
+Kallisto ist der **ruhige Stützpunkt im Jupitersystem**: weit draußen, mit wenig
 Schwerkraft und Eis im Boden. Er ist der am dichtesten verkraterte Körper des Sonnensystems und sieht auf den ersten
 Blick aus wie ein dunkler Mond. Dreierlei soll man im Spiel sehen, was der Mond nicht hat: **Jupiter riesig und
 feststehend am Himmel**, das **Ringbecken Valhalla** (helle Mitte, Ringe aus Steilstufen über Tausende Blöcke) und
@@ -15,7 +15,6 @@ feststehend am Himmel**, das **Ringbecken Valhalla** (helle Mitte, Ringe aus Ste
 | Schwerkraft | **1,24 m/s²** für Schiffe (0,13 g, etwas weniger als der Mond); Lebewesen wie auf dem Mond (Variante B: echt, Sprung gedämpft) |
 | Atmosphäre | keine (echt nur eine Spur CO₂; Dichte 0, nicht atembar); kein Wiedereintritt, kein Hitzeschild nötig |
 | Temperatur | Tag **−110 °C**, Nacht **−190 °C** (echt 165 K bzw. 80 K). Der Anzug hält bis −200 °C: er reicht, ohne Anzug ist es tödlich |
-| Strahlung | keine (echt liegt Kallisto fast ganz außerhalb der Strahlungsgürtel; deshalb wählte die NASA-Studie HOPE ihn als Ziel für eine bemannte Basis) |
 | Tag und Nacht | Entscheidung 1 (echt gebunden an den Umlauf: 16,7 Erdtage) |
 | Himmel | schwarz, Sterne auch am Tag. **Jupiter steht fest** am Himmel, ≈ 23° breit (Abstand 15.000 : Radius 3.000) mit seinen Bändern und Phasen; Zenit bei x = 0, auf der Rückseite hinter dem Horizont (wie der Mars über Phobos). Sonne **0,45×** so groß wie auf der Erde (Abstand 110.000 : 50.000), die anderen Monde als kleine Scheiben |
 | Sonnenstrom | ein Viertel (wie beim Jupiter; Tellur-Panel gleicht teilweise aus) |
@@ -63,16 +62,15 @@ JUnit), Krater mit dem vorhandenen Krater-Code des Mondes. Maßstab echt ≈ 2,3
 | Gefahren | Kälte (Anzug nötig, aber genug), schwacher Sonnenstrom (Nachtstrom aus Akkus), lange Stürze bei geringer Schwerkraft fühlen sich harmlos an. Bewusst ruhig: Kallisto ist der Ort zum Bauen |
 | Kreaturen | Entscheidung 4 |
 | Bauwerke | Entscheidung 5 |
-| Rolle im Fortschritt | **siebtes Ziel**, nach dem Jupiter (Entscheidung 6A dort). Mit dem Hochleistungstriebwerk leicht zu erreichen (Start bei 0,13 g kostet wenig); Wasserstoff holt man am Jupiter. Kallisto ist der **Stützpunkt** für die inneren Monde: Wasser aus dem Boden, keine Strahlung, Platz für eine Basis |
+| Rolle im Fortschritt | **siebtes Ziel**, nach dem Jupiter (Entscheidung 6A dort). Mit dem Hochleistungstriebwerk leicht zu erreichen (Start bei 0,13 g kostet wenig); Wasserstoff holt man am Jupiter. Kallisto ist der **Stützpunkt** für die inneren Monde: Wasser aus dem Boden, Platz für eine Basis |
 
 ## Entscheidungen (offen)
 
 1. **Länge von Tag und Nacht:** (A) wie die Overworld, 20 Minuten. (B, empfohlen) **60 Minuten** wie auf dem Merkur:
    mit schwachem Sonnenstrom plant man den Strom um die Nacht herum. (C) noch länger.
-2. **Neuer Rohstoff:** (A, empfohlen) **Tholin** (dunkle, kohlenstoffreiche Ablagerung im Staub der Senken, Schaufel).
-   Zusammen mit Wasserstoff vom Jupiter wird daraus später eine **Abschirmplatte** (wasserstoffreicher Kunststoff,
-   echt der beste leichte Strahlenschutz) für den Strahlungsteil mit Europa und Io. Bis dahin ohne Verwendung, wie
-   anfangs Helium-3. (B) kein neuer Rohstoff, nur Wasser: Kallisto ist ein Nebenziel wie Deimos.
+2. **Neuer Rohstoff:** (A, empfohlen) kein neuer Rohstoff, nur Wasser aus dem Eisgestein: Kallisto ist der
+   Stützpunkt, nicht die nächste Stufe. (B) **Tholin** (dunkle, kohlenstoffreiche Ablagerung im Staub der Senken,
+   Schaufel); die Verwendung wird dann mit dem Nutzer festgelegt.
 3. **Valhalla:** (A, empfohlen) **echt groß** (Mitte Ø 1.400, Ringe bis 4.000) und dazu Asgard. (B) nur Valhalla.
    (C) beide auf die Hälfte verkleinert.
 4. **Kreaturen:** (A) eigener Entwurf mit zwei bis drei Arten (ruhig, im Eis). (B, empfohlen) **keine**: Kallisto ist
@@ -89,5 +87,4 @@ JUnit), Krater mit dem vorhandenen Krater-Code des Mondes. Maßstab echt ≈ 2,3
 Quellen: [Callisto Facts (NASA)](https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/),
 [Callisto (Space.com)](https://www.space.com/16448-callisto-facts-about-jupiters-dead-moon.html),
 [Callisto (HyperPhysics)](https://hyperphysics.gsu.edu/hbase/Solar/callisto.html),
-[HOPE-Studie (NASA NTRS)](https://ntrs.nasa.gov/citations/20040005901),
-[Strahlung bei einer Kallisto-Mission (ADS)](https://ui.adsabs.harvard.edu/abs/2004cosp...35.1013N/abstract).
+[HOPE-Studie (NASA NTRS)](https://ntrs.nasa.gov/citations/20040005901).
