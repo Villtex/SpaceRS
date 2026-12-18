@@ -53,6 +53,7 @@ import de.spacers.mob.Core;
 import de.spacers.mob.AshClump;
 import de.spacers.mob.Ember;
 import de.spacers.mob.MercuryMob;
+import de.spacers.mob.JupiterMob;
 import de.spacers.mob.VenusMob;
 import de.spacers.mob.DungeonMob;
 import de.spacers.mob.Shard;
@@ -678,6 +679,16 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Runner>> ACID_RUNNER = venusMob("acid_runner", VenusMob.Runner::new, 0.9f, 1.2f);
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Brood>> RIFT_BROOD = venusMob("rift_brood", VenusMob.Brood::new, 0.5f, 0.35f);
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.FrostEater>> FROST_EATER = venusMob("frost_eater", VenusMob.FrostEater::new, 0.8f, 0.6f);
+    // Jupiter life (Teil 13z1)
+    public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.Floater>> FLOATER = ENTITIES.register("floater",
+            id -> EntityType.Builder.of(JupiterMob.Floater::new, MobCategory.CREATURE).sized(10f, 5f).clientTrackingRange(16)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.Sinkling>> SINKLING = ENTITIES.register("sinkling",
+            id -> EntityType.Builder.of(JupiterMob.Sinkling::new, MobCategory.AMBIENT).sized(0.3f, 0.3f).clientTrackingRange(6)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.Hunter>> CLOUD_HUNTER = ENTITIES.register("cloud_hunter",
+            id -> EntityType.Builder.of(JupiterMob.Hunter::new, MobCategory.MONSTER).sized(1.0f, 0.7f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -736,6 +747,9 @@ public final class Content {
         egg("acid_runner", ACID_RUNNER);
         egg("rift_brood", RIFT_BROOD);
         egg("frost_eater", FROST_EATER);
+        egg("floater", FLOATER);
+        egg("sinkling", SINKLING);
+        egg("cloud_hunter", CLOUD_HUNTER);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -864,6 +878,9 @@ public final class Content {
             e.put(ACID_RUNNER.get(), VenusMob.Runner.attributes().build());
             e.put(RIFT_BROOD.get(), VenusMob.Brood.attributes().build());
             e.put(FROST_EATER.get(), VenusMob.FrostEater.attributes().build());
+            e.put(FLOATER.get(), JupiterMob.Floater.attributes().build());
+            e.put(SINKLING.get(), JupiterMob.Sinkling.attributes().build());
+            e.put(CLOUD_HUNTER.get(), JupiterMob.Hunter.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

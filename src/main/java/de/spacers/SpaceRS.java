@@ -81,6 +81,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(de.spacers.world.VenusVolcanoes::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.VenusMob::tickJellies);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.VenusMob::tickBrood);
+        NeoForge.EVENT_BUS.addListener(de.spacers.mob.JupiterMob::tick);
         NeoForge.EVENT_BUS.addListener(Mars::pourWater);
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {
             if (e.getLevel() instanceof ServerLevel level) Space.border(level);

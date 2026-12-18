@@ -124,6 +124,10 @@ public class SpaceRSClient {
                     c -> c.getPhase() == 1 ? "_cool" : c.getPhase() == 3 ? "_hot" : ""));
             // drawn 1.6 times its model size: a giant mantis (tools/textures.py, cleopatra_guardian)
             e.registerEntityRenderer(Content.CLEOPATRA_GUARDIAN.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLEOPATRA_GUARDIAN.get(), "head", "body", false).withScale(1.6f));
+            // drawn 4 times its model size: a giant gas bag (tools/textures.py, floater)
+            e.registerEntityRenderer(Content.FLOATER.get(), ctx -> new LivelyRenderer<>(ctx, Content.FLOATER.get(), null, "body", false).withScale(4f));
+            e.registerEntityRenderer(Content.SINKLING.get(), ctx -> new LivelyRenderer<>(ctx, Content.SINKLING.get(), null, "body", true));
+            e.registerEntityRenderer(Content.CLOUD_HUNTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CLOUD_HUNTER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);
