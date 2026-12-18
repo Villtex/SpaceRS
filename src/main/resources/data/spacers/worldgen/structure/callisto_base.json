@@ -1,0 +1,7 @@
+{
+  "type": "spacers:callisto_base",
+  "kind": "base",
+  "biomes": "#spacers:has_structure/callisto_base",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

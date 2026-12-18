@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spacers:block/fusion_reactor"
+    },
+    "lit=true": {
+      "model": "spacers:block/fusion_reactor_lit"
+    }
+  }
+}

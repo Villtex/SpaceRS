@@ -5163,6 +5163,31 @@ def refinery_burner():
         top.save("block/refinery_burner_top" + suffix)
     Tex(fill=DEEP).panel(inner="2c2d33", rivets=True).save("block/refinery_burner_bottom")
 
+
+def fusion_reactor():
+    """Teil 13zb: core of the Callisto base's helium-3 fusion reactor, titanium plates round a round viewport onto the plasma ring; dark violet idle, bright cyan running."""
+    for lit in (False, True):
+        ring = ("e8ffff", "7fe8ff", "2aa8d8", "0f4f78") if lit else ("4a3a6a", "33284e", "221a36", "151022")
+        suffix = "_lit" if lit else ""
+        c = (S - 1) / 2
+        side = Tex().panel(rivets=True)
+        for y in range(S):
+            for x in range(S):
+                d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5
+                if d < 10.5:
+                    t = abs(d - 6.5)  # the plasma ring sits at radius 6.5
+                    side.px(x, y, ring[min(3, int(t * 1.1))] if lit or t < 2 else "0c0b12")
+                elif d < 12.5:
+                    side.px(x, y, DEEP if d < 11.5 else EDGE)  # viewport frame
+        side.im = _titanium(side.im)
+        side.save("block/fusion_reactor_side" + suffix)
+        top = Tex().panel(rivets=False)
+        top.rect(10, 10, S - 11, S - 11, DEEP).rect(13, 13, S - 14, S - 14, ring[1] if lit else ring[2])  # helium-3 inlet
+        for x0, y0 in ((4, 4), (S - 8, 4), (4, S - 8), (S - 8, S - 8)):
+            top.rect(x0, y0, x0 + 3, y0 + 3, EDGE)
+        top.im = _titanium(top.im)
+        top.save("block/fusion_reactor_top" + suffix)
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -5200,3 +5225,4 @@ if __name__ == "__main__":
     gas_scoop()
     lightning_collector()
     refinery_burner()
+    fusion_reactor()

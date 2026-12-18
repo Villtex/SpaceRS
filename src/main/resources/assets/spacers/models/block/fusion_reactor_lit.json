@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "spacers:block/fusion_reactor_side_lit",
+    "top": "spacers:block/fusion_reactor_top_lit",
+    "bottom": "spacers:block/titanium_block"
+  }
+}

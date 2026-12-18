@@ -437,6 +437,8 @@ public final class Content {
     public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", BatteryBlock::new, Content::metal);
     public static final DeferredBlock<de.spacers.ship.RefineryBurnerBlock> REFINERY_BURNER = BLOCKS.registerBlock("refinery_burner", de.spacers.ship.RefineryBurnerBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.ship.RefineryBurnerBlock.LIT) ? 15 : 6));
+    public static final DeferredBlock<de.spacers.ship.FusionReactorBlock> FUSION_REACTOR = BLOCKS.registerBlock("fusion_reactor", de.spacers.ship.FusionReactorBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.ship.FusionReactorBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<de.spacers.power.LightningCollectorBlock> LIGHTNING_COLLECTOR = BLOCKS.registerBlock("lightning_collector", de.spacers.power.LightningCollectorBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
@@ -846,6 +848,8 @@ public final class Content {
         CloudStation.PIECE = STRUCTURE_PIECES.register("cloud_station", () -> (StructurePieceType.ContextlessType) CloudStation.Piece::new);
         de.spacers.world.JupiterBuild.TYPE = STRUCTURE_TYPES.register("jupiter_build", () -> () -> de.spacers.world.JupiterBuild.CODEC);
         de.spacers.world.JupiterBuild.PIECE = STRUCTURE_PIECES.register("jupiter_build", () -> (StructurePieceType.ContextlessType) de.spacers.world.JupiterBuild.Piece::new);
+        de.spacers.world.CallistoBase.TYPE = STRUCTURE_TYPES.register("callisto_base", () -> () -> de.spacers.world.CallistoBase.CODEC);
+        de.spacers.world.CallistoBase.PIECE = STRUCTURE_PIECES.register("callisto_base", () -> (StructurePieceType.ContextlessType) de.spacers.world.CallistoBase.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

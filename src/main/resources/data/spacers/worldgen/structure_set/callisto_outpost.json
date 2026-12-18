@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 91730417,
+    "separation": 80,
+    "spacing": 190
+  },
+  "structures": [
+    {
+      "structure": "spacers:callisto_outpost",
+      "weight": 1
+    }
+  ]
+}

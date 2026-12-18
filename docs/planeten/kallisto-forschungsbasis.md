@@ -1,6 +1,7 @@
 # Entwurf: Verlassene Forschungsbasis (Kallisto, Teil 13zb)
 
-Status: **Entwurf zur Auswahl** (18.12.2026). Grundlage: Steckbrief `kallisto.md`, Entscheidung 5A („verlassene
+Status: **freigegeben** (Nutzer, 18.12.2026: Frage 1 B – eine Basis und Außenposten, Frage 2 a+b+c – Strom, Tankstelle,
+Anschluss, Frage 3 A – Helium-3, Frage 4 B – leerer Spawner, den 13zc füllt). Grundlage: Steckbrief `kallisto.md`, Entscheidung 5A („verlassene
 Forschungsbasis: Wohnmodul, Reaktor, Treibstoffanlage, Landeplatz, wieder anwerfbar, nach dem Vorbild der NASA-Studie
 HOPE“). Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 

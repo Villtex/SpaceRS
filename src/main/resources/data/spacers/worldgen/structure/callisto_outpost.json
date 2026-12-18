@@ -1,0 +1,7 @@
+{
+  "type": "spacers:callisto_base",
+  "kind": "outpost",
+  "biomes": "#spacers:has_structure/callisto_outpost",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

@@ -484,5 +484,11 @@
   "book.spacers.tanker_log": "Tanker Log",
   "book.spacers.tanker_log.1": "Day 212. Tanks full from the refinery in the Red Spot. Course north to the pole stations.",
   "book.spacers.tanker_log.2": "Day 219. The cyclone wall caught us. Both engines torn off, the tanks leak. The updraft in the eye holds us up.",
-  "book.spacers.tanker_log.3": "Day 224. No one answers. Whoever finds this: the refinery's burner still has its fuel line. Light it and it will fill your tanks."
+  "book.spacers.tanker_log.3": "Day 224. No one answers. Whoever finds this: the refinery's burner still has its fuel line. Light it and it will fill your tanks.",
+  "block.spacers.fusion_reactor": "Fusion Reactor",
+  "book.spacers.base_log": "Callisto Base Log",
+  "book.spacers.base_log.1": "Day 1. Landed at the rim of Valhalla. Ice under the dust, Jupiter fixed in the eastern sky. Here we stay.",
+  "book.spacers.base_log.2": "Day 40. The reactor runs on helium-3 from Jupiter's clouds. The plant splits the ice: water, air, hydrogen for the ships.",
+  "book.spacers.base_log.3": "Day 131. An impact tore open the end of the lab. Bulkhead shut. The refinery in the eye of the Great Red Spot (x 0, z 9,200) is lost, the tanker gone silent.",
+  "book.spacers.base_log.4": "Day 140. We are leaving. Reactor shut down, two helium-3 left in the barrel beside it. Feed it and the base comes back to life: light, air, fuel on the pad."
 }

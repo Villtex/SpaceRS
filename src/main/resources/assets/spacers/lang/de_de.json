@@ -484,5 +484,11 @@
   "book.spacers.tanker_log": "Logbuch des Tankers",
   "book.spacers.tanker_log.1": "Tag 212. Tanks voll aus der Raffinerie im Roten Fleck. Kurs nach Norden zu den Polstationen.",
   "book.spacers.tanker_log.2": "Tag 219. Die Zyklonwand hat uns erwischt. Beide Triebwerke abgerissen, die Tanks lecken. Der Aufwind im Auge hält uns oben.",
-  "book.spacers.tanker_log.3": "Tag 224. Niemand antwortet. Wer das findet: Der Brenner der Raffinerie hat noch seine Leitung. Zündet ihn mit Treibstoff an, dann füllt er eure Tanks."
+  "book.spacers.tanker_log.3": "Tag 224. Niemand antwortet. Wer das findet: Der Brenner der Raffinerie hat noch seine Leitung. Zündet ihn mit Treibstoff an, dann füllt er eure Tanks.",
+  "block.spacers.fusion_reactor": "Fusionsreaktor",
+  "book.spacers.base_log": "Logbuch der Kallisto-Basis",
+  "book.spacers.base_log.1": "Tag 1. Gelandet am Rand von Valhalla. Eis unter dem Staub, Jupiter steht fest im Osten. Hier bleiben wir.",
+  "book.spacers.base_log.2": "Tag 40. Der Reaktor läuft mit Helium-3 aus Jupiters Wolken. Die Anlage spaltet das Eis: Wasser, Luft, Wasserstoff für die Schiffe.",
+  "book.spacers.base_log.3": "Tag 131. Ein Einschlag hat das Ende des Labors aufgerissen. Schott zu. Die Raffinerie im Auge des Großen Roten Flecks (x 0, z 9.200) ist verloren, der Tanker meldet sich nicht mehr.",
+  "book.spacers.base_log.4": "Tag 140. Wir fliegen ab. Reaktor abgeschaltet, zwei Helium-3 liegen im Fass daneben. Füttert ihn, dann lebt die Basis wieder auf: Licht, Luft, Treibstoff auf dem Landeplatz."
 }
