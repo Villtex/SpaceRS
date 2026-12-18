@@ -194,11 +194,11 @@ public final class JupiterMob {
             return InteractionResult.SUCCESS;
         }
 
-        /** Someone stands on its back. */
+        /** Someone stands on its back (on the ground of it: flying things above it do not count). */
         boolean carrying() {
             AABB box = this.getBoundingBox();
             return !this.level().getEntitiesOfClass(LivingEntity.class, new AABB(box.minX, box.maxY - 0.01, box.minZ, box.maxX, box.maxY + 0.5, box.maxZ),
-                    e -> e != this).isEmpty();
+                    e -> e != this && e.onGround()).isEmpty(); // standing, not a sinkling or hunter drifting past
         }
 
         @Override
