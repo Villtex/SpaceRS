@@ -348,4 +348,11 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 
 - Gemessen (Server, RCON, mit Spieler in der Nähe): Reaktor an → Erzeuger im Knoten lädt mit 1.900 FE/s (2.000 rein, 100 Verbrauch), Raum „dicht“; Kupferlampen an; Testschiff über dem Landeplatz 500 mB Wasserstoff in 10 s. Der Akku im Boden bleibt leer, bis der Erzeuger voll ist (er gibt alles sofort weiter).
 - `setblock` eines Reaktors über einen Reaktor löst keinen Tick aus (`onPlace` nur bei neuem Block, wie beim Brenner): zum Testen erst Luft setzen.
-- Der Spawner im aufgerissenen Laborende ist leer (zeigt kein Wesen), bis 13zc ihn füllt.
+
+## Kallisto-Kreaturen (Teil 13zc)
+
+- Nichts kann in 26.3 auf einem Spieler reiten: `Entity#startRiding` lehnt Fahrzeuge ab, deren Typ nicht gespeichert wird
+  (`EntityType#canSerialize`, beim Spieler falsch). Die Reifzecke hält sich darum selbst am Rücken (Wirt als
+  synchronisierte Entity-ID, Server und Client setzen die Position jeden Tick).
+- Kraterspringer: ein Sprung mit 1,2 s Aufladen (W gedrückt) ging ≈ 6 Blöcke hoch und ≈ 20 weit, Flug ≈ 3,5 s.
+- Spiegelkäfer ohne Sonne (Nacht, Jupiterschatten, unter einem Dach): nur der Blendblitz.

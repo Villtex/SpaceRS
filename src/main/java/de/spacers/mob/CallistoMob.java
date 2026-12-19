@@ -142,11 +142,11 @@ public final class CallistoMob {
         @Override
         protected void customServerAiStep(ServerLevel level) {
             super.customServerAiStep(level);
-            if (home == null) home = this.blockPosition();
+            if (home == null && this.onGround()) home = this.blockPosition();
             if (this.getTarget() != null) {
                 still = 0;
                 setFolded(false);
-            } else if (this.blockPosition().distSqr(home) <= 2 && this.getNavigation().isDone() && ++still > FOLD_AFTER) {
+            } else if (home != null && this.blockPosition().distSqr(home) <= 2 && this.getNavigation().isDone() && ++still > FOLD_AFTER) {
                 setFolded(true);
             }
         }
@@ -251,7 +251,7 @@ public final class CallistoMob {
      */
     public static class MirrorBeetle extends Animal implements GeoEntity {
         static final int AIM_DAY = 40, AIM_NIGHT = 20, FLEE = 100;
-        static final double RANGE = 14;
+        static final double RANGE = 12;
         private static final EntityDataAccessor<Boolean> BEAM = SynchedEntityData.defineId(MirrorBeetle.class, EntityDataSerializers.BOOLEAN);
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), WALK = RawAnimation.begin().thenLoop("move.walk"),
                 AIM = RawAnimation.begin().thenLoop("beam");
@@ -347,7 +347,7 @@ public final class CallistoMob {
             return SoundEvents.GLASS_BREAK;
         }
 
-        /** Stands still and holds its shells on the target until the light is gathered, then fires and flees. */
+        /** Walks into range, then stands still and holds its shells on the target until the light is gathered; fires and flees. */
         private class Aim extends Goal {
             private int aim;
 
@@ -358,14 +358,12 @@ public final class CallistoMob {
             @Override
             public boolean canUse() {
                 LivingEntity t = MirrorBeetle.this.getTarget();
-                return flee == 0 && t != null && t.isAlive() && MirrorBeetle.this.distanceToSqr(t) < RANGE * RANGE;
+                return flee == 0 && t != null && t.isAlive();
             }
 
             @Override
             public void start() {
                 aim = 0;
-                MirrorBeetle.this.getNavigation().stop();
-                MirrorBeetle.this.entityData.set(BEAM, true);
             }
 
             @Override
@@ -383,7 +381,13 @@ public final class CallistoMob {
                 LivingEntity t = MirrorBeetle.this.getTarget();
                 if (t == null || !(MirrorBeetle.this.level() instanceof ServerLevel level)) return;
                 MirrorBeetle.this.getLookControl().setLookAt(t, 30, 30);
-                if (!MirrorBeetle.this.hasLineOfSight(t)) return;
+                boolean inRange = MirrorBeetle.this.distanceToSqr(t) < RANGE * RANGE && MirrorBeetle.this.hasLineOfSight(t);
+                MirrorBeetle.this.entityData.set(BEAM, inRange);
+                if (!inRange) {
+                    if (MirrorBeetle.this.getNavigation().isDone()) MirrorBeetle.this.getNavigation().moveTo(t, 1.1);
+                    return;
+                }
+                MirrorBeetle.this.getNavigation().stop();
                 boolean sun = MercuryMob.day(level) && level.canSeeSky(MirrorBeetle.this.blockPosition().above());
                 aim++;
                 Vec3 from = MirrorBeetle.this.position().add(0, 0.7, 0), to = t.getEyePosition().add(0, -0.3, 0);
@@ -436,10 +440,12 @@ public final class CallistoMob {
     /**
      * Frost tick: comes only from the spawner in the torn end of the research base. Bites a player once and clings to the
      * back of the suit, where it drinks {@link #DRAIN} seconds of oxygen every {@link #EVERY} ticks. Crouching twice
-     * shakes it off; water and lava too.
+     * shakes it off; water and lava too. Nothing can ride a player in 26.3 (Entity#startRiding refuses vehicles whose type
+     * is not saved), so it keeps itself on the back: the host is synced, server and client place it there every tick.
      */
     public static class FrostTick extends DungeonMob {
         static final int DRAIN = 4, EVERY = 40, SHAKES = 2, REGRIP = 60;
+        private static final EntityDataAccessor<Integer> HOST = SynchedEntityData.defineId(FrostTick.class, EntityDataSerializers.INT);
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), WALK = RawAnimation.begin().thenLoop("move.walk"),
                 CLING = RawAnimation.begin().thenLoop("cling");
         private int shakes, regrip;
@@ -452,6 +458,18 @@ public final class CallistoMob {
         public static AttributeSupplier.Builder attributes() {
             return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.ATTACK_DAMAGE, 1).add(Attributes.MOVEMENT_SPEED, 0.3)
                     .add(Attributes.FOLLOW_RANGE, 16);
+        }
+
+        @Override
+        protected void defineSynchedData(SynchedEntityData.Builder builder) {
+            super.defineSynchedData(builder);
+            builder.define(HOST, -1);
+        }
+
+        /** The player it clings to, or null. */
+        public Player host() {
+            int id = this.entityData.get(HOST);
+            return id >= 0 && this.level().getEntity(id) instanceof Player p ? p : null;
         }
 
         /** Only the spawner makes it, in the dark or not (the torn module lies open to the sky). */
@@ -469,11 +487,13 @@ public final class CallistoMob {
 
         @Override
         public boolean doHurtTarget(ServerLevel level, Entity target) {
+            if (host() != null) return false; // on the back it drinks, it does not bite (the knockback would shove the player)
             boolean hit = super.doHurtTarget(level, target);
             if (hit && regrip == 0 && target instanceof Player p && !p.isCreative() && !p.isInWater() && !p.isInLava()) {
-                this.startRiding(p, true, false);
+                this.entityData.set(HOST, p.getId());
                 shakes = 0;
                 wasCrouching = p.isShiftKeyDown();
+                this.getNavigation().stop();
             }
             return hit;
         }
@@ -481,17 +501,22 @@ public final class CallistoMob {
         @Override
         public void tick() {
             super.tick();
+            Player p = host();
+            if (p != null) sitOn(p);
             if (this.level().isClientSide()) {
-                if (this.walkAnimation.isMoving() && this.random.nextInt(4) == 0) this.spawnSprintParticle();
+                if (p == null && this.walkAnimation.isMoving() && this.random.nextInt(4) == 0) this.spawnSprintParticle();
                 return;
             }
             if (regrip > 0) regrip--;
-            if (!(this.getVehicle() instanceof Player p)) return;
+            if (p == null) {
+                if (this.entityData.get(HOST) >= 0) this.entityData.set(HOST, -1); // host gone (logged out, other dimension)
+                return;
+            }
             boolean crouching = p.isShiftKeyDown();
             if (crouching && !wasCrouching) shakes++;
             wasCrouching = crouching;
-            if (shakes >= SHAKES || p.isInWater() || p.isInLava() || !p.isAlive() || p.isCreative()) {
-                this.stopRiding();
+            if (shakes >= SHAKES || p.isInWater() || p.isInLava() || !p.isAlive() || p.isCreative() || p.isSpectator()) {
+                this.entityData.set(HOST, -1);
                 regrip = REGRIP;
                 this.setDeltaMovement(Vec3.directionFromRotation(0, p.yBodyRot).scale(-0.4).add(0, 0.3, 0));
                 return;
@@ -502,21 +527,29 @@ public final class CallistoMob {
             }
         }
 
-        /** Sits on the back of the suit, not on the head. */
+        /** On the back of the suit, facing the way the player faces. */
+        private void sitOn(Player p) {
+            Vec3 back = Vec3.directionFromRotation(0, p.yBodyRot).scale(-0.45); // behind the suit's backpack
+            this.setPos(p.getX() + back.x, p.getY() + p.getBbHeight() * 0.45, p.getZ() + back.z);
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setYRot(p.yBodyRot);
+            this.yBodyRot = this.yHeadRot = p.yBodyRot;
+            this.resetFallDistance();
+        }
+
         @Override
-        public void rideTick() {
-            super.rideTick();
-            if (this.getVehicle() instanceof Player p) {
-                Vec3 back = Vec3.directionFromRotation(0, p.yBodyRot).scale(-0.3);
-                this.setPos(p.getX() + back.x, p.getY() + p.getBbHeight() * 0.55, p.getZ() + back.z);
-                this.setYRot(p.yBodyRot);
-                this.yBodyRot = p.yBodyRot;
-            }
+        public boolean isPushable() {
+            return host() == null && super.isPushable();
+        }
+
+        @Override
+        protected void pushEntities() {
+            if (host() == null) super.pushEntities();
         }
 
         @Override
         public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-            controllers.add(new AnimationController<FrostTick>("main", 3, test -> test.setAndContinue(isPassenger() ? CLING : test.isMoving() ? WALK : IDLE)));
+            controllers.add(new AnimationController<FrostTick>("main", 3, test -> test.setAndContinue(host() != null ? CLING : test.isMoving() ? WALK : IDLE)));
         }
 
         @Override
@@ -537,6 +570,8 @@ public final class CallistoMob {
      */
     public static class CraterLeaper extends AbstractHorse implements GeoEntity {
         static final double LEAP_HEIGHT = 8, LEAP_DIST = 25;
+        /** Callisto's gravity per tick² for living beings (LowGravity: 0.08 · 1.24 / 9.81): its legs are made for it. */
+        static final double CALLISTO_G = 0.08 * 1.24 / 9.81;
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), WALK = RawAnimation.begin().thenLoop("move.walk"),
                 AIR = RawAnimation.begin().thenLoop("leap");
         private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -599,16 +634,14 @@ public final class CallistoMob {
             return used;
         }
 
-        @Override
-        public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob other) {
-            return Content.CRATER_LEAPER.get().create(level, EntitySpawnReason.BREEDING);
-        }
-
-        /** The long leap: height and distance from the charge, flight time from the gravity it feels (LowGravity). */
+        /**
+         * The long leap: take-off speed for up to {@link #LEAP_HEIGHT} high and {@link #LEAP_DIST} far on Callisto. The legs
+         * stay the same elsewhere, so under more gravity (a leaper brought home by ship) it is only a short hop.
+         */
         @Override
         protected void executeRidersJump(float amount, Vec3 input) {
-            double g = this.getGravity(), vy = LowGravity.jumpStrength(Math.max(1.5, LEAP_HEIGHT * amount), g);
-            double speed = input.z > 0 ? Leap.speed(LEAP_DIST * amount, 0, vy, g) : 0;
+            double vy = LowGravity.jumpStrength(Math.max(1.5, LEAP_HEIGHT * amount), CALLISTO_G);
+            double speed = input.z > 0 ? Leap.speed(LEAP_DIST * amount, 0, vy, CALLISTO_G) : 0;
             leap = Vec3.directionFromRotation(0, this.getYRot()).scale(speed);
             leapTicks = 0;
             this.setDeltaMovement(leap.x, vy, leap.z);

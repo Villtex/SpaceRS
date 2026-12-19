@@ -2870,9 +2870,9 @@ MOB_ANIMS["frost_tick"] = {
         **{f"leg_{side}{i}": {"rotation": lambda t, s=s, i=i: [0, 22 * _s(t, 0.3, i * 0.25 + (s < 0) * 0.5), s * 15 * max(0, _s(t, 0.3, i * 0.25 + (s < 0) * 0.5 + 0.25))]}
            for side, s in (("l", 1), ("r", -1)) for i in range(4)},
     }, n=12),
-    # on a suit: legs clamped in, the body pumps as it drinks
+    # on a suit: stood up flat against the back (head up, belly to the suit), legs clamped in, the body pumps as it drinks
     "cling": _anim(1.0, {
-        "body": {"scale": lambda t: [1 + 0.06 * _b(t, 0.5), 1 + 0.15 * _b(t, 0.5), 1]},
+        "body": {"rotation": lambda t: [-90, 0, 0], "scale": lambda t: [1 + 0.06 * _b(t, 0.5), 1 + 0.15 * _b(t, 0.5), 1]},
         "head": {"rotation": lambda t: [25, 0, 0]},
         **{f"leg_{side}{i}": {"rotation": lambda t, s=s: [0, 0, -s * 35]} for side, s in (("l", 1), ("r", -1)) for i in range(4)},
     }, n=8),

@@ -239,3 +239,20 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - Testen: ein toter Spieler zählt als abwesend (Boss heilt/zieht ab) – erst Respawn. Kreative greift er nicht an:
   Überleben + Resistenz. Bilder vom Herabstoßen mit einem Fangskript (RCON-Position, `tp … facing entity`, `import`),
   F1 gegen den Frostrand. Fremde Xvfb nie mit `pkill Xvfb` beenden, nur die eigene Nummer.
+
+## Kallisto (Teil 13zc): Tarnung, Festhalten am Spieler, Reittier
+
+- Muster `mob/CallistoMob`. **Tarnen** (Zackenhocker): synchronisiertes `FOLDED`, Goal mit `MOVE`/`LOOK`/`JUMP` hält ihn still,
+  Animation `folded` im Haupt-Controller mit Übergang 8 Ticks (klappt weich auf/zu), `_dim`-Textur macht die Augen dunkel.
+  Zuhause erst setzen, wenn `onGround()` (in der Luft gerufen merkt er sich sonst einen Punkt, den er nie erreicht).
+  Beine zum Einklappen: Oberschenkel `leg_*` und Schienbein `shin_*` als eigene Bones (`_leg` in `tools/textures.py`).
+- **Nichts kann auf einem Spieler reiten** (`startRiding` lehnt nicht speicherbare Typen ab, also Spieler): Wirt als
+  synchronisierte Entity-ID, Server und Client setzen die Position jeden Tick (`FrostTick.sitOn`), solange er sitzt
+  `isPushable`/`pushEntities` aus und nicht mehr beißen (Rückstoß schiebt den Spieler). Haltung per Animation (Körper −90° um x).
+- **Reittier ohne Sattel:** `AbstractHorse` erben, `isSaddled()` → `isTamed()`, `canUseSlot` ohne `SADDLE`/`BODY`,
+  `openCustomInventoryScreen` leer; Futter über `mobInteract` → `fedFood` und `handleEating`. Sprung in `executeRidersJump`,
+  Weite halten in `tickRidden` (läuft beim lenkenden Client). Sprungkraft an einer festen Schwerkraft rechnen, sonst springt
+  das Tier auf der Erde genauso hoch.
+- Spawner einer Struktur füllen: nach `setBlock` `SpawnerBlockEntity#setEntityId` (wie `IceStation`); Spawner-Mobs, die auch
+  im Hellen kommen sollen, `checkSpawnRules` → `true`. Testen: Spawner per RCON-Schleife `execute if block … minecraft:spawner run say …` finden.
+- Kallisto-Zeit: `time set` stellt die Overworld-Uhr, Kallisto folgt (18000 Mittag, 54000 Mitternacht wie Merkur).
