@@ -490,5 +490,13 @@
   "book.spacers.base_log.1": "Day 1. Landed at the rim of Valhalla. Ice under the dust, Jupiter fixed in the eastern sky. Here we stay.",
   "book.spacers.base_log.2": "Day 40. The reactor runs on helium-3 from Jupiter's clouds. The plant splits the ice: water, air, hydrogen for the ships.",
   "book.spacers.base_log.3": "Day 131. An impact tore open the end of the lab. Bulkhead shut. The refinery in the eye of the Great Red Spot (x 0, z 9,200) is lost, the tanker gone silent.",
-  "book.spacers.base_log.4": "Day 140. We are leaving. Reactor shut down, two helium-3 left in the barrel beside it. Feed it and the base comes back to life: light, air, fuel on the pad."
+  "book.spacers.base_log.4": "Day 140. We are leaving. Reactor shut down, two helium-3 left in the barrel beside it. Feed it and the base comes back to life: light, air, fuel on the pad.",
+  "entity.spacers.knob_lurker": "Knob Lurker",
+  "item.spacers.knob_lurker_spawn_egg": "Knob Lurker Spawn Egg",
+  "entity.spacers.mirror_beetle": "Mirror Beetle",
+  "item.spacers.mirror_beetle_spawn_egg": "Mirror Beetle Spawn Egg",
+  "entity.spacers.frost_tick": "Frost Tick",
+  "item.spacers.frost_tick_spawn_egg": "Frost Tick Spawn Egg",
+  "entity.spacers.crater_leaper": "Crater Leaper",
+  "item.spacers.crater_leaper_spawn_egg": "Crater Leaper Spawn Egg"
 }

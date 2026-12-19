@@ -53,6 +53,7 @@ import de.spacers.mob.Core;
 import de.spacers.mob.AshClump;
 import de.spacers.mob.Ember;
 import de.spacers.mob.MercuryMob;
+import de.spacers.mob.CallistoMob;
 import de.spacers.mob.JupiterMob;
 import de.spacers.mob.VenusMob;
 import de.spacers.mob.DungeonMob;
@@ -727,6 +728,15 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.GasLeech>> GAS_LEECH = ENTITIES.register("gas_leech",
             id -> EntityType.Builder.of(JupiterMob.GasLeech::new, MobCategory.MONSTER).sized(1.0f, 0.7f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Callisto life (Teil 13zc)
+    public static final DeferredHolder<EntityType<?>, EntityType<CallistoMob.KnobLurker>> KNOB_LURKER = mob("knob_lurker", CallistoMob.KnobLurker::new, 1.0f, 1.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<CallistoMob.FrostTick>> FROST_TICK = mob("frost_tick", CallistoMob.FrostTick::new, 0.5f, 0.35f);
+    public static final DeferredHolder<EntityType<?>, EntityType<CallistoMob.MirrorBeetle>> MIRROR_BEETLE = ENTITIES.register("mirror_beetle",
+            id -> EntityType.Builder.of(CallistoMob.MirrorBeetle::new, MobCategory.CREATURE).sized(1.0f, 0.7f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<CallistoMob.CraterLeaper>> CRATER_LEAPER = ENTITIES.register("crater_leaper",
+            id -> EntityType.Builder.of(CallistoMob.CraterLeaper::new, MobCategory.CREATURE).sized(1.3f, 1.6f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -796,6 +806,10 @@ public final class Content {
         egg("ice_swarmer", ICE_SWARMER);
         egg("aurora_wraith", AURORA_WRAITH);
         egg("gas_leech", GAS_LEECH);
+        egg("knob_lurker", KNOB_LURKER);
+        egg("mirror_beetle", MIRROR_BEETLE);
+        egg("frost_tick", FROST_TICK);
+        egg("crater_leaper", CRATER_LEAPER);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -937,6 +951,10 @@ public final class Content {
             e.put(ICE_SWARMER.get(), JupiterMob.IceSwarmer.attributes().build());
             e.put(AURORA_WRAITH.get(), JupiterMob.AuroraWraith.attributes().build());
             e.put(GAS_LEECH.get(), JupiterMob.GasLeech.attributes().build());
+            e.put(KNOB_LURKER.get(), CallistoMob.KnobLurker.attributes().build());
+            e.put(MIRROR_BEETLE.get(), CallistoMob.MirrorBeetle.attributes().build());
+            e.put(FROST_TICK.get(), CallistoMob.FrostTick.attributes().build());
+            e.put(CRATER_LEAPER.get(), CallistoMob.CraterLeaper.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());
@@ -951,6 +969,9 @@ public final class Content {
             mercurySpawn(e, CLIFF_STRIDER.get());
             mercurySpawn(e, ASH_SPITTER.get());
             mercurySpawn(e, GRAPHITE_EATER.get());
+            mercurySpawn(e, KNOB_LURKER.get()); // Callisto: the same rule (night, by day rarely)
+            e.register(MIRROR_BEETLE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(CRATER_LEAPER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(HOLLOW_SNAIL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PhobosMob::mothSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(GLOW_RAY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(CREVICE_LURKER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);

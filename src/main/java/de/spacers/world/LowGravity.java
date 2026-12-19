@@ -53,7 +53,7 @@ public final class LowGravity {
     }
 
     /** Take-off speed that reaches {@code height} under {@code gravity}. */
-    static double jumpStrength(double height, double gravity) {
+    public static double jumpStrength(double height, double gravity) {
         double lo = 0, hi = 4;
         for (int i = 0; i < 60; i++) {
             double mid = (lo + hi) / 2;

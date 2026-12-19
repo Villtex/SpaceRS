@@ -2747,6 +2747,195 @@ MOB_ANIMS["gas_leech"] = {
 }
 MOB_BOUNDS["gas_leech"] = (2, 0.3)
 
+# Callisto life (Teil 13zc, docs/planeten/kallisto-kreaturen.md), painted like the Jupiter mobs. Palette from the Callisto
+# blocks: dust 3f3a35, hoarfrost e3e9f1, basin ice c4c1b9; ice rock a cold blue grey.
+CALLISTO_MOBS = ("knob_lurker", "mirror_beetle", "frost_tick", "crater_leaper")
+_KD, _KI, _KF, _KL = ("3f3a35", "5a534b", "2a2622"), ("8d96a3", "b4bcc7", "5e6672"), ("e3e9f1", "ffffff", "b8c6d6"), ("4a4f5a", "6c7380", "2a2e36")
+
+
+def _leg(s, z, hip, knee, foot, w, cols, tip=None):
+    """A jointed leg in the x-y plane at depth z, mirrored for s = -1: thigh up to the knee, a knee cube, shin down."""
+    m = lambda p: (s * p[0], p[1])
+    out = [_strut(m(hip), m(knee), w, z, cols), ([s * knee[0] - w * 0.65, knee[1] - w * 0.65, z - w * 0.65], [w * 1.3] * 3, cols, None),
+           _strut(m(knee), m(foot), w * 0.85, z, cols)]
+    if tip:
+        out.append(([s * foot[0] - w * 0.6, foot[1], z - w * 0.6], [w * 1.2, 1, w * 1.2], tip, None))
+    return out
+
+
+# Knob lurker: folded it is an ice knob like those round it (dark scree skirt, ice cone, frosted cap); unfolded, four long
+# legs lift it off the ground and two blue eyes light up under the rim ("_dim" texture while folded).
+MOBS["knob_lurker"] = {
+    "body": ([0, 6, 0], None, [([-7, 5, -7], [14, 3, 14], _KD, "rock"), ([-5.5, 8, -5.5], [11, 6, 11], _KI, "ice_body"),
+                               ([-4, 14, -4], [8, 5, 8], _KI, "ice_body"), ([2.5, 12, -1.5], [2, 6, 2], _KF, "ice_body", [0, 0, -25]),
+                               ([-5, 10, 1], [2, 5, 2], _KF, "ice_body", [15, 0, 20])]),
+    "cap": ([0, 19, 0], "body", [([-2.5, 19, -2.5], [5, 4, 5], _KF, "ice_body"), ([-1, 23, -1], [2, 3, 2], _KF, "ice_body")]),
+    "head": ([0, 10, -5.5], "body", [([-3.5, 9, -6.5], [7, 3, 1.5], _KI, "swarm_eyes")]),
+    "jaw": ([0, 8.5, -6], "head", [([-2, 7.5, -7.5], [4, 1.5, 2], _KL, None)]),
+    # thigh (leg_*) and shin (shin_*, turning at the knee) apart, so the legs can fold flat against the cone
+    **{f"leg_{n}": ([s * 5, 9, sz * 3.5], "body", _leg(s, sz * 3.5, (5, 9), (12, 16), (16, 0), 1.6, _KL)[:2], [0, -s * sz * 35, 0])
+       for n, s, sz in (("fl", 1, -1), ("fr", -1, -1), ("bl", 1, 1), ("br", -1, 1))},
+    **{f"shin_{n}": ([s * 12, 16, sz * 3.5], f"leg_{n}", _leg(s, sz * 3.5, (5, 9), (12, 16), (16, 0), 1.6, _KL, _KF)[2:])
+       for n, s, sz in (("fl", 1, -1), ("fr", -1, -1), ("bl", 1, 1), ("br", -1, 1))},
+}
+MOB_ANIMS["knob_lurker"] = {
+    # unfolded: the cone breathes, the legs shift their weight, a leg taps now and then, the head turns and the jaw clicks
+    "misc.idle": _anim(5.0, {
+        "body": {"position": lambda t: [0, -0.4 * _b(t, 2.5), 0], "scale": lambda t: [1 + 0.02 * _b(t, 2.5), 1 + 0.03 * _b(t, 2.5), 1 + 0.02 * _b(t, 2.5)]},
+        "cap": {"rotation": lambda t: [0, 0, 3 * _s(t, 5)]},
+        "head": {"rotation": lambda t: [0, 14 * _bump(t, 3.5, 0.5), 0]},
+        "jaw": {"rotation": lambda t: [18 * max(0, _s(t, 0.3)) * _bump(t, 1.2, 0.4), 0, 0]},
+        "leg_fl": {"rotation": lambda t: [0, 0, 22 * _bump(t, 2.2, 0.25)]},
+        "leg_br": {"rotation": lambda t: [0, 0, -18 * _bump(t, 4.1, 0.25)]},
+    }, n=40),
+    # four legs in pairs (fl+br, fr+bl), the cone sways over them
+    "move.walk": _anim(0.6, {
+        "body": {"rotation": lambda t: [0, 0, 3 * _s(t, 0.6)], "position": lambda t: [0, 0.5 * _b(t, 0.3), 0]},
+        "cap": {"rotation": lambda t: [0, 0, -4 * _s(t, 0.6, 0.15)]},
+        **{f"leg_{n}": {"rotation": lambda t, s=s, ph=ph: [0, 25 * _s(t, 0.6, ph), s * 18 * max(0, _s(t, 0.6, ph + 0.25))]}
+           for n, s, ph in (("fl", 1, 0), ("br", -1, 0), ("fr", -1, 0.5), ("bl", 1, 0.5))},
+    }, n=24),
+    # folded: sunk onto its skirt, legs drawn up flat against the cone like ridges of ice; only a slow breath
+    "folded": _anim(6.0, {
+        "body": {"position": lambda t: [0, -5, 0], "scale": lambda t: [1, 1 + 0.01 * _b(t, 6), 1]},
+        "head": {"position": lambda t: [0, 0, 0.8]},
+        **{f"leg_{n}": {"rotation": lambda t, s=s: [0, 0, -s * 40]} for n, s in (("fl", 1), ("fr", -1), ("bl", 1), ("br", -1))},
+        **{f"shin_{n}": {"rotation": lambda t, s=s: [0, 0, s * 60]} for n, s in (("fl", 1), ("fr", -1), ("bl", 1), ("br", -1))},
+    }, n=12),
+}
+MOB_BOUNDS["knob_lurker"] = (3, 0.8)
+
+# Mirror beetle: a broad beetle under a domed shell of polished ice; the two shell halves tilt up to aim the sunlight.
+_MRS, _MRB, _MRL = ("b9c3cf", "f2f6fb", "7d8896"), ("2f3138", "474a54", "1c1d22"), ("3a3d46", "575b66", "22242a")
+MOBS["mirror_beetle"] = {
+    "body": ([0, 5, 0], None, [([-5, 2, -6], [10, 4, 12], _MRB, "segments"), ([-4.5, 5, -8], [9, 3.5, 4], _MRS, "mirror")]),
+    "shell_l": ([0.5, 9, -4], "body", [([0.5, 5.5, -4.5], [5.5, 4, 12], _MRS, "mirror"), ([0.5, 9.5, -3.5], [4, 1.5, 10], _MRS, "mirror"),
+                                       ([5.5, 4.5, -4], [1, 1.5, 11], _MRS, None)]),
+    "shell_r": ([-0.5, 9, -4], "body", [([-6, 5.5, -4.5], [5.5, 4, 12], _MRS, "mirror"), ([-4.5, 9.5, -3.5], [4, 1.5, 10], _MRS, "mirror"),
+                                        ([-6.5, 4.5, -4], [1, 1.5, 11], _MRS, None)]),
+    "head": ([0, 5, -8], "body", [([-3, 2.5, -12], [6, 4, 4], _MRB, "hopper_eyes")]),
+    "mand_l": ([1.5, 3, -12], "head", [([1, 2.5, -14.5], [1.2, 1, 2.5], _MRL, None)]),
+    "mand_r": ([-1.5, 3, -12], "head", [([-2.2, 2.5, -14.5], [1.2, 1, 2.5], _MRL, None)]),
+    "ant_l": ([1.5, 6.5, -11], "head", [([1.2, 6.5, -11.3], [0.6, 6, 0.6], _MRS, None)], [40, 0, -25]),
+    "ant_r": ([-1.5, 6.5, -11], "head", [([-1.8, 6.5, -11.3], [0.6, 6, 0.6], _MRS, None)], [40, 0, 25]),
+    **{f"leg_{side}{i}": ([s * 5, 4, z], "body", _leg(s, z, (5, 4), (9, 7.5), (11.5, 0), 1.2, _MRL), [0, -s * (35 - 35 * i), 0])
+       for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-4, 0, 4))},
+}
+MOB_ANIMS["mirror_beetle"] = {
+    "misc.idle": _anim(5.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 2.5), 1 + 0.03 * _b(t, 2.5), 1]},
+        "shell_l": {"rotation": lambda t: [0, 0, -2 * _b(t, 2.5) - 14 * _bump(t, 3.8, 0.35)]},  # a rare flick of the shell flashes in the sun
+        "shell_r": {"rotation": lambda t: [0, 0, 2 * _b(t, 2.5, 0.05) + 14 * _bump(t, 3.85, 0.35)]},
+        "head": {"rotation": lambda t: [10 * _bump(t, 1.5, 0.6), 0, 0]},  # grazes: dips its head to the frost
+        "mand_l": {"rotation": lambda t: [0, -12 * max(0, _s(t, 0.25)) * _bump(t, 1.5, 0.5), 0]},
+        "mand_r": {"rotation": lambda t: [0, 12 * max(0, _s(t, 0.25)) * _bump(t, 1.5, 0.5), 0]},
+        "ant_l": {"rotation": lambda t: [6 * _s(t, 1.7), 0, 5 * _s(t, 2.3)]},
+        "ant_r": {"rotation": lambda t: [6 * _s(t, 1.7, 0.3), 0, -5 * _s(t, 2.3, 0.2)]},
+    }, n=40),
+    "move.walk": _anim(0.5, {**_tripod(0.5, "leg_", 20, 14),
+                             "body": {"position": lambda t: [0, 0.25 * _b(t, 0.25), 0], "rotation": lambda t: [0, 2 * _s(t, 0.5), 0]},
+                             "ant_l": {"rotation": lambda t: [-8 * _s(t, 0.5, 0.2), 0, 0]}, "ant_r": {"rotation": lambda t: [-8 * _s(t, 0.5, 0.3), 0, 0]}}),
+    # aiming the sun: the shell halves swing up and out like two mirrors and tremble as it holds the beam on its target
+    "beam": _anim(1.0, {
+        "body": {"rotation": lambda t: [-8, 0, 0], "position": lambda t: [0, 1, 0]},
+        "shell_l": {"rotation": lambda t: [-20, 0, -55 + 2 * _s(t, 0.25)]},
+        "shell_r": {"rotation": lambda t: [-20, 0, 55 - 2 * _s(t, 0.25, 0.1)]},
+        "head": {"rotation": lambda t: [-10, 0, 0]},
+        "ant_l": {"rotation": lambda t: [-25, 0, -15]}, "ant_r": {"rotation": lambda t: [-25, 0, 15]},
+    }, n=8),
+}
+MOB_BOUNDS["mirror_beetle"] = (2, 0.4)
+
+# Frost tick: a flat tick with a crust of hoarfrost and eight short legs; clings to the back of a space suit.
+_TKS, _TKB = ("c8d6e6", "f4f8ff", "8ea2ba"), ("4c5566", "6a7486", "2c3240")
+MOBS["frost_tick"] = {
+    "body": ([0, 2, 0], None, [([-3, 1, -3], [6, 2, 7], _TKB, "segments"), ([-3.5, 2.5, -3.5], [7, 1.5, 7.5], _TKS, "ice_body"),
+                               ([-2.5, 4, -2.5], [5, 1, 5.5], _TKS, "ice_body"), ([-1, 5, -1], [2, 1, 2], _TKS, "frost_crystal")]),
+    "head": ([0, 2, -3], "body", [([-1.5, 1, -5], [3, 2, 2], _TKB, "swarm_eyes")]),
+    "jaw": ([0, 1.5, -5], "head", [([-0.5, 0.8, -6.2], [1, 1, 1.4], _TKB, None)]),
+    **{f"leg_{side}{i}": ([s * 3, 2, z], "body", _leg(s, z, (3, 2), (5, 3.5), (6.5, 0), 1.0, _TKB), [0, -s * (30 - 20 * i), 0])
+       for side, s in (("l", 1), ("r", -1)) for i, z in enumerate((-2.5, -0.8, 0.8, 2.5))},
+}
+MOB_ANIMS["frost_tick"] = {
+    "misc.idle": _anim(4.0, {
+        "body": {"scale": lambda t: [1 + 0.04 * _b(t, 1), 1 + 0.08 * _b(t, 1), 1 + 0.03 * _b(t, 1)]},  # quick shallow breaths
+        "head": {"rotation": lambda t: [0, 18 * _bump(t, 2.6, 0.3), 0]},
+        "jaw": {"rotation": lambda t: [20 * max(0, _s(t, 0.2)) * _bump(t, 1.2, 0.4), 0, 0]},
+        **{f"leg_{side}{i}": {"rotation": lambda t, s=s, i=i: [0, 0, s * 25 * _bump(t, 0.6 + 0.8 * i + (s < 0) * 0.3, 0.15)]}
+           for side, s in (("l", 1), ("r", -1)) for i in range(4)},
+    }, n=40),
+    # scuttling: the legs ripple front to back
+    "move.walk": _anim(0.3, {
+        "body": {"position": lambda t: [0, 0.2 * _b(t, 0.15), 0]},
+        **{f"leg_{side}{i}": {"rotation": lambda t, s=s, i=i: [0, 22 * _s(t, 0.3, i * 0.25 + (s < 0) * 0.5), s * 15 * max(0, _s(t, 0.3, i * 0.25 + (s < 0) * 0.5 + 0.25))]}
+           for side, s in (("l", 1), ("r", -1)) for i in range(4)},
+    }, n=12),
+    # on a suit: legs clamped in, the body pumps as it drinks
+    "cling": _anim(1.0, {
+        "body": {"scale": lambda t: [1 + 0.06 * _b(t, 0.5), 1 + 0.15 * _b(t, 0.5), 1]},
+        "head": {"rotation": lambda t: [25, 0, 0]},
+        **{f"leg_{side}{i}": {"rotation": lambda t, s=s: [0, 0, -s * 35]} for side, s in (("l", 1), ("r", -1)) for i in range(4)},
+    }, n=8),
+}
+MOB_BOUNDS["frost_tick"] = (1, 0.2)
+
+# Crater leaper: a big, calm grazer built like a kangaroo-deer: long hind legs with long feet, small forearms, a long
+# neck, antlers of clear ice and a thick tail; dusty grey fur with a crust of frost on the back.
+_CLF, _CLC, _CLB, _CLH = ("5c554e", "7d756c", "3a3530"), ("cdd6e1", "f4f8ff", "96a3b3"), ("8a8178", "a59d94", "5e5751"), ("dfe9f5", "ffffff", "a7b6c9")
+MOBS["crater_leaper"] = {
+    # a deep chest in front, the back rising to a broad rump over the haunches, frost crusted along the spine
+    "body": ([0, 18, 0], None, [([-4.5, 14, -8], [9, 8, 9], _CLF, "fur"), ([-4, 11.5, -9], [8, 4, 6], _CLB, "fur"),
+                                ([-5.5, 14.5, 0], [11, 9.5, 9], _CLF, "fur"), ([-4, 24, 0], [8, 1, 8], _CLC, "ice_body"),
+                                ([-3.5, 22, -7], [7, 1.5, 7], _CLC, "ice_body"), ([-4.5, 13, -1], [9, 1.5, 9], _CLB, None)]),
+    "neck": ([0, 21, -7], "body", [([-2.5, 19, -10], [5, 10, 5], _CLF, "fur")], [-30, 0, 0]),
+    "head": ([0, 29, -8.5], "neck", [([-3, 27, -13], [6, 5, 5], _CLF, "hopper_eyes"), ([-2, 26, -17], [4, 3, 4], _CLB, None)]),
+    # antlers of clear ice: a beam with three tines, swept back
+    **{f"horn_{n}": ([s * 1.5, 32, -10], "head", [([s * 1.5 - 0.6, 32, -10.6], [1.2, 8, 1.2], _CLH, "ice_body"),
+                                                  _strut((s * 1.5, 34), (s * 5, 37), 1, -10, _CLH, "ice_body"),
+                                                  _strut((s * 1.5, 37), (s * 4, 40), 0.9, -10, _CLH, "ice_body"),
+                                                  ([s * 1.5 - 0.5, 36, -12.5], [1, 1, 2.5], _CLH, "ice_body")], [-20, 0, -s * 18])
+       for n, s in (("l", 1), ("r", -1))},
+    **{f"ear_{n}": ([s * 3, 31, -10], "head", [([s * 3 - 1 if s > 0 else -5, 30.5, -10.5], [3, 1.5, 1], _CLF, None)], [0, 0, -s * 30])
+       for n, s in (("l", 1), ("r", -1))},
+    "arm_l": ([4, 16, -6], "body", [([3.5, 9, -7], [2, 7, 2], _CLF, None)], [-15, 0, 0]),
+    "arm_r": ([-4, 16, -6], "body", [([-5.5, 9, -7], [2, 7, 2], _CLF, None)], [-15, 0, 0]),
+    **{f"thigh_{n}": ([s * 5, 18, 4], "body", [([4.5 if s > 0 else -8, 10, 1], [3.5, 9, 7], _CLF, "fur")]) for n, s in (("l", 1), ("r", -1))},
+    **{f"shin_{n}": ([s * 6, 11, 6.5], f"thigh_{n}", [_strut_yz((11, 6.5), (2, 9.5), 2.2, s * 6, _CLF)]) for n, s in (("l", 1), ("r", -1))},
+    **{f"foot_{n}": ([s * 6, 2, 9.5], f"shin_{n}", [([s * 6 - 1.25, 0, -1], [2.5, 2, 11.5], _CLB, None)]) for n, s in (("l", 1), ("r", -1))},
+    "tail": ([0, 17, 8.5], "body", [([-2, 14, 8.5], [4, 4, 8], _CLF, "fur")], [-30, 0, 0]),
+    "tail2": ([0, 15.5, 16], "tail", [([-1.5, 13.5, 16], [3, 3, 8], _CLF, "fur")], [-20, 0, 0]),
+}
+MOB_ANIMS["crater_leaper"] = {
+    # standing: slow breaths, the tail sweeps, ears/antlers turn; now and then it bends down and licks frost off the ground
+    "misc.idle": _anim(6.0, {
+        "body": {"scale": lambda t: [1 + 0.02 * _b(t, 3), 1 + 0.03 * _b(t, 3), 1]},
+        "neck": {"rotation": lambda t: [-45 * _bump(t, 4.2, 0.9), 0, 0]},
+        "head": {"rotation": lambda t: [-25 * _bump(t, 4.2, 0.9) + 6 * _bump(t, 1.5, 0.4), 15 * _bump(t, 1.5, 0.4), 0]},
+        "tail": {"rotation": lambda t: [0, 6 * _s(t, 6), 0]}, "tail2": {"rotation": lambda t: [0, 9 * _s(t, 6, -0.1), 0]},
+        "arm_l": {"rotation": lambda t: [5 * _s(t, 3), 0, 0]}, "arm_r": {"rotation": lambda t: [5 * _s(t, 3, 0.1), 0, 0]},
+    }, n=48),
+    # hopping: both hind legs push off together, the body rocks, the tail counterweights
+    "move.walk": _anim(0.8, {
+        "body": {"position": lambda t: [0, 3 * max(0, _s(t, 0.8)), 0], "rotation": lambda t: [6 * _s(t, 0.8, 0.1), 0, 0]},
+        **{f"thigh_{n}": {"rotation": lambda t: [-25 * _s(t, 0.8, 0.05), 0, 0]} for n in ("l", "r")},
+        **{f"shin_{n}": {"rotation": lambda t: [30 * max(0, _s(t, 0.8, 0.05)), 0, 0]} for n in ("l", "r")},
+        **{f"foot_{n}": {"rotation": lambda t: [-20 * max(0, _s(t, 0.8)), 0, 0]} for n in ("l", "r")},
+        "tail": {"rotation": lambda t: [-10 * _s(t, 0.8, 0.2), 0, 0]}, "tail2": {"rotation": lambda t: [-10 * _s(t, 0.8, 0.3), 0, 0]},
+        "neck": {"rotation": lambda t: [5 * _s(t, 0.8, 0.25), 0, 0]},
+    }, n=24),
+    # the long leap: legs stretched back, arms tucked, tail straight out behind
+    "leap": _anim(1.0, {
+        "body": {"rotation": lambda t: [-10, 0, 0]},
+        **{f"thigh_{n}": {"rotation": lambda t: [35, 0, 0]} for n in ("l", "r")},
+        **{f"shin_{n}": {"rotation": lambda t: [-20, 0, 0]} for n in ("l", "r")},
+        **{f"foot_{n}": {"rotation": lambda t: [-30, 0, 0]} for n in ("l", "r")},
+        "arm_l": {"rotation": lambda t: [-50, 0, 0]}, "arm_r": {"rotation": lambda t: [-50, 0, 0]},
+        "tail": {"rotation": lambda t: [-20 + 3 * _s(t, 1), 0, 0]}, "tail2": {"rotation": lambda t: [-10, 0, 0]},
+        "neck": {"rotation": lambda t: [15, 0, 0]},
+    }, n=8),
+}
+MOB_BOUNDS["crater_leaper"] = (3, 1.2)
+
 
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
@@ -2827,7 +3016,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -3907,13 +4096,13 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan") else "3a1a10", 0.75)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker") else "3a1a10", 0.75)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
@@ -3963,7 +4152,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "cloud_jelly": (*_JB, JELLY_GLOW), "glow_ray": (*_RB, MAGMA), "lava_slinger": (*_LB, MAGMA), "crevice_lurker": (*_KS, MAGMA_LO),
         "acid_runner": (*_AY, ACID), "rift_brood": (*_BS, AMBER), "frost_eater": (*_FS, FROST_GLOW),
         "floater": (*_FB, FLOAT_GLOW), "sinkling": (*_SK, "ffffff"), "cloud_hunter": (*_HB, "7fe8ff"),
-        "deep_eater": (*_DP, MAGMA), "lightning_eel": (*_EE, EEL_GLOW), "ice_swarmer": (*_IC, "6ac8ff"), "aurora_wraith": (*_AV, AURORA[0]), "gas_leech": (*_GL, GAS_GLOW)}
+        "deep_eater": (*_DP, MAGMA), "lightning_eel": (*_EE, EEL_GLOW), "ice_swarmer": (*_IC, "6ac8ff"), "aurora_wraith": (*_AV, AURORA[0]), "gas_leech": (*_GL, GAS_GLOW),
+        "knob_lurker": (*_KI, "6ac8ff"), "mirror_beetle": (*_MRS, _MRB[0]), "frost_tick": (*_TKS, _TKB[0]), "crater_leaper": (*_CLF, _CLH[0])}
 
 
 def eggs():

@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -173,6 +174,8 @@ public final class CallistoBase extends Structure {
                         at.set(xx, this.floor + dy, zz);
                         if (!box.isInside(at)) continue;
                         level.setBlock(at, this.state(k, u, dy, v), Block.UPDATE_CLIENTS);
+                        if (k == Kind.SPAWNER && level.getBlockEntity(at) instanceof SpawnerBlockEntity spawner)
+                            spawner.setEntityId(Content.FROST_TICK.get(), RandomSource.create(Mth.getSeed(at)));
                         ResourceKey<LootTable> loot = switch (k) {
                             case CHEST_SUPPLIES -> SUPPLIES;
                             case CHEST_RADIO -> RADIO;
@@ -242,7 +245,7 @@ public final class CallistoBase extends Structure {
                 case BREWING -> Blocks.BREWING_STAND.defaultBlockState();
                 case CRAFTING -> Blocks.CRAFTING_TABLE.defaultBlockState();
                 case LANTERN -> Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
-                case SPAWNER -> Blocks.SPAWNER.defaultBlockState(); // empty: Callisto's creatures (13zc) move in later
+                case SPAWNER -> Blocks.SPAWNER.defaultBlockState(); // frost ticks nest in it (13zc)
                 case REACTOR -> Content.FUSION_REACTOR.get().defaultBlockState();
                 case CABLE -> cable(u, y, v);
                 case BATTERY -> Content.BATTERY.get().defaultBlockState().setValue(BatteryBlock.FACING, dir(f));

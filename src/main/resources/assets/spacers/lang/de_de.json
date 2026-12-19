@@ -490,5 +490,13 @@
   "book.spacers.base_log.1": "Tag 1. Gelandet am Rand von Valhalla. Eis unter dem Staub, Jupiter steht fest im Osten. Hier bleiben wir.",
   "book.spacers.base_log.2": "Tag 40. Der Reaktor läuft mit Helium-3 aus Jupiters Wolken. Die Anlage spaltet das Eis: Wasser, Luft, Wasserstoff für die Schiffe.",
   "book.spacers.base_log.3": "Tag 131. Ein Einschlag hat das Ende des Labors aufgerissen. Schott zu. Die Raffinerie im Auge des Großen Roten Flecks (x 0, z 9.200) ist verloren, der Tanker meldet sich nicht mehr.",
-  "book.spacers.base_log.4": "Tag 140. Wir fliegen ab. Reaktor abgeschaltet, zwei Helium-3 liegen im Fass daneben. Füttert ihn, dann lebt die Basis wieder auf: Licht, Luft, Treibstoff auf dem Landeplatz."
+  "book.spacers.base_log.4": "Tag 140. Wir fliegen ab. Reaktor abgeschaltet, zwei Helium-3 liegen im Fass daneben. Füttert ihn, dann lebt die Basis wieder auf: Licht, Luft, Treibstoff auf dem Landeplatz.",
+  "entity.spacers.knob_lurker": "Zackenhocker",
+  "item.spacers.knob_lurker_spawn_egg": "Zackenhocker-Spawn-Ei",
+  "entity.spacers.mirror_beetle": "Spiegelkäfer",
+  "item.spacers.mirror_beetle_spawn_egg": "Spiegelkäfer-Spawn-Ei",
+  "entity.spacers.frost_tick": "Reifzecke",
+  "item.spacers.frost_tick_spawn_egg": "Reifzecke-Spawn-Ei",
+  "entity.spacers.crater_leaper": "Kraterspringer",
+  "item.spacers.crater_leaper_spawn_egg": "Kraterspringer-Spawn-Ei"
 }

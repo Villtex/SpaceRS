@@ -143,6 +143,12 @@ public class SpaceRSClient {
                 }
             }.withScale(6f));
             e.registerEntityRenderer(Content.GAS_LEECH.get(), ctx -> new LivelyRenderer<>(ctx, Content.GAS_LEECH.get(), "head", "body", true));
+            // Callisto (13zc): folded, the knob lurker's eyes are dark (knob_lurker_dim.png)
+            e.registerEntityRenderer(Content.KNOB_LURKER.get(), ctx -> new LivelyRenderer<>(ctx, Content.KNOB_LURKER.get(), "head", "body", false,
+                    k -> k.isFolded() ? "_dim" : ""));
+            e.registerEntityRenderer(Content.MIRROR_BEETLE.get(), ctx -> new LivelyRenderer<>(ctx, Content.MIRROR_BEETLE.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.FROST_TICK.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_TICK.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.CRATER_LEAPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CRATER_LEAPER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);
