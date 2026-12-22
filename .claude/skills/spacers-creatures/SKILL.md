@@ -30,6 +30,10 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   hinaus), Merkmale, die zum Lebensraum passen (Glutschlote, Kehlsack, Panzer aus dem Gestein des Ortes), Augen und
   Leuchten gut sichtbar. Vor dem Spiel mit `tools/model_preview.py` von drei Seiten ansehen und nachbessern, bis es nach
   einem Lebewesen aussieht (Teil 13o: Spaltenlauerer und Lavaschlinger erst nach Nutzerkritik so überarbeitet).
+- **Jede neue Art bekommt einen neuen Körperbau** (Nutzer, 22.12.2026: „langsam sehen unsere Models gleich aufgebaut aus, mit
+  den Krabbenfüßen“). Keine sechs Beine `leg_l0..r2` mehr (haben schon zehn Arten), keine Glocke mit acht Fäden (zwei Arten).
+  Vor dem Entwurf die Bone-Namen in `MOBS` durchsehen und die Form nennen, die es noch nicht gibt; die Fortbewegung aus der
+  Form ableiten (Krücken, Falten, Schirm, Kette, Kolonie). Umriss schwarz ausgefüllt neben die vorhandenen halten.
 - **Lebendig wie in Minecraft Dungeons** (Recherche 05.12.2026; Nutzer wählte alle drei Punkte):
   - **Animationen:** versetzte, nachschwingende Bewegungen (Segmente, Schwanz, Tentakel, Fühler), sichtbares
     Atmen, Kopf folgt dem Spieler, seltene Leerlauf-Gesten (Fühler zucken, Beine tippen, Maul aufreißen, Kopf schief),

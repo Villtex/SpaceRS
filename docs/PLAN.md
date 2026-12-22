@@ -284,7 +284,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     (Entwurf `docs/planeten/kallisto-kreaturen.md`) (**erledigt 19.12.2026**, Status in der Tabelle unten).
   - **Ganymed, Europa, Io** (Steckbriefe freigegeben 22.12.2026, überall Variante A), je drei Teile:
     **13zd Ganymed-Gelände** (mit Polarlicht, **erledigt 22.12.2026**, Status in der Tabelle unten), **13ze Magnetfeld-Station**, **13zf Ganymed-Kreaturen**;
-    **13zg Europa-Gelände und Ozean** (**erledigt 22.12.2026**, Status in der Tabelle unten), **13zh Bohrstation und Unterwasserbasis** (Entwurf `docs/planeten/europa-bohrstation.md` zur Auswahl), **13zi Europa-Kreaturen und Boss** (Entwurf `docs/planeten/europa-kreaturen.md` zur Auswahl);
+    **13zg Europa-Gelände und Ozean** (**erledigt 22.12.2026**, Status in der Tabelle unten), **13zh Bohrstation und Unterwasserbasis** (Entwurf `docs/planeten/europa-bohrstation.md`, freigegeben 22.12.2026), **13zi1 Europa-Kreaturen**, **13zi2 Schlotkrake** (Entwurf `docs/planeten/europa-kreaturen.md`, freigegeben 22.12.2026, mit neuen Körperformen);
     **13zj Io-Gelände und Ausbrüche**, **13zk Vulkanwarte und Erdwärme-Generator**, **13zl Io-Kreaturen**.
     Bauwerke und Kreaturen bekommen vor dem Bauen einen eigenen Entwurf zur Auswahl.
     Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).

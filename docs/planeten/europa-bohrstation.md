@@ -1,6 +1,7 @@
 # Entwurf: Bohrstation und Unterwasserbasis (Europa, Teil 13zh)
 
-Status: **Entwurf, wartet auf Auswahl** (22.12.2026). Grundlage: Steckbrief [europa.md](europa.md), Entscheidung 4A
+Status: **freigegeben** (Nutzer, 22.12.2026): Frage 1 C (Hauptbasis unter dem Eis **und** kleine Grundstation), Frage 2
+a+b+c (Schmelzbohrer, Luft, Sonar), Frage 3 A (Tauchbecken sind dicht, auf allen Körpern). Grundlage: Steckbrief [europa.md](europa.md), Entscheidung 4A
 („Bohrstation auf dem Eis mit Schacht zu einer Unterwasserbasis“). Gebaut wird nach „Schön bauen“ (Skill
 `spacers-structures`).
 
