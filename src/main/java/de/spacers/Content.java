@@ -148,6 +148,8 @@ public final class Content {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, SpaceRS.MODID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, SpaceRS.MODID);
+    private static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.material.rule.MaterialRule>> MATERIAL_RULES =
+            DeferredRegister.create(Registries.MATERIAL_RULE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES = DeferredRegister.create(Registries.FEATURE_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<MapCodec<? extends PlacementModifier>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, SpaceRS.MODID);
     private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, SpaceRS.MODID);
@@ -267,6 +269,15 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE).mapColor(MapColor.STONE));
     public static final DeferredBlock<Block> MERCURY_BRICKS = BLOCKS.registerSimpleBlock("mercury_bricks",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).mapColor(MapColor.STONE));
+    // europa: ice shell and sea floor (docs/planeten/europa.md, Teil 13zg); the ice is not slippery, the whole surface is made of it
+    public static final DeferredBlock<Block> EUROPA_ICE = BLOCKS.registerSimpleBlock("europa_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.8f).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> SALT_ICE = BLOCKS.registerSimpleBlock("salt_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.8f).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> SEAFLOOR_SILT = BLOCKS.registerSimpleBlock("seafloor_silt",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY).mapColor(MapColor.TERRACOTTA_GRAY));
+    public static final DeferredBlock<de.spacers.world.SeafloorRockBlock> SEAFLOOR_ROCK = BLOCKS.registerBlock("seafloor_rock", de.spacers.world.SeafloorRockBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK).lightLevel(s -> s.getValue(de.spacers.world.SeafloorRockBlock.VENT) ? 12 : 0));
     // callisto surface (docs/planeten/kallisto.md, Teil 13za)
     public static final DeferredBlock<ColoredFallingBlock> CALLISTO_DUST = BLOCKS.registerBlock("callisto_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF3F3A35), p),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BLACK));
@@ -582,6 +593,10 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(MERCURY_STONE);
         ITEMS.registerSimpleBlockItem(MERCURY_COBBLESTONE);
         ITEMS.registerSimpleBlockItem(MERCURY_BRICKS);
+        ITEMS.registerSimpleBlockItem(EUROPA_ICE);
+        ITEMS.registerSimpleBlockItem(SALT_ICE);
+        ITEMS.registerSimpleBlockItem(SEAFLOOR_SILT);
+        ITEMS.registerSimpleBlockItem(SEAFLOOR_ROCK);
         ITEMS.registerSimpleBlockItem(CALLISTO_DUST);
         ITEMS.registerSimpleBlockItem(ICE_ROCK);
         ITEMS.registerSimpleBlockItem(HOARFROST);
@@ -847,6 +862,8 @@ public final class Content {
         for (de.spacers.world.VenusDensity f : de.spacers.world.VenusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.CallistoDensity f : de.spacers.world.CallistoDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.JovianDensity f : de.spacers.world.JovianDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);
@@ -912,6 +929,7 @@ public final class Content {
         ATTACHMENTS.register(modBus);
         ENTITIES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);
+        MATERIAL_RULES.register(modBus);
         FEATURE_TYPES.register(modBus);
         PLACEMENT_MODIFIERS.register(modBus);
         STRUCTURE_TYPES.register(modBus);

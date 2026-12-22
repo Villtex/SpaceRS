@@ -6,12 +6,14 @@ import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.mob.MercuryMob;
 import de.spacers.ship.CelestialBody;
+import de.spacers.world.Europa;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +34,8 @@ public final class Heat {
     public static final double SUIT_MIN = -200, SUIT_MAX = 150;
     /** A full suit whose chest piece has {@link Content#HEAT_PROTECTED} holds this much heat, °C. */
     public static final double PROTECTED_MAX = 500;
+    /** Europa's ocean is liquid, even in the cracks of the ice, °C. */
+    static final double OCEAN = 2;
     static final Identifier SUN = Identifier.fromNamespaceAndPath(SpaceRS.MODID, "sun");
 
     private Heat() {}
@@ -46,6 +50,7 @@ public final class Heat {
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
             BlockPos at = BlockPos.containing(pos);
+            if (level.dimension() == Europa.DIMENSION && level.getFluidState(at).is(FluidTags.WATER)) return OCEAN;
             if (level.canSeeSky(at)) return body.temperature().map(t -> t.surface(daylight(level), pos.z)).orElse(null);
             int depth = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) - at.getY();
             return body.temperature().map(t -> t.underground(depth)).orElse(null);

@@ -50,7 +50,8 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 
 ## Dem Testserver beitreten (Szene per RCON bauen)
 
-- Server starten (Skill `server-tests-263`, `online-mode=false`), `rcon whitelist off`.
+- Server starten (Skill `server-tests-263`, `online-mode=false`), `rcon whitelist off` **vor** dem Client (sonst „not white-listed“
+  und der Client verbindet sich nicht neu).
 - In `build.gradle` beim `client`-Run vorübergehend
   `programArguments.addAll('--quickPlayMultiplayer', 'localhost', '--username', 'Dev')`, nach dem Test
   `git checkout build.gradle`.

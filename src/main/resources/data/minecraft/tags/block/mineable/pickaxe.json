@@ -64,6 +64,9 @@
     "spacers:pressure_door",
     "spacers:lightning_collector",
     "spacers:ice_rock",
-    "spacers:basin_ice"
+    "spacers:basin_ice",
+    "spacers:europa_ice",
+    "spacers:salt_ice",
+    "spacers:seafloor_rock"
   ]
 }

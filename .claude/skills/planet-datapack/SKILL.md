@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13za, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto)
+# Landbaren Himmelskörper bauen (Stand Teil 13zg, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto, Europa)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -97,10 +97,9 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 
 ## Feine Oberflächen und Details nach echter Blockhöhe (Kallisto, Teil 13za)
 
-- **Das Dichteraster verschmiert schmale Formen:** `final_density` wird in Zellen von 4 Blöcken (waagrecht) und 8 (senkrecht)
-  interpoliert. Zacken von 3–10 Blöcken Breite stehen dann schräg und gestuft, ihre echte Spitze liegt nicht dort, wo die
-  Formel sie hat; steile Ringstufen ragen in den Graben davor. Was an der Höhe hängt (Reif auf Spitzen), deshalb nach der
-  echten Blockhöhe entscheiden, nicht nach der Formel.
+- **Es gibt kein automatisches Dichteraster** (berichtigt in 13zg): 26.3 füllt je Block (`NoiseBasedChunkGenerator.doFill`);
+  interpoliert wird nur, was in `minecraft:interpolated` steht. Europa stimmt auf 631.442 Blöcken genau mit der Rechnung
+  überein, auch 1–3 Blöcke breite Formen. Grob (4×4×4) sind nur die Biome.
 - Muster: reine Rechenklasse liefert je Säule `Point(height, region, frost, ground)` (`ground` = ohne die schmalen Formen);
   ein Feature (`world/HoarfrostFeature`, `"placement": []`, Schritt `top_layer_modification`, Biom-Modifier) läuft je Chunk
   über alle 256 Säulen, holt das Salz aus dem kompilierten Sampler (`CallistoDensity.salt(level.getLevel().getChunkSource().randomState())`)
@@ -116,12 +115,29 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 
 ## Jupitermonde (ab Teil 13zd)
 
-- Dichtefunktionen für Ganymed, Europa, Io gehören in `world/JovianDensity` (eine Enum-Konstante je Höhe/Gebiet; Salz
-  je Mond prüfen, derzeit fest `ganymede`).
-- Datapack eines neuen Mondes per Skript aus den Kallisto-Dateien ableiten (Zeichenkette ersetzen), nicht von Hand.
+- Dichtefunktionen für Ganymed und Io (Höhenfelder) gehören in `world/JovianDensity` (eine Enum-Konstante je Höhe/Gebiet; Salz
+  je Mond prüfen, derzeit fest `ganymede`). Europa hat eine eigene `world/EuropaDensity` (Schichten, Materialregel).
+- Datapack eines neuen Mondes per Skript schreiben, nicht von Hand. Ganymed kam aus den Kallisto-Dateien; für Europa wollte
+  der Nutzer Kallisto ausdrücklich **nicht** als Vorlage (22.12.2026): eigenes Gelände, eigene Blöcke.
 - Mosaik aus Feldern mit geraden Kanten: Voronoi über ein gestörtes Raster (`GanymedeTerrain.grooves`), auf der Kugel
   nächster von N Zufallspunkten (`textures.planets`). Polarlicht: `JupiterSkyFx.extract`.
 - Jupiter steht für |Länge| > 90° unter dem Horizont: Himmelsbilder nahe x = 0 machen.
+## Mehrere Schichten, Ozean unter Eis, eigene Materialregel (Europa, Teil 13zg)
+
+- `sea_level` + `default_fluid` füllen alles Nicht-Feste darunter mit Wasser, auch unter einer Eisdecke. Dichte als 3D-Funktion
+  ±1 aus einer Säule (`Column.solid(y)`), kein Gradient nötig. Unter y −54 füllt Vanilla **Lava**: Grund höher halten.
+- Blöcke nach Rechnung statt nach Biom: `MaterialRule` mit `MapCodec.unit` in `Registries.MATERIAL_RULE_TYPE` registrieren
+  (`EuropaDensity.Rule`), im JSON `{"type": "spacers:europa"}` nach `minecraft:bedrock_floor`. Das Salz kommt über eine
+  Dichtefunktion (`context.getDensitiesInChunk(f, false)`), je Säule zwischenspeichern.
+- `stoneDepthAbove()`/`stone_depth` zählt durch **Wasser weiter** (nur Luft setzt zurück): Am Meeresgrund unter Eis passt die
+  Tiefe nie, Schlick und Schlote fehlten. Bodenhöhe selbst mitgeben.
+- Biom nach Höhe: Router `depth` als Gradient (1 unten, 0 oben), Ozean-Biom mit `depth` 1.
+- Dunkles Wasser: `visual/water_fog_color` braucht einen Kanal = 0 (`#000a14`), sonst hellt Vanilla die Farbe auf volle Helligkeit
+  auf; in die Dimension setzen, nicht nur ins Biom (Farben mischen sich an der Biomgrenze).
+- Prüfen: `forceload`, `save-all flush`, Säulen aus der Java-Klasse als Text ausgeben und mit `tools/mca.py` Block für Block
+  vergleichen, dazu die Blockarten zählen (so fiel der fehlende Schlick auf).
+- Orte, die auf der Himmelskugel stimmen sollen, aus festem Salz rechnen und denselben SplitMix-Hash in `tools/textures.py`
+  nachbauen (`europa_globe`).
 
 ## Erze und Features (Teil 12c)
 

@@ -342,7 +342,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 
 - Kallisto gerät regelmäßig in den Jupiterschatten (vorhandene Finsternis-Rechnung): Dann ist es mittags dunkel und die Anzeige zeigt ≈ −132 °C statt −110 °C. Für Bilder mit `tick sprint 30000` aus dem Schatten spulen.
 - Gemessen (Server, RCON): Valhalla-Mitte y 66 aus Becken-Eis; Kraterebene y 68–78; auf einer Strecke von 1.200 Blöcken drei äußere Ringstufen, 14–20 Blöcke hoch mit 4–6 Blöcke tiefem Graben davor; in einem Zackenfeld tragen ≈ 6 % der Säulen Reif.
-- Die Eiszacken stehen durch das Dichteraster schräg und gestuft (4-Block-Zellen); sieht nach Zacken aus, ist aber nicht die gerechnete Kegelform.
+- Die Eiszacken stehen schräg und gestuft statt als gerechnete Kegel. Die damals vermutete Ursache (Dichteraster in 4-Block-Zellen) stimmt laut 13zg nicht (26.3 füllt je Block); auf Kallisto nicht nachgemessen.
 
 ## Kallisto-Forschungsbasis (Teil 13zb)
 
@@ -363,3 +363,11 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Die Furchenfelder sind je Welt anders; fest sind Galileo Regio, Uruk Sulcus, Osiris und die Kappen. Die Kugel im All zeigt
   dieselben festen Orte, das übrige Mosaik ist eigenes Rauschen.
 - Ganymed gerät wie Kallisto in den Jupiterschatten (dann mittags dunkel, ≈ −139 °C); für Bilder `tick sprint 30000`.
+
+## Europa (Teil 13zg)
+
+- Orte (x/z): Conamara Chaos 5.437/−625, Pwyll 5.562/1.562 (Norden = −z, Westen = −x). Eisklingen nur bei |z| < ≈ 1.100.
+- Rechenzeit ≈ 2 µs je Säule (Gelände, Grund und Material zusammen unter 2 ms je Chunk).
+- Im Wasser sinkt man bei 1,31 m/s² kaum (≈ 1 Block in 17 s): zum Tauchen schwimmen oder schleichen.
+- Nahe der Oberfläche kreuzt ein Doppelgrat Conamara: die Schollen tragen Stücke seiner Salzstreifen (gewollt, wie auf den Galileo-Bildern).
+- Ein Schiff, das über Europa ins All wechselt und dort stehen bleibt, wird vom umlaufenden Mond nach einigen Sekunden wieder eingeholt.

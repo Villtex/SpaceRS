@@ -1,0 +1,37 @@
+{
+  "default_block": "spacers:europa_ice",
+  "default_fluid": "minecraft:water",
+  "disable_mob_generation": true,
+  "legacy_random_source": false,
+  "material_rule": "spacers:europa",
+  "noise": {
+    "height": 384,
+    "min_y": -64
+  },
+  "noise_router": {
+    "chunk_surface_level": "spacers:europa/height",
+    "continents": {
+      "type": "minecraft:cache",
+      "input": {
+        "type": "spacers:europa_region"
+      }
+    },
+    "depth": {
+      "type": "minecraft:gradient",
+      "axis": "y",
+      "from_coordinate": 84,
+      "to_coordinate": 88,
+      "from_value": 1.0,
+      "to_value": 0.0
+    },
+    "erosion": 0.0,
+    "final_density": {
+      "type": "spacers:europa_solid"
+    },
+    "ridges": 0.0,
+    "temperature": 0.0,
+    "vegetation": 0.0
+  },
+  "sea_level": 88,
+  "spawn_target": []
+}

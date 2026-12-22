@@ -4410,6 +4410,39 @@ def venus():
 
 
 
+def europa():
+    """Europa (docs/planeten/europa.md, Teil 13zg): bright ice with hairline cracks, ice stained red-brown by salt, silt and
+    dark rock of the sea floor, the glowing mouth of a vent."""
+    rnd = random.Random(231)
+    for name, base, spread, lines in (("europa_ice", "dfe6ea", 3, ("d3dee5", "e9eff2")), ("salt_ice", "a47456", 8, ("8f5f45", "b98a6c"))):
+        rock(name, base, spread, 230 + len(name), lines)
+        t = Tex()
+        t.im = Image.open(OUT / "block" / f"{name}.png").convert("RGBA")
+        for c in lines:  # long hairline cracks, wrapping round the edges
+            for _ in range(2):
+                x, y, dx = rnd.randrange(S), rnd.randrange(S), rnd.choice((-1, 1))
+                for _ in range(26):
+                    t.px(x % S, y % S, c)
+                    x += dx * (rnd.random() < 0.8)
+                    y += rnd.random() < 0.45
+        t.save(f"block/{name}")
+    rock("seafloor_silt", "6b6357", 5, 233, ("5b5449", "7d7568"))
+    rock("seafloor_rock", "34363b", 7, 234, ("26282c", "474a50", "5a4a3c"))
+    for part in ("top", "side"):
+        t = Tex()
+        t.im = Image.open(OUT / "block/seafloor_rock.png").convert("RGBA")
+        for _ in range(60 if part == "side" else 40):
+            x, y = rnd.randrange(S), int(S * rnd.random() ** 2.2) if part == "side" else rnd.randrange(S)
+            t.px(x, y, rnd.choice(("b5451c", "e07a2a", "7a2a14")))
+        if part == "top":
+            for r, c in ((10, "7a2a14"), (8, "c9541f"), (6, "f0a04a"), (3, "ffe2a0")):
+                for y in range(S):
+                    for x in range(S):
+                        if math.hypot(x - 15.5, y - 15.5) + rnd.random() * 1.5 < r:
+                            t.px(x, y, c)
+        t.save(f"block/seafloor_vent_{part}")
+
+
 def callisto():
     """Callisto (docs/planeten/kallisto.md, Teil 13za): dark dust, ice rock (rock and ice mixed), hoarfrost, bright basin ice."""
     rock("callisto_dust", "3f3a35", 6, 201, ("332f2b", "4d4741"))
@@ -4641,6 +4674,57 @@ def magma_chamber():
 # Rows of the surface atlas (textures/celestial/bodies.png), top to bottom; SystemRenderer.ATLAS lists the same.
 # Size of one atlas row (one body's map); SystemRenderer.ROW_EDGE is half a pixel of MAP_H.
 MAP_W, MAP_H = 1024, 512
+def europa_globe(col, grain, lon, lat, hexc, mix):
+    """Teil 13zg: the great double ridges, Conamara Chaos and Pwyll where EuropaTerrain has them (GREAT, CONAMARA, PWYLL; same
+    SplitMix hash), drawn wider than they are so that they show from space."""
+    import numpy as np
+    m64 = (1 << 64) - 1
+
+    def scramble(v):
+        v = (v ^ (v >> 30)) * 0xBF58476D1CE4E5B9 & m64
+        v = (v ^ (v >> 27)) * 0x94D049BB133111EB & m64
+        return v ^ (v >> 31)
+
+    def draws(salt, i):  # EuropaTerrain: hash(salt, i, 0), then mix after mix, each as unit
+        v = scramble(salt ^ (i * 0x9E3779B97F4A7C15 & m64))
+        while True:
+            yield (v >> 11) / (1 << 53)
+            v = scramble(v)
+
+    around = 22_500
+    wx, wz = lon * around / (2 * math.pi), -lat * around / (2 * math.pi)
+
+    def far(x, z):  # blocks to x, z along the globe
+        l0, b0 = 2 * math.pi * x / around, -2 * math.pi * z / around
+        return np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)) * around / (2 * math.pi)
+
+    salt = np.array(hexc("8a5a3a"), dtype=float)
+    for j in range(70):
+        d = draws(0x4575726F7061, j)
+        x, z, a = (next(d) - 0.5) * 22_500, (next(d) - 0.5) * 11_250, math.pi * next(d)
+        half, size, arcs = (3_000 + 9_000 * next(d)) / 2, next(d), next(d) < 0.3
+        wave = (700 + 500 * next(d)) if arcs else (3_000 + 3_000 * next(d))
+        amp = 0.13 * wave if arcs else 60 + 240 * next(d)
+        for shift in (-around, 0, around):  # on round the globe
+            u, v = (wx - x - shift) * math.cos(a) + (wz - z) * math.sin(a), (wz - z) * math.cos(a) - (wx - x - shift) * math.sin(a)
+            off = np.sin(math.pi * u / wave)
+            dist = np.abs(v - amp * (np.abs(off) if arcs else off))
+            col = mix(col, salt, np.where(np.abs(u) < half, 0.85 * np.clip(1.6 - dist / (22 + 26 * size), 0, 1), 0))
+    d = far(5_437, -625) / (330 * (1 + 0.5 * grain))
+    col = mix(col, hexc("a87b5c"), np.clip((1 - d) * 4, 0, 0.8))
+    d, turn = far(5_562, 1_562), np.arctan2(wz - 1_562, wx - 5_562) / (2 * math.pi) * 18
+    k = np.round(turn)
+    length, side = np.zeros(d.shape), np.zeros(d.shape)
+    for i in range(18):
+        r = draws(0x4575726F7061 ^ 1, i)
+        ray = k % 18 == i
+        length = np.where(ray, 500 + 1_500 * next(r), length)
+        side = np.where(ray, 0.5 * (next(r) - 0.5), side)
+    off = np.abs(turn - k - side) * 2 * math.pi / 18 * d
+    white = np.where(d < length, np.clip(1.5 - off / (22 + 0.012 * d), 0, 1) * (1 - 0.6 * d / np.maximum(length, 1)), 0)
+    return mix(col, hexc("ffffff"), np.maximum(white, np.clip((120 - d) / 40, 0, 1)))
+
+
 CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter", "io", "europa", "ganymede",
                    "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring"]
 
@@ -4790,9 +4874,7 @@ def planets():
             jupiter = polar_cyclones(jupiter, lat, np.arctan2(pz, px), hexc, mix)
         save("jupiter", jupiter)
         save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
-        europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
-        cracks = np.abs(field(101, 4, 3)) < 0.05
-        save("europa", np.where(cracks[..., None], np.array(hexc("8a5a3a"), dtype=float), europa))
+        save("europa", europa_globe(mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5), field(101, 4, 3), np.arctan2(pz, px), lat, hexc, mix))
         # Teil 13zd: the mosaic of dark and grooved land from noise; Galileo Regio, Uruk Sulcus, Osiris and the caps
         # where GanymedeTerrain puts them (37,500 round)
         rnd = np.random.default_rng(110)
@@ -5443,6 +5525,7 @@ if __name__ == "__main__":
     mercury()
     callisto()
     ganymede()
+    europa()
     venus()
     lava_blob()
     ash_puff()

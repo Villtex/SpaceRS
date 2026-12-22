@@ -25,6 +25,7 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
 import de.spacers.world.Mars;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -48,7 +49,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  * {@code tools/textures.py}, planets()), turns about its axis, and is lit from the sun; the sun glows, air shows as a
  * bright rim, and Saturn's ring lies partly in the planet's shadow.
  */
-final class SystemRenderer {
+public final class SystemRenderer {
     private static final RenderPipeline.Snippet SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.PROJECTION).withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withVertexShader("core/position_tex_color").withFragmentShader("core/position_tex_color")
@@ -146,6 +147,13 @@ final class SystemRenderer {
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
 
+    /** Whether the camera is under water on Europa: neither sun nor planets shine through the dark ocean. */
+    public static boolean inEuropasOcean() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.dimension() == de.spacers.world.Europa.DIMENSION
+                && mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER;
+    }
+
     /**
      * On a moon, its planet stands still where the place on the tidally locked moon puts it ({@link CelestialBody#planetInSky}):
      * the Earth 55° above the south at x = 0, z = 0 (docs/planeten/mond.md), Mars overhead there (docs/planeten/phobos.md),
@@ -157,7 +165,7 @@ final class SystemRenderer {
      */
     private static void planetInSky(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies) {
         CelestialBody body = CelestialBody.of(e.getLevel());
-        if (body == null) return;
+        if (body == null || inEuropasOcean()) return;
         float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         // vanilla sun: angle 0 at noon overhead, rising in the east (+x)
         double a = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));

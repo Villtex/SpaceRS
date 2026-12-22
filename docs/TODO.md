@@ -32,6 +32,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Forschungsbasis (13zb) im Überleben: mit Schiff auf dem Landeplatz landen, Reaktor mit Helium-3 per Hand anwerfen, Luft im Wohnbereich mit geschlossenen Drucktüren, Wasserstoff im Schiff; Logbuch lesen.
 - Kallisto-Kreaturen (13zc) im Überleben: natürliche Spawns (Zackenhocker nachts in den Eiszacken-Feldern, Spiegelkäfer auf
   Valhalla, Kraterspringer in der Kraterebene), Kraterspringer zähmen und über Kraterränder springen, Reifzecken aus dem Spawner der Basis.
+- Europa (13zg) im Überleben: Anflug und Landung (Kugel 510), über dünnes Eis laufen und einbrechen, durch eine Spalte tauchen und zurückfinden (Dunkelheit bewerten), Schlote besuchen.
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
 - Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.

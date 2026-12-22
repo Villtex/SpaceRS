@@ -1,8 +1,20 @@
 {
+  "dimension": "spacers:europa",
   "parent": "spacers:jupiter",
   "distance": 8000,
   "radius": 450,
+  "atmosphere": 510,
+  "gravity": 1.31,
+  "air_density": 0.0,
+  "space_boundary": 600,
+  "circumference": 22500,
+  "jump_height": 2.0,
+  "temperature": {
+    "day": -150,
+    "night": -195
+  },
   "period": 165600,
   "phase": 90,
-  "color": "#D8CBB0"
+  "color": "#D8CBB0",
+  "locked_width": 41.0
 }

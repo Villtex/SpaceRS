@@ -44,10 +44,13 @@ public final class Air {
 
     public static void onBreathe(LivingBreatheEvent e) {
         LivingEntity living = e.getEntity();
-        // canBreathe false = eyes under water: vanilla handles that
-        if (!(living.level() instanceof ServerLevel level) || !e.canBreathe() || living.canBreatheUnderwater()
+        if (!(living.level() instanceof ServerLevel level) || living.canBreatheUnderwater()
                 || living instanceof Player p && p.getAbilities().invulnerable) return;
-        boolean air = breathable(level, living.getEyePosition());
+        // eyes under water: vanilla's drowning, but on a body without air (Europa's ocean) a full suit still gives its oxygen
+        boolean diving = !e.canBreathe();
+        CelestialBody body = CelestialBody.of(level);
+        if (diving && (body == null || body.breathable())) return;
+        boolean air = !diving && breathable(level, living.getEyePosition());
         ItemStack tank = SpaceSuitItem.piece(living, EquipmentSlot.CHEST);
         int oxygen = tank.getOrDefault(Content.OXYGEN.get(), -1);
         boolean second = (level.getGameTime() + living.getId()) % SECOND == 0;
@@ -69,9 +72,11 @@ public final class Air {
                     from.set(Content.OXYGEN.get(), from.getOrDefault(Content.OXYGEN.get(), 1) - 1);
                     if (living instanceof Player p) TankSlots.of(p).setChanged();
                 }
+                e.setCanBreathe(true);
                 return;
             }
         }
+        if (diving) return;
         e.setCanBreathe(false);
         e.setConsumeAirAmount(VACUUM_LOSS);
     }

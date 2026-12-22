@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "vent=false": {
+      "model": "spacers:block/seafloor_rock"
+    },
+    "vent=true": {
+      "model": "spacers:block/seafloor_vent"
+    }
+  }
+}

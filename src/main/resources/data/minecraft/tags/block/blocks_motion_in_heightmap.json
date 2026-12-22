@@ -75,6 +75,10 @@
     "spacers:hoarfrost",
     "spacers:basin_ice",
     "spacers:ganymede_dust",
-    "spacers:ganymede_dark_dust"
+    "spacers:ganymede_dark_dust",
+    "spacers:europa_ice",
+    "spacers:salt_ice",
+    "spacers:seafloor_silt",
+    "spacers:seafloor_rock"
   ]
 }
