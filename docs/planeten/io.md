@@ -1,7 +1,7 @@
 # Steckbrief: Io
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
-Freigabe** (22.12.2026, Entscheidungen unten offen).
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+22.12.2026** (Entscheidungen unten: überall A).
 
 Io ist der **Vulkanmond**, der aktivste Körper des Sonnensystems: eine **gelb-orange-weiße Schwefellandschaft ohne
 einen einzigen Einschlagkrater**, mit **glühenden Lavaseen**, **Ausbruchsfontänen**, die weit in den schwarzen Himmel
@@ -47,7 +47,9 @@ Höhenfeld in Java (`world/IoTerrain`, JUnit). Maßstab ≈ 2,2 Blöcke je km, B
 | Bauwerke | Entscheidung 3 |
 | Rolle im Fortschritt | **zehntes Ziel**, der gefährlichste Mond und Abschluss des Jupitersystems |
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 22.12.2026: alle A)
+
+Gewählt: **Erdwärme-Generator** (1A), **drei Arten** ohne Boss (2A), **Vulkanwarte** an Loki (3A).
 
 1. **Neue Maschine:** (A, empfohlen) **Erdwärme-Generator**: Strom aus angrenzender Lava, stark auf Io, wo die Sonne
    schwach ist. Rezept und Leistung werden beim Bauen abgestimmt. (B) keine, nur Schwefel.
@@ -55,7 +57,7 @@ Höhenfeld in Java (`world/IoTerrain`, JUnit). Maßstab ≈ 2,2 Blöcke je km, B
    Boss** in Loki. (C) keine.
 3. **Bauwerk:** (A, empfohlen) **Vulkanwarte** am Rand von Loki, halb in der Lava versunken, eigener Entwurf. (B) keins.
 
-## Teile (Vorschlag)
+## Teile
 
 - **13zj** Gelände, Dimension, Ausbrüche. **13zk** Vulkanwarte (und Generator). **13zl** Kreaturen.
 

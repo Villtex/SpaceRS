@@ -1,7 +1,7 @@
 # Steckbrief: Ganymed
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
-Freigabe** (22.12.2026, Entscheidungen unten offen).
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+22.12.2026** (Entscheidungen unten: überall A).
 
 Ganymed ist der **Mond mit zwei Gesichtern**, der größte im Sonnensystem. Drei Dinge soll man sehen, die Kallisto nicht
 hat: **dunkles altes Kraterland**, das von **hellen Furchenbündeln** scharf durchschnitten wird, **junge Strahlenkrater**
@@ -49,7 +49,9 @@ Höhenfeld in Java (`world/GanymedeTerrain`, JUnit), Krater mit dem vorhandenen 
 | Bauwerke | Entscheidung 3 |
 | Rolle im Fortschritt | **achtes Ziel**, nach Kallisto: der große, gut bebaubare Mond auf dem Weg nach innen |
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 22.12.2026: alle A)
+
+Gewählt: **Keine** neuen Rohstoffe (1A), **zwei bis drei Kreaturen** (2A), **Magnetfeld-Station** (3A).
 
 1. **Neuer Rohstoff:** (A, empfohlen) keiner, nur Wasser. (B) **Magneteisen** als Erz im dunklen Land, Verwendung wird
    später festgelegt.
@@ -57,7 +59,7 @@ Höhenfeld in Java (`world/GanymedeTerrain`, JUnit), Krater mit dem vorhandenen 
    eigener Entwurf zur Auswahl. (B) keine.
 3. **Bauwerk:** (A, empfohlen) verlassene **Magnetfeld-Station** mit Antennenfeld am Pol, eigener Entwurf. (B) keins.
 
-## Teile (Vorschlag)
+## Teile
 
 - **13zd** Gelände, Dimension, Himmel mit Polarlicht. **13ze** Magnetfeld-Station. **13zf** Kreaturen.
 

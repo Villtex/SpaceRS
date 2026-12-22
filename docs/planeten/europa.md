@@ -1,7 +1,7 @@
 # Steckbrief: Europa
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
-Freigabe** (22.12.2026, Entscheidungen unten offen).
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+22.12.2026** (Entscheidungen unten: überall A).
 
 Europa ist der **Eismond mit dem verborgenen Ozean**. Oben eine blendend helle, fast kraterlose Eisfläche, überzogen
 von **rotbraunen Doppelgraten**, dazwischen **Chaosgebiete** aus verkippten Eisschollen, und darunter **dunkles,
@@ -49,7 +49,9 @@ Höhenfeld in Java (`world/EuropaTerrain`, JUnit). Maßstab ≈ 2,3 Blöcke je k
 | Bauwerke | Entscheidung 4 |
 | Rolle im Fortschritt | **neuntes Ziel**, nach Ganymed: der große Erkundungsmond |
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 22.12.2026: alle A)
+
+Gewählt: **Ozean überall** unter dem Eis (1A), **kein neuer Rohstoff** (2A), **vier Meeresarten und ein Boss** (3A), **Bohrstation mit Unterwasserbasis** (4A).
 
 1. **Ozean:** (A, empfohlen) **überall unter dem Eis**, Eis 24–40 Blöcke dick (unter Chaos 4–10), Meeresgrund um y −20
    mit Schloten. (B) nur einzelne Wasserlinsen im Eis. (C) kein Wasser, durchgehend Eis.
@@ -59,7 +61,7 @@ Höhenfeld in Java (`world/EuropaTerrain`, JUnit). Maßstab ≈ 2,3 Blöcke je k
 4. **Bauwerk:** (A, empfohlen) **Bohrstation** auf dem Eis mit Schacht zu einer **Unterwasserbasis**, eigener Entwurf.
    (B) nur die Bohrstation. (C) keins.
 
-## Teile (Vorschlag)
+## Teile
 
 - **13zg** Gelände, Ozean, Dimension. **13zh** Bohrstation und Unterwasserbasis. **13zi** Kreaturen (mit Boss).
 

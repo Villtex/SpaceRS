@@ -282,7 +282,11 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     (Dimension, Himmel mit feststehendem Jupiter, Blöcke, Kraterebene, Kraterketten, Eiszacken, Reif, Ringbecken,
     Eisgestein → Wasser) (**erledigt 18.12.2026**, Status in der Tabelle unten), **13zb Forschungsbasis** (Entwurf `docs/planeten/kallisto-forschungsbasis.md`) (**erledigt 18.12.2026**, Status in der Tabelle unten), **13zc Kallisto-Kreaturen**
     (Entwurf `docs/planeten/kallisto-kreaturen.md`) (**erledigt 19.12.2026**, Status in der Tabelle unten).
-  - Danach die Monde, je mit eigenem Steckbrief: Ganymed, Europa, Io.
+  - **Ganymed, Europa, Io** (Steckbriefe freigegeben 22.12.2026, überall Variante A), je drei Teile:
+    **13zd Ganymed-Gelände** (mit Polarlicht), **13ze Magnetfeld-Station**, **13zf Ganymed-Kreaturen**;
+    **13zg Europa-Gelände und Ozean**, **13zh Bohrstation und Unterwasserbasis**, **13zi Europa-Kreaturen und Boss**;
+    **13zj Io-Gelände und Ausbrüche**, **13zk Vulkanwarte und Erdwärme-Generator**, **13zl Io-Kreaturen**.
+    Bauwerke und Kreaturen bekommen vor dem Bauen einen eigenen Entwurf zur Auswahl.
     Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
