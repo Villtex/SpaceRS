@@ -4417,6 +4417,12 @@ def callisto():
     rock("hoarfrost", "e3e9f1", 5, 203, ("cfd9e6", "f8fbff", "c2cedc"))
     rock("basin_ice", "c4c1b9", 6, 204, ("b0ada5", "dad8d1", "9ea6ae"))
 
+
+def ganymede():
+    """Ganymede (docs/planeten/ganymed.md, Teil 13zd): bright dust of the grooved land and dark dust of the old land."""
+    rock("ganymede_dust", "b4ab9c", 6, 211, ("a29a8c", "c6beaf"))
+    rock("ganymede_dark_dust", "4a443d", 6, 212, ("3d3832", "59524a"))
+
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
     pale blue hollow dust, reddish-beige vent ash, the graphite item, carbon fibre, heat protection, carbon engine
@@ -4787,7 +4793,45 @@ def planets():
         europa = mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5)
         cracks = np.abs(field(101, 4, 3)) < 0.05
         save("europa", np.where(cracks[..., None], np.array(hexc("8a5a3a"), dtype=float), europa))
-        save("ganymede", rocky("6c645b", "a59c8f", 110, 22))
+        # Teil 13zd: the mosaic of dark and grooved land from noise; Galileo Regio, Uruk Sulcus, Osiris and the caps
+        # where GanymedeTerrain puts them (37,500 round)
+        rnd = np.random.default_rng(110)
+
+        def unit3(v):
+            return v / np.linalg.norm(v)
+
+        def stripes(d):  # fine grooves across a random direction
+            return (0.93 + 0.07 * np.sign(np.sin(70 * (px * d[0] + py * d[1] + pz * d[2]))))[..., None]
+
+        # patches with straight edges (nearest of 90 spots), 45 % dark, then long grooved bands along great circles
+        nearest, patch = np.full(px.shape, -2.0), np.zeros(px.shape, int)
+        for i in range(90):
+            c = unit3(rnd.normal(size=3))
+            d = px * c[0] + py * c[1] + pz * c[2]
+            patch, nearest = np.where(d > nearest, i, patch), np.maximum(d, nearest)
+        ganymede = np.zeros(px.shape + (3,))
+        for i in range(90):
+            own = patch == i
+            col = np.array(hexc("514a42"), dtype=float) if rnd.random() < 0.45 else np.array(hexc("aaa192"), dtype=float) * stripes(unit3(rnd.normal(size=3)))[own]
+            ganymede[own] = col
+        for _ in range(28):
+            c, nrm = unit3(rnd.normal(size=3)), rnd.normal(size=3)
+            nrm = unit3(nrm - c * np.dot(nrm, c))  # the band's great circle goes through c (n is taken: icon size)
+            band = (np.abs(px * nrm[0] + py * nrm[1] + pz * nrm[2]) < rnd.uniform(0.02, 0.06)) & (px * c[0] + py * c[1] + pz * c[2] > math.cos(rnd.uniform(0.2, 0.7)))
+            ganymede = np.where(band[..., None], np.array(hexc("bfb7a8"), dtype=float) * stripes(nrm), ganymede)
+        lon = np.arctan2(pz, px)
+
+        def angle(bx, bz):  # blocks from a spot on the ground
+            l0, b0 = 2 * math.pi * bx / 37_500, -2 * math.pi * bz / 37_500
+            return np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)) * 37_500 / (2 * math.pi)
+
+        ganymede = mix(ganymede, hexc("463f38"), (3_700 - angle(-14_375, -3_750)) / 300)
+        ganymede = mix(ganymede, hexc("bbb3a4"), (1_100 - angle(-15_500, 250)) / 200)
+        osiris = angle(-17_300, 3_950)
+        rays = np.abs(field(112, 2, 40)) < 0.12
+        ganymede = mix(ganymede, hexc("e8e6e0"), np.clip((1_300 - osiris) / 900, 0, 1) * rays + np.clip((350 - osiris) / 150, 0, 1))
+        ganymede = mix(ganymede, hexc("e4eaf2"), 0.85 * np.clip((np.abs(lat) - math.radians(47) + 0.08 * field(113, 3, 6)) / 0.1, 0, 1))
+        save("ganymede", craters(ganymede, 114, 12, 0.85, 0.07))
         # Teil 13za: the ring basins where CallistoTerrain.BASINS puts them (x, z, centre, outer ring, rings of 35,000)
         callisto = rocky("3f3a35", "6d655c", 120, 50)
         lon = np.arctan2(pz, px)
@@ -5398,6 +5442,7 @@ if __name__ == "__main__":
     phobos()
     mercury()
     callisto()
+    ganymede()
     venus()
     lava_blob()
     ash_puff()

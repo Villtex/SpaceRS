@@ -33,6 +33,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Kallisto-Kreaturen (13zc) im Überleben: natürliche Spawns (Zackenhocker nachts in den Eiszacken-Feldern, Spiegelkäfer auf
   Valhalla, Kraterspringer in der Kraterebene), Kraterspringer zähmen und über Kraterränder springen, Reifzecken aus dem Spawner der Basis.
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
+- Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

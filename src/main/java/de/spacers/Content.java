@@ -276,6 +276,11 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SNOW_BLOCK).mapColor(MapColor.SNOW));
     public static final DeferredBlock<Block> BASIN_ICE = BLOCKS.registerSimpleBlock("basin_ice",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.QUARTZ));
+    // ganymede surface (docs/planeten/ganymed.md, Teil 13zd)
+    public static final DeferredBlock<ColoredFallingBlock> GANYMEDE_DUST = BLOCKS.registerBlock("ganymede_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFFB4AB9C), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.WOOL));
+    public static final DeferredBlock<ColoredFallingBlock> GANYMEDE_DARK_DUST = BLOCKS.registerBlock("ganymede_dark_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF4A443D), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<Block> GRAPHITE_STONE = BLOCKS.registerSimpleBlock("graphite_stone",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK));
     public static final DeferredBlock<DropExperienceBlock> GRAPHITE_ORE = BLOCKS.registerBlock("graphite_ore",
@@ -581,6 +586,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ICE_ROCK);
         ITEMS.registerSimpleBlockItem(HOARFROST);
         ITEMS.registerSimpleBlockItem(BASIN_ICE);
+        ITEMS.registerSimpleBlockItem(GANYMEDE_DUST);
+        ITEMS.registerSimpleBlockItem(GANYMEDE_DARK_DUST);
         ITEMS.registerSimpleBlockItem(GRAPHITE_STONE);
         ITEMS.registerSimpleBlockItem(GRAPHITE_ORE);
         ITEMS.registerSimpleBlockItem(HOLLOW_DUST);
@@ -839,6 +846,7 @@ public final class Content {
         for (de.spacers.world.MercuryDensity f : de.spacers.world.MercuryDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.VenusDensity f : de.spacers.world.VenusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.CallistoDensity f : de.spacers.world.CallistoDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.JovianDensity f : de.spacers.world.JovianDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);

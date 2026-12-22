@@ -1,8 +1,20 @@
 {
+  "dimension": "spacers:ganymede",
   "parent": "spacers:jupiter",
   "distance": 11000,
   "radius": 750,
+  "atmosphere": 810,
+  "gravity": 1.43,
+  "air_density": 0.0,
+  "space_boundary": 600,
+  "circumference": 37500,
+  "jump_height": 2.0,
+  "temperature": {
+    "day": -120,
+    "night": -190
+  },
   "period": 230400,
   "phase": 180,
-  "color": "#8F857A"
+  "color": "#8F857A",
+  "locked_width": 30.0
 }

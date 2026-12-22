@@ -114,6 +114,15 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 - Flächen auf der Kugel (Ringbecken): Länge `arctan2(pz, px)`, Breite aus `py`; Ort aus der Welt `lon = 2πx/Umfang`,
   `lat = −2πz/Umfang` (Norden = −z); Winkelabstand per Kugel-Kosinussatz × Umfang/2π = Blöcke.
 
+## Jupitermonde (ab Teil 13zd)
+
+- Dichtefunktionen für Ganymed, Europa, Io gehören in `world/JovianDensity` (eine Enum-Konstante je Höhe/Gebiet; Salz
+  je Mond prüfen, derzeit fest `ganymede`).
+- Datapack eines neuen Mondes per Skript aus den Kallisto-Dateien ableiten (Zeichenkette ersetzen), nicht von Hand.
+- Mosaik aus Feldern mit geraden Kanten: Voronoi über ein gestörtes Raster (`GanymedeTerrain.grooves`), auf der Kugel
+  nächster von N Zufallspunkten (`textures.planets`). Polarlicht: `JupiterSkyFx.extract`.
+- Jupiter steht für |Länge| > 90° unter dem Horizont: Himmelsbilder nahe x = 0 machen.
+
 ## Erze und Features (Teil 12c)
 
 - **Jeder feste Block eines Körpers muss ins Tag `minecraft:blocks_motion_in_heightmap`**

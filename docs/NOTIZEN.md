@@ -356,3 +356,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
   synchronisierte Entity-ID, Server und Client setzen die Position jeden Tick).
 - Kraterspringer: ein Sprung mit 1,2 s Aufladen (W gedrückt) ging ≈ 6 Blöcke hoch und ≈ 20 weit, Flug ≈ 3,5 s.
 - Spiegelkäfer ohne Sonne (Nacht, Jupiterschatten, unter einem Dach): nur der Blendblitz.
+
+## Ganymed-Gelände (Teil 13zd)
+
+- Osiris und die Strahlen liegen an der echten Stelle auf der Rückseite (Jupiter dort unter dem Horizont).
+- Die Furchenfelder sind je Welt anders; fest sind Galileo Regio, Uruk Sulcus, Osiris und die Kappen. Die Kugel im All zeigt
+  dieselben festen Orte, das übrige Mosaik ist eigenes Rauschen.
+- Ganymed gerät wie Kallisto in den Jupiterschatten (dann mittags dunkel, ≈ −139 °C); für Bilder `tick sprint 30000`.

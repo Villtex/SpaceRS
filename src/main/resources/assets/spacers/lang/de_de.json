@@ -362,6 +362,8 @@
   "block.spacers.mercury_stone": "Merkurgestein",
   "block.spacers.mercury_cobblestone": "Merkur-Bruchstein",
   "block.spacers.mercury_bricks": "Merkurziegel",
+  "block.spacers.ganymede_dust": "Ganymed-Staub",
+  "block.spacers.ganymede_dark_dust": "Dunkler Ganymed-Staub",
   "block.spacers.callisto_dust": "Kallistostaub",
   "block.spacers.ice_rock": "Eisgestein",
   "block.spacers.hoarfrost": "Reif",

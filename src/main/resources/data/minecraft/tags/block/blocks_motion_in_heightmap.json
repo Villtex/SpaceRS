@@ -73,6 +73,8 @@
     "spacers:callisto_dust",
     "spacers:ice_rock",
     "spacers:hoarfrost",
-    "spacers:basin_ice"
+    "spacers:basin_ice",
+    "spacers:ganymede_dust",
+    "spacers:ganymede_dark_dust"
   ]
 }

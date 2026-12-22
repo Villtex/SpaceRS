@@ -65,7 +65,7 @@ public final class CallistoTerrain {
         calm = Math.max(calm, pal);
 
         Crater c = new Crater();
-        craters(x, z, salt, c);
+        craters(LAYERS, x, z, salt, c);
         chains(x, z, salt, c);
         double density = smooth(0, 0.35, fbm(x / 3_000.0, z / 3_000.0, 2, salt ^ 7)) * Math.max(0, 1 - 2 * calm); // rare in the basins
         double ground = base + c.height * (1 - calm) + rings;
@@ -89,9 +89,10 @@ public final class CallistoTerrain {
         }
     }
 
-    private static void craters(int x, int z, long salt, Crater out) {
-        for (int layer = 0; layer < LAYERS.length; layer++) {
-            double[] l = LAYERS[layer];
+    /** Craters of the {@code layers} (cell size, chance, smallest and largest radius) at a column, also for Ganymede. */
+    static void craters(double[][] layers, int x, int z, long salt, Crater out) {
+        for (int layer = 0; layer < layers.length; layer++) {
+            double[] l = layers[layer];
             int cx = (int) Math.floor(x / l[0]), cz = (int) Math.floor(z / l[0]);
             for (int i = cx - 1; i <= cx + 1; i++) {
                 for (int k = cz - 1; k <= cz + 1; k++) {

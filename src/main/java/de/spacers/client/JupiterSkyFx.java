@@ -1,6 +1,7 @@
 package de.spacers.client;
 
 import de.spacers.world.Jupiter;
+import de.spacers.world.JovianDensity;
 import de.spacers.world.JupiterAir;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -32,6 +33,8 @@ final class JupiterSkyFx {
     private static final double EYE_SIGHT = 64;
     /** Aurora from 70° (|z|), fading in over 2,000 blocks; curtain colours from the lower hem up. */
     private static final double AURORA_FROM = 29_200;
+    /** On Ganymede from 50°, where its frost caps begin. */
+    private static final double GANYMEDE_AURORA_FROM = 5_200;
     private static final int HEM = 0xFF78BE, VIOLET = 0x8264FF, BLUE = 0x506EFF;
     /** This frame's aurora: strength (0 = none), the pole's side along z (−1 north), game time. */
     private static float aurora;
@@ -115,9 +118,11 @@ final class JupiterSkyFx {
 
     static void extract(ExtractLevelRenderStateEvent e) {
         aurora = 0;
-        if (e.getLevel().dimension() != Jupiter.DIMENSION) return;
+        boolean ganymede = e.getLevel().dimension() == JovianDensity.GANYMEDE; // its own magnetic field (Teil 13zd)
+        if (!ganymede && e.getLevel().dimension() != Jupiter.DIMENSION) return;
         Vec3 cam = e.getCamera().position();
-        aurora = (float) (Mth.clamp((Math.abs(cam.z) - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)));
+        aurora = ganymede ? (float) Mth.clamp((Math.abs(cam.z) - GANYMEDE_AURORA_FROM) / 600, 0, 1)
+                : (float) (Mth.clamp((Math.abs(cam.z) - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)));
         auroraSide = Math.signum(cam.z);
         auroraTime = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }

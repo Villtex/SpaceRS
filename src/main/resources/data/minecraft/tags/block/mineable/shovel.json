@@ -15,6 +15,8 @@
     "spacers:bright_ash",
     "spacers:venus_dust",
     "spacers:callisto_dust",
-    "spacers:hoarfrost"
+    "spacers:hoarfrost",
+    "spacers:ganymede_dust",
+    "spacers:ganymede_dark_dust"
   ]
 }
