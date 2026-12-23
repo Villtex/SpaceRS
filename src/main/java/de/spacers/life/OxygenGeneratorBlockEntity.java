@@ -14,6 +14,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -116,7 +117,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
                 BlockPos q = p.relative(d);
                 if (q.equals(start) || seen.contains(q.asLong())) continue;
                 if (!level.isLoaded(q)) return new LongOpenHashSet();
-                if (seals(level, q)) continue;
+                if (seals(level, q) || d == Direction.DOWN && level.getFluidState(q).is(FluidTags.WATER)) continue; // air stays above a moon pool
                 seen.add(q.asLong());
                 if (seen.size() > MAX_ROOM) return new LongOpenHashSet();
                 open.add(q);

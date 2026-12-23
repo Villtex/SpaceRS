@@ -8,6 +8,8 @@ import static de.spacers.world.MarsTerrain.noise;
 import static de.spacers.world.MarsTerrain.smooth;
 import static de.spacers.world.MarsTerrain.unit;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Europa column by column (docs/planeten/europa.md, "Gelände"): an ice shell floating on an ocean above a sea floor. The
  * shell is a smooth bright plain crossed by double ridges stained by salt, with chaos areas of tilted floes over thin
@@ -26,6 +28,8 @@ public final class EuropaTerrain {
     static final double THIN = 24, THICK = 40;
     /** Conamara Chaos (10° N 273° W) and the crater Pwyll (25° S 271° W): x, z, radius. */
     static final double[] CONAMARA = {5_437, -625, 300}, PWYLL = {5_562, 1_562, 45};
+    /** The drilling station's shaft ({@link EuropaStation}): no small ridge, crater or blade within CLEAR blocks, whatever the world. */
+    static final int STATION_X = 5_128, STATION_Z = -1_016, CLEAR = 60;
     /** The great double ridges are Europa's real landmarks: the same in every world and on the globe (tools/textures.py, planets()). */
     static final long LINES_SALT = 0x4575726F7061L;
     static final int LINES = 70;
@@ -130,6 +134,8 @@ public final class EuropaTerrain {
                 if (unit(s) >= 0.6) continue;
                 double px = (i + unit(s = mix(s))) * cell, pz = (k + unit(s = mix(s))) * cell, a = Math.PI * unit(s = mix(s));
                 double half = 300 + 350 * unit(s = mix(s)), size = unit(s = mix(s));
+                double u = (STATION_X - px) * Math.cos(a) + (STATION_Z - pz) * Math.sin(a), v = (STATION_Z - pz) * Math.cos(a) - (STATION_X - px) * Math.sin(a);
+                if (Math.abs(v) < CLEAR + 40 && Math.abs(u) < half + CLEAR) continue;
                 out.add(new Line(px, pz, Math.cos(a), Math.sin(a), half, 25, 900, false, 9 + 4 * size, 3 + 3 * size, s), x, z);
             }
         }
@@ -146,7 +152,7 @@ public final class EuropaTerrain {
         long s = hash(salt ^ 32, cx, cz);
         if (unit(s) >= 0.55) return in;
         double px = (cx + 0.25 + 0.5 * unit(s = mix(s))) * cell, pz = (cz + 0.25 + 0.5 * unit(s = mix(s))) * cell, r = 110 + 110 * unit(mix(s));
-        if (Math.hypot(px - CONAMARA[0], pz - CONAMARA[1]) < 900 || Math.hypot(px - PWYLL[0], pz - PWYLL[1]) < 700) return in;
+        if (Math.hypot(px - CONAMARA[0], pz - CONAMARA[1]) < 900 || Math.hypot(px - STATION_X, pz - STATION_Z) < 500 || Math.hypot(px - PWYLL[0], pz - PWYLL[1]) < 700) return in;
         return Math.max(in, r * ragged - Math.hypot(x - px, z - pz));
     }
 
@@ -217,6 +223,7 @@ public final class EuropaTerrain {
         long s = hash(salt ^ 61, cx, cz);
         if (unit(s) >= 0.25) return 0;
         double px = (cx + 0.1 + 0.8 * unit(s = mix(s))) * cell, pz = (cz + 0.1 + 0.8 * unit(s = mix(s))) * cell, r = 8 + 16 * unit(mix(s));
+        if (Math.hypot(px - STATION_X, pz - STATION_Z) < CLEAR + 3 * r) return 0;
         double t = Math.hypot(x - px, z - pz) / r;
         return t > 3 ? 0 : t < 1 ? -4 + 6 * smooth(0.5, 1, t) : 2 * Math.exp(-sq((t - 1) / 0.4));
     }
@@ -226,6 +233,7 @@ public final class EuropaTerrain {
     /** How dense the fields of ice blades are here, 0..1: patches within 900 blocks of the equator. */
     static double blades(int x, int z, long salt) {
         double band = smooth(900, 700, Math.abs(z + 200 * noise(x / 600.0, 0.5, salt ^ 71)));
+        band *= smooth(CLEAR, CLEAR + 60, Math.hypot(x - STATION_X, z - STATION_Z));
         return band <= 0 ? 0 : band * smooth(0, 0.2, fbm(x / 800.0, z / 800.0, 2, salt ^ 72));
     }
 
@@ -244,14 +252,26 @@ public final class EuropaTerrain {
 
     // --- sea floor ---
 
+    static final int FIELD_CELL = 600;
+
+    /** A vent field: centre, radius, the random state its chimneys go on from. */
+    record VentField(double x, double z, double r, long s) {}
+
+    /** The vent field of a {@link #FIELD_CELL} cell, null for none (every other cell). */
+    static @Nullable VentField ventField(int cx, int cz, long salt) {
+        long s = hash(salt ^ 84, cx, cz);
+        if (unit(s) >= 0.5) return null;
+        double px = (cx + 0.25 + 0.5 * unit(s = mix(s))) * FIELD_CELL, pz = (cz + 0.25 + 0.5 * unit(s = mix(s))) * FIELD_CELL;
+        return new VentField(px, pz, 60 + 50 * unit(s = mix(s)), s);
+    }
+
     /** Sea floor: height, how rocky (over 0.5: bare rock), 1 on the mouth of a vent. */
     static double[] seaFloor(int x, int z, long salt) {
         double h = FLOOR + 22 * fbm(x / 900.0, z / 900.0, 3, salt ^ 81) + 5 * fbm(x / 90.0, z / 90.0, 3, salt ^ 82), rock = 1.6 * fbm(x / 70.0, z / 70.0, 4, salt ^ 83), mouth = 0;
-        double cell = 600;
-        int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
-        long s = hash(salt ^ 84, cx, cz);
-        if (unit(s) < 0.5) { // a vent field: a rocky mound with chimneys
-            double px = (cx + 0.25 + 0.5 * unit(s = mix(s))) * cell, pz = (cz + 0.25 + 0.5 * unit(s = mix(s))) * cell, r = 60 + 50 * unit(s = mix(s));
+        VentField field = ventField(Math.floorDiv(x, FIELD_CELL), Math.floorDiv(z, FIELD_CELL), salt);
+        if (field != null) { // a rocky mound with chimneys
+            double px = field.x, pz = field.z, r = field.r;
+            long s = field.s;
             double in = smooth(r, 0.3 * r, Math.hypot(x - px, z - pz)), tower = 0;
             h += 9 * in;
             rock = Math.max(rock, 1.2 * in + 0.5 * noise(x / 9.0, z / 9.0, salt ^ 85));

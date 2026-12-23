@@ -28,6 +28,9 @@
                     },
                     {
                       "translate": "book.spacers.base_log.4"
+                    },
+                    {
+                      "translate": "book.spacers.base_log.5"
                     }
                   ]
                 }

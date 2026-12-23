@@ -249,3 +249,15 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Lampen, die mit einer Maschine angehen: Kupferlampen mit `LIT` setzen (bleiben ohne Redstone so), beim Umschalten nur
   geladene Chunks und Abschnitte mit `LevelChunkSection.maybeHas` durchsuchen.
 - `setblock` eines Blocks über denselben Block ruft `onPlace` mit `old.is(this)`: kein Tick. Zum Testen erst Luft setzen.
+
+## Station unter Eis und Wasser (Europa, Teil 13zh)
+
+- **Druckkugeln:** Luft bis Radius 5,05, Schale bis 6,1: sechsfach benachbart immer dicht. Tunnel, Schacht und Leiterbrunnen vor
+  den Kugeln prüfen, Schale zuletzt; Inneres je Kugel in eigenen Koordinaten.
+- **Vorschau ohne Spiel:** Plan mit einem kleinen Isometrie-Zeichner (Java2D, je `Kind` eine Farbe, wahlweise aufgeschnitten bei
+  z = 0) als PNG ausgeben; spart mehrere Client-Runden.
+- Wasserkammern und Tauchbecken als `WATER` in den Plan, JUnit-Flutfüllung mit derselben Regel wie der Erzeuger (Wasser nur nach
+  unten dicht). Nasse Blöcke (`CABLE`, Ketten, Gitter) nach dem Flüssigkeitszustand der Stelle auf `waterlogged` setzen.
+- Fester Bauplatz: im Gelände einen ruhigen Kreis vorsehen (`EuropaTerrain.CLEAR`), statt auf Glück mit dem Seed zu hoffen.
+- **Gitter als Turmstreben wirken zerfranst:** volle Blöcke (Maschinengehäuse) entlang `JupiterArt.crosses`.
+- Kugel mit Radius 5 braucht vier Kupferlampen an der Decke, eine im Scheitel reicht nicht.

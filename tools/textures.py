@@ -5480,6 +5480,47 @@ def refinery_burner():
     Tex(fill=DEEP).panel(inner="2c2d33", rivets=True).save("block/refinery_burner_bottom")
 
 
+def europa_station():
+    """Teil 13zh: console of Europa's drilling station (dark screen, green with the shaft's depth when it has power) and the sonar
+    (screen on top, round transducer below)."""
+    for lit in (False, True):
+        suffix = "_lit" if lit else ""
+        f = Tex().panel(rivets=True)
+        f.rect(5, 5, 26, 17, DEEP).rect(6, 6, 25, 16, "10261a" if lit else "17191d")
+        if lit:
+            f.rect(8, 7, 9, 15, "43e88d").rect(20, 7, 21, 15, "43e88d")  # the shaft and the head in it
+            f.rect(11, 7, 18, 7, "2a7a4c").rect(14, 7, 15, 11, "7bd4ff").rect(13, 12, 16, 13, "e8a33d")
+        for i in range(5):
+            f.rect(6 + 4 * i, 21, 8 + 4 * i, 23, ("43e88d", "7bd4ff", "e8a33d", "e05a5a", "43e88d")[i] if lit else "2a2e34")
+        f.rect(6, 26, 25, 27, DEEP)
+        f.save("block/station_console_front" + suffix)
+        t = Tex().panel(rivets=False)
+        t.rect(6, 6, 25, 14, DEEP).rect(7, 7, 24, 13, "1c5a3a" if lit else "1b1e23")
+        for y in (18, 22):
+            t.rect(8, y, 23, y + 1, DEEP)
+        t.save("block/station_console_top" + suffix)
+    s = Tex().panel(rivets=True)
+    for y in range(9, 23, 3):
+        s.rect(8, y, 23, y, DEEP)
+    s.save("block/station_console_side")
+    c = (S - 1) / 2
+    for part in ("top", "bottom"):
+        t = Tex().panel(rivets=True)
+        for y in range(S):
+            for x in range(S):
+                d = math.hypot(x - c, y - c)
+                if part == "top" and d < 12:  # screen with range rings and two echoes
+                    t.px(x, y, "2a7a4c" if abs(d - 4) < 0.6 or abs(d - 8) < 0.6 or abs(d - 11.4) < 0.6 else "0d1f16")
+                elif part == "bottom" and d < 13:  # transducer
+                    t.px(x, y, ("c06a45", "8f4a30", "e09a70")[int(d / 1.6) % 3] if d < 11.5 else DEEP)
+        if part == "top":
+            t.rect(20, 9, 21, 10, "43e88d").rect(9, 19, 10, 20, "43e88d").rect(15, 15, 16, 16, "7bd4ff")
+        t.save("block/sonar_" + part)
+    s = Tex().panel(rivets=True)
+    s.rect(4, 12, 27, 19, DEEP).rect(5, 13, 26, 18, "8f4a30").rect(5, 13, 26, 13, "c06a45")
+    s.save("block/sonar_side")
+
+
 def fusion_reactor():
     """Teil 13zb: core of the Callisto base's helium-3 fusion reactor, titanium plates round a round viewport onto the plasma ring; dark violet idle, bright cyan running."""
     for lit in (False, True):
@@ -5544,3 +5585,4 @@ if __name__ == "__main__":
     lightning_collector()
     refinery_burner()
     fusion_reactor()
+    europa_station()

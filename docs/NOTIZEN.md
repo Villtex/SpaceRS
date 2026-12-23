@@ -371,3 +371,9 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Im Wasser sinkt man bei 1,31 m/s² kaum (≈ 1 Block in 17 s): zum Tauchen schwimmen oder schleichen.
 - Nahe der Oberfläche kreuzt ein Doppelgrat Conamara: die Schollen tragen Stücke seiner Salzstreifen (gewollt, wie auf den Galileo-Bildern).
 - Ein Schiff, das über Europa ins All wechselt und dort stehen bleibt, wird vom umlaufenden Mond nach einigen Sekunden wieder eingeholt.
+
+## Europa-Bohrstation (Teil 13zh)
+
+- 12 Panele geben mittags zusammen ≈ 48 FE/t (Sonne 0,2×), ein Sauerstofferzeuger braucht 5, das Pult 5 für das Licht und 1.000 FE je Eisschicht.
+- Öffnet man das Schott zum gefluteten Modul, ist die Basis undicht (Erzeuger rot) und Wasser läuft hinein; Tür zu, dann ist sie nach einer Sekunde wieder dicht.
+- Nachtsicht hilft im Ozean kaum (der dunkle Wassernebel bleibt); Seelaternen und die Kette sieht man etwa 60 Blöcke weit.

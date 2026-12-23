@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "spacers:block/sonar_top",
+    "side": "spacers:block/sonar_side",
+    "bottom": "spacers:block/sonar_bottom"
+  }
+}

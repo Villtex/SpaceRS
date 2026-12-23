@@ -106,12 +106,12 @@ public class FusionReactorBlock extends Block {
         boolean lit = state.getValue(FUEL) > 0;
         boolean changed = state.getValue(LIT) != lit;
         level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
-        if (changed) lights(level, pos, lit);
+        if (changed) lights(level, pos, lit, VERTICAL);
     }
 
-    /** Switches every copper bulb within LIGHTS, only in loaded chunks, skipping sections without one. */
-    static void lights(ServerLevel level, BlockPos pos, boolean lit) {
-        int y0 = pos.getY() - VERTICAL, y1 = pos.getY() + VERTICAL;
+    /** Switches every copper bulb within LIGHTS and {@code vertical} up and down, only in loaded chunks, skipping sections without one (also for Europa's station). */
+    public static void lights(ServerLevel level, BlockPos pos, boolean lit, int vertical) {
+        int y0 = pos.getY() - vertical, y1 = pos.getY() + vertical;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int cx = (pos.getX() - LIGHTS) >> 4; cx <= (pos.getX() + LIGHTS) >> 4; cx++) {
             for (int cz = (pos.getZ() - LIGHTS) >> 4; cz <= (pos.getZ() + LIGHTS) >> 4; cz++) {

@@ -456,6 +456,10 @@ public final class Content {
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.ship.RefineryBurnerBlock.LIT) ? 15 : 6));
     public static final DeferredBlock<de.spacers.ship.FusionReactorBlock> FUSION_REACTOR = BLOCKS.registerBlock("fusion_reactor", de.spacers.ship.FusionReactorBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.ship.FusionReactorBlock.LIT) ? 13 : 0));
+    // Europa's drilling station (docs/planeten/europa-bohrstation.md, Teil 13zh)
+    public static final DeferredBlock<de.spacers.world.StationConsoleBlock> STATION_CONSOLE = BLOCKS.registerBlock("station_console", de.spacers.world.StationConsoleBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
+    public static final DeferredBlock<de.spacers.world.SonarBlock> SONAR = BLOCKS.registerBlock("sonar", de.spacers.world.SonarBlock::new, () -> metal().lightLevel(s -> 8));
     public static final DeferredBlock<de.spacers.power.LightningCollectorBlock> LIGHTNING_COLLECTOR = BLOCKS.registerBlock("lightning_collector", de.spacers.power.LightningCollectorBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
@@ -568,6 +572,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(MOON_ICE);
         ITEMS.registerSimpleBlockItem(BATTERY);
         ITEMS.registerSimpleBlockItem(LIGHTNING_COLLECTOR);
+        ITEMS.registerSimpleBlockItem(SONAR);
         ITEMS.registerSimpleBlockItem(CABLE);
         ITEMS.registerSimpleBlockItem(SELENITE);
         ITEMS.registerSimpleBlockItem(CORE_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -656,6 +661,9 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR_BE = BLOCK_ENTITIES.register("oxygen_generator",
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
+            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get()));
@@ -889,6 +897,8 @@ public final class Content {
         de.spacers.world.JupiterBuild.PIECE = STRUCTURE_PIECES.register("jupiter_build", () -> (StructurePieceType.ContextlessType) de.spacers.world.JupiterBuild.Piece::new);
         de.spacers.world.CallistoBase.TYPE = STRUCTURE_TYPES.register("callisto_base", () -> () -> de.spacers.world.CallistoBase.CODEC);
         de.spacers.world.CallistoBase.PIECE = STRUCTURE_PIECES.register("callisto_base", () -> (StructurePieceType.ContextlessType) de.spacers.world.CallistoBase.Piece::new);
+        de.spacers.world.EuropaStation.TYPE = STRUCTURE_TYPES.register("europa_station", () -> () -> de.spacers.world.EuropaStation.CODEC);
+        de.spacers.world.EuropaStation.PIECE = STRUCTURE_PIECES.register("europa_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.EuropaStation.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }
@@ -1007,6 +1017,7 @@ public final class Content {
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
+            e.registerBlockEntity(Capabilities.Energy.BLOCK, STATION_MACHINE_BE.get(), (be, side) -> be.energy);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, JUMP_DRIVE_BE.get(), (be, side) -> be.energy);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, GANTRY_BE.get(), (be, side) -> be.energy());
             ElectrolyzerBlockEntity.registerPorts(e);

@@ -9,6 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -28,7 +32,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * A power cable. It stores nothing: power put into a cable goes straight on to the machines (and batteries) next to
  * any cable it is connected to ({@link Net}). The connection arms only show; the flow follows the cables.
  */
-public class CableBlock extends PipeBlock {
+public class CableBlock extends PipeBlock implements SimpleWaterloggedBlock {
     /** Cables one insert searches at most. */
     static final int MAX_CABLES = 512;
 
@@ -36,17 +40,17 @@ public class CableBlock extends PipeBlock {
         super(3 / 16f, p);
         BlockState s = defaultBlockState();
         for (var prop : PROPERTY_BY_DIRECTION.values()) s = s.setValue(prop, false);
-        registerDefaultState(s);
+        registerDefaultState(s.setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
+        b.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, BlockStateProperties.WATERLOGGED);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        BlockState s = defaultBlockState();
+        BlockState s = defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, ctx.getLevel().getFluidState(ctx.getClickedPos()).is(Fluids.WATER));
         for (Direction d : Direction.values()) s = s.setValue(PROPERTY_BY_DIRECTION.get(d), connects(ctx.getLevel(), ctx.getClickedPos(), d));
         return s;
     }
@@ -54,7 +58,13 @@ public class CableBlock extends PipeBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction d,
             BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED)) ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         return state.setValue(PROPERTY_BY_DIRECTION.get(d), connects(level, pos, d));
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     private static boolean connects(LevelReader level, BlockPos pos, Direction d) {
@@ -99,7 +109,7 @@ public class CableBlock extends PipeBlock {
                     BlockState state = level.getBlockState(n);
                     if (state.getBlock() instanceof CableBlock) {
                         if (seen.size() < MAX_CABLES && seen.add(n)) queue.add(n);
-                    } else if (candidate(state)) faces.add(new Face(n, d.getOpposite()));
+                    } else if (candidate(state) && !(state.getBlock() instanceof SolarPanelBlock)) faces.add(new Face(n, d.getOpposite()));
                 }
             }
             return faces;
@@ -116,7 +126,8 @@ public class CableBlock extends PipeBlock {
         private static boolean busy;
 
         /**
-         * Offers the power to every non-cable block with energy next to the network, in search order; the network is
+         * Offers the power to every non-cable block with energy next to the network, each tick starting with another one, so
+         * that a big battery does not starve what lies behind it; the network is
          * searched once ({@link #faces}), the machines are asked each time (a port has power only while its machine is whole).
          */
         @Override
@@ -125,7 +136,9 @@ public class CableBlock extends PipeBlock {
             busy = true;
             int left = amount;
             try {
-                for (Face f : faces(level, start)) {
+                List<Face> faces = faces(level, start);
+                for (int i = 0, first = (int) (level.getGameTime() % Math.max(1, faces.size())); i < faces.size(); i++) {
+                    Face f = faces.get((first + i) % faces.size());
                     EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, f.pos(), f.side());
                     if (target != null) left -= target.insert(left, tx);
                     if (left <= 0) break;

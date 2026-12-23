@@ -1,0 +1,48 @@
+package de.spacers.world;
+
+import de.spacers.Content;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+
+/** The power store of the drilling station's console ({@link StationConsoleBlock}) and of a {@link SonarBlock}. */
+public class StationMachineBlockEntity extends BlockEntity {
+    static final int CAPACITY = 20_000;
+
+    public final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 500, 0) {
+        @Override
+        protected void onEnergyChanged(int previous) {
+            setChanged();
+        }
+    };
+
+    public StationMachineBlockEntity(BlockPos pos, BlockState state) {
+        super(Content.STATION_MACHINE_BE.get(), pos, state);
+    }
+
+    int stored() {
+        return (int) energy.getAmountAsLong();
+    }
+
+    /** Takes {@code fe} out if there is that much. */
+    boolean use(int fe) {
+        if (stored() < fe) return false;
+        energy.set(stored() - fe);
+        return true;
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        energy.deserialize(in);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        energy.serialize(out);
+    }
+}
