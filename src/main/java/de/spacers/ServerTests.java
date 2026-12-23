@@ -16,6 +16,7 @@ import de.spacers.world.CallistoDensity;
 import de.spacers.world.CallistoTerrain;
 import de.spacers.world.EuropaDensity;
 import de.spacers.world.EuropaTerrain;
+import de.spacers.world.GanymedeTerrain;
 import de.spacers.world.IoTerrain;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.VenusDensity;
@@ -254,12 +255,13 @@ public final class ServerTests {
     /** What volcanoes, sonar and structures work out from the terrain's salt is the terrain the world is made of (13zk: the lookup gave 0). */
     private static void terrainSalts(GameTestHelper helper) {
         var random = helper.getLevel().getChunkSource().randomState();
-        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random);
+        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random);
         for (int x = -3_000; x <= 3_000; x += 750) {
             int z = x / 2 + 100;
             same(helper, "Venus", random.sampleBlockValueUncached(VenusDensity.VENUS_HEIGHT, x, 0, z), VenusTerrain.height(x, z, venus));
             same(helper, "Callisto", random.sampleBlockValueUncached(CallistoDensity.CALLISTO_HEIGHT, x, 0, z), CallistoTerrain.height(x, z, callisto));
             same(helper, "Europa", random.sampleBlockValueUncached(EuropaDensity.EUROPA_HEIGHT, x, 0, z), EuropaTerrain.at(x, z, europa).top());
+            same(helper, "Ganymede", random.sampleBlockValueUncached(JovianDensity.GANYMEDE_HEIGHT, x, 0, z), GanymedeTerrain.height(x, z, ganymede));
             same(helper, "Io", random.sampleBlockValueUncached(JovianDensity.IO_HEIGHT, x, 0, z), IoTerrain.at(x, z, io).height());
         }
         helper.succeed();

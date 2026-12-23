@@ -295,6 +295,12 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.WOOL));
     public static final DeferredBlock<ColoredFallingBlock> GANYMEDE_DARK_DUST = BLOCKS.registerBlock("ganymede_dark_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF4A443D), p),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<Block> GANYMEDE_ICE = BLOCKS.registerSimpleBlock("ganymede_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.0f).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> GANYMEDE_SMOOTH_ICE = BLOCKS.registerSimpleBlock("ganymede_smooth_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.8f).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> GANYMEDE_ROCK = BLOCKS.registerSimpleBlock("ganymede_rock",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_BROWN));
     // io surface (docs/planeten/io.md, Teil 13zj): sulphur does not fall like sand, it would run into the lava lakes
     public static final DeferredBlock<Block> YELLOW_SULFUR = BLOCKS.registerSimpleBlock("yellow_sulfur",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.SAND));
@@ -638,6 +644,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(BASIN_ICE);
         ITEMS.registerSimpleBlockItem(GANYMEDE_DUST);
         ITEMS.registerSimpleBlockItem(GANYMEDE_DARK_DUST);
+        ITEMS.registerSimpleBlockItem(GANYMEDE_ICE);
+        ITEMS.registerSimpleBlockItem(GANYMEDE_SMOOTH_ICE);
+        ITEMS.registerSimpleBlockItem(GANYMEDE_ROCK);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
         ITEMS.registerSimpleBlockItem(RED_SULFUR);
@@ -939,6 +948,7 @@ public final class Content {
         for (de.spacers.world.JovianDensity f : de.spacers.world.JovianDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);
+        MATERIAL_RULES.register("ganymede", () -> de.spacers.world.JovianDensity.GanymedeRule.CODEC);
         MATERIAL_RULES.register("io", () -> de.spacers.world.JovianDensity.IoRule.CODEC);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);

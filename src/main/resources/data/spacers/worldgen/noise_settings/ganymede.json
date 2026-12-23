@@ -1,5 +1,5 @@
 {
-  "default_block": "spacers:ice_rock",
+  "default_block": "spacers:ganymede_ice",
   "default_fluid": "minecraft:air",
   "disable_mob_generation": true,
   "legacy_random_source": false,

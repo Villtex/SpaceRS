@@ -357,11 +357,14 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Kraterspringer: ein Sprung mit 1,2 s Aufladen (W gedrückt) ging ≈ 6 Blöcke hoch und ≈ 20 weit, Flug ≈ 3,5 s.
 - Spiegelkäfer ohne Sonne (Nacht, Jupiterschatten, unter einem Dach): nur der Blendblitz.
 
-## Ganymed-Gelände (Teil 13zd)
+## Ganymed-Gelände (Teil 13zd2)
 
-- Osiris und die Strahlen liegen an der echten Stelle auf der Rückseite (Jupiter dort unter dem Horizont).
-- Die Furchenfelder sind je Welt anders; fest sind Galileo Regio, Uruk Sulcus, Osiris und die Kappen. Die Kugel im All zeigt
-  dieselben festen Orte, das übrige Mosaik ist eigenes Rauschen.
+- Orte (x/z): Kluft in Arbela Sulcus 1.498/2.904, Steilwand 34 Blöcke −324/2.748, Enki Catena −1.444/−4.046, Uruk Sulcus −16.700/−80,
+  Gilgamesh −13.000/6.545, Osiris −17.300/3.950 (Rückseite, Jupiter dort unter dem Horizont).
+- In jeder Welt gleich (`GanymedeTerrain.LAYOUT`): Schollen, Bänder, Klüfte, Strahlenkrater, Palimpseste. Je Welt anders: Krater,
+  Wellen, Furchen im dunklen Land. `tools/textures.py` `ganymede_globe` rechnet das Netz nach: Änderungen immer an beiden Stellen.
+- Rechenzeit ≈ 2 µs je Säule (Höhe), ≈ 5,5 µs mit Boden (drei Höhen für die Hangrichtung). 121 Chunks in 1,3 s (Io 1,6, Europa 0,9).
+- Welten, in denen Ganymed schon besucht wurde, haben an der Grenze zu neuen Chunks eine Kante (altes Gelände bleibt stehen).
 - Ganymed gerät wie Kallisto in den Jupiterschatten (dann mittags dunkel, ≈ −139 °C); für Bilder `tick sprint 30000`.
 
 ## Europa (Teil 13zg)

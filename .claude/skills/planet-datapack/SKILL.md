@@ -118,8 +118,14 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 - Dichtefunktionen für Ganymed und Io (Höhenfelder) liegen in `world/JovianDensity` (Salz je Mond; `IoRule` setzt die Blöcke je Säule). Europa hat eine eigene `world/EuropaDensity` (Schichten, Materialregel).
 - Datapack eines neuen Mondes per Skript schreiben, nicht von Hand. Ganymed kam aus den Kallisto-Dateien; für Europa wollte
   der Nutzer Kallisto ausdrücklich **nicht** als Vorlage (22.12.2026): eigenes Gelände, eigene Blöcke.
-- Mosaik aus Feldern mit geraden Kanten: Voronoi über ein gestörtes Raster (`GanymedeTerrain.grooves`), auf der Kugel
-  nächster von N Zufallspunkten (`textures.planets`). Polarlicht: `JupiterSkyFx.extract`.
+- **Zerbrochene Kruste** (Ganymed 13zd2, `GanymedeTerrain`): nächste Zelle eines gestörten Rasters = Scholle, Abstand zur Mittelsenkrechten
+  zum Nachbarn = Band entlang der Grenze (Vorrang nach Hash, so schneidet eins das andere), Lage quer dazu = Furchen. Auf der Kugel
+  dasselbe in numpy (`textures.ganymede_globe`, uint64-Hash, Rauschen eingeschlossen). Polarlicht: `JupiterSkyFx.extract`.
+- **Materialregel: `ground.get()` rechnet bei jedem Aufruf neu.** Wert je Säule merken (`GanymedeRule`, `EuropaDensity.Rule`), sonst wird die
+  Erzeugung bis zu zehnmal langsamer. Messen: `forceload add` von 10×10 Chunks je Mond, Zeit der RCON-Antwort vergleichen.
+- **Prototyp vor dem Bauen:** Geländeklasse im Scratchpad als Karte und als Blick vom Boden (Strahl je Bildspalte, Seiten- und Deckfläche je
+  Block) rendern und dem Nutzer neben dem alten Stand zeigen; das stimmte mit dem Spiel fast genau überein.
+- Begehbarkeit (Klüfte, Täler) mit einer Breitensuche im JUnit prüfen (Stufen ≤ 2 = Sprunghöhe), nicht nach Augenmaß.
 - Jupiter steht für |Länge| > 90° unter dem Horizont: Himmelsbilder nahe x = 0 machen.
 - **Lavaseen** (Io): Spiegel je See als ganze Zahl aus einer glatten Grundhöhe in der Mitte, alles andere im Kessel mindestens so hoch; ein JUnit
   prüft, dass kein Nachbar tiefer liegt (`IoTerrainTest.lavaIsHeldIn`). Krustenplatten: Abstand zur Zellgrenze (`IoTerrain.seam`).

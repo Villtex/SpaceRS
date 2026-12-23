@@ -11,6 +11,7 @@ import net.minecraft.util.Interval;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -26,16 +27,17 @@ import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
 
 /**
  * Density functions {@code spacers:ganymede_height} and {@code ganymede_region}: the {@link GanymedeTerrain} height in
- * blocks and surface kind / 10 (for the biomes); the same for the {@link IoTerrain}, and {@code spacers:io_ground}, what the
- * ground is made of (for {@link IoRule}).
+ * blocks and surface kind / 10 (for the biomes); the same for the {@link IoTerrain}, and {@code spacers:ganymede_ground} and
+ * {@code spacers:io_ground}, what the ground is made of (for {@link GanymedeRule} and {@link IoRule}).
  */
 public enum JovianDensity implements DensityFunction {
-    GANYMEDE_HEIGHT, GANYMEDE_REGION, IO_HEIGHT, IO_REGION, IO_GROUND;
+    GANYMEDE_HEIGHT, GANYMEDE_REGION, GANYMEDE_GROUND, IO_HEIGHT, IO_REGION, IO_GROUND;
 
     public static final ResourceKey<Level> GANYMEDE =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ganymede"));
 
     private static final IoTerrain.Ground[] GROUND = IoTerrain.Ground.values();
+    private static final GanymedeTerrain.Ground[] GANYMEDE_GROUNDS = GanymedeTerrain.Ground.values();
 
     private final MapCodec<JovianDensity> codec = MapCodec.unit(this);
 
@@ -54,6 +56,7 @@ public enum JovianDensity implements DensityFunction {
         return switch (this) {
             case GANYMEDE_HEIGHT, IO_HEIGHT -> Interval.of(GanymedeTerrain.MIN, GanymedeTerrain.MAX);
             case GANYMEDE_REGION, IO_REGION -> Interval.of(0, 0.3f);
+            case GANYMEDE_GROUND -> Interval.of(0, GANYMEDE_GROUNDS.length * (GanymedeTerrain.MAX - GanymedeTerrain.MIN + 1));
             case IO_GROUND -> Interval.of(0, GROUND.length);
         };
     }
@@ -66,6 +69,11 @@ public enum JovianDensity implements DensityFunction {
     @Override
     public MapCodec<JovianDensity> codec() {
         return codec;
+    }
+
+    /** Ganymede's terrain salt of this world. */
+    public static long ganymedeSalt(RandomState random) {
+        return compiled(random, GANYMEDE_HEIGHT) instanceof Sampler s ? s.salt : 0;
     }
 
     /** Io's terrain salt of this world, as the functions were compiled with it (for {@link IoVolcanoes}). */
@@ -96,9 +104,52 @@ public enum JovianDensity implements DensityFunction {
             return switch (kind) {
                 case GANYMEDE_HEIGHT -> (float) GanymedeTerrain.height(x, z, salt);
                 case GANYMEDE_REGION -> GanymedeTerrain.region(x, z, salt) / 10f;
+                case GANYMEDE_GROUND -> {
+                    GanymedeTerrain.Point p = GanymedeTerrain.at(x, z, salt);
+                    yield p.ground().ordinal() + GANYMEDE_GROUNDS.length * (p.cap() - (int) GanymedeTerrain.MIN);
+                }
                 case IO_HEIGHT -> IoTerrain.at(x, z, salt).height();
                 case IO_REGION -> IoTerrain.at(x, z, salt).region() / 10f;
                 case IO_GROUND -> IoTerrain.at(x, z, salt).ground().ordinal();
+            };
+        }
+    }
+
+    /** Material rule {@code spacers:ganymede}: the blocks of the {@link GanymedeTerrain}; clean ice, with a dark cover on the old land. */
+    public record GanymedeRule() implements MaterialRule {
+        public static final MapCodec<GanymedeRule> CODEC = MapCodec.unit(new GanymedeRule());
+
+        @Override
+        public MapCodec<GanymedeRule> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public RuleEvaluator compile(MaterialRuleContext context) {
+            MaterialRules.DensityGetter ground = context.getDensitiesInChunk(GANYMEDE_GROUND, false);
+            return new RuleEvaluator() {
+                private int lastX, lastZ, code = -1;
+
+                @Override
+                public BlockState tryApply(int x, int y, int z) {
+                    if (code < 0 || x != lastX || z != lastZ) { // once per column: asked for every block it took ten times as long
+                        code = (int) ground.get();
+                        lastX = x;
+                        lastZ = z;
+                    }
+                    int depth = context.stoneDepthAbove(), cap = code / GANYMEDE_GROUNDS.length + (int) GanymedeTerrain.MIN; // depth 1 = topmost block
+                    Block block = switch (GANYMEDE_GROUNDS[code % GANYMEDE_GROUNDS.length]) {
+                        case DARK -> depth <= 3 ? Content.GANYMEDE_DARK_DUST.get() : null;
+                        case BRIGHT -> depth <= 2 ? Content.GANYMEDE_DUST.get() : null;
+                        case FROST -> depth <= 2 ? Content.HOARFROST.get() : null;
+                        case SMOOTH -> depth <= 6 ? Content.GANYMEDE_SMOOTH_ICE.get() : null;
+                        case RIFT -> cap - y < 6 ? Content.GANYMEDE_SMOOTH_ICE.get() : cap - y < 14 ? null : cap - y < 28 ? Blocks.PACKED_ICE : Blocks.BLUE_ICE;
+                        case CLIFF -> null;
+                    };
+                    if (block == null) // the dark cover, and below it thin dark layers, dipping, where a cliff may show them
+                        block = y >= cap || depth <= 12 && Math.floorMod(Math.floorDiv(10 * y + 3 * x + 2 * z, 10), 19) == 0 ? Content.GANYMEDE_ROCK.get() : Content.GANYMEDE_ICE.get();
+                    return block.defaultBlockState();
+                }
             };
         }
     }

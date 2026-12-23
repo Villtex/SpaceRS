@@ -20,7 +20,7 @@ import org.joml.Vector3d;
  * water clouds and the glowing red pressure floor. Faded over 20 blocks at each face. Over the Great Red Spot
  * (docs/planeten/jupiter-fleck.md) the upper clouds are brick red, lighter towards the middle, their tops higher, and
  * the eye is clear. The polar regions (docs/planeten/jupiter-zyklone.md) are blue-grey, darker in the cyclones, clear in
- * their eyes, and under an aurora seen from above the clouds.
+ * their eyes, and under an aurora seen from above the clouds. Ganymede (docs/planeten/ganymed.md) has auroras of its own.
  */
 final class JupiterSkyFx {
     /** Keyframes from the top down: y, how much fog (0 = the clear sky), sight in blocks; colour by {@link #color}. */
@@ -33,12 +33,13 @@ final class JupiterSkyFx {
     private static final double EYE_SIGHT = 64;
     /** Aurora from 70° (|z|), fading in over 2,000 blocks; curtain colours from the lower hem up. */
     private static final double AURORA_FROM = 29_200;
-    /** On Ganymede from 50°, where its frost caps begin. */
-    private static final double GANYMEDE_AURORA_FROM = 5_200;
-    private static final int HEM = 0xFF78BE, VIOLET = 0x8264FF, BLUE = 0x506EFF;
-    /** This frame's aurora: strength (0 = none), the pole's side along z (−1 north), game time. */
-    private static float aurora;
-    private static double auroraSide, auroraTime;
+    /** Ganymede's auroral ovals lie at 50° (|z|); from the equator both are a faint glow on the horizon. */
+    private static final double GANYMEDE_OVAL = 5_200;
+    private static final int[] JUPITER_COLORS = {0xFF78BE, 0x8264FF, 0x506EFF}, GANYMEDE_COLORS = {0xFF5A46, 0xE0508C, 0x6E5AFF}; // red: its thin oxygen
+    /** This frame's curtains towards the north (0) and the south (1): strength (0 = none), elevation of the lowest, step to the next, height, all in degrees. */
+    private static final double[][] AURORA = new double[2][4];
+    private static int[] auroraColors = JUPITER_COLORS;
+    private static double auroraTime;
 
     private JupiterSkyFx() {}
 
@@ -117,39 +118,43 @@ final class JupiterSkyFx {
     }
 
     static void extract(ExtractLevelRenderStateEvent e) {
-        aurora = 0;
-        boolean ganymede = e.getLevel().dimension() == JovianDensity.GANYMEDE; // its own magnetic field (Teil 13zd)
-        if (!ganymede && e.getLevel().dimension() != Jupiter.DIMENSION) return;
+        boolean ganymede = e.getLevel().dimension() == JovianDensity.GANYMEDE, jupiter = e.getLevel().dimension() == Jupiter.DIMENSION;
         Vec3 cam = e.getCamera().position();
-        aurora = ganymede ? (float) Mth.clamp((Math.abs(cam.z) - GANYMEDE_AURORA_FROM) / 600, 0, 1)
-                : (float) (Mth.clamp((Math.abs(cam.z) - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)));
-        auroraSide = Math.signum(cam.z);
+        for (int i = 0; i < 2; i++) {
+            double z = i == 0 ? -cam.z : cam.z, near = Mth.clamp(z / GANYMEDE_OVAL, -1, 1), rise = Math.max(0, near);
+            AURORA[i] = ganymede ? new double[] {Mth.clamp(0.35 + 0.65 * near, 0, 1), 2 + 32 * rise, 3 + 6 * rise, 9 + 12 * rise}
+                    : new double[] {jupiter ? Mth.clamp((z - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)) : 0, 10, 8, 18};
+        }
+        auroraColors = ganymede ? GANYMEDE_COLORS : JUPITER_COLORS;
         auroraTime = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     /**
-     * Three curtains of light across the sky towards the pole, 160° wide, slowly waving and flickering: a pink hem, violet
-     * above it, fading out in blue. Painted over the sky's bodies, behind everything else.
+     * Three curtains of light across the sky towards the pole, 160° wide, slowly waving and flickering, in three colours from
+     * the hem up. Painted over the sky's bodies, behind everything else.
      */
     static void submit(SubmitCustomGeometryEvent e) {
-        if (aurora <= 0) return;
         float d = e.getLevelRenderState().cameraRenderState.depthFar * 0.9f;
-        double t = auroraTime, side = auroraSide;
+        for (int i = 0; i < 2; i++) if (AURORA[i][0] > 0) curtains(e, AURORA[i], auroraColors, i * 2 - 1, d);
+    }
+
+    private static void curtains(SubmitCustomGeometryEvent e, double[] shape, int[] c, double side, float d) {
+        double t = auroraTime;
         e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
             int steps = 64;
             for (int k = 0; k < 3; k++) {
-                double base = 10 + 8 * k, height = 18 - 3 * k;
+                double base = shape[1] + shape[2] * k, height = shape[3] * (1 - k / 6.0);
                 for (int j = 0; j < steps; j++) {
                     Vector3d[][] col = new Vector3d[2][];
                     int[] a = new int[2];
                     for (int m = 0; m < 2; m++) {
                         double phi = Math.toRadians(-80 + 160.0 * (j + m) / steps), fold = phi + 0.05 * Math.sin(phi * 5 + t / 50 + k);
-                        double low = Math.toRadians(base + 3 * Math.sin(phi * 3 + t / 80 + 2 * k)), h = Math.toRadians(height);
+                        double low = Math.toRadians(base + shape[3] / 6 * Math.sin(phi * 3 + t / 80 + 2 * k)), h = Math.toRadians(height);
                         col[m] = new Vector3d[] {sky(fold, low, side, d), sky(fold, low + h / 4, side, d), sky(fold, low + h, side, d)};
-                        a[m] = (int) (255 * aurora * 0.55 * Math.sin(Math.PI * (j + m) / steps) * (0.65 + 0.35 * Math.sin(phi * 7 + t / 20 + 3 * k)));
+                        a[m] = (int) (255 * shape[0] * 0.55 * Math.sin(Math.PI * (j + m) / steps) * (0.65 + 0.35 * Math.sin(phi * 7 + t / 20 + 3 * k)));
                     }
-                    int[][] colors = {{ARGB.color(a[0], HEM), ARGB.color(a[0] * 4 / 5, VIOLET), ARGB.color(0, BLUE)},
-                            {ARGB.color(a[1], HEM), ARGB.color(a[1] * 4 / 5, VIOLET), ARGB.color(0, BLUE)}};
+                    int[][] colors = {{ARGB.color(a[0], c[0]), ARGB.color(a[0] * 4 / 5, c[1]), ARGB.color(0, c[2])},
+                            {ARGB.color(a[1], c[0]), ARGB.color(a[1] * 4 / 5, c[1]), ARGB.color(0, c[2])}};
                     for (int row = 0; row < 2; row++) {
                         int[][] quad = {{0, row}, {1, row}, {1, row + 1}, {0, row + 1}};
                         for (int[] q : quad) {

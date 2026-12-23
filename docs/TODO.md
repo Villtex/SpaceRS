@@ -39,7 +39,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Schlotkrake (13zi2) im Überleben ohne Befehle: Dauer und Schaden, ob man das Auge in 6,5 s erreicht, Tinte (zu dunkel?), Auftauchen mit
   dem Sog, Kampf zwischen den Schollen; Töne anhören; mit zweitem Spieler.
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
-- Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
+- Ganymed (13zd2) im Überleben: Anflug und Landung mit echtem Schiff (Kugel 810), Abflug; in eine Kluft steigen und wieder heraus, über Steilwände ins dunkle Land; Polarlicht bewerten (hell genug?).
 - Io (13zj) im Überleben: Anflug und Landung (Kugel 560), Ausbruch am Kraterrand (Schaden, Häufigkeit alle ≈ 17 min je Schlot bewerten), Töne anhören, über die Krustenplatten von Loki laufen.
 - Vulkanwarte (13zk) im Überleben: auf dem Landeplatz landen, über die Brückenlücke springen, Gehäuse über der Lavagrube einsetzen, Proben abholen, Seismograf mitnehmen und auf der Venus benutzen (nur auf Io geprüft); Logbuch lesen.
 - Io-Kreaturen (13zl) im Überleben: mit dem Krustenfloß über Loki zur Vulkanwarte fahren (reicht 1 Minute je Schwefel?), Nadelgänger mit normalem Schwert (Dauer, ob 5 s für den

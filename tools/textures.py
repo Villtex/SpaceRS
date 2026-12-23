@@ -5433,27 +5433,32 @@ def europa():
         t.save(f"block/seafloor_vent_{part}")
 
 
+def lumps(name, base, spread, seed, light, dark, spark):
+    """Soft ground lying in lumps, with a few sparkling grains."""
+    rock(name, base, spread, seed)
+    t = Tex()
+    t.im = Image.open(OUT / "block" / f"{name}.png").convert("RGBA")
+    rnd = random.Random(seed)
+    for _ in range(11):  # lumps: lit above, shaded below, wrapping round the edges
+        cx, cy, w = rnd.randrange(S), rnd.randrange(S), rnd.randint(3, 6)
+        for k in range(-w, w + 1):
+            rise = round(math.sqrt(w * w - k * k) * 0.55)
+            if rnd.random() < 0.85:
+                t.px((cx + k) % S, (cy - rise) % S, light)
+            if rnd.random() < 0.85:
+                t.px((cx + k) % S, (cy + rise) % S, dark)
+    for _ in range(10):
+        t.px(rnd.randrange(S), rnd.randrange(S), spark)
+    t.save(f"block/{name}")
+
+
 def io():
     """Io (docs/planeten/io.md, Teil 13zj): sulphur in three colours lying in soft crusted lumps, sparkling sulphur dioxide frost,
     black basalt with the ropes of flowing lava."""
     for name, base, spread, seed, light, dark, spark in (
             ("yellow_sulfur", "d9c24a", 5, 241, "e9d76c", "c3a837", "f4e892"), ("orange_sulfur", "c98236", 5, 242, "dc9a4c", "ad6a28", "e9b56c"),
             ("red_sulfur", "9c4429", 5, 243, "b35838", "823420", "c8744e"), ("sulfur_dioxide_frost", "ece9da", 3, 244, "f7f5ea", "dcd6bd", "ffffff")):
-        rock(name, base, spread, seed)
-        t = Tex()
-        t.im = Image.open(OUT / "block" / f"{name}.png").convert("RGBA")
-        rnd = random.Random(seed)
-        for _ in range(11):  # lumps: lit above, shaded below, wrapping round the edges
-            cx, cy, w = rnd.randrange(S), rnd.randrange(S), rnd.randint(3, 6)
-            for k in range(-w, w + 1):
-                rise = round(math.sqrt(w * w - k * k) * 0.55)
-                if rnd.random() < 0.85:
-                    t.px((cx + k) % S, (cy - rise) % S, light)
-                if rnd.random() < 0.85:
-                    t.px((cx + k) % S, (cy + rise) % S, dark)
-        for _ in range(10):
-            t.px(rnd.randrange(S), rnd.randrange(S), spark)
-        t.save(f"block/{name}")
+        lumps(name, base, spread, seed, light, dark, spark)
     rock("io_basalt", "2d2927", 4, 245, ("231f1e", "3a3431"))
     t = Tex()
     t.im = Image.open(OUT / "block/io_basalt.png").convert("RGBA")
@@ -5474,9 +5479,33 @@ def callisto():
 
 
 def ganymede():
-    """Ganymede (docs/planeten/ganymed.md, Teil 13zd): bright dust of the grooved land and dark dust of the old land."""
-    rock("ganymede_dust", "b4ab9c", 6, 211, ("a29a8c", "c6beaf"))
-    rock("ganymede_dark_dust", "4a443d", 6, 212, ("3d3832", "59524a"))
+    """Ganymede (docs/planeten/ganymed.md): bright and dark dust, clean ice in thin tilted layers, smooth ice, dark rock with ice in it."""
+    lumps("ganymede_dust", "bab09f", 4, 211, "cbc2b2", "a69c8b", "dcd5c8")
+    lumps("ganymede_dark_dust", "4a433b", 4, 212, "585047", "3b352e", "7a7064")
+    rock("ganymede_ice", "a5b9c6", 4, 213)
+    rock("ganymede_smooth_ice", "d2dadd", 2, 214)
+    rock("ganymede_rock", "544c44", 6, 215, ("443d36", "655c52"))
+    for name, rows, fall, colors in (("ganymede_ice", 8, 0.25, ("c0d1dc", "8ea5b5", "b3c6d2")), ("ganymede_smooth_ice", 5, 0, ("dfe6e8", "c3cdd1", "e9eef0"))):
+        t = Tex()
+        t.im = Image.open(OUT / "block" / f"{name}.png").convert("RGBA")
+        rnd = random.Random(len(name))
+        for row in range(rows):  # layers, broken here and there; the fall comes to whole rows across, so they tile
+            c, wave = colors[row % 3], rnd.random() * 6.28
+            y0 = row * S // rows
+            for x in range(S):
+                if rnd.random() < 0.88:
+                    t.px(x, (y0 + int(x * fall) + round(0.8 * math.sin(2 * math.pi * x / S + wave))) % S, c)
+        t.save(f"block/{name}")
+    t = Tex()
+    t.im = Image.open(OUT / "block/ganymede_rock.png").convert("RGBA")
+    rnd = random.Random(216)
+    for _ in range(9):  # splinters of ice in the rock
+        x, y = rnd.randrange(S), rnd.randrange(S)
+        for step in range(rnd.randint(2, 5)):
+            t.px((x + step) % S, (y + step // 2) % S, rnd.choice(("8b979e", "76817f", "6a6f6f")))
+            t.px((x + step) % S, (y + step // 2 + 1) % S, "3e3731")
+    t.save("block/ganymede_rock")
+
 
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
@@ -5747,6 +5776,124 @@ def europa_globe(col, grain, lon, lat, hexc, mix):
     return mix(col, hexc("ffffff"), np.maximum(white, np.clip((120 - d) / 40, 0, 1)))
 
 
+def ganymede_globe(field, lon, lat, hexc, mix):
+    """The broken crust exactly where GanymedeTerrain has it (LAYOUT, same hash and noise): dark pieces, bright ones, bands and smooth
+    ice, the ray craters, Memphis Facula, Gilgamesh and the frost of the poles. Ridges are drawn wider, so that they show from space."""
+    import numpy as np
+    np.seterr(over="ignore")  # the hash wraps round
+    U = np.uint64
+    around, salt, cell, patch = 37_500, 0x47616E796D656465, 2_800, 1_100
+
+    def mixed(v):
+        v = (v ^ (v >> U(30))) * U(0xBF58476D1CE4E5B9)
+        v = (v ^ (v >> U(27))) * U(0x94D049BB133111EB)
+        return v ^ (v >> U(31))
+
+    def hashed(s, i, k):
+        i, k = (np.asarray(v).astype(np.int64).astype(U) for v in (i, k))
+        return mixed(np.asarray(s, U) ^ (i * U(0x9E3779B97F4A7C15)) ^ (k * U(0xC2B2AE3D27D4EB4F)))
+
+    def unit(s):
+        return (s >> U(11)).astype(float) / (1 << 53)
+
+    def fbm2(x, z, s):  # MarsTerrain.fbm with two octaves
+        def noise(x, z, s):
+            ix, iz = np.floor(x), np.floor(z)
+            fx, fz = ((t * t * t * (t * (t * 6 - 15) + 10)) for t in (x - ix, z - iz))
+            a, b, c, d = (unit(hashed(s, ix + i, iz + k)) * 2 - 1 for i, k in ((0, 0), (1, 0), (0, 1), (1, 1)))
+            return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
+        return (noise(x, z, s) + 0.5 * noise(x * 2.03, z * 2.03, s + 1)) / 1.5
+
+    def style(r, *limits):  # 0 tilted blocks, 1 flat-topped ridges, 2 smooth ice, 3 fine ridges
+        return sum((r >= v).astype(int) for v in limits)
+
+    def far(x, z):  # blocks to x, z along the globe
+        l0, b0 = 2 * math.pi * x / around, -2 * math.pi * z / around
+        return np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)) * around / (2 * math.pi)
+
+    x, z = lon * around / (2 * math.pi), -lat * around / (2 * math.pi)
+    wx, wz = x + 260 * fbm2(x / 2_200, z / 2_200, salt ^ 11), z + 260 * fbm2(x / 2_200, z / 2_200, salt ^ 12)
+
+    def centre(i, k):
+        return (i + 0.12 + 0.76 * unit(hashed(salt ^ 25, i, k))) * cell, (k + 0.12 + 0.76 * unit(hashed(salt ^ 26, i, k))) * cell
+
+    def galileo(cx, cz):
+        return np.hypot(cx + 14_375, cz + 3_750) < 3_300
+
+    def is_dark(i, k, cx, cz):
+        return galileo(cx, cz) | (unit(mixed(hashed(salt ^ 21, i, k) ^ U(5))) < 0.6)
+
+    best, ai, ak = np.full(x.shape, 1e18), np.zeros(x.shape), np.zeros(x.shape)
+    for di in (-1, 0, 1):
+        for dk in (-1, 0, 1):
+            i, k = np.floor(wx / cell) + di, np.floor(wz / cell) + dk
+            cx, cz = centre(i, k)
+            d = (wx - cx) ** 2 + (wz - cz) ** 2
+            ai, ak, best = np.where(d < best, i, ai), np.where(d < best, k, ak), np.minimum(d, best)
+    ax, az = centre(ai, ak)
+    gal, dark = galileo(ax, az), is_dark(ai, ak, ax, az)
+    band, kind, across = np.zeros(x.shape, U), np.full(x.shape, -1), np.zeros(x.shape)
+    for di in range(-2, 3):
+        for dk in range(-2, 3):
+            if di == dk == 0:
+                continue
+            i, k = ai + di, ak + dk
+            bx, bz = centre(i, k)
+            length = np.hypot(bx - ax, bz - az)
+            d = (((ax + bx) / 2 - wx) * (bx - ax) + ((az + bz) / 2 - wz) * (bz - az)) / length
+            first = di > 0 or di == 0 and dk > 0
+            s = hashed(hashed(salt ^ 22, ai, ak), i, k) if first else hashed(hashed(salt ^ 22, i, k), ai, ak)
+            here = (d < 110 + 480 * unit(mixed(s ^ U(1))) ** 2) & (unit(mixed(s ^ U(9))) >= 0.42) & ~(gal & galileo(bx, bz)) & (s > band)
+            band, across = np.where(here, s, band), np.where(here, d if first else -d, across)
+            kind = np.where(here, style(unit(mixed(s ^ U(2))), 0.45, 0.72, 0.9), kind)
+    bands = []
+    for j in range(14):
+        s = [hashed(salt ^ 27, j, 0)]
+        for _ in range(5):
+            s.append(mixed(s[-1]))
+        r = [float(unit(v)) for v in s]
+        bands.append(((r[0] - 0.5) * 37_500, (r[1] - 0.5) * 15_000, math.pi * r[2], 1_800 + 3_500 * r[3], 110 + 260 * r[4] ** 2, int(style(np.array(r[5]), 0.4, 0.6, 0.9))))
+    for j, (bx, bz, a, length, width, st) in enumerate(bands + [(-16_700, -80, 0.35, 2_500, 620, 0), (1_062, 2_198, 1.25, 2_300, 260, 2)]):
+        u, v = (wx - bx) * math.cos(a) + (wz - bz) * math.sin(a), (wz - bz) * math.cos(a) - (wx - bx) * math.sin(a)
+        here = (np.abs(v) < width * np.sqrt(np.clip(1 - (u / length) ** 4, 0, 1))) & (~gal | (j >= 14))
+        band, kind, across = np.where(here, U(j + 1), band), np.where(here, st, kind), np.where(here, v, across)
+    # the mosaic of the bright pieces
+    best, seed = np.full(x.shape, 1e18), np.zeros(x.shape, U)
+    for di in (-1, 0, 1):
+        for dk in (-1, 0, 1):
+            i, k = np.floor(wx / patch) + di, np.floor(wz / patch) + dk
+            s = hashed(salt ^ 24, i, k)
+            d = (wx - (i + unit(s)) * patch) ** 2 + (wz - (k + unit(mixed(s))) * patch) ** 2
+            seed, best = np.where(d < best, mixed(s ^ U(7)), seed), np.minimum(d, best)
+    a = math.pi * unit(mixed(seed ^ U(4)))
+    own = (band == 0) & ~dark
+    kind, across = np.where(own, style(unit(mixed(seed ^ U(2))), 0.35, 0.55, 0.7), kind), np.where(own, wz * np.cos(a) - wx * np.sin(a), across)
+
+    grain = field(110, 4, 10)
+    col = mix(hexc("463f38"), hexc("5b5249"), grain + 0.5)
+    ridges = mix(hexc("8d8475"), hexc("cbc3b5"), 0.5 + 0.5 * np.sin(2 * math.pi * across / 190) + 0.3 * grain)
+    col = mix(col, ridges, kind >= 0)
+    col = mix(col, hexc("d3dadd"), kind == 2)
+    facula = np.clip((390 - far(-13_740, -1_470)) / 40, 0, 1)
+    col = mix(col, hexc("aaa294"), facula * (kind < 0))
+    g = far(-13_000, 6_545)
+    col = mix(col, mix(hexc("8f8a82"), hexc("dfe3e6"), 0.5 + 0.5 * np.cos(2 * math.pi * g / 190)), np.clip((760 - g) / 90, 0, 1))
+    rays = [(-17_300, 3_950, 150, 0)]
+    for i in range(-4, 4):
+        for k in range(-2, 2):
+            s = hashed(salt ^ 91, i, k)
+            if unit(s) < 0.5:
+                s1 = mixed(s)
+                s2 = mixed(s1)
+                rays.append(((i + float(unit(s1))) * 5_000, (k + float(unit(s2))) * 5_000, 45 + 50 * float(unit(mixed(s2))), len(rays)))
+    for rx, rz, r, n in rays:
+        d, turn = far(rx, rz), np.arctan2(z - rz, x - rx)
+        streak = np.clip(2.2 * np.sin(turn * 7 + n) * np.sin(turn * 11 + 2 * n), 0, 1) * np.clip(1.2 - d / (9 * r), 0, 1)
+        col = mix(col, hexc("f1f4f6"), np.maximum(streak, np.clip((1.9 * r - d) / (0.4 * r), 0, 1)))
+    frost = np.clip((np.abs(z) - 4_300 + 1_100 * grain) / 1_600, 0, 0.88) * np.where(kind >= 0, 0.75 + 0.25 * np.sin(2 * math.pi * across / 190), 0.95)
+    return mix(col, hexc("e6ebf2"), frost)
+
+
 def io_globe(col, field, lon, lat, hexc, mix):
     """Teil 13zj: no craters, but red-brown poles, white frost, dark volcanoes (some in rings of fallout), and Loki and Pele where IoTerrain
     has them (LOKI, PELE), a little larger than they are so that they show from space."""
@@ -5926,45 +6073,7 @@ def planets():
         save("jupiter", jupiter)
         save("io", io_globe(mix(hexc("dcc64c"), hexc("ecdf83"), field(90) + 0.5), field, np.arctan2(pz, px), lat, hexc, mix))
         save("europa", europa_globe(mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5), field(101, 4, 3), np.arctan2(pz, px), lat, hexc, mix))
-        # Teil 13zd: the mosaic of dark and grooved land from noise; Galileo Regio, Uruk Sulcus, Osiris and the caps
-        # where GanymedeTerrain puts them (37,500 round)
-        rnd = np.random.default_rng(110)
-
-        def unit3(v):
-            return v / np.linalg.norm(v)
-
-        def stripes(d):  # fine grooves across a random direction
-            return (0.93 + 0.07 * np.sign(np.sin(70 * (px * d[0] + py * d[1] + pz * d[2]))))[..., None]
-
-        # patches with straight edges (nearest of 90 spots), 45 % dark, then long grooved bands along great circles
-        nearest, patch = np.full(px.shape, -2.0), np.zeros(px.shape, int)
-        for i in range(90):
-            c = unit3(rnd.normal(size=3))
-            d = px * c[0] + py * c[1] + pz * c[2]
-            patch, nearest = np.where(d > nearest, i, patch), np.maximum(d, nearest)
-        ganymede = np.zeros(px.shape + (3,))
-        for i in range(90):
-            own = patch == i
-            col = np.array(hexc("514a42"), dtype=float) if rnd.random() < 0.45 else np.array(hexc("aaa192"), dtype=float) * stripes(unit3(rnd.normal(size=3)))[own]
-            ganymede[own] = col
-        for _ in range(28):
-            c, nrm = unit3(rnd.normal(size=3)), rnd.normal(size=3)
-            nrm = unit3(nrm - c * np.dot(nrm, c))  # the band's great circle goes through c (n is taken: icon size)
-            band = (np.abs(px * nrm[0] + py * nrm[1] + pz * nrm[2]) < rnd.uniform(0.02, 0.06)) & (px * c[0] + py * c[1] + pz * c[2] > math.cos(rnd.uniform(0.2, 0.7)))
-            ganymede = np.where(band[..., None], np.array(hexc("bfb7a8"), dtype=float) * stripes(nrm), ganymede)
-        lon = np.arctan2(pz, px)
-
-        def angle(bx, bz):  # blocks from a spot on the ground
-            l0, b0 = 2 * math.pi * bx / 37_500, -2 * math.pi * bz / 37_500
-            return np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)) * 37_500 / (2 * math.pi)
-
-        ganymede = mix(ganymede, hexc("463f38"), (3_700 - angle(-14_375, -3_750)) / 300)
-        ganymede = mix(ganymede, hexc("bbb3a4"), (1_100 - angle(-15_500, 250)) / 200)
-        osiris = angle(-17_300, 3_950)
-        rays = np.abs(field(112, 2, 40)) < 0.12
-        ganymede = mix(ganymede, hexc("e8e6e0"), np.clip((1_300 - osiris) / 900, 0, 1) * rays + np.clip((350 - osiris) / 150, 0, 1))
-        ganymede = mix(ganymede, hexc("e4eaf2"), 0.85 * np.clip((np.abs(lat) - math.radians(47) + 0.08 * field(113, 3, 6)) / 0.1, 0, 1))
-        save("ganymede", craters(ganymede, 114, 12, 0.85, 0.07))
+        save("ganymede", ganymede_globe(field, np.arctan2(pz, px), lat, hexc, mix))
         # Teil 13za: the ring basins where CallistoTerrain.BASINS puts them (x, z, centre, outer ring, rings of 35,000)
         callisto = rocky("3f3a35", "6d655c", 120, 50)
         lon = np.arctan2(pz, px)

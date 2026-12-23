@@ -89,7 +89,7 @@ public final class CallistoTerrain {
         }
     }
 
-    /** Craters of the {@code layers} (cell size, chance, smallest and largest radius) at a column, also for Ganymede. */
+    /** Craters of the {@code layers} (cell size, chance, smallest and largest radius) at a column. */
     static void craters(double[][] layers, int x, int z, long salt, Crater out) {
         for (int layer = 0; layer < layers.length; layer++) {
             double[] l = layers[layer];
