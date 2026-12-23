@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf Io (Teil 13zl)
 
-Status: **freigegeben 23.12.2026** (Nutzer: **alle vier Arten**, auch der Rollreif; Glutstern im Spawner der Vulkanwarte). Grundlage: Steckbrief [io.md](io.md), Entscheidung 2A (**drei Lava- und
+Status: **gebaut 23.12.2026** (Teil 13zl), freigegeben 23.12.2026 (Nutzer: **alle vier Arten**, auch der Rollreif; Glutstern im Spawner der Vulkanwarte). Grundlage: Steckbrief [io.md](io.md), Entscheidung 2A (**drei Lava- und
 Schwefelarten**, kein Boss). Gebaut nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute
 nur aus vorhandenen Items.
 
@@ -24,3 +24,14 @@ Glutstern spawnt nur bei einem Ausbruch: jeder etwa zwanzigste Brocken ist einer
 
 1. **Arten:** Krustenfloß, Nadelgänger, Glutstern **und Rollreif** (eine mehr als im Steckbrief). Kein Boss.
 2. **In der Vulkanwarte** ([io-vulkanwarte.md](io-vulkanwarte.md)) sitzt der Glutstern im Spawner.
+
+## Wie gebaut (Teil 13zl)
+
+- **Krustenfloß** (`crust_raft`): 40 Leben, Rüstung 6. Der Reiter steht (im Sitzen hinge er in der Lava). Absteigen: Man steht danach auf dem Floß, es hält still.
+  Kruste auf Höhe des Sees überquert es, an Land kriecht es nur. Es gehört niemandem; satt kommt es zu dem, der es gefüttert hat.
+- **Nadelgänger** (`needle_walker`): 45 Leben, Stich 8, Umkippen 4. Eine Nadel bricht nach 12 Schaden und gibt 15 % davon weiter. Der Kern hängt außer
+  Reichweite; wer springt (auf Io 2 Blöcke hoch) oder schießt, trifft ihn trotzdem. Ohne Ziel erstarrt er nach 5 s wieder.
+- **Glutstern** (`ember_star`): 18 Leben, 4 Schaden beim Anklammern, danach brennt das Opfer. Höchstens 8 im Umkreis von 96 Blöcken um einen Schlot. Wach kühlt er
+  in einer Minute aus, als Brocken in vier; versteinert zerfällt er nach einer weiteren Minute.
+- **Rollreif** (`cinder_hoop`): 28 Leben, 6 Schaden und ein Stoß zur Seite.
+- **Häufigkeit:** Flöße bis 3 im Umkreis von 64 Blöcken; Nadelgänger höchstens einer in 96, Rollreifen zwei in 80, beide am Tag fünfmal seltener.

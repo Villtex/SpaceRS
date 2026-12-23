@@ -283,3 +283,17 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - `summon` lädt `PersistenceRequired:0` über den Konstruktor: Bosse mit `requiresCustomPersistence()` → `true` halten.
 - Testen: eigener Spawner vermischt sich mit Testwesen → `gamerule spawn_mobs false`. Taucher im vollen Anzug mit
   `spacers:space_suit[spacers:oxygen=100000]`, sonst ertrinkt er. Bilder: `gamerule send_command_feedback false`.
+
+## Io (Teil 13zl): Tarnung als Gelände, Reittier auf Lava, Trefferzonen am Dreibein
+
+- Muster `mob/IoMob`. **Reiten ohne Sattel und ohne `AbstractHorse`:** `getControllingPassenger`, `getRiddenInput`, `tickRidden` (läuft beim Client des Reiters).
+  Solange ein Spieler lenkt, läuft `customServerAiStep` **nicht**: Hunger und Zustände in `tick()`. GameTests zeigen das nicht (`makeMockPlayer` gilt nicht als Client).
+  Stehender Reiter: `shouldRiderSit()` → `false`, Sitzpunkt um `getVehicleAttachmentPoint().y` anheben; Füttern beim Reiten: `canRiderInteract()` → `true`.
+- **Auf Lava schwimmen:** eigenes `travel` knapp über der Blockkante statt `canStandOnFluid`; dann zählt das Tier nie als „in Lava“ und gleitet über Kruste gleicher Höhe.
+- **Rückstoß bei kleiner Schwerkraft:** Vanillas 0,4 nach oben ergibt auf Io über 5 Blöcke. `IoMob.strike` = `hurtServer`, danach eigener Stoß mit `EuropaMob.drag`.
+- **Glied trifft einen Punkt:** Bahn als reine Funktion der Zeit (`stroke`), Ziel als `VECTOR3`; Trefferzone und Renderer (`NeedleRenderer`) nutzen dieselbe Methode.
+  `BoneSnapshot.setTranslation` zählt in Modellkoordinaten (wie im Generator), nicht gespiegelt.
+- **Umkippen um eine Kante:** Drehung um eine Achse neben dem Pivot = Drehung + Verschiebung, ausgerechnet in `_fall` (`tools/textures.py`).
+- **Sechseck** aus drei um 60° gedrehten Kästen (`_hexagon`), Deckflächen um 0,06 px versetzt gegen Flackern. **Münze:** drei verschachtelte Bones (Umlauf, Neigung, Gegendrehung).
+  Rollen nach Strecke: `LivelyRenderer.rolling(bone, winkel)`.
+- **Seitenansicht filmen:** Ziel = Zombie `{NoAI:1b,…max_health 1000}`, `damage <mob> 1 minecraft:mob_attack by <zombie>`, Kamera im Zuschauermodus. Blick des Reiters: `/rotate Dev <yaw> <pitch>`.

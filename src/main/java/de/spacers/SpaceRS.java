@@ -85,6 +85,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.VenusMob::tickBrood);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.JupiterMob::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.EuropaMob::tick);
+        NeoForge.EVENT_BUS.addListener(de.spacers.mob.IoMob::tick);
         NeoForge.EVENT_BUS.addListener(Mars::pourWater);
         NeoForge.EVENT_BUS.addListener(de.spacers.world.Europa::thinIce);
         NeoForge.EVENT_BUS.addListener((LevelEvent.Load e) -> {

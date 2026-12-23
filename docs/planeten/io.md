@@ -60,7 +60,8 @@ Gewählt: **Erdwärme-Generator** (1A), **drei Arten** ohne Boss (2A; 23.12.2026
 ## Teile
 
 - **13zj** Gelände, Dimension, Ausbrüche (**erledigt 23.12.2026**). **13zk** Vulkanwarte (und Generator, **erledigt 23.12.2026**),
-  Entwurf [io-vulkanwarte.md](io-vulkanwarte.md). **13zl** Kreaturen, Entwurf [io-kreaturen.md](io-kreaturen.md).
+  Entwurf [io-vulkanwarte.md](io-vulkanwarte.md). **13zl** Kreaturen (**erledigt 23.12.2026**),
+  Entwurf [io-kreaturen.md](io-kreaturen.md).
 
 Quellen: [Io Facts (NASA)](https://science.nasa.gov/jupiter/jupiter-moons/io/facts),
 [Io (Planetary Society)](https://www.planetary.org/worlds/io),

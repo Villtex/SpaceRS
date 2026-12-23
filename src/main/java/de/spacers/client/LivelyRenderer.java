@@ -21,6 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
@@ -33,11 +34,13 @@ import java.util.function.Function;
 public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEntityRenderer<T, EntityRenderState> {
     private static final DataTicket<Float> SWING = DataTickets.create("spacers_swing", Float.class);
     private static final DataTicket<Float> HURT = DataTickets.create("spacers_hurt", Float.class);
+    private static final DataTicket<Float> ROLL = DataTickets.create("spacers_roll", Float.class);
     private static final DataTicket<String> VARIANT = DataTickets.create("spacers_variant", String.class);
     private final String head, root;
     private final boolean translucent;
     private final Function<T, String> variant;
-    private String pitched;
+    private String pitched, rolled;
+    private BiFunction<T, Float, Float> roll;
 
     /** head: bone that follows the look (null: none); root: bone that lunges and flinches. */
     public LivelyRenderer(EntityRendererProvider.Context ctx, EntityType<? extends T> type, String head, String root, boolean translucent) {
@@ -68,6 +71,13 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
         return this;
     }
 
+    /** A bone that turns about its axle by the angle the mob gives (entity, partial tick; radians, forwards). */
+    public LivelyRenderer<T> rolling(String bone, BiFunction<T, Float, Float> angle) {
+        this.rolled = bone;
+        this.roll = angle;
+        return this;
+    }
+
     @Override
     public RenderType getRenderType(EntityRenderState state, Identifier texture) {
         return translucent ? RenderTypes.entityTranslucent(texture) : super.getRenderType(state, texture);
@@ -79,6 +89,7 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
         ((GeoRenderState) state).addGeckolibData(SWING, entity.getSwingAnimation(partialTick));
         ((GeoRenderState) state).addGeckolibData(HURT, Math.max(0, entity.hurtTime - partialTick) / 10f);
         ((GeoRenderState) state).addGeckolibData(VARIANT, variant.apply(entity));
+        if (roll != null) ((GeoRenderState) state).addGeckolibData(ROLL, roll.apply(entity, partialTick));
     }
 
     @Override
@@ -94,6 +105,7 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
                     .setRotX(b.getRotX() - (Mth.clamp(living.xRot, -40, 40) + 20 * lunge) * Mth.DEG_TO_RAD)); // GeckoLib: +x tips the nose up
         }
         if (pitched != null && state instanceof LivingEntityRenderState living) bones.ifPresent(pitched, b -> b.setRotX(b.getRotX() - living.xRot * Mth.DEG_TO_RAD));
+        if (rolled != null) bones.ifPresent(rolled, b -> b.setRotX(b.getRotX() - ((GeoRenderState) state).getOrDefaultGeckolibData(ROLL, 0f)));
         bones.ifPresent(root, b -> b.setTranslateZ(b.getTranslateZ() - 1.5f * lunge)
                 .setRotX(b.getRotX() + 12 * hurt * Mth.DEG_TO_RAD)
                 .setScale(b.getScaleX() * (1 + 0.08f * hurt), b.getScaleY() * (1 - 0.15f * hurt), b.getScaleZ() * (1 + 0.08f * hurt)));

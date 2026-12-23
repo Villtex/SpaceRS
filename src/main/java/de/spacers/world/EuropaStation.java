@@ -20,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -141,13 +142,7 @@ public final class EuropaStation extends Structure {
                             default -> null;
                         };
                         if (loot != null) RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(Mth.getSeed(at)), at.immutable(), loot(loot));
-                        if (k == Kind.SPAWNER && level.getBlockEntity(at) instanceof SpawnerBlockEntity spawner) {
-                            CompoundTag few = new CompoundTag(); // one at a time, two at most: the module is small
-                            few.putInt("SpawnCount", 1);
-                            few.putInt("MaxNearbyEntities", 2);
-                            spawner.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), few));
-                            spawner.setEntityId(Content.ECHO_HUNTER.get(), random);
-                        }
+                        if (k == Kind.SPAWNER) fill(level, at, Content.ECHO_HUNTER.get(), random);
                         if (k == Kind.LEG) extend(level, box, at.immutable(), Direction.DOWN, LEGS, state);
                         if (k == Kind.STRUT) extend(level, box, at.immutable(), Direction.UP, STRUTS, state);
                     }
@@ -167,6 +162,16 @@ public final class EuropaStation extends Structure {
                 if (!box.isInside(p) || !level.getBlockState(p).canBeReplaced()) return;
                 level.setBlock(p, fill, Block.UPDATE_CLIENTS);
             }
+        }
+
+        /** A spawner for a small room: one at a time, two at most. */
+        static void fill(WorldGenLevel level, BlockPos at, EntityType<?> type, RandomSource random) {
+            if (!(level.getBlockEntity(at) instanceof SpawnerBlockEntity spawner)) return;
+            CompoundTag few = new CompoundTag();
+            few.putInt("SpawnCount", 1);
+            few.putInt("MaxNearbyEntities", 2);
+            spawner.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), few));
+            spawner.setEntityId(type, random);
         }
 
         private BlockState state(Kind k, int x, int y, int z) {

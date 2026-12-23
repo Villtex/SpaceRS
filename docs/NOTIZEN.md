@@ -395,7 +395,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Schaden: Am Rand von Pele (50 Blöcke vom Schlot) starb in einem ganzen Ausbruch einer von drei Testmobs, einer verlor 6 Leben, einer keins.
 - Io gerät wie die anderen Monde in den Jupiterschatten (dann mittags dunkel).
 - Lava-Adern sind ein Erz-Feature (`io_lava_veins`), ≈ 3 % des Gesteins; sie liegen nie an der Luft und fließen erst, wenn man sie anbohrt.
-- Brocken, die beim Verlassen der Gegend mitten im Flug gespeichert werden, fallen beim Wiederkommen zu Ende und bleiben als Magmablock liegen (selten).
+- Brocken, die beim Verlassen der Gegend mitten im Flug gespeichert werden, fallen beim Wiederkommen zu Ende und verschwinden ohne Knall.
 - Wolken aus großen, durchscheinenden Partikeln vor schwarzem Himmel: die Asche-Pipeline der Venus schreibt Tiefe und mischt Nebel, das gab schwarze Löcher.
 
 ## Vulkanwarte und Erdwärme-Generator (Teil 13zk)
@@ -404,3 +404,12 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Der Ausleger braucht für einen Tauchgang ≈ 35 s hinab, 10 s in der Lava, 35 s hinauf und wartet dann 90 s. Er läuft nur, solange das Pult geladen ist.
 - Der Generator der Warte füllt zuerst den Sauerstofferzeuger (100.000 FE); das Pult bekommt in dieser Zeit gerade genug für Licht und Kran.
 - **Alte Welten:** Die Warte entsteht nur in neuen Chunks. Auf Io, Venus, Europa und Kallisto liegen Ausbrüche, Schlotfeld-Spawns, Sonar-Ziele und Reif seit der Salz-Korrektur richtig; in schon erzeugten Chunks bleibt der Reif auf Kallisto, wie er war.
+
+## Io-Kreaturen (Teil 13zl)
+
+- Gemessen: Krustenfloß 0,32 Blöcke je Tick; Nadelgänger mit Tempo 0,2 → 1,5 m/s, mit 0,25 → 2,7 m/s (gebaut: 0,23, nicht nachgemessen), die Schrittanimation passt zu 2,25 m/s.
+- Lebensraum (drei Weltseeds, Gebiet um Loki): Ebene 94 %, offene Lava 0,6 %, Lavazungen 0,7 %. Eine große Zunge liegt in jeder Welt bei x 3.100, z −540 (Loki).
+- Ein Ausbruch an Pele brachte je Lauf 5 bis 8 Glutsterne an Land, der Rest fällt in den See. Sechs Minuten später lag außerhalb des Kraters kein Brocken mehr.
+- Liegende Brocken stehen nur im Speicher: Wird der Server in diesen Minuten beendet, bleiben sie als Magmablöcke liegen (`IoVolcanoes.LUMPS`).
+- **Alte Welten:** Der Spawner der Vulkanwarte ist leer, wenn die Warte vor 13zl erzeugt wurde. Auf der Venus sammeln sich seit der Korrektur wieder Magmablöcke um aktive Vulkane (jeder vierte Brocken, wie im Entwurf).
+- In der Ich-Ansicht verdeckt ein angeklammerter Glutstern die untere Bildhälfte; nach unten schauen und zuschlagen löst ihn.

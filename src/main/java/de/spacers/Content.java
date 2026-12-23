@@ -56,6 +56,7 @@ import de.spacers.mob.Ember;
 import de.spacers.mob.MercuryMob;
 import de.spacers.mob.CallistoMob;
 import de.spacers.mob.EuropaMob;
+import de.spacers.mob.IoMob;
 import de.spacers.mob.JupiterMob;
 import de.spacers.mob.VenusMob;
 import de.spacers.mob.DungeonMob;
@@ -764,13 +765,13 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Jelly>> CLOUD_JELLY = ENTITIES.register("cloud_jelly",
             id -> EntityType.Builder.of(VenusMob.Jelly::new, MobCategory.CREATURE).sized(1.4f, 1.6f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
-    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Ray>> GLOW_RAY = venusMob("glow_ray", VenusMob.Ray::new, 1.6f, 0.5f);
-    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Slinger>> LAVA_SLINGER = venusMob("lava_slinger", VenusMob.Slinger::new, 1.2f, 0.9f);
-    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Lurker>> CREVICE_LURKER = venusMob("crevice_lurker", VenusMob.Lurker::new, 1.0f, 0.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Ray>> GLOW_RAY = fireproof("glow_ray", VenusMob.Ray::new, 1.6f, 0.5f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Slinger>> LAVA_SLINGER = fireproof("lava_slinger", VenusMob.Slinger::new, 1.2f, 0.9f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Lurker>> CREVICE_LURKER = fireproof("crevice_lurker", VenusMob.Lurker::new, 1.0f, 0.7f);
     // Venus life, second part (Teil 13p)
-    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Runner>> ACID_RUNNER = venusMob("acid_runner", VenusMob.Runner::new, 0.9f, 1.2f);
-    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Brood>> RIFT_BROOD = venusMob("rift_brood", VenusMob.Brood::new, 0.5f, 0.35f);
-    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.FrostEater>> FROST_EATER = venusMob("frost_eater", VenusMob.FrostEater::new, 0.8f, 0.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Runner>> ACID_RUNNER = fireproof("acid_runner", VenusMob.Runner::new, 0.9f, 1.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.Brood>> RIFT_BROOD = fireproof("rift_brood", VenusMob.Brood::new, 0.5f, 0.35f);
+    public static final DeferredHolder<EntityType<?>, EntityType<VenusMob.FrostEater>> FROST_EATER = fireproof("frost_eater", VenusMob.FrostEater::new, 0.8f, 0.6f);
     // Jupiter life (Teil 13z1)
     public static final DeferredHolder<EntityType<?>, EntityType<JupiterMob.Floater>> FLOATER = ENTITIES.register("floater",
             id -> EntityType.Builder.of(JupiterMob.Floater::new, MobCategory.CREATURE).sized(10f, 5f).clientTrackingRange(16)
@@ -817,6 +818,13 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.VentKraken>> VENT_KRAKEN = ENTITIES.register("vent_kraken",
             id -> EntityType.Builder.of(de.spacers.mob.VentKraken::new, MobCategory.MONSTER).sized(6.5f, 11f).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Io (Teil 13zl): nothing there burns
+    public static final DeferredHolder<EntityType<?>, EntityType<IoMob.CrustRaft>> CRUST_RAFT = ENTITIES.register("crust_raft",
+            id -> EntityType.Builder.of(IoMob.CrustRaft::new, MobCategory.CREATURE).sized(2.6f, 0.36f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<IoMob.NeedleWalker>> NEEDLE_WALKER = fireproof("needle_walker", IoMob.NeedleWalker::new, 1.5f, 5.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<IoMob.EmberStar>> EMBER_STAR = fireproof("ember_star", IoMob.EmberStar::new, 0.82f, 0.82f);
+    public static final DeferredHolder<EntityType<?>, EntityType<IoMob.CinderHoop>> CINDER_HOOP = fireproof("cinder_hoop", IoMob.CinderHoop::new, 0.9f, 2.0f);
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -847,7 +855,7 @@ public final class Content {
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     }
 
-    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> venusMob(String name, EntityType.EntityFactory<T> factory, float w, float h) {
+    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> fireproof(String name, EntityType.EntityFactory<T> factory, float w, float h) {
         return ENTITIES.register(name, id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(w, h).fireImmune().clientTrackingRange(8)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     }
@@ -895,6 +903,10 @@ public final class Content {
         egg("echo_hunter", ECHO_HUNTER);
         egg("rift_eel", RIFT_EEL);
         egg("plume_colony", PLUME_COLONY);
+        egg("crust_raft", CRUST_RAFT);
+        egg("needle_walker", NEEDLE_WALKER);
+        egg("ember_star", EMBER_STAR);
+        egg("cinder_hoop", CINDER_HOOP);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -1056,6 +1068,10 @@ public final class Content {
             e.put(ECHO_HUNTER.get(), EuropaMob.EchoHunter.attributes().build());
             e.put(RIFT_EEL.get(), EuropaMob.RiftEel.attributes().build());
             e.put(PLUME_COLONY.get(), EuropaMob.PlumeColony.attributes().build());
+            e.put(CRUST_RAFT.get(), IoMob.CrustRaft.attributes().build());
+            e.put(NEEDLE_WALKER.get(), IoMob.NeedleWalker.attributes().build());
+            e.put(EMBER_STAR.get(), IoMob.EmberStar.attributes().build());
+            e.put(CINDER_HOOP.get(), IoMob.CinderHoop.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

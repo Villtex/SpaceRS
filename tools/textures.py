@@ -9,7 +9,7 @@ import math
 import random
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 OUT = Path("src/main/resources/assets/spacers/textures")
 S = 32  # texture size; all coordinates below are in this grid
@@ -3524,6 +3524,388 @@ def _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return True
 
 
+# Life of Io (Teil 13zl, docs/planeten/io-kreaturen.md): each looks like a piece of the land first - a plate of crust on the lava
+# lake, three needles of rock on the plain, a lump thrown out by a vent, a tyre of cooled lava. "needle_walker_dim" is the walker
+# standing still, "ember_star_dim" the star gone cold.
+IO_MOBS = ("crust_raft", "needle_walker", "ember_star", "cinder_hoop")
+_INR = ("4d443e", "83766a", "231d1a")
+_IB, _IBR, _ISU, _IFL = ("332e2b", "57504a", "191615"), ("3d3532", "6a5e56", "1e1917"), ("d9c24a", "f6ec9c", "9c8428"), ("a8361a", "e8703a", "5a160c")
+_IML = (MAGMA, MAGMA_HI, MAGMA_LO)
+
+
+def _hexagon(z, y, h, a, cols, detail, lift=0.0):
+    """A hexagon of rock round (0, z), flat sides towards -z and +z, a pixels from its middle to a side: three boxes across each other
+    (their tops a hair apart, so they do not flicker)."""
+    side = 2 * a / math.sqrt(3)
+    return [([-side / 2, y, z - a], [side, h + lift + 0.06 * n, 2 * a], cols, detail, [0, 60 * n, 0]) for n in range(3)]
+
+
+# Crust raft: a living mosaic. Seven six-sided plates of basalt, joined by glowing seams; no head, no legs: it moves as a wave through the
+# whole body. In the rim of each outer plate an eye slit opens under a lid of stone.
+_RAFT_TOP = (5.4, 4.6, 5.8, 4.2, 5.2, 6.2, 4.8)  # height of each plate (the middle one first)
+_RAFT_AT = 16.2  # from the middle to the middle of an outer plate
+MOBS["crust_raft"] = {
+    "body": ([0, 0, 0], None, []),
+    "mid": ([0, 2, 0], "body", [*_hexagon(0, -2, 4.6, 8.6, _IML, "melt"), *_hexagon(0, -1, 6.4, 7.2, _IB, "crust"), *_hexagon(0, 5, 0.7, 4.6, _IBR, "crust")]),
+    **{f"h{i}": ([0, 2, 0], "body", [], [0, 60 * i, 0]) for i in range(6)},
+    **{f"p{i}": ([0, 2, -_RAFT_AT], f"h{i}", [
+        *_hexagon(-_RAFT_AT, -2, 4.4, 8.4, _IML, "melt"), *_hexagon(-_RAFT_AT, -1.5, _RAFT_TOP[i + 1] + 1.5, 7.2, _IB, "crust"),
+        *(_hexagon(-_RAFT_AT + 1, _RAFT_TOP[i + 1] - 0.2, 1.1, 4.4, _IBR, "crust") if i % 2 else []),
+        ([-3.4, 2.3, -_RAFT_AT - 9], [6.8, 2.2, 2.4], ("ffd95a", "fff8d8", "8a3a08"), "slit_eye")]) for i in range(6)},
+    **{f"lid{i}": ([0, 4.9, -_RAFT_AT - 6.6], f"p{i}", [([-4, 2.1, -_RAFT_AT - 9.4], [8, 2.9, 3], _IBR, "crust")]) for i in range(6)},
+    # sulphur grown on two of the plates, a chimney no bigger than a finger on a third
+    "salt0": ([0, 5, -_RAFT_AT], "p0", [([-3, 4.4, -_RAFT_AT - 2], [2.4, 3.2, 2.4], _ISU, "sulphur", [10, 30, 14]), ([0.4, 4.2, -_RAFT_AT + 0.4], [1.8, 2.4, 1.8], _ISU, "sulphur", [-12, 10, -10]),
+                                        ([-1.6, 4.2, -_RAFT_AT + 2.6], [1.4, 1.6, 1.4], _ISU, "sulphur", [0, 45, 8])]),
+    "salt3": ([0, 5, -_RAFT_AT], "p3", [([1, 5, -_RAFT_AT - 1], [2.6, 2.6, 2.6], _ISU, "sulphur", [8, 20, -12]), ([-2.4, 5, -_RAFT_AT + 1.6], [1.6, 1.8, 1.6], _ISU, "sulphur", [-6, 40, 10])]),
+    "vent4": ([0, 6, -_RAFT_AT], "p4", [([-1.5, 5, -_RAFT_AT - 0.5], [3, 2.6, 3], _IBR, "crust", [0, 20, 0]), ([-0.9, 7.5, -_RAFT_AT + 0.1], [1.8, 0.3, 1.8], _IML, "melt", [0, 20, 0])]),
+}
+
+# Needle walker: a tripod. Three needles of rock, five blocks and a half high, each a spear with its point down; between their tops a small
+# glowing core hangs like a pendulum on three sinews. Still, it has sunk its points into the ground and is a group of rocks.
+_NR, _NKNOT, _NCORE = 22, 91, 81  # from the middle to a needle; where the sinews meet; the core (pixels up)
+_NEEDLE = ((0, 7, 2.6, 0, 0, 0), (5, 9, 5.4, 30, 0.2, 0), (12, 15, 8.6, 10, 0, 0.4), (25, 18, 10, 50, -0.4, 0), (41, 17, 8.4, 20, 0.5, -0.4), (56, 15, 6.8, 65, -0.3, 0.4),
+           (69, 13, 5, 35, 0.4, 0), (80, 11, 3.4, 5, 0, -0.3), (89, 8, 1.8, 40, 0.3, 0))  # y, height, width, turn about y, offset x and z
+_NLEG = [(round(_NR * math.sin(2 * math.pi * i / 3), 3), round(-_NR * math.cos(2 * math.pi * i / 3), 3)) for i in range(3)]  # in front, left behind, right behind
+_NLEAN = ([-4.5, 0, 1.5], [3.5, 0, -4], [1.5, 0, 5.5])  # how each needle leans (degrees), mostly inwards
+
+
+def _needle(x, z, n):
+    out = [([x - w / 2 + dx, y, z - w / 2 + dz], [w, h, w], _INR, "needle", [0, turn + 40 * n, 0]) for y, h, w, turn, dx, dz in _NEEDLE]
+    # shards that stick off it, crusted with sulphur, others on each needle: x, y, z of the middle, height, width, tilt about x and z
+    for dx, y, dz, h, w, tx, tz in (((4.5, 26, 1, 17, 5, 0, -12), (-4.5, 42, -1, 14, 4.6, 6, 14), (2.5, 63, -2.5, 12, 3.4, -10, -9)),
+                                    ((-4.6, 31, 1, 18, 5, 0, 12), (3.8, 50, 2, 14, 4.4, 8, -13), (-2.2, 68, -2, 11, 3.2, -8, 9)),
+                                    ((1, 21, 4.6, 14, 5.2, -13, 0), (4, 37, -3.4, 16, 4.8, 12, -9), (-3.6, 58, 1, 13, 3.8, 0, 13)))[n]:
+        out.append(([x + dx - w / 2, y - h / 2, z + dz - w / 2], [w, h, w], _INR, "shard", [tx, 25 * n, tz]))
+    return out
+
+
+def _sinew(i):
+    """From the knot (0, _NKNOT, 0) to its needle, just below the needle's top: drawn to -z and turned there by its bone."""
+    r = math.radians
+    x, z = _NLEG[i][0] + _NKNOT * math.sin(r(_NLEAN[i][2])), _NLEG[i][1] - _NKNOT * math.sin(r(_NLEAN[i][0]))
+    n = math.hypot(x, z)
+    return ([0, _NKNOT, 0], "body", [([-0.7, _NKNOT - 0.7, -n], [1.4, 1.4, n], _IFL, "sinew"), ([-1.6, _NKNOT - 2.4, -n - 1.6], [3.2, 4.8, 3.2], _IFL, "sinew")],
+            [0, math.degrees(math.atan2(-x, -z)), 0])
+
+
+MOBS["needle_walker"] = {
+    "body": ([0, 0, 0], None, []),
+    **{f"leg{i}": ([x, 0, z], "body", _needle(x, z, i), _NLEAN[i]) for i, (x, z) in enumerate(_NLEG)},
+    **{f"sinew{i}": _sinew(i) for i in range(3)},
+    "core": ([0, _NKNOT, 0], "body", [
+        ([-0.8, _NCORE + 3, -0.8], [1.6, 8, 1.6], _IFL, "sinew"),
+        ([-4, _NCORE - 4, -4], [8, 8, 8], _IML, "heart"), ([-2.2, _NCORE - 5.4, -2.2], [4.4, 1.6, 4.4], _IML, "heart"),
+        # a shell of rock burst open round it: a chip before each side, a cap above, two splinters below
+        *[(o, d, _INR, "shell") for o, d in (([-2.6, _NCORE - 0.6, -4.7], [4, 3.6, 0.8]), ([-1, _NCORE - 3, 3.9], [3.6, 4.4, 0.8]), ([-4.7, _NCORE - 3, -1], [0.8, 4, 3.8]), ([3.9, _NCORE - 1, -2.8], [0.8, 4, 3.6]))],
+        ([-3, _NCORE + 3.4, -3], [6, 1.4, 6], _INR, "shell", [0, 45, 0]),
+        *[([sx * 3.4 - 0.7, _NCORE - 6.2, -sx * 3.4 - 0.7], [1.4, 4, 1.4], _INR, "shell", [sx * 12, 0, sx * 12]) for sx in (1, -1)]]),
+}
+
+# Ember star: a lump of magma whose four sides are arms. Closed, each arm covers one side and its three-cornered tip a quarter of the top; open they
+# lie flat, a star with the mouth in its middle. Standing on edge it turns cartwheels.
+MOBS["ember_star"] = {
+    "body": ([0, 6.5, 0], None, []),
+    "hub": ([0, 6.5, 0], "body", [([-4.6, 0.4, -4.6], [9.2, 9, 9.2], _IFL, "ember_flesh"), ([-3.6, 9.2, -3.6], [7.2, 0.7, 7.2], _IFL, "ember_maw"),
+                                  *[([sx * 3.9 - 0.7, 8.8, sz * 3.9 - 0.7], [1.4, 2.4, 1.4], ("f0dcb0", "fff6dc", "a8885a"), None, [0, 45, 0]) for sx in (1, -1) for sz in (1, -1)]]),
+    **{f"a{i}": ([0, 0, 0], "hub", [], [0, 90 * i, 0]) for i in range(4)},
+    **{f"tooth{i}": ([0, 9.4, -3.8], f"a{i}", [([-0.8, 9.2, -4.4], [1.6, 2.8, 1.2], ("f0dcb0", "fff6dc", "a8885a"), None)]) for i in range(4)},
+    **{f"arm{i}": ([0, 0.6, -5.4], f"a{i}", [
+        ([-6.3, 0, -6.5], [12.6, 4, 1.8], _IBR, "ember_shell"), ([-6.4, 4, -6.5], [12.8, 7, 1.8], _IBR, "ember_shell"),
+        ([-4.6, 0.8, -4.9], [9.2, 9.8, 0.9], _IFL, "ember_hooks")]) for i in range(4)},
+    **{f"tip{i}": ([0, 11.4, -5.6], f"arm{i}", [
+        ([-6.3, 11, -6.5], [12.6, 1.9, 2.8], _IBR, "ember_shell"), ([-4.2, 11.1, -3.8], [8.4, 1.8, 2], _IBR, "ember_shell"), ([-2.2, 11.2, -1.9], [4.4, 1.7, 1.9], _IBR, "ember_shell"),
+        ([-2.4, 10.5, -5.2], [4.8, 0.7, 4], _IFL, "ember_hooks")]) for i in range(4)},
+}
+
+# Cinder hoop: a tyre of twelve links of cooled lava, embers on its inner side, no front and no back. Every other link carries a cleat.
+_HR, _HL = 16, 12
+MOBS["cinder_hoop"] = {
+    "body": ([0, _HR, 0], None, []),
+    "tilt": ([0, _HR, 0], "body", []),
+    "wheel": ([0, _HR, 0], "tilt", []),
+    **{f"s{i}": ([0, _HR, 0], "wheel", [], [30 * i, 0, 0]) for i in range(_HL)},
+    **{f"l{i}": ([0, _HR + 12, 0], f"s{i}", [
+        ([-4.5, _HR + 10.6, -3.7], [9, 3.6, 7.4], _IB, "hoop_link"), ([-3, _HR + 9.7, -3.2], [6, 1, 6.4], _IML, "melt"),
+        ([-5.4, _HR + 11.3, -2.7], [1.4, 3, 5.4], _IBR, "hoop_side"), ([4, _HR + 11.3, -2.7], [1.4, 3, 5.4], _IBR, "hoop_side"),
+        *([([-2.6, _HR + 13.8, -2.2], [5.2, 2, 4.4], _IBR, "crust")] if i % 2 else [([-3.8, _HR + 13.9, -3], [7.6, 1, 6], _IBR, "crust")])]) for i in range(_HL)},
+}
+
+
+def _fall(k, a, bounce=0.0):
+    """The needle walker tipped over by a degrees towards its lost needle k, about the line between the points of the other two: rotation and
+    position of its body, and how far its core has to be lifted out of the ground (all as keyframes)."""
+    dx, dz = -_NLEG[k][0] / _NR, _NLEG[k][1] / _NR  # x mirrored, as GeckoLib draws it
+    m = _axis_rot((dz, 0, -dx), a)
+    px, pz = -dx * _NR / 2, -dz * _NR / 2
+    move = [px - (m[0][0] * px + m[0][2] * pz), -(m[1][0] * px + m[1][2] * pz), pz - (m[2][0] * px + m[2][2] * pz)]
+    keys = [-math.degrees(math.atan2(m[2][1], m[2][2])), math.degrees(math.asin(max(-1, min(1, m[2][0])))), math.degrees(math.atan2(m[1][0], m[0][0]))]
+    up = (_NR / 2 + 5) * math.sin(math.radians(a)) + bounce
+    return keys, [-move[0], move[1], move[2]], [dx * up, 0, -dz * up]
+
+
+def _fallen(k, length, angle, n, lost):
+    """Falling and lying (angle(t) degrees), needle k gone while lost(t) is 1."""
+    swing = lambda t: 1 - lost(t)
+    return (length, {
+        "body": {"rotation": _curve(length, lambda t: _fall(k, angle(t))[0], n), "position": _curve(length, lambda t: _fall(k, angle(t))[1], n)},
+        "core": {"position": _curve(length, lambda t: _fall(k, angle(t))[2], n), "rotation": _curve(length, lambda t: [0, 14 * _s(t, 0.7) * min(1, angle(t) / 80), 0], n)},
+        f"leg{k}": {"scale": _curve(length, lambda t: [max(0.001, swing(t))] * 3, n)},
+        **{f"sinew{i}": {"scale": _curve(length, lambda t: [max(0.001, 1 - min(1, angle(t) / 30))] * 3, n)} for i in range(3)}})
+
+
+_smooth = lambda v: v * v * (3 - 2 * v)
+_ramp = lambda t, a, b: max(0.0, min(1.0, (t - a) / (b - a)))
+
+
+def _raft(length, rise, tip, lids):
+    """The wave that runs through the raft from front to back: plates rise by rise pixels and tip by tip degrees; lids: how far lid i is open."""
+    ph = lambda i: -0.22 * math.cos(math.radians(60 * i))  # an outer plate further ahead goes first
+    return {"mid": {"position": lambda t: [0, 0.35 * rise * _s(t, length), 0], "rotation": lambda t: [0.5 * tip * _s(t, length, 0.25), 0, 0]},
+            **{f"p{i}": {"position": lambda t, i=i: [0, rise * _s(t, length, ph(i)), 0],
+                         "rotation": lambda t, i=i: [tip * math.cos(math.radians(60 * i)) * _s(t, length, ph(i) + 0.25), 0, tip * math.sin(math.radians(60 * i)) * _s(t, length, ph(i) + 0.25)]} for i in range(6)},
+            **{f"lid{i}": {"rotation": lambda t, i=i: [-105 * lids(i, t), 0, 0]} for i in range(6)}}
+
+
+MOB_ANIMS["crust_raft"] = {
+    # adrift: a slow swell from edge to edge; one eye after the other opens round the rim, looks, and shuts
+    "misc.idle": _anim(9.0, _raft(4.5, 0.9, 2.5, lambda i, t: _bump(t, 1 + 1.3 * i, 0.9)), n=54),
+    # on its way: the wave runs fast and high, the eyes in front stay open
+    "move.walk": _anim(1.6, _raft(1.6, 1.8, 7, lambda i, t: 0.85 if i in (0, 1, 5) else 0), n=16),
+    # going under: every plate sags outwards, all eyes wide open and trembling
+    "sink": _anim(0.8, {**_raft(0.8, 0.5, 2, lambda i, t: 1 + 0.08 * _s(t, 0.4, i / 6)), "body": {"rotation": lambda t: [2 * _s(t, 0.8), 0, 2 * _s(t, 0.8, 0.25)]}}, n=12),
+}
+
+
+def _gait(i, t, length, stride, lift):
+    """One needle's step: planted for two thirds of the round and drawn back under the body, then lifted and swung ahead."""
+    u = (t / length + i / 3) % 1
+    if u < 2 / 3:
+        return [0, 0, stride * (u * 1.5 - 0.5)]
+    v = (u - 2 / 3) * 3
+    return [0, lift * math.sin(math.pi * v), stride * (0.5 - _smooth(v))]
+
+
+MOB_ANIMS["needle_walker"] = {
+    # a group of rocks: sunk in to the thick of the needles, quite still; only the core draws a breath now and then
+    "still": _anim(8.0, {**{f"leg{i}": {"position": lambda t, i=i: [0, (-13, -11, -15)[i], 0]} for i in range(3)}, "core": {"position": lambda t: [0, -13, 0], "scale": lambda t: [1 + 0.05 * _bump(t, 5, 0.6)] * 3},
+                         **{f"sinew{i}": {"position": lambda t, i=i: [0, -13, 0]} for i in range(3)}}, n=24),
+    # awake and waiting: the needles shift their weight in turn, the core swings
+    "misc.idle": _anim(4.0, {
+        "body": {"rotation": lambda t: [0.8 * _s(t, 4), 0, 0.8 * _s(t, 4, 0.25)]},
+        **{f"leg{i}": {"position": lambda t, i=i: [0, 1.6 * _bump(t, 0.7 + 1.3 * i, 0.35), 0]} for i in range(3)},
+        "core": {"rotation": lambda t: [16 * _s(t, 2), 0, 16 * _s(t, 2, 0.25)]}}, n=40),
+    # walking: one needle after the other lifts out and swings ahead, two always stand; the core swings after
+    "move.walk": _anim(1.0, {**{f"leg{i}": {"position": lambda t, i=i: _gait(i, t, 1.0, 24, 9), "rotation": lambda t, i=i: [0.35 * _gait(i, t, 1.0, 24, 9)[2], 0, 0]} for i in range(3)},
+                             "body": {"rotation": lambda t: [2 * _s(t, 0.5), 0, 2.4 * _s(t, 1)]}, "core": {"rotation": lambda t: [22 * _s(t, 0.5), 0, 14 * _s(t, 1, 0.2)]}}, n=30),
+    **{f"fall_{k}": _fallen(k, 0.7, lambda t: 90 * min(1, (t / 0.5) ** 2) - (6 * _bump(t, 0.58, 0.08)), 14, lambda t: _ramp(t, 0, 0.05)) for k in range(3)},
+    # gets up again: swings upright, and a new needle grows down out of the old stump
+    **{f"rise_{k}": _fallen(k, 1.5, lambda t: 90 * (1 - _smooth(_ramp(t, 0.1, 1.1))), 24, lambda t: 1 - _smooth(_ramp(t, 0.8, 1.5))) for k in range(3)},
+}
+
+
+def _star(arm, tip, tooth=0.0):
+    """The star's pose: arms let down by arm degrees (0 closed, 90 flat), tips by tip more."""
+    return {**{f"arm{i}": {"rotation": lambda t, i=i: [arm(t, i), 0, 0]} for i in range(4)}, **{f"tip{i}": {"rotation": lambda t, i=i: [tip(t, i), 0, 0]} for i in range(4)},
+            **{f"tooth{i}": {"rotation": lambda t, i=i: [tooth * (0.5 + 0.5 * _s(t, 0.5)) - 12, 0, 0]} for i in range(4)}}
+
+
+MOB_ANIMS["ember_star"] = {
+    # a lump among lumps
+    "closed": _anim(4.0, _star(lambda t, i: 0, lambda t, i: 0), n=4),
+    # open and lying in wait: arms ripple one after the other, the mouth works
+    "misc.idle": _anim(2.0, _star(lambda t, i: 74 + 7 * _s(t, 2, i / 4), lambda t, i: 62 + 16 * _s(t, 2, i / 4 - 0.15), 30), n=20),
+    # cartwheels: on edge, the mouth to the side, round and round over the tips of its arms
+    "move.walk": _anim(0.6, {**_star(lambda t, i: 78, lambda t, i: 66, 20), "body": {"rotation": lambda t: [0, 360 * t / 0.6, 90], "position": lambda t: [0, 15 + 1.2 * abs(_s(t, 0.6)), 0]}}, n=12),
+    # hanging on: the mouth to its prey, the arms bent round it, squeezing
+    "cling": _anim(0.8, {**_star(lambda t, i: 52 - 8 * _b(t, 0.8), lambda t, i: 24 - 12 * _b(t, 0.8), 40), "body": {"rotation": lambda t: [-90, 0, 45 + 4 * _s(t, 0.8)]}}, n=12),
+    # gone cold with its arms half drawn up: a dead star of stone
+    "stone": _anim(4.0, _star(lambda t, i: (48, 62, 40, 56)[i], lambda t, i: (20, 48, 34, 12)[i]), n=4),
+}
+
+_coin = lambda t, length: _smooth(_ramp(t, 0.15, length))  # 0 on edge .. 1 flat
+
+
+def _spun(tilt, turn):
+    """The hoop like a coin: leaning by tilt degrees towards a side that has gone round by turn degrees."""
+    r = math.radians
+    return {"body": {"rotation": lambda t: [0, turn(t), 0], "position": lambda t: [0, _HR * math.cos(r(tilt(t))) + 5 * math.sin(r(tilt(t))) - _HR, 0]},
+            "tilt": {"rotation": lambda t: [0, 0, tilt(t)]}, "wheel": {"rotation": lambda t: [0, -turn(t), 0]}}
+
+
+_links = lambda length, out, n=2: {f"l{i}": {"position": lambda t, i=i: [0, out * _s(t, length, n * i / _HL), 0]} for i in range(_HL)}
+MOB_ANIMS["cinder_hoop"] = {
+    # standing on edge: it sways like a coin held up by nobody, a breath runs round its links
+    "misc.idle": _anim(3.0, {**_links(3.0, 0.5), "tilt": {"rotation": lambda t: [0, 0, 5 * _s(t, 3) + 2 * _s(t, 1.5, 0.3)]}, "wheel": {"rotation": lambda t: [7 * _s(t, 3, 0.2), 0, 0]}}, n=24),
+    # rolling (how far it has turned is the renderer's): the links work, it sways a little
+    "move.walk": _anim(0.8, {**_links(0.8, 0.45, 3), "tilt": {"rotation": lambda t: [0, 0, 2.5 * _s(t, 0.8)]}}, n=12),
+    # missed: runs out like a coin on a table, ever flatter and faster
+    "spin": (1.5, {b: {ch: _curve(1.5, f, 45) for ch, f in chans.items()} for b, chans in _spun(lambda t: 90 * _coin(t, 1.5), lambda t: 1080 * _smooth(t / 1.5) * (0.4 + 0.4 * t)).items()}),
+    # flat on its side, helpless: the links heave out of turn, trying to find the ground
+    "flat": _anim(1.0, {**_spun(lambda t: 90, lambda t: 0), **{f"l{i}": {"position": lambda t, i=i: [0, 0.9 * _s(t, 1.0, 5 * i / _HL), 0], "rotation": lambda t, i=i: [0, 0, 9 * _s(t, 1.0, 7 * i / _HL)]} for i in range(_HL)}}, n=16),
+    # rolls itself up on edge again
+    "up": (0.6, {b: {ch: _curve(0.6, f, 12) for ch, f in chans.items()} for b, chans in _spun(lambda t: 90 * (1 - _smooth(t / 0.6)), lambda t: 0).items()}),
+}
+MOB_BOUNDS.update({"crust_raft": (4, 0.5), "needle_walker": (13, 3), "ember_star": (4, 1), "cinder_hoop": (3, 1)})
+
+
+def _paint_io(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Paints one cube of Io's creatures (over the painted ground of mobs()); False if the detail is not one of theirs."""
+    every = [*sides, f["top"], f["bottom"]]
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    size = lambda r: (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
+
+    def crack(r, x, y, n, hot=True, down=0.6):
+        """A crack of n pixels from x, y, its lower lip dark; glowing if hot."""
+        for i in range(n):
+            if not (r[0] <= x <= r[2] and r[1] <= y <= r[3]):
+                return
+            if y < r[3]:
+                t.px(x, y + 1, "120e0d")
+            glow(x, y, MAGMA_HI if i % 5 == 2 else MAGMA if i % 3 else MAGMA_LO) if hot else t.px(x, y, "120e0d")
+            x, y = x + rnd.choice((-1, 0, 1, 1) if rnd.random() < 0.5 else (-1, -1, 0, 1)), y + (rnd.random() < down)
+
+    def spots(r, share, colours):
+        for _ in range(int(size(r) * share)):
+            t.px(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.choice(colours))
+
+    if detail == "melt":  # flowing magma: bright veins between darker skin
+        a, b = rnd.random() * 6, rnd.random() * 6
+        for r in every:
+            for x, y in cells(r):
+                v = math.sin(x * 0.55 + a + 1.7 * math.sin(y * 0.33)) + math.sin(y * 0.6 + b + 1.4 * math.sin(x * 0.27)) + 0.5 * (rnd.random() - 0.5)
+                glow(x, y, "fff2c0" if abs(v) < 0.14 else MAGMA_HI if abs(v) < 0.4 else MAGMA if abs(v) < 1.05 else MAGMA_LO)
+    elif detail == "crust":  # basalt with ropes of old lava, chipped pale edges; its foot still glows
+        for r in [*sides, f["top"]]:
+            for y in range(r[1] + 2, r[3], 4):
+                ph = rnd.random() * 6
+                for x in range(r[0], r[2] + 1):
+                    yy = y + round(1.1 * math.sin(x * 0.45 + ph))
+                    if r[1] < yy < r[3] and rnd.random() < 0.7:
+                        t.px(x, yy, _mix(base, hi, 0.55)).px(x, yy + 1, lo)
+            spots(r, 0.03, (hi, "6d655e", lo))
+        r = f["top"]
+        t.frame(*r, _mix(hi, "a09488", 0.25))
+        if size(r) > 150:
+            for _ in range(2):
+                crack(r, rnd.randint(r[0] + 3, r[2] - 3), rnd.randint(r[1] + 3, r[3] - 6), rnd.randint(5, 10), rnd.random() < 0.45, 0.8)
+            spots(r, 0.02, (_ISU[0], _ISU[2]))
+        for r in sides:
+            for x in range(r[0], r[2] + 1):
+                if rnd.random() < 0.75 and r[3] - r[1] > 4:
+                    glow(x, r[3], MAGMA if rnd.random() < 0.6 else MAGMA_LO)
+    elif detail == "slit_eye":  # amber with upright pupils like a goat's, brightest in the middle
+        for r in every:
+            cy = (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                glow(x, y, "fff8d8" if abs(y - cy) < 0.8 else "ffe27a" if (x + y) % 3 else "ffc23a")
+        r = f["front"]
+        cx = (r[0] + r[2]) // 2
+        for y in range(r[1], r[3] + 1):
+            for x in range(cx - (1 if r[1] < y < r[3] else 0), cx + 2 + (1 if r[1] < y < r[3] else 0)):
+                for xx, yy in ((x, y), (x, f["top"][3] - (y - r[1]))):  # the pupil runs on over the top: seen from above too
+                    t.px(xx, yy, "140a06")
+                    g.rect(xx, yy, xx, yy, None)
+    elif detail == "sulphur":  # crystals: lit edges, clear yellow
+        for r in every:
+            for x, y in cells(r):
+                if (x - r[0] + y - r[1]) % 5 == 0:
+                    t.px(x, y, _mix(hi, "ffffff", 0.4))
+    elif detail in ("needle", "shard"):  # columns of basalt, sulphur lying on every ledge and running down in streaks, embers in the cracks
+        for r in sides:
+            for x in range(r[0] + 1, r[2], 4):
+                for y in range(r[1], r[3] + 1):
+                    if rnd.random() < 0.8:
+                        t.px(min(r[2], x + (y // 9) % 2), y, lo)
+            for x in range(r[0], r[2] + 1):
+                n = rnd.choice((1, 2, 2, 3, 5, 9))
+                for y in range(r[1], min(r[3], r[1] + n) + 1):
+                    t.px(x, y, _mix(_ISU[1], _ISU[0], min(1, (y - r[1]) / 3)) if y < r[1] + n else _ISU[2])
+            spots(r, 0.03, (hi, "6d655e", _ISU[2], "a8602c"))
+            if detail == "needle" and r[3] - r[1] > 12:
+                crack(r, rnd.randint(r[0] + 1, max(r[0] + 1, r[2] - 1)), rnd.randint(r[1] + 4, r[1] + 8), rnd.randint(8, 20), True, 0.92)
+        r = f["top"]
+        for x, y in cells(r):
+            t.px(x, y, rnd.choice((_ISU[0], _ISU[0], _ISU[1], _ISU[2])))
+    elif detail == "shell":  # chipped rock with a pale edge
+        for r in every:
+            t.frame(*r, _mix(hi, "a09488", 0.35))
+            spots(r, 0.12, (lo, hi, _ISU[2]))
+    elif detail == "sinew":  # wet red cords, a lit fibre along them
+        for r in every:
+            for x, y in cells(r):
+                k = (x - r[0] + (y - r[1]) // 3) % 4
+                if k == 0:
+                    glow(x, y, "ff8a4a")
+                elif k == 2:
+                    t.px(x, y, lo)
+    elif detail == "heart":  # white-hot in the middle of each side, dark scales swimming on it
+        for r in every:
+            cx, cy, m = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, max(r[2] - r[0], r[3] - r[1]) / 2 or 1
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy) / m + 0.25 * (rnd.random() - 0.5)
+                glow(x, y, "fffbe8" if d < 0.3 else "fff2c0" if d < 0.5 else MAGMA_HI if d < 0.8 else MAGMA if d < 1.1 else MAGMA_LO)
+            for _ in range(size(r) // 40):
+                x, y = rnd.randint(r[0], r[2] - 1), rnd.randint(r[1], r[3])
+                for xx in (x, x + 1):
+                    t.px(xx, y, "4a1a0c")
+                    g.rect(xx, y, xx, y, None)
+    elif detail == "ember_shell":  # like a magma block: dark plates, a net of glowing joints
+        pts = [(rnd.uniform(-2, 30), rnd.uniform(-2, 30)) for _ in range(26)]
+        for r in [*sides, f["top"], f["bottom"]]:
+            for x, y in cells(r):
+                a, b = sorted(math.hypot(x - r[0] - px, (y - r[1]) * 1.15 - py) for px, py in pts)[:2]
+                if b - a < 0.75:
+                    glow(x, y, MAGMA_HI if rnd.random() < 0.3 else MAGMA)
+                elif b - a < 1.6:
+                    t.px(x, y, _mix("5a2414", base, 0.35))
+                elif rnd.random() < 0.12:
+                    t.px(x, y, _mix(hi, "8a4a34", 0.4))
+    elif detail in ("ember_flesh", "ember_hooks"):  # the inside: raw red, glowing pores; on the arms two rows of small hooks
+        for r in every:
+            for x, y in cells(r):
+                if (x - r[0]) % 4 == 1 and (y - r[1]) % 4 == 1:
+                    glow(x, y, MAGMA_HI)
+                    if x < r[2]:
+                        glow(x + 1, y, MAGMA)
+                elif rnd.random() < 0.3:
+                    glow(x, y, "c2410c")
+        if detail == "ember_hooks":
+            for r in (f["back"], f["bottom"]):
+                for y in range(r[1] + 2, r[3], 4):
+                    for x in (r[0] + 2, r[2] - 2):
+                        t.px(x, y, "fff6dc").px(x, y + 1, "a8885a")
+    elif detail == "ember_maw":  # looking down its throat: rings, white-hot at the bottom
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy)
+                if d > 7:
+                    t.px(x, y, "3a0e08")
+                else:
+                    glow(x, y, "fffbe8" if d < 2 else MAGMA_HI if d < 3.6 else "8a1c0c" if int(d) % 2 else MAGMA)
+    elif detail == "hoop_link":  # worn tread: scratches along the way it rolls, glowing at the joint to the next link
+        for r in (f["top"], f["bottom"], f["left"], f["right"]):
+            for x in range(r[0] + 1, r[2], 3):
+                for y in range(r[1], r[3] + 1):
+                    if rnd.random() < 0.55:
+                        t.px(x, y, lo if x % 2 else hi)
+            spots(r, 0.04, (hi, "6d655e"))
+        for r in (f["front"], f["back"]):
+            for x, y in cells(r):
+                if rnd.random() < 0.85:
+                    glow(x, y, MAGMA_HI if rnd.random() < 0.2 else MAGMA if rnd.random() < 0.7 else MAGMA_LO)
+    elif detail == "hoop_side":  # each link looks out to both sides with one ember eye
+        for r in (f["left"], f["right"]):
+            cx, cy = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2
+            t.rect(max(r[0], cx - 2), max(r[1], cy - 1), min(r[2], cx + 3), min(r[3], cy + 2), "140e0c")
+            for x, c in ((cx - 1, MAGMA), (cx, "fff2c0"), (cx + 1, "fff2c0"), (cx + 2, MAGMA)):
+                glow(x, cy, c)
+                glow(x, cy + 1, _mix(c, MAGMA_LO, 0.4))
+    else:
+        return False
+    return True
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -3603,7 +3985,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -3647,6 +4029,8 @@ def mobs():
                     x, y = x + rnd.choice((-1, 0, 1)), y + 1
 
             if name in EUROPA_MOBS and _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in IO_MOBS and _paint_io(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if detail == "segments":
                 x0, y0, x1, y1 = f["top"]
@@ -4694,26 +5078,32 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
+            if name == "ember_star":  # cooled through: grey stone inside and out
+                td.im.paste(Image.merge("RGBA", [*[ImageEnhance.Brightness(t.im.convert("L")).enhance(v) for v in (0.8, 0.75, 0.72)], t.im.getchannel("A")]))
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly") else "3a1a10", 0.75)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly") else "2e2a28" if name == "ember_star" else "3a1a10", 0.75 if name != "ember_star" else 0.95)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
             td.save(f"{folder}/{name}_dim")
             gd.save(f"{folder}/{name}_dim_glowmask")
-        if name == "colossus":  # 17l: the cracks glow stronger each phase - cooled dark red (1), as painted (2), white-hot and wider (3)
+        if name in ("colossus", "crust_raft"):  # the hungry raft: its seams flare. 17l: the cracks glow stronger each phase - cooled dark red (1), as painted (2), white-hot and wider (3)
             hexc = lambda px: "%02x%02x%02x" % px[:3]
-            for suffix, hot in (("_cool", False), ("_hot", True)):
+            rims = [_mix(c[1], "a09488", 0.25) for c in (_IB, _IBR)]
+            for suffix, hot in ((("_cool", False), ("_hot", True)) if name == "colossus" else (("_hot", True),)):
                 tp, gp = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
                 tp.im = t.im.copy()
                 for y in range(t.im.height):
                     for x in range(t.im.width):
                         if not g.im.getpixel((x, y))[3]:
+                            if name == "crust_raft" and hexc(t.im.getpixel((x, y))) in rims:  # the edge of every plate lights up: get off or feed it
+                                tp.px(x, y, MAGMA_HI if (x + y) % 3 else MAGMA)
+                                gp.px(x, y, MAGMA_HI if (x + y) % 3 else MAGMA)
                             continue
                         c = _mix(hexc(t.im.getpixel((x, y))), "fff2c0" if hot else "4a1408", 0.45 if hot else 0.7)
                         tp.px(x, y, c)
@@ -4752,7 +5142,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "floater": (*_FB, FLOAT_GLOW), "sinkling": (*_SK, "ffffff"), "cloud_hunter": (*_HB, "7fe8ff"),
         "deep_eater": (*_DP, MAGMA), "lightning_eel": (*_EE, EEL_GLOW), "ice_swarmer": (*_IC, "6ac8ff"), "aurora_wraith": (*_AV, AURORA[0]), "gas_leech": (*_GL, GAS_GLOW),
         "knob_lurker": (*_KI, "6ac8ff"), "mirror_beetle": (*_MRS, _MRB[0]), "frost_tick": (*_TKS, _TKB[0]), "crater_leaper": (*_CLF, _CLH[0]),
-        "lantern_jelly": (*_LJ, LANTERN_HI), "vent_crab": (*_VR, _VC[1]), "echo_hunter": (*_EHP, ECHO), "rift_eel": (*_RE, _REJ[1]), "plume_colony": (*_PT, _PR[0])}
+        "lantern_jelly": (*_LJ, LANTERN_HI), "vent_crab": (*_VR, _VC[1]), "echo_hunter": (*_EHP, ECHO), "rift_eel": (*_RE, _REJ[1]), "plume_colony": (*_PT, _PR[0]),
+        "crust_raft": (*_IB, MAGMA), "needle_walker": (*_INR, _ISU[0]), "ember_star": (*_IFL, MAGMA_HI), "cinder_hoop": (*_IBR, MAGMA_LO)}
 
 
 def eggs():

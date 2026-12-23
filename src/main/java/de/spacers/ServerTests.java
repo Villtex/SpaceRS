@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import de.spacers.mob.EuropaMob;
+import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
@@ -77,6 +78,10 @@ public final class ServerTests {
         TESTS.put("europa_senses", new Test(ServerTests::europaSenses, 20, 8));
         TESTS.put("geothermal", new Test(ServerTests::geothermal, 120, 8));
         TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
+        TESTS.put("needle_walker", new Test(ServerTests::needleWalker, 200, 24));
+        TESTS.put("ember_star", new Test(ServerTests::emberStar, 300, 24));
+        TESTS.put("cinder_hoop", new Test(ServerTests::cinderHoop, 800, 32));
+        TESTS.put("crust_raft", new Test(ServerTests::crustRaft, 400, 24));
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
     }
 
@@ -459,6 +464,153 @@ public final class ServerTests {
         player.getInventory().clearContent();
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(pos).getValue(ElectrolyzerBlock.FORMED), "formed"))
+                .thenSucceed();
+    }
+
+    /** A floor of 2r + 1 blocks each way round (0, 0, 0) of the test, air over it (the empty template is walled in by barriers). Returns the middle, on the floor. */
+    private static Vec3 arena(GameTestHelper helper, int r, BlockState floor) {
+        BlockPos mid = helper.absolutePos(BlockPos.ZERO);
+        for (int x = mid.getX() - r >> 4; x <= mid.getX() + r >> 4; x++) // else mobs beyond the test's own chunks do not tick
+            for (int z = mid.getZ() - r >> 4; z <= mid.getZ() + r >> 4; z++) helper.getLevel().setChunkForced(x, z, true);
+        for (BlockPos p : BlockPos.betweenClosed(mid.offset(-r, -1, -r), mid.offset(r, 7, r)))
+            helper.getLevel().setBlockAndUpdate(p, p.getY() >= mid.getY() ? Blocks.AIR.defaultBlockState() : floor);
+        return Vec3.atBottomCenterOf(mid);
+    }
+
+    private static <T extends net.minecraft.world.entity.Mob> T put(GameTestHelper helper, net.minecraft.world.entity.EntityType<T> type, Vec3 at) {
+        T mob = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        mob.snapTo(at.x, at.y, at.z, 0, 0);
+        mob.setPersistenceRequired();
+        helper.getLevel().addFreshEntity(mob);
+        return mob;
+    }
+
+    /** Changes one number in what an entity saves, like /data merge. */
+    private static void edit(net.minecraft.world.entity.Entity e, String key, int value) {
+        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(ProblemReporter.DISCARDING, e.registryAccess());
+        e.saveWithoutId(out);
+        out.putInt(key, value);
+        e.load(TagValueInput.create(ProblemReporter.DISCARDING, e.registryAccess(), out.buildResult()));
+    }
+
+    /** A cow that does not move, with a hundred lives. */
+    private static net.minecraft.world.entity.LivingEntity prey(GameTestHelper helper, Vec3 at) {
+        var cow = put(helper, net.minecraft.world.entity.EntityTypes.COW, at);
+        cow.setNoAi(true);
+        cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+        cow.setHealth(100);
+        return cow;
+    }
+
+    /** A needle takes little to the walker's life, but broken it brings it down on its side: the core lies where it can be reached, then it gets up. */
+    private static void needleWalker(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 8, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var walker = put(helper, Content.NEEDLE_WALKER.get(), mid);
+        var hand = prey(helper, mid.add(7, 0, 0));
+        var parts = walker.getParts();
+        var blow = level.damageSources().mobAttack(hand);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(walker.state() == IoMob.NeedleWalker.STILL && !parts[3].isPickable(), "still, a group of rocks");
+            parts[1].hurtServer(level, blow, 7);
+            helper.assertTrue(walker.state() == IoMob.NeedleWalker.WALK, "wakes when hit");
+            helper.assertTrue(parts[3].getY() - walker.getY() > 4.62, "the core hangs out of reach");
+        });
+        helper.runAfterDelay(20, () -> {
+            parts[1].hurtServer(level, blow, 7);
+            helper.assertTrue(walker.state() == IoMob.NeedleWalker.FALL && walker.needle() == 1, "topples without its needle");
+            helper.assertTrue(walker.getHealth() > 42, "needles are numb: " + walker.getHealth());
+        });
+        helper.runAfterDelay(40, () -> {
+            Vec3 core = parts[3].position().subtract(walker.position());
+            helper.assertTrue(core.y < 0.5 && core.horizontalDistance() > 3.5, "the core on the ground: " + core);
+            float before = walker.getHealth();
+            parts[3].hurtServer(level, blow, 7);
+            helper.assertTrue(before - walker.getHealth() > 6, "the core feels it");
+            helper.assertFalse(parts[2].hurtServer(level, blow, 20), "lying down its needles cannot break");
+        });
+        helper.runAfterDelay(185, () -> {
+            helper.assertTrue(walker.state() == IoMob.NeedleWalker.WALK || walker.state() == IoMob.NeedleWalker.STAB, "stands again: " + walker.state());
+            helper.succeed();
+        });
+    }
+
+    /** Folded until it has a target, then it comes, hangs on and burns; a blow knocks it off, and cold it shatters at one. */
+    private static void emberStar(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 8, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var star = put(helper, Content.EMBER_STAR.get(), mid);
+        var cow = prey(helper, mid.add(4, 0, 0));
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(star.state() == IoMob.EmberStar.LUMP, "a lump");
+            star.setTarget(cow);
+        });
+        helper.startSequence().thenIdle(12)
+                .thenWaitUntil(() -> helper.assertTrue(star.host() == cow && cow.isOnFire(), "hangs on its burning prey"))
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(star.position().subtract(cow.position()).horizontalDistance() < 1.2, "sits on it");
+                    star.hurtServer(level, level.damageSources().mobAttack(cow), 1);
+                    helper.assertTrue(star.host() == null, "knocked off");
+                    edit(star, "Heat", 1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(star.state() == IoMob.EmberStar.STONE, "goes cold"))
+                .thenExecuteAfter(12, () -> {
+                    star.hurtServer(level, level.damageSources().mobAttack(cow), 1);
+                    helper.assertFalse(star.isAlive(), "shatters");
+                })
+                .thenSucceed();
+    }
+
+    /** It rolls down what stands in its way; when its prey steps aside it runs out and lies flat for a while. */
+    private static void cinderHoop(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 14, Blocks.STONE.defaultBlockState());
+        var hoop = put(helper, Content.CINDER_HOOP.get(), mid.add(-8, 0, 0));
+        var cow = prey(helper, mid);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().isPositionEntityTicking(BlockPos.containing(mid.add(14, 0, 14)))
+                        && helper.getLevel().isPositionEntityTicking(BlockPos.containing(mid.add(-14, 0, -14))), "its way is loaded"))
+                .thenIdle(5)
+                .thenExecute(() -> hoop.setTarget(cow))
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 95 && hoop.state() == IoMob.CinderHoop.ROLL, "rolls over it and on"))
+                .thenExecute(() -> {
+                    cow.setPos(mid.add(4, 0, 0));
+                    hoop.snapTo(mid.x - 8, mid.y, mid.z, 0, 0);
+                    hoop.setTarget(cow);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(hoop.state() == IoMob.CinderHoop.CHARGE && hoop.getX() > mid.x - 4, "comes again"))
+                .thenExecute(() -> cow.setPos(mid.add(4, 0, 5)))
+                .thenWaitUntil(() -> helper.assertTrue(hoop.state() == IoMob.CinderHoop.FLAT && hoop.getBbHeight() < 1, "flat on its side"))
+                .thenIdle(62)
+                .thenWaitUntil(() -> helper.assertTrue(hoop.state() == IoMob.CinderHoop.ROLL || hoop.state() == IoMob.CinderHoop.CHARGE, "up again"))
+                .thenSucceed();
+    }
+
+    /** It floats over the lava, carries only who has fed it, and hungry goes under with its rider. */
+    private static void crustRaft(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 6, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(4, -1, 4))) level.setBlock(p, Blocks.LAVA.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -2, -5), at.offset(5, -2, 5))) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        var raft = put(helper, Content.CRUST_RAFT.get(), mid.add(0, 0.5, 0));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(mid.add(0, 0.4, 0));
+        var main = net.minecraft.world.InteractionHand.MAIN_HAND;
+        helper.startSequence().thenIdle(40).thenExecute(() -> {
+            helper.assertTrue(Math.abs(raft.getY() - mid.y - 0.02) < 0.03, "just clear of the lava: " + (raft.getY() - mid.y));
+            helper.assertFalse(raft.isInLava(), "not in it");
+            raft.interact(player, main, Vec3.ZERO);
+            helper.assertFalse(raft.isVehicle(), "hungry it carries nobody");
+            player.setItemInHand(main, new ItemStack(Content.SULFUR.get()));
+            raft.interact(player, main, Vec3.ZERO);
+            helper.assertTrue(player.getItemInHand(main).isEmpty(), "eats sulphur");
+            raft.interact(player, main, Vec3.ZERO);
+            helper.assertTrue(raft.getFirstPassenger() == player, "carries who fed it");
+            raft.positionRider(player);
+            helper.assertTrue(player.getY() > mid.y + 0.3 && !player.isInLava(), "the rider stands clear of the lava");
+            edit(raft, "Food", 30);
+        }).thenIdle(20).thenExecute(() -> helper.assertTrue(raft.isVehicle(), "it warns first"))
+                .thenWaitUntil(() -> helper.assertFalse(raft.isVehicle(), "goes under"))
                 .thenSucceed();
     }
 }

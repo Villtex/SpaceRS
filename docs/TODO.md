@@ -42,6 +42,8 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
 - Io (13zj) im Überleben: Anflug und Landung (Kugel 560), Ausbruch am Kraterrand (Schaden, Häufigkeit alle ≈ 17 min je Schlot bewerten), Töne anhören, über die Krustenplatten von Loki laufen.
 - Vulkanwarte (13zk) im Überleben: auf dem Landeplatz landen, über die Brückenlücke springen, Gehäuse über der Lavagrube einsetzen, Proben abholen, Seismograf mitnehmen und auf der Venus benutzen (nur auf Io geprüft); Logbuch lesen.
+- Io-Kreaturen (13zl) im Überleben: mit dem Krustenfloß über Loki zur Vulkanwarte fahren (reicht 1 Minute je Schwefel?), Nadelgänger mit normalem Schwert (Dauer, ob 5 s für den
+  Kern reichen, Schrittempo), Glutsterne nach einem Ausbruch und im Maschinenraum der Warte, Rollreif ausweichen; Töne anhören; zweiter Spieler sieht den Reiter richtig stehen.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import de.spacers.Content;
+import de.spacers.mob.IoMob;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.HeatShieldPayload;
@@ -158,6 +159,12 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.ECHO_HUNTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ECHO_HUNTER.get(), null, "core", false).pitching("body"));
             e.registerEntityRenderer(Content.RIFT_EEL.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIFT_EEL.get(), null, "chain", false).pitching("body"));
             e.registerEntityRenderer(Content.PLUME_COLONY.get(), ctx -> new LivelyRenderer<>(ctx, Content.PLUME_COLONY.get(), null, "mound", false));
+            // Io (13zl): the raft's seams flare when it is hungry, a star gone cold is grey
+            e.registerEntityRenderer(Content.CRUST_RAFT.get(), ctx -> new LivelyRenderer<>(ctx, Content.CRUST_RAFT.get(), null, "body", false, r -> r.flares() ? "_hot" : ""));
+            e.registerEntityRenderer(Content.NEEDLE_WALKER.get(), NeedleRenderer::new);
+            e.registerEntityRenderer(Content.EMBER_STAR.get(), ctx -> new LivelyRenderer<>(ctx, Content.EMBER_STAR.get(), null, "hub", false,
+                    s -> s.state() == IoMob.EmberStar.STONE ? "_dim" : ""));
+            e.registerEntityRenderer(Content.CINDER_HOOP.get(), ctx -> new LivelyRenderer<>(ctx, Content.CINDER_HOOP.get(), null, "body", false).rolling("wheel", IoMob.CinderHoop::turned));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);

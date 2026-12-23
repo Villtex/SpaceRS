@@ -3,7 +3,9 @@ package de.spacers.world;
 import static de.spacers.world.IoTerrain.END;
 import static de.spacers.world.IoTerrain.WARN;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import de.spacers.Content;
@@ -19,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -33,12 +36,33 @@ public final class IoVolcanoes {
     /** Particles are sent up to 512 blocks. */
     static final int RANGE = 500;
 
+    /** Lumps that stay lying for a while; ember stars hide among them (mob/IoMob). */
+    // shortcut: not saved, a lump lying when the server stops stays for good; a few blocks, keep a list in the save if they pile up
+    private static final List<Lump> LUMPS = new ArrayList<>();
+
+    private record Lump(ServerLevel level, BlockPos at, long until) {}
+
     private IoVolcanoes() {}
+
+    static void leave(ServerLevel level, BlockPos at) {
+        LUMPS.add(new Lump(level, at.immutable(), level.getGameTime() + 2_400 + level.getRandom().nextInt(2_400)));
+    }
+
+    /** Lumps whose time is up crumble, those out of sight once someone comes back. */
+    private static void crumble(ServerLevel level) {
+        LUMPS.removeIf(l -> {
+            if (l.level != level) return l.level.getServer() != level.getServer();
+            if (level.getGameTime() < l.until || !level.isLoaded(l.at)) return false;
+            if (level.getBlockState(l.at).is(Blocks.MAGMA_BLOCK)) level.destroyBlock(l.at, false);
+            return true;
+        });
+    }
 
     public static void tick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != IO) return;
         VenusVolcanoes.bursts(level);
         if (level.getGameTime() % 20 != 0) return;
+        crumble(level);
         long salt = JovianDensity.ioSalt(level.getChunkSource().randomState());
         Set<IoTerrain.Patera> near = new HashSet<>();
         for (ServerPlayer p : level.players()) {

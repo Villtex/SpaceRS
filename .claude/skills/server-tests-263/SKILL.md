@@ -79,6 +79,8 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
   ohne Initialisierung laden (`Class.forName(n, false, cl)`) oder die Stapel erst im Test bauen.
 - **Koordinaten**: in 26.3 relativ zur Vorlage selbst; ältere Versionen rechneten eine Ebene darunter (Tutorials
   beachten). Eine Boden-Vorlage entsprechend anheben.
+- **Mobs, die weiter als ein paar Blöcke laufen:** Chunks der Testfläche mit `setChunkForced` laden und auf `isPositionEntityTicking` an den Ecken warten, sonst bleiben sie
+  am Chunkrand stehen (`ServerTests.arena`, `cinderHoop`).
 - **Fehlschläge einzeln gegenprüfen**: einzeln grün, im vollen Lauf rot = Nachbarn/Reihenfolge (eine Welt für alle).
 - Ein fehlschlagender Test zeigt oft einen echten Fehler im Hauptcode (Optional-/ResourceKey-Vergleiche, nie laufende
   `onRemove`-Teile, verlorene Item-Komponenten). Vor dem Anpassen eines Tests erst den Hauptcode prüfen; Anpassungen

@@ -12,6 +12,7 @@ import java.util.Set;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.mob.IoMob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -200,9 +201,11 @@ public final class VenusVolcanoes {
     static void bomb(ServerLevel level, Vec3 from, double speed) {
         BlockPos at = BlockPos.containing(from);
         if (!level.isPositionEntityTicking(at) || !level.getBlockState(at).isAir()) return; // fall() replaces the block it starts in
-        FallingBlockEntity rock = FallingBlockEntity.fall(level, at, Blocks.MAGMA_BLOCK.defaultBlockState());
         RandomSource r = level.getRandom();
-        rock.setDeltaMovement((r.nextDouble() - 0.5) * 1.6 * speed, (0.9 + r.nextDouble() * 0.9) * speed, (r.nextDouble() - 0.5) * 1.6 * speed);
+        Vec3 v = new Vec3((r.nextDouble() - 0.5) * 1.6 * speed, (0.9 + r.nextDouble() * 0.9) * speed, (r.nextDouble() - 0.5) * 1.6 * speed);
+        if (level.dimension() == IoVolcanoes.IO && r.nextInt(20) == 0 && IoMob.EmberStar.thrown(level, from, v)) return;
+        FallingBlockEntity rock = FallingBlockEntity.fall(level, at, Blocks.MAGMA_BLOCK.defaultBlockState());
+        rock.setDeltaMovement(v);
         rock.setHurtsEntities(2, 20);
         rock.disableDrop();
         rock.setRemainingFireTicks(4_000);
@@ -211,7 +214,7 @@ public final class VenusVolcanoes {
 
     /**
      * Bombs that landed burst: a small explosion (hurts, breaks no blocks), whoever is close catches fire; three in
-     * four crumble (on Io, where vents erupt far more often, all), the rest stay lying as a magma block. In flight they trail flame and smoke.
+     * four crumble, the rest stay lying as a magma block (on Io, where vents erupt far more often, one in three for a few minutes). In flight they trail flame and smoke.
      */
     static void bursts(ServerLevel level) {
         for (Iterator<FallingBlockEntity> it = BOMBS.iterator(); it.hasNext(); ) {
@@ -237,7 +240,11 @@ public final class VenusVolcanoes {
             level.sendParticles(ParticleTypes.EXPLOSION, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 3, 0.8, 0.5, 0.8, 0);
             level.sendParticles(ParticleTypes.LAVA, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 12, 0.5, 0.3, 0.5, 0);
             for (LivingEntity l : level.getEntitiesOfClass(LivingEntity.class, new AABB(at).inflate(3))) l.igniteForSeconds(5);
-            if (level.getBlockState(at).is(Blocks.MAGMA_BLOCK) && (level.dimension() == IoVolcanoes.IO || level.getRandom().nextInt(4) != 0)) level.removeBlock(at, false);
+            // the lump itself never becomes a block (disableDrop): set those that stay
+            boolean io = level.dimension() == IoVolcanoes.IO;
+            if (level.getRandom().nextInt(io ? 3 : 4) != 0 || !level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isSolidRender()) continue;
+            level.setBlockAndUpdate(at, Blocks.MAGMA_BLOCK.defaultBlockState());
+            if (io) IoVolcanoes.leave(level, at);
         }
     }
 
