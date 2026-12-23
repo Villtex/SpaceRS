@@ -49,7 +49,7 @@ Höhenfeld in Java (`world/IoTerrain`, JUnit). Maßstab ≈ 2,2 Blöcke je km, B
 
 ## Entscheidungen (Nutzer, 22.12.2026: alle A)
 
-Gewählt: **Erdwärme-Generator** (1A), **drei Arten** ohne Boss (2A), **Vulkanwarte** an Loki (3A).
+Gewählt: **Erdwärme-Generator** (1A), **drei Arten** ohne Boss (2A; 23.12.2026 um eine vierte ergänzt), **Vulkanwarte** an Loki (3A).
 
 1. **Neue Maschine:** (A, empfohlen) **Erdwärme-Generator**: Strom aus angrenzender Lava, stark auf Io, wo die Sonne
    schwach ist. Rezept und Leistung werden beim Bauen abgestimmt. (B) keine, nur Schwefel.

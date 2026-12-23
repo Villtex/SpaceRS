@@ -1,6 +1,6 @@
 # Entwurf: Vulkanwarte und Erdwärme-Generator (Io, Teil 13zk)
 
-Status: **Entwurf, wartet auf Auswahl** (23.12.2026). Grundlage: Steckbrief [io.md](io.md), Entscheidungen 1A
+Status: **freigegeben 23.12.2026** (Nutzer: 1A, 2 alle drei, 3A). Grundlage: Steckbrief [io.md](io.md), Entscheidungen 1A
 (**Erdwärme-Generator**) und 3A (**Vulkanwarte** am Rand von Loki, halb in der Lava versunken). Gebaut wird nach „Schön
 bauen“ (Skill `spacers-structures`).
 
@@ -41,7 +41,10 @@ Er läuft in der Warte schon (kaputt) und lässt sich nachbauen.
 
 Logbuch, Schwefel, Tellur, Titan, Akku, Hitzeschutz-Vorlage (selten), Helium-3 (selten).
 
-## Fragen
+## Entscheidungen (Nutzer, 23.12.2026)
+
+Gewählt: **große Maschine** (1A), wieder anwerfen **alles** (2a Generator, 2b Seismograf, 2c Ausleger), **Spawner** mit
+Glutstern (3A).
 
 **Frage 1 – Bauform des Generators:** (A, empfohlen) **große Maschine** (≈ 3 × 3 × 4, eigenes bewegtes Modell): eine
 Wärmesonde hängt in die Lava, oben dreht sich die Turbine. (B) **ein Block**, der an Lava gestellt wird: schlicht, billig,

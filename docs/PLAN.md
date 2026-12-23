@@ -285,7 +285,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
   - **Ganymed, Europa, Io** (Steckbriefe freigegeben 22.12.2026, überall Variante A), je drei Teile:
     **13zd Ganymed-Gelände** (mit Polarlicht, **erledigt 22.12.2026**, Status in der Tabelle unten), **13ze Magnetfeld-Station**, **13zf Ganymed-Kreaturen**;
     **13zg Europa-Gelände und Ozean** (**erledigt 22.12.2026**, Status in der Tabelle unten), **13zh Bohrstation und Unterwasserbasis** (Entwurf `docs/planeten/europa-bohrstation.md`) (**erledigt 22.12.2026**, Status in der Tabelle unten), **13zi1 Europa-Kreaturen**, **13zi2 Schlotkrake** (Entwurf `docs/planeten/europa-kreaturen.md`) (beide **erledigt 23.12.2026**, Status in der Tabelle unten);
-    **13zj Io-Gelände und Ausbrüche** (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zk Vulkanwarte und Erdwärme-Generator** (Entwurf `docs/planeten/io-vulkanwarte.md`, wartet auf Auswahl), **13zl Io-Kreaturen** (Entwurf `docs/planeten/io-kreaturen.md`, wartet auf Auswahl).
+    **13zj Io-Gelände und Ausbrüche** (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zk Vulkanwarte und Erdwärme-Generator** (Entwurf `docs/planeten/io-vulkanwarte.md`, freigegeben 23.12.2026), **13zl Io-Kreaturen** (Entwurf `docs/planeten/io-kreaturen.md`, freigegeben 23.12.2026: vier Arten).
     Bauwerke und Kreaturen bekommen vor dem Bauen einen eigenen Entwurf zur Auswahl.
     Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.

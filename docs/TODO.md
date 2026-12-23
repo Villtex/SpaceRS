@@ -47,7 +47,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 
 ## Fehler
 
-- GameTest `spacers:ship_sleeps` wackelt (23.12.2026: 2 von 6 Läufen rot, auch ohne die Änderungen aus 13zi): Das ruhende Schiff fällt nicht, nachdem
+- GameTest `spacers:ship_sleeps` wackelt (23.12.2026: etwa jeder zweite Lauf rot, auch ohne die Änderungen aus 13zi und 13zj): Das ruhende Schiff fällt nicht, nachdem
   der Boden darunter weg ist („falls once the pad is gone“, Tick 202). Prüfen, ob ein schlafendes Schiff manchmal wirklich in der Luft stehen bleibt.
 
 ## Später (vom Nutzer zurückgestellt)
