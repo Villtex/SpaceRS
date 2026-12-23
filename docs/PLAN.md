@@ -290,7 +290,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).
   - **Saturn und Titan** (Steckbriefe `docs/planeten/saturn.md`, `titan.md`, freigegeben 23.12.2026), in dieser Reihenfolge:
     **Ringe:** **13zm Ring-Dimension** (**erledigt 23.12.2026**, Status in der Tabelle unten; Übergang an der Ringscheibe, Schwerelosigkeit, Himmel, Brocken und Zonen), **13zn
-    Düsenrucksack und Ring-Gefahren** (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zo Eismine**, **13zp Ring-Kreaturen**;
+    Düsenrucksack und Ring-Gefahren** (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zo Eismine** (Entwurf zur Auswahl: `docs/planeten/saturn-eismine.md`), **13zp Ring-Kreaturen**;
     **Titan:** **13zq Titan-Gelände** (mit Dunst, Methan als Flüssigkeit, Regen), **13zr Methan in Generator und
     Raffinerie**, **13zs Hafenstation und Huygens-Sonde**, **13zt Titan-Kreaturen** (vier Arten, kein Boss);
     **Planet:** **13zu Saturn-Kern** (Schichten, Wind, Ringbogen, Sechseck), **13zv Bauwerk im Sechseck**, **13zw Boss**.
