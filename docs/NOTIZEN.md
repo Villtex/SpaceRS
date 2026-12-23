@@ -290,6 +290,8 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
   (Geländeboxen sammeln, Rumpf-Listen). Seit 17k schlafen sie nach 20 unveränderten Ticks: 3,3 ms (Rest = viele
   dauerhaft geladene Chunks). Nur ein Schiff, das unten aufliegt (Probe 5 cm nach unten), schläft: ein schwebendes
   verbrennt weiter Treibstoff, eines im leeren Systemraum wird weiter von Körpern mitgenommen. GameTest `ship_sleeps`.
+  Ein Schiff, das in einen nicht tickenden Chunk ragt, wartet in der Luft, bis er tickt (gewollt, `ShipPhysics.loaded`); es schläft dabei nicht
+  ein und fällt danach weiter. Daran wackelte der Test bis 23.12.2026 (Lage zufällig an einer Chunk-Grenze).
   Wecken: Blockänderung in der Welt in ihrem Kasten (+1 Block) oder in der Werft, Pilot,
   `put` (Befehle, Portal, Stöße), ein bewegtes oder umgebautes Schiff, das ihren Kasten berührt. Ein Kontakt allein
   weckt nicht: zwei gestapelte Schiffe stoßen sich jeden Tick an, das obere schläft zuerst ein.

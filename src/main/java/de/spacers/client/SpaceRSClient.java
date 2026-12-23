@@ -17,8 +17,10 @@ import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.GeoEntityRenderer;
 import de.spacers.world.CoreTrophyBlock;
 import de.spacers.oil.RigBlockEntity;
+import de.spacers.power.ElectrolyzerBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import com.geckolib.renderer.layer.GeoRenderLayer;
@@ -278,6 +280,12 @@ public class SpaceRSClient {
             @Override
             public AABB getRenderBoundingBox(T be) {
                 return new AABB(be.getBlockPos()).inflate(3, 0, 3).expandTowards(0, 4, 0);
+            }
+
+            /** Only the formed machine: until then the controller and the casings are blocks of their own. */
+            @Override
+            public boolean shouldRender(T be, Vec3 camera) {
+                return be.getBlockState().getValue(ElectrolyzerBlock.FORMED) && super.shouldRender(be, camera);
             }
         };
         return r.withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(r));

@@ -303,15 +303,13 @@ public final class ServerTests {
                 .thenSucceed();
     }
 
-    /** A cockpit without block entity (placed before Teil 15b) gets one when its chunk loads. */
-    /** The look fields of a body stay flat in its file (Teil 17j): Phobos' locked width, Saturn's ring and colour. */
     /**
      * A raft resting on a stone pad falls asleep (17k: not stepped while still) and still falls at once when the pad is
      * taken away: a block change next to a sleeping ship wakes it.
      */
     private static void shipSleeps(GameTestHelper helper) {
         var level = helper.getLevel();
-        BlockPos lo = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos lo = BlockPos.containing(arena(helper, 4, Blocks.STONE.defaultBlockState())).above(); // loads the chunks: a ship reaching into one that does not tick waits
         for (BlockPos p : BlockPos.betweenClosed(lo.below(), lo.offset(2, -1, 2))) level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
         for (BlockPos p : BlockPos.betweenClosed(lo, lo.offset(2, 0, 2))) level.setBlockAndUpdate(p, Blocks.OAK_PLANKS.defaultBlockState());
         de.spacers.ship.Ship ship;
@@ -324,6 +322,7 @@ public final class ServerTests {
         int id = ship.plot();
         double y0 = ship.pose().y();
         helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(BlockPos.betweenClosedStream(lo, lo.offset(2, 0, 2)).allMatch(level::isPositionEntityTicking), "its chunks tick"))
                 .thenIdle(40) // well past the 20 still ticks
                 .thenExecute(() -> {
                     helper.assertTrue(Math.abs(data.get(id).pose().y() - y0) < 1e-6, "rests on the pad, y " + data.get(id).pose().y());
@@ -334,6 +333,7 @@ public final class ServerTests {
                 .thenSucceed();
     }
 
+    /** The look fields of a body stay flat in its file (Teil 17j): Phobos' locked width, Saturn's ring and colour. */
     private static void bodyLook(GameTestHelper helper) {
         var bodies = de.spacers.ship.CelestialBody.all(helper.getLevel());
         var phobos = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "phobos"));
@@ -344,6 +344,7 @@ public final class ServerTests {
         helper.succeed();
     }
 
+    /** A cockpit without block entity (placed before Teil 15b) gets one when its chunk loads. */
     private static void oldCockpit(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));

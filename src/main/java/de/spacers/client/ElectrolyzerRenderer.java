@@ -10,6 +10,7 @@ import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 
 import de.spacers.Content;
+import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -38,6 +39,12 @@ final class ElectrolyzerRenderer extends GeoBlockRenderer<ElectrolyzerBlockEntit
     @Override
     public AABB getRenderBoundingBox(ElectrolyzerBlockEntity be) {
         return new AABB(be.getBlockPos()).inflate(3, 0, 3).expandTowards(0, 4, 0);
+    }
+
+    /** Only the formed machine: until then the controller and the casings are blocks of their own. */
+    @Override
+    public boolean shouldRender(ElectrolyzerBlockEntity be, Vec3 camera) {
+        return be.getBlockState().getValue(ElectrolyzerBlock.FORMED) && super.shouldRender(be, camera);
     }
 
     @Override

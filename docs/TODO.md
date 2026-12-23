@@ -50,13 +50,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
 
-## Fehler
-
-- Bohrturm, Raffinerie, Seismik-Station und Elektrolyseur zeichnen ihr ganzes Modell schon, wenn nur die Steuerung steht (dunkel, über den Gehäusen). Lösung wie in
-  `client/GeothermalRenderer.shouldRender`: nur bei `FORMED` zeichnen (`SpaceRSClient.rig`, `ElectrolyzerRenderer`).
-- GameTest `spacers:ship_sleeps` wackelt (23.12.2026: etwa jeder zweite Lauf rot, auch ohne die Änderungen aus 13zi und 13zj): Das ruhende Schiff fällt nicht, nachdem
-  der Boden darunter weg ist („falls once the pad is gone“, Tick 202). Prüfen, ob ein schlafendes Schiff manchmal wirklich in der Luft stehen bleibt.
-
 ## Später (vom Nutzer zurückgestellt)
 
 - Rezept für Sprungantrieb und Sprungkristall; der Antrieb braucht dann einen Mondkern (Nutzer 17a, erneut 11.12.2026).

@@ -4389,8 +4389,9 @@ def mobs():
                      "bones": {bn: {ch: dict(kf) for ch, kf in chans.items()} for bn, chans in bs.items()}}
                  for a, (length, bs) in MOB_ANIMS[name].items()}
         anim = OUT.parent / f"geckolib/animations/{folder}/{name}.animation.json"
-        anim.parent.mkdir(parents=True, exist_ok=True)
-        anim.write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=2) + "\n")
+        if anims:  # GeckoLib logs an error for a file without any
+            anim.parent.mkdir(parents=True, exist_ok=True)
+            anim.write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=2) + "\n")
 
         t = Tex(grid * k, height * k, fill=None)
         g = Tex(grid * k, height * k, fill=None)  # glow mask: these pixels are drawn full bright
