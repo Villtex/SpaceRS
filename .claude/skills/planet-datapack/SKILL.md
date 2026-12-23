@@ -123,6 +123,9 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 - Jupiter steht für |Länge| > 90° unter dem Horizont: Himmelsbilder nahe x = 0 machen.
 - **Lavaseen** (Io): Spiegel je See als ganze Zahl aus einer glatten Grundhöhe in der Mitte, alles andere im Kessel mindestens so hoch; ein JUnit
   prüft, dass kein Nachbar tiefer liegt (`IoTerrainTest.lavaIsHeldIn`). Krustenplatten: Abstand zur Zellgrenze (`IoTerrain.seam`).
+- **Salz zur Laufzeit nur über `<Mond>Density.salt`/`ioSalt`** (13zk): Das Spiel verpackt jede Funktion ohne y in einen `SliceFunction.YSampler`; `getSampler(f)
+  instanceof Sampler` ist dann falsch und gab still 0 (Ausbrüche am falschen Ort, unbemerkt, weil man an festen Orten prüfte). `JovianDensity.compiled`
+  packt ihn aus; neue Monde in den GameTest `terrain_salts` aufnehmen und auch einen **zufälligen** Ort ansehen.
 - **Ausbrüche, die man von weit sieht:** Partikel brauchen am Server keine geladenen Chunks (bis 512 Blöcke), Brocken und Explosionen schon.
   Entities in geladenen, aber nicht tickenden Chunks bleiben stehen: vorher `level.isPositionEntityTicking(pos)` fragen.
   Nächsten Ausbruch ausrechnen (SplitMix-Hash in Python nachbauen) und mit `tick sprint` hinspulen, Spieler dabei in der Oberwelt.

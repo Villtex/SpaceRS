@@ -1,6 +1,6 @@
 # Entwurf: Vulkanwarte und Erdwärme-Generator (Io, Teil 13zk)
 
-Status: **freigegeben 23.12.2026** (Nutzer: 1A, 2 alle drei, 3A). Grundlage: Steckbrief [io.md](io.md), Entscheidungen 1A
+Status: **gebaut 23.12.2026** (Teil 13zk), freigegeben 23.12.2026 (Nutzer: 1A, 2 alle drei, 3A). Grundlage: Steckbrief [io.md](io.md), Entscheidungen 1A
 (**Erdwärme-Generator**) und 3A (**Vulkanwarte** am Rand von Loki, halb in der Lava versunken). Gebaut wird nach „Schön
 bauen“ (Skill `spacers-structures`).
 

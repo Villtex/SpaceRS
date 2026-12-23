@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/geothermal_generator"
+    },
+    "facing=east": {
+      "model": "spacers:block/geothermal_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/geothermal_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/geothermal_generator",
+      "y": 270
+    }
+  }
+}

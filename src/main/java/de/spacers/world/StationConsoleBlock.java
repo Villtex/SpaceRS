@@ -70,10 +70,13 @@ public class StationConsoleBlock extends Block implements EntityBlock {
             FusionReactorBlock.lights(level, pos, lit, DEPTH);
             level.playSound(null, pos, lit ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1, 1);
         }
-        if (lit && time / 20 % MELT_SECONDS == 0) {
-            BlockPos ice = plug(level, pos);
-            if (ice != null && be.use(MELT)) melt(level, ice);
-        }
+        if (lit) ((StationConsoleBlock) state.getBlock()).work(level, pos, be, time / 20);
+    }
+
+    /** Once a second while it has power: melts the shaft free. */
+    void work(ServerLevel level, BlockPos pos, StationMachineBlockEntity be, long second) {
+        BlockPos ice = second % MELT_SECONDS == 0 ? plug(level, pos) : null;
+        if (ice != null && be.use(MELT)) melt(level, ice);
     }
 
     private static BlockPos shaft(BlockPos pos) {

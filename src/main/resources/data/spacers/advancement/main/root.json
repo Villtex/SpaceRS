@@ -46,6 +46,7 @@
       "spacers:oxygen_generator",
       "spacers:pumpjack",
       "spacers:refinery",
+      "spacers:geothermal_generator",
       "spacers:seismic_station",
       "spacers:solar_panel",
       "spacers:space_boots",
@@ -60,6 +61,7 @@
       "spacers:electrolyzer_blueprint",
       "spacers:pumpjack_blueprint",
       "spacers:refinery_blueprint",
+      "spacers:geothermal_generator_blueprint",
       "spacers:seismic_station_blueprint"
     ]
   }

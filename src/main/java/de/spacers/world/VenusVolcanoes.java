@@ -65,6 +65,11 @@ public final class VenusVolcanoes {
         return unit(hash(v.seed(), cycle, 5)) < CHANCE;
     }
 
+    /** Ticks until a vent erupts next, 0 while it does (for the {@link SeismographBlock}). */
+    static long next(VenusTerrain.Vent v, long time) {
+        return IoTerrain.next(v.seed(), time, CYCLE, END, CHANCE);
+    }
+
     /** Lava sources per eruption: one more spill point on the rim every {@code (END − WARN) / count} ticks. */
     static int spills(VenusTerrain.Vent v) {
         return v.r() > 500 ? 10 : 4;

@@ -84,6 +84,7 @@ public class SpaceRSClient {
             e.registerBlockEntityRenderer(Content.PUMPJACK_BE.get(), ctx -> rig(ctx, Content.PUMPJACK_BE.get()));
             e.registerBlockEntityRenderer(Content.REFINERY_BE.get(), ctx -> rig(ctx, Content.REFINERY_BE.get()));
             e.registerBlockEntityRenderer(Content.SEISMIC_STATION_BE.get(), ctx -> rig(ctx, Content.SEISMIC_STATION_BE.get()));
+            e.registerBlockEntityRenderer(Content.GEOTHERMAL_GENERATOR_BE.get(), GeothermalRenderer::new);
             e.registerBlockEntityRenderer(Content.ELECTROLYZER_BE.get(), ElectrolyzerRenderer::new);
             e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
             e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));

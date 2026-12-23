@@ -42,24 +42,33 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /**
- * Pumpjack or refinery ({@link RigBlock}): power and a crude oil tank, the check of its structure, its running light and
+ * Pumpjack, refinery, seismic station or geothermal generator ({@link RigBlock}): power and a crude oil tank, the check of its structure, its running light and
  * its GeckoLib animation ("run" while {@code LIT}).
  */
 public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEntity {
     protected static final int CAPACITY = 8_000;
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 
-    protected final SimpleEnergyHandler energy = new SimpleEnergyHandler(20_000, 200, 0) {
-        @Override
-        protected void onEnergyChanged(int previous) {
-            setChanged();
-        }
-    };
+    protected final SimpleEnergyHandler energy = store();
     final FluidStacksResourceHandler oil = tank(Content.CRUDE_OIL.get());
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected RigBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    /** The machine's power store: takes power in unless it makes some. */
+    protected SimpleEnergyHandler store() {
+        return store(200, 0);
+    }
+
+    protected final SimpleEnergyHandler store(int in, int out) {
+        return new SimpleEnergyHandler(20_000, in, out) {
+            @Override
+            protected void onEnergyChanged(int previous) {
+                setChanged();
+            }
+        };
     }
 
     protected FluidStacksResourceHandler tank(Fluid fluid) {
@@ -169,9 +178,9 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         set(oil, Content.CRUDE_OIL.get(), in.getOrDefault(Content.STORED_OIL.get(), 0));
     }
 
-    /** Ports of both machines: energy in, oil in (refinery) or out (pumpjack), kerosene out (refinery). */
+    /** Ports of the machines: energy in (or out, geothermal generator), oil in (refinery) or out (pumpjack), kerosene out (refinery). */
     public static void registerPorts(RegisterCapabilitiesEvent e) {
-        for (Multiblock shape : List.of(PumpjackBlockEntity.SHAPE, RefineryBlockEntity.SHAPE, SeismicBlockEntity.SHAPE)) {
+        for (Multiblock shape : List.of(PumpjackBlockEntity.SHAPE, RefineryBlockEntity.SHAPE, SeismicBlockEntity.SHAPE, GeothermalBlockEntity.SHAPE)) {
             e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) ->
                     at(level, pos, 'E', shape) instanceof RigBlockEntity m ? m.energy : null, Content.ENERGY_PORT.get());
             e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->

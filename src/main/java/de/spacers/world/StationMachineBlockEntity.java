@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-/** The power store of the drilling station's console ({@link StationConsoleBlock}) and of a {@link SonarBlock}. */
+/** The power store of a station's console ({@link StationConsoleBlock}, {@link CraneConsoleBlock}), a {@link SonarBlock} or {@link SeismographBlock}. */
 public class StationMachineBlockEntity extends BlockEntity {
     static final int CAPACITY = 20_000;
 
@@ -18,6 +18,10 @@ public class StationMachineBlockEntity extends BlockEntity {
             setChanged();
         }
     };
+
+    /** Only the {@link CraneConsoleBlock}: the probe is on its way up; seconds until it moves again. */
+    boolean up;
+    int wait;
 
     public StationMachineBlockEntity(BlockPos pos, BlockState state) {
         super(Content.STATION_MACHINE_BE.get(), pos, state);
@@ -38,11 +42,15 @@ public class StationMachineBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         energy.deserialize(in);
+        up = in.getBooleanOr("up", false);
+        wait = in.getIntOr("wait", 0);
     }
 
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         energy.serialize(out);
+        out.putBoolean("up", up);
+        out.putInt("wait", wait);
     }
 }

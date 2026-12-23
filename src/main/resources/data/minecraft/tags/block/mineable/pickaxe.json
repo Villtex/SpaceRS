@@ -69,6 +69,8 @@
     "spacers:salt_ice",
     "spacers:seafloor_rock",
     "spacers:sonar",
-    "spacers:io_basalt"
+    "spacers:io_basalt",
+    "spacers:geothermal_generator",
+    "spacers:seismograph"
   ]
 }

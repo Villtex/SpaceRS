@@ -125,6 +125,10 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Animation „run“ nur, solange LIT (LIT sofort an, aus höchstens einmal je Sekunde gegen Flackern).
 - Modell und Textur aus `tools/textures.py` (Stil: Skill `spacers-style`, „Große Maschinen“).
 
+- **Maschine, die Strom abgibt** (`oil/GeothermalBlockEntity`): `store()` überschreiben (`store(0, OUT)`), am Ende von `work()` `GeneratorBlockEntity.push` von der Zelle des
+  Anschlusses aus; Kabel holen nichts ab. Modellteil, der sich nach der Welt richtet (Sonde bis zur Lava): Knochen im Renderer strecken/verschieben (`client/GeothermalRenderer`).
+- Renderer nur bei `FORMED` zeichnen lassen (`shouldRender`), sonst steht das ganze Modell schon über der einzelnen Steuerung.
+
 ## Inhalt beim Abbauen behalten
 
 - Block-Entity: `collectImplicitComponents(DataComponentMap.Builder)` setzt eine eigene Int-Komponente

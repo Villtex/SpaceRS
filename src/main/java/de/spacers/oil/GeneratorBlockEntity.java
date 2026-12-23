@@ -79,7 +79,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
             }
             if (on) be.energy.set(e + RATE);
         }
-        be.push(level, pos);
+        push(level, pos, be.energy);
         if (on && level.getGameTime() % 35 == 0) level.playSound(null, pos, Content.GENERATOR_SOUND.get(), SoundSource.BLOCKS, 0.7f, 1);
         if (state.getValue(BlockStateProperties.LIT) != on && (on || (level.getGameTime() + pos.hashCode()) % 20 == 0))
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, on), Block.UPDATE_CLIENTS);
@@ -101,8 +101,8 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
         }
     }
 
-    /** Gives its energy to the neighbours, up to {@link #OUT} FE a tick. */
-    private void push(Level level, BlockPos pos) {
+    /** Gives {@code energy} to the neighbours of {@code pos}, up to {@link #OUT} FE a tick. */
+    static void push(Level level, BlockPos pos, SimpleEnergyHandler energy) {
         for (Direction d : Direction.values()) {
             int left = (int) Math.min(OUT, energy.getAmountAsLong());
             if (left <= 0) return;

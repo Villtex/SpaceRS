@@ -11,6 +11,14 @@ import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.ElectrolyzerBlockEntity;
 import de.spacers.power.Multiblock;
 import de.spacers.life.OxygenGeneratorBlock;
+import de.spacers.world.CallistoDensity;
+import de.spacers.world.CallistoTerrain;
+import de.spacers.world.EuropaDensity;
+import de.spacers.world.EuropaTerrain;
+import de.spacers.world.IoTerrain;
+import de.spacers.world.JovianDensity;
+import de.spacers.world.VenusDensity;
+import de.spacers.world.VenusTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -67,6 +75,8 @@ public final class ServerTests {
         TESTS.put("titanium_mass", new Test(ServerTests::titaniumMass, 20, 8));
         TESTS.put("body_look", new Test(ServerTests::bodyLook, 20, 8));
         TESTS.put("europa_senses", new Test(ServerTests::europaSenses, 20, 8));
+        TESTS.put("geothermal", new Test(ServerTests::geothermal, 120, 8));
+        TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
     }
 
@@ -233,6 +243,50 @@ public final class ServerTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(base).getValue(CasingBlock.HEIGHT) == CasingBlock.FULL
                         && !level.getBlockState(base).getValue(CasingBlock.HIDDEN), "broken: full casing again"))
+                .thenSucceed();
+    }
+
+    /** What volcanoes, sonar and structures work out from the terrain's salt is the terrain the world is made of (13zk: the lookup gave 0). */
+    private static void terrainSalts(GameTestHelper helper) {
+        var random = helper.getLevel().getChunkSource().randomState();
+        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random);
+        for (int x = -3_000; x <= 3_000; x += 750) {
+            int z = x / 2 + 100;
+            same(helper, "Venus", random.sampleBlockValueUncached(VenusDensity.VENUS_HEIGHT, x, 0, z), VenusTerrain.height(x, z, venus));
+            same(helper, "Callisto", random.sampleBlockValueUncached(CallistoDensity.CALLISTO_HEIGHT, x, 0, z), CallistoTerrain.height(x, z, callisto));
+            same(helper, "Europa", random.sampleBlockValueUncached(EuropaDensity.EUROPA_HEIGHT, x, 0, z), EuropaTerrain.at(x, z, europa).top());
+            same(helper, "Io", random.sampleBlockValueUncached(JovianDensity.IO_HEIGHT, x, 0, z), IoTerrain.at(x, z, io).height());
+        }
+        helper.succeed();
+    }
+
+    private static void same(GameTestHelper helper, String body, double world, double terrain) {
+        helper.assertTrue(Math.abs(world - terrain) < 0.01, body + ": the world has " + world + ", worked out " + terrain);
+    }
+
+    /** A geothermal generator over nine lava sources forms and charges the battery at its port (30 FE a tick off Io); without lava it stops. */
+    private static void geothermal(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 1)), lava = pos.below().west();
+        for (BlockPos p : BlockPos.betweenClosed(lava.offset(-1, -1, -1), lava.offset(3, 0, 3))) level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
+        for (BlockPos p : BlockPos.betweenClosed(lava, lava.offset(2, 0, 2))) level.setBlockAndUpdate(p, Blocks.LAVA.defaultBlockState());
+        de.spacers.oil.GeothermalBlockEntity.SHAPE.place(level, pos, Direction.NORTH);
+        BlockPos battery = Multiblock.cell(pos, Direction.NORTH, 0, 0, 0).east();
+        level.setBlockAndUpdate(battery, Content.BATTERY.get().defaultBlockState());
+        java.util.function.LongSupplier charge = () -> level.getCapability(Capabilities.Energy.BLOCK, battery, Direction.WEST).getAmountAsLong();
+        long[] before = new long[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(charge.getAsLong() > 0, "charges the battery"))
+                .thenExecute(() -> before[0] = charge.getAsLong())
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(charge.getAsLong() - before[0] == 600, "20 ticks at 30 FE, got " + (charge.getAsLong() - before[0]));
+                    for (BlockPos p : BlockPos.betweenClosed(lava, lava.offset(2, 0, 2))) level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
+                })
+                .thenIdle(25)
+                .thenExecute(() -> before[0] = charge.getAsLong())
+                .thenIdle(5)
+                .thenExecute(() -> helper.assertTrue(charge.getAsLong() == before[0], "stops without lava"))
                 .thenSucceed();
     }
 

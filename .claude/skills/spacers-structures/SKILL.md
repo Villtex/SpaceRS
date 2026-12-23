@@ -261,3 +261,13 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Fester Bauplatz: im Gelände einen ruhigen Kreis vorsehen (`EuropaTerrain.CLEAR`), statt auf Glück mit dem Seed zu hoffen.
 - **Gitter als Turmstreben wirken zerfranst:** volle Blöcke (Maschinengehäuse) entlang `JupiterArt.crosses`.
 - Kugel mit Radius 5 braucht vier Kupferlampen an der Decke, eine im Scheitel reicht nicht.
+
+## Turm in Lava, Brücke mit Lücke (Vulkanwarte, Teil 13zk)
+
+- **Sprunglücken messen, nicht rechnen:** Spieler im Testclient mit `xdotool` laufen und springen lassen, Position über eine offene RCON-Verbindung alle
+  30 ms lesen. Io: mit Anlauf 9,7 Blöcke, im Gehen 4,6. Lücke mindestens 1,5 Blöcke kleiner bauen.
+- Hinter jeder Wand steht Lava: Kupfertruhen, Tuff, Kupfer; kein Holz in ihrer Nähe. Licht: Kupferlampen `unaffected` (Stufe 15), oxidierte leuchten nur mit 4.
+- Kabel durch mehrere Geschosse frei neben der Leiter im Schacht führen; der Schacht gehört zum dichten Raum (≤ 2.000 Zellen, JUnit-Flutfüllung).
+- Kaputte Maschine als Aufgabe: Multiblock mit fehlenden Gehäusen setzen, die Steuerung sagt selbst, wie viele fehlen; die Teile sicher in eine Kiste legen.
+- Bewegtes ohne Entity (Kransonde): Zustand aus der Welt lesen (Kette abwärts bis zur Sonde), je Sekunde ein Block; im Pult nur Richtung und Wartezeit speichern.
+- Fester Ort neben dem 8-Chunk-Raster: `JupiterArt.fixedChunk` und Anker aufs Ziel; `/locate` nennt dann die Ecke des Raster-Chunks (hier 40 Blöcke daneben).

@@ -16,6 +16,7 @@ import de.spacers.oil.GeneratorBlock;
 import de.spacers.oil.GeneratorBlockEntity;
 import de.spacers.oil.CrudeOilBlock;
 import de.spacers.oil.SeismicBlockEntity;
+import de.spacers.oil.GeothermalBlockEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.MapDecorations;
@@ -480,6 +481,10 @@ public final class Content {
     public static final DeferredBlock<de.spacers.world.StationConsoleBlock> STATION_CONSOLE = BLOCKS.registerBlock("station_console", de.spacers.world.StationConsoleBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
     public static final DeferredBlock<de.spacers.world.SonarBlock> SONAR = BLOCKS.registerBlock("sonar", de.spacers.world.SonarBlock::new, () -> metal().lightLevel(s -> 8));
+    // Io's volcano observatory (docs/planeten/io-vulkanwarte.md, Teil 13zk)
+    public static final DeferredBlock<de.spacers.world.CraneConsoleBlock> CRANE_CONSOLE = BLOCKS.registerBlock("crane_console", de.spacers.world.CraneConsoleBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
+    public static final DeferredBlock<de.spacers.world.SeismographBlock> SEISMOGRAPH = BLOCKS.registerBlock("seismograph", de.spacers.world.SeismographBlock::new, Content::metal);
     public static final DeferredBlock<de.spacers.power.LightningCollectorBlock> LIGHTNING_COLLECTOR = BLOCKS.registerBlock("lightning_collector", de.spacers.power.LightningCollectorBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
@@ -500,6 +505,8 @@ public final class Content {
             p -> new RigBlock(p, RefineryBlockEntity::new, RefineryBlockEntity.SHAPE), Content::metal);
     public static final DeferredBlock<RigBlock> SEISMIC_STATION = BLOCKS.registerBlock("seismic_station",
             p -> new RigBlock(p, SeismicBlockEntity::new, SeismicBlockEntity.SHAPE), Content::metal);
+    public static final DeferredBlock<RigBlock> GEOTHERMAL_GENERATOR = BLOCKS.registerBlock("geothermal_generator",
+            p -> new RigBlock(p, GeothermalBlockEntity::new, GeothermalBlockEntity.SHAPE), Content::metal);
     public static final DeferredBlock<GeneratorBlock> GENERATOR = BLOCKS.registerBlock("generator", GeneratorBlock::new,
             () -> metal().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 9 : 0));
     public static final DeferredHolder<FluidType, FluidType> CRUDE_OIL_TYPE = FLUID_TYPES.register("crude_oil",
@@ -574,6 +581,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(OIL_SOAKED_DIRT);
         ITEMS.registerSimpleBlockItem(PUMPJACK);
         ITEMS.registerSimpleBlockItem(SEISMIC_STATION);
+        ITEMS.registerSimpleBlockItem(GEOTHERMAL_GENERATOR);
         ITEMS.registerSimpleBlockItem(REFINERY);
         ITEMS.registerSimpleBlockItem(GENERATOR);
         ITEMS.registerSimpleBlockItem(TITANIUM_ENGINE);
@@ -593,6 +601,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(BATTERY);
         ITEMS.registerSimpleBlockItem(LIGHTNING_COLLECTOR);
         ITEMS.registerSimpleBlockItem(SONAR);
+        ITEMS.registerSimpleBlockItem(SEISMOGRAPH);
         ITEMS.registerSimpleBlockItem(CABLE);
         ITEMS.registerSimpleBlockItem(SELENITE);
         ITEMS.registerSimpleBlockItem(CORE_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -672,6 +681,7 @@ public final class Content {
     public static final DeferredItem<BlueprintItem> PUMPJACK_BLUEPRINT = blueprint("pumpjack", () -> PumpjackBlockEntity.SHAPE);
     public static final DeferredItem<BlueprintItem> REFINERY_BLUEPRINT = blueprint("refinery", () -> RefineryBlockEntity.SHAPE);
     public static final DeferredItem<BlueprintItem> SEISMIC_STATION_BLUEPRINT = blueprint("seismic_station", () -> SeismicBlockEntity.SHAPE);
+    public static final DeferredItem<BlueprintItem> GEOTHERMAL_GENERATOR_BLUEPRINT = blueprint("geothermal_generator", () -> GeothermalBlockEntity.SHAPE);
 
     private static DeferredItem<BlueprintItem> blueprint(String machine, java.util.function.Supplier<Multiblock> shape) {
         return ITEMS.registerItem(machine + "_blueprint", p -> new BlueprintItem(p.stacksTo(1), shape));
@@ -690,7 +700,7 @@ public final class Content {
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
-            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get()));
+            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SEISMOGRAPH.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get()));
@@ -703,6 +713,8 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeismicBlockEntity>> SEISMIC_STATION_BE = BLOCK_ENTITIES.register("seismic_station",
             () -> new BlockEntityType<>(SeismicBlockEntity::new, SEISMIC_STATION.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeothermalBlockEntity>> GEOTHERMAL_GENERATOR_BE = BLOCK_ENTITIES.register("geothermal_generator",
+            () -> new BlockEntityType<>(GeothermalBlockEntity::new, GEOTHERMAL_GENERATOR.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpjackBlockEntity>> PUMPJACK_BE = BLOCK_ENTITIES.register("pumpjack",
             () -> new BlockEntityType<>(PumpjackBlockEntity::new, PUMPJACK.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY_BE = BLOCK_ENTITIES.register("refinery",
@@ -944,6 +956,8 @@ public final class Content {
         de.spacers.world.CallistoBase.PIECE = STRUCTURE_PIECES.register("callisto_base", () -> (StructurePieceType.ContextlessType) de.spacers.world.CallistoBase.Piece::new);
         de.spacers.world.EuropaStation.TYPE = STRUCTURE_TYPES.register("europa_station", () -> () -> de.spacers.world.EuropaStation.CODEC);
         de.spacers.world.EuropaStation.PIECE = STRUCTURE_PIECES.register("europa_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.EuropaStation.Piece::new);
+        de.spacers.world.IoObservatory.TYPE = STRUCTURE_TYPES.register("io_observatory", () -> () -> de.spacers.world.IoObservatory.CODEC);
+        de.spacers.world.IoObservatory.PIECE = STRUCTURE_PIECES.register("io_observatory", () -> (StructurePieceType.ContextlessType) de.spacers.world.IoObservatory.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

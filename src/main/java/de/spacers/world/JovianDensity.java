@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.densityfunction.op.SliceFunction;
 import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 import net.minecraft.world.level.levelgen.material.MaterialRules;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
@@ -69,7 +70,13 @@ public enum JovianDensity implements DensityFunction {
 
     /** Io's terrain salt of this world, as the functions were compiled with it (for {@link IoVolcanoes}). */
     public static long ioSalt(RandomState random) {
-        return random.getSampler(IO_HEIGHT) instanceof Sampler s ? s.salt : 0;
+        return compiled(random, IO_HEIGHT) instanceof Sampler s ? s.salt : 0;
+    }
+
+    /** The sampler {@code f} itself compiled to: the game wraps one that does not depend on y into a slice, which hides the salt in it. */
+    static DensitySampler compiled(RandomState random, DensityFunction f) {
+        DensitySampler s = random.getSampler(f);
+        return s instanceof SliceFunction.YSampler slice ? slice.input() : s;
     }
 
     private record Sampler(JovianDensity kind, long salt) implements DensitySampler {

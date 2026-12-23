@@ -84,6 +84,9 @@
     "spacers:orange_sulfur",
     "spacers:red_sulfur",
     "spacers:sulfur_dioxide_frost",
-    "spacers:io_basalt"
+    "spacers:io_basalt",
+    "spacers:geothermal_generator",
+    "spacers:seismograph",
+    "spacers:crane_console"
   ]
 }

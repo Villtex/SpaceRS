@@ -48,7 +48,7 @@ public enum VenusDensity implements DensityFunction {
 
     /** The terrain salt of this world, as the height function was compiled with it (for {@link VenusVolcanoes}). */
     public static long salt(net.minecraft.world.level.levelgen.RandomState rs) {
-        return rs.getSampler(VENUS_HEIGHT) instanceof Sampler s ? s.salt : 0;
+        return JovianDensity.compiled(rs, VENUS_HEIGHT) instanceof Sampler s ? s.salt : 0;
     }
 
     record Sampler(VenusDensity kind, long salt) implements DensitySampler {

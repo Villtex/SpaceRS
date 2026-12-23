@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "K": "minecraft:copper_block",
+    "R": "spacers:tellurium",
+    "B": "spacers:battery",
+    "C": "spacers:machine_casing"
+  },
+  "pattern": [
+    "TRT",
+    "KCK",
+    "TBT"
+  ],
+  "result": {
+    "id": "spacers:geothermal_generator"
+  }
+}

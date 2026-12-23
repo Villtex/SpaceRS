@@ -1,0 +1,6 @@
+{
+  "type": "spacers:io_observatory",
+  "biomes": "#spacers:has_structure/io_observatory",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

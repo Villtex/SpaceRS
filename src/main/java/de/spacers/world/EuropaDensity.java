@@ -65,7 +65,7 @@ public enum EuropaDensity implements DensityFunction {
 
     /** The terrain salt of this world, as the functions were compiled with it (for {@link EuropaStation} and the sonar). */
     public static long salt(net.minecraft.world.level.levelgen.RandomState random) {
-        return random.getSampler(EUROPA_HEIGHT) instanceof Sampler s ? s.salt : 0;
+        return JovianDensity.compiled(random, EUROPA_HEIGHT) instanceof Sampler s ? s.salt : 0;
     }
 
     private record Sampler(EuropaDensity kind, long salt) implements DensitySampler {

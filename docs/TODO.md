@@ -41,12 +41,15 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
 - Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
 - Io (13zj) im Überleben: Anflug und Landung (Kugel 560), Ausbruch am Kraterrand (Schaden, Häufigkeit alle ≈ 17 min je Schlot bewerten), Töne anhören, über die Krustenplatten von Loki laufen.
+- Vulkanwarte (13zk) im Überleben: auf dem Landeplatz landen, über die Brückenlücke springen, Gehäuse über der Lavagrube einsetzen, Proben abholen, Seismograf mitnehmen und auf der Venus benutzen (nur auf Io geprüft); Logbuch lesen.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
 
 ## Fehler
 
+- Bohrturm, Raffinerie, Seismik-Station und Elektrolyseur zeichnen ihr ganzes Modell schon, wenn nur die Steuerung steht (dunkel, über den Gehäusen). Lösung wie in
+  `client/GeothermalRenderer.shouldRender`: nur bei `FORMED` zeichnen (`SpaceRSClient.rig`, `ElectrolyzerRenderer`).
 - GameTest `spacers:ship_sleeps` wackelt (23.12.2026: etwa jeder zweite Lauf rot, auch ohne die Änderungen aus 13zi und 13zj): Das ruhende Schiff fällt nicht, nachdem
   der Boden darunter weg ist („falls once the pad is gone“, Tick 202). Prüfen, ob ein schlafendes Schiff manchmal wirklich in der Luft stehen bleibt.
 

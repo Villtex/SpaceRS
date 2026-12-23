@@ -25,6 +25,8 @@ public final class IoTerrain {
     static final double PLAIN = 70;
     /** Loki Patera (13° N 309° W): x, z, radius of the crater, radius of the island its lava lake runs round. */
     public static final int LOKI_X = 3_542, LOKI_Z = -903, LOKI_R = 220, LOKI_ISLAND = 105;
+    /** The volcano observatory on Loki's east rim ({@link IoObservatory}): the plain within CLEAR blocks is level, whatever the world. */
+    static final int WARD_X = 3_806, WARD_Z = -920, CLEAR = 34;
     /** Pele (19° S 255° W): x, z, radius of the crater, outer radius of its red ring. */
     static final int PELE_X = 7_292, PELE_Z = 1_319, PELE_R = 48, PELE_RING = 1_300;
     /** Boösaule Montes (10° S 270° W): three blocks, the first the highest mountain of Io. */
@@ -62,16 +64,30 @@ public final class IoTerrain {
             long t = time + (long) (unit(seed) * CYCLE), in = Math.floorMod(t, CYCLE);
             return in < END && unit(hash(seed, Math.floorDiv(t, CYCLE), 5)) < CHANCE ? in : -1;
         }
+
+        /** Ticks until the vent erupts next, 0 while it does. */
+        long next(long time) {
+            return IoTerrain.next(seed, time, CYCLE, END, CHANCE);
+        }
+    }
+
+    /** Ticks from {@code time} to the next eruption of a vent (also for {@link VenusVolcanoes}, which times its own the same way), 0 during one. */
+    static long next(long seed, long time, long length, long end, double chance) {
+        long t = time + (long) (unit(seed) * length), cycle = Math.floorDiv(t, length), in = Math.floorMod(t, length);
+        if (in >= end) cycle++;
+        while (unit(hash(seed, cycle, 5)) >= chance) cycle++;
+        return Math.max(0, cycle * length - t);
     }
 
     /** A mountain: centre, half length, half width, height over the plain, direction of its long side (radians), seed. */
     record Mountain(double x, double z, double a, double b, double top, double dir, long seed) {}
 
     public static Column at(int x, int z, long salt) {
-        double broad = broad(x, z, salt), h = broad + 1.3 * fbm(x / 70.0, z / 70.0, 3, salt ^ 2);
+        double rough = smooth(CLEAR, CLEAR + 25, Math.hypot(x - WARD_X, z - WARD_Z));
+        double broad = broad(x, z, salt), h = broad + 1.3 * rough * fbm(x / 70.0, z / 70.0, 3, salt ^ 2);
         // layers of old lava and frost, eaten back from their edges: two steps up, each ending in a ragged scarp
         double step = fbm(x / 800.0, z / 800.0, 3, salt ^ 3) + 0.05 * fbm(x / 35.0, z / 35.0, 2, salt ^ 4);
-        double low = smooth(0.1, 0.125, step), high = smooth(0.3, 0.325, step);
+        double low = rough * smooth(0.1, 0.125, step), high = rough * smooth(0.3, 0.325, step);
         h += 8 * low + 7 * high;
         boolean bare = low > 0.05 && low < 0.9 || high > 0.05 && high < 0.9;
         int region = PLAINS;

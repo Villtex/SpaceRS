@@ -397,3 +397,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Lava-Adern sind ein Erz-Feature (`io_lava_veins`), ≈ 3 % des Gesteins; sie liegen nie an der Luft und fließen erst, wenn man sie anbohrt.
 - Brocken, die beim Verlassen der Gegend mitten im Flug gespeichert werden, fallen beim Wiederkommen zu Ende und bleiben als Magmablock liegen (selten).
 - Wolken aus großen, durchscheinenden Partikeln vor schwarzem Himmel: die Asche-Pipeline der Venus schreibt Tiefe und mischt Nebel, das gab schwarze Löcher.
+
+## Vulkanwarte und Erdwärme-Generator (Teil 13zk)
+
+- Sprungweite auf Io (gemessen im Testclient): mit Anlauf 9,1–10,0 Blöcke, im Gehen 4,6–5,8, Höhe 2,0. Eine nachgerechnete Vanilla-Bewegung ergab 2 bis 3 Blöcke zu viel.
+- Der Ausleger braucht für einen Tauchgang ≈ 35 s hinab, 10 s in der Lava, 35 s hinauf und wartet dann 90 s. Er läuft nur, solange das Pult geladen ist.
+- Der Generator der Warte füllt zuerst den Sauerstofferzeuger (100.000 FE); das Pult bekommt in dieser Zeit gerade genug für Licht und Kran.
+- **Alte Welten:** Die Warte entsteht nur in neuen Chunks. Auf Io, Venus, Europa und Kallisto liegen Ausbrüche, Schlotfeld-Spawns, Sonar-Ziele und Reif seit der Salz-Korrektur richtig; in schon erzeugten Chunks bleibt der Reif auf Kallisto, wie er war.

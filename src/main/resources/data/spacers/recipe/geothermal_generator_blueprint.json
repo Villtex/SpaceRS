@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:blue_dye",
+    "minecraft:magma_block"
+  ],
+  "result": {
+    "id": "spacers:geothermal_generator_blueprint"
+  }
+}

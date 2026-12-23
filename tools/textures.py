@@ -465,7 +465,7 @@ def moon_resources():
     h.rect(11, 4, 20, 7, FACE).rect(11, 4, 20, 4, HI).rect(11, 24, 20, 27, FACE).rect(11, 27, 20, 27, EDGE)
     h.rect(12, 8, 19, 23, "3b3352").rect(13, 9, 18, 22, "9f8ce6").rect(14, 10, 15, 21, "c7b8ff").px(16, 14, "ffffff")
     h.save("item/helium3")
-    for machine, mark in (("electrolyzer", "8fb8ff"), ("pumpjack", "d9a23a"), ("refinery", "e05a5a"), ("seismic_station", "46c46a")):
+    for machine, mark in (("electrolyzer", "8fb8ff"), ("pumpjack", "d9a23a"), ("refinery", "e05a5a"), ("seismic_station", "46c46a"), ("geothermal_generator", "f97316")):
         b = Tex(fill=None)  # blueprint: rolled blue sheet, white grid, a machine outline, a coloured tab per machine
         b.rect(4, 5, 27, 26, "2f5fa8").rect(4, 5, 27, 5, "4a7cc6").rect(4, 26, 27, 26, "1f4277")
         for i in range(8, 26, 4):
@@ -1874,7 +1874,7 @@ def _mix(a, b, t):
 # dark gunmetal body in clean bevelled plates with rivets and no grain, round parts as stepped cross profiles, steel
 # pipes with copper flanges, safety yellow only on moving parts, railings and hazard edges, grated decks, and light
 # only from screens, LEDs and fire.
-MACHINES = ("pumpjack", "refinery", "seismic_station", "gantry")
+MACHINES = ("pumpjack", "refinery", "seismic_station", "geothermal_generator", "gantry")
 GUN = ("3d434b", "5a616b", "2a2e34")
 STEEL = ("7d858f", "a2a9b2", "5a6169")
 CHROME = ("b7bcc2", "dfe3e6", "8a8f95")
@@ -2045,7 +2045,41 @@ MOBS["seismic_station"] = {  # a thumper: a weight dropped in a tower, the blows
         ([-1, 23, 15], [2, 2, 2], CHROME, None)]),                                   # hook
     "cable": ([0, 52, 16], "base", [([-0.5, 25, 15.5], [1, 27, 1], CHROME, None)]),
 }
-MOB_FOLDER.update({"pumpjack": "block", "refinery": "block", "seismic_station": "block"})
+MOBS["geothermal_generator"] = {  # Teil 13zk: a probe in the lava, a copper heat exchanger, an upright turbine in an open cage
+    "base": ([0, 0, 0], None, [
+        ([-24, 0, -8], [48, 10, 48], GUN, None),                                     # housing
+        ([-21, 2, -9], [10, 7, 1], DARK, "socket_energy"),                            # energy port
+        ([-6, 2, -9], [12, 7, 1], DARK, "screen"),                                    # controller panel
+        ([11, 2, -9], [10, 7, 1], GUN, "vents"),
+        ([-24, 10, -8], [3, 3, 48], GUN, None),                                      # skid
+        ([21, 10, -8], [3, 3, 48], GUN, None),
+        ([-21, 10, -8], [42, 3, 3], YELLOW, "stripes"),
+        ([-21, 10, 37], [42, 3, 3], GUN, None),
+        ([-21, 10, -5], [42, 1, 42], GRATE, "grate"),                                # deck
+        *_round("y", (0, 16), 20, 11, 3, STEEL),                                     # exchanger: foot, hot copper coils, head
+        *_round("y", (0, 16), 16, 14, 20, COPPER, "coils"),
+        *_round("y", (0, 16), 20, 34, 3, STEEL),
+        *[([x, 11, z], [2, 29, 2], STEEL, None) for x in (-13, 11) for z in (3, 27)],  # posts carrying the turbine
+        *_round("y", (0, 16), 28, 40, 3, GUN, "stripes"),                            # cage: floor, bars, lid
+        *[([x, 43, z], [1, 14, 1], STEEL, None) for x, z in ((-13, 11), (-13, 20), (12, 11), (12, 20), (-5, 3), (4, 3), (-5, 28), (4, 28))],
+        *_round("y", (0, 16), 28, 57, 2, GUN),
+        *_round("y", (0, 16), 12, 59, 3, STEEL),                                     # exhaust
+        ([-1, 62, 15], [2, 2, 2], WEIGHT, "led"),
+        *_pipe("y", (-17, 13), 4, 11, 31),                                           # steam risers into the cage floor
+        *_pipe("y", (17, 13), 4, 11, 31),
+        *_pipe("x", (25, 13), 2, -15, 7), *_pipe("x", (25, 13), 2, 8, 7),            # from the exchanger
+        ([-22, 11, 24], [8, 22, 13], GUN, "vents"),                                  # condenser with its fan box
+        ([-21, 33, 25], [6, 2, 11], STEEL, "grate"),
+        *_round("x", (16, 31), 9, 9, 12, STEEL, "bands"),                            # feed water tank
+        ([10, 11, 27], [2, 3, 8], GUN, None), ([18, 11, 27], [2, 3, 8], GUN, None)]),
+    "rotor": ([0, 50, 16], "base", [
+        *_round("y", (0, 16), 6, 43, 14, CHROME),                                    # shaft
+        ([-11, 45, 15], [22, 9, 2], YELLOW, "stripes"), ([-1, 45, 5], [2, 9, 22], YELLOW, "stripes"),  # eight blades
+        ([-11, 45, 15], [22, 9, 2], YELLOW, None, [0, 45, 0]), ([-1, 45, 5], [2, 9, 22], YELLOW, None, [0, 45, 0])]),
+    "rod": ([0, 0, 16], "base", [([-1.5, -16, 14.5], [3, 16, 3], CHROME, None)]),     # stretched down to the lava (GeothermalRenderer)
+    "tip": ([0, 0, 16], "base", [([-5, -6, 11], [10, 6, 10], COPPER, "coils"), ([-3, -9, 13], [6, 3, 6], COPPER, "coils")]),
+}
+MOB_FOLDER.update({"pumpjack": "block", "refinery": "block", "seismic_station": "block", "geothermal_generator": "block"})
 # Teil 15b: only the moving parts of these ship blocks are GeckoLib, the rest is their block model (ship_blocks())
 MACHINES += ("jump_drive", "cockpit")
 MOBS["jump_drive"] = {
@@ -2108,7 +2142,9 @@ MOB_ANIMS["refinery"] = {"run": (0.8, {
 MOB_ANIMS["seismic_station"] = {"run": (2.0, {  # slow winch up 18 px, a fast drop, a small bounce
     "weight": {"position": {"0.0": [0, 0, 0], "1.4": [0, 18, 0], "1.6": [0, 18, 0], "1.72": [0, 0, 0], "1.8": [0, 1, 0], "1.88": [0, 0, 0], "2.0": [0, 0, 0]}},
     "cable": {"scale": {"0.0": [1, 1, 1], "1.4": [1, 0.33, 1], "1.6": [1, 0.33, 1], "1.72": [1, 1, 1], "1.8": [1, 0.96, 1], "1.88": [1, 1, 1], "2.0": [1, 1, 1]}}})}
-MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2), "seismic_station": (5, 1.5)})
+MOB_ANIMS["geothermal_generator"] = {"run": (1.6, {
+    "rotor": {"rotation": {"0.0": [0, 0, 0], "0.8": [0, 180, 0], "1.6": [0, 360, 0]}}})}
+MOB_BOUNDS.update({"pumpjack": (5, 1.5), "refinery": (5, 2), "seismic_station": (5, 1.5), "geothermal_generator": (7, 1)})
 
 
 # Shipyard gantry (Teil 15c, 07.12.2026): the moving parts drawn by the gantry controller. Every bone is modelled
@@ -2222,13 +2258,17 @@ def oil():
     p.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, "4a3524").rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, "141110")
     p.rect(15, 15, 16, 16, "3a2c20")
     p.save("block/oil_port")
-    for name, icon in (("pumpjack", "4a3524"), ("refinery", FUEL), ("seismic_station", GREEN)):
+    for name, icon in (("pumpjack", "4a3524"), ("refinery", FUEL), ("seismic_station", GREEN), ("geothermal_generator", ORANGE)):
         f = Tex().panel()  # controller front (shown until the machine is complete): screen with a symbol, red light
         f.rect(5, 5, 26, 20, RECESS).rect(6, 6, 25, 19, DEEP)
         if name == "pumpjack":  # nodding beam over a well
             f.rect(9, 9, 22, 10, AMBER).rect(15, 11, 16, 18, AMBER).rect(9, 11, 10, 17, "7a5a3a")
         elif name == "refinery":  # column with a flame
             f.rect(14, 9, 17, 18, "d8dce0").rect(20, 12, 21, 18, "8f959c").rect(20, 9, 21, 11, ORANGE)
+        elif name == "geothermal_generator":  # probe in the lava
+            f.rect(14, 8, 17, 15, "d8dce0").rect(7, 15, 24, 18, icon)
+            for x in range(7, 25, 6):
+                f.rect(x, 14, x + 2, 14, "f0a04a")
         else:  # seismograph trace with one spike
             for x in range(8, 24):
                 f.px(x, 14 if x % 2 else 15, icon)
@@ -4580,6 +4620,15 @@ def mobs():
                 for x0, y0, x1, y1 in f.values():
                     t.rect(x0, y0, x1, y1, base + "c8")
                     t.px(x0, y0, "ffffff")
+            elif detail == "coils":  # copper pipe wound round and round, the heat glowing between the turns
+                for x0, y0, x1, y1 in sides:
+                    for y in range(y0 + 1, y1):
+                        for x in range(x0, x1 + 1):
+                            turn = (y - y0) % 6
+                            if turn == 0:
+                                glow(x, y, "ff8a2a" if (x + y) % 5 else "ffc060")
+                            else:
+                                t.px(x, y, (hi, base, base, lo, _mix(lo, "000000", 0.3))[turn - 1])
             elif detail == "led":  # warning light: every face glowing
                 for x0, y0, x1, y1 in f.values():
                     for y in range(y0, y1 + 1):
@@ -6132,6 +6181,26 @@ def europa_station():
     s.save("block/sonar_side")
 
 
+def io_observatory():
+    """Teil 13zk: seismograph: a paper drum behind glass with the trace of an eruption on every side, the pen's arm on top."""
+    s = Tex().panel(rivets=True)
+    s.rect(4, 6, 27, 22, DEEP).rect(5, 7, 26, 21, "d9d3bf").rect(5, 7, 26, 8, "b8b19a").rect(5, 20, 26, 21, "b8b19a")
+    s.rect(5, 11, 26, 11, "c8c1ab").rect(5, 17, 26, 17, "c8c1ab")
+    for x in range(5, 27):  # the trace swells to one great blow
+        h = round(6 * math.exp(-((x - 17) / 3) ** 2)) if x % 2 else 0
+        s.rect(x, 14 - h, x, 14 + h, "a8372d")
+    s.rect(6, 25, 13, 26, DEEP).rect(6, 25, 9, 26, ORANGE).rect(24, 25, 25, 26, GREEN)
+    s.save("block/seismograph_side")
+    t = Tex().panel(rivets=True)
+    t.rect(6, 6, 25, 25, DEEP).rect(7, 7, 24, 24, "33383f")
+    for y in range(9, 24, 3):
+        t.rect(8, y, 23, y, "2a2e34")
+    t.rect(9, 10, 12, 13, CHROME[0]).rect(10, 11, 11, 12, CHROME[2])
+    for i in range(10):
+        t.rect(12 + i, 12 + i, 13 + i, 12 + i, "c06a45")
+    t.save("block/seismograph_top")
+
+
 def kraken():
     """Teil 13zi2: the vent altar (sea floor rock with a cold light in its bowl), the lure lantern and the kraken trophy (a little
     kraken on a plinth, its eye open)."""
@@ -6259,4 +6328,5 @@ if __name__ == "__main__":
     refinery_burner()
     fusion_reactor()
     europa_station()
+    io_observatory()
     kraken()
