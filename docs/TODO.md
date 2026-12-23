@@ -49,6 +49,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Saturnringe (13zm) im Überleben: mit echtem Schiff in den Ring fliegen (von oben und vom Rand her), zwischen Brocken und Zinnen fliegen, Pan und Daphnis besuchen, Nacht im Schatten bewerten (hell genug?).
 - Düsenrucksack (13zn) im Überleben: herstellen und betanken, im B-Ring abbauen (reichen 2 Eimer?), Bremse an/aus bewerten, vom Schiff aussteigen und zurück, auf Phobos fliegen; Zischen anhören; zweiter Spieler sieht Rucksack und Wölkchen.
 - Ring-Gefahren (13zn) im Überleben: mit echtem Schiff durch den B-Ring (Verlust zu hart?), treibende Brocken (Häufigkeit), durch eine Speiche fliegen (zu dunkel?).
+- Ring-Kreaturen (13zp) im Überleben: Häufigkeit an Zinnen und in Speichen; sich vom Schleuderpaar fesseln lassen und losschlagen; dem Speichenfächer hinter einem Brocken ausweichen; abtreiben und auf den Hirtenmond warten, ihn füttern und mitnehmen; Helmlinge in der aufgerissenen Röhre; Töne anhören.
 - Eisminen (13zo) im Überleben: am Zinnenrand entlangfliegen und eine finden (Häufigkeit), am Dock anlegen, Kabel flicken und auf die Speiche warten (reichen zehn Minuten Abstand?), innen ohne Oben und Unten bewegen, Schiff betanken; Sägegeräusch anhören.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
@@ -57,6 +58,8 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 ## Fehler
 
 - Regnet es in der Overworld, wird es auch auf Mond, Merkur, Phobos, Deimos, Kallisto, Ganymed, Europa und Io dunkler und bläulich, Solarpanele liefern weniger (ein Wetter für den ganzen Server, 26.3). Lösung wie in den Ringen: `LevelMixin` (`canHaveWeather`) auf alle Körper ohne Luft ausweiten.
+
+- Die Mobs der anderen Himmelskörper sehen durch Schiffswände (Vanillas `hasLineOfSight` kennt die Blöcke in der Werft nicht), Fernangriffe treffen den Piloten womöglich durch die Hülle. Lösung wie bei den Ringarten: `RingMob.sees`.
 
 ## Später (vom Nutzer zurückgestellt)
 

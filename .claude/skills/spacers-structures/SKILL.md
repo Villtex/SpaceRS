@@ -272,6 +272,15 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Bewegtes ohne Entity (Kransonde): Zustand aus der Welt lesen (Kette abwärts bis zur Sonde), je Sekunde ein Block; im Pult nur Richtung und Wartezeit speichern.
 - Fester Ort neben dem 8-Chunk-Raster: `JupiterArt.fixedChunk` und Anker aufs Ziel; `/locate` nennt dann die Ecke des Raster-Chunks (hier 40 Blöcke daneben).
 
+## Viele Anlagen an festen Plätzen, schwerelos (Eisminen, Teil 13zo)
+
+- **Plätze als Formel** (`RingTerrain.mine`: nächste Mine zu x/z), unabhängig vom Weltseed, wenn auch der Client sie braucht; Struktur-Set mit `spacing` 4, `separation` 3 und `JupiterArt.fixedChunk(…, 4)`. Das Gelände lässt die Bucht frei
+  (`sawed`), das Bauwerk setzt seine Natur (Zinne) selbst.
+- **Zersägtes/Zerbrochenes** = dieselbe Form, Schnitte verschoben abtasten (`cuts`, `lift`): Bruchflächen passen von selbst zusammen.
+- **Vorschau mit dem System-JDK**, bevor Gradle läuft: reine Klassen mit `javac -sourcepath` und einem Stub für `org.jspecify`; Isometrie und Seitenansichten (nächste Zelle je Strahl) zeigen Lücken, die von oben unsichtbar sind.
+- Kabelweg mit Lücke: Pfad als Liste rechnen, Stücke entfernen, im JUnit von beiden Enden fluten. Animiertes Blockmodell größer als ein Block (−16…32) mit `.mcmeta`: `ice_saw`.
+- Geben Blitze Strom: `CableBlock.push` (fragt langsame Abnehmer mehrfach).
+
 ## Station in einer Kluft, Aufzug (Horchposten, Teil 13ze)
 
 - **Kluft ausmessen, dann den Plan darauf legen:** Querschnitt je z und Tiefe mit einem kleinen Java-Programm aus `GanymedeTerrain` ausgeben (die Klasse läuft ohne Minecraft: `javac -sourcepath src/main/java`). Großstruktur aus festem Salz = Plan ohne Seed.

@@ -298,6 +298,15 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   Rollen nach Strecke: `LivelyRenderer.rolling(bone, winkel)`.
 - **Seitenansicht filmen:** Ziel = Zombie `{NoAI:1b,…max_health 1000}`, `damage <mob> 1 minecraft:mob_attack by <zombie>`, Kamera im Zuschauermodus. Blick des Reiters: `/rotate Dev <yaw> <pitch>`.
 
+## Saturnringe (Teil 13zp): schwerelos, Schiffswände, Spieler ziehen
+
+- Muster `mob/RingMob`: Basis `Drifter` (Zustand als Byte, Uhr auf beiden Seiten, `steer` mit begrenzter Kraft, `Pilot` um Brocken herum). **Kein Vanilla-Rückstoß** in der Schwerelosigkeit (`strike`), sonst treibt der Spieler endlos ab.
+- **`hasLineOfSight` sieht durch Schiffe:** `RingMob.sees`/`first` (`Shipyard.clip`) nehmen, sonst trifft ein Mob den Piloten durch die Wand (GameTest `hull_hides`).
+- Glieder, die sich in der Mitte treffen: zwei Ketten mit gespiegelter Welle statt einer (`_wave`), dann kann die Sehne auch reißen. Runde Fläche: Ecken in der Textur durchsichtig malen (`moon_eye`).
+- Drehung vom Server im Renderer: `BolasRenderer` (Weltwinkel → `setRotY`). Drehrichtung mit den Trefferzonen im Client vergleichen.
+- **GameTests:** erst `whenLoaded` (Ecken der `arena` ticken), dann starten, und reichlich Ticks geben: Die Chunks laden im Hintergrund, während der Server über 100 Ticks weiterläuft. Einzeltests nach Änderungen 5–8 Mal laufen lassen.
+- Angriff filmen: Plattform, `gamemode survival`, F5, alle 0,3 s `import`, als Raster zusammenlegen. Rucksack anlegen: Inventar, Symbol oben links am Spielerbild (526/220), Rucksack in den fünften Slot (440/371).
+
 ## Ganymed (Teil 13zf): begehbares Band, Schwarm in Posen, Segel am Faden
 
 - Muster `mob/GanymedeMob`. **Trefferzonen zum Draufstehen:** gemeinsame Klasse `Part` (Schnittstelle `Parted`: `pickable`, `solid`, `hurtPart`); `canBeCollidedWith` der Teile trägt Spieler wirklich, auf Server und Client. Zustandszähler, von denen

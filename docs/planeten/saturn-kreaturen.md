@@ -1,6 +1,7 @@
 # Entwurf: Kreaturen in den Saturnringen (Teil 13zp)
 
-Status: **freigegeben** (Nutzer, 23.12.2026: alle vier Arten, der Helmling nur in den Eisminen), noch nicht gebaut. Grundlage: Steckbrief
+Status: **freigegeben** (Nutzer, 23.12.2026: alle vier Arten, der Helmling nur in den Eisminen), **gebaut 23.12.2026** (Umsetzung:
+`docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief
 [saturn.md](saturn.md), Entscheidung 4A (drei bis vier Arten in den Ringen; der Boss kommt später im Sechseck). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute
 nur aus vorhandenen Items.
 

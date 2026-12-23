@@ -462,3 +462,9 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Strom über zwei Speichen gemessen: beide Akkus nach ≈ 2.800 Ticks voll (400.000 FE), bis zur nächsten Speiche sinken sie auf 124.000 und 162.000. Alle Minen haben ihre Speiche zu einer anderen Zeit.
 - Das Sägepult ist unzerstörbar, die Sägeblätter geben nichts, wenn man sie abbaut; das Pult läuft auch ohne sie weiter. Ist die Kiste neben dem Pult voll, verfällt das Eis.
 - **Alte Welten:** Minen entstehen nur in neuen Chunks; an den 68 Plätzen passt dort das Gelände (freie Bucht) nicht zu alten Nachbar-Chunks.
+
+## Ring-Kreaturen (Teil 13zp)
+
+- Gemessen am Testclient: Abschleppen 22 Blöcke in ≈ 5 s; das Schleuderpaar trifft einen stehenden Spieler ≈ 1,5 s nach dem Wirbeln, im vollen Anzug −2 Leben; Helmling saugt 100 mB in 1,5 s und fliegt im Freien ≈ 17 Blöcke weit, in Räumen prallt er ab.
+- Der Hirtenmond sucht den Brocken mit 60 zufälligen Strahlen: Er nimmt einen nahen, nicht immer den nächsten.
+- Ein gefütterter Hirtenmond folgt nicht in andere Dimensionen; danach wird er wieder ein wilder.
