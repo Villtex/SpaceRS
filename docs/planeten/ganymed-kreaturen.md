@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf Ganymed (Teil 13zf)
 
-Status: **Entwurf zur Auswahl** (23.12.2026). Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 2A (**zwei bis drei
+Status: **freigegeben** (Nutzer, 23.12.2026: **alle vier Arten**, auch der Lichtdrachen), noch nicht gebaut. Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 2A (**zwei bis drei
 Arten** um das Magnetfeld, kein Boss), nach dem Neubau des Geländes neu entworfen. Gebaut wird nach Skill `spacers-creatures`:
 GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen Items.
 
@@ -19,10 +19,10 @@ Art lebt von einer davon und gehört zu genau einer Landschaft. Keine hat einen 
 **Spawnen:** eigener Spawner um die Spieler wie auf Io. Kluftspanner nur in Klüften (höchstens einer je Kluft), die anderen einzeln,
 am Tag viel seltener als nachts.
 
-## Fragen
+## Entscheidungen (Nutzer, 23.12.2026)
 
-1. **Arten:** empfohlen Kluftspanner, Feilspan und Kippscholle (je eine Landschaft); der Lichtdrachen als vierte für das dunkle Land.
-2. **Boss:** laut Steckbrief keiner.
+1. **Arten:** Kluftspanner, Feilspan, Kippscholle **und Lichtdrachen** (eine mehr als im Steckbrief). Kein Boss.
+2. **In der Station** ([ganymed-station.md](ganymed-station.md)) sitzt der Feilspan im Spawner.
 
 ## Technik
 

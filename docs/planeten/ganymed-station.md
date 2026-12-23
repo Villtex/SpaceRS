@@ -1,6 +1,6 @@
 # Entwurf: Horchposten in der Kluft (Ganymed, Teil 13ze)
 
-Status: **Entwurf zur Auswahl** (23.12.2026). Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 3A (verlassene
+Status: **freigegeben** (Nutzer, 23.12.2026: 1A, 2 alle drei, 3A), noch nicht gebaut. Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 3A (verlassene
 **Magnetfeld-Station** mit Antennenfeld), nach dem Neubau des Geländes neu entworfen. Gebaut wird nach „Schön bauen“
 (Skill `spacers-structures`).
 
@@ -10,7 +10,7 @@ Posten auf [Kallisto](kallisto-forschungsbasis.md), [Europa](europa-bohrstation.
 Funksprüche zusammen. Das Logbuch ist deshalb kein Tagebuch, sondern das **Funkprotokoll**: Man liest, wie ein Posten nach dem
 anderen verstummt.
 
-## Gestalt (Vorschlag A, ≈ 70 lang, 48 tief)
+## Gestalt (≈ 70 lang, 48 tief)
 
 1. **Oben auf dem Eis:** ein Feld aus zwölf schlanken Antennenmasten, in zwei Reihen beiderseits der Kluft, von Drähten
    verbunden. Drei Masten sind umgeknickt, einer hängt am Draht in die Tiefe. Daneben der Landeplatz. Das ist die Silhouette.
@@ -32,14 +32,12 @@ Das eine Licht: die Skalen im Funkraum, dahinter schimmert das blaue Eis.
 
 Funkprotokoll, Kompass, Kupfer, Tellur, Titan, Akku, Kabel, selten Helium-3.
 
-## Fragen
+## Entscheidungen (Nutzer, 23.12.2026)
 
-1. **Lage:** (A, empfohlen) **in einer Kluft von Arbela Sulcus** (bei x ≈ 1.500, z ≈ 2.900), Jupiter fast senkrecht darüber.
-   (B) **am Rand des dunklen Landes bei 50° Breite**, unter dem hellsten Polarlicht, mit großem Antennenring auf der Hochfläche
-   und Modulen an der Steilwand.
-2. **Wieder anwerfen:** (a), (b), (c), empfohlen alle drei.
-3. **Bewohner:** (A, empfohlen) ein Spawner des **Feilspans** ([ganymed-kreaturen.md](ganymed-kreaturen.md)) im abgestürzten
-   Modul. (B) unbewohnt.
+1. **Lage:** in einer Kluft von Arbela Sulcus (bei x ≈ 1.500, z ≈ 2.900), Jupiter fast senkrecht darüber.
+2. **Wieder anwerfen:** Strom, Winde und Peilanlage.
+3. **Bewohner:** ein Spawner des **Feilspans** ([ganymed-kreaturen.md](ganymed-kreaturen.md)) im abgestürzten Modul; leer, bis 13zf
+   gebaut ist.
 
 ## Technik
 

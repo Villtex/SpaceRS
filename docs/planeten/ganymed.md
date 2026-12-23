@@ -80,7 +80,7 @@ Gewählt: **Keine** neuen Rohstoffe (1A), **zwei bis drei Kreaturen** (2A), **Ma
 
 - **13zd2** Gelände, Blöcke, Himmel und Kugel neu (**erledigt 23.12.2026**). **13ze** Magnetfeld-Station,
   Entwurf [ganymed-station.md](ganymed-station.md). **13zf** Kreaturen, Entwurf [ganymed-kreaturen.md](ganymed-kreaturen.md).
-  Beide warten auf die Auswahl des Nutzers.
+  Beide freigegeben (Nutzer, 23.12.2026), noch nicht gebaut.
 
 Quellen: [Grooved Terrain on Ganymede (USGS)](https://pubs.usgs.gov/publication/70020114) (gekippte Bruchschollen,
 Dreiecksprofil), [Bright and Dark Slopes on Ganymede (JPL)](https://www.jpl.nasa.gov/images/pia01058-bright-and-dark-slopes-on-ganymede/)
