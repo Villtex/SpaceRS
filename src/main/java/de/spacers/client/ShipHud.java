@@ -218,7 +218,7 @@ public final class ShipHud {
             marker(g, font, mc.gameRenderer.mainCamera(), centre, hudBottom);
         } else {
             CelestialBody here = CelestialBody.of(mc.level);
-            if (here == target) {
+            if (here == target || here != null && here.isRing() && here.parent().equals(java.util.Optional.of(id))) {
                 row(g, font, x, ry + ROW, "hud.spacers.distance", Component.translatable("hud.spacers.arrived").getString(), GREEN);
                 return;
             }

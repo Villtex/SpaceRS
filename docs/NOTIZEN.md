@@ -435,3 +435,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Geworfen werden vom Kluftspanner auch Kühe und Gegenstände, die auf ihm liegen.
 - Der Wurf der Kippscholle und das Fesseln des Lichtdrachens brauchen einen echten Spieler: nur im Testclient geprüft, kein GameTest.
 - **Alte Welten:** Der Spawner im Modul des Horchpostens ist leer, wenn der Posten vor 13zf erzeugt wurde.
+
+## Saturnringe (Teil 13zm)
+
+- Orte (x/z): Pan 49.300/0, Daphnis 0/50.240 (Wellen am Innenrand der Lücke Richtung −x, am Außenrand Richtung +x), Zinnen überall bei Radius 43.050–43.360, Encke-Lücke bei Radius 49.300, B-Ring 33.960–43.400.
+- Gemessen: 100 Chunks erzeugen 1,2 s im B-Ring, 2,8 s an den Zinnen, 0,3 s im C-Ring. Bedeckung von oben ≈ 40 % im B-Ring, 7 % im C-Ring. Solarpanel am Tag 3 FE/t, im Schatten 0.
+- Nacht hängt an `gameTime` und am Ort, nicht an `time set`: für Nachtbilder auf die Seite gegenüber der Sonne gehen (Richtung der Sonne: `CelestialBody.sunBearing`).
+- Fallende Blöcke (Sand, Kies, fremder Staub) schweben als Entity und werden nach 30 s zum Gegenstand (Vanilla-Grenze).
+- Wer ohne Schiff nach oben oder unten hinaustreibt, bleibt in der Dimension und stirbt nicht; nur Schiffe wechseln in den Systemraum.
+- Die Unterseiten der Brocken sind dunkel (Himmelslicht kommt in Minecraft nur von oben).
+- Ein Autopilot-Flug mit einem schweren Floß (vier Titantriebwerke, 280 t) schwingt am Ziel um ≈ 130 Blöcke über und kommt dann bei 6.300 zur Ruhe.

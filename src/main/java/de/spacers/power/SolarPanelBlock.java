@@ -78,7 +78,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         // under Venus' closed cloud deck only scattered light arrives: a tenth, day and night alike (docs/planeten/venus.md)
         if (level.dimension() == VENUS) return (int) Math.round(PEAK * VENUS_CLOUDS);
         // closer in than Earth there is more sunlight (Mercury 6.25×, docs/planeten/merkur.md)
-        double scale = CelestialBody.sunScale(level), sun = scale * scale;
+        double scale = CelestialBody.sunScale(level), sun = scale * scale * de.spacers.world.SaturnRings.sunlight(level, pos.getX(), pos.getZ());
         return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));
     }
 

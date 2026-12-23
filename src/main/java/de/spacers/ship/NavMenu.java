@@ -58,17 +58,17 @@ public class NavMenu extends AbstractContainerMenu {
         return data.get(0);
     }
 
-    /** Every body, in the order of {@link Nav#order}: sun, planets by distance, each with its moons. */
+    /** Every body (a planet's ring counts to the planet), in the order of {@link Nav#order}: sun, planets by distance, each with its moons. */
     public static List<Identifier> targets(Level level) {
         Registry<CelestialBody> bodies = CelestialBody.all(level);
         Map<Identifier, Optional<Identifier>> parents = new HashMap<>();
-        for (CelestialBody b : bodies) parents.put(bodies.getKey(b), b.parent());
+        for (CelestialBody b : bodies) if (!b.isRing()) parents.put(bodies.getKey(b), b.parent());
         return Nav.order(parents, id -> bodies.getValue(id).distance());
     }
 
-    /** Distance at which a ship has reached the body: its atmosphere sphere, or its surface without one. */
+    /** Distance at which a ship has reached the body: its atmosphere sphere, or its surface without one, or the outer edge of its ring. */
     public static double reach(CelestialBody body) {
-        return body.atmosphere() > 0 ? body.atmosphere() : body.radius();
+        return Math.max(body.atmosphere() > 0 ? body.atmosphere() : body.radius(), body.ring());
     }
 
     @Override

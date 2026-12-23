@@ -5937,6 +5937,25 @@ def ganymede():
     t.save("block/ganymede_rock")
 
 
+def saturn_rings():
+    """Saturn's rings (docs/planeten/saturn.md, Teil 13zm): broken faces of clean and of dirty ice, fine beige dust."""
+    for name, seed, faces, edge, crack, glint in (("ring_ice", 231, ("e2e6e6", "ecefed", "d6dcde", "e7eae8"), "fafbf8", "bcc6ca", "ffffff"),
+                                                  ("dirty_ring_ice", 232, ("8f8373", "9f9484", "81766a", "a3a5a2"), "b3aa9c", "746859", "dbe4ea")):
+        t, rnd = Tex(), random.Random(seed)
+        seeds = [(rnd.random() * S, rnd.random() * S, rnd.choice(faces)) for _ in range(11)]
+        near = {}
+        for y in range(S):
+            for x in range(S):  # nearest two points on the torus, so the faces tile
+                near[x, y] = sorted((math.hypot((x - a + S / 2) % S - S / 2, (y - b + S / 2) % S - S / 2), i) for i, (a, b, _) in enumerate(seeds))[:2]
+        for (x, y), ((d0, i), (d1, _)) in near.items():
+            up = near[x, (y - 1) % S][0][1] != i or near[(x - 1) % S, y][0][1] != i
+            t.px(x, y, crack if near[x, (y + 1) % S][0][1] != i else edge if up else faces[(faces.index(seeds[i][2]) + (rnd.random() < 0.12)) % 4])
+        for _ in range(7):
+            t.px(rnd.randrange(S), rnd.randrange(S), glint)
+        t.save(f"block/{name}")
+    lumps("ring_dust", "c3b6a2", 4, 233, "d3c8b6", "ab9d89", "e6ddce")
+
+
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
     pale blue hollow dust, reddish-beige vent ash, the graphite item, carbon fibre, heat protection, carbon engine
@@ -6206,32 +6225,63 @@ def europa_globe(col, grain, lon, lat, hexc, mix):
     return mix(col, hexc("ffffff"), np.maximum(white, np.clip((120 - d) / 40, 0, 1)))
 
 
+def np_mix(v):
+    """MarsTerrain.mix on numpy uint64 (wraps round)."""
+    import numpy as np
+    U = np.uint64
+    with np.errstate(over="ignore"):
+        v = (v ^ (v >> U(30))) * U(0xBF58476D1CE4E5B9)
+        v = (v ^ (v >> U(27))) * U(0x94D049BB133111EB)
+    return v ^ (v >> U(31))
+
+
+def np_hash(s, i, k):
+    """MarsTerrain.hash."""
+    import numpy as np
+    U = np.uint64
+    i, k = (np.asarray(v).astype(np.int64).astype(U) for v in (i, k))
+    with np.errstate(over="ignore"):
+        return np_mix(np.asarray(s, U) ^ (i * U(0x9E3779B97F4A7C15)) ^ (k * U(0xC2B2AE3D27D4EB4F)))
+
+
+def np_unit(s):
+    """MarsTerrain.unit."""
+    return (s >> s.dtype.type(11)).astype(float) / (1 << 53)
+
+
+def np_noise(x, z, s):
+    """MarsTerrain.noise."""
+    import numpy as np
+    ix, iz = np.floor(x), np.floor(z)
+    fx, fz = ((t * t * t * (t * (t * 6 - 15) + 10)) for t in (x - ix, z - iz))
+    a, b, c, d = (np_unit(np_hash(s, ix + i, iz + k)) * 2 - 1 for i, k in ((0, 0), (1, 0), (0, 1), (1, 1)))
+    return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
+
+
+def ring_row():
+    """Saturn's ring from its inner to its outer edge, RGBA: zones, gaps and ringlets where RingTerrain.density has them."""
+    import numpy as np
+    r = 27_480 + 23_000 * (np.arange(MAP_W) + 0.5) / MAP_W
+    n = sum(0.5 ** o * np_noise(r / 420 * 2.03 ** o, np.full_like(r, 0.5 * 2.03 ** o), 0x53617475726E + o) for o in range(3)) / 1.75
+    c, b, cassini = r < 33_960, r < 43_400, r < 45_090
+    dens = np.where(c, 0.22 + 0.2 * n + 0.25 * (n > 0.33), np.where(b, np.clip(0.95 + 0.25 * n, 0, 1), np.where(cassini, 0.05 + 0.2 * (n > 0.33), 0.72 + 0.35 * n)))
+    dens = np.where((np.abs(r - 49_300) < 120) | (np.abs(r - 50_240) < 45), 0, dens)
+    dens *= np.clip((r - 27_480) / 300, 0, 1) * np.clip((50_480 - r) / 45, 0, 1)
+    tone = np.where(c[:, None], (128, 114, 98), np.where(b[:, None], (232, 217, 184), np.where(cassini[:, None], (138, 122, 104), (204, 191, 166))))
+    row = np.zeros((MAP_H, MAP_W, 4))
+    row[..., :3] = np.clip(tone * (1 + 0.16 * n)[:, None], 0, 255)
+    row[..., 3] = np.clip(dens, 0, 1) * 255
+    return row
+
+
 def ganymede_globe(field, lon, lat, hexc, mix):
     """The broken crust exactly where GanymedeTerrain has it (LAYOUT, same hash and noise): dark pieces, bright ones, bands and smooth
     ice, the ray craters, Memphis Facula, Gilgamesh and the frost of the poles. Ridges are drawn wider, so that they show from space."""
     import numpy as np
-    np.seterr(over="ignore")  # the hash wraps round
-    U = np.uint64
     around, salt, cell, patch = 37_500, 0x47616E796D656465, 2_800, 1_100
-
-    def mixed(v):
-        v = (v ^ (v >> U(30))) * U(0xBF58476D1CE4E5B9)
-        v = (v ^ (v >> U(27))) * U(0x94D049BB133111EB)
-        return v ^ (v >> U(31))
-
-    def hashed(s, i, k):
-        i, k = (np.asarray(v).astype(np.int64).astype(U) for v in (i, k))
-        return mixed(np.asarray(s, U) ^ (i * U(0x9E3779B97F4A7C15)) ^ (k * U(0xC2B2AE3D27D4EB4F)))
-
-    def unit(s):
-        return (s >> U(11)).astype(float) / (1 << 53)
+    U, mixed, hashed, unit, noise = np.uint64, np_mix, np_hash, np_unit, np_noise
 
     def fbm2(x, z, s):  # MarsTerrain.fbm with two octaves
-        def noise(x, z, s):
-            ix, iz = np.floor(x), np.floor(z)
-            fx, fz = ((t * t * t * (t * (t * 6 - 15) + 10)) for t in (x - ix, z - iz))
-            a, b, c, d = (unit(hashed(s, ix + i, iz + k)) * 2 - 1 for i, k in ((0, 0), (1, 0), (0, 1), (1, 1)))
-            return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
         return (noise(x, z, s) + 0.5 * noise(x * 2.03, z * 2.03, s + 1)) / 1.5
 
     def style(r, *limits):  # 0 tilted blocks, 1 flat-topped ridges, 2 smooth ice, 3 fine ridges
@@ -6521,16 +6571,8 @@ def planets():
         save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
         save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
     plain = np.full((MAP_H, MAP_W, 3), 255.0)
-    rnd = np.random.default_rng(180)  # ring: bands and gaps across the radius, Cassini division at 0.62
-    x = np.linspace(0, 1, MAP_W)
-    noise = np.interp(x, np.linspace(0, 1, 256), np.convolve(rnd.random(256), np.ones(5) / 5, "same"))  # same bands at any size
-    dens = 0.55 + 0.35 * noise - 0.5 * np.exp(-((x - 0.62) / 0.03) ** 2)
-    dens *= np.clip(x / 0.08, 0, 1) * np.clip((1 - x) / 0.05, 0, 1)
-    ring = np.zeros((MAP_H, MAP_W, 4))
-    ring[..., :3] = np.array([226, 208, 168]) * (0.85 + 0.15 * np.sin(x * 40))[:, None]
-    ring[..., 3] = np.clip(dens, 0, 1) * 255
     atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-2]]
-    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring]
+    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring_row()]
     out = OUT / "celestial" / "bodies.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.vstack(atlas).astype(np.uint8), "RGBA").save(out)
@@ -7314,6 +7356,7 @@ if __name__ == "__main__":
     ganymede()
     europa()
     io()
+    saturn_rings()
     venus()
     lava_blob()
     ash_puff()

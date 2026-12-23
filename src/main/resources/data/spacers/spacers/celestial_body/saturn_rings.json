@@ -1,0 +1,16 @@
+{
+  "dimension": "spacers:saturn_rings",
+  "parent": "spacers:saturn",
+  "radius": 3375,
+  "ring": 6200,
+  "gravity": 0.0,
+  "air_density": 0.0,
+  "space_boundary": 328,
+  "circumference": 100960,
+  "temperature": {
+    "day": -180,
+    "night": -195
+  },
+  "period": 72000,
+  "color": "#D9C08A"
+}

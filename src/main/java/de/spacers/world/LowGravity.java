@@ -27,7 +27,7 @@ public final class LowGravity {
         CelestialBody body = CelestialBody.of(e.getLevel());
         double ratio = body == null || body.gravity() <= 0 ? 1 : body.gravity() / EARTH;
         set(living, Attributes.GRAVITY, ratio - 1);
-        set(living, Attributes.FALL_DAMAGE_MULTIPLIER, ratio - 1);
+        set(living, Attributes.FALL_DAMAGE_MULTIPLIER, SaturnRings.weightless(e.getLevel()) ? -1 : ratio - 1); // weightless: EntityMixin
         set(living, Attributes.SAFE_FALL_DISTANCE, 1 / ratio - 1);
         double jump = ratio == 1 || body.jumpHeight().isEmpty() ? 1 : jumpStrength(body.jumpHeight().get(), GRAVITY * ratio) / JUMP;
         set(living, Attributes.JUMP_STRENGTH, jump - 1);

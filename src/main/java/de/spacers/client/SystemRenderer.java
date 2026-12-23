@@ -25,6 +25,8 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
 import de.spacers.world.Mars;
+import de.spacers.world.RingTerrain;
+import de.spacers.world.SaturnRings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -123,16 +125,24 @@ public final class SystemRenderer {
     /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; outside system space at most a moon's planet. */
     private static final List<Body> BODIES = new ArrayList<>();
     private static Vector3d sun = new Vector3d();
-    /** Our own stars only in system space; on a moon vanilla draws them. */
+    /** Our own stars only in system space and in Saturn's rings; on a moon vanilla draws them. */
     private static boolean stars;
+    /** How far the stars have turned about +y, radians (in the rings, with the ring); 0 in system space. */
+    private static double starSpin;
 
     private SystemRenderer() {}
 
     static void extract(ExtractLevelRenderStateEvent e) {
         BODIES.clear();
+        starSpin = 0;
+        RingSky.clear();
         stars = e.getLevel().dimension() == CelestialBody.SYSTEM;
         Registry<CelestialBody> bodies = e.getLevel().registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
         if (bodies == null) return; // a server without our datapack registry: nothing to draw
+        if (SaturnRings.weightless(e.getLevel())) {
+            fromTheRing(e, bodies);
+            return;
+        }
         if (e.getLevel().dimension() != CelestialBody.SYSTEM) {
             planetInSky(e, bodies);
             return;
@@ -140,11 +150,45 @@ public final class SystemRenderer {
         double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var cam = e.getCamera().position();
         for (CelestialBody b : bodies) {
+            if (b.isRing()) continue; // its planet wears it
             Vector3d c = b.centre(bodies, time).sub(cam.x, cam.y, cam.z);
             BODIES.add(body(bodies, b, c, b.radius(), b.spin(bodies, time)));
             if (b.parent().isEmpty()) sun = c;
         }
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
+    }
+
+    /** Air over the edge of the ringed planet seen from its rings, as a share of its radius, and its colour. */
+    private static final double RING_VIEW_AIR = 0.02;
+    private static final int RING_VIEW_AIR_COLOR = 0xB4F2D9A0;
+
+    /**
+     * From a planet's ring (docs/planeten/saturn.md): the planet beside the ring plane at its true place and size (the
+     * dimension is the ring at scale), the sun circling a little above the plane until it sets behind the planet, the
+     * planet's moons along the horizon, our stars turning with it all, and the ring itself out to the horizon ({@link RingSky}).
+     */
+    private static void fromTheRing(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies) {
+        CelestialBody ring = CelestialBody.of(e.getLevel());
+        CelestialBody planet = ring == null ? null : ring.parent().flatMap(bodies::getOptional).orElse(null);
+        CelestialBody star = planet == null ? null : planet.parent().flatMap(bodies::getOptional).orElse(null);
+        if (star == null) return;
+        double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false), scale = ring.ringScale();
+        double bearing = ring.sunBearing(bodies, time);
+        double[] s = RingTerrain.sun(bearing);
+        var cam = e.getCamera().position();
+        stars = true;
+        starSpin = ring.spin(bodies, time);
+        sun = new Vector3d(s).mul(planet.distance() * scale);
+        BODIES.add(body(bodies, star, sun, star.radius() * scale, 0));
+        Vector3d eye = new Vector3d(cam.x, cam.y - RingTerrain.PLANE, cam.z), light = new Vector3d(s);
+        for (CelestialBody b : bodies) {
+            if (b != planet && !b.parent().equals(ring.parent()) || b.isRing()) continue;
+            Vector3d c = b.centre(bodies, time).sub(planet.centre(bodies, time)).rotateY(starSpin).mul(scale).sub(eye);
+            Body seen = body(bodies, b, c, b.radius() * scale, b.spin(bodies, time) - starSpin).lit(light);
+            BODIES.add(b == planet ? new Body(c, seen.radius, seen.row, seen.tint, 0, false, seen.spin, RING_VIEW_AIR, RING_VIEW_AIR_COLOR, light, false) : seen);
+        }
+        BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
+        RingSky.extract(eye, bearing, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16);
     }
 
     /** Whether the camera is under water on Europa: neither sun nor planets shine through the dark ocean. */
@@ -193,7 +237,7 @@ public final class SystemRenderer {
         var self = bodies.getResourceKey(body).map(ResourceKey::identifier);
         var around = moon ? body.parent() : self;
         for (CelestialBody other : overworld ? List.<CelestialBody>of() : bodies) { // the overworld's moon is vanilla's
-            if (!other.parent().equals(around) || bodies.getResourceKey(other).map(ResourceKey::identifier).equals(self)) continue;
+            if (other.isRing() || !other.parent().equals(around) || bodies.getResourceKey(other).map(ResourceKey::identifier).equals(self)) continue;
             // the moon runs ahead of the sky along its orbit, so it lags behind the sun's daily path; the orbits are
             // tilted to the south so the moons do not keep crossing the sun
             double m = a - 2 * Math.PI * time / other.period() - Math.toRadians(other.phase()), tilt = Math.toRadians(15 + 10 * i);
@@ -246,9 +290,11 @@ public final class SystemRenderer {
         PoseStack ps = e.getPoseStack();
         e.getSubmitNodeCollector().submitCustomGeometry(ps, SKY, (pose, vc) -> {
             float d = far * 0.95f;
+            float cos = (float) Math.cos(starSpin), sin = (float) Math.sin(starSpin);
             for (int i = 0; stars && i < STAR_DATA.length; i += 3)
-                vertex(vc, pose, STAR_DATA[i] * d, STAR_DATA[i + 1] * d, STAR_DATA[i + 2] * d, 0.5, PLAIN + 0.5, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
+                vertex(vc, pose, (STAR_DATA[i] * cos + STAR_DATA[i + 2] * sin) * d, STAR_DATA[i + 1] * d, (STAR_DATA[i + 2] * cos - STAR_DATA[i] * sin) * d, 0.5, PLAIN + 0.5, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
             for (Body b : BODIES) body(vc, pose, b, far, false);
+            RingSky.draw(vc, pose, far);
         });
         if (BODIES.stream().anyMatch(b -> scale(b, far) == 1))
             e.getSubmitNodeCollector().submitCustomGeometry(ps, DEPTH, (pose, vc) -> {

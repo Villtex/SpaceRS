@@ -88,6 +88,21 @@ Server ohne Registry: nichts zeichnen).
 - Gradle im frischen Container: Maven Central antwortet bei vielen parallelen Downloads 429 → einmal
   `./gradlew build --no-parallel --max-workers=1` (nach kurzer Pause), danach normal.
 
+## Ring als eigene Welt (Saturn, Teil 13zm)
+
+- Ein Himmelskörper mit `parent` und Abstand 0 ist dessen Ring (`CelestialBody.isRing`): `radius`/`ring` = Innen-/Außenrand im
+  Systemraum, `circumference` = Durchmesser der Welt, `period` = Umlauf. Er taucht weder in Navigation (`NavMenu.targets`) noch im Himmel
+  auf; wer über alle Körper läuft (Autopilot, `SystemRenderer`), muss ihn überspringen. `NavMenu.reach` des Planeten = Ringrand.
+- Übergang: `ship/RingMap` (rein, JUnit), Welt = Scheibe im Maßstab um x/z 0; Richtung über `rotateY(±spin)` wie bei Kugeln.
+- Himmel aus dem Ring: `SystemRenderer.fromTheRing` (wahre Lagen × Maßstab − Kamera, `skybox: none`, eigene Sterne und Sonne) und
+  `client/RingSky` (Netz auf der Ringebene, jede Ecke auf die Fernebene geschoben: so bleiben Blöcke davor, was `scale()` nicht kann).
+- Nebel an der Sichtgrenze abschalten: `ViewportEvent.RenderFog`, `renderDistanceStart/End` **und** `environmentalStart/End`.
+- Schwerelos: `Entity.getGravity` (final, gilt für alles), Fallschaden-Attribut 0, `checkBelowWorld` und die Bodensperre in
+  `ShipPhysics.step` ausnehmen. Vanilla wirft Schwebende bei Schwerkraft 0 nicht raus.
+- **Wetter:** `Level.canHaveWeather` ist in jeder Dimension mit Himmelslicht wahr; Regen in der Overworld färbt dort das Licht lila
+  und dunkler. Fällt nur zufällig auf (zwei Bilder verglichen). Abschalten: `LevelMixin`.
+- Nachtbilder: Ort gegenüber der Sonne ausrechnen (Bahnwinkel des Planeten aus `time query gametime`, minus Drehung des Rings).
+
 ## 26.3-API (javap-geprüft)
 
 - `DimensionType`: Felder als JSON wie Vanilla-`overworld.json`; Umgebung unter `attributes`

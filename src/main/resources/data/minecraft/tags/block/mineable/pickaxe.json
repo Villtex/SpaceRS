@@ -73,6 +73,8 @@
     "spacers:seafloor_rock",
     "spacers:sonar",
     "spacers:io_basalt",
+    "spacers:ring_ice",
+    "spacers:dirty_ring_ice",
     "spacers:geothermal_generator",
     "spacers:seismograph",
     "spacers:radio_rack"

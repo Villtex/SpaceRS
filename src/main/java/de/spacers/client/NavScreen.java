@@ -144,7 +144,8 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         }
         if (selected == null && !targets.isEmpty()) {
             CelestialBody here = CelestialBody.of(minecraft.level);
-            selected = here != null && bodies().getKey(here) != null ? bodies().getKey(here) : targets.get(0);
+            Identifier at = here == null ? null : here.isRing() ? here.parent().orElse(null) : bodies().getKey(here);
+            selected = at != null ? at : targets.get(0);
         }
         drawn.clear();
         casing(g);

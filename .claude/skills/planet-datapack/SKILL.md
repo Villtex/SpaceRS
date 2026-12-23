@@ -230,6 +230,15 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
   Tick, sondern alle 20 Ticks mit 20-facher Chance). Schaden, der Rüstung durchschlagen soll, ins Tag
   `data/minecraft/tags/damage_type/bypasses_armor.json`.
 
+## Schwebende Brocken statt Boden (Saturnringe, Teil 13zm)
+
+- `world/RingTerrain`: Liste der Körper (`Body` mit Kasten und `at(dx, dy, dz)`) je Chunk aus versetzten Rastern; `RingDensity` stempelt sie
+  ins `DensityVolume` (schnell, 12 ms je Chunk) statt jeden Block einzeln zu fragen. Zweite Funktion mit Blockcode für die Materialregel
+  (`getDensitiesInChunk(f, false)` geht auch in 3D). Brocken = Kugel, von neun Zufallsebenen beschnitten: sieht sofort nach Eis aus.
+- **Prototyp in einer Minute:** Geländeklasse + kleiner Voxel-Strahlengang in Java im Scratchpad (Draufsicht und Blick vom Boden je Ort, < 1 s);
+  Zinnen, Pan und Wellen waren so fertig, bevor ein Client lief.
+- Formen auf der Kugel/im Ring aus dem All: `np_hash`, `np_noise` in `tools/textures.py` rechnen genau wie `MarsTerrain`.
+
 ## Wetter (Teil 13b, Mars-Staubsturm)
 
 - In 26.3 ist das Wetter **serverweit** (`MinecraftServer.getWeatherData`); jede Dimension mit Himmelslicht und ohne

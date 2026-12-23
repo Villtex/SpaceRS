@@ -99,7 +99,7 @@ Gewählt: **Ringe und Planet**, Reihenfolge Ringe → Titan → Planet (1A), **D
 
 ## Teile
 
-- **Ringe:** **13zm** Dimension, Übergang an der Ringscheibe, Himmel, Brocken und Zonen. **13zn** Düsenrucksack und
+- **Ringe:** **13zm** (erledigt 23.12.2026) Dimension, Übergang an der Ringscheibe, Himmel, Brocken und Zonen. **13zn** Düsenrucksack und
   Gefahren (Rammen, Speichen). **13zo** Eismine. **13zp** Ring-Kreaturen.
 - **Planet** (nach Titan): **13zu** Schichten, Wind, Ringbogen, Sechseck. **13zv** Bauwerk im Sechseck. **13zw** Boss.
 

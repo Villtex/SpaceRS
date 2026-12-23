@@ -20,6 +20,8 @@ import de.spacers.world.EuropaTerrain;
 import de.spacers.world.GanymedeTerrain;
 import de.spacers.world.IoTerrain;
 import de.spacers.world.JovianDensity;
+import de.spacers.world.RingDensity;
+import de.spacers.world.RingTerrain;
 import de.spacers.world.VenusDensity;
 import de.spacers.world.VenusTerrain;
 import net.minecraft.core.BlockPos;
@@ -270,6 +272,13 @@ public final class ServerTests {
             same(helper, "Ganymede", random.sampleBlockValueUncached(JovianDensity.GANYMEDE_HEIGHT, x, 0, z), GanymedeTerrain.height(x, z, ganymede));
             same(helper, "Io", random.sampleBlockValueUncached(JovianDensity.IO_HEIGHT, x, 0, z), IoTerrain.at(x, z, io).height());
         }
+        long rings = RingDensity.salt(random);
+        // ships cross where the rocks are: the ring's datapack file and RingTerrain name the same edges
+        var bodies = de.spacers.ship.CelestialBody.all(helper.getLevel());
+        var ring = bodies.stream().filter(de.spacers.ship.CelestialBody::isRing).findFirst().orElseThrow();
+        helper.assertTrue(Math.abs(ring.radius() * ring.ringScale() - RingTerrain.INNER) < 1 && Math.abs(ring.ring() * ring.ringScale() - RingTerrain.OUTER) < 1
+                && Math.abs(bodies.getOptional(ring.parent().orElseThrow()).orElseThrow().radius() * ring.ringScale() - RingTerrain.PLANET) < 1, "Saturn's rings: saturn_rings.json and RingTerrain differ");
+        for (int x = 38_000; x < 38_040; x++) same(helper, "Saturn's rings", random.sampleBlockValueUncached(RingDensity.RINGS_BLOCK, x, RingTerrain.PLANE, 0), RingTerrain.block(x, RingTerrain.PLANE, 0, rings));
         helper.succeed();
     }
 

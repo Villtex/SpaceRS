@@ -162,3 +162,12 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 - Shader in luftlosen Welten: `mixin/IrisMixin` (Iris nur `compileOnly`, `@Pseudo`) gibt Mond/Systemraum eine eigene
   Iris-Dimension und dort `VanillaRenderingPipeline`, außer das Pack ordnet sie zu. Gegenprobe: entpacktes Pack als
   Ordner in `shaderpacks/` mit `spacers:moon` in `shaders/dimension.properties`; dazu ein Start ganz ohne Iris.
+
+## Schneller Ablauf (Teil 13zm)
+
+- **Nie kompilieren, während Server oder Client laufen:** Klassen werden nachgeladen, der Server stürzt mit `ClassNotFoundException` ab. Beide
+  beenden, `compileJava processResources`, Server, dann Client starten: zusammen ≈ 45 s.
+- `run/client/options.txt` vor dem ersten Start anlegen (`onboardAccessibility:false`, `skipMultiplayerWarning:true`, `tutorialStep:none`,
+  `pauseOnLostFocus:false`, `renderDistance:16`): kein Klick nötig. HUD aus: `key F1`.
+- Bilder: ein Python-Skript mit offener RCON-Verbindung (`tp`, 8–12 s warten, `import`), mehrere Orte je Aufruf, mit `convert +append` zusammenlegen.
+- Lange Schiffsflüge mit Spieler an Bord: `tick rate 100` statt `tick sprint`, danach `tick rate 20`.

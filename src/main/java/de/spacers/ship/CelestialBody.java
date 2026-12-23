@@ -30,6 +30,9 @@ import net.minecraft.world.level.Level;
  * {@code temperature} (°C, by day and by night; none = vanilla, no effect). A body without ground (Jupiter) has a
  * {@code scale_height} instead: its air is {@code air_density} thick at build height and e-fold thicker every that
  * many blocks further down (thinner further up), up to the space boundary; below the world it stays as at its bottom.
+ * A body with a {@code ring} at its parent's own centre ({@code distance} 0) is that planet's ring ({@link #isRing}, docs/planeten/saturn.md): a
+ * disc from {@code radius} to {@code ring}, whose dimension is the same disc, {@code circumference} blocks across, turning once
+ * every {@code period} ticks; ships fly in through the disc and out at {@code space_boundary} or as far below the ring.
  */
 public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Identifier> parent, double distance, double radius,
         double atmosphere, double gravity, double airDensity, Optional<Integer> spaceBoundary, double circumference,
@@ -75,6 +78,24 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
                 Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(Look::ring),
                 Codec.DOUBLE.optionalFieldOf("locked_width").forGetter(Look::lockedWidth),
                 Codec.DOUBLE.optionalFieldOf("locked_latitude", 0.0).forGetter(Look::lockedLatitude)).apply(i, Look::new));
+    }
+
+    /** Whether this is the ring of its parent, not a ball of its own: nothing to draw or to set course for. */
+    public boolean isRing() {
+        return parent.isPresent() && distance == 0 && ring() > 0;
+    }
+
+    /** Blocks in the ring's dimension per block in system space. */
+    public double ringScale() {
+        return circumference / 2 / ring();
+    }
+
+    /** Bearing of the sun in the ring's dimension, radians from +x towards +z. */
+    public double sunBearing(Registry<CelestialBody> bodies, double time) {
+        CelestialBody star = parent.flatMap(bodies::getOptional).flatMap(CelestialBody::parent).flatMap(bodies::getOptional).orElse(null);
+        if (star == null) return 0;
+        Vector3d s = star.centre(bodies, time).sub(centre(bodies, time)).rotateY(spin(bodies, time));
+        return Math.atan2(s.z, s.x);
     }
 
     public int color() {
@@ -190,6 +211,7 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
     public double spin(Registry<CelestialBody> bodies, double time) {
         CelestialBody planet = parent.flatMap(bodies::getOptional).orElse(null);
         if (planet == null) return 2 * Math.PI * time / (DAY * 25);
+        if (isRing()) return period > 0 ? 2 * Math.PI * (time % period) / period : 0;
         if (planet.parent.isEmpty()) return 2 * Math.PI * time / DAY;
         Vector3d to = planet.centre(bodies, time).sub(centre(bodies, time));
         return Math.atan2(to.z, to.x);

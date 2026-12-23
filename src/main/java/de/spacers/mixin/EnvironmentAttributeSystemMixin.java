@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import de.spacers.ship.CelestialBody;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
+import de.spacers.world.SaturnRings;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeLayer;
@@ -31,6 +32,9 @@ abstract class EnvironmentAttributeSystemMixin {
         CelestialBody body = level.registryAccess().lookup(CelestialBody.REGISTRY).isPresent() ? CelestialBody.of(level) : null;
         boolean system = level.dimension() == CelestialBody.SYSTEM; // all space; else the void biome tints its sky blue
         if (body != null && body.look().lockedWidth().isPresent()) planetLight(builder, level, body);
+        if (body != null && body.isRing()) // night in the planet's shadow, by place: the rings have no day cycle of their own
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
+                    Mth.lerp((float) SaturnRings.sunlight(level, pos.x, pos.z), NIGHT, factor));
         if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
         int top = system ? Integer.MIN_VALUE / 2 : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
         EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> dark = (color, pos, biomes) ->

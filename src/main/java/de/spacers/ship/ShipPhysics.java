@@ -450,8 +450,8 @@ public final class ShipPhysics {
         AABB all = boxes.get(0);
         for (AABB b : boxes) all = all.minmax(b);
         // below the world of a planet nothing stops a fall: stop it there (engines still lift it out), or the pose grows
-        // without end; not in system space, where "down" is just another way to fly
-        if (CelestialBody.of(level) != null && all.minY < level.getMinY() - 64 && v.y < 0) v = new Vec3(v.x, 0, v.z);
+        // without end; not without gravity (system space, Saturn's rings), where "down" is just another way to fly
+        if (gravity(level) > 0 && all.minY < level.getMinY() - 64 && v.y < 0) v = new Vec3(v.x, 0, v.z);
         if (!loaded(level, boxes, v)) return ship;
 
         Direction.Axis[] axes = Direction.Axis.values();

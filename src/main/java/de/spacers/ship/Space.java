@@ -7,6 +7,7 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.SpaceRS;
+import de.spacers.world.RingTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Ships changing dimension (docs/ENTWURF.md 6.2, 6.4): above a planet's space boundary into system space, over the
  * point of the planet's sphere that matches their x/z; into a planet's atmosphere sphere in system space down into the
- * planet's dimension at the matching x/z. The ship keeps its turn and velocity; passengers and cargo come along.
+ * planet's dimension at the matching x/z. A planet's ring is entered through its disc ({@link RingMap}). The ship keeps its turn and velocity; passengers and cargo come along.
  */
 public final class Space {
     /** Arrival this far outside the atmosphere sphere, or below the space boundary, so a ship does not flip straight back. */
@@ -30,7 +31,7 @@ public final class Space {
 
     private record Move(Ship ship, ServerLevel to, Pose pose) {}
 
-    /** Ships this many atmosphere radii (radius without one) from a body's centre travel along with it. */
+    /** Ships this many times a body's {@link NavMenu#reach} from a body's centre travel along with it. */
     static final double INFLUENCE = 2;
 
     private Space() {}
@@ -46,7 +47,7 @@ public final class Space {
         CelestialBody near = null;
         double reach = Double.MAX_VALUE;
         for (CelestialBody body : bodies) {
-            double r = INFLUENCE * (body.atmosphere() > 0 ? body.atmosphere() : body.radius());
+            double r = INFLUENCE * NavMenu.reach(body);
             if (r < reach && body.centre(bodies, t).distance(pose.x(), pose.y(), pose.z()) < r) {
                 near = body;
                 reach = r;
@@ -62,7 +63,7 @@ public final class Space {
     public static void border(ServerLevel level) {
         CelestialBody body = CelestialBody.of(level);
         if (body == null || body.circumference() <= 0 || level.dimension() == Level.OVERWORLD) return;
-        if (level.getWorldBorder().getSize() >= 5.9e7) level.getWorldBorder().setSize(body.circumference());
+        if (level.getWorldBorder().getSize() >= 5.9e7) level.getWorldBorder().setSize(body.circumference() + (body.isRing() ? 4 * RingMap.EDGE : 0)); // a ring: ships leave before the border
     }
 
     /** After the ships of {@code level} moved this tick: send those past a boundary to their new dimension. */
@@ -72,10 +73,16 @@ public final class Space {
         if (level.dimension() == CelestialBody.SYSTEM) {
             for (CelestialBody body : bodies) {
                 ServerLevel to = body.dimension().map(level.getServer()::getLevel).orElse(null);
-                if (to == null || body.atmosphere() <= 0) continue;
+                if (to == null || body.atmosphere() <= 0 && !body.isRing()) continue;
                 Vector3d centre = body.centre(bodies, level.getGameTime());
                 for (Ship ship : data.all()) {
                     Vector3d d = new Vector3d(ship.pose().x(), ship.pose().y(), ship.pose().z()).sub(centre);
+                    if (body.isRing()) {
+                        if (!RingMap.inside(d, body.radius(), body.ring())) continue;
+                        Vector3d at = RingMap.toRing(d, body.spin(bodies, level.getGameTime()), body.ringScale(), body.spaceBoundary().orElse(to.getMaxY()) - RingTerrain.PLANE - MARGIN);
+                        moves.add(new Move(ship, to, new Pose(at.x, RingTerrain.PLANE + at.y, at.z, ship.pose().rot())));
+                        continue;
+                    }
                     if (d.length() >= body.atmosphere()) continue;
                     // the point of the turning sphere under the ship, as the sky draws it (a red spot seen is the red spot reached)
                     double[] xz = SphereMap.toSurface(d.rotateY(body.spin(bodies, level.getGameTime())), body.circumference());
@@ -88,6 +95,14 @@ public final class Space {
             ServerLevel to = level.getServer().getLevel(CelestialBody.SYSTEM);
             if (body == null || body.spaceBoundary().isEmpty() || to == null) return;
             for (Ship ship : data.all()) {
+                if (body.isRing()) {
+                    Vector3d d = RingMap.toSystem(new Vector3d(ship.pose().x(), ship.pose().y() - RingTerrain.PLANE, ship.pose().z()), body.spin(bodies, level.getGameTime()),
+                            body.ringScale(), body.radius(), body.ring(), body.spaceBoundary().get() - RingTerrain.PLANE, MARGIN);
+                    if (d == null) continue;
+                    d.add(body.centre(bodies, level.getGameTime()));
+                    moves.add(new Move(ship, to, new Pose(d.x, d.y, d.z, ship.pose().rot())));
+                    continue;
+                }
                 if (ship.pose().y() <= body.spaceBoundary().get()) continue;
                 Vector3d at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference())
                         .rotateY(-body.spin(bodies, level.getGameTime())).mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));

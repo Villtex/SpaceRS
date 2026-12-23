@@ -72,7 +72,7 @@ final class Autopilot {
         // instead of in, so the ship slides round the body until the way to the target is clear
         var bodies = CelestialBody.all(level);
         for (CelestialBody other : bodies) {
-            if (other == target) continue;
+            if (other == target || other.isRing()) continue;
             Vector3d out = at.sub(other.centre(bodies, level.getGameTime()), new Vector3d());
             if (out.length() >= Approach.standoff(NavMenu.reach(other))) continue;
             Approach.round(want, out.normalize());

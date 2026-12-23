@@ -302,6 +302,13 @@ public final class Content {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.8f).sound(SoundType.GLASS));
     public static final DeferredBlock<Block> GANYMEDE_ROCK = BLOCKS.registerSimpleBlock("ganymede_rock",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_BROWN));
+    // saturn's rings (docs/planeten/saturn.md, Teil 13zm); the dust does not fall: there is no down
+    public static final DeferredBlock<Block> RING_ICE = BLOCKS.registerSimpleBlock("ring_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.8f).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> DIRTY_RING_ICE = BLOCKS.registerSimpleBlock("dirty_ring_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.0f).sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> RING_DUST = BLOCKS.registerSimpleBlock("ring_dust",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.SAND));
     // io surface (docs/planeten/io.md, Teil 13zj): sulphur does not fall like sand, it would run into the lava lakes
     public static final DeferredBlock<Block> YELLOW_SULFUR = BLOCKS.registerSimpleBlock("yellow_sulfur",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.SAND));
@@ -655,6 +662,9 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(GANYMEDE_ICE);
         ITEMS.registerSimpleBlockItem(GANYMEDE_SMOOTH_ICE);
         ITEMS.registerSimpleBlockItem(GANYMEDE_ROCK);
+        ITEMS.registerSimpleBlockItem(RING_ICE);
+        ITEMS.registerSimpleBlockItem(DIRTY_RING_ICE);
+        ITEMS.registerSimpleBlockItem(RING_DUST);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
         ITEMS.registerSimpleBlockItem(RED_SULFUR);
@@ -973,6 +983,8 @@ public final class Content {
         for (de.spacers.world.CallistoDensity f : de.spacers.world.CallistoDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.JovianDensity f : de.spacers.world.JovianDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.RingDensity f : de.spacers.world.RingDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        MATERIAL_RULES.register("saturn_rings", () -> de.spacers.world.RingDensity.Rule.CODEC);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);
         MATERIAL_RULES.register("ganymede", () -> de.spacers.world.JovianDensity.GanymedeRule.CODEC);
         MATERIAL_RULES.register("io", () -> de.spacers.world.JovianDensity.IoRule.CODEC);

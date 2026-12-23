@@ -9,6 +9,7 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.world.Europa;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
+import de.spacers.world.SaturnRings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -49,6 +50,7 @@ public final class Heat {
         if (level.dimension() == Jupiter.DIMENSION) return JupiterAir.temperature(pos.y); // no ground: by height alone
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
+            if (body.isRing()) return body.temperature().map(t -> t.at(SaturnRings.sunlight(level, pos.x, pos.z))).orElse(null); // no ground to shelter in
             BlockPos at = BlockPos.containing(pos);
             if (level.dimension() == Europa.DIMENSION && level.getFluidState(at).is(FluidTags.WATER)) return OCEAN;
             if (level.canSeeSky(at)) return body.temperature().map(t -> t.surface(daylight(level), pos.z)).orElse(null);
