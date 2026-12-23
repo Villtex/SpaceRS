@@ -45,7 +45,7 @@ Minen gibt, je Mine weniger als in den einmaligen Stationen.
 
 1. **Lage und Anzahl:** viele kleinere am Zinnenrand, jede etwas anders, ohne Blinkfeuer (1B).
 2. **Wieder anwerfen:** Blitzmast und Säge mit Tankstelle (2a, 2b). Kein Funk nach Titan.
-3. **Bewohner:** ein Spawner einer Ringart (13zp) in der aufgerissenen Röhre (3A). Er bleibt leer, bis 13zp gebaut ist; Minen, die eine Welt
+3. **Bewohner:** ein Spawner mit **Helmlingen** ([saturn-kreaturen.md](saturn-kreaturen.md)) in der aufgerissenen Röhre (3A). Er bleibt leer, bis 13zp gebaut ist; Minen, die eine Welt
    schon vorher erzeugt hat, bleiben leer.
 
 ## Technik
