@@ -18,6 +18,10 @@
     "spacers:hoarfrost",
     "spacers:ganymede_dust",
     "spacers:ganymede_dark_dust",
-    "spacers:seafloor_silt"
+    "spacers:seafloor_silt",
+    "spacers:yellow_sulfur",
+    "spacers:orange_sulfur",
+    "spacers:red_sulfur",
+    "spacers:sulfur_dioxide_frost"
   ]
 }

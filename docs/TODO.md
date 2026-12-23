@@ -40,6 +40,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   dem Sog, Kampf zwischen den Schollen; Töne anhören; mit zweitem Spieler.
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
 - Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
+- Io (13zj) im Überleben: Anflug und Landung (Kugel 560), Ausbruch am Kraterrand (Schaden, Häufigkeit alle ≈ 17 min je Schlot bewerten), Töne anhören, über die Krustenplatten von Loki laufen.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

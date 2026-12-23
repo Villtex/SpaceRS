@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13zg, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto, Europa)
+# Landbaren Himmelskörper bauen (Stand Teil 13zj, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto, Europa, Io)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -115,13 +115,19 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 
 ## Jupitermonde (ab Teil 13zd)
 
-- Dichtefunktionen für Ganymed und Io (Höhenfelder) gehören in `world/JovianDensity` (eine Enum-Konstante je Höhe/Gebiet; Salz
-  je Mond prüfen, derzeit fest `ganymede`). Europa hat eine eigene `world/EuropaDensity` (Schichten, Materialregel).
+- Dichtefunktionen für Ganymed und Io (Höhenfelder) liegen in `world/JovianDensity` (Salz je Mond; `IoRule` setzt die Blöcke je Säule). Europa hat eine eigene `world/EuropaDensity` (Schichten, Materialregel).
 - Datapack eines neuen Mondes per Skript schreiben, nicht von Hand. Ganymed kam aus den Kallisto-Dateien; für Europa wollte
   der Nutzer Kallisto ausdrücklich **nicht** als Vorlage (22.12.2026): eigenes Gelände, eigene Blöcke.
 - Mosaik aus Feldern mit geraden Kanten: Voronoi über ein gestörtes Raster (`GanymedeTerrain.grooves`), auf der Kugel
   nächster von N Zufallspunkten (`textures.planets`). Polarlicht: `JupiterSkyFx.extract`.
 - Jupiter steht für |Länge| > 90° unter dem Horizont: Himmelsbilder nahe x = 0 machen.
+- **Lavaseen** (Io): Spiegel je See als ganze Zahl aus einer glatten Grundhöhe in der Mitte, alles andere im Kessel mindestens so hoch; ein JUnit
+  prüft, dass kein Nachbar tiefer liegt (`IoTerrainTest.lavaIsHeldIn`). Krustenplatten: Abstand zur Zellgrenze (`IoTerrain.seam`).
+- **Ausbrüche, die man von weit sieht:** Partikel brauchen am Server keine geladenen Chunks (bis 512 Blöcke), Brocken und Explosionen schon.
+  Entities in geladenen, aber nicht tickenden Chunks bleiben stehen: vorher `level.isPositionEntityTicking(pos)` fragen.
+  Nächsten Ausbruch ausrechnen (SplitMix-Hash in Python nachbauen) und mit `tick sprint` hinspulen, Spieler dabei in der Oberwelt.
+- Große Gaswolken vor schwarzem Himmel: `BlendFunction.LIGHTNING`, `DepthStencilState(…, false)`, Layer nicht durchscheinend
+  (`LavaParticles.GAS_PIPELINE`), Deckkraft je Partikel ≈ 0,1.
 ## Mehrere Schichten, Ozean unter Eis, eigene Materialregel (Europa, Teil 13zg)
 
 - `sea_level` + `default_fluid` füllen alles Nicht-Feste darunter mit Wasser, auch unter einer Eisdecke. Dichte als 3D-Funktion

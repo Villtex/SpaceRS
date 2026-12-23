@@ -4993,6 +4993,38 @@ def europa():
         t.save(f"block/seafloor_vent_{part}")
 
 
+def io():
+    """Io (docs/planeten/io.md, Teil 13zj): sulphur in three colours lying in soft crusted lumps, sparkling sulphur dioxide frost,
+    black basalt with the ropes of flowing lava."""
+    for name, base, spread, seed, light, dark, spark in (
+            ("yellow_sulfur", "d9c24a", 5, 241, "e9d76c", "c3a837", "f4e892"), ("orange_sulfur", "c98236", 5, 242, "dc9a4c", "ad6a28", "e9b56c"),
+            ("red_sulfur", "9c4429", 5, 243, "b35838", "823420", "c8744e"), ("sulfur_dioxide_frost", "ece9da", 3, 244, "f7f5ea", "dcd6bd", "ffffff")):
+        rock(name, base, spread, seed)
+        t = Tex()
+        t.im = Image.open(OUT / "block" / f"{name}.png").convert("RGBA")
+        rnd = random.Random(seed)
+        for _ in range(11):  # lumps: lit above, shaded below, wrapping round the edges
+            cx, cy, w = rnd.randrange(S), rnd.randrange(S), rnd.randint(3, 6)
+            for k in range(-w, w + 1):
+                rise = round(math.sqrt(w * w - k * k) * 0.55)
+                if rnd.random() < 0.85:
+                    t.px((cx + k) % S, (cy - rise) % S, light)
+                if rnd.random() < 0.85:
+                    t.px((cx + k) % S, (cy + rise) % S, dark)
+        for _ in range(10):
+            t.px(rnd.randrange(S), rnd.randrange(S), spark)
+        t.save(f"block/{name}")
+    rock("io_basalt", "2d2927", 4, 245, ("231f1e", "3a3431"))
+    t = Tex()
+    t.im = Image.open(OUT / "block/io_basalt.png").convert("RGBA")
+    for row in range(8):  # ropes: wavy ridges, light above, dark below; whole waves across, so it tiles
+        for x in range(S):
+            y = round(row * 4 + 2.2 * math.sin(2 * math.pi * x / S + row * 1.9) + 1.1 * math.sin(4 * math.pi * x / S + row * 0.8))
+            t.px(x, y % S, "443c38")
+            t.px(x, (y + 1) % S, "1c1918")
+    t.save("block/io_basalt")
+
+
 def callisto():
     """Callisto (docs/planeten/kallisto.md, Teil 13za): dark dust, ice rock (rock and ice mixed), hoarfrost, bright basin ice."""
     rock("callisto_dust", "3f3a35", 6, 201, ("332f2b", "4d4741"))
@@ -5275,6 +5307,35 @@ def europa_globe(col, grain, lon, lat, hexc, mix):
     return mix(col, hexc("ffffff"), np.maximum(white, np.clip((120 - d) / 40, 0, 1)))
 
 
+def io_globe(col, field, lon, lat, hexc, mix):
+    """Teil 13zj: no craters, but red-brown poles, white frost, dark volcanoes (some in rings of fallout), and Loki and Pele where IoTerrain
+    has them (LOKI, PELE), a little larger than they are so that they show from space."""
+    import numpy as np
+    around = 25_000
+
+    def far(x, z):  # blocks to x, z along the globe
+        l0, b0 = 2 * math.pi * x / around, -2 * math.pi * z / around
+        return np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)) * around / (2 * math.pi)
+
+    grain = field(92, 5, 14)
+    col = mix(col, hexc("cf8a3a"), (field(93, 5, 3) + 0.2 * grain - 0.25) * 4)
+    col = mix(col, hexc("f3f0e0"), (field(94, 5, 4) + 0.3 * grain - 0.3) * 4)
+    pole = np.abs(lat) * around / (2 * math.pi) + 700 * field(95, 3, 3) + 250 * grain
+    col = mix(col, hexc("a5502e"), 0.85 * np.clip((pole - 3_400) / 1_000, 0, 1))
+    rnd = np.random.default_rng(96)
+    spots = [(rnd.uniform(-0.5, 0.5) * around, math.asin(rnd.uniform(-0.95, 0.95)) * around / (2 * math.pi), rnd.uniform(60, 150), rnd.random()) for _ in range(90)]
+    for x, z, r, kind in [s for s in spots if math.hypot(s[0] - 7_292, s[1] - 1_319) > 1_900] + [(7_292, 1_319, 120, 0)]:
+        d = far(x, z)
+        if kind < 0.3:  # erupting: a red or white ring of fallout
+            out = 1_300 if x == 7_292 else 6 * r
+            ring = np.clip(1.6 - np.abs(d / out + 0.12 * grain - 0.75) / 0.16, 0, 1)
+            col = mix(mix(col, hexc("cf8a3a"), 0.6 * np.clip(4 * (0.6 - d / out), 0, 1)), hexc("b03e22" if kind < 0.15 else "f6f3e6"), 0.9 * ring)
+        col = mix(col, hexc("2b211c"), 0.95 * np.clip((r - d + 25 * grain) / 25, 0, 1))
+    d = far(3_542, -903)
+    col = mix(col, hexc("1f1a18"), np.clip((290 - d + 20 * grain) / 25, 0, 1))
+    return mix(col, hexc("d8a748"), np.clip((120 - d) / 25, 0, 1))
+
+
 CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter", "io", "europa", "ganymede",
                    "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring"]
 
@@ -5423,7 +5484,7 @@ def planets():
             jupiter = mix(jupiter, hexc("9eadbf"), 0.85 * np.clip((np.abs(lat) - math.radians(60)) / math.radians(4.8), 0, 1))  # JupiterAir.polar
             jupiter = polar_cyclones(jupiter, lat, np.arctan2(pz, px), hexc, mix)
         save("jupiter", jupiter)
-        save("io", craters(mix(hexc("e2cf55"), hexc("f4ea9a"), field(90) + 0.5), 91, 22, 0.55, 0.1))
+        save("io", io_globe(mix(hexc("dcc64c"), hexc("ecdf83"), field(90) + 0.5), field, np.arctan2(pz, px), lat, hexc, mix))
         save("europa", europa_globe(mix(hexc("cdbfa6"), hexc("efe9de"), field(100) + 0.5), field(101, 4, 3), np.arctan2(pz, px), lat, hexc, mix))
         # Teil 13zd: the mosaic of dark and grooved land from noise; Galileo Regio, Uruk Sulcus, Osiris and the caps
         # where GanymedeTerrain puts them (37,500 round)
@@ -6178,6 +6239,7 @@ if __name__ == "__main__":
     callisto()
     ganymede()
     europa()
+    io()
     venus()
     lava_blob()
     ash_puff()

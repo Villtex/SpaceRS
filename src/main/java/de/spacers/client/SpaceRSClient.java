@@ -186,6 +186,7 @@ public class SpaceRSClient {
             e.registerPipeline(DustParticles.PIPELINE);
             e.registerPipeline(LavaParticles.PIPELINE);
             e.registerPipeline(LavaParticles.ASH_PIPELINE);
+            e.registerPipeline(LavaParticles.GAS_PIPELINE);
             e.registerPipeline(ShieldFx.PIPELINE);
             e.registerPipeline(SystemRenderer.PIPELINE);
             e.registerPipeline(SystemRenderer.DEPTH_PIPELINE);
@@ -199,6 +200,7 @@ public class SpaceRSClient {
             e.registerSpriteSet(Content.LAVA_BLOB.get(), LavaParticles::blob);
             e.registerSpecial(Content.LAVA_FOUNTAIN.get(), LavaParticles.FOUNTAIN);
             e.registerSpriteSet(Content.ASH_PLUME.get(), LavaParticles::plume);
+            e.registerSpriteSet(Content.GAS_PLUME.get(), LavaParticles::umbrella);
         });
         modBus.addListener((RegisterFluidModelsEvent e) -> {
             e.register(fluid("fuel"), Content.FUEL, Content.FLOWING_FUEL);

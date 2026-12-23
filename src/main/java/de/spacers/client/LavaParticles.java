@@ -2,10 +2,13 @@ package de.spacers.client;
 
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.world.IoVolcanoes;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -21,12 +24,12 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
 /**
- * Liquid lava thrown up by a Venus eruption (Teil 13m, sent by de.spacers.world.VenusVolcanoes): glowing blobs that
- * arc up, trail drips behind them so they read as ropes of lava, fall back, splash and cool where they land.
+ * Liquid lava thrown up by an eruption on Venus (Teil 13m, sent by de.spacers.world.VenusVolcanoes) or Io (Teil 13zj, IoVolcanoes):
+ * glowing blobs that arc up, trail drips behind them so they read as ropes of lava, fall back, splash and cool where they land.
  */
 final class LavaParticles {
     private static final int FULL_BRIGHT = 0xF000F0;
-    private static final float GRAVITY = 0.05f;
+    private static final float GRAVITY = 0.05f, IO_GRAVITY = 0.015f;
     /** Vanilla's opaque particle pipeline, but glowing lava shows through fog (shaders/core/lava_blob.fsh). */
     static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/lava_blob"))
@@ -42,7 +45,19 @@ final class LavaParticles {
             RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/ash_plume"))).build();
     private static final SingleQuadParticle.Layer ASH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ASH_PIPELINE, ASH_OIT);
 
+    /** Io's gas plume: light added up without writing depth, so the many big puffs need no sorting and cut no holes into each other. */
+    static final RenderPipeline GAS_PIPELINE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/gas_plume"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/gas_plume"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)).build();
+    private static final SingleQuadParticle.Layer GAS = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_PARTICLES, GAS_PIPELINE);
+
     private LavaParticles() {}
+
+    private static boolean onIo(ClientLevel level) {
+        return level.dimension() == IoVolcanoes.IO;
+    }
 
     /** A blob of lava in flight; a head blob leaves a trail of smaller drips. */
     static final class Blob extends SingleQuadParticle {
@@ -59,7 +74,7 @@ final class LavaParticles {
             this.yd = yd;
             this.zd = zd;
             hasPhysics = true;
-            lifetime = head ? 160 : 14 + random.nextInt(10);
+            lifetime = head ? onIo(level) ? 260 : 160 : 14 + random.nextInt(10);
             this.size = quadSize = size;
             roll = oRoll = random.nextFloat() * Mth.TWO_PI;
         }
@@ -75,7 +90,8 @@ final class LavaParticles {
                 return;
             }
             if (landed < 0) {
-                yd -= head ? GRAVITY : GRAVITY * 0.4;
+                boolean io = onIo(level);
+                yd -= (io ? IO_GRAVITY : GRAVITY) * (head ? 1 : 0.4);
                 xd *= 0.99;
                 zd *= 0.99;
                 double px = x, py = y, pz = z;
@@ -83,7 +99,7 @@ final class LavaParticles {
                 roll += 0.1f;
                 if (head) {
                     // drips left behind between the last and the new spot: a rope of lava, not a dotted line
-                    for (int i = 0; i < 2; i++) {
+                    for (int i = 0; i < (io ? 1 : 2); i++) { // on Io the blobs fly longer, so there are more of them
                         double f = random.nextDouble();
                         Minecraft.getInstance().particleEngine.add(new Blob(level, Mth.lerp(f, px, x), Mth.lerp(f, py, y), Mth.lerp(f, pz, z),
                                 xd * 0.2 + (random.nextDouble() - 0.5) * 0.04, yd * 0.2, zd * 0.2 + (random.nextDouble() - 0.5) * 0.04, sprites, false, size * (0.55f + 0.2f * random.nextFloat())));
@@ -237,6 +253,94 @@ final class LavaParticles {
         protected Layer getLayer() {
             return ASH;
         }
+    }
+
+    /**
+     * An eruption plume without air to hold it up: for its 20 ticks gas and frost shoot up from the vent, each puff on its own
+     * parabola, so that together they arch over as an umbrella. Spawn speeds carry the shape: x = height, y = radius, z = 1 for red sulphur.
+     */
+    static final class Umbrella extends NoRenderParticle {
+        private final SpriteSet sprites;
+        private final double top, wide;
+        private final boolean red;
+
+        Umbrella(ClientLevel level, double x, double y, double z, double top, double wide, boolean red, SpriteSet sprites) {
+            super(level, x, y, z);
+            this.sprites = sprites;
+            this.top = top;
+            this.wide = wide;
+            this.red = red;
+            lifetime = 20;
+        }
+
+        @Override
+        public void tick() {
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            for (int i = 0; i < 4; i++) {
+                double up = Math.sqrt(2 * IO_GRAVITY * top * (0.8 + 0.2 * random.nextDouble())), a = random.nextDouble() * Mth.TWO_PI;
+                double side = wide * Math.sqrt(random.nextDouble()) * IO_GRAVITY / (2 * up); // over its flight of 2 up / g ticks
+                Minecraft.getInstance().particleEngine.add(new Gas(level, x, y, z, Math.cos(a) * side, up, Math.sin(a) * side, red, sprites));
+            }
+        }
+    }
+
+    /** One puff of an {@link Umbrella}: lit by the lava at first, then pale (or red) dust in the sun that thins out as it falls. */
+    static final class Gas extends SingleQuadParticle {
+        private final double base;
+        private final boolean red;
+        private final float peak;
+
+        Gas(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, boolean red, SpriteSet sprites) {
+            super(level, x, y, z, sprites.get(level.getRandom()));
+            this.xd = xd;
+            this.yd = yd;
+            this.zd = zd;
+            this.red = red;
+            base = y;
+            hasPhysics = false;
+            lifetime = (int) (2 * yd / IO_GRAVITY);
+            quadSize = 2;
+            roll = oRoll = random.nextFloat() * Mth.TWO_PI;
+            peak = 0.08f + 0.06f * random.nextFloat();
+            alpha = 0;
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            oRoll = roll;
+            if (age++ >= lifetime || y < base) {
+                remove();
+                return;
+            }
+            yd -= IO_GRAVITY;
+            move(xd, yd, zd);
+            roll += 0.004f;
+            float way = age / (float) lifetime, hot = Math.max(0, 1 - age / 30f);
+            quadSize = 2 + 11 * Mth.sqrt(way);
+            setColor(Math.min(1, (red ? 0.78f : 0.86f) + hot), (red ? 0.42f : 0.85f) - hot * 0.2f, (red ? 0.28f : 0.78f) - hot * (red ? 0.2f : 0.6f));
+            alpha = peak * Mth.clamp(Math.min(age / 5f, (1 - way) * 4), 0, 1);
+        }
+
+        /** Seen from beyond the loaded chunks too, where there is no light to look up. */
+        @Override
+        protected int getLightCoords(float partial) {
+            return FULL_BRIGHT;
+        }
+
+        @Override
+        protected Layer getLayer() {
+            return GAS;
+        }
+    }
+
+    static ParticleProvider<SimpleParticleType> umbrella(SpriteSet sprites) {
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Umbrella(level, x, y, z, xd, yd, zd > 0.5, sprites);
     }
 
     static ParticleProvider<SimpleParticleType> plume(SpriteSet sprites) {

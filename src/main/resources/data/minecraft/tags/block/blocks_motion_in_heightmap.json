@@ -79,6 +79,11 @@
     "spacers:europa_ice",
     "spacers:salt_ice",
     "spacers:seafloor_silt",
-    "spacers:seafloor_rock"
+    "spacers:seafloor_rock",
+    "spacers:yellow_sulfur",
+    "spacers:orange_sulfur",
+    "spacers:red_sulfur",
+    "spacers:sulfur_dioxide_frost",
+    "spacers:io_basalt"
   ]
 }

@@ -15,6 +15,7 @@ import de.spacers.SpaceRS;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -119,7 +120,7 @@ public final class VenusVolcanoes {
             // a smoke column that grows, rumbling that gets louder, the first ash
             double rise = t / (double) WARN;
             level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, c.x, c.y + 2, c.z, (int) (6 + 30 * rise), w, 2 + 10 * rise, w, 0.02);
-            ash(level, c, (int) (20 * rise));
+            ash(level, c, ParticleTypes.ASH, (int) (20 * rise));
             if (t % 100 == 0) level.playSound(null, centre, SoundEvents.AMBIENT_BASALT_DELTAS_MOOD.value(), SoundSource.BLOCKS, (float) (10 + 20 * rise), 0.5f);
             return;
         }
@@ -150,7 +151,7 @@ public final class VenusVolcanoes {
             for (int i = 0; i < 4; i++) bomb(level, at.add(0, 2, 0), 1.2 + big);
         }
         level.sendParticles(ParticleTypes.FALLING_LAVA, true, true, c.x, c.y + 20, c.z, 30, v.crater() * 1.5, 6, v.crater() * 1.5, 0);
-        ash(level, c, 40);
+        ash(level, c, ParticleTypes.ASH, 40);
         if (t % 60 == 0) level.playSound(null, centre, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 20, 0.5f);
         if (t % 100 == 0) level.playSound(null, centre, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 20, 0.3f + r.nextFloat() * 0.3f);
         // volcanic lightning in the ash cloud: only light and thunder, it strikes nothing
@@ -184,16 +185,16 @@ public final class VenusVolcanoes {
     }
 
     /** Ash falling around the players near an eruption. */
-    private static void ash(ServerLevel level, Vec3 c, int count) {
+    static void ash(ServerLevel level, Vec3 c, SimpleParticleType flake, int count) {
         for (ServerPlayer p : level.players()) {
-            if (count > 0 && p.position().distanceTo(c) < 200) level.sendParticles(p, ParticleTypes.ASH, true, false, p.getX(), p.getY() + 4, p.getZ(), count, 10, 4, 10, 0);
+            if (count > 0 && p.position().distanceTo(c) < 200) level.sendParticles(p, flake, true, false, p.getX(), p.getY() + 4, p.getZ(), count, 10, 4, 10, 0);
         }
     }
 
     /** A glowing magma bomb: a burning falling magma block thrown out of the crater; it hurts whom it hits. */
     static void bomb(ServerLevel level, Vec3 from, double speed) {
         BlockPos at = BlockPos.containing(from);
-        if (!level.getBlockState(at).isAir()) return; // fall() replaces the block it starts in
+        if (!level.isPositionEntityTicking(at) || !level.getBlockState(at).isAir()) return; // fall() replaces the block it starts in
         FallingBlockEntity rock = FallingBlockEntity.fall(level, at, Blocks.MAGMA_BLOCK.defaultBlockState());
         RandomSource r = level.getRandom();
         rock.setDeltaMovement((r.nextDouble() - 0.5) * 1.6 * speed, (0.9 + r.nextDouble() * 0.9) * speed, (r.nextDouble() - 0.5) * 1.6 * speed);
@@ -205,16 +206,21 @@ public final class VenusVolcanoes {
 
     /**
      * Bombs that landed burst: a small explosion (hurts, breaks no blocks), whoever is close catches fire; three in
-     * four crumble, the rest stay lying as a magma block. In flight they trail flame and smoke.
+     * four crumble (on Io, where vents erupt far more often, all), the rest stay lying as a magma block. In flight they trail flame and smoke.
      */
     static void bursts(ServerLevel level) {
         for (Iterator<FallingBlockEntity> it = BOMBS.iterator(); it.hasNext(); ) {
             FallingBlockEntity b = it.next();
-            if (b.level() != level) { // only Venus bombs are added: another level means a world left with bombs in flight
-                it.remove();
+            if (b.level() != level) { // on Io or Venus, or in a world left with bombs in flight
+                if (b.level().getServer() != level.getServer()) it.remove();
                 continue;
             }
             if (!b.isRemoved()) {
+                if (!level.isPositionEntityTicking(b.blockPosition())) { // flown out of the simulated chunks: it would hang in the air
+                    b.discard();
+                    it.remove();
+                    continue;
+                }
                 level.sendParticles(ParticleTypes.FLAME, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 3, 0.2, 0.2, 0.2, 0.01);
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 1, 0.1, 0.1, 0.1, 0);
                 continue;
@@ -226,7 +232,7 @@ public final class VenusVolcanoes {
             level.sendParticles(ParticleTypes.EXPLOSION, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 3, 0.8, 0.5, 0.8, 0);
             level.sendParticles(ParticleTypes.LAVA, true, true, b.getX(), b.getY() + 0.5, b.getZ(), 12, 0.5, 0.3, 0.5, 0);
             for (LivingEntity l : level.getEntitiesOfClass(LivingEntity.class, new AABB(at).inflate(3))) l.igniteForSeconds(5);
-            if (level.getBlockState(at).is(Blocks.MAGMA_BLOCK) && level.getRandom().nextInt(4) != 0) level.removeBlock(at, false);
+            if (level.getBlockState(at).is(Blocks.MAGMA_BLOCK) && (level.dimension() == IoVolcanoes.IO || level.getRandom().nextInt(4) != 0)) level.removeBlock(at, false);
         }
     }
 

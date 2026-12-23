@@ -68,6 +68,7 @@
     "spacers:europa_ice",
     "spacers:salt_ice",
     "spacers:seafloor_rock",
-    "spacers:sonar"
+    "spacers:sonar",
+    "spacers:io_basalt"
   ]
 }

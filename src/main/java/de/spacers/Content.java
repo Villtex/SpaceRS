@@ -293,6 +293,17 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.WOOL));
     public static final DeferredBlock<ColoredFallingBlock> GANYMEDE_DARK_DUST = BLOCKS.registerBlock("ganymede_dark_dust", p -> new ColoredFallingBlock(new ColorRGBA(0xFF4A443D), p),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
+    // io surface (docs/planeten/io.md, Teil 13zj): sulphur does not fall like sand, it would run into the lava lakes
+    public static final DeferredBlock<Block> YELLOW_SULFUR = BLOCKS.registerSimpleBlock("yellow_sulfur",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> ORANGE_SULFUR = BLOCKS.registerSimpleBlock("orange_sulfur",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> RED_SULFUR = BLOCKS.registerSimpleBlock("red_sulfur",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(0.5f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> SULFUR_DIOXIDE_FROST = BLOCKS.registerSimpleBlock("sulfur_dioxide_frost",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SNOW_BLOCK).mapColor(MapColor.QUARTZ));
+    public static final DeferredBlock<Block> IO_BASALT = BLOCKS.registerSimpleBlock("io_basalt",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK).sound(SoundType.BASALT));
     public static final DeferredBlock<Block> GRAPHITE_STONE = BLOCKS.registerSimpleBlock("graphite_stone",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK));
     public static final DeferredBlock<DropExperienceBlock> GRAPHITE_ORE = BLOCKS.registerBlock("graphite_ore",
@@ -357,6 +368,8 @@ public final class Content {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_FOUNTAIN = PARTICLES.register("lava_fountain", () -> new SimpleParticleType(true));
     /** A mushroom cloud of ash over a blast in a Venus crater. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ASH_PLUME = PARTICLES.register("ash_plume", () -> new SimpleParticleType(true));
+    /** The umbrella of gas over an erupting vent on Io (Teil 13zj). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GAS_PLUME = PARTICLES.register("gas_plume", () -> new SimpleParticleType(true));
     public static final DeferredHolder<SoundEvent, SoundEvent> DUST_STORM_SOUND = SOUNDS.register("dust_storm", SoundEvent::createVariableRangeEvent);
     // Teil 15b, made by tools/sounds.py; music.* and ambience are named in the dimension types
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_SOUND = sound("engine");
@@ -615,6 +628,11 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(BASIN_ICE);
         ITEMS.registerSimpleBlockItem(GANYMEDE_DUST);
         ITEMS.registerSimpleBlockItem(GANYMEDE_DARK_DUST);
+        ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
+        ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
+        ITEMS.registerSimpleBlockItem(RED_SULFUR);
+        ITEMS.registerSimpleBlockItem(SULFUR_DIOXIDE_FROST);
+        ITEMS.registerSimpleBlockItem(IO_BASALT);
         ITEMS.registerSimpleBlockItem(GRAPHITE_STONE);
         ITEMS.registerSimpleBlockItem(GRAPHITE_ORE);
         ITEMS.registerSimpleBlockItem(HOLLOW_DUST);
@@ -897,6 +915,7 @@ public final class Content {
         for (de.spacers.world.JovianDensity f : de.spacers.world.JovianDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);
+        MATERIAL_RULES.register("io", () -> de.spacers.world.JovianDensity.IoRule.CODEC);
         FEATURE_TYPES.register("magma_chamber", () -> MagmaChamberFeature.CODEC);
         FEATURE_TYPES.register("phobos_monolith", () -> de.spacers.world.MonolithFeature.CODEC);
         FEATURE_TYPES.register("hollow_snails", () -> de.spacers.world.HollowSnailFeature.CODEC);

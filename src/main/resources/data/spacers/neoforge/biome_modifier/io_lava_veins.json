@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:io_plains",
+    "spacers:io_frost",
+    "spacers:io_patera",
+    "spacers:io_mountains"
+  ],
+  "features": [
+    "spacers:io_lava_veins"
+  ],
+  "step": "underground_ores"
+}

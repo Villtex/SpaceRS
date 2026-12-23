@@ -387,3 +387,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Gemessen (voller Raumanzug): Echojäger −6 Leben, Aalbiss −3,2, Krabbenstrahl −4 und ≈ 3,5 Blöcke hoch, Keule −7; Arm kappen drei Hiebe
   mit dem Netheritschwert, Auge 8 je Hieb. Kraken: 360 Leben, Aufstieg vom Grund ≈ 10 s, allein heilt er 4 je Sekunde und geht nach 60 s.
 - Der Aal spawnt nur, wo es im Umkreis von 12–32 Blöcken dünnes Eis gibt: In fünf Stichproben auf Conamara kam er an einer.
+
+## Io (Teil 13zj)
+
+- Orte (x/z): Loki 3.542/−903, Pele 7.292/1.319, Boösaule 6.250/694. Jupiter steht nur bei |x| < 6.250 über dem Horizont.
+- Rechenzeit ≈ 2 µs je Säule. Tick-Zeit während eines Ausbruchs im Mittel 2–4 ms, Spitzen ≈ 20 ms.
+- Schaden: Am Rand von Pele (50 Blöcke vom Schlot) starb in einem ganzen Ausbruch einer von drei Testmobs, einer verlor 6 Leben, einer keins.
+- Io gerät wie die anderen Monde in den Jupiterschatten (dann mittags dunkel).
+- Lava-Adern sind ein Erz-Feature (`io_lava_veins`), ≈ 3 % des Gesteins; sie liegen nie an der Luft und fließen erst, wenn man sie anbohrt.
+- Brocken, die beim Verlassen der Gegend mitten im Flug gespeichert werden, fallen beim Wiederkommen zu Ende und bleiben als Magmablock liegen (selten).
+- Wolken aus großen, durchscheinenden Partikeln vor schwarzem Himmel: die Asche-Pipeline der Venus schreibt Tiefe und mischt Nebel, das gab schwarze Löcher.

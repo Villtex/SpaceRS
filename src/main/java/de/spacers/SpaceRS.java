@@ -80,6 +80,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.MercuryMob.Eater::onBreak);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.CallistoMob::onBreak);
         NeoForge.EVENT_BUS.addListener(de.spacers.world.VenusVolcanoes::tick);
+        NeoForge.EVENT_BUS.addListener(de.spacers.world.IoVolcanoes::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.VenusMob::tickJellies);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.VenusMob::tickBrood);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.JupiterMob::tick);

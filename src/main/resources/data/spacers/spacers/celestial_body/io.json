@@ -1,8 +1,20 @@
 {
+  "dimension": "spacers:io",
   "parent": "spacers:jupiter",
   "distance": 6000,
   "radius": 500,
+  "atmosphere": 560,
+  "gravity": 1.8,
+  "air_density": 0.0,
+  "space_boundary": 600,
+  "circumference": 25000,
+  "jump_height": 2.0,
+  "temperature": {
+    "day": -130,
+    "night": -180
+  },
   "period": 129600,
   "phase": 0,
-  "color": "#E3D35A"
+  "color": "#E3D35A",
+  "locked_width": 53.0
 }
