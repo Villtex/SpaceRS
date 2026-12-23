@@ -132,6 +132,7 @@ public final class ListeningPost extends Structure {
                         };
                         if (loot != null) RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(Mth.getSeed(at)), at.immutable(),
                                 ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/listening_post_" + loot)));
+                        if (k == Kind.SPAWNER) EuropaStation.Piece.fill(level, at, Content.FILING_SWARM.get(), random);
                         if (k == Kind.FOOT) for (int i = 1; i <= FEET && level.getBlockState(at.move(Direction.DOWN)).canBeReplaced(); i++) level.setBlock(at, state, Block.UPDATE_CLIENTS);
                     }
                 }

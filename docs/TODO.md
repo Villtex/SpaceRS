@@ -41,6 +41,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
 - Ganymed (13zd2) im Überleben: Anflug und Landung mit echtem Schiff (Kugel 810), Abflug; in eine Kluft steigen und wieder heraus, über Steilwände ins dunkle Land; Polarlicht bewerten (hell genug?).
 - Horchposten (13ze) im Überleben: auf dem Landeplatz landen, Kabel flicken, warten bis Luft da ist, mit der Winde fahren (auch zu zweit), ins Lager springen und zu Fuß aus der Kluft; Funkprotokoll lesen; mit dem Kompass einen anderen Posten finden.
+- Ganymed-Kreaturen (13zf) im Überleben: in eine Kluft springen und auf dem Kluftspanner landen (sind sie häufig genug?), mit Schleimball hinaus; Feilspan mit und ohne Eisen, Barren werfen; auf eine Kippscholle hereinfallen und sie auf dem Rücken erwischen; am Lichtdrachen fliegen; Töne anhören; mit zweitem Spieler auf dem Band und auf der Scholle.
 - Io (13zj) im Überleben: Anflug und Landung (Kugel 560), Ausbruch am Kraterrand (Schaden, Häufigkeit alle ≈ 17 min je Schlot bewerten), Töne anhören, über die Krustenplatten von Loki laufen.
 - Vulkanwarte (13zk) im Überleben: auf dem Landeplatz landen, über die Brückenlücke springen, Gehäuse über der Lavagrube einsetzen, Proben abholen, Seismograf mitnehmen und auf der Venus benutzen (nur auf Io geprüft); Logbuch lesen.
 - Io-Kreaturen (13zl) im Überleben: mit dem Krustenfloß über Loki zur Vulkanwarte fahren (reicht 1 Minute je Schwefel?), Nadelgänger mit normalem Schwert (Dauer, ob 5 s für den

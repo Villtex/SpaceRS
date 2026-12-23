@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf Ganymed (Teil 13zf)
 
-Status: **freigegeben** (Nutzer, 23.12.2026: **alle vier Arten**, auch der Lichtdrachen), noch nicht gebaut. Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 2A (**zwei bis drei
+Status: **freigegeben** (Nutzer, 23.12.2026: **alle vier Arten**, auch der Lichtdrachen), **gebaut 23.12.2026** (Umsetzung: `docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 2A (**zwei bis drei
 Arten** um das Magnetfeld, kein Boss), nach dem Neubau des Geländes neu entworfen. Gebaut wird nach Skill `spacers-creatures`:
 GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen Items.
 

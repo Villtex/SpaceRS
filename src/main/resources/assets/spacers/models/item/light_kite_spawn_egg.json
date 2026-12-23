@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "spacers:item/light_kite_spawn_egg"
+  }
+}

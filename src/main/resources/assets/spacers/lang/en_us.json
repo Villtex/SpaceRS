@@ -619,5 +619,13 @@
   "book.spacers.radio_log.4": "Europa, their day 42: \"It comes when you make light down there. We are going down to look.\" Then eleven hours of static. Then an echo on our own frequency. We switched off.",
   "book.spacers.radio_log.5": "Io, their day 91: \"Something knocks behind the bulkhead. We are walking out.\" That was the last message from anyone.",
   "book.spacers.radio_log.6": "Compass wild in today's storm. Iron dust stands in the air like an animal. It tore down three masts and a module off its rope. The store hangs askew, the cable on top is torn: two pieces are missing.",
-  "book.spacers.radio_log.7": "We are going to the ship. The direction finder still knows every post. Whoever reads this: connect the power on top, put in a compass, fly there. Maybe someone is waiting."
+  "book.spacers.radio_log.7": "We are going to the ship. The direction finder still knows every post. Whoever reads this: connect the power on top, put in a compass, fly there. Maybe someone is waiting.",
+  "entity.spacers.rift_spanner": "Rift Spanner",
+  "entity.spacers.filing_swarm": "Filing Swarm",
+  "entity.spacers.tipping_slab": "Tipping Slab",
+  "entity.spacers.light_kite": "Light Kite",
+  "item.spacers.rift_spanner_spawn_egg": "Rift Spanner Spawn Egg",
+  "item.spacers.filing_swarm_spawn_egg": "Filing Swarm Spawn Egg",
+  "item.spacers.tipping_slab_spawn_egg": "Tipping Slab Spawn Egg",
+  "item.spacers.light_kite_spawn_egg": "Light Kite Spawn Egg"
 }

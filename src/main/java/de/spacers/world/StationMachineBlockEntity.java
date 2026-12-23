@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-/** The power store of a station's console ({@link StationConsoleBlock}, {@link CraneConsoleBlock}), a {@link SonarBlock} or {@link SeismographBlock}. */
+/** The power store of a station's console ({@link StationConsoleBlock}, {@link CraneConsoleBlock}, {@link DirectionFinderBlock}), a {@link WinchBlock.Hoist}, {@link SonarBlock} or {@link SeismographBlock}. */
 public class StationMachineBlockEntity extends BlockEntity {
     static final int CAPACITY = 20_000;
 

@@ -297,3 +297,14 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Sechseck** aus drei um 60° gedrehten Kästen (`_hexagon`), Deckflächen um 0,06 px versetzt gegen Flackern. **Münze:** drei verschachtelte Bones (Umlauf, Neigung, Gegendrehung).
   Rollen nach Strecke: `LivelyRenderer.rolling(bone, winkel)`.
 - **Seitenansicht filmen:** Ziel = Zombie `{NoAI:1b,…max_health 1000}`, `damage <mob> 1 minecraft:mob_attack by <zombie>`, Kamera im Zuschauermodus. Blick des Reiters: `/rotate Dev <yaw> <pitch>`.
+
+## Ganymed (Teil 13zf): begehbares Band, Schwarm in Posen, Segel am Faden
+
+- Muster `mob/GanymedeMob`. **Trefferzonen zum Draufstehen:** gemeinsame Klasse `Part` (Schnittstelle `Parted`: `pickable`, `solid`, `hurtPart`); `canBeCollidedWith` der Teile trägt Spieler wirklich, auf Server und Client. Zustandszähler, von denen
+  `solid` abhängt, müssen nach dem Laden „tragend“ beginnen, sonst fällt durch, wer darauf ausgeloggt hat.
+- **Sturz abfangen:** in `tick()` auf beiden Seiten `resetFallDistance`, die Geschwindigkeit nur bei `canSimulateMovement()` (eigener Spieler am Client) bremsen. Beim Abschuss die Fahrgäste merken, **bevor** das Band zurückschnellt, und es kurz durchlässig machen.
+- **Würfe:** Die Luft nimmt je Tick 9 %: waagrecht `Strecke × 0,1` (langer Flug) bis `× 0,17` (≈ 14 Ticks), Höhe mit `LowGravity.jumpStrength`.
+- **Schwarm ohne Körper:** ein Bone je Splitter mit Drehpunkt in der Mitte, Posen als Funktion `place(i, t)` → Ort und Richtung, `_aim` rechnet die Keyframe-Drehung; der Controller blendet zwischen den Posen (6 Ticks).
+- **Band oder Faden strecken:** Bones im Renderer auf eine Kurve legen (`SpannerRenderer`), Richtung mit `setRotX(asin z)`, `setRotZ(atan2(x, y))` (`KiteRenderer`). **Würfel unter 1 px Dicke flimmern** (GeckoLib rundet die Texturbreite auf 0): 1 px bauen und den Bone dünner skalieren.
+- **Vorschau schnell:** nur einzelne Mobs erzeugen: `import textures as T; T.MOBS = {…}; T.mobs()` (2 s statt 25).
+- **GameTests:** `makeMockPlayer` steht nicht in `level.players()` und löst solche Fallen nicht aus. Weit fliegende Mobs in einen Barrieren-Schacht setzen: Fremde Tests geben erzwungene Chunks wieder frei.

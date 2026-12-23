@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import de.spacers.Content;
+import de.spacers.mob.GanymedeMob;
 import de.spacers.mob.IoMob;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CockpitBlock;
@@ -166,6 +167,18 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.EMBER_STAR.get(), ctx -> new LivelyRenderer<>(ctx, Content.EMBER_STAR.get(), null, "hub", false,
                     s -> s.state() == IoMob.EmberStar.STONE ? "_dim" : ""));
             e.registerEntityRenderer(Content.CINDER_HOOP.get(), ctx -> new LivelyRenderer<>(ctx, Content.CINDER_HOOP.get(), null, "body", false).rolling("wheel", IoMob.CinderHoop::turned));
+            // Ganymede: lying in wait, a swarm's magnet and a slab's eyes hardly glow
+            e.registerEntityRenderer(Content.RIFT_SPANNER.get(), SpannerRenderer::new);
+            e.registerEntityRenderer(Content.FILING_SWARM.get(), ctx -> new LivelyRenderer<>(ctx, Content.FILING_SWARM.get(), null, "core", false,
+                    s -> s.state() == GanymedeMob.FilingSwarm.HEAP ? "_dim" : "").pitching("body"));
+            e.registerEntityRenderer(Content.TIPPING_SLAB.get(), ctx -> new LivelyRenderer<GanymedeMob.TippingSlab>(ctx, Content.TIPPING_SLAB.get(), null, "belly", false,
+                    s -> s.state() == GanymedeMob.TippingSlab.LIE ? "_dim" : "") {
+                @Override
+                protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(GanymedeMob.TippingSlab slab, float partialTick) {
+                    return super.getBoundingBoxForCulling(slab, partialTick).inflate(4); // on its back it lies behind its place
+                }
+            });
+            e.registerEntityRenderer(Content.LIGHT_KITE.get(), KiteRenderer::new);
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);

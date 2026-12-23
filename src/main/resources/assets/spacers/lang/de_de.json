@@ -619,5 +619,13 @@
   "book.spacers.radio_log.4": "Europa, ihr Tag 42: »Es kommt, wenn man unten Licht macht. Wir gehen hinunter und sehen nach.« Danach elf Stunden Rauschen. Dann ein Echo auf unserer eigenen Frequenz. Wir haben abgeschaltet.",
   "book.spacers.radio_log.5": "Io, ihr Tag 91: »Hinter dem Schott klopft es. Wir gehen zu Fuß.« Das war der letzte Spruch von allen.",
   "book.spacers.radio_log.6": "Heute im Sturm der Kompass wild. Eisenstaub steht in der Luft wie ein Tier. Er hat drei Masten umgerissen und ein Modul vom Seil. Das Lager hängt schräg, das Kabel oben ist gerissen: zwei Stück fehlen.",
-  "book.spacers.radio_log.7": "Wir gehen zum Schiff. Die Peilanlage kennt alle Posten noch. Wer das liest: Strom oben anschließen, Kompass einlegen, hinfliegen. Vielleicht wartet dort jemand."
+  "book.spacers.radio_log.7": "Wir gehen zum Schiff. Die Peilanlage kennt alle Posten noch. Wer das liest: Strom oben anschließen, Kompass einlegen, hinfliegen. Vielleicht wartet dort jemand.",
+  "entity.spacers.rift_spanner": "Kluftspanner",
+  "entity.spacers.filing_swarm": "Feilspan",
+  "entity.spacers.tipping_slab": "Kippscholle",
+  "entity.spacers.light_kite": "Lichtdrachen",
+  "item.spacers.rift_spanner_spawn_egg": "Kluftspanner-Spawn-Ei",
+  "item.spacers.filing_swarm_spawn_egg": "Feilspan-Spawn-Ei",
+  "item.spacers.tipping_slab_spawn_egg": "Kippscholle-Spawn-Ei",
+  "item.spacers.light_kite_spawn_egg": "Lichtdrachen-Spawn-Ei"
 }

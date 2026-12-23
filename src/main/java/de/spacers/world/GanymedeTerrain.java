@@ -31,7 +31,8 @@ public final class GanymedeTerrain {
     /** Enki Catena (39° N 14° W): centre x, z, direction. */
     static final double[] ENKI = {-1_444, -4_046, 0.7};
     /** The listening post in a rift of Arbela Sulcus ({@link ListeningPost}): within CLEAR blocks the ice beside the rift is level and no crater reaches in. */
-    static final int POST_X = 1_509, POST_Z = 3_024, CLEAR = 60;
+    public static final int POST_X = 1_509, POST_Z = 3_024;
+    static final int CLEAR = 60;
 
     /** How the ground of a band or bright patch is broken: tilted blocks, flat-topped ridges, smooth ice, fine ridges. */
     private static final int TILT = 0, HORST = 1, SHEET = 2, FINE = 3;

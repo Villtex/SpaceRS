@@ -56,6 +56,7 @@ import de.spacers.mob.Ember;
 import de.spacers.mob.MercuryMob;
 import de.spacers.mob.CallistoMob;
 import de.spacers.mob.EuropaMob;
+import de.spacers.mob.GanymedeMob;
 import de.spacers.mob.IoMob;
 import de.spacers.mob.JupiterMob;
 import de.spacers.mob.VenusMob;
@@ -846,6 +847,15 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<IoMob.NeedleWalker>> NEEDLE_WALKER = fireproof("needle_walker", IoMob.NeedleWalker::new, 1.5f, 5.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<IoMob.EmberStar>> EMBER_STAR = fireproof("ember_star", IoMob.EmberStar::new, 0.82f, 0.82f);
     public static final DeferredHolder<EntityType<?>, EntityType<IoMob.CinderHoop>> CINDER_HOOP = fireproof("cinder_hoop", IoMob.CinderHoop::new, 0.9f, 2.0f);
+    // Ganymede (Teil 13zf)
+    public static final DeferredHolder<EntityType<?>, EntityType<GanymedeMob.RiftSpanner>> RIFT_SPANNER = ENTITIES.register("rift_spanner",
+            id -> EntityType.Builder.of(GanymedeMob.RiftSpanner::new, MobCategory.CREATURE).sized(1.4f, 0.7f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<GanymedeMob.FilingSwarm>> FILING_SWARM = mob("filing_swarm", GanymedeMob.FilingSwarm::new, 1.1f, 1.3f);
+    public static final DeferredHolder<EntityType<?>, EntityType<GanymedeMob.TippingSlab>> TIPPING_SLAB = mob("tipping_slab", GanymedeMob.TippingSlab::new, 2.4f, 1.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<GanymedeMob.LightKite>> LIGHT_KITE = ENTITIES.register("light_kite",
+            id -> EntityType.Builder.of(GanymedeMob.LightKite::new, MobCategory.MONSTER).sized(1.1f, 1.0f).clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -926,6 +936,10 @@ public final class Content {
         egg("plume_colony", PLUME_COLONY);
         egg("crust_raft", CRUST_RAFT);
         egg("needle_walker", NEEDLE_WALKER);
+        egg("rift_spanner", RIFT_SPANNER);
+        egg("filing_swarm", FILING_SWARM);
+        egg("tipping_slab", TIPPING_SLAB);
+        egg("light_kite", LIGHT_KITE);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
     }
@@ -1096,6 +1110,10 @@ public final class Content {
             e.put(NEEDLE_WALKER.get(), IoMob.NeedleWalker.attributes().build());
             e.put(EMBER_STAR.get(), IoMob.EmberStar.attributes().build());
             e.put(CINDER_HOOP.get(), IoMob.CinderHoop.attributes().build());
+            e.put(RIFT_SPANNER.get(), GanymedeMob.RiftSpanner.attributes().build());
+            e.put(FILING_SWARM.get(), GanymedeMob.FilingSwarm.attributes().build());
+            e.put(TIPPING_SLAB.get(), GanymedeMob.TippingSlab.attributes().build());
+            e.put(LIGHT_KITE.get(), GanymedeMob.LightKite.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

@@ -48,6 +48,10 @@
     "spacers:crust_raft",
     "spacers:needle_walker",
     "spacers:ember_star",
-    "spacers:cinder_hoop"
+    "spacers:cinder_hoop",
+    "spacers:rift_spanner",
+    "spacers:filing_swarm",
+    "spacers:tipping_slab",
+    "spacers:light_kite"
   ]
 }

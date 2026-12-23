@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import de.spacers.mob.EuropaMob;
+import de.spacers.mob.GanymedeMob;
 import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
 import de.spacers.power.BatteryBlock;
@@ -83,6 +84,10 @@ public final class ServerTests {
         TESTS.put("ember_star", new Test(ServerTests::emberStar, 300, 24));
         TESTS.put("cinder_hoop", new Test(ServerTests::cinderHoop, 800, 32));
         TESTS.put("crust_raft", new Test(ServerTests::crustRaft, 400, 24));
+        TESTS.put("rift_spanner", new Test(ServerTests::riftSpanner, 300, 24));
+        TESTS.put("filing_swarm", new Test(ServerTests::filingSwarm, 700, 24));
+        TESTS.put("tipping_slab", new Test(ServerTests::tippingSlab, 300, 24));
+        TESTS.put("light_kite", new Test(ServerTests::lightKite, 800, 32));
         TESTS.put("winch", new Test(ServerTests::winch, 300, 16));
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
     }
@@ -655,6 +660,96 @@ public final class ServerTests {
                     cages.get().getFirst().discard();
                     level.removeBlock(winch, false);
                 })
+                .thenSucceed();
+    }
+
+    /** Between two walls it spans itself, a cow that falls in lands on it unhurt, and a slime ball sends her up over the walls. */
+    private static void riftSpanner(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 0, -4), at.offset(9, 26, 4)))
+            level.setBlock(p, Math.abs(p.getX() - at.getX()) >= 7 && p.getY() < at.getY() + 11 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        var spanner = put(helper, Content.RIFT_SPANNER.get(), mid.add(2, 4, 0));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(mid);
+        var cow = new net.minecraft.world.entity.Entity[1];
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(spanner.width() > 0, "hangs itself up")).thenExecute(() -> {
+            helper.assertTrue(Math.abs(spanner.width() - 13) < 1 && Math.abs(spanner.getX() - mid.x) < 0.5, "from wall to wall, its knot in the middle: " + spanner.width());
+            helper.assertTrue(spanner.getParts()[4].canBeCollidedWith(player), "bears whoever was on it when it was loaded, from the first tick on");
+            cow[0] = put(helper, net.minecraft.world.entity.EntityTypes.COW, mid.add(3, 18, 0));
+        }).thenIdle(80).thenExecute(() -> {
+            var c = (net.minecraft.world.entity.LivingEntity) cow[0];
+            helper.assertTrue(c.getY() > mid.y + 3.9 && c.getY() < mid.y + 6 && c.getHealth() == c.getMaxHealth(), "caught softly at " + (c.getY() - mid.y) + ", health " + c.getHealth());
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.SLIME_BALL));
+            spanner.getParts()[2].interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "takes the slime ball");
+        }).thenWaitUntil(() -> helper.assertTrue(cow[0].getY() > mid.y + 11.5, "over the rim: " + (cow[0].getY() - mid.y)))
+                .thenSucceed();
+    }
+
+    /** A hard blow scatters it, bare it takes double, then it gathers itself; iron thrown down is ground away. */
+    private static void filingSwarm(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var swarm = put(helper, Content.FILING_SWARM.get(), mid);
+        var blow = level.damageSources().generic();
+        helper.startSequence().thenIdle(5).thenExecute(() -> {
+            helper.assertTrue(swarm.state() == GanymedeMob.FilingSwarm.HEAP, "a heap");
+            swarm.hurtServer(level, blow, 3);
+            helper.assertTrue(swarm.state() == GanymedeMob.FilingSwarm.HEAP && swarm.getHealth() == 29, "a light blow does not scatter it");
+        }).thenIdle(20).thenExecute(() -> {
+            swarm.hurtServer(level, blow, 6);
+            helper.assertTrue(swarm.state() == GanymedeMob.FilingSwarm.BURST && swarm.getHealth() == 23, "scattered");
+        }).thenIdle(20).thenExecute(() -> {
+            swarm.hurtServer(level, blow, 4);
+            helper.assertTrue(swarm.getHealth() == 15, "bare it takes double: " + swarm.getHealth());
+        }).thenWaitUntil(() -> helper.assertTrue(swarm.state() == GanymedeMob.FilingSwarm.HOVER, "gathers itself"))
+                .thenExecute(() -> level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, mid.x + 5, mid.y + 0.5, mid.z + 2, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT), 0, 0, 0)))
+                .thenIdle(5)
+                .thenWaitUntil(() -> helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, swarm.getBoundingBox().inflate(20)).isEmpty(), "eats the iron"))
+                .thenWaitUntil(() -> helper.assertTrue(swarm.state() == GanymedeMob.FilingSwarm.HEAP, "lies down again"))
+                .thenSucceed();
+    }
+
+    /** From behind its ice turns most of a blow aside; it comes, rears up and slams down, and while it rears its front is soft. */
+    private static void tippingSlab(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var slab = put(helper, Content.TIPPING_SLAB.get(), mid.add(-3, 0, 0));
+        var cow = prey(helper, mid.add(3, 0, 0));
+        var blow = level.damageSources().mobAttack(cow);
+        helper.startSequence().thenIdle(5).thenExecute(() -> {
+            helper.assertTrue(slab.state() == GanymedeMob.TippingSlab.LIE && slab.getParts()[4].canBeCollidedWith(cow), "a slab one can stand on");
+            slab.getParts()[4].hurtServer(level, blow, 10);
+            helper.assertTrue(slab.getHealth() > 43, "armoured: " + slab.getHealth());
+            helper.assertTrue(slab.state() == GanymedeMob.TippingSlab.WALK, "wakes");
+        }).thenWaitUntil(() -> helper.assertTrue(slab.state() == GanymedeMob.TippingSlab.SLAM, "rears up"))
+                .thenExecute(() -> {
+                    float before = slab.getHealth();
+                    slab.hurtServer(level, blow, 10);
+                    helper.assertTrue(before - slab.getHealth() == 10, "soft from the front: " + (before - slab.getHealth()));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() <= 91, "slams down on her"))
+                .thenSucceed();
+    }
+
+    /** Beaten nearly dead the stone tears loose and carries who did it up and away, sets them down and is spent. */
+    private static void lightKite(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 0, -9), at.offset(9, 24, 9))) // a shaft, else it drifts seventy blocks, out of the chunks that tick
+            level.setBlock(p, Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) == 9 ? Blocks.BARRIER.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        var kite = put(helper, Content.LIGHT_KITE.get(), mid);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(mid.add(2, 0, 0));
+        helper.startSequence().thenIdle(5).thenExecute(() -> {
+            kite.hurtServer(level, level.damageSources().playerAttack(player), 50);
+            helper.assertTrue(kite.isAlive() && kite.state() == GanymedeMob.LightKite.ADRIFT, "not dead but loose: " + kite.getHealth());
+            helper.assertTrue(player.getVehicle() == kite, "carries the player");
+        }).thenWaitUntil(() -> helper.assertTrue(kite.getY() > mid.y + 8, "rises"))
+                .thenWaitUntil(() -> helper.assertTrue(!kite.isAlive() && !player.isPassenger(), "sets them down and is spent"))
                 .thenSucceed();
     }
 }

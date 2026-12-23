@@ -36,8 +36,7 @@ Funkprotokoll, Kompass, Kupfer, Tellur, Titan, Akku, Kabel, selten Helium-3.
 
 1. **Lage:** in einer Kluft von Arbela Sulcus (bei x ≈ 1.500, z ≈ 2.900), Jupiter fast senkrecht darüber.
 2. **Wieder anwerfen:** Strom, Winde und Peilanlage.
-3. **Bewohner:** ein Spawner des **Feilspans** ([ganymed-kreaturen.md](ganymed-kreaturen.md)) im abgestürzten Modul; leer, bis 13zf
-   gebaut ist.
+3. **Bewohner:** ein Spawner des **Feilspans** ([ganymed-kreaturen.md](ganymed-kreaturen.md)) im abgestürzten Modul.
 
 ## Technik
 

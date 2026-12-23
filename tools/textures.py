@@ -3926,6 +3926,412 @@ def _paint_io(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return True
 
 
+# Life of Ganymede (Teil 13zf, docs/planeten/ganymed-kreaturen.md): two live off the magnetic field, two off the broken ground. A living hammock
+# across a rift, a swarm of iron filings round a magnet, a trapdoor of ice, a kite in the aurora. None has a body plan another creature has.
+GANYMEDE_MOBS = ("rift_spanner", "filing_swarm", "tipping_slab", "light_kite")
+_GSK, _GBW = ("7fb0c4", "d4f2f4", "45688c"), ("b9c4c0", "eef4ee", "6f7d80")
+_GFE, _GICE, _GFL = ("3c4048", "8b929c", "15161a"), ("a5b9c6", "e6eef2", "7089a0"), ("70506a", "a87c98", "3e2a40")
+_GRK, _GHN = ("544c44", "80776a", "2c2723"), ("4a4650", "a8a4b0", "201d26")
+_GHEART = ("ff7ab0", "ffe0f0", "b02a6a")
+
+# Rift spanner: a hammock. A knot with the heart in the middle, two eyes beside it; from there a band of six strips to each side, each ending in a
+# bow of horn, out to two feet clawed into the ice. Its renderer lays the strips along the sagging line between the walls and stretches them.
+_SP_N, _SP_KNOT = 6, 7  # strips each side; half width of the knot (pixels)
+_SP_HALF = (20, 19, 17.5, 15.5, 13, 10)  # half the band's width at each strip
+
+
+def _strip(side, i):
+    x0 = _SP_KNOT + 16 * i if side > 0 else -_SP_KNOT - 16 * (i + 1)
+    out = x0 + 16 if side > 0 else x0
+    w = _SP_HALF[i]
+    return ([side * (_SP_KNOT + 16 * i), 8, 0], "body", [
+        ([x0, 7.5, -w], [16, 1, 2 * w], _GSK, "band"),
+        ([out - 1.2, 6.9, -w - 1.4], [2.4, 2.2, 2 * w + 2.8], _GBW, "bow"),
+        ([out - 0.9, 5.4, -w - 1.8], [1.8, 1.8, 3], _GBW, "bow"), ([out - 0.9, 5.4, w - 1.2], [1.8, 1.8, 3], _GBW, "bow"),
+        ([x0 + 1, 2.5, -w - 0.1], [14, 5, 0.2], _GSK, "fringe"), ([x0 + 1, 2.5, w - 0.1], [14, 5, 0.2], _GSK, "fringe")])
+
+
+def _anchor(side):
+    """A foot: a fleshy pad against the wall, six claws round it driven into the ice."""
+    x = side * (_SP_KNOT + 16 * _SP_N)
+    cubes = [([min(x, x + side * 6), 2, -7], [6, 12, 14], _GSK, "strap"), ([min(x + side * 4, x + side * 8), 0.5, -8.5], [4, 15, 17], _GSK, "pad")]
+    for k in range(6):
+        a = math.radians(30 + 60 * k)
+        cy, cz = 8 + 9 * math.cos(a), 9.5 * math.sin(a)
+        cubes.append(([min(x + side * 3, x + side * 14), cy - 1.5, cz - 1.5], [11, 3, 3], _GHN, "claw", [math.degrees(a), 0, side * 14]))
+        cubes.append(([min(x + side * 11, x + side * 18), cy - 2.6 - 0.8, cz * 0.86 - 0.9], [7, 1.8, 1.8], _GHN, "claw", [math.degrees(a), 0, side * -10]))
+    return ([x, 8, 0], "body", cubes)
+
+
+MOBS["rift_spanner"] = {
+    "body": ([0, 0, 0], None, []),
+    "knot": ([0, 8, 0], "body", [
+        ([-7, 7.5, -20], [14, 1, 40], _GSK, "band"), ([-7.5, 5, -9], [15, 6, 18], _GSK, "strap"), ([-6, 4.4, -13], [12, 5, 26], _GSK, "strap"),
+        *[([-11, 6.4, z - 2], [22, 3.6, 4], _GSK, "strap", [0, sy, 0]) for z, sy in ((-3, 28), (3, -28), (-7, -20), (7, 20))]]),
+    "heart": ([0, 9, 0], "knot", [([-5, 4, -5], [10, 10, 10], _GHEART, "pink_heart", [0, 45, 0]), ([-3.6, 2.6, -3.6], [7.2, 12.8, 7.2], _GHEART, "pink_heart")]),
+    **{f"eye{i}": ([0, 11, s * 10], "knot", [([-3, 8.6, s * 10 - 2.2], [6, 4.4, 4.4], _GSK, "calm_eye"), ([-3.6, 11.6, s * 10 - 2.8], [7.2, 2, 5.6], _GBW, "bow")]) for i, s in enumerate((-1, 1))},
+    **{f"tassel{i}": ([x, 4, z], "knot", [([x - 1.2, -3, z - 1.2], [2.4, 7.5, 2.4], _GSK, "strap"), ([x - 1.8, -7, z - 1.8], [3.6, 4.5, 3.6], _GHEART, "pink_heart")])
+       for i, (x, z) in enumerate(((-3, -6), (2.5, 0), (-2, 6.5)))},
+    **{f"r{i}": _strip(1, i) for i in range(_SP_N)}, **{f"l{i}": _strip(-1, i) for i in range(_SP_N)},
+    "foot_r": _anchor(1), "foot_l": _anchor(-1),
+}
+
+# Filing swarm: forty splinters of iron with nothing between them but a magnetic field, a small magnet in the middle, one end red, one blue.
+_FN = 40
+_fib = lambda i, n=_FN: (lambda y, a: (math.sqrt(1 - y * y) * math.cos(a), y, math.sqrt(1 - y * y) * math.sin(a)))(1 - (2 * i + 1) / n, i * 2.39996)
+_frnd = random.Random(1307)
+_FLEN = [6.5 + 5.5 * _frnd.random() for _ in range(_FN)]
+
+
+def _splinter(i):
+    n, w = _FLEN[i], 1.5 + 0.9 * _frnd.random()
+    return ([0, 12, 0], "field", [([-w / 2, 12 - n / 2, -w / 2], [w, n, w], _GFE, "filing", [0, 45, 0]), ([-w / 4, 12 + n / 2 - 0.3, -w / 4], [w / 2, 3, w / 2], _GFE, "filing", [0, 45, 0]),
+                                  *([([-w / 2 - 0.9, 12 - n / 4, -0.5], [1.4, n / 2, 1], _GFE, "filing", [0, 20, 8])] if i % 3 == 0 else [])])
+
+
+MOBS["filing_swarm"] = {
+    "body": ([0, 12, 0], None, []),
+    "field": ([0, 12, 0], "body", []),
+    "core": ([0, 12, 0], "body", [([-2.6, 9.4, -5], [5.2, 5.2, 5], ("ff5a3a", "ffd0b0", "a01a10"), "pole"), ([-2.6, 9.4, 0], [5.2, 5.2, 5], ("7ac8ff", "e8f8ff", "1a5ab0"), "pole"),
+                                  ([-3.2, 8.8, -1], [6.4, 6.4, 2], _GFE, "filing")]),
+    **{f"s{i}": _splinter(i) for i in range(_FN)},
+}
+
+# Tipping slab: a trapdoor. A tilted slab of ice with the layers and the dust of the land on it, under it a flat body with a mouth as wide as itself;
+# it walks by tipping over its corners, like a wardrobe that is being moved. Its pivot is the low edge behind.
+_TZ = 24  # the low edge
+MOBS["tipping_slab"] = {
+    "body": ([0, 0, _TZ], None, []),
+    "slab": ([0, 0, _TZ], "body", [
+        ([-23, 5, -21], [46, 7, 42], _GICE, "ice_layers"), ([-15, 5.2, -30], [30, 6.6, 12], _GICE, "ice_layers"), ([-17, 4.8, 18], [34, 6.6, 7], _GICE, "ice_layers"),
+        ([-26, 5.4, -11], [7, 6, 24], _GICE, "ice_layers", [0, 8, 0]), ([19.5, 5.4, -13], [7, 6, 25], _GICE, "ice_layers", [0, -7, 0]),
+        ([-19, 12, -20], [38, 2.6, 33], _GICE, "ice_dust"), ([-12, 14.6, -17], [27, 2.2, 20], _GICE, "ice_dust"), ([-15, 11.6, -26], [20, 2.4, 8], _GICE, "ice_dust", [0, 6, 0]),
+        ([9, 16, -12], [7, 5, 6], _GICE, "ice_layers", [6, 32, -9]), ([-15, 14, 4], [6, 4, 7], _GICE, "ice_layers", [-5, 20, 8]), ([13, 13, 8], [4, 3, 4], _GRK, "stone_rough", [0, 40, 0])], [-12, 0, 0]),
+    # teeth: icicles under the high edge
+    **{f"fang{i}": ([x, 5, -26 + abs(x) * 0.28], "slab", [([x - w / 2, 5 - n, -26 - w / 2 + abs(x) * 0.28], [w, n + 0.5, w], ("c4dcec", "ffffff", "7aa4c8"), "icicle", [0, 45, 0])])
+       for i, (x, n, w) in enumerate(((-18, 5, 2.6), (-12.5, 7.5, 3), (-7, 5.5, 2.4), (-1.5, 9, 3.4), (4.5, 6, 2.6), (10, 8, 3), (16.5, 5.5, 2.6)))},
+    "belly": ([0, 3, _TZ - 4], "slab", [
+        ([-19, 0.6, -14], [38, 4.8, 34], _GFL, "under_flesh"), ([-15, -0.8, -6], [30, 2, 22], _GFL, "under_flesh"),
+        ([-13.5, 1.4, -22], [27, 3.8, 10], ("5a1a2c", "a03a50", "1c060e"), "slab_maw")]),
+    **{f"spy{i}": ([x, 3, -21], "belly", [([x - 1.8, 1.6, -23.4], [3.6, 2.8, 2.6], ("9ff4ff", "ffffff", "2a7a9a"), "cold_eye")]) for i, x in enumerate((-16.5, -11, 11, 16.5))},
+    "jaw": ([0, 1, 8], "belly", [([-15, -1.6, -20], [30, 2.6, 26], _GFL, "under_flesh"),
+                                 *[([x - 1, 0.4, -19.6 + abs(x) * 0.2], [2, 3.6, 2], ("e8dcc8", "fff8e8", "a08c70"), None, [0, 45, 0]) for x in (-12, -7, -2.2, 2.6, 7.4, 12)]]),
+    **{f"foot{i}": ([sx * 17, 1, z], "body", [([sx * 17 - 4, 0, z - 4], [8, 4, 8], _GFL, "under_flesh", [0, 20 * sx, 0]),
+                                              *[([sx * 17 + dx - 1, 0, z + dz - 1], [2, 2, 4.4], _GHN, "claw", [0, turn, 0]) for dx, dz, turn in ((-2.6, -5, 12), (0.4, -5.8, 0), (3.2, -4.8, -14))]])
+       for i, (sx, z) in enumerate(((-1, -9), (1, -9), (-1, 15), (1, 15)))},
+}
+
+# Light kite: a rock with a mouth, a thread and a sail in the sky. The renderer puts the sail up in the wind and draws the thread to it, half as
+# thick (a cube less than a pixel wide gets no texture).
+_KROWS = [(-28, 3), (-24, 9), (-20, 15), (-16, 21), (-12, 27), (-8, 33), (-4, 39), (0, 45), (4, 49), (8, 43), (12, 33), (16, 23), (20, 13), (24, 5)]  # y, width: the rhombus
+_kcol = lambda y: tuple(_mix(*pair, (y + 28) / 56) for pair in (("4affc0", "ff3a6a"), ("d0fff0", "ffc0d8"), ("1a8a8a", "7a1aa0")))
+MOBS["light_kite"] = {
+    "stone": ([0, 0, 0], None, [
+        ([-8.5, 1, -7], [17, 9, 15], _GRK, "stone_rough"), ([-7, 9, -5], [14, 4.5, 12], _GRK, "stone_frost"), ([-10, 0, -3], [6, 8, 9], _GRK, "stone_rough", [0, 18, 6]),
+        ([4.5, 0, -4], [6, 9, 9], _GRK, "stone_rough", [0, -14, -7]), ([-4, 12.6, -2], [8, 2.4, 7], _GRK, "stone_frost", [0, 24, 0]),
+        ([-6.4, 3, -7.6], [12.8, 5.6, 2], ("3a0a2a", "8a2a6a", "10040c"), "kite_maw")]),
+    "lip": ([0, 9, -6], "stone", [([-7.4, 7.6, -9.6], [14.8, 3.4, 5], _GRK, "stone_frost"), *[([x - 0.9, 5, -9], [1.8, 3.2, 1.8], ("e8dcc8", "fff8e8", "a08c70"), None, [0, 45, 0]) for x in (-5, -1.8, 1.6, 4.9)]]),
+    "chin": ([0, 3, -6], "stone", [([-7, 0.4, -9.4], [14, 3, 5], _GRK, "stone_rough"), *[([x - 0.9, 3, -9], [1.8, 2.8, 1.8], ("e8dcc8", "fff8e8", "a08c70"), None, [0, 45, 0]) for x in (-3.4, 0, 3.3)]]),
+    **{f"root{i}": ([math.cos(a) * 7, 2, math.sin(a) * 7], "stone", [([math.cos(a) * 9 - 1.6, -2, math.sin(a) * 9 - 3.5], [3.2, 4, 7], _GHN, "claw", [24, 90 - math.degrees(a), 0])])
+       for i, a in enumerate(math.radians(d) for d in (30, 90, 150, 215, 325))},
+    "reel": ([0, 15, 1], "stone", [([-1.5, 14, -0.5], [3, 3, 3], ("6affd0", "e0fff4", "1a8a70"), "pink_heart", [0, 45, 0])]),
+    "string": ([0, 16, 1], None, [([-0.5, 16, 0.5], [1, 16, 1], ("8affe0", "e8fff8", "3ac0a0"), "glow_all")]),
+    "sail": ([0, 0, 0], None, [
+        *[([-w / 2, y, -0.3], [w, 4, 0.6], _kcol(y), "sail") for y, w in _KROWS],
+        ([-0.9, -29, -1.3], [1.8, 58, 2.6], _GBW, "bow"), ([-24, 5.2, -1.2], [48, 1.6, 2.4], _GBW, "bow"),
+        *[([s * 11 - 3.5, 3.5, -1.5], [7, 5, 0.6], ("fff8e0", "ffffff", "ff9ac0"), "sail_eye") for s in (-1, 1)]]),
+    **{f"tail{i}": ([0, -28 - 9 * i, 0], f"tail{i - 1}" if i else "sail", [([-0.5, -37 - 9 * i, -0.5], [1, 9, 1], ("8affe0", "e8fff8", "3ac0a0"), "glow_all"),
+                                                                       ([-6 + 0.6 * i, -35 - 9 * i, -0.3], [12 - 1.2 * i, 4, 0.6], _kcol(28 - 11 * i), "bow_tie")]) for i in range(5)},
+}
+
+_deg = math.degrees
+
+
+def _aim(d):
+    """Keyframe rotation that turns a splinter from upright to direction d (model axes)."""
+    n = math.sqrt(sum(v * v for v in d)) or 1
+    x, y, z = (v / n for v in d)
+    return [-_deg(math.asin(max(-1, min(1, z)))), 0, _deg(math.atan2(x, y))]
+
+
+def _swarm(length, place, n=10, field=None, core=None):
+    """An animation of the swarm: place(i, t) -> (position from the core, direction) of each splinter, in pixels and model axes."""
+    bones = {f"s{i}": {"position": lambda t, i=i: list(place(i, t)[0]), "rotation": lambda t, i=i: _aim(place(i, t)[1])} for i in range(_FN)}
+    if field:
+        bones["field"] = field
+    if core:
+        bones["core"] = core
+    return _anim(length, bones, n)
+
+
+def _urchin(i, t, r=8.5, flat=1.0, breath=0.7):
+    x, y, z = _fib(i)
+    k = r + breath * _s(t, 2.0, i * 0.37)
+    return (x * k, y * k * flat, z * k), (x, y * (0.35 + 0.65 * flat) + (0.35 if flat < 1 else 0), z)
+
+
+def _heap(i, t):
+    x, y, z = _fib(i)
+    return (x * 10.5, -11 + 5.5 * max(0, y) + 1.5 * (i % 3) * 0.5, z * 10.5), (x + 0.4 * math.sin(i * 7), 0.12 + 0.5 * max(0, y) ** 2, z + 0.4 * math.cos(i * 5))
+
+
+def _spear(i, t):
+    """A lance along -z: rings of splinters, tight at the point, flaring behind."""
+    ring, k = divmod(i, 5)
+    z = -31 + 7.2 * ring
+    r = 0.7 + 0.62 * ring + (1.6 if ring > 5 else 0)
+    a = 2 * math.pi * k / 5 + 0.6 * ring
+    return (r * math.cos(a), r * math.sin(a), z + 0.8 * _s(t, 0.4, i / 9)), (0.16 * math.cos(a), 0.16 * math.sin(a), -1)
+
+
+def _wall(i, t):
+    col, row = i % 8, i // 8
+    x, y = -15.6 + 4.2 * col + (2.1 if row % 2 else 0), -9 + 6.4 * row
+    return (x, y + 0.7 * _s(t, 0.8, col / 8), 3 * math.cos(x / 9) * -1 + 1.3 * (row % 2)), (0.16 * math.sin(i * 3), 1, 0.1 * math.cos(i * 5))
+
+
+def _burst(i, t):
+    a, r = i * 2.39996, 12 + 19 * ((i * i * 0.137) % 1)
+    return (r * math.cos(a), -11.2 + 0.3 * (i % 2), r * math.sin(a)), (math.cos(a * 3 + i), 0.05 + 0.5 * _bump((t + i * 0.11) % 1.6, 0.5, 0.12), math.sin(a * 3 + i))
+
+
+MOB_ANIMS["filing_swarm"] = {
+    # a dark heap in the dust; now and then one splinter stands up
+    "heap": _swarm(6.0, lambda i, t: _heap(i, t) if i % 9 or abs(t - 3) > 0.6 else (_heap(i, t)[0], (0.1, 1, 0.1)), 12, core={"position": lambda t: [0, -9, 0]}),
+    "misc.idle": _swarm(2.0, _urchin, 10, field={"rotation": lambda t: [0, 180 * t, 0]}, core={"rotation": lambda t: [12 * _s(t, 2), -180 * t, 0]}),
+    "spear": _swarm(0.4, _spear, 6, field={"rotation": lambda t: [0, 0, 900 * t]}, core={"position": lambda t: [0, 0, -4]}),
+    "wall": _swarm(0.8, _wall, 8, core={"position": lambda t: [0, 2, 5], "rotation": lambda t: [0, 90, 0]}),
+    "burst": _swarm(1.6, _burst, 16, core={"position": lambda t: [0, -5 + 1.5 * _s(t, 0.8), 0], "rotation": lambda t: [0, 225 * t, 10 * _s(t, 0.4)]}),
+}
+
+_tw = lambda i, length: {"rotation": lambda t: [10 * _s(t, length, 0.12 * i), 0, 8 * _s(t, length, 0.12 * i + 0.25)]}
+MOB_ANIMS["rift_spanner"] = {
+    # asleep over the drop: the heart beats, the tassels swing, one eye blinks after the other (the band itself is the renderer's)
+    "misc.idle": _anim(4.0, {"heart": {"scale": lambda t: [1 + 0.13 * _bump(t % 1.33, 0.2, 0.18) + 0.08 * _bump(t % 1.33, 0.5, 0.15)] * 3},
+                             **{f"tassel{i}": _tw(i, 4) for i in range(3)}, "eye0": {"scale": lambda t: [1, 1 - 0.85 * _bump(t, 1.1, 0.12), 1]}, "eye1": {"scale": lambda t: [1, 1 - 0.85 * _bump(t, 1.4, 0.12), 1]}}, n=48),
+    # drawn: the heart races, eyes wide
+    "tense": _anim(0.5, {"heart": {"scale": lambda t: [1.15 + 0.15 * _s(t, 0.25)] * 3}, **{f"tassel{i}": _tw(i, 0.5) for i in range(3)},
+                         **{f"eye{i}": {"scale": lambda t: [1.15, 1.25, 1.15]} for i in range(2)}}, n=12),
+}
+
+_fang = lambda f: {f"fang{i}": {"rotation": lambda t, i=i: [f(t, i), 0, 0]} for i in range(7)}
+_paddle = lambda k: {f"foot{i}": {"rotation": lambda t, i=i: [k * _s(t, 0.5, i * 0.27), 0, 0.6 * k * _s(t, 0.5, i * 0.31)]} for i in range(4)}
+_up = lambda t, a, b: _smooth(_ramp(t, a, b))
+MOB_ANIMS["tipping_slab"] = {
+    # a slab among slabs: quite still, only the eyes in the gap move a little
+    "still": _anim(6.0, {"body": {"position": lambda t: [0, -5, 0]}, **{f"spy{i}": {"position": lambda t, i=i: [0.6 * _s(t, 6), 0, 0], "scale": lambda t, i=i: [1, 1 - 0.8 * _bump(t, 2 + 0.3 * i, 0.15), 1]} for i in range(4)}}, n=36),
+    # awake: breathes, licks its teeth
+    "misc.idle": _anim(2.4, {"body": {"rotation": lambda t: [-3 - 2.5 * _b(t, 2.4), 0, 1.2 * _s(t, 2.4)]}, "jaw": {"rotation": lambda t: [7 + 7 * _b(t, 1.2), 0, 0]}, **_paddle(5), **_fang(lambda t, i: 4 * _s(t, 2.4, i * 0.1))}, n=24),
+    # like a wardrobe being moved: over one front corner, then over the other
+    "move.walk": _anim(1.4, {"body": {"rotation": lambda t: [-5 - 5 * abs(_s(t, 1.4)), 13 * _s(t, 1.4), 9 * _s(t, 1.4, 0.25)], "position": lambda t: [3 * _s(t, 1.4), 2.4 * abs(_s(t, 1.4)), 0]},
+                             "jaw": {"rotation": lambda t: [5 + 5 * _s(t, 0.7), 0, 0]}, **_paddle(16), **_fang(lambda t, i: 5 * _s(t, 0.7, i * 0.13))}, n=28),
+    # lifts its front high, the mouth wide open, and comes down with all its weight
+    "slam": (1.1, {b: {ch: _curve(1.1, f, 44) for ch, f in chans.items()} for b, chans in {
+        "body": {"rotation": lambda t: [-58 * _up(t, 0, 0.5) + 70 * _ramp(t, 0.68, 0.78) ** 2 - 12 * _up(t, 0.85, 1.1), 0, 0]},
+        "jaw": {"rotation": lambda t: [34 * _up(t, 0, 0.45) - 34 * _ramp(t, 0.68, 0.76), 0, 0]}, **_fang(lambda t, i: -14 * _up(t, 0.1, 0.4) + 14 * _ramp(t, 0.68, 0.76))}.items()}),
+    # flings up whoever climbed on it and goes right over on its back, on top of them
+    "flip": (0.9, {b: {ch: _curve(0.9, f, 36) for ch, f in chans.items()} for b, chans in {
+        "body": {"rotation": lambda t: [-96 * _up(t, 0, 0.28) - 55 * _ramp(t, 0.5, 0.72) ** 2, 0, 0]}, "jaw": {"rotation": lambda t: [30 * _up(t, 0.1, 0.4), 0, 0]}, **_paddle(20)}.items()}),
+    # on its back: helpless, feet in the air, the soft side up
+    "back": _anim(1.0, {"body": {"rotation": lambda t: [-151 + 1.6 * _s(t, 0.5), 0, 2.5 * _s(t, 1)]}, "jaw": {"rotation": lambda t: [14 + 14 * _s(t, 0.5), 0, 0]}, **_paddle(34)}, n=20),
+    # heaves itself over again
+    "right": (0.9, {b: {ch: _curve(0.9, f, 24) for ch, f in chans.items()} for b, chans in {
+        "body": {"rotation": lambda t: [-151 * (1 - _up(t, 0.1, 0.85)), 0, 0]}, "jaw": {"rotation": lambda t: [14 * (1 - _up(t, 0, 0.5)), 0, 0]}, **_paddle(20)}.items()}),
+}
+
+_ktail = lambda length, k: {f"tail{i}": {"rotation": lambda t, i=i: [0.6 * k * _s(t, length, 0.1 - 0.13 * i), 0, k * _s(t, length, -0.13 * i)]} for i in range(5)}
+_grip = lambda f: {f"root{i}": {"rotation": lambda t, i=i: [f(t, i), 0, 0]} for i in range(5)}
+MOB_ANIMS["light_kite"] = {
+    # waiting: the mouth all but shut, a slow breath; the sail turns its colours to the wind
+    "misc.idle": _anim(5.0, {"lip": {"rotation": lambda t: [-5 * _b(t, 5), 0, 0]}, "chin": {"rotation": lambda t: [4 * _b(t, 5), 0, 0]}, "sail": {"rotation": lambda t: [5 * _s(t, 5), 9 * _s(t, 2.5), 7 * _s(t, 5, 0.2)]}, **_ktail(2.5, 16)}, n=40),
+    # someone in the thread: chewing, the sail jerks
+    "hold": _anim(0.6, {"lip": {"rotation": lambda t: [-26 - 16 * _s(t, 0.6), 0, 0]}, "chin": {"rotation": lambda t: [16 + 10 * _s(t, 0.6), 0, 0]}, "stone": {"rotation": lambda t: [2.5 * _s(t, 0.3), 0, 2 * _s(t, 0.6)]},
+                        "sail": {"rotation": lambda t: [12 * _s(t, 0.3), 8 * _s(t, 0.6), 14 * _s(t, 0.6)]}, **_ktail(0.6, 24)}, n=16),
+    # torn loose: the stone dangles, roots spread
+    "adrift": _anim(2.0, {"stone": {"rotation": lambda t: [9 * _s(t, 2), 16 * _s(t, 2, 0.3), 9 * _s(t, 2, 0.25)]}, "lip": {"rotation": lambda t: [-20 - 6 * _s(t, 1), 0, 0]}, "chin": {"rotation": lambda t: [18, 0, 0]},
+                          **_grip(lambda t, i: 38 + 16 * _s(t, 1, i * 0.2)), "sail": {"rotation": lambda t: [-14 + 5 * _s(t, 2), 0, 8 * _s(t, 2, 0.2)]}, **_ktail(1.0, 20)}, n=24),
+}
+MOB_BOUNDS.update({"rift_spanner": (24, 1), "filing_swarm": (4, 1), "tipping_slab": (8, 1), "light_kite": (4, 1)})
+
+
+def _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Paints one cube of Ganymede's creatures (over the painted ground of mobs()); False if the detail is not one of theirs."""
+    every = [*sides, f["top"], f["bottom"]]
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    size = lambda r: (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
+
+    def spots(r, share, colours):
+        for _ in range(int(size(r) * share)):
+            t.px(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.choice(colours))
+
+    if detail == "band":  # a skin one sees through: fibres along it, glowing veins that run out from the heart, a firm hem
+        for r in (f["top"], f["bottom"]):
+            h = r[3] - r[1]
+            for x, y in cells(r):
+                v = (y - r[1]) / h
+                c = _mix(base, hi, 0.5 + 0.35 * math.sin(y * 1.9 + 0.8 * math.sin(x * 0.2)))
+                t.px(x, y, (_mix(hi, "ffffff", 0.3) + "e8") if min(v, 1 - v) < 0.045 else _mix(c, lo, 0.45 * abs(2 * v - 1)) + ("78" if rnd.random() < 0.8 else "a0"))
+            for k in (0.18, 0.38, 0.5, 0.64, 0.83):
+                for x in range(r[0], r[2] + 1):
+                    y = round(r[1] + h * k + 1.6 * math.sin((x - r[0]) * 2 * math.pi / (r[2] - r[0] + 1) + k * 9))
+                    glow(x, y, "ffb0d8" if k == 0.5 else "8af0f0")
+                    if rnd.random() < 0.12:
+                        for d in range(1, rnd.randint(2, 4)):
+                            if r[1] < y + d < r[3]:
+                                glow(x, y + d, "5ac8d8")
+        for r in sides:
+            t.rect(*r, _mix(hi, "ffffff", 0.2) + "d0")
+    elif detail == "fringe":  # threads of all lengths hanging off the hem, a drop of light at the end
+        for r in every:
+            t.rect(*r, None)
+        for r in (f["front"], f["back"]):
+            for x in range(r[0], r[2] + 1, 2):
+                n = rnd.randint(3, r[3] - r[1])
+                t.rect(x, r[1], x, r[1] + n - 1, _mix(base, hi, 0.5) + "c0")
+                if rnd.random() < 0.6:
+                    glow(x, r[1] + n, "a8fff0")
+    elif detail == "bow":  # horn: rings along it, worn pale edges
+        for r in every:
+            long = r[3] - r[1] > r[2] - r[0]
+            for x, y in cells(r):
+                k = (y - r[1] if long else x - r[0]) % 7
+                t.px(x, y, lo if k == 0 else _mix(base, hi, 0.75) if k in (1, 2) else _mix(base, lo, 0.12 * (k - 3)))
+    elif detail in ("strap", "pad"):  # muscle: lengthwise fibres, in between a lit one
+        for r in every:
+            for x, y in cells(r):
+                k = (y - r[1] + (x - r[0]) // 6) % 5
+                if k == 0:
+                    t.px(x, y, lo)
+                elif k == 2 and rnd.random() < 0.7:
+                    t.px(x, y, _mix(hi, "ffffff", 0.25))
+            if detail == "pad":
+                spots(r, 0.05, ("3a5070", "a8e0e8"))
+    elif detail == "claw":  # dark horn, paler towards one end
+        for r in every:
+            n = max(1, r[2] - r[0])
+            for x, y in cells(r):
+                t.px(x, y, _mix(_mix(lo, base, 0.6), hi, abs(x - r[0]) / n * 0.8) if (x + y) % 5 else lo)
+    elif detail == "pink_heart":
+        for r in every:
+            cx, cy, m = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, max(r[2] - r[0], r[3] - r[1]) / 2 or 1
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy) / m + 0.2 * (rnd.random() - 0.5)
+                glow(x, y, "ffffff" if d < 0.3 else hi if d < 0.62 else base if d < 1.05 else lo)
+    elif detail in ("calm_eye", "cold_eye"):  # a wide, dark pupil in a ring of light; the slab's have a slit
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = math.hypot((x - cx) * 0.8, y - cy)
+                if detail == "calm_eye":
+                    glow(x, y, "fff0b0" if d > 1.9 else "ffb84a")
+                    if d < 1.7:
+                        t.px(x, y, "1a1024")
+                        g.rect(x, y, x, y, None)
+                else:
+                    glow(x, y, hi if abs(y - cy) < 1 else base)
+                    if abs(x - cx) < 0.9:
+                        t.px(x, y, "06141c")
+                        g.rect(x, y, x, y, None)
+    elif detail == "filing":  # iron: black with one bright edge, here and there rust
+        for r in every:
+            for y in range(r[1], r[3] + 1):
+                t.px(r[0], y, _mix(hi, "ffffff", 0.35 if y % 4 else 0.7))
+            spots(r, 0.07, (hi, "7a3a22", lo))
+    elif detail == "pole":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, hi if rnd.random() < 0.25 or (x + y) % 6 == 0 else base if rnd.random() < 0.8 else lo)
+    elif detail in ("ice_layers", "ice_dust"):  # the land's own ice: thin tilted layers, a dark one now and then; on top dust and frost, footworn steps
+        for r in sides:
+            for y in range(r[1] + 1, r[3] + 1):
+                c = ("c0d1dc", "8ea5b5", "b3c6d2", "5c544c", "a9bfcd", "d8e6ee")[(y - r[1]) % 6 if (y - r[1]) % 12 != 3 else 3]
+                for x in range(r[0], r[2] + 1):
+                    if rnd.random() < 0.6:
+                        t.px(x, min(r[3], y + (x - r[0]) // 14 % 2), c)
+            for x in range(r[0], r[2] + 1):
+                t.px(x, r[1], "f4f9fc" if rnd.random() < 0.8 else hi)
+        r = f["top"]
+        a, b = rnd.random() * 6, rnd.random() * 6
+        for x, y in cells(r):
+            v = math.sin(x * 0.19 + a + math.sin(y * 0.13)) + math.sin(y * 0.23 + b) + 0.7 * (rnd.random() - 0.5)
+            if detail == "ice_dust" and v > 0.75:
+                t.px(x, y, rnd.choice(("4a433b", "585047", "3b352e", "7a7064")))
+            elif v < -0.9:
+                t.px(x, y, rnd.choice(("f4f9fc", "e6eef2", "dbe6ec")))
+            elif rnd.random() < 0.5:
+                t.px(x, y, rnd.choice(("bab09f", "cbc2b2", "c4d2da", "aebfca")))
+        t.frame(*r, "f0f6fa")
+    elif detail == "icicle":
+        for r in sides:
+            w = r[2] - r[0] + 1
+            for x, y in cells(r):
+                v = (y - r[1]) / max(1, r[3] - r[1])
+                if abs(x - (r[0] + r[2]) / 2) > w / 2 * (1.15 - v):
+                    t.rect(x, y, x, y, None)
+                else:
+                    t.px(x, y, _mix(hi, base, v) if (x + y) % 4 else "ffffff")
+        t.rect(*f["bottom"], None)
+    elif detail == "under_flesh":  # cold flesh: folds across it, pale pores, blue lights along the folds
+        for r in every:
+            for x, y in cells(r):
+                k = (y - r[1] + round(1.5 * math.sin((x - r[0]) * 0.3))) % 6
+                if k == 0:
+                    t.px(x, y, lo)
+                elif k == 1:
+                    t.px(x, y, _mix(hi, "ffffff", 0.15))
+                elif k == 3 and (x - r[0]) % 7 == 3:
+                    glow(x, y, "6ac8ff")
+    elif detail in ("slab_maw", "kite_maw"):  # into the throat: rings, darker inwards, a glimmer at the bottom
+        for r in every:
+            cx, cy, m = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, max(r[2] - r[0], r[3] - r[1]) / 2 or 1
+            for x, y in cells(r):
+                d = math.hypot((x - cx) / m, (y - cy) / m * 1.8)
+                if d < 0.3 and detail == "kite_maw":
+                    glow(x, y, "ff8ad0" if d < 0.14 else "c03a90")
+                else:
+                    t.px(x, y, lo if int(d * 7) % 2 else _mix(lo, base, min(1, d)))
+    elif detail in ("stone_rough", "stone_frost"):
+        for r in every:
+            spots(r, 0.16, ("443d36", "655c52", lo, "8b979e"))
+            for _ in range(size(r) // 60):
+                x, y = rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3])
+                for i in range(rnd.randint(3, 6)):
+                    if r[0] <= x <= r[2] and r[1] <= y <= r[3]:
+                        t.px(x, y, "1c1815")
+                    x, y = x + 1, y + rnd.choice((0, 1, -1))
+        if detail == "stone_frost":
+            for x, y in cells(f["top"]):
+                if rnd.random() < 0.75:
+                    t.px(x, y, rnd.choice(("e6eef2", "d2dadd", "f4f9fc")))
+            for r in sides:
+                for x in range(r[0], r[2] + 1):
+                    for y in range(r[1], min(r[3], r[1] + rnd.choice((0, 1, 1, 2, 4))) + 1):
+                        t.px(x, y, "dce6ec")
+    elif detail == "glow_all":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, hi if rnd.random() < 0.3 else base)
+    elif detail in ("sail", "bow_tie"):  # the aurora's own cloth: curtains of light side by side, a bright hem
+        for r in every:
+            for x, y in cells(r):
+                v = math.sin((x - (r[0] + r[2]) / 2) * 0.55) + 0.5 * math.sin((x - (r[0] + r[2]) / 2) * 1.7 + 1)
+                glow(x, y, hi if x - r[0] < 2 or r[2] - x < 2 else _mix(base, hi, 0.45) if v > 0.7 else base if v > -0.5 else _mix(base, lo, 0.6))
+    elif detail == "sail_eye":  # the false eyes that look down from the sky
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = math.hypot((x - cx) * 0.75, y - cy)
+                if d < 1.8:
+                    t.px(x, y, "14061c")
+                elif d < 5.2:
+                    glow(x, y, hi if d > 3.6 else base)
+                else:
+                    t.rect(x, y, x, y, None)
+    else:
+        return False
+    return True
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -4005,7 +4411,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -4051,6 +4457,8 @@ def mobs():
             if name in EUROPA_MOBS and _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in IO_MOBS and _paint_io(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in GANYMEDE_MOBS and _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if detail == "segments":
                 x0, y0, x1, y1 = f["top"]
@@ -5098,7 +5506,7 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star", "filing_swarm", "tipping_slab"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             if name == "ember_star":  # cooled through: grey stone inside and out
@@ -5163,7 +5571,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "deep_eater": (*_DP, MAGMA), "lightning_eel": (*_EE, EEL_GLOW), "ice_swarmer": (*_IC, "6ac8ff"), "aurora_wraith": (*_AV, AURORA[0]), "gas_leech": (*_GL, GAS_GLOW),
         "knob_lurker": (*_KI, "6ac8ff"), "mirror_beetle": (*_MRS, _MRB[0]), "frost_tick": (*_TKS, _TKB[0]), "crater_leaper": (*_CLF, _CLH[0]),
         "lantern_jelly": (*_LJ, LANTERN_HI), "vent_crab": (*_VR, _VC[1]), "echo_hunter": (*_EHP, ECHO), "rift_eel": (*_RE, _REJ[1]), "plume_colony": (*_PT, _PR[0]),
-        "crust_raft": (*_IB, MAGMA), "needle_walker": (*_INR, _ISU[0]), "ember_star": (*_IFL, MAGMA_HI), "cinder_hoop": (*_IBR, MAGMA_LO)}
+        "crust_raft": (*_IB, MAGMA), "needle_walker": (*_INR, _ISU[0]), "ember_star": (*_IFL, MAGMA_HI), "cinder_hoop": (*_IBR, MAGMA_LO),
+        "rift_spanner": (*_GSK, _GHEART[0]), "filing_swarm": (*_GFE, "ff5a3a"), "tipping_slab": (*_GICE, _GFL[0]), "light_kite": (*_GRK, "ff3a6a")}
 
 
 def eggs():

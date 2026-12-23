@@ -420,6 +420,16 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 ## Horchposten (Teil 13ze)
 
 - Zwölf Panele geben mittags 48 FE/t; drei Sauerstofferzeuger und das Licht brauchen 20, die Winde 10 während der Fahrt. Unter jedem Raum liegt ein Akku (200.000 FE), der sich mit füllt.
+- Ein ganzer Tag (72.000 Ticks, geflicktes Kabel, alles leer): abends knapp 1 Mio. FE gespeichert, die Nacht kostet rund 400.000. In der ersten Nacht geht das Licht aus (die Akkus am Rand sind noch leer), die Luft reicht.
 - Ohne Strom kommt man über die Leiter bis zum Funkraum (31 Blöcke), an den Boden nur mit einem Sprung; hinaus führt der Boden der Kluft zu Fuß (nach Süden ≈ 250 Blöcke). Ins Lager springt man von der Plattform 6 Blöcke hinab auf den losen Steg.
 - `/locate` nennt die Ecke des Raster-Chunks, hier 55 Blöcke daneben. Ein eingestellter Kompass dreht sich in jeder anderen Dimension im Kreis (Vanilla).
 - **Alte Welten:** Der Posten entsteht nur in neuen Chunks; im Umkreis von 100 Blöcken ist das Gelände jetzt etwas ebener.
+
+## Ganymed-Kreaturen (Teil 13zf)
+
+- Gemessen (voller Raumanzug): Speer des Feilspans −4 Leben, etwa alle 3,5 s; Kippscholle −8; Schnur des Lichtdrachens −5, hält 3,5 s. Flug am Drachen: 14 Blöcke hoch, 63 weit, 15 s.
+- Lebensraum (Stichproben 96 × 96): helles Land 13–25 % Talboden (Feilspan) und 37–62 % Rücken (Kippscholle), dunkles Land 72–95 % für den Lichtdrachen. Nach 3.000 Ticks nachts je zwei, am Tag höchstens einer.
+- Der Kluftspanner merkt nicht, wenn man ihm die Wand wegbaut: Er bleibt hängen. Ohne Wände in der Nähe (Spawn-Ei auf der Ebene) liegt er am Boden und sucht alle 2 s weiter.
+- Geworfen werden vom Kluftspanner auch Kühe und Gegenstände, die auf ihm liegen.
+- Der Wurf der Kippscholle und das Fesseln des Lichtdrachens brauchen einen echten Spieler: nur im Testclient geprüft, kein GameTest.
+- **Alte Welten:** Der Spawner im Modul des Horchpostens ist leer, wenn der Posten vor 13zf erzeugt wurde.
