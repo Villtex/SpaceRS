@@ -1,12 +1,11 @@
 # Steckbrief: Titan
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
-Freigabe** (23.12.2026, Entscheidungen unten offen).
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+23.12.2026** (Entscheidungen unten: 1A, 2C, 3B, 4A).
 
 Titan ist die **dunkle Schwester der Erde**: der einzige Mond mit dichter Luft und der einzige Ort neben der Erde mit
 **Regen, Flüssen und Meeren**. Nur ist hier alles vertauscht: Es regnet **flüssiges Methan**, die Felsen sind aus
-**Wassereis**, der Sand ist **dunkelbraun und organisch**. Alles liegt im orangefarbenen Dämmerlicht. Und weil die Luft
-so dicht und die Schwerkraft so klein ist, könnte ein Mensch hier **mit eigenen Flügeln fliegen**.
+**Wassereis**, der Sand ist **dunkelbraun und organisch**. Alles liegt im orangefarbenen Dämmerlicht.
 
 | | |
 |---|---|
@@ -18,7 +17,7 @@ so dicht und die Schwerkraft so klein ist, könnte ein Mensch hier **mit eigenen
 | Tag und Nacht | 60 Minuten wie bei den Jupitermonden (echt 16 Tage) |
 | Himmel | orange, ohne Sterne und Sonne: am Tag ein **tiefes goldenes Dämmerlicht** (echt etwa ein Tausendstel des Tageslichts auf der Erde), nachts fast schwarz. Saturn sieht man vom Boden nicht, erst über dem Dunst, dort riesig mit Ring |
 | Dunst | y 1.000–600 dünner, blauvioletter Schleier; 600–160 dichter orangefarbener Dunst (Sicht ≈ 40 Blöcke); darunter klar bis ≈ 180 Blöcke: Der Boden taucht erst spät auf |
-| Sonnenstrom | **keiner**; Strom → Entscheidung 1 |
+| Sonnenstrom | **keiner**; Strom aus Methan im Verbrennungsgenerator |
 | Weltraumgrenze / Anflug | y = 1.000; Übergang in der Kugel (Radius 860, die Luft reicht echt 600 km hoch) |
 | Umfang | 35.000 Blöcke: x −17.500…17.500, z −8.750…8.750; Weltgrenze 35.000 × 35.000 |
 | Im Systemraum | wie freigegeben: Abstand 9.000 zu Saturn, Radius 700, Umlauf 2,6 h, Startwinkel 30°, Farbe `#D29A45` |
@@ -55,13 +54,16 @@ Formen liegen wie in echt und sind in jeder Welt gleich. Kaum Krater, dafür **S
 
 | | |
 |---|---|
-| Rohstoffe | Methan → Entscheidung 1; Wasser aus Eisgestein (+ Eimer) |
+| Rohstoffe | **Methan** (Eimer oder Tank am See): Strom im Verbrennungsgenerator, in der Raffinerie zu Wasserstoff und Graphit; Wasser aus Eisgestein (+ Eimer) |
 | Gefahren | Dunkelheit, kein Sonnenstrom, Kälte, Methanseen (man sinkt), schlechte Sicht beim Anflug |
-| Kreaturen | Entscheidung 3 |
-| Bauwerke | Entscheidung 4 |
+| Kreaturen | vier Arten: Dünen, Luft, Seen, Schluchten; kein Boss (eigener Entwurf zur Auswahl) |
+| Bauwerke | verlassene **Hafenstation am Ligeia Mare** mit Tauchglocke (eigener Entwurf zur Auswahl); **Huygens-Sonde** an der echten Landestelle |
 | Rolle im Fortschritt | **zwölftes Ziel**, nach den Saturnringen: die größte Erkundungswelt außerhalb der Erde und Tankstelle für Uranus und Neptun |
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 23.12.2026)
+
+Gewählt: **Methan für Strom, Wasserstoff und Graphit** (1A), **kein Fliegen aus eigener Kraft** (2C), **vier Arten ohne
+Boss** (3B), **Hafenstation und Huygens-Sonde** (4A).
 
 1. **Methan:** (A, empfohlen) **Treibstoff und Strom aus vorhandenen Maschinen**: Eimer oder Tank am See füllen, im
    Verbrennungsgenerator verbrennen (Strom auf dem dunklen Mond) oder in der Raffinerie zu **Wasserstoff und Graphit**
@@ -73,6 +75,11 @@ Formen liegen wie in echt und sind in jeder Welt gleich. Kaum Krater, dafür **S
    **Boss** im Kraken Mare, kein zweiter Krake. (B) vier Arten ohne Boss. (C) keine.
 4. **Bauwerke** (eigener Entwurf): (A, empfohlen) verlassene **Hafenstation am Ligeia Mare** mit Tauchglocke am Grund,
    dazu die kleine **Huygens-Sonde** an ihrer echten Landestelle. (B) nur die Station. (C) keins.
+
+## Teile
+
+- **13zq** Gelände, Himmel, Dunst, Methan als Flüssigkeit, Regen. **13zr** Methan in Generator und Raffinerie. **13zs**
+  Hafenstation und Huygens-Sonde. **13zt** Kreaturen.
 
 ## Quellen
 

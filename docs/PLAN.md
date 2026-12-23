@@ -288,6 +288,13 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     **13zj Io-Gelände und Ausbrüche** (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zk Vulkanwarte und Erdwärme-Generator** (Entwurf `docs/planeten/io-vulkanwarte.md`) (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zl Io-Kreaturen** (Entwurf `docs/planeten/io-kreaturen.md`, vier Arten) (**erledigt 23.12.2026**, Status in der Tabelle unten).
     Bauwerke und Kreaturen bekommen vor dem Bauen einen eigenen Entwurf zur Auswahl.
     Strahlung gibt es nicht (Nutzer 18.12.2026: komplett gestrichen, auch kein Strahlungsgürtel).
+  - **Saturn und Titan** (Steckbriefe `docs/planeten/saturn.md`, `titan.md`, freigegeben 23.12.2026), in dieser Reihenfolge:
+    **Ringe:** **13zm Ring-Dimension** (Übergang an der Ringscheibe, Schwerelosigkeit, Himmel, Brocken und Zonen), **13zn
+    Düsenrucksack und Ring-Gefahren**, **13zo Eismine**, **13zp Ring-Kreaturen**;
+    **Titan:** **13zq Titan-Gelände** (mit Dunst, Methan als Flüssigkeit, Regen), **13zr Methan in Generator und
+    Raffinerie**, **13zs Hafenstation und Huygens-Sonde**, **13zt Titan-Kreaturen** (vier Arten, kein Boss);
+    **Planet:** **13zu Saturn-Kern** (Schichten, Wind, Ringbogen, Sechseck), **13zv Bauwerk im Sechseck**, **13zw Boss**.
+    Kein Fliegen aus eigener Kraft auf Titan (Nutzer). Bauwerke, Kreaturen und Boss bekommen vorher einen Entwurf zur Auswahl.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

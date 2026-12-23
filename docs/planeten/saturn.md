@@ -1,7 +1,7 @@
 # Steckbrief: Saturn
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als Reiseziel **Entwurf zur Freigabe**
-(23.12.2026, Entscheidungen unten offen).
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als Reiseziel **freigegeben
+23.12.2026** (Entscheidungen unten: überall A).
 
 Saturn ist der **Planet der Ringe**. Er hat zwei Ziele: Zuerst die **Ringe**, eine unendlich weite, nur etwa zehn Blöcke
 dicke Ebene aus Millionen schwebender Eisbrocken, schwerelos, mit dem riesigen goldenen Planeten daneben. Danach der
@@ -19,7 +19,7 @@ Zentimeter bis 10 m groß. Ein Block ist ein Meter.
 | | |
 |---|---|
 | Dimension | `spacers:saturn_rings`, leer bis auf den Ring in einer Ebene (y ≈ 128) |
-| Schwerkraft | **keine**, weder für Schiffe noch für Lebewesen; Bewegung → Entscheidung 2 |
+| Schwerkraft | **keine**, weder für Schiffe noch für Lebewesen; Bewegung mit dem **Düsenrucksack** (neu, mit Wasserstoff betankt, auch im Systemraum und auf kleinen Monden) |
 | Atmosphäre | keine, nicht atembar |
 | Temperatur | **−180 °C**, im Schatten des Planeten −195 °C; der Anzug reicht |
 | Himmel | schwarz, Sterne auch am Tag. **Saturn steht fest neben der Ringebene**, je nach Abstand 50–110° breit; der Ring läuft als helles Band bis zum Horizont. Sonne 0,35× |
@@ -73,13 +73,16 @@ dem Mond.
 
 | | |
 |---|---|
-| Rohstoffe | Wasser ohne Ende aus Ringeis; Wasserstoff und viel Helium-3 aus der Tiefe; mehr → Entscheidung 3 |
+| Rohstoffe | Wasser ohne Ende aus Ringeis; Wasserstoff und viel Helium-3 aus der Tiefe; kein neuer Rohstoff |
 | Gefahren | Ring: Brocken, Speichen, abtreiben ohne Rückweg. Planet: Wind, Blitze, Druckgrenze |
-| Kreaturen | Entscheidung 4 |
-| Bauwerke | Entscheidung 5 |
+| Kreaturen | drei bis vier Arten in den Ringen, ein **Boss im Auge des Sechsecks** (eigene Entwürfe zur Auswahl) |
+| Bauwerke | verlassene **Eismine in den Ringen**, ein Bauwerk im Auge des Sechsecks (eigene Entwürfe zur Auswahl) |
 | Rolle im Fortschritt | **elftes Ziel** (Ringe), nach den Jupitermonden; der Planet nach Titan. Tor zum äußeren System |
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 23.12.2026: alle A)
+
+Gewählt: **Ringe und Planet**, Reihenfolge Ringe → Titan → Planet (1A), **Düsenrucksack** (2A), **kein neuer Rohstoff**
+(3A), **Ringarten und Boss** (4A), **Eismine und Bauwerk im Sechseck** (5A).
 
 1. **Umfang:** (A, empfohlen) **Ringe und Planet**, Reihenfolge Ringe → Titan → Planet; der Planet nutzt den Code vom
    Jupiter und bleibt kleiner. (B) nur die Ringe. (C) nur der Planet.
@@ -93,6 +96,12 @@ dem Mond.
    des Sechsecks**. (B) nur Ringarten. (C) keine.
 5. **Bauwerke** (eigener Entwurf): (A, empfohlen) eine verlassene **Eismine in den Ringen** und ein Bauwerk im Auge des
    Sechsecks. (B) nur die Eismine. (C) keine.
+
+## Teile
+
+- **Ringe:** **13zm** Dimension, Übergang an der Ringscheibe, Himmel, Brocken und Zonen. **13zn** Düsenrucksack und
+  Gefahren (Rammen, Speichen). **13zo** Eismine. **13zp** Ring-Kreaturen.
+- **Planet** (nach Titan): **13zu** Schichten, Wind, Ringbogen, Sechseck. **13zv** Bauwerk im Sechseck. **13zw** Boss.
 
 ## Quellen
 
