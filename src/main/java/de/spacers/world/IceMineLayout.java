@@ -412,9 +412,4 @@ public final class IceMineLayout {
             default -> 0;
         };
     }
-
-    /** Whether the mine's bay in the ring holds the cell: for the tests. */
-    static boolean inBay(int u, int w) {
-        return Math.hypot(u - RingTerrain.BAY_OUT, w) < RingTerrain.BAY;
-    }
 }

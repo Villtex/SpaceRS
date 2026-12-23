@@ -4332,6 +4332,383 @@ def _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return True
 
 
+# ---- the life of Saturn's rings (docs/planeten/saturn-kreaturen.md, Teil 13zp): nothing walks, everything drifts, spins or shoots along ----
+RING_MOBS = ("shepherd_moon", "bolas", "spoke_fan", "helmling")
+_RIC, _RDI, _RGO = ("d3dbde", "f8fbfa", "9aa8b2"), ("93877a", "bcb0a0", "655a4e"), ("f0b848", "fff0b8", "a86a1c")
+_RSI, _RMW, _RBO = ("c08a8a", "ecc4bc", "7a4a54"), ("6a1828", "b84a50", "24060e"), ("c8c4b4", "f4f0e2", "87816f")
+_RFR, _RFW = ("3a3448", "8a80a8", "16121f"), ("2c2258", "6a54c0", "120c28")
+_RHS, _RHV, _RHO = ("d8dad6", "ffffff", "9a9e9c"), ("141a2a", "3a4a70", "06080f"), ("d77942", "ffb27a", "8f4a22")
+_RRB, _RGA = ("6f8f7c", "b8dcc0", "3d5648"), ("9f8ce6", "e0d8ff", "6450b4")
+
+
+def _ball(c, r, cols, detail, step=4):
+    """A ball of stepped layers round c."""
+    out, y = [], -r
+    while y < r - 0.01:
+        h = min(step, r - y)
+        out += _round("y", (c[0], c[2]), 2 * math.sqrt(max(0.5, r * r - min(abs(y + h * 0.35), abs(y + h * 0.65)) ** 2)), c[1] + y, h, cols, detail)
+        y += step
+    return out
+
+
+# Shepherd moon: a little Pan with a ring of its own. A cratered ball with a ridge round its waist and one great eye; a thin disc of dust with
+# gaps, and in it twelve lumps on their orbit.
+_MRND = random.Random(1310)
+_MLUMP = [(26 + 5 * (i % 3) / 2, 2.6 + 2.6 * _MRND.random(), i * 30 + 9 * _MRND.random()) for i in range(12)]
+
+
+def _lump(r, w, a, y=16):
+    x, z = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+    cols = _RDI if int(a) % 3 == 0 else _RIC
+    return ([x, y, z], "ring", [([x - w / 2, y - w * 0.42, z - w / 2], [w, w * 0.84, w], cols, "lump"), ([x - w * 0.36, y - w * 0.6, z - w * 0.3], [w * 0.8, w * 1.1, w * 0.62], cols, "lump", [20, 35, 15])])
+
+
+MOBS["shepherd_moon"] = {
+    "body": ([0, 16, 0], None, []),
+    "moon": ([0, 16, 0], "body", [*_ball((0, 17, 0), 15, _RIC, "crater", 3.75), *_round("y", (0, 0), 33.6, 14.8, 2.4, _RDI, "ridge"),
+                                  ([-11, 26, 2], [7, 4, 7], _RDI, "crater", [0, 20, 14]), ([6, 5, 4], [7, 5, 7], _RIC, "crater", [10, -15, 0]), ([5, 28, -2], [6, 3, 6], _RIC, "crater", [-8, 30, -12])]),
+    # the eye looks out over the ring; its corners are painted away, so that it is round
+    "eye": ([0, 22.5, -12], "moon", [*_round("z", (0, 22.5), 16, -15.4, 6, _RDI, "eye_rim"), ([-6, 16.5, -16.2], [12, 12, 1.4], _RGO, "moon_eye")]),
+    "lid_up": ([0, 27, -13], "eye", [([-6.4, 28.6, -17.4], [12.8, 3, 7], _RDI, "ridge"), ([-8.6, 25.8, -16.8], [2.6, 4.6, 6], _RDI, "ridge", [0, 0, 24]), ([6, 25.8, -16.8], [2.6, 4.6, 6], _RDI, "ridge", [0, 0, -24])]),
+    "lid_low": ([0, 16, -13], "eye", [([-6, 13.6, -17], [12, 2.8, 6.4], _RDI, "ridge")]),
+    "ring": ([0, 16, 0], "body", [([-35, 15.6, -35], [70, 0.8, 70], _RDI, "ring_disc")], [9, 0, 7]),
+    **{f"r{i}": _lump(*_MLUMP[i]) for i in range(12)},
+}
+
+# Bolas: two heads of ice at the ends of a sinew. The great one is all mouth, the small one a spiked weight; they whirl round the middle of the sinew.
+_BL = 20  # pixels from the middle to each head
+
+
+def _cord(half, i):
+    """Link i of one half of the sinew, from its head to the middle: "s" from the small head (-x), "b" from the great one."""
+    x = (-_BL + 5 * i) if half == "s" else (_BL - 5 * i)
+    at = x if half == "s" else x - 5
+    return ([x, 8, 0], f"{half}{i - 1}" if i else {"s": "small", "b": "big"}[half], [([at - 0.3, 7, -1], [5.6, 2, 2], _RSI, "sinew"), ([at + 1.6, 6.5, -1.5], [2, 3, 3], _RSI, "knot")])
+
+
+def _wound(k):
+    """Link k of the three turns the sinew takes round whom it caught."""
+    a = 36 * k
+    x, z = 8 * math.cos(math.radians(a)), 8 * math.sin(math.radians(a))
+    return ([x - 1, 1.5 + 5 * (k // 10) + 0.5 * (k % 10), z - 2.8], [2, 2, 5.6], _RSI, "sinew", [0, -a, 0])
+
+
+MOBS["bolas"] = {
+    "spin": ([0, 8, 0], None, []),
+    "small": ([-_BL, 8, 0], "spin", [*_ball((-_BL - 4, 8, 0), 5, _RDI, "bola_ice", 3.4),
+                                     *[([-_BL - 4 + 5.6 * dx - 1, 8 + 5.6 * dy - 1, 5.6 * dz - 1], [2, 2, 2], _RIC, "spike", [45, 0, 45]) for dx, dy, dz in ((-1, 0, 0), (-0.4, 0.9, 0), (-0.4, -0.9, 0), (-0.4, 0, 0.9), (-0.4, 0, -0.9))],
+                                     *[([-_BL - 4 - 2.2 + 0.2 * s, 9.4, s * 4.6 - 1], [2, 1.6, 2], _RGO, "bola_eye") for s in (-1, 1)]]),
+    **{f"{h}{i}": _cord(h, i) for h in "sb" for i in range(4)},
+    "coil": ([0, 8, 0], None, [_wound(k) for k in range(30)]),
+    "big": ([_BL, 8, 0], "spin", [
+        ([_BL, 9, -7], [9, 6.4, 14], _RIC, "bola_ice"), ([_BL + 2, 15, -5], [7, 2.6, 10], _RIC, "bola_ice"), ([_BL + 7, 9.4, -6], [6, 5, 12], _RIC, "bola_ice"), ([_BL - 1.5, 5.6, -4.6], [5, 6.6, 9.2], _RDI, "bola_ice"),
+        ([_BL + 3.4, 7, -6], [8, 3, 12], _RMW, "bola_maw"), *[([_BL + 6.2, 12.4, s * 6.6 - 1.2], [3, 2.6, 2.4], _RGO, "bola_eye") for s in (-1, 1)],
+        *[([_BL + 1 + 2 * i, 16.6 - 0.3 * i, z], [2.4, 4 - i, 2.4], _RIC, "spike", [0, 45, -24]) for i, z in ((0, -3.2), (0, 1), (1, -1.2), (1, 3))]]),
+    "upper": ([_BL + 2, 9, 0], "big", [*[([_BL + 11.6 - 0.5 * abs(z), 5.2, z - 0.9], [1.8, 4.6, 1.8], _RBO, "tooth", [0, 45, 8]) for z in (-5, -2.5, 0, 2.5, 5)], *[([_BL + x, 5.8, s * 6.4 - 0.8], [1.6, 3.6, 1.6], _RBO, "tooth", [0, 45, 0]) for x in (5, 8.4) for s in (-1, 1)]]),
+    "jaw": ([_BL + 2, 7, 0], "big", [([_BL + 1, 0.6, -6.4], [10.6, 4.8, 12.8], _RDI, "bola_ice"), ([_BL + 2.6, 4.6, -5.4], [8.4, 1.2, 10.8], _RMW, "bola_maw"), ([_BL + 3, -1, -4], [6, 2.2, 8], _RDI, "bola_ice"),
+                                     *[([_BL + 10.4 - 0.5 * abs(z), 4.4, z - 0.9], [1.8, 4, 1.8], _RBO, "tooth", [0, 45, -8]) for z in (-3.8, -1.3, 1.3, 3.8)]]),
+}
+
+# Spoke fan: nine ribs on one joint with skin between them, a face at the joint. Folded a thin staff; open it stands up like a cockscomb and a
+# spark climbs from rib to rib.
+_FR, _FLEN2, _FOPEN = 9, 34, 158  # ribs, their length, degrees from the first to the last
+_fan = lambda i: _FOPEN * (0.5 - i / (_FR - 1))  # where rib i stands when open
+
+
+def _rib(i):
+    n = _FLEN2 - 2.2 * abs(i - 4) * 0.8
+    return ([0, 9, 0], "body", [([-0.9, 9, -0.9], [1.8, n * 0.55, 1.8], _RFR, "fan_rib"), ([-0.6, 9 + n * 0.5, -0.6], [1.2, n * 0.5, 1.2], _RFR, "fan_rib"),
+                                ([-1.3, 9 + n * 0.52, -1.3], [2.6, 1.6, 2.6], _RFR, "fan_rib")])
+
+
+def _web(i):
+    """The skin right of rib i, in strips that widen outwards; laid for the open fan."""
+    half, cubes = math.radians(_FOPEN / (_FR - 1) / 2), []
+    n = _FLEN2 - 1.76 * max(abs(i - 4), abs(i - 3)) - 3
+    for k in range(5):
+        a, b = 5 + (n - 5) * k / 5, 5 + (n - 5) * (k + 1) / 5
+        w = 2 * math.tan(half) * (a + b) / 2 + 0.6
+        cubes.append(([-w / 2, 9 + a, -0.3], [w, b - a, 0.6], _RFW, "fan_web"))
+    return ([0, 9, 0], "body", cubes)
+
+
+MOBS["spoke_fan"] = {
+    "body": ([0, 9, 0], None, []),
+    "knob": ([0, 9, 0], "body", [*_ball((0, 8, 0), 5, _RFR, "fan_knob", 3.4), ([-6.4, 5.4, -2], [12.8, 4.6, 4], _RFR, "fan_knob"), ([-2.2, 4.6, -6.2], [4.4, 7, 2.4], _RGO, "fan_eye"),
+                                 ([-3.4, 11.2, -5.6], [6.8, 1.8, 3], _RFR, "fan_rib", [16, 0, 0]), ([-3, 3, -5.4], [6, 1.6, 3], _RFR, "fan_rib", [-14, 0, 0])]),
+    **{f"claw{i}": ([s * 5.4, 7, 0], "knob", [([s * 5.4 - 1, 1, -1], [2, 6.4, 2], _RFR, "fan_rib", [0, 0, s * 14]), ([s * 6.8 - 0.7, -2.6, -2.2], [1.4, 4.6, 1.4], _RBO, "tooth", [26, 0, s * -10])]) for i, s in enumerate((-1, 1))},
+    **{f"tail{i}": ([0, 3 - 5 * i, 0], f"tail{i - 1}" if i else "knob", [([-1.2 + 0.25 * i, -2 - 5 * i, -1.2 + 0.25 * i], [2.4 - 0.5 * i, 5.4, 2.4 - 0.5 * i], _RFR, "fan_rib")]) for i in range(3)},
+    **{f"rib{i}": _rib(i) for i in range(_FR)}, **{f"web{i}": _web(i) for i in range(_FR - 1)},
+    **{f"bead{i}": ([0, 9 + _FLEN2 - 1.76 * abs(i - 4), 0], f"rib{i}", [([-1.6, 7.6 + _FLEN2 - 1.76 * abs(i - 4), -1.6], [3.2, 3.2, 3.2], ("b8a0ff", "ffffff", "7a50ff"), "bead", [45, 0, 45])]) for i in range(_FR)},
+}
+
+# Helmling: a hermit in a space helmet. Two eyes in the dark of the visor, a beard of grasping ribbons under the neck ring, and behind it a bladder
+# that swells with stolen hydrogen.
+
+
+def _ribbon(i, k):
+    a = math.radians(30 + 60 * i)
+    x, z = 4.2 * math.cos(a), 4.2 * math.sin(a)
+    w = 3 - 0.6 * k
+    return ([x, 10 - 4.4 * k, z], f"rib{i}_{k - 1}" if k else "beard", [([x - w / 2, 5.4 - 4.4 * k, z - 0.6], [w, 4.8, 1.2], _RRB, "ribbon", [0, 90 - math.degrees(a), 0])]
+            + ([([x - 1.4, 4.6 - 4.4 * k, z - 0.8], [2.8, 1.4, 1.6], _RRB, "sucker", [0, 90 - math.degrees(a), 0])] if k == 2 else []))
+
+
+MOBS["helmling"] = {
+    "body": ([0, 14, 0], None, []),
+    "helmet": ([0, 12, 0], "body", [
+        ([-7, 12, -6.6], [14, 11, 13.6], _RHS, "helm_shell"), ([-6, 23, -5.4], [12, 2.2, 11.4], _RHS, "helm_shell"), ([-8, 13.6, -4.6], [16, 7.6, 9.6], _RHS, "helm_shell"), ([-5.6, 13, 6], [11.2, 8.6, 2.4], _RHS, "helm_shell"),
+        ([-6, 13.4, -8.2], [12, 8.6, 2.4], _RHV, "helm_visor"), ([-6.8, 21.4, -8.6], [13.6, 2, 3], _RHO, "helm_trim"), ([-6.8, 12, -8.4], [13.6, 1.6, 3], _RHO, "helm_trim"),
+        *[([s * 8.6 - 1, 15, -2], [2, 4.4, 4.4], _RHO, "helm_trim") for s in (-1, 1)], ([6.4, 21, 3], [1, 7, 1], _RHS, "helm_trim", [-8, 0, 6]), ([6.5, 27.4, 1.8], [1.8, 1.8, 1.8], ("e05a5a", "ffb0a0", "8a2020"), "bead")]),
+    "ring": ([0, 11, 0], "helmet", _round("y", (0, 0), 15, 10, 2.2, ("8a9098", "c8ced4", "4c5258"), "helm_ring")),
+    **{f"eye{i}": ([s * 2.8, 17.6, -8.2], "helmet", [([s * 2.8 - 1.4, 16, -8.5], [2.8, 3.2, 0.8], ("7dffb0", "f0fff4", "2a9a5a"), "bead")]) for i, s in enumerate((-1, 1))},
+    "bladder": ([0, 10.5, 2], "body", [*_ball((0, 7.4, 2.4), 4.2, _RGA, "bladder", 2.8)]),
+    "beard": ([0, 10, 0], "body", [([-3.4, 7.6, -3.4], [6.8, 3, 6.8], _RRB, "ribbon")]),
+    **{f"rib{i}_{k}": _ribbon(i, k) for i in range(6) for k in range(3)},
+}
+
+MOB_ANIMS["shepherd_moon"] = {n: _anim(8.0, {
+    "ring": {"rotation": lambda t, turns=turns: [0, 45 * turns * t, 0], **({"scale": lambda t, sc=sc: [sc] * 3} if sc != 1 else {})},
+    **{f"r{i}": {"rotation": lambda t, i=i: [45 * t * (1 + i % 2), 0, 45 * t * (1 + i % 3)], "position": lambda t, i=i: [0, 0.8 * _s(t, 4, i * 0.21), 0]} for i in range(12)},
+    "moon": {"rotation": lambda t: [3 * _s(t, 8), 4 * _s(t, 4), 0], "position": lambda t: [0, 0.8 * _s(t, 8, 0.25), 0]},
+    "lid_up": {"position": lambda t, up=up: [0, up - (up + 5) * max(_bump(t, 2.2, 0.16), _bump(t, 2.6, 0.16), _bump(t, 6.3, 0.18)), 0]},
+    "lid_low": {"position": lambda t, low=low: [0, low + (4.6 - low) * max(_bump(t, 2.2, 0.16), _bump(t, 2.6, 0.16), _bump(t, 6.3, 0.18)), 0]}}, n=64)
+    # drifting, sleepy; fed: round its friend, smiling with the lower lid; towing: the ring close and fast, the eye wide
+    for n, turns, sc, up, low in (("misc.idle", 1, 1, -2, 0), ("follow", 3, 0.92, 0, 2.2), ("tow", 6, 0.8, 1, -1))}
+
+# both halves of the sinew swing as mirror images, so that they meet in the middle; torn they do not
+_wave = lambda length, k, torn=0: {f"{h}{i}": {"rotation": lambda t, h=h, i=i: [0, (1 if h == "s" else -1) * k * _s(t, length, i / 8) + torn * (h == "b"), (1 if h == "s" else -1) * 0.6 * k * _s(t, length, i / 6 + 0.2) + torn * (h == "s")]}
+                                   for h in "sb" for i in range(4)}
+_bite = lambda length, k, base=4: {"jaw": {"rotation": lambda t: [0, 0, -base - k * _b(t, length)]}, "upper": {"rotation": lambda t: [0, 0, 0.35 * k * _b(t, length)]}}
+_gone = {"scale": lambda t: [0.001] * 3}
+MOB_ANIMS["bolas"] = {  # the whirling itself is the renderer's
+    "misc.idle": _anim(4.0, {**_wave(4, 9), **_bite(4, 8), "coil": _gone}, n=32),
+    "whirl": _anim(0.6, {**_wave(0.6, 2), **_bite(0.3, 18, 10), "coil": _gone}, n=12),
+    # wound round someone: the heads close in, the sinew lies about them in three turns
+    "wrap": _anim(0.4, {**{f"{h}0": _gone for h in "sb"}, "small": {"position": lambda t: [9, 0, 0]}, "big": {"position": lambda t: [-9, 0, 0]}, **_bite(0.4, 26, 6), "coil": {"scale": lambda t: [1 - 0.05 * _b(t, 0.4), 1, 1 - 0.05 * _b(t, 0.4)]}}, n=10),
+    # wound round a rock: hangs there and gasps
+    "stuck": _anim(1.6, {**_wave(1.6, 16), **_bite(0.8, 12, 16), "coil": _gone}, n=24),
+    # the sinew torn: both heads drift apart, the ends curl
+    "torn": _anim(1.2, {**_wave(1.2, 14, 32), **_bite(0.6, 20, 20), "coil": _gone, "small": {"position": lambda t: [-5, 2 * _s(t, 1.2), 0]}, "big": {"position": lambda t: [5, -2 * _s(t, 1.2), 0], "rotation": lambda t: [30 * _s(t, 1.2), 0, 14 * _s(t, 1.2, 0.2)]}}, n=20),
+}
+
+
+def _fold(o, sway=0.0, length=4.0, lit=lambda t, i: 0.001):
+    """The fan's bones opened by o(t), 0 to 1; lit(t, i) is the size of the spark on rib i."""
+    return {**{f"rib{i}": {"rotation": lambda t, i=i: [0, 0, _fan(i) * (0.035 + 0.965 * o(t)) + sway * _s(t, length, i * 0.07)]} for i in range(_FR)},
+            **{f"web{i}": {"rotation": lambda t, i=i: [0, 0, (_fan(i) + _fan(i + 1)) / 2 * (0.035 + 0.965 * o(t)) + sway * _s(t, length, i * 0.07 + 0.03)],
+                           "scale": lambda t, i=i: [0.05 + 0.95 * o(t), 0.6 + 0.4 * o(t), 1]} for i in range(_FR - 1)},
+            **{f"bead{i}": {"scale": lambda t, i=i: [max(0.001, lit(t, i))] * 3} for i in range(_FR)}}
+
+
+_ftail = lambda length, k: {f"tail{i}": {"rotation": lambda t, i=i: [k * _s(t, length, -0.15 * i), 0, 0.7 * k * _s(t, length, 0.25 - 0.15 * i)]} for i in range(3)}
+_FCH = 2.5  # seconds from the first rib to the bolt (RingMob.SpokeFan.CHARGE)
+MOB_ANIMS["spoke_fan"] = {
+    "misc.idle": _anim(4.0, {**_fold(lambda t: 0.06 + 0.05 * _b(t, 4), 0.6), **_ftail(4, 16), "body": {"rotation": lambda t: [6 * _s(t, 4), 0, 8 * _s(t, 4, 0.25)]}}, n=16),
+    # opens rib by rib; the spark climbs with it and stays on every rib it passed
+    "charge": _anim(_FCH, {**_fold(lambda t: _smooth(min(1, t / 1.1)), 0.8, 0.5, lambda t, i: 0 if t < 0.25 + 0.25 * i else 1 + 1.1 * _bump(t, 0.25 + 0.25 * i, 0.2) + 0.2 * _s(t, 0.1, i * 0.3)),
+                           **_ftail(0.6, 14), **{f"claw{i}": {"rotation": lambda t, s=s: [-30 * min(1, t), 0, s * 34 * min(1, t)]} for i, s in enumerate((-1, 1))}}, n=50),
+    # spent: shut, limp, turning over
+    "spent": _anim(3.0, {**_fold(lambda t: 0.0), **_ftail(1.5, 28), "body": {"rotation": lambda t: [0, 0, 120 * t]}, **{f"claw{i}": {"rotation": lambda t, s=s: [20 * _s(t, 1.5), 0, s * -12]} for i, s in enumerate((-1, 1))}}, n=16),
+}
+
+_beard = lambda length, k, curl=0, spread=0: {f"rib{i}_{j}": {"rotation": lambda t, i=i, j=j: [
+    math.sin(math.radians(30 + 60 * i)) * ((spread if j == 0 else curl) + k * _s(t, length, 0.17 * i - 0.14 * j)), 0,
+    -math.cos(math.radians(30 + 60 * i)) * ((spread if j == 0 else curl) + k * _s(t, length, 0.17 * i - 0.14 * j))]} for i in range(6) for j in range(3)}
+_belly = lambda f: {"bladder": {"scale": lambda t: [f(t)] * 3}}
+_blink = lambda length, *at: {f"eye{i}": {"scale": lambda t: [1, 1 - 0.9 * max(_bump(t, a, 0.09) for a in at), 1]} for i in range(2)}
+MOB_ANIMS["helmling"] = {
+    # rows along with its beard: spreads it, then claps it shut
+    "misc.idle": _anim(2.0, {**_beard(2, 13, 6, 14), **_belly(lambda t: 0.8 + 0.06 * _s(t, 2)), **_blink(2, 0.8), "helmet": {"rotation": lambda t: [4 * _s(t, 2), 0, 3 * _s(t, 2, 0.25)]}, "body": {"position": lambda t: [0, 1.2 * _s(t, 2, 0.3), 0]}}, n=24),
+    # sucking: the ribbons round the pack, the bladder pumps
+    "sip": _anim(0.8, {**_beard(0.8, 6, 26, 40), **_belly(lambda t: 1.3 + 0.35 * _b(t, 0.8)), **_blink(0.8, 0.4), "helmet": {"rotation": lambda t: [-10 + 6 * _s(t, 0.8), 0, 0]}}, n=16),
+    # full to bursting
+    "full": _anim(1.2, {**_beard(1.2, 16, 4, 34), **_belly(lambda t: 2.1 + 0.1 * _s(t, 0.6)), **_blink(1.2, 0.5), "body": {"rotation": lambda t: [8, 0, 5 * _s(t, 1.2)]}}, n=20),
+    # the gas goes: a balloon let loose, the ribbons trail behind
+    "balloon": _anim(0.6, {**_beard(0.2, 22, -4, -12), **_belly(lambda t: 1.9 - 1.0 * t / 0.6 + 0.15 * _s(t, 0.1)), "body": {"rotation": lambda t: [600 * t, 0, 0]}, "eye0": {"scale": lambda t: [1.5] * 3}, "eye1": {"scale": lambda t: [1.5] * 3}}, n=24),
+    "dazed": _anim(1.6, {**_beard(1.6, 8, -3, 4), **_belly(lambda t: 0.55), **{f"eye{i}": {"scale": lambda t: [1.2, 0.25, 1], "rotation": lambda t, s=s: [0, 0, s * 28]} for i, s in enumerate((-1, 1))},
+                         "body": {"rotation": lambda t: [0, 0, 225 * t]}}, n=16),
+}
+MOB_BOUNDS.update({"shepherd_moon": (6, 1), "bolas": (6, 0.5), "spoke_fan": (6, 1.5), "helmling": (3, 1)})
+
+
+def _paint_ring(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Paints one cube of the ring creatures (over the painted ground of mobs()); False if the detail is not one of theirs."""
+    every = [*sides, f["top"], f["bottom"]]
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    size = lambda r: (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
+    mid = lambda r: ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+
+    def cracks(r, share, dark, pale):
+        for _ in range(int(size(r) * share) + (rnd.random() < 0.5)):
+            x, y, dx = rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.choice((-1, 1))
+            for _ in range(rnd.randint(3, 8)):
+                if not (r[0] <= x <= r[2] and r[1] <= y <= r[3]):
+                    break
+                t.px(x, y, dark)
+                if x + 1 <= r[2]:
+                    t.px(x + 1, y, pale)
+                x, y = x + (dx if rnd.random() < 0.7 else 0), y + (rnd.random() < 0.7)
+
+    if detail in ("crater", "lump", "bola_ice"):
+        for r in every:
+            cracks(r, 0.003 if detail == "crater" else 0.012, _mix(base, lo, 0.8), hi)
+            if detail == "crater":  # bowls: dark on the side of the light, a bright rim opposite
+                for _ in range(max(1, size(r) // 70)):
+                    cx, cy, c = rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.uniform(1.6, 4.6)
+                    for x, y in cells(r):
+                        d = math.hypot(x - cx, y - cy)
+                        if d < c:
+                            t.px(x, y, _mix(lo, base, 0.1 + 0.8 * (y - cy + c) / (2 * c)))
+                        elif d < c + 1.1:
+                            t.px(x, y, "ffffff")
+            for _ in range(size(r) // 60):
+                t.px(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), "ffffff" if detail != "crater" else "a89a88")
+    elif detail == "ridge":
+        for r in every:
+            for x, y in cells(r):
+                if (x + 2 * y) % 7 == 0 or rnd.random() < 0.1:
+                    t.px(x, y, _mix(base, lo, 0.6))
+                elif rnd.random() < 0.12:
+                    t.px(x, y, hi)
+    elif detail == "ring_disc":  # Saturn's rings in little: dust in bands, two gaps, thin as a breath
+        for r in sides:
+            t.rect(*r, None)
+        for r in (f["top"], f["bottom"]):
+            cx, cy = mid(r)
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy) / 2  # pixels of the model
+                if d < 19.5 or d > 34.5 or 27.6 < d < 29 or 32.4 < d < 33:
+                    t.rect(x, y, x, y, None)
+                    continue
+                v = 0.5 + 0.3 * math.sin(d * 2.7) + 0.2 * math.sin(d * 6.1 + 1)
+                c = _mix("b8a98f", "f6ecd6", v) if d < 28 else _mix("8f8474", "d8ccb4", v)
+                t.px(x, y, c + ("5a" if v < 0.4 else "8c" if rnd.random() < 0.85 else "c8"))
+    elif detail == "eye_rim":
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix("2a1c14", lo, rnd.random() * 0.5))
+    elif detail == "moon_eye":  # a calm golden iris, a wide pupil with two lights in it
+        r = f["front"]
+        cx, cy = mid(r)
+        for x, y in cells(r):
+            d, a = math.hypot(x - cx, y - cy), math.atan2(y - cy, x - cx)
+            if d > 12.2:
+                t.rect(x, y, x, y, None)
+            elif d < 5 or d > 11.2:
+                t.px(x, y, "140c06")
+            else:
+                glow(x, y, hi if math.sin(a * 13) > 0.75 else base if d > 7 else _mix(base, lo, 0.7))
+        for dx, dy, n in ((-3, -3, 2), (1, 1, 1)):
+            for i in range(n):
+                for j in range(n):
+                    glow(round(cx + dx + i), round(cy + dy + j), "ffffff")
+        for r in (f["top"], f["bottom"], f["left"], f["right"]):
+            t.rect(*r, None)
+    elif detail == "bola_maw":
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix(lo, base, 0.5 + 0.5 * math.sin(x * 1.3) * math.sin(y * 0.9)))
+                if rnd.random() < 0.05:
+                    glow(x, y, "ff7a6a")
+    elif detail in ("bola_eye", "fan_eye"):
+        for r in every:
+            cx, cy = mid(r)
+            for x, y in cells(r):
+                slit = abs(x - cx) < (1.1 if detail == "bola_eye" else 1.4 - 0.15 * abs(y - cy))
+                glow(x, y, hi if (x + y) % 3 == 0 else base)
+                if slit and r in sides:
+                    t.px(x, y, "1a0c04")
+                    g.rect(x, y, x, y, None)
+    elif detail in ("sinew", "knot"):  # twisted strands
+        for r in every:
+            for x, y in cells(r):
+                k = (x + 2 * y) % 6
+                t.px(x, y, hi if k == 0 else lo if k == 3 else base)
+    elif detail == "spike":
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix(hi, "ffffff", 0.6) if (x - r[0] + y - r[1]) % 4 == 0 else _mix(base, "bfe4ff", 0.5))
+    elif detail == "tooth":
+        for r in sides:
+            for x, y in cells(r):
+                t.px(x, y, _mix(hi, base, (y - r[1]) / max(1, r[3] - r[1])) if x > r[0] else lo)
+    elif detail == "fan_rib":  # black horn with a violet edge, growth rings
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix(base, hi, 0.5) if x == r[0] else lo if (y - r[1]) % 9 == 0 else _mix(base, lo, 0.3 + 0.4 * rnd.random()))
+    elif detail == "fan_web":  # dark skin, veins of light that branch outwards
+        for r in (f["front"], f["back"]):
+            w = r[2] - r[0] + 1
+            for x, y in cells(r):
+                v = abs((x - r[0] + 0.5) / w - 0.5) * 2
+                t.px(x, y, _mix(base, lo, 0.2 + 0.7 * v))
+                if abs(((x - r[0]) / w + 0.13 * math.sin(y * 0.6)) % 0.5 - 0.25) < 0.7 / w:
+                    glow(x, y, _mix(base, hi, 0.75))
+            for _ in range(size(r) // 40):
+                glow(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), "c8b8ff")
+        for r in (f["top"], f["bottom"], f["left"], f["right"]):
+            t.rect(*r, lo)
+    elif detail == "fan_knob":
+        for r in every:
+            cracks(r, 0.02, lo, _mix(base, hi, 0.5))
+    elif detail == "bead":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, hi if r[0] < x < r[2] and r[1] < y < r[3] else base)
+    elif detail == "helm_shell":  # painted metal: scratches, a dent, dust gathered below
+        for r in every:
+            for x, y in cells(r):
+                v = (y - r[1]) / max(1, r[3] - r[1])
+                t.px(x, y, _mix(hi, base, min(1, 0.3 + 0.9 * v)) if rnd.random() < 0.94 else lo)
+            for _ in range(size(r) // 220 + 1):
+                x, y = rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3])
+                for k in range(rnd.randint(3, 6)):
+                    if x + k <= r[2] and y - k // 2 >= r[1]:
+                        t.px(x + k, y - k // 2, "8d9496")
+            if size(r) > 300 and r in sides:  # a plate's seam with rivets
+                y = (r[1] + r[3]) // 2
+                t.rect(r[0], y, r[2], y, lo).rect(r[0], y + 1, r[2], y + 1, hi)
+                for x in range(r[0] + 2, r[2], 6):
+                    t.px(x, y - 2, _mix(lo, "000000", 0.2))
+            if r in sides:
+                t.rect(r[0], r[3] - 1, r[2], r[3], _mix(lo, "6a6054", 0.6))
+    elif detail == "helm_visor":  # black glass with the sky in it and a crack
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix(lo, base, (r[3] - y) / max(1, r[3] - r[1])))
+        r = f["front"]
+        for i in range(5):
+            t.px(r[0] + 2 + i, r[1] + 6 - i, "8aa0d0").px(r[0] + 3 + i, r[1] + 6 - i, "5a70a8")
+        for x, y in ((18, 3), (17, 4), (17, 5), (16, 6), (17, 7), (18, 8), (19, 8), (15, 7), (14, 7)):
+            t.px(min(r[2], r[0] + x), min(r[3], r[1] + y), "c8d8ff")
+    elif detail in ("helm_trim", "helm_ring"):
+        for r in every:
+            for x, y in cells(r):
+                if (x - r[0]) % 6 == 0:
+                    t.px(x, y, lo)
+                elif rnd.random() < 0.08:
+                    t.px(x, y, hi)
+    elif detail in ("ribbon", "sucker"):
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix(base, hi, 0.7) if x in (r[0], r[2]) else lo if (y - r[1]) % 4 == 0 else base)
+                if detail == "sucker" or (y - r[1]) % 4 == 2 and abs(x - mid(r)[0]) < 1:
+                    glow(x, y, "bfffd8" if detail == "sucker" else "7dd8a0")
+    elif detail == "bladder":  # a thin skin over the gas, veined, lighter where it bulges
+        for r in every:
+            cx, cy = mid(r)
+            for x, y in cells(r):
+                d = math.hypot((x - cx) / max(1, r[2] - cx), (y - cy) / max(1, r[3] - cy))
+                t.px(x, y, _mix(hi, base, min(1, d)) + "d8")
+            cracks(r, 0.02, lo + "e8", hi + "e0")
+            for _ in range(size(r) // 30 + 1):
+                glow(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), "f0eaff")
+    else:
+        return False
+    return True
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -4412,7 +4789,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -4458,6 +4835,8 @@ def mobs():
             if name in EUROPA_MOBS and _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in IO_MOBS and _paint_io(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in RING_MOBS and _paint_ring(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in GANYMEDE_MOBS and _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
@@ -5507,7 +5886,7 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star", "filing_swarm", "tipping_slab"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star", "filing_swarm", "tipping_slab", "spoke_fan"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             if name == "ember_star":  # cooled through: grey stone inside and out
@@ -5573,7 +5952,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "knob_lurker": (*_KI, "6ac8ff"), "mirror_beetle": (*_MRS, _MRB[0]), "frost_tick": (*_TKS, _TKB[0]), "crater_leaper": (*_CLF, _CLH[0]),
         "lantern_jelly": (*_LJ, LANTERN_HI), "vent_crab": (*_VR, _VC[1]), "echo_hunter": (*_EHP, ECHO), "rift_eel": (*_RE, _REJ[1]), "plume_colony": (*_PT, _PR[0]),
         "crust_raft": (*_IB, MAGMA), "needle_walker": (*_INR, _ISU[0]), "ember_star": (*_IFL, MAGMA_HI), "cinder_hoop": (*_IBR, MAGMA_LO),
-        "rift_spanner": (*_GSK, _GHEART[0]), "filing_swarm": (*_GFE, "ff5a3a"), "tipping_slab": (*_GICE, _GFL[0]), "light_kite": (*_GRK, "ff3a6a")}
+        "rift_spanner": (*_GSK, _GHEART[0]), "filing_swarm": (*_GFE, "ff5a3a"), "tipping_slab": (*_GICE, _GFL[0]), "light_kite": (*_GRK, "ff3a6a"),
+        "shepherd_moon": (*_RIC, _RGO[0]), "bolas": (*_RSI, _RIC[1]), "spoke_fan": (*_RFR, "b8a0ff"), "helmling": (*_RHS, _RHO[0])}
 
 
 def eggs():

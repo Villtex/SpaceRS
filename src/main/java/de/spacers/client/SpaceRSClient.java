@@ -184,6 +184,22 @@ public class SpaceRSClient {
                 }
             });
             e.registerEntityRenderer(Content.LIGHT_KITE.get(), KiteRenderer::new);
+            // Saturn's rings: a spent fan goes dark, the bolas turns as the server has it
+            e.registerEntityRenderer(Content.SHEPHERD_MOON.get(), ctx -> new LivelyRenderer<de.spacers.mob.RingMob.ShepherdMoon>(ctx, Content.SHEPHERD_MOON.get(), "moon", "moon", true) {
+                @Override
+                protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(de.spacers.mob.RingMob.ShepherdMoon m, float partialTick) {
+                    return super.getBoundingBoxForCulling(m, partialTick).inflate(1.5); // its ring
+                }
+            }.withScale(0.8f));
+            e.registerEntityRenderer(Content.BOLAS.get(), BolasRenderer::new);
+            e.registerEntityRenderer(Content.SPOKE_FAN.get(), ctx -> new LivelyRenderer<de.spacers.mob.RingMob.SpokeFan>(ctx, Content.SPOKE_FAN.get(), null, "knob", false,
+                    f -> f.state() == de.spacers.mob.RingMob.SpokeFan.SPENT ? "_dim" : "") {
+                @Override
+                protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(de.spacers.mob.RingMob.SpokeFan f, float partialTick) {
+                    return super.getBoundingBoxForCulling(f, partialTick).inflate(2);
+                }
+            });
+            e.registerEntityRenderer(Content.HELMLING.get(), ctx -> new LivelyRenderer<>(ctx, Content.HELMLING.get(), "helmet", "body", true));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);

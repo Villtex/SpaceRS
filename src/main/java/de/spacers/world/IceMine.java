@@ -131,6 +131,7 @@ public final class IceMine extends Structure {
                         level.setBlock(at, state(k, u, y, w), Block.UPDATE_CLIENTS);
                         RandomSource own = RandomSource.create(Mth.getSeed(at));
                         switch (k) {
+                            case SPAWNER -> EuropaStation.Piece.fill(level, at, Content.HELMLING.get(), own);
                             case COLLECTOR -> level.scheduleTick(at.immutable(), Content.LIGHTNING_COLLECTOR.get(), 20);
                             case VALVE -> {
                                 if (level.getBlockEntity(at) instanceof FuelTankBlockEntity t) t.tank.set(0, FluidResource.of(Content.HYDROGEN.get()), LEFT + own.nextInt(MORE));

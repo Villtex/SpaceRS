@@ -49,6 +49,16 @@ public class JetpackItem extends Item {
         return stack.getOrDefault(Content.STORED_HYDROGEN.get(), 0);
     }
 
+    /** Takes up to {@code mB} out of the pack on the player's back; returns how much. */
+    public static int drain(Player p, int mB) {
+        ItemStack s = TankSlots.of(p).getItem(TankSlots.BACK);
+        int out = Math.min(mB, hydrogen(s));
+        if (out <= 0) return 0;
+        s.set(Content.STORED_HYDROGEN.get(), hydrogen(s) - out);
+        TankSlots.of(p).setChanged();
+        return out;
+    }
+
     public static boolean brakeOff(ItemStack stack) {
         return stack.has(Content.BRAKE_OFF.get());
     }

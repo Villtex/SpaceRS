@@ -52,6 +52,10 @@
     "spacers:rift_spanner",
     "spacers:filing_swarm",
     "spacers:tipping_slab",
-    "spacers:light_kite"
+    "spacers:light_kite",
+    "spacers:shepherd_moon",
+    "spacers:bolas",
+    "spacers:spoke_fan",
+    "spacers:helmling"
   ]
 }

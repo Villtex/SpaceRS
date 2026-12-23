@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -69,13 +70,19 @@ public final class Weightless {
         return true;
     }
 
+    /** Whether nothing holds this player and they have nothing to push with: they drift on for ever. */
+    public static boolean adrift(Player p) {
+        return !p.isSpectator() && is(p) && !vanilla(p) && JetpackItem.ready(p).isEmpty() && !hands(p);
+    }
+
     /** The change of velocity {@code v} this tick by the player's hands or pack. */
     private static Vec3 push(Player p, Vec3 v, Vector3d want, ItemStack pack, boolean hands) {
         Vector3d d = new Vector3d(v.x, v.y, v.z);
+        double strong = p.hasEffect(MobEffects.SLOWNESS) ? 0.5 : 1; // bound (RingMob.Bolas) hands and pack do half as much
         boolean brake = pack.isEmpty() || !JetpackItem.brakeOff(pack) || p.onGround();
         if (hands) // flying past with the pack, the hands do not slow it down
-            Push.step(d, want, pack.isEmpty() ? HAND_SPEED : Math.clamp(d.dot(want), HAND_SPEED, JetpackItem.SPEED), HAND_FORCE, brake).get(d);
-        else if (!pack.isEmpty()) Push.step(d, want, JetpackItem.SPEED, JetpackItem.FORCE, brake && is(p)).get(d);
+            Push.step(d, want, pack.isEmpty() ? HAND_SPEED : Math.clamp(d.dot(want), HAND_SPEED, JetpackItem.SPEED), HAND_FORCE * strong, brake).get(d);
+        else if (!pack.isEmpty()) Push.step(d, want, JetpackItem.SPEED, JetpackItem.FORCE * strong, brake && is(p)).get(d);
         else d.zero();
         return new Vec3(d.x, d.y, d.z);
     }

@@ -82,6 +82,7 @@ import de.spacers.world.PolarFilter;
 import de.spacers.world.DustWebBlock;
 import de.spacers.mob.MarsMob;
 import de.spacers.mob.PhobosMob;
+import de.spacers.mob.RingMob;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
@@ -881,6 +882,13 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<GanymedeMob.LightKite>> LIGHT_KITE = ENTITIES.register("light_kite",
             id -> EntityType.Builder.of(GanymedeMob.LightKite::new, MobCategory.MONSTER).sized(1.1f, 1.0f).clientTrackingRange(8).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Saturn's rings (Teil 13zp)
+    public static final DeferredHolder<EntityType<?>, EntityType<RingMob.ShepherdMoon>> SHEPHERD_MOON = ENTITIES.register("shepherd_moon",
+            id -> EntityType.Builder.of(RingMob.ShepherdMoon::new, MobCategory.CREATURE).sized(1.5f, 1.6f).clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<RingMob.Bolas>> BOLAS = adrift("bolas", RingMob.Bolas::new, 1.0f, 1.0f);
+    public static final DeferredHolder<EntityType<?>, EntityType<RingMob.SpokeFan>> SPOKE_FAN = adrift("spoke_fan", RingMob.SpokeFan::new, 0.9f, 2.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<RingMob.Helmling>> HELMLING = adrift("helmling", RingMob.Helmling::new, 0.9f, 1.5f);
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -908,6 +916,12 @@ public final class Content {
 
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name, EntityType.EntityFactory<T> factory, float w, float h) {
         return ENTITIES.register(name, id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(w, h).clientTrackingRange(8)
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    }
+
+    /** One that flies without weight: its place is sent every tick. */
+    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> adrift(String name, EntityType.EntityFactory<T> factory, float w, float h) {
+        return ENTITIES.register(name, id -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(w, h).clientTrackingRange(8).updateInterval(1)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     }
 
@@ -965,6 +979,10 @@ public final class Content {
         egg("filing_swarm", FILING_SWARM);
         egg("tipping_slab", TIPPING_SLAB);
         egg("light_kite", LIGHT_KITE);
+        egg("shepherd_moon", SHEPHERD_MOON);
+        egg("bolas", BOLAS);
+        egg("spoke_fan", SPOKE_FAN);
+        egg("helmling", HELMLING);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
     }
@@ -1143,6 +1161,10 @@ public final class Content {
             e.put(FILING_SWARM.get(), GanymedeMob.FilingSwarm.attributes().build());
             e.put(TIPPING_SLAB.get(), GanymedeMob.TippingSlab.attributes().build());
             e.put(LIGHT_KITE.get(), GanymedeMob.LightKite.attributes().build());
+            e.put(SHEPHERD_MOON.get(), RingMob.ShepherdMoon.attributes().build());
+            e.put(BOLAS.get(), RingMob.Bolas.attributes().build());
+            e.put(SPOKE_FAN.get(), RingMob.SpokeFan.attributes().build());
+            e.put(HELMLING.get(), RingMob.Helmling.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

@@ -651,5 +651,13 @@
   "book.spacers.ring_log.5": "Day 149. Third mine, the same again: the mast catches the lightning, but the cable on the ring is broken. Three pieces are missing. Where it is whole, everything runs by itself as soon as the dark dust comes.",
   "book.spacers.ring_log.6": "Day 152. Our spare helmets lay in the torn tube. One of them turned round and looked at us. We shut the door.",
   "book.spacers.ring_log.7": "Day 155. No call from Ganymede today. None tomorrow either, I think. Nothing falls down out here. You have to decide for yourself when to let go.",
-  "book.spacers.ring_log.8": "Day 158. The tanks are full. We leave a leaf in every mine, in case someone is looking for us after all. We are alive. We are six. We are flying to Titan, to the harbour."
+  "book.spacers.ring_log.8": "Day 158. The tanks are full. We leave a leaf in every mine, in case someone is looking for us after all. We are alive. We are six. We are flying to Titan, to the harbour.",
+  "entity.spacers.shepherd_moon": "Shepherd Moon",
+  "item.spacers.shepherd_moon_spawn_egg": "Shepherd Moon Spawn Egg",
+  "entity.spacers.bolas": "Bolas",
+  "item.spacers.bolas_spawn_egg": "Bolas Spawn Egg",
+  "entity.spacers.spoke_fan": "Spoke Fan",
+  "item.spacers.spoke_fan_spawn_egg": "Spoke Fan Spawn Egg",
+  "entity.spacers.helmling": "Helmling",
+  "item.spacers.helmling_spawn_egg": "Helmling Spawn Egg"
 }

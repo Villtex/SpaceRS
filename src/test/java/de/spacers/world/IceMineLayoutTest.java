@@ -164,7 +164,7 @@ class IceMineLayoutTest {
                         Kind k = p.kind(u, y, w);
                         if (k == Kind.NONE) continue;
                         assertTrue(Math.abs(u) <= IceMineLayout.REACH && Math.abs(w) <= IceMineLayout.REACH && y >= -IceMineLayout.DOWN && y <= IceMineLayout.UP, k + " at " + u + " " + y + " " + w);
-                        assertTrue(IceMineLayout.inBay(u, w), k + " outside the bay at " + u + " " + w + " in " + seed);
+                        assertTrue(Math.hypot(u - RingTerrain.BAY_OUT, w) < RingTerrain.BAY, k + " outside the bay at " + u + " " + w + " in " + seed);
                         count.merge(k, 1, Integer::sum);
                         low = Math.min(low, y);
                         high = Math.max(high, y);

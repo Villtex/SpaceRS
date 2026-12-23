@@ -7,6 +7,7 @@ import de.spacers.mob.EuropaMob;
 import de.spacers.mob.GanymedeMob;
 import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
+import de.spacers.mob.RingMob;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
 import de.spacers.power.ElectrolyzerBlock;
@@ -95,6 +96,11 @@ public final class ServerTests {
         TESTS.put("jetpack_tank", new Test(ServerTests::jetpackTank, 20, 8));
         TESTS.put("drift_rock", new Test(ServerTests::driftRock, 100, 8));
         TESTS.put("saw_console", new Test(ServerTests::sawConsole, 3_700, 8));
+        TESTS.put("shepherd_moon", new Test(ServerTests::shepherdMoon, 1_500, 24));
+        TESTS.put("bolas", new Test(ServerTests::bolas, 1_500, 24));
+        TESTS.put("spoke_fan", new Test(ServerTests::spokeFan, 1_500, 32));
+        TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
+        TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
     }
 
@@ -499,6 +505,13 @@ public final class ServerTests {
         return Vec3.atBottomCenterOf(mid);
     }
 
+    /** A sequence that starts once the corners of an {@link #arena} tick: its chunks load in the background while the test server races on. */
+    private static net.minecraft.gametest.framework.GameTestSequence whenLoaded(GameTestHelper helper, Vec3 mid, int r) {
+        return helper.startSequence().thenWaitUntil(() -> {
+            for (int i = 0; i < 4; i++) helper.assertTrue(helper.getLevel().isPositionEntityTicking(BlockPos.containing(mid.add(i % 2 == 0 ? r : -r, 0, i < 2 ? r : -r))), "its chunks tick");
+        });
+    }
+
     private static <T extends net.minecraft.world.entity.Mob> T put(GameTestHelper helper, net.minecraft.world.entity.EntityType<T> type, Vec3 at) {
         T mob = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         mob.snapTo(at.x, at.y, at.z, 0, 0);
@@ -588,9 +601,7 @@ public final class ServerTests {
         Vec3 mid = arena(helper, 14, Blocks.STONE.defaultBlockState());
         var hoop = put(helper, Content.CINDER_HOOP.get(), mid.add(-8, 0, 0));
         var cow = prey(helper, mid);
-        helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().isPositionEntityTicking(BlockPos.containing(mid.add(14, 0, 14)))
-                        && helper.getLevel().isPositionEntityTicking(BlockPos.containing(mid.add(-14, 0, -14))), "its way is loaded"))
+        whenLoaded(helper, mid, 14)
                 .thenIdle(5)
                 .thenExecute(() -> hoop.setTarget(cow))
                 .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 95 && hoop.state() == IoMob.CinderHoop.ROLL, "rolls over it and on"))
@@ -822,6 +833,133 @@ public final class ServerTests {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertBlockProperty(saw, de.spacers.world.IceSawBlock.LIT, true))
                 .thenWaitUntil(() -> helper.assertTrue(helper.getBlockEntity(crate, net.minecraft.world.level.block.entity.BarrelBlockEntity.class).countItem(Content.RING_ICE.get().asItem()) == 8, "a load of ice"))
+                .thenSucceed();
+    }
+
+    /** Fed with a snowball the shepherd moon goes with its friend, breaks drifting rocks and catches shots that come at them, not their own. */
+    private static void shepherdMoon(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var moon = put(helper, Content.SHEPHERD_MOON.get(), mid.add(0, 3, 0));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(mid);
+        level.addFreshEntity(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.SNOWBALL, 2));
+        helper.assertTrue(moon.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction() && player.getMainHandItem().getCount() == 1, "eats a snowball");
+        var rock = new de.spacers.world.DriftRock(Content.DRIFT_ROCK.get(), level);
+        var shot = new net.minecraft.world.entity.projectile.arrow.Arrow(level, mid.x + 6, mid.y + 1, mid.z, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        whenLoaded(helper, mid, 9).thenIdle(10).thenExecute(() -> {
+            helper.assertTrue(moon.state() == RingMob.ShepherdMoon.FOLLOW, "goes with its friend");
+            rock.setPos(mid.add(-6, 2, 0));
+            rock.setDeltaMovement(0.15, 0, 0);
+            level.addFreshEntity(rock);
+            shot.setDeltaMovement(-0.6, 0.1, 0);
+            shot.setNoGravity(true);
+            level.addFreshEntity(shot);
+        }).thenWaitUntil(() -> helper.assertTrue(rock.isRemoved() && shot.isRemoved(), "catches both")).thenExecute(() -> {
+            helper.assertTrue(player.getHealth() == player.getMaxHealth(), "unhurt: " + player.getHealth());
+            player.discard();
+        }).thenSucceed();
+    }
+
+    /** The bolas flies at its prey and winds round it; a blow makes it let go; struck on the sinew it tears and takes double. */
+    private static void bolas(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var bolas = put(helper, Content.BOLAS.get(), mid.add(-5, 1, 0));
+        var cow = prey(helper, mid.add(3, 0, 0));
+        var blow = level.damageSources().mobAttack(cow);
+        whenLoaded(helper, mid, 9).thenIdle(5).thenExecute(() -> bolas.hurtPart(level, (GanymedeMob.Part) bolas.getParts()[1], blow, 1))
+                .thenExecute(() -> helper.assertTrue(bolas.state() == RingMob.Bolas.DRIFT && bolas.getHealth() == 27, "a head is no sinew"))
+                .thenWaitUntil(() -> helper.assertTrue(bolas.state() == RingMob.Bolas.WRAP && bolas.held() == cow, "wound round her"))
+                .thenIdle(12)
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && cow.getHealth() <= 95, "bound and hurt: " + cow.getHealth());
+                    bolas.hurtPart(level, (GanymedeMob.Part) bolas.getParts()[0], blow, 1);
+                    helper.assertTrue(bolas.state() == RingMob.Bolas.DRIFT && bolas.held() == null, "lets go");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    float before = bolas.getHealth();
+                    bolas.hurtServer(level, blow, 2);
+                    helper.assertTrue(bolas.state() == RingMob.Bolas.TORN && before - bolas.getHealth() == 2, "torn");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    float before = bolas.getHealth();
+                    bolas.hurtPart(level, (GanymedeMob.Part) bolas.getParts()[0], blow, 2);
+                    helper.assertTrue(before - bolas.getHealth() == 4, "takes double: " + (before - bolas.getHealth()));
+                }).thenSucceed();
+    }
+
+    /** The spoke fan strikes once its spark is through; a blow while it charges shuts it; a wall in between takes the bolt. */
+    private static void spokeFan(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 16, Blocks.STONE.defaultBlockState()); // struck it tumbles off some way
+        var level = helper.getLevel();
+        var fan = put(helper, Content.SPOKE_FAN.get(), mid.add(-3, 0.5, 0));
+        var cow = prey(helper, mid.add(6, 0, 0));
+        var blow = level.damageSources().mobAttack(cow);
+        float[] before = new float[1];
+        whenLoaded(helper, mid, 16).thenIdle(5).thenExecute(() -> fan.hurtServer(level, blow, 1))
+                .thenWaitUntil(() -> helper.assertTrue(fan.state() == RingMob.SpokeFan.CHARGES, "opens"))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    fan.hurtServer(level, blow, 1);
+                    helper.assertTrue(fan.state() == RingMob.SpokeFan.SPENT && cow.getHealth() == 100, "a blow shuts it");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() <= 92, "strikes"))
+                .thenWaitUntil(() -> helper.assertTrue(fan.state() == RingMob.SpokeFan.CHARGES, "opens again"))
+                .thenExecute(() -> {
+                    before[0] = cow.getHealth();
+                    BlockPos at = BlockPos.containing(mid.add(2, 0, 0));
+                    for (BlockPos p : BlockPos.betweenClosed(at.offset(0, 0, -5), at.offset(0, 6, 5))) level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fan.state() == RingMob.SpokeFan.SPENT, "strikes the wall"))
+                .thenExecute(() -> helper.assertTrue(cow.getHealth() == before[0], "behind a wall she is safe"))
+                .thenSucceed();
+    }
+
+    /** The hunters of the rings do not see, nor strike, through the hull of a ship, though its blocks are not in this place of the world. */
+    private static void hullHides(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var fan = put(helper, Content.SPOKE_FAN.get(), mid.add(-4, 0, 0));
+        var cow = prey(helper, mid.add(4, 0, 0));
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(0, 0, -3), at.offset(0, 5, 3))) level.setBlockAndUpdate(p, Blocks.OAK_PLANKS.defaultBlockState());
+        helper.assertTrue(!RingMob.sees(fan, cow), "not through blocks");
+        try {
+            de.spacers.ship.Shipyard.assemble(level, at);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        helper.assertTrue(level.getBlockState(at).isAir() && !RingMob.sees(fan, cow), "nor through the ship they became");
+        helper.assertTrue(RingMob.sees(fan, fan), "itself");
+        helper.succeed();
+    }
+
+    /** The helmling sucks a tenth of a bucket out of a jetpack and flees; struck it whizzes off and hangs there dazed. */
+    private static void helmling(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 0, -9), at.offset(9, 9, 9))) // a box, else it whizzes out of the chunks that tick
+            if (Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) == 9 || p.getY() == at.getY() + 9) level.setBlock(p, Blocks.BARRIER.defaultBlockState(), Block.UPDATE_CLIENTS);
+        var helmling = put(helper, Content.HELMLING.get(), mid.add(-4, 1, 0));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(mid.add(2, 0, 0));
+        var pack = new ItemStack(Content.JETPACK.get());
+        pack.set(Content.STORED_HYDROGEN.get(), 500);
+        de.spacers.life.TankSlots.of(player).setItem(de.spacers.life.TankSlots.BACK, pack);
+        java.util.function.IntSupplier left = () -> de.spacers.life.JetpackItem.hydrogen(de.spacers.life.TankSlots.of(player).getItem(de.spacers.life.TankSlots.BACK));
+        whenLoaded(helper, mid, 9).thenIdle(5).thenExecute(() -> helmling.setTarget(player))
+                .thenWaitUntil(() -> helper.assertTrue(helmling.state() == RingMob.Helmling.FULL, "full"))
+                .thenExecute(() -> {
+                    helper.assertTrue(left.getAsInt() == 400, "took 100 mB, left " + left.getAsInt());
+                    helmling.hurtServer(level, level.damageSources().playerAttack(player), 2);
+                    helper.assertTrue(helmling.state() == RingMob.Helmling.BALLOON, "let loose");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(helmling.state() == RingMob.Helmling.DAZED, "dazed"))
                 .thenSucceed();
     }
 }

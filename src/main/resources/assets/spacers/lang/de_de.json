@@ -651,5 +651,13 @@
   "book.spacers.ring_log.5": "Tag 149. Dritte Mine, wieder dasselbe: Der Mast fängt den Blitz, aber das Kabel auf dem Ring ist durch. Drei Stück fehlen. Wo es heil ist, läuft alles von selbst, sobald der dunkle Staub kommt.",
   "book.spacers.ring_log.6": "Tag 152. In der aufgerissenen Röhre lagen unsere Ersatzhelme. Einer hat sich umgedreht und uns angesehen. Wir haben die Tür zugemacht.",
   "book.spacers.ring_log.7": "Tag 155. Heute kam kein Ruf von Ganymed. Morgen auch keiner, glaube ich. Hier draußen fällt nichts herunter. Man muss selbst entscheiden, wann man loslässt.",
-  "book.spacers.ring_log.8": "Tag 158. Die Tanks sind voll. Wir lassen in jeder Mine ein Blatt zurück, falls uns doch jemand sucht. Wir leben. Wir sind sechs. Wir fliegen nach Titan, zum Hafen."
+  "book.spacers.ring_log.8": "Tag 158. Die Tanks sind voll. Wir lassen in jeder Mine ein Blatt zurück, falls uns doch jemand sucht. Wir leben. Wir sind sechs. Wir fliegen nach Titan, zum Hafen.",
+  "entity.spacers.shepherd_moon": "Hirtenmond",
+  "item.spacers.shepherd_moon_spawn_egg": "Hirtenmond-Spawn-Ei",
+  "entity.spacers.bolas": "Schleuderpaar",
+  "item.spacers.bolas_spawn_egg": "Schleuderpaar-Spawn-Ei",
+  "entity.spacers.spoke_fan": "Speichenfächer",
+  "item.spacers.spoke_fan_spawn_egg": "Speichenfächer-Spawn-Ei",
+  "entity.spacers.helmling": "Helmling",
+  "item.spacers.helmling_spawn_egg": "Helmling-Spawn-Ei"
 }
