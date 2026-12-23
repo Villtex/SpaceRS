@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spacers:block/ice_saw"
+    },
+    "lit=true": {
+      "model": "spacers:block/ice_saw_lit"
+    }
+  }
+}

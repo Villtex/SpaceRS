@@ -639,5 +639,17 @@
   "subtitles.spacers.jetpack": "Jetpack hisses",
   "entity.spacers.drift_rock": "Drifting Ring Rock",
   "death.attack.spacers.rammed": "%1$s was rammed by a ring rock",
-  "death.attack.spacers.rammed.player": "%1$s was rammed by a ring rock while fighting %2$s"
+  "death.attack.spacers.rammed.player": "%1$s was rammed by a ring rock while fighting %2$s",
+  "block.spacers.saw_console": "Saw Console",
+  "block.spacers.saw_console.running": "Power %s / %s FE, next ring ice in %s s",
+  "block.spacers.ice_saw": "Ice Saw",
+  "book.spacers.ring_log": "Log of the Callisto Ship, Leaf %s of %s",
+  "book.spacers.ring_log.1": "Day 140. Callisto lies behind us. Course for Saturn: our sawmills have been hanging in the ring there for two years, without a soul, turning ice into hydrogen. We need full tanks. After that there is only Titan.",
+  "book.spacers.ring_log.2": "Day 143. In the middle of the bright ring it went dark. Dust that throws sparks. A single bolt, and the transmitter is burnt. The receiver still lives.",
+  "book.spacers.ring_log.3": "Day 144. Ganymede is calling us. Every hour, to the minute. We hear every word and cannot answer. Jana turned the receiver down, but not off.",
+  "book.spacers.ring_log.4": "Day 146. The first mine. The discs still float just as the saw left them. Four buckets of hydrogen were in the tanks. We need forty. So on we go, along the edge.",
+  "book.spacers.ring_log.5": "Day 149. Third mine, the same again: the mast catches the lightning, but the cable on the ring is broken. Three pieces are missing. Where it is whole, everything runs by itself as soon as the dark dust comes.",
+  "book.spacers.ring_log.6": "Day 152. Our spare helmets lay in the torn tube. One of them turned round and looked at us. We shut the door.",
+  "book.spacers.ring_log.7": "Day 155. No call from Ganymede today. None tomorrow either, I think. Nothing falls down out here. You have to decide for yourself when to let go.",
+  "book.spacers.ring_log.8": "Day 158. The tanks are full. We leave a leaf in every mine, in case someone is looking for us after all. We are alive. We are six. We are flying to Titan, to the harbour."
 }

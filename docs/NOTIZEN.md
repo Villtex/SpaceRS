@@ -455,3 +455,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Das Drehen eines Schiffs gibt dem, der es verlässt, keinen Schwung mit (nur die Fahrt).
 - Eine Speiche zieht in 2–3 Minuten über einen festen Ort. Orte zu einer Spielzeit: `Spokes.at(x, z, gameTime)`.
 - Treibende Brocken gehen durch Kreativspieler hindurch, Schiffe treffen sie trotzdem.
+
+## Eisminen (Teil 13zo)
+
+- Orte: `RingTerrain.mine`, 1.965 bis 6.069 Blöcke auseinander; die erste bei x 43.350, z 1.128 (Dock nach Osten). `/locate structure spacers:ice_mine` nennt die Ecke des Raster-Chunks (bis 35 Blöcke daneben) und findet vom Rand aus immer eine.
+- Strom über zwei Speichen gemessen: beide Akkus nach ≈ 2.800 Ticks voll (400.000 FE), bis zur nächsten Speiche sinken sie auf 124.000 und 162.000. Alle Minen haben ihre Speiche zu einer anderen Zeit.
+- Das Sägepult ist unzerstörbar, die Sägeblätter geben nichts, wenn man sie abbaut; das Pult läuft auch ohne sie weiter. Ist die Kiste neben dem Pult voll, verfällt das Eis.
+- **Alte Welten:** Minen entstehen nur in neuen Chunks; an den 68 Plätzen passt dort das Gelände (freie Bucht) nicht zu alten Nachbar-Chunks.

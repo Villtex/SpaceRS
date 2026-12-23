@@ -1,9 +1,9 @@
 package de.spacers.ship;
 
 import de.spacers.Content;
+import de.spacers.power.CableBlock;
 import de.spacers.world.CallistoDensity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,9 +23,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Helium-3 fusion reactor of the abandoned research base on Callisto (docs/planeten/kallisto-forschungsbasis.md, Teil 13zb),
@@ -78,27 +75,20 @@ public class FusionReactorBlock extends Block {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int fuel = state.getValue(FUEL);
         if (fuel == 0) return;
-        // a second's worth at once; takers that accept only so much per call (batteries: 200) are asked again
-        int left = POWER * 20;
-        for (Direction d : Direction.values()) {
-            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
-            for (int moved = 1; target != null && left > 0 && moved > 0; left -= moved) {
-                try (var tx = Transaction.openRoot()) {
-                    moved = target.insert(left, tx);
-                    tx.commit();
-                }
-            }
-        }
-        if (level.dimension() == CallistoDensity.DIMENSION) {
-            ShipyardData data = ShipyardData.get(level);
-            for (Ship ship : data.all()) {
-                Pose at = ship.pose();
-                if (pos.distToCenterSqr(at.x(), at.y(), at.z()) < RANGE * RANGE) ShipPhysics.fill(level, data.body(level, ship), FILL, Content.HYDROGEN.get());
-            }
-        }
+        CableBlock.push(level, pos, POWER * 20); // a second's worth at once
+        if (level.dimension() == CallistoDensity.DIMENSION) refuel(level, pos, RANGE);
         if (random.nextDouble() < BURN) fuel--;
         set(level, pos, state.setValue(FUEL, fuel));
         if (fuel > 0) level.scheduleTick(pos, this, 20);
+    }
+
+    /** A second of hydrogen for every ship within {@code range} (also for the ice mines' docks). */
+    public static void refuel(ServerLevel level, BlockPos pos, double range) {
+        ShipyardData data = ShipyardData.get(level);
+        for (Ship ship : data.all()) {
+            Pose at = ship.pose();
+            if (pos.distToCenterSqr(at.x(), at.y(), at.z()) < range * range) ShipPhysics.fill(level, data.body(level, ship), FILL, Content.HYDROGEN.get());
+        }
     }
 
     /** Sets the reactor; when it starts or stops, the copper bulbs round it follow. */
@@ -109,7 +99,7 @@ public class FusionReactorBlock extends Block {
         if (changed) lights(level, pos, lit, VERTICAL);
     }
 
-    /** Switches every copper bulb within LIGHTS and {@code vertical} up and down, only in loaded chunks, skipping sections without one (also for Europa's station). */
+    /** Switches every copper bulb and ice saw within LIGHTS and {@code vertical} up and down, only in loaded chunks, skipping sections without one (also for the stations' consoles). */
     public static void lights(ServerLevel level, BlockPos pos, boolean lit, int vertical) {
         int y0 = pos.getY() - vertical, y1 = pos.getY() + vertical;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -119,15 +109,19 @@ public class FusionReactorBlock extends Block {
                 for (int sy = level.getSectionIndex(y0); sy <= level.getSectionIndex(y1); sy++) {
                     if (sy < 0 || sy >= chunk.getSectionsCount()) continue;
                     LevelChunkSection section = chunk.getSection(sy);
-                    if (section.hasOnlyAir() || !section.maybeHas(s -> s.getBlock() instanceof CopperBulbBlock)) continue;
+                    if (section.hasOnlyAir() || !section.maybeHas(FusionReactorBlock::switched)) continue;
                     int by = level.getSectionYFromSectionIndex(sy) << 4;
                     for (int i = 0; i < 4096; i++) {
                         BlockState s = section.getBlockState(i & 15, i >> 8, (i >> 4) & 15);
-                        if (!(s.getBlock() instanceof CopperBulbBlock) || s.getValue(CopperBulbBlock.LIT) == lit) continue;
-                        level.setBlock(at.set((cx << 4) + (i & 15), by + (i >> 8), (cz << 4) + ((i >> 4) & 15)), s.setValue(CopperBulbBlock.LIT, lit), Block.UPDATE_ALL);
+                        if (!switched(s) || s.getValue(LIT) == lit) continue;
+                        level.setBlock(at.set((cx << 4) + (i & 15), by + (i >> 8), (cz << 4) + ((i >> 4) & 15)), s.setValue(LIT, lit), Block.UPDATE_ALL);
                     }
                 }
             }
         }
+    }
+
+    private static boolean switched(BlockState s) {
+        return s.getBlock() instanceof CopperBulbBlock || s.is(Content.ICE_SAW);
     }
 }

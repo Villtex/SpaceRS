@@ -639,5 +639,17 @@
   "subtitles.spacers.jetpack": "Düsenrucksack zischt",
   "entity.spacers.drift_rock": "Treibender Ringbrocken",
   "death.attack.spacers.rammed": "%1$s wurde von einem Ringbrocken gerammt",
-  "death.attack.spacers.rammed.player": "%1$s wurde im Kampf mit %2$s von einem Ringbrocken gerammt"
+  "death.attack.spacers.rammed.player": "%1$s wurde im Kampf mit %2$s von einem Ringbrocken gerammt",
+  "block.spacers.saw_console": "Sägepult",
+  "block.spacers.saw_console.running": "Strom %s / %s FE, nächstes Ringeis in %s s",
+  "block.spacers.ice_saw": "Eissäge",
+  "book.spacers.ring_log": "Logbuch des Kallisto-Schiffs, Blatt %s von %s",
+  "book.spacers.ring_log.1": "Tag 140. Kallisto liegt hinter uns. Kurs Saturn: Dort hängen seit zwei Jahren unsere Sägewerke im Ring, ganz ohne Menschen, und machen aus Eis Wasserstoff. Wir brauchen volle Tanks. Danach kommt nur noch Titan.",
+  "book.spacers.ring_log.2": "Tag 143. Mitten im hellen Ring wurde es dunkel. Staub, der Funken schlägt. Ein einziger Blitz, und der Sender ist verbrannt. Der Empfänger lebt noch.",
+  "book.spacers.ring_log.3": "Tag 144. Ganymed ruft uns. Jede Stunde, auf die Minute. Wir hören jedes Wort und können nicht antworten. Jana hat den Empfänger leiser gedreht, aber nicht aus.",
+  "book.spacers.ring_log.4": "Tag 146. Die erste Mine. Die Scheiben schweben noch genau so, wie die Säge sie gelassen hat. Vier Eimer Wasserstoff waren in den Tanks. Wir brauchen vierzig. Also weiter, die Kante entlang.",
+  "book.spacers.ring_log.5": "Tag 149. Dritte Mine, wieder dasselbe: Der Mast fängt den Blitz, aber das Kabel auf dem Ring ist durch. Drei Stück fehlen. Wo es heil ist, läuft alles von selbst, sobald der dunkle Staub kommt.",
+  "book.spacers.ring_log.6": "Tag 152. In der aufgerissenen Röhre lagen unsere Ersatzhelme. Einer hat sich umgedreht und uns angesehen. Wir haben die Tür zugemacht.",
+  "book.spacers.ring_log.7": "Tag 155. Heute kam kein Ruf von Ganymed. Morgen auch keiner, glaube ich. Hier draußen fällt nichts herunter. Man muss selbst entscheiden, wann man loslässt.",
+  "book.spacers.ring_log.8": "Tag 158. Die Tanks sind voll. Wir lassen in jeder Mine ein Blatt zurück, falls uns doch jemand sucht. Wir leben. Wir sind sechs. Wir fliegen nach Titan, zum Hafen."
 }

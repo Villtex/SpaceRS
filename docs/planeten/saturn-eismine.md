@@ -1,6 +1,6 @@
 # Entwurf: Eisminen am Zinnenrand (Saturnringe, Teil 13zo)
 
-Status: **freigegeben** (Nutzer, 23.12.2026: 1B, 2 a und b, 3A), noch nicht gebaut. Grundlage: Steckbrief [saturn.md](saturn.md),
+Status: **freigegeben** (Nutzer, 23.12.2026: 1B, 2 a und b, 3A), **gebaut 23.12.2026** (Umsetzung: `docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief [saturn.md](saturn.md),
 Entscheidung 5A (verlassene **Eismine in den Ringen**). Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 
 **Geschichte:** Die Tankstellen für den Weg nach Titan. Die Expedition schickte eine Kette kleiner Sägewerke voraus; sie sägten Eis und

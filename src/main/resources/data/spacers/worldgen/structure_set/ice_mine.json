@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 43365068,
+    "separation": 3,
+    "spacing": 4
+  },
+  "structures": [
+    {
+      "structure": "spacers:ice_mine",
+      "weight": 1
+    }
+  ]
+}

@@ -515,6 +515,10 @@ public final class Content {
             () -> metal().noLootTable().lightLevel(s -> 7));
     public static final DeferredBlock<de.spacers.world.WinchBlock.Hoist> WINCH = BLOCKS.registerBlock("winch", de.spacers.world.WinchBlock.Hoist::new, () -> metal().strength(-1, 3_600_000).noLootTable());
     public static final DeferredBlock<de.spacers.world.WinchBlock> WINCH_CALL = BLOCKS.registerBlock("winch_call", de.spacers.world.WinchBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable());
+    // the ice mines in Saturn's rings (docs/planeten/saturn-eismine.md, Teil 13zo)
+    public static final DeferredBlock<de.spacers.world.SawConsoleBlock> SAW_CONSOLE = BLOCKS.registerBlock("saw_console", de.spacers.world.SawConsoleBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
+    public static final DeferredBlock<de.spacers.world.IceSawBlock> ICE_SAW = BLOCKS.registerBlock("ice_saw", de.spacers.world.IceSawBlock::new, () -> metal().noLootTable().noOcclusion());
     public static final DeferredBlock<de.spacers.power.LightningCollectorBlock> LIGHTNING_COLLECTOR = BLOCKS.registerBlock("lightning_collector", de.spacers.power.LightningCollectorBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
@@ -736,7 +740,7 @@ public final class Content {
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
-            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SEISMOGRAPH.get(),
+            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SAW_CONSOLE.get(), SEISMOGRAPH.get(),
                     DIRECTION_FINDER.get(), WINCH.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
@@ -1031,6 +1035,8 @@ public final class Content {
         de.spacers.world.IoObservatory.PIECE = STRUCTURE_PIECES.register("io_observatory", () -> (StructurePieceType.ContextlessType) de.spacers.world.IoObservatory.Piece::new);
         de.spacers.world.ListeningPost.TYPE = STRUCTURE_TYPES.register("listening_post", () -> () -> de.spacers.world.ListeningPost.CODEC);
         de.spacers.world.ListeningPost.PIECE = STRUCTURE_PIECES.register("listening_post", () -> (StructurePieceType.ContextlessType) de.spacers.world.ListeningPost.Piece::new);
+        de.spacers.world.IceMine.TYPE = STRUCTURE_TYPES.register("ice_mine", () -> () -> de.spacers.world.IceMine.CODEC);
+        de.spacers.world.IceMine.PIECE = STRUCTURE_PIECES.register("ice_mine", () -> (StructurePieceType.ContextlessType) de.spacers.world.IceMine.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

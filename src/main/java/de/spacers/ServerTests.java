@@ -94,6 +94,7 @@ public final class ServerTests {
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
         TESTS.put("jetpack_tank", new Test(ServerTests::jetpackTank, 20, 8));
         TESTS.put("drift_rock", new Test(ServerTests::driftRock, 100, 8));
+        TESTS.put("saw_console", new Test(ServerTests::sawConsole, 3_700, 8));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
     }
 
@@ -806,5 +807,21 @@ public final class ServerTests {
             second.hurtServer(level, level.damageSources().generic(), 1);
             helper.assertTrue(second.isRemoved(), "a blow breaks it");
         }).thenSucceed();
+    }
+
+    /** Lightning pushed into a cable fills the battery behind an ice mine's console at once; the console turns the saws and puts ice into the crate. */
+    private static void sawConsole(GameTestHelper helper) {
+        BlockPos collector = new BlockPos(0, 2, 1), cable = collector.east(), battery = cable.east(), console = battery.east(), crate = console.south(), saw = console.above(3);
+        helper.setBlock(cable, Content.CABLE.get());
+        helper.setBlock(battery, Content.BATTERY.get().defaultBlockState().setValue(BatteryBlock.FACING, Direction.EAST));
+        helper.setBlock(console, Content.SAW_CONSOLE.get());
+        helper.setBlock(crate, Blocks.BARREL);
+        helper.setBlock(saw, Content.ICE_SAW.get());
+        int left = de.spacers.power.CableBlock.push(helper.getLevel(), helper.absolutePos(collector), 60_000);
+        helper.assertTrue(left == 0 && helper.getBlockEntity(battery, de.spacers.power.BatteryBlockEntity.class).stored() == 60_000, "left " + left);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertBlockProperty(saw, de.spacers.world.IceSawBlock.LIT, true))
+                .thenWaitUntil(() -> helper.assertTrue(helper.getBlockEntity(crate, net.minecraft.world.level.block.entity.BarrelBlockEntity.class).countItem(Content.RING_ICE.get().asItem()) == 8, "a load of ice"))
+                .thenSucceed();
     }
 }

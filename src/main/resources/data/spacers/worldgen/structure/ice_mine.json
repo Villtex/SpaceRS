@@ -1,0 +1,6 @@
+{
+  "type": "spacers:ice_mine",
+  "biomes": "#spacers:has_structure/ice_mine",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

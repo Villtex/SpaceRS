@@ -21,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The dangers of Saturn's rings (docs/planeten/saturn.md, Teil 13zn): a ship that flies fast into the ice loses outer blocks, rocks drift
- * through the plane and ram whoever is in their way ({@link DriftRock}), and the spokes ({@link Spokes}) strike ships with lightning.
+ * through the plane and ram whoever is in their way ({@link DriftRock}), and the spokes ({@link Spokes}) strike ships with lightning,
+ * but not at the dock of an ice mine, under its mast.
  */
 public final class RingHazards {
     /** Ships that hit the ice faster than this (blocks/tick; 8 m/s) break it and themselves; docking and landing are slower. */
@@ -42,7 +43,7 @@ public final class RingHazards {
         for (ServerPlayer p : level.players()) if (!p.isSpectator()) DriftRock.maybe(level, p);
         for (Ship ship : List.copyOf(data.ships.values())) {
             Pose at = ship.pose();
-            if (Math.abs(at.y() - RingTerrain.PLANE) > Spokes.HEIGHT || level.getRandom().nextDouble() >= LIGHTNING * Spokes.at(at.x(), at.z(), level.getGameTime())) continue;
+            if (Math.abs(at.y() - RingTerrain.PLANE) > Spokes.HEIGHT || RingTerrain.atMine(at.x(), at.z()) || level.getRandom().nextDouble() >= LIGHTNING * Spokes.at(at.x(), at.z(), level.getGameTime())) continue;
             List<BlockPos> top = new ArrayList<>(Reentry.frontBlocks(level, ship, JupiterHazards.up(ship)).values());
             if (!top.isEmpty()) JupiterHazards.strike(level, ship, top.get(level.getRandom().nextInt(top.size())));
         }

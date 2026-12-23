@@ -10,7 +10,7 @@ class SpokesTest {
     void onlyOverTheBRing() {
         for (int i = 0; i < 2_000; i++) {
             double a = i * 0.00314;
-            for (double r : new double[] {RingTerrain.INNER + 500, RingTerrain.B_RING - 5, RingTerrain.CASSINI + 5, RingTerrain.OUTER - 500})
+            for (double r : new double[] {RingTerrain.INNER + 500, RingTerrain.B_RING - 5, RingTerrain.CASSINI + 85, RingTerrain.OUTER - 500})
                 assertEquals(0, Spokes.at(r * Math.cos(a), r * Math.sin(a), 5_000));
         }
     }

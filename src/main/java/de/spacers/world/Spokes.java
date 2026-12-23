@@ -20,17 +20,30 @@ public final class Spokes {
     /** Ticks a place keeps its spoke before the next draw, how often there is one, and how fast it wanders, blocks/tick. */
     static final int LIFE = 12_000;
     private static final double CHANCE = 0.7, SPEED = 0.03;
+    /** The one over each ice mine (docs/planeten/saturn-eismine.md), every {@link #LIFE}: half its width, and how far it reaches in and out of the rim. */
+    private static final double MINE_WIDE = 60, MINE_IN = 2_400, MINE_OUT = 80;
 
     private Spokes() {}
 
     /** How thick the dust of a spoke is over x/z at {@code time} (game ticks), 0 to 1. */
     public static double at(double x, double z, double time) {
         double r = Math.hypot(x, z);
-        if (r < RingTerrain.B_RING || r > RingTerrain.CASSINI) return 0;
-        double s = Math.atan2(z, x) * R, most = 0;
+        if (r < RingTerrain.B_RING || r > RingTerrain.CASSINI + MINE_OUT) return 0;
+        double s = Math.atan2(z, x) * R, most = r < RingTerrain.CASSINI - MINE_IN ? 0 : overMine(x, z, r, time);
+        if (r > RingTerrain.CASSINI) return most;
         long place = (long) Math.floor(s / GAP);
         for (long i = place - 1; i <= place + 1; i++) most = Math.max(most, spoke(Math.floorMod(i, PLACES), s, r, time));
         return most;
+    }
+
+    /** The others never reach the rim; the mines live on their lightning, so one wanders over each of them for two or three minutes, again and again. */
+    private static double overMine(double x, double z, double r, double time) {
+        int[] m = RingTerrain.mine(x, z);
+        double age = time / LIFE + unit(hash(RingTerrain.LAYOUT ^ 11, m[0], m[1]));
+        age -= Math.floor(age);
+        double off = Math.IEEEremainder(Math.atan2(z, x) - Math.atan2(m[1], m[0]), 2 * Math.PI) * r - SPEED * LIFE * (age - 0.5);
+        return smooth(1, 0.3, Math.abs(off) / MINE_WIDE) * smooth(RingTerrain.CASSINI - MINE_IN, RingTerrain.CASSINI - MINE_IN + 500, r)
+                * smooth(RingTerrain.CASSINI + MINE_OUT, RingTerrain.CASSINI, r) * smooth(0, 0.12, age) * smooth(1, 0.88, age);
     }
 
     private static double spoke(long i, double s, double r, double time) {

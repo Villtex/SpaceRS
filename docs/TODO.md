@@ -49,6 +49,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Saturnringe (13zm) im Überleben: mit echtem Schiff in den Ring fliegen (von oben und vom Rand her), zwischen Brocken und Zinnen fliegen, Pan und Daphnis besuchen, Nacht im Schatten bewerten (hell genug?).
 - Düsenrucksack (13zn) im Überleben: herstellen und betanken, im B-Ring abbauen (reichen 2 Eimer?), Bremse an/aus bewerten, vom Schiff aussteigen und zurück, auf Phobos fliegen; Zischen anhören; zweiter Spieler sieht Rucksack und Wölkchen.
 - Ring-Gefahren (13zn) im Überleben: mit echtem Schiff durch den B-Ring (Verlust zu hart?), treibende Brocken (Häufigkeit), durch eine Speiche fliegen (zu dunkel?).
+- Eisminen (13zo) im Überleben: am Zinnenrand entlangfliegen und eine finden (Häufigkeit), am Dock anlegen, Kabel flicken und auf die Speiche warten (reichen zehn Minuten Abstand?), innen ohne Oben und Unten bewegen, Schiff betanken; Sägegeräusch anhören.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

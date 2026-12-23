@@ -5956,6 +5956,38 @@ def saturn_rings():
     lumps("ring_dust", "c3b6a2", 4, 233, "d3c8b6", "ab9d89", "e6ddce")
 
 
+def ice_mine():
+    """Teil 13zo: the ice mines' saw blade, three blocks wide (docs/planeten/saturn-eismine.md): rusty with six slots at rest; running, its
+    slots blur to rings and the teeth run on, a quarter of a tooth a frame."""
+    n, teeth, frames = 3 * S, 36, 4
+    c, lit = (n - 1) / 2, Tex(n, n * frames, None)
+    rest, rnd = Tex(n, n, None), random.Random(241)
+    rust = {(rnd.randrange(n), rnd.randrange(n)) for _ in range(420)}
+    for y in range(n):
+        for x in range(n):
+            d, a = math.hypot(x - c, y - c), math.atan2(y - c, x - c)
+            for f in range(-1, frames):
+                turn = (a * teeth / (2 * math.pi) + f / frames) % 1
+                if d > 42.5 + 5 * (1 - turn):  # a tooth: steep in front, slanting off behind
+                    continue
+                steel = "d9dee2" if d > 41 else "8d959c" if 36 < d <= 38 else "aab1b7" if int(d / 3) % 2 else "9fa6ad"
+                if f < 0:
+                    slot = 17 < d < 33 and abs((a * 6 / (2 * math.pi) + d / 60) % 1 - 0.5) < 0.09
+                    if slot:
+                        continue
+                    if (x, y) in rust or (x, y - 1) in rust:
+                        steel = "8a5a3c"
+                    rest.px(x, y, _mix(steel, "ffffff", 0.18 if math.cos(2 * a - 1.4) > 0.8 else 0))
+                else:
+                    shine = 0.3 if math.cos(2 * a - 1.4 + f * 0.25) > 0.85 else 0
+                    lit.px(x, y + f * n, _mix("6f767d" if 17 < d < 33 and int(d) % 4 == 0 else steel, "ffffff", shine))
+    rest.save("block/ice_saw")
+    lit.save("block/ice_saw_lit")
+    hub = Tex().panel(rivets=False)
+    hub.rect(9, 9, 22, 22, EDGE).rect(10, 10, 21, 21, ORANGE).rect(13, 13, 18, 18, DEEP)
+    hub.save("block/ice_saw_hub")
+
+
 def mercury():
     """Mercury (docs/planeten/merkur.md): dark grey-brown dust, grey rock with cobble and bricks, graphite rock and ore,
     pale blue hollow dust, reddish-beige vent ash, the graphite item, carbon fibre, heat protection, carbon engine
@@ -7421,6 +7453,7 @@ if __name__ == "__main__":
     europa()
     io()
     saturn_rings()
+    ice_mine()
     venus()
     lava_blob()
     ash_puff()

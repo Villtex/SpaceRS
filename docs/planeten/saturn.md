@@ -100,8 +100,8 @@ Gewählt: **Ringe und Planet**, Reihenfolge Ringe → Titan → Planet (1A), **D
 ## Teile
 
 - **Ringe:** **13zm** (erledigt 23.12.2026) Dimension, Übergang an der Ringscheibe, Himmel, Brocken und Zonen. **13zn** (erledigt 23.12.2026) Düsenrucksack und
-  Gefahren (Rammen, Speichen). **13zo** Eismine
-  (Entwurf freigegeben: [saturn-eismine.md](saturn-eismine.md)). **13zp** Ring-Kreaturen.
+  Gefahren (Rammen, Speichen). **13zo** (erledigt 23.12.2026) Eismine
+  ([saturn-eismine.md](saturn-eismine.md)). **13zp** Ring-Kreaturen ([saturn-kreaturen.md](saturn-kreaturen.md)).
 - **Planet** (nach Titan): **13zu** Schichten, Wind, Ringbogen, Sechseck. **13zv** Bauwerk im Sechseck. **13zw** Boss.
 
 ## Quellen

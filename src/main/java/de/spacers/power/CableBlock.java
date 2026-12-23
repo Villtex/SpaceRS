@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
@@ -119,6 +120,21 @@ public class CableBlock extends PipeBlock implements SimpleWaterloggedBlock {
     /** The capability of every cable: a view of the whole network from that cable. */
     public static EnergyHandler net(Level level, BlockPos pos) {
         return new Net(level, pos);
+    }
+
+    /** Hands {@code fe} at once to whatever takes power beside {@code pos}, asking again those that take only so much a call (batteries); returns what is left. */
+    public static int push(Level level, BlockPos pos, int fe) {
+        int left = fe;
+        for (Direction d : Direction.values()) {
+            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
+            for (int moved = 1; target != null && left > 0 && moved > 0; left -= moved) {
+                try (var tx = Transaction.openRoot()) {
+                    moved = target.insert(left, tx);
+                    tx.commit();
+                }
+            }
+        }
+        return left;
     }
 
     record Net(Level level, BlockPos start) implements EnergyHandler {

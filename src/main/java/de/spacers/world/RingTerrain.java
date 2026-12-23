@@ -41,6 +41,11 @@ public final class RingTerrain {
     /** Propellers: cell along and across the ring, half length and width of a swept lobe, its middle from the rock's. */
     private static final double P_ALONG = 1_000, P_ACROSS = 640, LOBE_LONG = 170, LOBE_WIDE = 24, LOBE_ALONG = 165, LOBE_OUT = 20;
 
+    /** The abandoned ice mines (docs/planeten/saturn-eismine.md): so many round the rim, their pinnacles at this radius. */
+    public static final int MINES = 68, MINE_RADIUS = CASSINI - 35;
+    /** What a mine sawed out of the ring: a bay of this radius, its middle this far from the pinnacle towards the dock. */
+    static final int BAY = 42, BAY_OUT = 19;
+
     private RingTerrain() {}
 
     // ---------------------------------------------------------------- how dense
@@ -95,6 +100,48 @@ public final class RingTerrain {
         if (unit(h) > 0.5) return null;
         double s = (i + 0.4 + 0.2 * unit(h = mix(h))) * P_ALONG, r = (k + 0.2 + 0.6 * unit(h = mix(h))) * P_ACROSS;
         return r < A_RING + 100 || r > ENCKE - ENCKE_HALF - 100 ? null : new double[] {s, r, 7 + 4 * unit(mix(h))};
+    }
+
+    // ---------------------------------------------------------------- the ice mines
+
+    /** The ice mine nearest to x/z: x and z of its pinnacle, and where its dock points, quarter turns from +x towards +z. The same in every world. */
+    public static int[] mine(double x, double z) {
+        double step = 2 * Math.PI / MINES;
+        long i = Math.floorMod(Math.round(Math.atan2(z, x) / step), (long) MINES);
+        double a = (i + 0.6 * (unit(hash(LAYOUT ^ 10, i, 0)) - 0.5)) * step;
+        return new int[] {(int) Math.round(MINE_RADIUS * Math.cos(a)), (int) Math.round(MINE_RADIUS * Math.sin(a)), Math.floorMod(Math.round(a / (Math.PI / 2)), 4)};
+    }
+
+    /** Whether x/z lies in the bay of an ice mine: its mast takes the lightning there. */
+    public static boolean atMine(double x, double z) {
+        return sawed(x, z, 0);
+    }
+
+    /** Whether a rock of radius {@code reach} at x/z would hang in the bay of an ice mine. */
+    private static boolean sawed(double x, double z, double reach) {
+        double r = Math.hypot(x, z);
+        if (Math.abs(r - MINE_RADIUS) > 2 * BAY + reach) return false;
+        int[] m = mine(x, z);
+        double turn = m[2] * Math.PI / 2, dx = x - m[0] - BAY_OUT * Math.cos(turn), dz = z - m[1] - BAY_OUT * Math.sin(turn);
+        return Math.hypot(dx, dz) < BAY + reach + 5 + 5 * noise(x / 14, z / 14, LAYOUT ^ 12);
+    }
+
+    /** The pinnacle a mine saws up, around 0/0/0: stout and upright, splinters leaning on it only up to {@code rough}. */
+    static List<Body> pinnacle(double height, double rough, long h) {
+        List<Body> all = new ArrayList<>();
+        for (int side = 1; side >= -1; side -= 2) {
+            double top = side > 0 ? height : 22;
+            for (double y = side > 0 ? 0 : 5; y < top; ) {
+                double r = 2 + 9.5 * Math.pow(1 - y / top, side > 0 ? 0.6 : 1);
+                all.add(Rock.of(0, side * y, 0, r, 1.6, 0.04, h = mix(h)));
+                for (int i = 0; i < 3 && side * y < rough; i++) {
+                    double a = 2 * Math.PI * unit(h = mix(h)), slim = r * (0.3 + 0.2 * unit(h = mix(h)));
+                    all.add(Rock.of(r * 0.8 * Math.cos(a), side * (y + r * unit(h = mix(h))), r * 0.8 * Math.sin(a), slim, 3, 0.04, h = mix(h)));
+                }
+                y += r * 0.9;
+            }
+        }
+        return all;
     }
 
     // ---------------------------------------------------------------- the rocks
@@ -197,13 +244,23 @@ public final class RingTerrain {
 
     /** A rock drifting by itself, 3 to 5 blocks wide, around 0/0/0 ({@link DriftRock}). */
     static Body drifting(long seed) {
-        return Rock.of(0, 0, 0, 2.2 + 0.6 * unit(seed), 1, 0.4, seed);
+        return rock(2.2 + 0.6 * unit(seed), seed);
+    }
+
+    /** A rock of its own around 0/0/0. */
+    static Body rock(double radius, long seed) {
+        return Rock.of(0, 0, 0, radius, 1, 0.4, seed);
     }
 
     /** The block at x/y/z. */
     public static byte block(int x, int y, int z, long salt) {
-        for (Body b : bodies(x, z, x, z, salt)) {
-            double dx = x + 0.5 - b.x(), dy = y + 0.5 - b.y(), dz = z + 0.5 - b.z();
+        return block(bodies(x, z, x, z, salt), x + 0.5, y + 0.5, z + 0.5);
+    }
+
+    /** The block of the first of {@code bodies} that fills the point x/y/z. */
+    static byte block(List<Body> bodies, double x, double y, double z) {
+        for (Body b : bodies) {
+            double dx = x - b.x(), dy = y - b.y(), dz = z - b.z();
             if (Math.abs(dx) > b.wide() || Math.abs(dy) > b.high() || Math.abs(dz) > b.wide()) continue;
             byte block = b.at(dx, dy, dz);
             if (block != NONE) return block;
@@ -222,6 +279,7 @@ public final class RingTerrain {
         double x = (i + unit(h = mix(h))) * size[0], z = (j + unit(h = mix(h))) * size[0], r = Math.hypot(x, z);
         if (unit(h = mix(h)) >= size[4] * density(r) * clumps(x, z, r)) return;
         double radius = size[1] + (size[2] - size[1]) * sq(unit(h = mix(h)));
+        if (sawed(x, z, radius)) return;
         double swell = smooth(CASSINI - SWELL, CASSINI - 60, r) * (r < CASSINI ? 1 : 0); // the ice piles up at the B ring's rim
         double y = (unit(h = mix(h)) + unit(h = mix(h)) - 1) * (size[3] + 16 * swell);
         all.add(Rock.of(x, PLANE + wave(x, z) + y, z, radius, 0.8 + 0.4 * unit(h = mix(h)), dirt(r), h));
@@ -237,7 +295,8 @@ public final class RingTerrain {
                 if (unit(h) > (row == 0 ? 0.75 : 0.6)) continue;
                 double b = (i + unit(h = mix(h))) / turn, r = CASSINI - 40 - (row + 0.8 * unit(h = mix(h))) * (PEAKS - 60) / 3.0;
                 double x = r * Math.cos(b), z = r * Math.sin(b);
-                if (Math.hypot(x - mx, z - mz) < half + 50) peak(all, x, z, row == 0 ? 60 + 60 * unit(h = mix(h)) : 25 + 50 * unit(h = mix(h)), h);
+                double height = row == 0 ? 60 + 60 * unit(h = mix(h)) : 25 + 50 * unit(h = mix(h));
+                if (Math.hypot(x - mx, z - mz) < half + 50 && !sawed(x, z, 1.7 * (7 + 0.09 * height))) peak(all, x, z, height, h);
             }
         }
     }
