@@ -64,8 +64,8 @@ Gewählt: **Ozean überall** unter dem Eis (1A), **kein neuer Rohstoff** (2A), *
 ## Teile
 
 - **13zg** Gelände, Ozean, Dimension (**erledigt 22.12.2026**). **13zh** Bohrstation und Unterwasserbasis ([Entwurf](europa-bohrstation.md),
-  **erledigt 22.12.2026**). **13zi** Kreaturen mit Boss ([Entwurf](europa-kreaturen.md), freigegeben 22.12.2026: 13zi1
-  fünf Arten, 13zi2 Boss).
+  **erledigt 22.12.2026**). **13zi** Kreaturen mit Boss ([Entwurf](europa-kreaturen.md)): 13zi1
+  fünf Arten, 13zi2 Boss (**erledigt 23.12.2026**).
 
 Quellen: [Europa Facts (NASA)](https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts),
 [Europas Chaosgebiete (NASA SVS)](https://svs.gsfc.nasa.gov/11176),

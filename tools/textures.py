@@ -2937,6 +2937,553 @@ MOB_ANIMS["crater_leaper"] = {
 MOB_BOUNDS["crater_leaper"] = (3, 1.2)
 
 
+# Life of Europa's ocean (Teil 13zi, docs/planeten/europa-kreaturen.md, "Gestalt"): five body plans no other creature of the
+# mod has, and the boss. It is pitch dark down there, so each is seen first by its own light.
+EUROPA_MOBS = ("lantern_jelly", "vent_crab", "echo_hunter", "rift_eel", "plume_colony", "vent_kraken")
+TRANSLUCENT_MOBS += ("lantern_jelly",)
+_LJ, _LJB = ("7fd8c8", "d8fff4", "3a8c84"), ("5af0d0", "e8fffa", "1fa890")
+_VR, _VC, _VS = ("3a3c42", "5c5e66", "202226"), ("9a4a32", "cf7a4e", "57241a"), ("c8b48a", "ecdcb8", "8a7650")
+_EH, _EHP, _EHS = ("b9c4d2", "eef4fa", "6a7688"), ("39455a", "5e6e88", "1a2130"), ("e6e0cf", "ffffff", "a09880")
+_RE, _REF, _REJ = ("1c2440", "3c4a78", "0c1020"), ("4a3a78", "7a64b4", "241a40"), ("d9d2bd", "faf6e8", "8e866e")
+_PT, _PR, _PM = ("d8d0bc", "f6f0e0", "948972"), ("c8283a", "ff6a6a", "7a1020"), ("5f584c", "7d7668", "3c372f")
+_KH, _KU, _KA = ("5a3a52", "93687f", "2a1828"), ("d6a49c", "f4cdc2", "94685f"), ("50525a", "7c7f8a", "2a2b30")
+LANTERN, LANTERN_HI, ECHO, RIFT_GLOW, KRAKEN_EYE = "5af0d0", "eafffa", "6ae0ff", "a88cff", "ffb21e"
+
+
+def _axis_rot(a, deg):
+    """3x3 rotation about the unit axis a."""
+    x, y, z = a
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+            [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+            [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]]
+
+
+def _coil(theta, alpha, seg):
+    """Bends a straight chain (bones s0, s1 ... running to +z, seg pixels each) into a coil round the y axis: theta degrees of turn
+    and alpha degrees of climb per piece. Returns s0's rotation and position and the rotation of every further piece."""
+    def keys(m):  # keyframe angles of a rotation matrix (GeckoLib: Z·Y·X, x and y negated)
+        return [-math.degrees(math.atan2(m[2][1], m[2][2])), math.degrees(math.asin(max(-1, min(1, m[2][0])))), math.degrees(math.atan2(m[1][0], m[0][0]))]
+    ca, sa = math.cos(math.radians(alpha)), math.sin(math.radians(alpha))
+    middle = seg * ca / (1 - complex(math.cos(math.radians(theta)), math.sin(math.radians(theta))))  # z + i·x of the coil's axis
+    return keys(_axis_rot((1, 0, 0), -alpha)), [middle.imag, 0, -middle.real], keys(_axis_rot((0, ca, sa), theta))
+
+
+# Lantern jelly: no bell but a siphonophore, a string of twelve lanterns that winds through the water as a corkscrew. In
+# front a small float; each piece of the string carries a lantern on a stalk with threads. Fed it lays itself round the diver as a ring.
+_LN, _LL = 12, 9
+MOBS["lantern_jelly"] = {
+    "spin": ([0, 0, 0], None, []),
+    **{f"s{i}": ([0, 0, i * _LL], "spin" if i == 0 else f"s{i - 1}",
+                 [([-0.4, -0.4, i * _LL - 0.4], [0.8, 0.8, _LL + 0.8], _LJ, "cord"), ([-0.9, -0.9, i * _LL - 0.9], [1.8, 1.8, 1.8], _LJ, None)]) for i in range(_LN)},
+    "float": ([0, 0, 0], "s0", [([-1.75, -1.25, -4.5], [3.5, 3.5, 4.5], _LJ, "float"), ([-1.25, -0.75, -6], [2.5, 2.5, 1.5], _LJ, "float"), ([-0.5, 2, -4], [1, 1.5, 3], _LJ, "float")]),
+    **{f"l{i}": ([0, 0, (i + 0.5) * _LL], f"s{i}", [
+        ([-0.3, -2, (i + 0.5) * _LL - 0.3], [0.6, 2, 0.6], _LJ, "cord"),
+        ([-1.5 - w, -3, (i + 0.5) * _LL - 1.5 - w], [3 + 2 * w, 1, 3 + 2 * w], _LJ, "lantern_cap"),
+        ([-1.25 - w, -6 - w, (i + 0.5) * _LL - 1.25 - w], [2.5 + 2 * w, 3 + w, 2.5 + 2 * w], _LJB, "lantern"),
+        *[([dx - 0.25, -6 - w - n, (i + 0.5) * _LL + dz - 0.25], [0.5, n, 0.5], _LJ, "cord") for dx, dz, n in ((-1, 0.6, 5 + i % 3), (1, 0.8, 4 + (i + 1) % 3), (0, -1, 6 - i % 2))]])
+       for i, w in enumerate((0.25, 0.5, 0.75, 1, 1.25, 1.25, 1.25, 1, 1, 0.75, 0.5, 0.25))},
+}
+# Vent crab: a walking chimney, no crab legs. The body sits upright in a broken-off vent chimney whose mouth glows; it goes as if on
+# crutches on two huge unequal claws: the broad shield claw (its left) that can close the chimney, and the nozzle claw that spits hot water.
+MOBS["vent_crab"] = {
+    "body": ([0, 6, 0], None, [
+        *_layer(5, 5, 6, 4, 4, 6, _VR, "vent_rock"), *_layer(10, 8, 7.5, 5, 5, 7.5, _VR, "vent_rock"), *_layer(18, 6, 6.5, 4.5, 4.5, 6.5, _VR, "vent_rock"),
+        ([-3.5, 23.6, -3.5], [7, 0.5, 7], _VR, "vent_mouth"),
+        ([-4.5, 24, -6.5], [9, 3, 2.5], _VR, "vent_rock"), ([-4.5, 24, 4], [9, 1.5, 2.5], _VR, "vent_rock"),        # the broken rim
+        ([4, 24, -4.5], [2.5, 4.5, 6], _VR, "vent_rock"), ([-6.5, 24, -4.5], [2.5, 2, 9], _VR, "vent_rock"),
+        ([5, 12, 3], [4, 5, 4], _VR, "vent_rock", [0, 20, 15]), ([5.5, 17, 4], [2.5, 3, 2.5], _VR, "vent_mouth_small", [0, 20, 15]),  # a side vent
+        ([-3.5, 8, -8.2], [7, 6, 1.5], ("1a1414", "2c2020", "0c0808"), None),                                       # the hole it looks out of
+        *[([sx * 3 - 1, 4 - n, z], [1.5, n + 1.5, 1.5], _VC, "crab_shell", [0, 0, sx * 14]) for sx in (1, -1) for z, n in ((-3, 2), (1.5, 3))]]),
+    "face": ([0, 10.5, -7], "body", [([-2.75, 8.5, -9.5], [5.5, 3.5, 3], _VC, "crab_shell"), ([-1.5, 7.2, -9.8], [1.2, 2, 1], _VS, None, [0, 0, 12]), ([0.3, 7.2, -9.8], [1.2, 2, 1], _VS, None, [0, 0, -12])]),
+    **{f"stalk_{n}": ([sx * 1.7, 11.5, -8.5], "face", [([sx * 1.7 - 0.5, 11.5, -9], [1, h, 1], _VC, None), ([sx * 1.7 - 1.1, 11.5 + h, -9.6], [2.2, 2.2, 2.2], _VS, "crab_eye")], [18, 0, sx * 22])
+       for n, sx, h in (("l", 1, 3.5), ("r", -1, 2.5))},
+    # shield claw: thick upper arm out to the elbow, forearm down, the plate set upright beside the body
+    "arm_l": ([6, 15, -1], "body", [_strut((5.5, 15), (13, 19), 4, -1, _VC, "crab_shell"), ([11, 16.5, -3.5], [5, 5, 5], _VC, "crab_shell")]),
+    "fore_l": ([13.5, 18, -1], "arm_l", [_strut((13.5, 18), (14.5, 9), 3.5, -1, _VC, "crab_shell")]),
+    "claw_l": ([14.5, 9, -1], "fore_l", [([8, 1, -5.5], [13, 10, 3], _VC, "shield"), ([9.5, 0, -5.2], [10, 13, 2.5], _VC, "shield"), ([12.5, 4, -6.5], [4, 4, 1.5], _VS, "crab_shell"),
+                                        ([10, 0, -2.5], [9, 3, 4], _VC, "crab_shell")]),
+    "thumb_l": ([19, 2, -1], "claw_l", [([18, 0, -4], [3, 9, 3.5], _VS, "claw_teeth", [0, 0, 8])]),
+    # nozzle claw: slimmer, a long barrel with a glowing mouth between two pincer tips
+    "arm_r": ([-6, 16, -1], "body", [_strut((-5.5, 16), (-11.5, 20.5), 3, -1, _VC, "crab_shell"), ([-13.5, 18.5, -3], [4, 4, 4], _VC, "crab_shell")]),
+    "fore_r": ([-11.5, 20, -1], "arm_r", [_strut((-11.5, 20), (-12.5, 13), 3, -1, _VC, "crab_shell")]),
+    "claw_r": ([-12.5, 13, -1], "fore_r", [([-15.5, 5, -4], [6, 9, 6], _VC, "crab_shell"), ([-15, 3, -3.5], [5, 2, 5], _VR, "nozzle"), ([-16, 9, -4.5], [7, 2, 7], _VS, None)]),
+    "tip_r1": ([-14.5, 5, -1], "claw_r", [([-16, -0.2, -2.2], [2, 5.5, 2.4], _VS, "claw_teeth", [0, 0, -6])]),
+    "tip_r2": ([-10.5, 5, -1], "claw_r", [([-11, -0.2, -2.2], [2, 5.5, 2.4], _VS, "claw_teeth", [0, 0, 6])]),
+}
+# Echo hunter: umbrella and spear. Eyeless, it hangs upright in the water, nose up. Eight rib plates lie along its body, dark outside,
+# lit inside; to click it opens them into a bowl, to strike it folds them tight and tips over into a spear.
+MOBS["echo_hunter"] = {
+    "body": ([0, 20, 0], None, []),
+    "core": ([0, 20, 0], "body", [*_layer(25, 9, 2.5, 1.5, 1.5, 2.5, _EH, "echo_skin"), *_layer(14, 11, 3, 2, 2, 3, _EH, "echo_skin"), *_layer(7, 7, 2.25, 1.25, 1.25, 2.25, _EH, "echo_skin"),
+                                 ([-1.25, 34, -1.25], [2.5, 4, 2.5], _EHP, "echo_plate"), ([-0.75, 38, -0.75], [1.5, 5, 1.5], _EHS, None), ([-0.4, 43, -0.4], [0.8, 4, 0.8], _EHS, "echo_tip")]),
+    "tail": ([0, 7, 0], "core", [([-1, 1, -1], [2, 6, 2], _EH, "echo_skin")]),
+    **{f"fluke{i}": ([0, 2, 0], "tail", [([-0.4, -5, 0.5], [0.8, 8, 3.5], _EHP, "echo_plate"), ([-0.4, -7, 2.5], [0.8, 6, 2.5], _EHP, "echo_plate")], [0, 120 * i, 0]) for i in range(3)},
+    **{f"rib{i}": ([0, 33, 0], "core", [], [0, 45 * i, 0]) for i in range(8)},
+    **{f"plate{i}": ([0, 33, -2], f"rib{i}", [([-1.75, 21, -3.4], [3.5, 12.5, 0.8], _EHP, "echo_plate"), ([-0.4, 21, -4], [0.8, 12, 0.7], _EHS, None)]) for i in range(8)},
+    **{f"fan{i}": ([0, 21.5, -3], f"plate{i}", [([-3, 11, -3.3], [6, 10.5, 0.6], _EHP, "echo_web"), ([-0.3, 9.5, -3.7], [0.6, 12, 0.6], _EHS, None)]) for i in range(8)},
+}
+# Rift eel: a jack-in-the-box. A flat broad ribbon folded like an accordion under the ice, on top a mouth like a bear trap that points
+# straight up; when the ice breaks it unfolds with a jerk. Built upright, tail at the bottom.
+_RN, _RL = 6, 10
+MOBS["rift_eel"] = {
+    "body": ([0, 8, 0], None, []),
+    "chain": ([0, 0, 0], "body", []),
+    "tail": ([0, 1, 0], "chain", [([-2.5, -7, -0.5], [5, 8, 1], _REF, "rift_fin"), ([-1.5, -10, -0.5], [3, 3, 1], _REF, "rift_fin")]),
+    **{f"b{i}": ([0, 1 + i * _RL, 0], "chain" if i == 0 else f"b{i - 1}", [
+        ([-w, 1 + i * _RL, -1.1], [2 * w, _RL, 2.2], _RE, "rift_ribbon"),
+        *[([w if sx > 0 else -w - f_, 1.5 + i * _RL, -0.35], [f_, _RL - 1, 0.7], _REF, "rift_fin") for sx in (1, -1)]])
+       for i, (w, f_) in enumerate(((3, 2), (4, 2.5), (5, 3), (5.5, 3), (5.5, 2.5), (4.5, 2)))},
+    "head": ([0, 1 + _RN * _RL, 0], f"b{_RN - 1}", [([-4.5, 61, -2.5], [9, 5, 5], _RE, "rift_head"), ([-2.5, 64.5, -2], [5, 2, 4], ("5a1420", "8a2a34", "2a060c"), "gullet"),
+                                                   *[([sx * 4.75 - 1, 62, -1.25], [2, 2.5, 2.5], _RE, "rift_eye") for sx in (1, -1)]]),
+    # the trap: two half rings hinged at the back of the head, teeth standing on them
+    **{f"jaw_{n}": ([0, 65, sz * 1.5], "head", [
+        ([-6, 65, sz * 2 - 0.75], [1.75, 8, 1.5], _REJ, "bone"), ([4.25, 65, sz * 2 - 0.75], [1.75, 8, 1.5], _REJ, "bone"), ([-6, 72, sz * 2 - 0.75], [12, 1.75, 1.5], _REJ, "bone"),
+        *[([x - 0.5, 72, sz * 2 - 0.5 - sz * 1.6], [1, 1, 2.6], ("ffffff", "ffffff", "cfc8b0"), None) for x in (-4.5, -1.5, 1.5, 4.5)],
+        *[([sx * 5.1 - 0.4, y, sz * 2 - 0.5 - sz * 1.4], [0.8, 0.8, 2.2], ("ffffff", "ffffff", "cfc8b0"), None) for sx in (1, -1) for y in (67, 69.5)],
+        ([-4.25, 65, sz * 2 - 0.2], [8.5, 7, 0.4], ("4a1626", "74283a", "240810"), "gullet")]) for n, sz in (("f", -1), ("b", 1))},
+}
+# Plume colony: one creature, many pipes. Eight chitin tubes of different heights like organ pipes in a mound of silt, each with a red
+# feather plume, round a wider one with a crown of six long petals that claps shut.
+_PTUBES = ((-7, -4, 15), (-3, -8, 9), (4, -7, 12), (8, -2, 18), (7, 5, 10), (1, 8, 20), (-5, 6, 24), (-9, 2, 11))
+MOBS["plume_colony"] = {
+    "mound": ([0, 0, 0], None, [([-10, 0, -8], [20, 1.5, 16], _PM, "silt"), ([-8, 0, -11], [16, 1.5, 22], _PM, "silt"), ([-7, 1.5, -6], [14, 1.5, 12], _PM, "silt"), ([-5, 1.5, -8], [10, 1, 16], _PM, "silt")]),
+    **{f"t{i}": ([x, 0, z], "mound", [([x - 1.5, 0, z - 1.5], [3, h, 3], _PT, "tube"), ([x - 1.9, h - 1.5, z - 1.9], [3.8, 1.5, 3.8], _PT, "tube_rim")],
+                 [-z * 0.9, 0, x * 0.9]) for i, (x, z, h) in enumerate(_PTUBES)},
+    **{f"p{i}": ([x, h - 1, z], f"t{i}", [([x - 0.75, h - 1, z - 0.75], [1.5, 4, 1.5], _PR, None),
+                                         *[([x - 3, h + 1, z - 0.25], [6, 6, 0.5], _PR, "plume", [0, a, 0]) for a in (0, 60, 120)]]) for i, (x, z, h) in enumerate(_PTUBES)},
+    "crown": ([0, 3, 0], "mound", [([-3, 2, -3], [6, 7, 6], _PT, "tube"), ([-3.6, 8, -3.6], [7.2, 1.5, 7.2], _PT, "tube_rim"), ([-2.2, 9.2, -2.2], [4.4, 0.6, 4.4], _PR, "gullet")]),
+    **{f"o{i}": ([0, 9.5, 0], "crown", [], [0, 60 * i, 0]) for i in range(6)},
+    **{f"petal{i}": ([0, 9.5, -2.6], f"o{i}", [([-1.75, 9.5, -3.2], [3.5, 8, 1.2], _PR, "petal")]) for i in range(6)},
+    **{f"hook{i}": ([0, 17, -2.6], f"petal{i}", [([-1.25, 17, -3.1], [2.5, 5, 1], _PR, "petal"), ([-0.5, 21.5, -2.9], [1, 2.5, 0.7], ("fff4e4", "ffffff", "d8c0a8"), "petal_tip")]) for i in range(6)},
+}
+# Boss of the vent field under Conamara: the vent kraken, a living field of vents (drawn 4 times its model size). Its mantle is a crag with five
+# smoking chimneys; a single huge slit eye opens behind an armoured lid only when it can be hurt. Eight arms of seven pieces, posed by the
+# renderer (client/KrakenRenderer), end in claw, club, shovel and lure in turn.
+KRAKEN_ENDS = ("claw", "club", "shovel", "lure")
+_KW = (7.5, 6.6, 5.8, 5, 4.2, 3.4, 2.6)
+_KROOT, _KSEG = 8, 9
+
+
+def _kraken_end(kind, z):
+    """What an arm ends in, from z outwards (to -z), the arm's middle at y 4."""
+    if kind == "claw":
+        return [([-1.5, 2.5, z - 3], [3, 3, 3], _KH, "kraken_hide"), *[([sx * 1.5 - 0.75, 3, z - 8.5], [1.5, 2, 6.5], _VS, "claw_teeth", [0, -sx * 16, 0]) for sx in (1, -1)],
+                ([-0.75, 4.6, z - 8], [1.5, 1.5, 6], _VS, "claw_teeth", [14, 0, 0])]
+    if kind == "club":
+        return [([-3, 1, z - 6], [6, 6, 6], _VR, "vent_rock"), ([-2, 0, z - 7], [4, 8, 8], _VR, "vent_rock"),
+                *[([x - 0.6, y - 0.6, zz - 0.6], [1.2, 1.2, 1.2], _VS, None, [45, 0, 45]) for x, y, zz in ((3, 4, z - 3), (-3, 4, z - 3), (0, 8, z - 3), (0, 4, z - 7), (0, 0, z - 3))]]
+    if kind == "shovel":
+        return [([-2, 3, z - 3], [4, 2, 3], _KH, "kraken_hide"), ([-4.5, 3.4, z - 9], [9, 1.2, 6.5], _KA, "kraken_plate"), ([-3.5, 3.4, z - 11], [7, 1.2, 2], _KA, "kraken_plate"),
+                *[([sx * 4.5 - 0.5, 3.4, z - 9], [1, 2.4, 6], _KA, "kraken_plate") for sx in (1, -1)]]
+    return [([-0.6, 3.4, z - 4], [1.2, 1.2, 4], _KH, None), ([-0.5, 3.4, z - 4.6], [1, 7, 1], _KH, None), ([-0.5, 9.6, z - 9], [1, 1, 5], _KH, None), ([-0.3, 8.6, z - 8.6], [0.6, 1.2, 0.6], _KH, None),
+            ([-2, 7.8, z - 10.3], [4, 1, 4], _KH, "lantern_cap"), ([-1.75, 3.8, z - 10], [3.5, 4, 3.5], _LJB, "lantern"),
+            *[([dx - 0.2, 0.8, z - 8.4 + dz], [0.4, 3, 0.4], _KH, "cord") for dx, dz in ((-1, 0), (1, 0.4), (0, -1))]]
+
+
+def _pipe(x, y, z, h, r, cols, detail):
+    """An eight-sided pipe standing at x, z: two crossed boxes."""
+    return [([x - a, y, z - b], [2 * a, h, 2 * b], cols, detail) for a, b in ((r, r * 0.65), (r * 0.65, r))]
+
+
+# x, y, z of the foot, height, radius: the chimneys on its mantle (smoke: mob/VentKraken.CHIMNEYS)
+_KCHIM = ((0, 41, 2, 12, 3.5), (10, 33, 0, 9, 2.75), (-10.5, 31, 2, 12, 2.75), (6, 36, 9, 9, 2.5), (-4, 35, 11, 11, 2.5))
+MOBS["vent_kraken"] = {
+    # low ring the arms come from with the webs between them, a narrower head with the eye, and over it the pear-shaped mantle leaning back
+    "body": ([0, 2, 0], None, [
+        *_layer(0, 6, 10.5, 7, 7, 10.5, _KH, "kraken_hide"), *_layer(6, 13, 9.5, 6.5, 6.5, 9.5, _KH, "kraken_hide"),
+        ([-7, 5.5, -11.4], [14, 13.5, 2.5], ("2a1420", "44202e", "140810"), None),                          # the socket
+        ([-8, 18, -12.4], [16, 2.5, 5], _KA, "kraken_plate"), ([-7.5, 3.4, -12.2], [15, 2.5, 4], _KA, "kraken_plate")]),
+    **{f"web{i}": ([0, 3, 0], "body", [([-4, 2.2, -15.5], [8, 1.2, 6], _KU, "kraken_web"), ([-2.5, 2.4, -18.5], [5, 0.9, 3], _KU, "kraken_web")], [0, 45 * i, 0]) for i in range(8)},
+    "mantle": ([0, 18, 2], "body", [
+        *_layer(17, 4, 11, 7.5, 7.5, 11, _KH, "kraken_hide"), *_layer(21, 5, 14, 9.5, 9.5, 14, _KH, "kraken_hide"), *_layer(26, 9, 15.5, 10.5, 10.5, 15.5, _KH, "kraken_hide"),
+        *_layer(35, 5, 13, 8.5, 8.5, 13, _KH, "kraken_hide"), *_layer(40, 3, 8.5, 5.5, 5.5, 8.5, _KH, "kraken_hide"),
+        *[([x - 2.5, y, z - 2.5], [5, h, 5], _VR, "vent_rock", [0, r, 0]) for x, y, z, h, r in ((13.5, 22, 5, 8, 20), (-13.5, 23, -2, 7, -15), (8, 20, 12, 9, 40), (-7, 19, 13, 9, 30), (3, 27, -14.5, 5, 45), (-6, 33, -11, 6, 20))]],
+        [-13, 0, 0]),
+    "eye": ([0, 12, -9], "body", [([-5.5, 6.5, -13], [11, 11, 4], (KRAKEN_EYE, "ffe9a0", "b0541a"), "kraken_eye"), ([-4, 8, -13.8], [8, 8, 1], (KRAKEN_EYE, "ffe9a0", "b0541a"), "kraken_eye")]),
+    "lid_up": ([0, 18.5, -9.5], "body", [([-6.75, 11.8, -14.8], [13.5, 7, 1.6], _KA, "kraken_plate"), ([-5, 14, -15.6], [10, 4.5, 1], _KA, "kraken_plate")]),
+    "lid_low": ([0, 5.5, -9.5], "body", [([-6.75, 5, -14.8], [13.5, 7, 1.6], _KA, "kraken_plate"), ([-5, 5.2, -15.4], [10, 4, 1], _KA, "kraken_plate")]),
+    **{f"vent{i}": ([x, y, z], "mantle", [*_pipe(x, y - 4, z, h * 0.55 + 4, r, _VR, "vent_rock"), *_pipe(x, y + h * 0.55, z, h * 0.45, r * 0.75, _VR, "vent_rock"),
+                                          ([x - r * 0.55, y + h - 0.1, z - r * 0.55], [r * 1.1, 0.4, r * 1.1], _VR, "vent_mouth")], [-z * 0.8, 0, x * 1.6])
+       for i, (x, y, z, h, r) in enumerate(_KCHIM)},
+    # each arm: a{i} its fixed direction, aim{i} turns it to its target, a{i}_0..6 the pieces (client/KrakenRenderer, mob/KrakenArm)
+    **{f"a{i}": ([0, 4, 0], "body", [], [0, 45 * i + 22.5, 0]) for i in range(8)},
+    **{f"aim{i}": ([0, 4, -_KROOT], f"a{i}", []) for i in range(8)},
+    **{f"a{i}_{j}": ([0, 4, -_KROOT - _KSEG * j], f"aim{i}" if j == 0 else f"a{i}_{j - 1}", [
+        ([-w / 2, 4 - w / 2, -_KROOT - _KSEG * (j + 1) - 0.4], [w, w, _KSEG + 0.8], _KH, "kraken_hide"),
+        ([-w * 0.32, 4 - w / 2 - 0.5, -_KROOT - _KSEG * (j + 1)], [w * 0.64, 0.6, _KSEG], _KU, "suckers"),
+        *([([-w * 0.25, 4 + w / 2 - 0.3, -_KROOT - _KSEG * j - 6], [w * 0.5, 1.6, 3], _VR, "vent_rock")] if j < 5 else [])]) for i in range(8) for j, w in enumerate(_KW)},
+    **{f"end{i}": ([0, 4, -_KROOT - _KSEG * 7], f"a{i}_6", _kraken_end(KRAKEN_ENDS[i % 4], -_KROOT - _KSEG * 7)) for i in range(8)},
+}
+
+
+def _string(length, theta, alpha, wave, turns, tilt=0):
+    """The jelly's string as a coil that breathes, turns round itself (turns per loop) and passes a wave of light down its lanterns."""
+    coil = lambda t: _coil(theta + 5 * _s(t, length), alpha + 2 * _s(t, length, 0.3), _LL)
+    return {"spin": {"rotation": lambda t: [tilt, 360 * turns * t / length, 0]},
+            "s0": {"rotation": lambda t: coil(t)[0], "position": lambda t: [a + b for a, b in zip(coil(t)[1], [0, 46 if alpha else 0, 0])]},
+            **{f"s{i}": {"rotation": lambda t: coil(t)[2]} for i in range(1, _LN)},
+            "float": {"scale": lambda t: [1 + 0.12 * _b(t, length / 4)] * 3},
+            **{f"l{i}": {"rotation": lambda t, i=i: [-alpha + 9 * _s(t, length / 2, -0.09 * i), 0, 8 * _s(t, length / 3, -0.13 * i)],
+                         "scale": lambda t, i=i: [0.82 + 0.5 * _b(t, wave, -i / _LN) ** 3] * 3} for i in range(_LN)}}
+
+
+MOB_ANIMS["lantern_jelly"] = {
+    # a corkscrew hanging in the water: turns slowly round itself, coils and uncoils, the light runs from the float down to the end
+    "misc.idle": _anim(12.0, _string(12.0, 54, -30, 3, 1), n=48),
+    "move.walk": _anim(6.0, _string(6.0, 46, -36, 2, 1, 18), n=36),
+    # fed: closed into a ring round the diver
+    "ring": _anim(8.0, _string(8.0, 30, 0, 2, 1), n=36),
+}
+_swing = lambda t, L_, ph=0: _s(t, L_, ph)
+MOB_ANIMS["vent_crab"] = {
+    # resting: the chimney breathes, the eyestalks look about one after the other, the pincers open and close, the mouthparts chew
+    "misc.idle": _anim(5.0, {
+        "body": {"position": lambda t: [0, 0.4 * _s(t, 2.5), 0], "rotation": lambda t: [0, 0, 1.2 * _s(t, 5)]},
+        "stalk_l": {"rotation": lambda t: [12 * _bump(t, 1.2, 0.5), 0, 14 * _s(t, 5) + 20 * _bump(t, 3.6, 0.3)]},
+        "stalk_r": {"rotation": lambda t: [-10 * _bump(t, 2.6, 0.5), 0, -12 * _s(t, 5, 0.2) - 18 * _bump(t, 1.5, 0.3)]},
+        "face": {"position": lambda t: [0, 0, -0.6 * _bump(t, 3.2, 0.5)]},
+        "thumb_l": {"rotation": lambda t: [0, 0, 14 * _bump(t, 2, 0.4)]},
+        "tip_r1": {"rotation": lambda t: [0, 0, 16 * _bump(t, 4, 0.25)]}, "tip_r2": {"rotation": lambda t: [0, 0, -16 * _bump(t, 4, 0.25)]},
+        "arm_l": {"rotation": lambda t: [0, 0, -1.2 * _s(t, 5)]}, "arm_r": {"rotation": lambda t: [0, 0, -1.2 * _s(t, 5)]},
+    }, n=40),
+    # on crutches: both claws reach forward (the big one a little later), plant, and the chimney swings through between them
+    "move.walk": _anim(1.6, {
+        "body": {"position": lambda t: [0, 1.6 * _b(t, 1.6, 0.05), -1.5 * _s(t, 1.6)], "rotation": lambda t: [-11 * _s(t, 1.6, 0.1), 0, 3 * _s(t, 1.6, 0.2)]},
+        "arm_l": {"rotation": lambda t: [-26 * _s(t, 1.6, 0.42), 0, 10 * max(0, _s(t, 1.6, 0.2))]}, "fore_l": {"rotation": lambda t: [-14 * max(0, _s(t, 1.6, 0.2)), 0, 0]},
+        "arm_r": {"rotation": lambda t: [-32 * _s(t, 1.6, 0.5), 0, -12 * max(0, _s(t, 1.6, 0.28))]}, "fore_r": {"rotation": lambda t: [-16 * max(0, _s(t, 1.6, 0.28)), 0, 0]},
+        "stalk_l": {"rotation": lambda t: [14 * _s(t, 1.6, 0.6), 0, 6]}, "stalk_r": {"rotation": lambda t: [14 * _s(t, 1.6, 0.65), 0, -6]},
+    }, n=16),
+    # the nozzle claw comes up and points forward, the shield props the body; it trembles with the pressure
+    "jet": _anim(1.0, {
+        "body": {"rotation": lambda t: [-6, 14, 0], "position": lambda t: [0.15 * _s(t, 0.1), -1, 0]},
+        "arm_r": {"rotation": lambda t: [-30 + 1.5 * _s(t, 0.125), -14, 0]}, "fore_r": {"rotation": lambda t: [-58, 0, 0]},
+        "tip_r1": {"rotation": lambda t: [0, 0, 28]}, "tip_r2": {"rotation": lambda t: [0, 0, -28]},
+        "arm_l": {"rotation": lambda t: [16, -14, 6]}, "stalk_l": {"rotation": lambda t: [22, 0, -10]}, "stalk_r": {"rotation": lambda t: [22, 0, 10]},
+    }, n=16),
+    # shut: sinks to the ground and lays the shield over the chimney's mouth, eyes pulled in
+    "guard": _anim(2.0, {
+        "body": {"position": lambda t: [0, -4.4 + 0.15 * _s(t, 1), 0]},
+        "arm_l": {"rotation": lambda t: [0, 0, -28]}, "fore_l": {"rotation": lambda t: [0, 0, -176]}, "claw_l": {"rotation": lambda t: [-90, 0, -156], "position": lambda t: [7, -0.4, 3.5]},
+        "arm_r": {"rotation": lambda t: [-12, 0, -34]}, "fore_r": {"rotation": lambda t: [-30, 0, 24]},
+        "stalk_l": {"rotation": lambda t: [70, 0, -10]}, "stalk_r": {"rotation": lambda t: [70, 0, 10]}, "face": {"position": lambda t: [0, 0, 2]},
+    }, n=8),
+}
+
+
+def _bowl(open_, curl, tremble=0):
+    """The echo hunter's plates: opened by open_ degrees at the nose, their outer halves curled in by curl."""
+    return {**{f"plate{i}": {"rotation": lambda t, i=i: [-open_ + tremble * _s(t, 0.25, i / 8), 0, 0]} for i in range(8)},
+            **{f"fan{i}": {"rotation": lambda t: [curl, 0, 0]} for i in range(8)}}
+
+
+MOB_ANIMS["echo_hunter"] = {
+    # hanging nose up: sways like a buoy, the closed plates breathe one after the other, the flukes hardly stir
+    "misc.idle": _anim(4.0, {
+        "body": {"rotation": lambda t: [3 * _s(t, 4), 0, 3 * _s(t, 4, 0.25)], "position": lambda t: [0, 0.8 * _s(t, 4), 0]},
+        "tail": {"rotation": lambda t: [6 * _s(t, 4, -0.2), 0, 6 * _s(t, 4, 0.05)]},
+        **{f"plate{i}": {"rotation": lambda t, i=i: [-4 - 5 * _b(t, 2, -i / 8), 0, 0]} for i in range(8)},
+        **{f"fan{i}": {"rotation": lambda t, i=i: [3 + 4 * _b(t, 2, -i / 8 - 0.1), 0, 0]} for i in range(8)}}, n=32),
+    # the click: the umbrella flies open into a bowl, lit inside, and trembles with the sound
+    "open": _anim(1.0, {"body": {"rotation": lambda t: [0, 0, 0]}, "tail": {"rotation": lambda t: [0, 0, 0]}, **_bowl(78, -42, 3)}, n=16),
+    # the spear: everything folded tight, tipped over, the flukes beat
+    "spear": _anim(0.5, {"body": {"rotation": lambda t: [90, 0, 0], "position": lambda t: [0, -12, 0]}, "tail": {"rotation": lambda t: [0, 0, 26 * _s(t, 0.5)]}, **_bowl(-1, -2)}, n=12),
+}
+MOB_ANIMS["echo_hunter"]["move.walk"] = MOB_ANIMS["echo_hunter"]["misc.idle"]
+_ribbon = lambda length, amp: {f"b{i}": {"rotation": lambda t, i=i: [amp * (1.2 - 0.12 * i) * _s(t, length, 0.14 * i), 0, 0]} for i in range(_RN)}
+_trap = lambda f: {"jaw_f": {"rotation": lambda t: [f(t), 0, 0]}, "jaw_b": {"rotation": lambda t: [-f(t), 0, 0]}}
+MOB_ANIMS["rift_eel"] = {
+    # lurking: folded in zigzag like an accordion, the trap wide open towards the ice; the folds breathe, now and then the jaws twitch
+    "misc.idle": _anim(4.0, {
+        "chain": {"position": lambda t: [0, 1, 0]},
+        **{f"b{i}": {"rotation": lambda t, i=i: [(76 if i == 0 else 152 if i % 2 == 0 else -152) - (5 if i % 2 == 0 else -5) * _b(t, 2, -0.08 * i), 0, 0]} for i in range(_RN)},
+        "head": {"rotation": lambda t: [76 - 3 * _b(t, 2), 0, 0]}, "tail": {"rotation": lambda t: [-70, 0, 14 * _s(t, 4)]},
+        **_trap(lambda t: 74 + 8 * _bump(t, 2.6, 0.2))}, n=40),
+    # swimming: stretched out flat, a wave runs down the ribbon, the trap half shut
+    "move.walk": _anim(1.2, {"body": {"rotation": lambda t: [90, 0, 0]}, "chain": {"position": lambda t: [0, -30, 0]},
+                             **_ribbon(1.2, 17), "head": {"rotation": lambda t: [-8 * _s(t, 1.2, 0.8), 0, 0]}, "tail": {"rotation": lambda t: [30 * _s(t, 1.2, -0.15), 0, 0]},
+                             **_trap(lambda t: 24 + 6 * _s(t, 1.2))}, n=16),
+    # the jack-in-the-box: shot up out of its folds, jaws agape
+    "spring": _anim(1.0, {"chain": {"position": lambda t: [0, 1, 0]}, **{f"b{i}": {"rotation": lambda t, i=i: [(7 if i % 2 == 0 else -7) + 4 * _s(t, 0.5, 0.15 * i), 0, 0]} for i in range(_RN)},
+                          "tail": {"rotation": lambda t: [0, 0, 10 * _s(t, 0.5)]}, **_trap(lambda t: 62)}, n=12),
+    # holding on: the trap shut on its prey, the ribbon thrashing below it
+    "grip": _anim(0.8, {"chain": {"position": lambda t: [0, -20, 0]}, **_ribbon(0.8, 22), "tail": {"rotation": lambda t: [35 * _s(t, 0.8, -0.15), 0, 0]}, **_trap(lambda t: -6 + 5 * _s(t, 0.4))}, n=16),
+}
+
+
+def _shrink(side):
+    """The colony ducks: tube after tube, those on the side the danger comes from first (0 front, 1 its left, 2 back, 3 right)."""
+    dx, dz = ((0, -1), (1, 0), (0, 1), (-1, 0))[side]
+    late = lambda x, z: 0.3 * (1 - (x * dx + z * dz) / 9)  # seconds
+    ease = lambda t, at: 0 if t < at else min(1, (t - at) / 0.18)
+    return (1.0, {**{f"p{i}": {"position": _curve(1.0, lambda t, x=x, z=z: [0, -8 * ease(t, late(x, z)), 0], 20),
+                               "scale": _curve(1.0, lambda t, x=x, z=z: [1 - 0.75 * ease(t, late(x, z)), 1 - 0.2 * ease(t, late(x, z)), 1 - 0.75 * ease(t, late(x, z))], 20)} for i, (x, z, h) in enumerate(_PTUBES)},
+                  **{f"t{i}": {"position": _curve(1.0, lambda t, x=x, z=z, h=h: [0, -0.55 * h * ease(t, late(x, z) + 0.06), 0], 20)} for i, (x, z, h) in enumerate(_PTUBES)},
+                  "crown": {"position": _curve(1.0, lambda t: [0, -4.5 * ease(t, 0.35), 0], 20)},
+                  **{f"petal{i}": {"rotation": _curve(1.0, lambda t: [70 - 76 * ease(t, 0.3), 0, 0], 20)} for i in range(6)},
+                  **{f"hook{i}": {"rotation": _curve(1.0, lambda t: [30 - 48 * ease(t, 0.3), 0, 0], 20)} for i in range(6)}})
+
+
+MOB_ANIMS["plume_colony"] = {
+    # filtering: the plumes nod one after the other as if in a slow current, the crown lies open and its petals curl
+    "misc.idle": _anim(6.0, {
+        **{f"p{i}": {"rotation": lambda t, i=i, x=x: [9 * _s(t, 3, 0.05 * x), 0, 7 * _s(t, 6, 0.3 + 0.05 * x)], "scale": lambda t, i=i: [1 + 0.1 * _b(t, 3, i / 8), 1, 1 + 0.1 * _b(t, 3, i / 8)]} for i, (x, z, h) in enumerate(_PTUBES)},
+        **{f"t{i}": {"rotation": lambda t, x=x: [1.5 * _s(t, 3, 0.05 * x), 0, 0]} for i, (x, z, h) in enumerate(_PTUBES)},
+        **{f"petal{i}": {"rotation": lambda t, i=i: [70 + 6 * _s(t, 3, i / 6), 0, 0]} for i in range(6)},
+        **{f"hook{i}": {"rotation": lambda t, i=i: [25 + 14 * _s(t, 3, i / 6 - 0.1), 0, 0]} for i in range(6)}}, n=36),
+    **{f"shrink_{side}": _shrink(side) for side in range(4)},
+    # snap: the crown shoots up and claps shut over its prey, then holds
+    "snap": (0.5, {"crown": {"position": _curve(0.5, lambda t: [0, 7 * min(1, t / 0.12), 0], 10)},
+                   **{f"petal{i}": {"rotation": _curve(0.5, lambda t: [70 - 72 * min(1, max(0, t - 0.08) / 0.12), 0, 0], 10)} for i in range(6)},
+                   **{f"hook{i}": {"rotation": _curve(0.5, lambda t: [25 - 50 * min(1, max(0, t - 0.1) / 0.12), 0, 0], 10)} for i in range(6)}}),
+}
+MOB_ANIMS["plume_colony"]["move.walk"] = MOB_ANIMS["plume_colony"]["misc.idle"]
+_mantle = lambda length, amp: {
+                               "mantle": {"rotation": lambda t: [3 * _s(t, length, 0.1), 0, 2.5 * _s(t, 2 * length)], "scale": lambda t: [1 + amp * _b(t, length), 1 + amp * _b(t, length, 0.5), 1 + amp * _b(t, length)]},
+                               **{f"web{i}": {"rotation": lambda t, i=i: [5 * _s(t, length, i / 8), 0, 0]} for i in range(8)},
+                               **{f"vent{i}": {"rotation": lambda t, i=i: [2 * _s(t, length, 0.15 * i), 0, 2 * _s(t, length, 0.15 * i + 0.25)]} for i in range(5)}}
+MOB_ANIMS["vent_kraken"] = {
+    # the mantle breathes, the chimneys sway; the lid shut. "gaze": lid drawn back, the eye searching. The arms are the renderer's.
+    "misc.idle": _anim(12.0, _mantle(6.0, 0.04), n=48),
+    "gaze": _anim(4.0, {**_mantle(2.0, 0.05), "lid_up": {"rotation": lambda t: [-30, 0, 0], "position": lambda t: [0, 6, 2]}, "lid_low": {"rotation": lambda t: [28, 0, 0], "position": lambda t: [0, -5, 2]},
+                        "eye": {"rotation": lambda t: [3 * _s(t, 2), 6 * _s(t, 4), 0], "scale": lambda t: [1 - 0.12 * _bump(t, 3, 0.3), 1, 1]}}, n=32),
+}
+MOB_ANIMS["vent_kraken"]["move.walk"] = MOB_ANIMS["vent_kraken"]["misc.idle"]
+MOB_BOUNDS.update({"lantern_jelly": (4, 1.6), "vent_crab": (3, 0.9), "echo_hunter": (4, 1.4), "rift_eel": (6, 2), "plume_colony": (3, 0.9), "vent_kraken": (12, 1.5)})
+
+
+def _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Paints one cube of Europa's creatures (over the painted ground of mobs()); False if the detail is not one of theirs."""
+    every = [*sides, f["top"], f["bottom"]]
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    off = lambda x, y: (t.im.putpixel((x, y), (0, 0, 0, 0)))
+    if detail == "lantern":  # a glass drop full of light, brightest in the middle, thin ribs
+        for r in every:
+            cx, cy, m = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, max(r[2] - r[0], r[3] - r[1]) / 2 or 1
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy) / m
+                glow(x, y, "ffffff" if d < 0.35 else LANTERN_HI if d < 0.65 else LANTERN if (x - r[0]) % 3 else _mix(LANTERN, lo, 0.5))
+    elif detail == "lantern_cap":  # the hood over a lantern, its rim lit from below
+        for r in sides:
+            for x in range(r[0], r[2] + 1):
+                glow(x, r[3], LANTERN if (x - r[0]) % 2 else LANTERN_HI)
+    elif detail == "cord":  # a thread with a spark every few pixels
+        for r in every:
+            for x, y in cells(r):
+                if (x * 3 + y * 5) % 8 == 0:
+                    glow(x, y, LANTERN)
+    elif detail == "float":
+        for r in every:
+            for x, y in cells(r):
+                if (x - r[0]) % 4 == 1:
+                    glow(x, y, LANTERN if (y - r[1]) % 3 else LANTERN_HI)
+    elif detail == "vent_rock":  # the vents' own stone: mineral crusts in rust and sulphur, pits, glowing cracks
+        for r in [*sides, f["top"]]:
+            area = (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
+            for _ in range(area // 14):
+                x, y, c = rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.choice(("7a4a2c", "a8783a", "26282c", "26282c", "5a4a3c", "8a8f98"))
+                t.px(x, y, c).px(min(r[2], x + 1), y, _mix(c, lo, 0.4))
+            for _ in range(max(1, area // 220) if area > 60 else 0):
+                x, y = rnd.randint(r[0] + 1, max(r[0] + 1, r[2] - 1)), rnd.randint(r[1], (r[1] + r[3]) // 2)
+                for i in range(rnd.randint(5, 13)):
+                    if not (r[0] <= x <= r[2] and y <= r[3]):
+                        break
+                    if x < r[2]:
+                        t.px(x + 1, y, "1a0e0a")
+                    glow(x, y, MAGMA_HI if i % 5 == 2 else MAGMA if i % 3 else MAGMA_LO)
+                    x, y = x + rnd.choice((-1, 0, 0, 1)), y + rnd.choice((0, 1, 1))
+    elif detail in ("vent_mouth", "vent_mouth_small"):  # looking down into the glow
+        for r in every:
+            cx, cy, m = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, min(r[2] - r[0], r[3] - r[1]) / 2 or 1
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy) / m + rnd.random() * 0.25
+                if d < 1.05:
+                    glow(x, y, "fff2c0" if d < 0.4 else MAGMA_HI if d < 0.65 else MAGMA if d < 0.9 else MAGMA_LO)
+                else:
+                    t.px(x, y, "1a0e0a")
+    elif detail in ("crab_shell", "shield"):  # rust-red shell: knobs with a lit edge, crusts of vent mineral
+        for r in [*sides, f["top"]]:
+            for _ in range((r[2] - r[0] + 1) * (r[3] - r[1] + 1) // 26):
+                x, y = rnd.randint(r[0], max(r[0], r[2] - 1)), rnd.randint(r[1], max(r[1], r[3] - 1))
+                t.px(x, y, _mix(hi, "ffffff", 0.25)).px(min(r[2], x + 1), min(r[3], y + 1), _mix(lo, "000000", 0.3))
+        if detail == "shield":  # growth rings and a pale rim on the plate
+            for r in (f["front"], f["back"]):
+                cx, top = (r[0] + r[2]) / 2, r[1]
+                for x, y in cells(r):
+                    d = math.hypot(x - cx, (r[3] - y) * 0.9)
+                    if d % 5 < 1:
+                        t.px(x, y, _mix(lo, "000000", 0.15))
+                    elif d % 5 < 2:
+                        t.px(x, y, _mix(hi, "ffffff", 0.2))
+                for x in range(r[0] + 1, r[2], 3):
+                    t.px(x, top, _VS[1])
+    elif detail == "crab_eye":
+        for r in [*sides, f["top"]]:
+            t.rect(*r, "14100e")
+            cx, cy = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                glow(cx + dx, cy + dy, MAGMA_HI if dx + dy else "fff2c0")
+    elif detail == "nozzle":  # the barrel's end: hot inside, soot round it
+        for r in sides:
+            for x in range(r[0], r[2] + 1):
+                glow(x, r[3], MAGMA if x % 2 else MAGMA_HI)
+                t.px(x, r[3] - 1, "14100e")
+        r = f["bottom"]
+        for x, y in cells(r):
+            edge = x in (r[0], r[2]) or y in (r[1], r[3])
+            t.px(x, y, "14100e") if edge else glow(x, y, "fff2c0" if (x + y) % 4 == 0 else MAGMA_HI)
+    elif detail == "claw_teeth":  # horn with a serrated dark edge
+        for r in sides:
+            for y in range(r[1], r[3] + 1, 3):
+                t.px(r[0], y, "4a3c26").px(r[2], y, "4a3c26")
+            t.rect(r[0], r[3], r[2], r[3], "ffffff")
+    elif detail == "echo_skin":  # pale and smooth, a broken line of sense pits down each side, no eyes
+        for r in sides:
+            cx = (r[0] + r[2]) // 2
+            for y in range(r[1] + 1, r[3], 3):
+                t.px(cx, y, lo)
+                glow(cx, y + 1, _mix(ECHO, base, 0.35))
+    elif detail in ("echo_plate", "echo_web"):  # dark ridged outside; the inside is a lit reflector
+        for r in [f["front"], f["left"], f["right"]]:
+            for y in range(r[1] + 2, r[3], 4):
+                t.rect(r[0], y, r[2], y, lo)
+        r = f["back"]
+        cx = (r[0] + r[2]) / 2
+        for x, y in cells(r):
+            glow(x, y, "ffffff" if abs(x - cx) < 0.8 else ECHO if (y - r[1]) % 4 < 2 else _mix(ECHO, "1a4a70", 0.65))
+        if detail == "echo_web":  # the outer half widens like a petal, round at its end
+            for r in (f["front"], f["back"]):
+                n, cx = r[3] - r[1] + 1, (r[0] + r[2]) / 2
+                for x, y in cells(r):
+                    v = (y - r[1] + 0.5) / n
+                    if abs(x - cx) > (r[2] - r[0] + 1) / 2 * (0.6 + 0.5 * v if v < 0.75 else math.sqrt(max(0, 1 - ((v - 0.75) / 0.27) ** 2))):
+                        off(x, y), g.im.putpixel((x, y), (0, 0, 0, 0))
+    elif detail == "echo_tip":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, "ffffff")
+    elif detail in ("rift_ribbon", "rift_head"):  # night blue, darker bars across, a row of lights along both edges
+        for r in (f["front"], f["back"]):
+            for y in range(r[1] + 2, r[3] + 1, 5):
+                for x in range(r[0] + 2, r[2] - 1):
+                    if rnd.random() < 0.8:
+                        t.px(x, y, lo)
+            for y in range(r[1] + 2, r[3], 5):
+                for x in (r[0] + 1, r[2] - 1):
+                    glow(x, y, "e4d8ff")
+                    glow(x, y + 1, RIFT_GLOW)
+    elif detail == "rift_fin":  # a fin with rays, frayed along its outer edge
+        for r in (f["front"], f["back"]):
+            for y in range(r[1], r[3] + 1):
+                if (y - r[1]) % 3 == 0:
+                    t.rect(r[0], y, r[2], y, hi)
+                elif (y - r[1]) % 3 == 1 and r[2] - r[0] < 8:
+                    off(r[0], y), off(r[2], y)
+    elif detail == "rift_eye":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, "fffbd0" if (x + y) % 3 else "e8d060")
+            t.rect((r[0] + r[2]) // 2, r[1], (r[0] + r[2]) // 2, r[3], "141008")
+            g.rect((r[0] + r[2]) // 2, r[1], (r[0] + r[2]) // 2, r[3], None)
+    elif detail == "bone":
+        for r in every:
+            for x, y in cells(r):
+                if rnd.random() < 0.08:
+                    t.px(x, y, lo)
+    elif detail == "gullet":  # wet dark flesh, folds
+        for r in every:
+            for x, y in cells(r):
+                if (x + y // 2) % 4 == 0:
+                    t.px(x, y, lo)
+                elif (x + y // 2) % 4 == 2 and rnd.random() < 0.5:
+                    t.px(x, y, hi)
+    elif detail in ("tube", "tube_rim"):  # chitin pipe: growth rings, the rim with a lit edge
+        for r in sides:
+            for y in range(r[1] + 3, r[3], 5 if detail == "tube" else 9):
+                t.rect(r[0], y, r[2], y, lo).rect(r[0], min(r[3], y + 1), r[2], min(r[3], y + 1), hi)
+            if detail == "tube":
+                for _ in range(3):
+                    t.px(rnd.randint(r[0], r[2]), rnd.randint((r[1] + r[3]) // 2, r[3]), "8a6a4a")
+        if detail == "tube_rim":
+            r = f["top"]
+            t.rect(r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1, "2a0c10")
+    elif detail == "plume":  # a feather: a quill with barbs standing off it, tips glimmering
+        for r in (f["front"], f["back"]):
+            cx, n = (r[0] + r[2]) / 2, r[3] - r[1]
+            for x, y in cells(r):
+                d, v = abs(x - cx), (y - r[1]) / n  # v: 0 at the top
+                if d > (r[2] - r[0] + 1) / 2 * math.sqrt(max(0, 1 - (1.15 * v - 0.25) ** 2)) or (int(d) + y) % 3 == 0 and d > 1:
+                    off(x, y)
+                elif d > (r[2] - r[0]) / 2 - 2 or v < 0.12:
+                    glow(x, y, "ff9a8a")
+                else:
+                    t.px(x, y, _mix(base, lo, v))
+        for r in (f["left"], f["right"], f["top"], f["bottom"]):
+            for x, y in cells(r):
+                off(x, y)
+    elif detail in ("petal", "petal_tip"):  # leathery red outside, pale with suckers inside
+        r = f["back"]
+        for x, y in cells(r):
+            t.px(x, y, "f4c0a8" if (x - r[0]) % 4 in (1, 2) and (y - r[1]) % 4 in (1, 2) else "a83040" if detail == "petal" else base)
+        for y in range(r[1], r[3] + 1, 3):
+            glow(r[0], y, "ff9a8a")
+            glow(r[2], y, "ff9a8a")
+    elif detail == "silt":
+        for r in [*sides, f["top"]]:
+            for _ in range((r[2] - r[0] + 1) * (r[3] - r[1] + 1) // 12):
+                t.px(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.choice(("4a443a", "8a8270", "3a3c42")))
+    elif detail == "kraken_hide":  # plum hide: mottles, wrinkles, barnacles; far apart a glowing crack as on the vents
+        for r in [*sides, f["top"]]:
+            area = (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
+            for _ in range(area // 30):
+                x, y = rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3])
+                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1)):
+                    if x + dx <= r[2] and y + dy <= r[3]:
+                        t.px(x + dx, y + dy, _mix(lo, base, 0.35))
+            for _ in range(area // 90):
+                x, y = rnd.randint(r[0], max(r[0], r[2] - 1)), rnd.randint(r[1], max(r[1], r[3] - 1))
+                t.px(x, y, "c8b8a8").px(min(r[2], x + 1), y, "8a7a74").px(x, min(r[3], y + 1), "8a7a74")
+            for _ in range(area // 500):
+                x, y = rnd.randint(r[0] + 1, r[2] - 1), rnd.randint(r[1], (r[1] + r[3]) // 2)
+                for i in range(rnd.randint(6, 14)):
+                    if r[0] <= x <= r[2] and y <= r[3]:
+                        glow(x, y, MAGMA if i % 3 else MAGMA_LO)
+                    x, y = x + rnd.choice((-1, 0, 1)), y + rnd.choice((0, 1, 1))
+    elif detail == "suckers":
+        r = f["bottom"]
+        for x, y in cells(r):
+            u, v = (x - r[0]) % 5, (y - r[1]) % 5
+            t.px(x, y, lo if u in (1, 2, 3) and v in (1, 2, 3) and (u, v) != (2, 2) else hi if (u, v) == (2, 2) else base)
+    elif detail == "kraken_web":  # skin between the arms: folds running outwards, a frayed hem
+        for r in (f["top"], f["bottom"]):
+            for x, y in cells(r):
+                t.px(x, y, _mix(base, "5a3a52", 0.75) if (x - r[0]) % 4 < 2 else "3c2438")
+        for r in every[:4]:
+            t.rect(*r, "3c2438")
+    elif detail == "kraken_plate":  # grey armour, chipped edges, a groove inside
+        for r in every:
+            t.frame(*r, _mix(hi, "ffffff", 0.15))
+            if r[2] - r[0] > 5 and r[3] - r[1] > 5:
+                t.frame(r[0] + 2, r[1] + 2, r[2] - 2, r[3] - 2, lo)
+            for _ in range((r[2] - r[0] + 1) * (r[3] - r[1] + 1) // 40):
+                t.px(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), rnd.choice((lo, "7a4a2c", "a8783a")))
+    elif detail == "kraken_eye":  # burning amber iris with fibres, a tall black slit
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                a, d = math.atan2(y - cy, x - cx), math.hypot(x - cx, y - cy)
+                glow(x, y, "fff4c8" if d < 3.5 else KRAKEN_EYE if (int(a * 9) + int(d)) % 3 else "e0701a" if d < 9 else "a83a14")
+        r = f["front"]
+        cx, cy, n = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[3] - r[1]) / 2
+        for x, y in cells(r):
+            if abs(x - cx) < 2.6 * (1 - ((y - cy) / n) ** 2) + 0.4:
+                t.px(x, y, "0a0408")
+                g.rect(x, y, x, y, None)
+    else:
+        return False
+    return True
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -3016,7 +3563,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -3059,6 +3606,8 @@ def mobs():
                         glow(x + 1, y, GLOW_HI)
                     x, y = x + rnd.choice((-1, 0, 1)), y + 1
 
+            if name in EUROPA_MOBS and _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
             if detail == "segments":
                 x0, y0, x1, y1 = f["top"]
                 for y in range(y0 + 2, y1, 3):
@@ -4096,13 +4645,13 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker") else "3a1a10", 0.75)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly") else "3a1a10", 0.75)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
@@ -4153,7 +4702,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "acid_runner": (*_AY, ACID), "rift_brood": (*_BS, AMBER), "frost_eater": (*_FS, FROST_GLOW),
         "floater": (*_FB, FLOAT_GLOW), "sinkling": (*_SK, "ffffff"), "cloud_hunter": (*_HB, "7fe8ff"),
         "deep_eater": (*_DP, MAGMA), "lightning_eel": (*_EE, EEL_GLOW), "ice_swarmer": (*_IC, "6ac8ff"), "aurora_wraith": (*_AV, AURORA[0]), "gas_leech": (*_GL, GAS_GLOW),
-        "knob_lurker": (*_KI, "6ac8ff"), "mirror_beetle": (*_MRS, _MRB[0]), "frost_tick": (*_TKS, _TKB[0]), "crater_leaper": (*_CLF, _CLH[0])}
+        "knob_lurker": (*_KI, "6ac8ff"), "mirror_beetle": (*_MRS, _MRB[0]), "frost_tick": (*_TKS, _TKB[0]), "crater_leaper": (*_CLF, _CLH[0]),
+        "lantern_jelly": (*_LJ, LANTERN_HI), "vent_crab": (*_VR, _VC[1]), "echo_hunter": (*_EHP, ECHO), "rift_eel": (*_RE, _REJ[1]), "plume_colony": (*_PT, _PR[0])}
 
 
 def eggs():
@@ -5521,6 +6071,67 @@ def europa_station():
     s.save("block/sonar_side")
 
 
+def kraken():
+    """Teil 13zi2: the vent altar (sea floor rock with a cold light in its bowl), the lure lantern and the kraken trophy (a little
+    kraken on a plinth, its eye open)."""
+    import json
+    rock_im = Image.open(OUT / "block/seafloor_rock.png").convert("RGBA")
+    top, side = Tex(fill=None), Tex(fill=None)
+    top.im, side.im = rock_im.copy(), rock_im.copy()
+    for y in range(S):
+        for x in range(S):
+            d, a = math.hypot(x - 15.5, y - 15.5), math.atan2(y - 15.5, x - 15.5)
+            if d < 8:
+                top.px(x, y, LANTERN_HI if d < 3 else LANTERN if math.sin(a * 3 + d) > -0.2 else "1fa890")
+            elif d < 9.5:
+                top.px(x, y, "14161a")
+            elif abs(((a * 8 / (2 * math.pi) + 0.35 * math.sin(d * 0.6)) % 1) - 0.5) < 0.12 and d < 15:
+                top.px(x, y, _KU[0])  # eight arms carved round the bowl
+    for x0 in (5, 14, 23):  # arms carved down the sides, hanging from a lit groove
+        for y in range(6, S - 3):
+            x = x0 + round(2.2 * math.sin(y * 0.45 + x0))
+            side.px(x, y, _KU[0]).px(x + 1, y, _KU[2])
+    side.rect(0, 2, S - 1, 3, "1fa890").rect(0, 4, S - 1, 4, "14161a")
+    for x in range(0, S, 3):
+        side.px(x, 2, LANTERN_HI)
+    top.save("block/kraken_altar_top")
+    side.save("block/kraken_altar_side")
+    a = OUT.parent
+    (a / "models/block/kraken_altar.json").write_text(json.dumps({"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": "spacers:block/kraken_altar_top", "side": "spacers:block/kraken_altar_side", "bottom": "spacers:block/seafloor_rock"}}, indent=2) + "\n")
+    t = Tex(fill=None)  # the lure: a glass drop under a hood on a hook
+    t.rect(15, 2, 16, 8, "8a8f98").rect(17, 2, 21, 3, "8a8f98").rect(20, 4, 21, 6, "5a5f68")
+    t.rect(10, 9, 21, 11, _KA[0]).rect(10, 9, 21, 9, _KA[1]).rect(8, 12, 23, 12, _KA[2])
+    for y in range(13, 26):
+        for x in range(9, 23):
+            d = math.hypot((x - 15.5) / 6.6, (y - 18.5) / 7)
+            if d < 1:
+                t.px(x, y, "ffffff" if d < 0.3 else LANTERN_HI if d < 0.55 else LANTERN if d < 0.85 else "1fa890")
+    for x, n in ((12, 4), (15, 5), (19, 3)):
+        t.rect(x, 26, x, 25 + n, LANTERN if x == 15 else "1fa890")
+    t.save("item/kraken_lure")
+    # trophy sheet: hide, armour, eye, stone, one band each
+    t = Tex(fill=None)
+    rnd = random.Random(1322)
+    for y in range(S):
+        for x in range(S):
+            c = _mix(_KH[1], _KH[0], y / 12) if y < 12 else "3a3c42" if y < 20 else _KA[0] if y >= 28 else KRAKEN_EYE
+            t.px(x, y, _mix(c, "101014", 0.35) if rnd.random() < 0.15 and not 20 <= y < 28 else c)
+    t.rect(3, 20, 4, 27, "0a0408")
+    t.save("block/kraken_trophy")
+    box = lambda f, to, uv: {"from": f, "to": to, "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}}
+    hide, stone = [0, 0, 8, 6], [0, 6, 8, 10]
+    (a / "models/block/kraken_trophy.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {"t": "spacers:block/kraken_trophy",
+        "particle": "spacers:block/kraken_trophy"}, "elements": [
+        box([2, 0, 2], [14, 2, 14], stone), box([6, 2, 6], [10, 6, 10], hide), box([4.5, 6, 5.5], [11.5, 11, 12.5], hide), box([5.5, 11, 6.5], [10.5, 12.5, 11.5], hide),
+        box([6.25, 2.75, 5.5], [9.75, 5.75, 6], [0, 10, 4, 14]),                                                       # the eye
+        box([5.75, 5.5, 5], [10.25, 6.5, 6.5], [0, 14, 8, 16]),                                                        # its raised lid
+        box([7.25, 12.5, 8.25], [8.75, 15, 9.75], stone), box([9.5, 11, 8], [10.75, 13.5, 9.25], stone), box([5.25, 11, 9], [6.5, 14, 10.25], stone),  # chimneys
+        *[box(f, to, hide) for f, to in (([1, 2, 7.25], [6, 3.25, 8.75]), ([10, 2, 7.25], [15, 3.25, 8.75]), ([7.25, 2, 10], [8.75, 3.25, 15]),
+                                         ([2.5, 2, 3], [3.75, 3.25, 6.5]), ([3.75, 2, 5.25], [6.5, 3.25, 6.5]), ([12.25, 2, 3], [13.5, 3.25, 6.5]), ([9.5, 2, 5.25], [12.25, 3.25, 6.5]))]]},
+        indent=2) + "\n")
+
+
 def fusion_reactor():
     """Teil 13zb: core of the Callisto base's helium-3 fusion reactor, titanium plates round a round viewport onto the plasma ring; dark violet idle, bright cyan running."""
     for lit in (False, True):
@@ -5586,3 +6197,4 @@ if __name__ == "__main__":
     refinery_burner()
     fusion_reactor()
     europa_station()
+    kraken()

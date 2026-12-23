@@ -2,11 +2,12 @@
 """Renders a GeckoLib model (.geo.json) or an OBJ model to a PNG, from a few angles side by side, so models can be
 looked at without the game client (software z-buffer, nearest texture sampling, Minecraft-like face shading).
 
-  python3 tools/model_preview.py MODEL TEXTURE OUT.png [--views 4] [--size 400] [--bones bone=rx,ry,rz ...]
+  python3 tools/model_preview.py MODEL TEXTURE OUT.png [--views 4] [--size 400] [--bones bone=rx,ry,rz ...] [--anim FILE NAME SECONDS]
 
 MODEL: path to a .geo.json (Bedrock/GeckoLib, box or per-face UV), .obj (UVs in 0..1, one texture) or a block model
 (models/block/*.json with elements; TEXTURE is ignored, use -: its own textures are read, missing uv as in vanilla).
---bones poses a bone (degrees, as in an animation keyframe), e.g. --bones beam=-11,0,0 to check a pose.
+--bones poses a bone (degrees, as in an animation keyframe), e.g. --bones beam=-11,0,0 to check a pose;
+--anim poses the model as an animation has it at that second (rotation, position and scale of every bone).
 GeckoLib conventions: model x is mirrored, bone rotations x and y are negated, applied Z·Y·X about the pivot.
 """
 import argparse
@@ -32,6 +33,19 @@ def gecko_rot(r):
     return rot(math.radians(-r[0]), math.radians(-r[1]), math.radians(r[2]))
 
 
+def anim_pose(path, name, t):
+    """{bone: {channel: [x, y, z]}} of a GeckoLib animation file at t seconds, linear between keyframes."""
+    out = {}
+    for bone, chans in json.load(open(path))["animations"][name]["bones"].items():
+        for ch, frames in chans.items():
+            ks = sorted((float(k), v) for k, v in frames.items())
+            a = max((k for k in ks if k[0] <= t), default=ks[0])
+            b = min((k for k in ks if k[0] >= t), default=ks[-1])
+            f = 0 if b[0] == a[0] else (t - a[0]) / (b[0] - a[0])
+            out.setdefault(bone, {})[ch] = [p + (q - p) * f for p, q in zip(a[1], b[1])]
+    return out
+
+
 def load_geo(path, tw_th, pose):
     """Quads (4 corners in MC space, pixels; 4 uv in 0..1) of all cubes."""
     geo = json.load(open(path))["minecraft:geometry"][0]
@@ -46,10 +60,12 @@ def load_geo(path, tw_th, pose):
         """Point transform of a bone (and its parents): returns f(p) on MC-space points."""
         b = bones[name]
         piv = mirror(b.get("pivot", [0, 0, 0]))
-        r = [a + d for a, d in zip(b.get("rotation", [0, 0, 0]), pose.get(name, [0, 0, 0]))]
-        R = gecko_rot(r)
+        at = pose.get(name, {})
+        r = [a + d for a, d in zip(b.get("rotation", [0, 0, 0]), at.get("rotation", [0, 0, 0]))]
+        R = gecko_rot(r) @ np.diag(at.get("scale", [1, 1, 1]))
+        move = mirror(at.get("position", [0, 0, 0]))
         parent = bone_transform(b["parent"]) if b.get("parent") in bones else (lambda p: p)
-        return lambda p: parent(R @ (p - piv) + piv)
+        return lambda p: parent(R @ (p - piv) + piv + move)
 
     quads = []
     for name, b in bones.items():
@@ -205,10 +221,13 @@ def main():
     ap.add_argument("--views", type=int, default=4)
     ap.add_argument("--size", type=int, default=400)
     ap.add_argument("--bones", nargs="*", default=[])
+    ap.add_argument("--anim", nargs=3, metavar=("FILE", "NAME", "SECONDS"))
     ap.add_argument("--yaws", help="view angles instead of --views, e.g. 0,90,-35 (0 = from the front, 90 = from the left side)")
     ap.add_argument("--with", nargs="*", default=[], dest="extra", help="block models drawn with MODEL (cable arms)")
     a = ap.parse_args()
-    pose = {k: [float(x) for x in v.split(",")] for k, v in (s.split("=") for s in a.bones)}
+    pose = anim_pose(a.anim[0], a.anim[1], float(a.anim[2])) if a.anim else {}
+    for k, v in (s.split("=") for s in a.bones):
+        pose.setdefault(k, {})["rotation"] = [float(x) for x in v.split(",")]
     if "/models/block/" in a.model and not a.model.endswith(".geo.json"):
         polys, tex = load_block(a.model, a.extra)
     else:

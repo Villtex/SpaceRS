@@ -149,6 +149,14 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.MIRROR_BEETLE.get(), ctx -> new LivelyRenderer<>(ctx, Content.MIRROR_BEETLE.get(), "head", "body", false));
             e.registerEntityRenderer(Content.FROST_TICK.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_TICK.get(), "head", "body", false));
             e.registerEntityRenderer(Content.CRATER_LEAPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CRATER_LEAPER.get(), "head", "body", false));
+            e.registerEntityRenderer(Content.VENT_KRAKEN.get(), KrakenRenderer::new);
+            // Europa (13zi): the jelly goes dark in the kraken's ink, hunter and eel tip over along their way
+            e.registerEntityRenderer(Content.LANTERN_JELLY.get(), ctx -> new LivelyRenderer<>(ctx, Content.LANTERN_JELLY.get(), null, "spin", true,
+                    j -> j.isDark() ? "_dim" : ""));
+            e.registerEntityRenderer(Content.VENT_CRAB.get(), ctx -> new LivelyRenderer<>(ctx, Content.VENT_CRAB.get(), null, "body", false));
+            e.registerEntityRenderer(Content.ECHO_HUNTER.get(), ctx -> new LivelyRenderer<>(ctx, Content.ECHO_HUNTER.get(), null, "core", false).pitching("body"));
+            e.registerEntityRenderer(Content.RIFT_EEL.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIFT_EEL.get(), null, "chain", false).pitching("body"));
+            e.registerEntityRenderer(Content.PLUME_COLONY.get(), ctx -> new LivelyRenderer<>(ctx, Content.PLUME_COLONY.get(), null, "mound", false));
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);
@@ -288,6 +296,7 @@ public class SpaceRSClient {
             if (v != null) e.getToolTip().add(Component.translatable("tooltip.spacers." + c.getId().getPath(), String.format("%,d", v))
                     .withStyle(ChatFormatting.GRAY));
         }
+        if (e.getItemStack().is(Content.KRAKEN_LURE.get())) e.getToolTip().add(Component.translatable("item.spacers.kraken_lure.tip").withStyle(ChatFormatting.GRAY));
         if (e.getItemStack().is(Content.GAS_SCOOP.asItem())) e.getToolTip().add(Component.translatable("block.spacers.gas_scoop.tip").withStyle(ChatFormatting.GRAY));
         if (e.getItemStack().is(Content.LIGHTNING_COLLECTOR.asItem())) e.getToolTip().add(Component.translatable("block.spacers.lightning_collector.tip").withStyle(ChatFormatting.GRAY));
     }

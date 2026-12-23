@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "kraken": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:vent_kraken"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:kraken_lure"
+    },
+    "title": {
+      "translate": "advancements.spacers.kraken.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.kraken.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "kraken"
+    ]
+  ],
+  "parent": "spacers:main/leviathan"
+}

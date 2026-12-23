@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Sonar (docs/planeten/europa-bohrstation.md): a click spends {@link #PING} FE and names the {@link #ECHOES} nearest vent fields
- * on Europa's sea floor, with a string of lights in the water towards each.
+ * on Europa's sea floor, with a string of lights in the water towards each, and the lair of the vent kraken.
  */
 public class SonarBlock extends Block implements EntityBlock {
     static final int PING = 2_000, ECHOES = 3;
@@ -46,6 +46,9 @@ public class SonarBlock extends Block implements EntityBlock {
             player.sendOverlayMessage(Component.translatable("block.spacers.sonar.dead", be.stored(), PING));
         } else {
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 3, 0.5f);
+            double lx = EuropaTerrain.LAIR_X - pos.getX(), lz = EuropaTerrain.LAIR_Z - pos.getZ();
+            player.sendSystemMessage(Component.translatable("block.spacers.sonar.lair", (int) Math.hypot(lx, lz), Component.translatable("direction.spacers." + octant(lx, lz)),
+                    EuropaTerrain.LAIR_X, EuropaTerrain.LAIR_Z));
             for (EuropaTerrain.VentField f : nearest(pos.getX(), pos.getZ(), EuropaDensity.salt(level.getChunkSource().randomState()))) {
                 double dx = f.x() - pos.getX(), dz = f.z() - pos.getZ(), far = Math.hypot(dx, dz);
                 player.sendSystemMessage(Component.translatable("block.spacers.sonar.echo", (int) far, Component.translatable("direction.spacers." + octant(dx, dz)), (int) f.x(), (int) f.z()));

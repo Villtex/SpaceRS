@@ -42,6 +42,9 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
     helle Oberkanten, dunkle Konturen, Schatten an Gelenken/Boden, wenig Korn.
   - **Partikel und Licht:** leuchtende Augen, Kerne, Kiemen, Glut im Schlund; Staub beim Laufen, Atem/Frostatem,
     Rauch. Partikel dürfen etwas bedeuten (Molch-Blasen = kann gerade Sauerstoff geben).
+- **Nicht an Kallisto orientieren** (Nutzer, 23.12.2026, schon beim Europa-Gelände): `CallistoMob` weder für Gestalt noch als Code-Vorlage
+  nehmen. Als gelungen gelten die Europa-Modelle (13zi, „sehr gute Models“): Umriss und Bewegung aus einer Idee (Lichterkette, Schornstein auf
+  Krücken, Schirm und Speer, Springteufel, Orgelpfeifen, lebendes Schlotfeld).
 - Mond-Gegner und Kern sind seit 17l (13.12.2026) ebenso überarbeitet (`MOON_MOBS` in `tools/textures.py`).
 - **Stufen am Modell** (Kristalle, Panzerplatten): Bones `c1`–`c3`, Animationen `crystals_0..3` mit Skalierung 0,001/1,
   Controller in `MercuryMob.Eater` (Reiffresser erbt ihn). Platten seitlich um z gekippt abstehen lassen, sonst sieht man
@@ -260,3 +263,23 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - Spawner einer Struktur füllen: nach `setBlock` `SpawnerBlockEntity#setEntityId` (wie `IceStation`); Spawner-Mobs, die auch
   im Hellen kommen sollen, `checkSpawnRules` → `true`. Testen: Spawner per RCON-Schleife `execute if block … minecraft:spawner run say …` finden.
 - Kallisto-Zeit: `time set` stellt die Overworld-Uhr, Kallisto folgt (18000 Mittag, 54000 Mitternacht wie Merkur).
+
+## Europa (Teil 13zi): Ozean, Ketten, Boss mit berechneten Armen
+
+- Muster `mob/EuropaMob`: Schwimmer ohne Wegsuche (`Swimmer`): `travel` = nur `move`, Geschwindigkeit über `steer`, `isNoGravity` im Wasser,
+  eigener `LookControl` ohne `tick` (Vanilla setzt die Neigung sonst jeden Tick auf 0). Liegende Schwimmer: Modell aufrecht bauen, in der Animation
+  +90° um x kippen, im Renderer `.pitching("body")`; Hitbox je Zustand über `getDefaultDimensions` + `refreshDimensions` in `onSyncedDataUpdated`.
+- **Läufer am Meeresgrund:** `setPathfindingMalus(PathType.WATER, 0)`, kein `FloatGoal`, `WATER_MOVEMENT_EFFICIENCY` 1, `RandomStrollGoal` (nicht die
+  `WaterAvoiding`-Variante).
+- **Lichterkette als Spirale oder Ring:** `_coil(theta, alpha, länge)` in `tools/textures.py` rechnet die Drehung je Glied und den Versatz zur Achse.
+- **Posen vorab ansehen:** `tools/model_preview.py … --anim <datei> <name> <sekunde>`. Verkettete Posen (Schild auf den Schlot) ausrechnen statt raten.
+- **Spieler ziehen/halten:** `EuropaMob.drag` (`setDeltaMovement` + `syncVelocity`) jeden Tick; loslassen in `hurtServer`.
+- **Boss mit Trefferzonen:** `PartEntity` (Vorlage `VentKraken.Part`): `isMultipartEntity`, `getParts`, Teile in `tick` auf Server **und** Client setzen,
+  Haupt-Entity `isPickable` false. IDs nur in `recreateFromPacket` vergeben: `getId()` im Konstruktor wirft am Client („before ID assignment“) und
+  trennt die Verbindung. `/damage` trifft keine Teile: am Testclient mit echten Klicks prüfen.
+- **Glieder, die einen Punkt erreichen sollen:** Pose aus dem Zielpunkt rechnen (`KrakenArm`, JUnit), Punkte als `EntityDataSerializers.VECTOR3`
+  synchronisieren, Bones im Renderer setzen (`KrakenRenderer`; Laufzeit-Drehung = rechtshändig, x/y gegenüber Keyframes negiert).
+- Hohe, geknickte Arme sehen nach Spinne aus: am Boden schlängeln lassen (S-Kurve um 65° gerollt), nur zum Schlag wölben.
+- `summon` lädt `PersistenceRequired:0` über den Konstruktor: Bosse mit `requiresCustomPersistence()` → `true` halten.
+- Testen: eigener Spawner vermischt sich mit Testwesen → `gamerule spawn_mobs false`. Taucher im vollen Anzug mit
+  `spacers:space_suit[spacers:oxygen=100000]`, sonst ertrinkt er. Bilder: `gamerule send_command_feedback false`.

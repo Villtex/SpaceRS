@@ -257,19 +257,55 @@ public final class EuropaTerrain {
     /** A vent field: centre, radius, the random state its chimneys go on from. */
     record VentField(double x, double z, double r, long s) {}
 
-    /** The vent field of a {@link #FIELD_CELL} cell, null for none (every other cell). */
+    /**
+     * The kraken's lair under the middle of Conamara, the same in every world (docs/planeten/europa-kreaturen.md): a round level arena, first
+     * water at LAIR_FLOOR, in a ring of {@link #LAIR_VENTS} great chimneys.
+     */
+    public static final int LAIR_X = 5_437, LAIR_Z = -625, LAIR_FLOOR = -20;
+    static final double LAIR_R = 90, ARENA = 34;
+    static final int LAIR_VENTS = 14;
+    static final VentField LAIR = new VentField(LAIR_X, LAIR_Z, LAIR_R, hash(LINES_SALT, 84, 0));
+
+    /** The vent field a column can belong to: the lair, or its cell's. */
+    private static @Nullable VentField fieldAt(int x, int z, long salt) {
+        return Math.hypot(x - LAIR_X, z - LAIR_Z) < LAIR_R ? LAIR : ventField(Math.floorDiv(x, FIELD_CELL), Math.floorDiv(z, FIELD_CELL), salt);
+    }
+
+    /** The vent field of a {@link #FIELD_CELL} cell, null for none (every other cell, and next to the lair). */
     static @Nullable VentField ventField(int cx, int cz, long salt) {
         long s = hash(salt ^ 84, cx, cz);
         if (unit(s) >= 0.5) return null;
         double px = (cx + 0.25 + 0.5 * unit(s = mix(s))) * FIELD_CELL, pz = (cz + 0.25 + 0.5 * unit(s = mix(s))) * FIELD_CELL;
-        return new VentField(px, pz, 60 + 50 * unit(s = mix(s)), s);
+        double r = 60 + 50 * unit(s = mix(s));
+        return Math.hypot(px - LAIR_X, pz - LAIR_Z) < r + LAIR_R ? null : new VentField(px, pz, r, s);
+    }
+
+    /** On the floor of a vent field, clear of its chimneys. */
+    public static boolean onVentField(int x, int z, long salt) {
+        VentField f = fieldAt(x, z, salt);
+        if (f == null || Math.hypot(x - f.x, z - f.z) > 0.8 * f.r) return false;
+        double here = seaFloor(x, z, salt)[0];
+        return Math.abs(seaFloor(x + 1, z, salt)[0] - here) < 1 && Math.abs(seaFloor(x, z + 1, salt)[0] - here) < 1;
     }
 
     /** Sea floor: height, how rocky (over 0.5: bare rock), 1 on the mouth of a vent. */
     static double[] seaFloor(int x, int z, long salt) {
         double h = FLOOR + 22 * fbm(x / 900.0, z / 900.0, 3, salt ^ 81) + 5 * fbm(x / 90.0, z / 90.0, 3, salt ^ 82), rock = 1.6 * fbm(x / 70.0, z / 70.0, 4, salt ^ 83), mouth = 0;
-        VentField field = ventField(Math.floorDiv(x, FIELD_CELL), Math.floorDiv(z, FIELD_CELL), salt);
-        if (field != null) { // a rocky mound with chimneys
+        VentField field = fieldAt(x, z, salt);
+        if (field == LAIR) {
+            double d = Math.hypot(x - LAIR_X, z - LAIR_Z), in = smooth(LAIR_R, 0.6 * LAIR_R, d);
+            h = h * (1 - in) + in * (LAIR_FLOOR + 2.5 * smooth(ARENA, ARENA + 12, d) * fbm(x / 20.0, z / 20.0, 2, salt ^ 86));
+            rock = Math.max(rock, 1.2 * in + 0.5 * noise(x / 9.0, z / 9.0, salt ^ 85));
+            long s = LAIR.s;
+            for (int n = 0; n < LAIR_VENTS; n++) {
+                double a = 2 * Math.PI * (n + 0.5 * unit(s = mix(s))) / LAIR_VENTS, far = ARENA + 7 + 9 * unit(s = mix(s)), height = 16 + 20 * unit(s = mix(s)), foot = 2.6 + 0.1 * height;
+                double off = Math.hypot(x - Math.round(LAIR_X + far * Math.cos(a)), z - Math.round(LAIR_Z + far * Math.sin(a)));
+                if (off >= foot) continue;
+                h = Math.max(h, LAIR_FLOOR + height * Math.sqrt(1 - off / foot));
+                mouth = off == 0 ? 1 : 0;
+                rock = 1;
+            }
+        } else if (field != null) { // a rocky mound with chimneys
             double px = field.x, pz = field.z, r = field.r;
             long s = field.s;
             double in = smooth(r, 0.3 * r, Math.hypot(x - px, z - pz)), tower = 0;

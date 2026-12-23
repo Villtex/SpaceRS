@@ -377,3 +377,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - 12 Panele geben mittags zusammen ≈ 48 FE/t (Sonne 0,2×), ein Sauerstofferzeuger braucht 5, das Pult 5 für das Licht und 1.000 FE je Eisschicht.
 - Öffnet man das Schott zum gefluteten Modul, ist die Basis undicht (Erzeuger rot) und Wasser läuft hinein; Tür zu, dann ist sie nach einer Sekunde wieder dicht.
 - Nachtsicht hilft im Ozean kaum (der dunkle Wassernebel bleibt); Seelaternen und die Kette sieht man etwa 60 Blöcke weit.
+
+## Europa-Kreaturen und Schlotkrake (Teil 13zi)
+
+- **Alte Welten:** Schlotfeld, Arena und Altar des Kraken entstehen nur in neu erzeugten Chunks. War Conamara (Umkreis 90 um 5.437/−625) schon
+  erkundet, fehlen sie; Kreaturen spawnen trotzdem (eigener Spawner, kein Gelände nötig).
+- Das Eis über der Arena bleibt nach Phase 3 offen (Umkreis 17, ab 6 Blöcken bleibt jede dritte Scholle). Von Spielern gesetzte Blöcke bleiben stehen.
+- Dünnes Eis bricht oft schon unter dem Gewicht des Spielers, bevor der Aal zuschlägt; dann holt er ihn sich schwimmend.
+- Gemessen (voller Raumanzug): Echojäger −6 Leben, Aalbiss −3,2, Krabbenstrahl −4 und ≈ 3,5 Blöcke hoch, Keule −7; Arm kappen drei Hiebe
+  mit dem Netheritschwert, Auge 8 je Hieb. Kraken: 360 Leben, Aufstieg vom Grund ≈ 10 s, allein heilt er 4 je Sekunde und geht nach 60 s.
+- Der Aal spawnt nur, wo es im Umkreis von 12–32 Blöcken dünnes Eis gibt: In fünf Stichproben auf Conamara kam er an einer.

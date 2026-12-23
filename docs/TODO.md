@@ -34,11 +34,20 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Valhalla, Kraterspringer in der Kraterebene), Kraterspringer zähmen und über Kraterränder springen, Reifzecken aus dem Spawner der Basis.
 - Europa (13zg) im Überleben: Anflug und Landung (Kugel 510), über dünnes Eis laufen und einbrechen, durch eine Spalte tauchen und zurückfinden (Dunkelheit bewerten), Schlote besuchen.
 - Bohrstation (13zh) im Überleben: auf dem Landeplatz landen, Kabel flicken, im Schacht absteigen, durch das Tauchbecken zur Glocke tauchen und zurück; Logbuch lesen.
+- Europa-Kreaturen (13zi1) im Überleben: Häufigkeit in Ozean, Schlotfeldern und auf dünnem Eis, Echojäger durch Stillhalten entkommen,
+  Lichtring der Laternenqualle in der Ich-Ansicht (stört er?), Echojäger aus dem Spawner im gefluteten Modul.
+- Schlotkrake (13zi2) im Überleben ohne Befehle: Dauer und Schaden, ob man das Auge in 6,5 s erreicht, Tinte (zu dunkel?), Auftauchen mit
+  dem Sog, Kampf zwischen den Schollen; Töne anhören; mit zweitem Spieler.
 - Polare Zyklone (13x) mit echtem Schiff: Aufstieg im Auge mit dem Aufwind, Sog am Ring.
 - Ganymed (13zd) mit echtem Schiff: Anflug und Landung (Kugel 810), Abflug.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
+
+## Fehler
+
+- GameTest `spacers:ship_sleeps` wackelt (23.12.2026: 2 von 6 Läufen rot, auch ohne die Änderungen aus 13zi): Das ruhende Schiff fällt nicht, nachdem
+  der Boden darunter weg ist („falls once the pad is gone“, Tick 202). Prüfen, ob ein schlafendes Schiff manchmal wirklich in der Luft stehen bleibt.
 
 ## Später (vom Nutzer zurückgestellt)
 

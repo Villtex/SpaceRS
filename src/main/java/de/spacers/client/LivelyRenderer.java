@@ -37,6 +37,7 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
     private final String head, root;
     private final boolean translucent;
     private final Function<T, String> variant;
+    private String pitched;
 
     /** head: bone that follows the look (null: none); root: bone that lunges and flinches. */
     public LivelyRenderer(EntityRendererProvider.Context ctx, EntityType<? extends T> type, String head, String root, boolean translucent) {
@@ -59,6 +60,12 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
         this.translucent = translucent;
         this.variant = variant;
         withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(this));
+    }
+
+    /** A bone that tips by the mob's whole pitch (swimmers that lie along their way). */
+    public LivelyRenderer<T> pitching(String bone) {
+        this.pitched = bone;
+        return this;
     }
 
     @Override
@@ -86,6 +93,7 @@ public class LivelyRenderer<T extends LivingEntity & GeoAnimatable> extends GeoE
             bones.ifPresent(head, b -> b.setRotY(b.getRotY() + Mth.clamp(Mth.wrapDegrees(living.yRot), -60, 60) * Mth.DEG_TO_RAD)
                     .setRotX(b.getRotX() - (Mth.clamp(living.xRot, -40, 40) + 20 * lunge) * Mth.DEG_TO_RAD)); // GeckoLib: +x tips the nose up
         }
+        if (pitched != null && state instanceof LivingEntityRenderState living) bones.ifPresent(pitched, b -> b.setRotX(b.getRotX() - living.xRot * Mth.DEG_TO_RAD));
         bones.ifPresent(root, b -> b.setTranslateZ(b.getTranslateZ() - 1.5f * lunge)
                 .setRotX(b.getRotX() + 12 * hurt * Mth.DEG_TO_RAD)
                 .setScale(b.getScaleX() * (1 + 0.08f * hurt), b.getScaleY() * (1 - 0.15f * hurt), b.getScaleZ() * (1 + 0.08f * hurt)));

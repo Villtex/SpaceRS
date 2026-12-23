@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen und Boss auf Europa (Teil 13zi)
 
-Status: **freigegeben** (Nutzer, 22.12.2026): alle fünf Arten, Boss **Schlotkrake**, zwei Teile. Auflage: **neue
+Status: **gebaut** (Teile 13zi1 und 13zi2, 23.12.2026), **freigegeben** (Nutzer, 22.12.2026): alle fünf Arten, Boss **Schlotkrake**, zwei Teile. Auflage: **neue
 Körperformen** (Abschnitt „Gestalt“). Grundlage: Steckbrief [europa.md](europa.md), Entscheidung 3A (**vier
 Meeresarten und ein Boss** in der Tiefe). Gebaut nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten,
 Partikel, versetzte Bewegungen. Beute nur aus vorhandenen Items (Entscheidung 2A: kein neuer Rohstoff).

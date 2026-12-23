@@ -3,6 +3,7 @@ package de.spacers;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import de.spacers.mob.EuropaMob;
 import de.spacers.mob.MercuryMob;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -64,6 +66,7 @@ public final class ServerTests {
         TESTS.put("pressure_door", new Test(ServerTests::pressureDoor, 200, 8));
         TESTS.put("titanium_mass", new Test(ServerTests::titaniumMass, 20, 8));
         TESTS.put("body_look", new Test(ServerTests::bodyLook, 20, 8));
+        TESTS.put("europa_senses", new Test(ServerTests::europaSenses, 20, 8));
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
     }
 
@@ -81,6 +84,19 @@ public final class ServerTests {
                     new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), t.ticks(), 1, true, Rotation.NONE,
                             false, 1, 1, true, t.padding()))));
         });
+    }
+
+    /** The echo hunter hears swimming, not holding still or sinking slowly; the plume colony ducks from the side one comes from. */
+    private static void europaSenses(GameTestHelper helper) {
+        Vec3 at = new Vec3(10, 20, 30);
+        helper.assertFalse(EuropaMob.EchoHunter.heard(at, at.add(0.05, -0.4, 0), 15), "sinking slowly");
+        helper.assertTrue(EuropaMob.EchoHunter.heard(at, at.add(0.4, 0, 0), 5), "swimming");
+        helper.assertTrue(EuropaMob.EchoHunter.heard(at, at.add(0, 1.5, 0), 15), "rising");
+        for (int side = 0; side < 4; side++) { // front, left, back, right of a colony facing north
+            Vec3 from = new Vec3[] {new Vec3(0, 0, -3), new Vec3(-3, 0, 0), new Vec3(0, 0, 3), new Vec3(3, 0, 0)}[side];
+            helper.assertTrue(EuropaMob.PlumeColony.side(from.x, from.z, 180) == side, "side " + side);
+        }
+        helper.succeed();
     }
 
     /**

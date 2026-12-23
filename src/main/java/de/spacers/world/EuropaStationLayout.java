@@ -236,7 +236,7 @@ public final class EuropaStationLayout {
         if (m < FLOOR_DY) return unit(dx * 31 + m, dz, 3) < 0.7 ? Kind.HULL : Kind.WATER;
         if (m == FLOOR_DY) return unit(dx, dz, 4) < 0.12 + 0.05 * dz ? Kind.WATER : Kind.FLOOR;
         if (m == FLOOR_DY + 1) {
-            if (dx == 0 && dz == 0) return Kind.SPAWNER; // empty until the creatures of the deep (13zi) nest here
+            if (dx == 0 && dz == 0) return Kind.SPAWNER; // echo hunters (13zi)
             if (dx == -3 && dz == -2) return Kind.CHEST_TOOLS;
             if (dx == 3 && dz == -2) return Kind.BARREL;
             if (unit(dx, dz, 5) < 0.12) return Kind.BARS_WET;

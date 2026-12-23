@@ -54,6 +54,7 @@ import de.spacers.mob.AshClump;
 import de.spacers.mob.Ember;
 import de.spacers.mob.MercuryMob;
 import de.spacers.mob.CallistoMob;
+import de.spacers.mob.EuropaMob;
 import de.spacers.mob.JupiterMob;
 import de.spacers.mob.VenusMob;
 import de.spacers.mob.DungeonMob;
@@ -331,6 +332,12 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
     public static final DeferredBlock<BustBlock> LEVIATHAN_TROPHY = BLOCKS.registerBlock("leviathan_trophy", BustBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_RED).strength(1.5f).lightLevel(s -> 7).noOcclusion());
+    // vent kraken under Conamara (docs/planeten/europa-kreaturen.md, Teil 13zi2)
+    public static final DeferredBlock<de.spacers.world.KrakenAltarBlock> KRAKEN_ALTAR = BLOCKS.registerBlock("kraken_altar", de.spacers.world.KrakenAltarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
+    public static final DeferredBlock<BustBlock> KRAKEN_TROPHY = BLOCKS.registerBlock("kraken_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_PURPLE).strength(1.5f).lightLevel(s -> 7).noOcclusion());
+    public static final DeferredItem<Item> KRAKEN_LURE = ITEMS.registerSimpleItem("kraken_lure", () -> new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
     public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> SULFURIC_ACID = ITEMS.registerSimpleItem("sulfuric_acid", () -> new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> OLIVINE = ITEMS.registerSimpleItem("olivine");
@@ -625,6 +632,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(GUARDIAN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(STORM_ALTAR);
         ITEMS.registerSimpleBlockItem(LEVIATHAN_TROPHY, p -> p.rarity(Rarity.EPIC));
+        ITEMS.registerSimpleBlockItem(KRAKEN_ALTAR);
+        ITEMS.registerSimpleBlockItem(KRAKEN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
         ITEMS.registerSimpleBlockItem(COLOSSUS_TROPHY, p -> p.rarity(Rarity.EPIC));
@@ -767,6 +776,17 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<CallistoMob.CraterLeaper>> CRATER_LEAPER = ENTITIES.register("crater_leaper",
             id -> EntityType.Builder.of(CallistoMob.CraterLeaper::new, MobCategory.CREATURE).sized(1.3f, 1.6f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Europa's ocean (Teil 13zi)
+    public static final DeferredHolder<EntityType<?>, EntityType<EuropaMob.LanternJelly>> LANTERN_JELLY = ENTITIES.register("lantern_jelly",
+            id -> EntityType.Builder.of(EuropaMob.LanternJelly::new, MobCategory.WATER_AMBIENT).sized(1.4f, 3.2f).clientTrackingRange(8).updateInterval(2)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<EuropaMob.VentCrab>> VENT_CRAB = mob("vent_crab", EuropaMob.VentCrab::new, 1.5f, 1.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<EuropaMob.EchoHunter>> ECHO_HUNTER = mob("echo_hunter", EuropaMob.EchoHunter::new, 0.9f, 2.5f);
+    public static final DeferredHolder<EntityType<?>, EntityType<EuropaMob.RiftEel>> RIFT_EEL = mob("rift_eel", EuropaMob.RiftEel::new, 1.0f, 1.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<EuropaMob.PlumeColony>> PLUME_COLONY = mob("plume_colony", EuropaMob.PlumeColony::new, 1.4f, 1.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.VentKraken>> VENT_KRAKEN = ENTITIES.register("vent_kraken",
+            id -> EntityType.Builder.of(de.spacers.mob.VentKraken::new, MobCategory.MONSTER).sized(6.5f, 11f).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -840,6 +860,11 @@ public final class Content {
         egg("mirror_beetle", MIRROR_BEETLE);
         egg("frost_tick", FROST_TICK);
         egg("crater_leaper", CRATER_LEAPER);
+        egg("lantern_jelly", LANTERN_JELLY);
+        egg("vent_crab", VENT_CRAB);
+        egg("echo_hunter", ECHO_HUNTER);
+        egg("rift_eel", RIFT_EEL);
+        egg("plume_colony", PLUME_COLONY);
     }
 
     private static <T extends Mob> void caveSpawn(RegisterSpawnPlacementsEvent e, EntityType<T> type) {
@@ -878,6 +903,7 @@ public final class Content {
         FEATURE_TYPES.register("acid_geysers", () -> de.spacers.world.AcidGeyserFeature.CODEC);
         FEATURE_TYPES.register("hoarfrost", () -> de.spacers.world.HoarfrostFeature.CODEC);
         FEATURE_TYPES.register("cleopatra", () -> de.spacers.world.CleopatraFeature.CODEC);
+        FEATURE_TYPES.register("kraken_altar", () -> de.spacers.world.KrakenAltarFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
@@ -991,6 +1017,12 @@ public final class Content {
             e.put(MIRROR_BEETLE.get(), CallistoMob.MirrorBeetle.attributes().build());
             e.put(FROST_TICK.get(), CallistoMob.FrostTick.attributes().build());
             e.put(CRATER_LEAPER.get(), CallistoMob.CraterLeaper.attributes().build());
+            e.put(VENT_KRAKEN.get(), de.spacers.mob.VentKraken.attributes().build());
+            e.put(LANTERN_JELLY.get(), EuropaMob.LanternJelly.attributes().build());
+            e.put(VENT_CRAB.get(), EuropaMob.VentCrab.attributes().build());
+            e.put(ECHO_HUNTER.get(), EuropaMob.EchoHunter.attributes().build());
+            e.put(RIFT_EEL.get(), EuropaMob.RiftEel.attributes().build());
+            e.put(PLUME_COLONY.get(), EuropaMob.PlumeColony.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             caveSpawn(e, RUST_CRAWLER.get());

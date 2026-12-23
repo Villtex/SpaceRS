@@ -145,7 +145,7 @@ public final class JupiterMob {
         for (int i = 0; i < n; i++) spawn(level, type, at.offset(r.nextInt(5) - 2, r.nextInt(3) - 1, r.nextInt(5) - 2));
     }
 
-    private static int near(ServerLevel level, Class<? extends Entity> kind, Entity player, double range) {
+    static int near(ServerLevel level, Class<? extends Entity> kind, Entity player, double range) {
         return level.getEntitiesOfClass(kind, player.getBoundingBox().inflate(range)).size();
     }
 

@@ -35,7 +35,8 @@ public final class Europa {
         }
     }
 
-    private static boolean thin(Level level, BlockPos pos) {
+    /** The skin of ice over open water. */
+    public static boolean thin(Level level, BlockPos pos) {
         return level.getBlockState(pos).is(Blocks.ICE) && level.getFluidState(pos.below()).is(FluidTags.WATER);
     }
 }

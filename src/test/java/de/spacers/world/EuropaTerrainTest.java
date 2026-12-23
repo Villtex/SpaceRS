@@ -56,6 +56,27 @@ class EuropaTerrainTest {
         assertTrue(thickEnough > 0.93 * plains, thickEnough + " of " + plains);
     }
 
+    /** The kraken's lair: a level arena in every world, a ring of tall chimneys with their mouths, no other field next to it, ice overhead. */
+    @Test
+    void lair() {
+        for (long salt : new long[] {SALT, 1, 99, -7}) {
+            int mouths = 0;
+            for (int dx = -60; dx <= 60; dx++) {
+                for (int dz = -60; dz <= 60; dz++) {
+                    EuropaTerrain.Column c = EuropaTerrain.at(EuropaTerrain.LAIR_X + dx, EuropaTerrain.LAIR_Z + dz, salt);
+                    if (Math.hypot(dx, dz) < EuropaTerrain.ARENA - 1) assertEquals(EuropaTerrain.LAIR_FLOOR, c.floor(), "level at " + dx + " " + dz);
+                    if (c.bed() == EuropaTerrain.Bed.VENT) {
+                        mouths++;
+                        assertTrue(c.floor() >= EuropaTerrain.LAIR_FLOOR + 14, "tall " + c);
+                    }
+                    assertEquals(EuropaTerrain.CHAOS, c.region());
+                }
+            }
+            assertTrue(mouths >= EuropaTerrain.LAIR_VENTS - 3 && mouths <= EuropaTerrain.LAIR_VENTS, mouths + " mouths");
+            assertTrue(EuropaTerrain.onVentField(EuropaTerrain.LAIR_X + 5, EuropaTerrain.LAIR_Z, salt));
+        }
+    }
+
     /** A double ridge: two crests 6..15 high, a lower trough between them, stained by salt. */
     @Test
     void doubleRidge() {

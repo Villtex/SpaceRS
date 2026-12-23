@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -44,6 +46,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
@@ -138,6 +141,13 @@ public final class EuropaStation extends Structure {
                             default -> null;
                         };
                         if (loot != null) RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(Mth.getSeed(at)), at.immutable(), loot(loot));
+                        if (k == Kind.SPAWNER && level.getBlockEntity(at) instanceof SpawnerBlockEntity spawner) {
+                            CompoundTag few = new CompoundTag(); // one at a time, two at most: the module is small
+                            few.putInt("SpawnCount", 1);
+                            few.putInt("MaxNearbyEntities", 2);
+                            spawner.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), few));
+                            spawner.setEntityId(Content.ECHO_HUNTER.get(), random);
+                        }
                         if (k == Kind.LEG) extend(level, box, at.immutable(), Direction.DOWN, LEGS, state);
                         if (k == Kind.STRUT) extend(level, box, at.immutable(), Direction.UP, STRUTS, state);
                     }
