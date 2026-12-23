@@ -195,6 +195,11 @@ public final class RingTerrain {
         return all;
     }
 
+    /** A rock drifting by itself, 3 to 5 blocks wide, around 0/0/0 ({@link DriftRock}). */
+    static Body drifting(long seed) {
+        return Rock.of(0, 0, 0, 2.2 + 0.6 * unit(seed), 1, 0.4, seed);
+    }
+
     /** The block at x/y/z. */
     public static byte block(int x, int y, int z, long salt) {
         for (Body b : bodies(x, z, x, z, salt)) {

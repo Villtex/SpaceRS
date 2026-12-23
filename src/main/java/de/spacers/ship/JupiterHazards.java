@@ -61,12 +61,12 @@ final class JupiterHazards {
     }
 
     /** The shipyard side that faces up in the world. */
-    private static Direction up(Ship ship) {
+    static Direction up(Ship ship) {
         Vector3d local = ship.pose().rot().transformInverse(new Vector3d(0, 1, 0));
         return Direction.getApproximateNearest(local.x, local.y, local.z);
     }
 
-    private static void breakBlock(ServerLevel level, Ship ship, BlockPos p) {
+    static void breakBlock(ServerLevel level, Ship ship, BlockPos p) {
         Vec3 at = ship.toWorld(ship.pose(), Vec3.atCenterOf(p));
         level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 4, 0.3, 0.3, 0.3, 0.02);
@@ -74,7 +74,7 @@ final class JupiterHazards {
     }
 
     /** A real bolt onto the top block: vanilla flash, thunder and burns to whoever stands there; the block is gone. */
-    private static void strike(ServerLevel level, Ship ship, BlockPos p) {
+    static void strike(ServerLevel level, Ship ship, BlockPos p) {
         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt == null) return;
         Vec3 at = ship.toWorld(ship.pose(), Vec3.atCenterOf(p));

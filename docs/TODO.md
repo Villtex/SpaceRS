@@ -47,6 +47,8 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Io-Kreaturen (13zl) im Überleben: mit dem Krustenfloß über Loki zur Vulkanwarte fahren (reicht 1 Minute je Schwefel?), Nadelgänger mit normalem Schwert (Dauer, ob 5 s für den
   Kern reichen, Schrittempo), Glutsterne nach einem Ausbruch und im Maschinenraum der Warte, Rollreif ausweichen; Töne anhören; zweiter Spieler sieht den Reiter richtig stehen.
 - Saturnringe (13zm) im Überleben: mit echtem Schiff in den Ring fliegen (von oben und vom Rand her), zwischen Brocken und Zinnen fliegen, Pan und Daphnis besuchen, Nacht im Schatten bewerten (hell genug?).
+- Düsenrucksack (13zn) im Überleben: herstellen und betanken, im B-Ring abbauen (reichen 2 Eimer?), Bremse an/aus bewerten, vom Schiff aussteigen und zurück, auf Phobos fliegen; Zischen anhören; zweiter Spieler sieht Rucksack und Wölkchen.
+- Ring-Gefahren (13zn) im Überleben: mit echtem Schiff durch den B-Ring (Verlust zu hart?), treibende Brocken (Häufigkeit), durch eine Speiche fliegen (zu dunkel?).
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

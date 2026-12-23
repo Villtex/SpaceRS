@@ -442,6 +442,16 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Gemessen: 100 Chunks erzeugen 1,2 s im B-Ring, 2,8 s an den Zinnen, 0,3 s im C-Ring. Bedeckung von oben ≈ 40 % im B-Ring, 7 % im C-Ring. Solarpanel am Tag 3 FE/t, im Schatten 0.
 - Nacht hängt an `gameTime` und am Ort, nicht an `time set`: für Nachtbilder auf die Seite gegenüber der Sonne gehen (Richtung der Sonne: `CelestialBody.sunBearing`).
 - Fallende Blöcke (Sand, Kies, fremder Staub) schweben als Entity und werden nach 30 s zum Gegenstand (Vanilla-Grenze).
-- Wer ohne Schiff nach oben oder unten hinaustreibt, bleibt in der Dimension und stirbt nicht; nur Schiffe wechseln in den Systemraum.
+- Wer ohne Schiff nach oben oder unten hinaustreibt (auch mit dem Rucksack), bleibt in der Dimension; nur Schiffe wechseln in den Systemraum und in Planeten.
 - Die Unterseiten der Brocken sind dunkel (Himmelslicht kommt in Minecraft nur von oben).
 - Ein Autopilot-Flug mit einem schweren Floß (vier Titantriebwerke, 280 t) schwingt am Ziel um ≈ 130 Blöcke über und kommt dann bei 6.300 zur Ruhe.
+
+## Düsenrucksack und Ring-Gefahren (Teil 13zn)
+
+- Gemessen am Testclient: Spitze 10,0 m/s, eine Strecke mit Anfahren und Bremsen 100 mB; Mond mit gehaltener Leertaste 5,2 Blöcke hoch (ohne 2,0), Phobos 5 m/s Aufstieg; neben der Erde bleibt ein Treibender auf den Hundertstelblock beim Schiff, obwohl beide mit 8,4 m/s um die Sonne ziehen.
+- Rammen, Floß 9×3×9 aus Holz: 6 m/s 0 Blöcke, 14–20 m/s 0–3, 28 m/s 5–54. Sechs Schiffe in einer Speiche: 7 Blitze in 28 s.
+- Wer ohne Rucksack im Freien hängt, kommt nicht mehr weg (Absicht: „abtreiben ohne Rückweg“); in Kammern bis 3 Blöcke Abstand zur Wand hat man immer Halt, in größeren Hallen an Bord treibt man bis zur nächsten Wand.
+- Gegenstände und Mobs behalten im Schwerelosen den Luftwiderstand von Vanilla und kommen zur Ruhe; neben einem Planeten bleiben sie darum hinter dem Schiff zurück.
+- Das Drehen eines Schiffs gibt dem, der es verlässt, keinen Schwung mit (nur die Fahrt).
+- Eine Speiche zieht in 2–3 Minuten über einen festen Ort. Orte zu einer Spielzeit: `Spokes.at(x, z, gameTime)`.
+- Treibende Brocken gehen durch Kreativspieler hindurch, Schiffe treffen sie trotzdem.

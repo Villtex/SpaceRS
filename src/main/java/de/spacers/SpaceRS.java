@@ -75,6 +75,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(Air::onBreathe);
         NeoForge.EVENT_BUS.addListener(Air::onDrown);
         NeoForge.EVENT_BUS.addListener(de.spacers.life.TankSlots::onDrops);
+        NeoForge.EVENT_BUS.addListener(de.spacers.life.Weightless::tick);
         NeoForge.EVENT_BUS.addListener(Heat::onBreathe);
         NeoForge.EVENT_BUS.addListener(de.spacers.world.Jupiter::onBreathe);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.MercuryMob.Eater::onBreak);

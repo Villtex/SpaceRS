@@ -188,7 +188,7 @@ public final class SystemRenderer {
             BODIES.add(b == planet ? new Body(c, seen.radius, seen.row, seen.tint, 0, false, seen.spin, RING_VIEW_AIR, RING_VIEW_AIR_COLOR, light, false) : seen);
         }
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
-        RingSky.extract(eye, bearing, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16);
+        RingSky.extract(eye, bearing, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16, e.getLevel().getGameTime());
     }
 
     /** Whether the camera is under water on Europa: neither sun nor planets shine through the dark ocean. */

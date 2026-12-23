@@ -171,3 +171,7 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   `pauseOnLostFocus:false`, `renderDistance:16`): kein Klick nötig. HUD aus: `key F1`.
 - Bilder: ein Python-Skript mit offener RCON-Verbindung (`tp`, 8–12 s warten, `import`), mehrere Orte je Aufruf, mit `convert +append` zusammenlegen.
 - Lange Schiffsflüge mit Spieler an Bord: `tick rate 100` statt `tick sprint`, danach `tick rate 20`.
+- **Immer `CI=true`** vor `runServer`/`runClient`/`runGameTestServer`: ohne dekompiliert Gradle erst minutenlang Minecraft.
+- `spacers ship list` bricht die RCON-Verbindung ab, wenn die Antwort zu lang wird (≈ 27 Schiffe): Id und Anker aus der Antwort von
+  `ship assemble` lesen. Schiffsblöcke zählen: `fill <anker ±n> spruce_planks replace oak_planks`.
+- Reine Java-Klassen (`Spokes`, `RingTerrain`) ohne Spiel befragen: `~/.gradle/jdks/*25*/bin/java -cp build/classes/java/main X.java`.

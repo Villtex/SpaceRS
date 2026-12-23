@@ -235,6 +235,44 @@ final class DustParticles {
         }
     }
 
+    /** A billow of a spoke over Saturn's rings: dark, still, thinning out slowly. */
+    static final class Spoke extends SingleQuadParticle {
+        private final float peak, spin;
+
+        Spoke(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+            super(level, x, y, z, sprite);
+            hasPhysics = false;
+            lifetime = 160 + random.nextInt(120);
+            quadSize = 5 + random.nextFloat() * 5;
+            roll = oRoll = random.nextFloat() * Mth.TWO_PI;
+            spin = (random.nextFloat() - 0.5f) * 0.01f;
+            peak = 0.4f + random.nextFloat() * 0.3f;
+            alpha = 0;
+            float shade = 0.10f + random.nextFloat() * 0.08f;
+            setColor(shade, shade * 0.94f, shade * 1.15f);
+        }
+
+        @Override
+        public void tick() {
+            oRoll = roll;
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            roll += spin;
+            alpha = peak * envelope(age, lifetime, 40, 60);
+        }
+
+        @Override
+        protected Layer getLayer() {
+            return LAYER;
+        }
+    }
+
+    static ParticleProvider<SimpleParticleType> spoke(SpriteSet sprites) {
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Spoke(level, x, y, z, sprites.get(random));
+    }
+
     static ParticleProvider<SimpleParticleType> grain(SpriteSet sprites) {
         return (type, level, x, y, z, xd, yd, zd, random) -> new Grain(level, x, y, z, xd, yd, zd, sprites.get(random));
     }

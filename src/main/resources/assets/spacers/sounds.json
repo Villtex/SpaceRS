@@ -26,6 +26,12 @@
       "spacers:cockpit_beep"
     ]
   },
+  "jetpack": {
+    "subtitle": "subtitles.spacers.jetpack",
+    "sounds": [
+      "spacers:jetpack"
+    ]
+  },
   "jump": {
     "subtitle": "subtitles.spacers.jump",
     "sounds": [

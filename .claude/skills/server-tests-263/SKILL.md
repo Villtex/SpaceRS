@@ -63,6 +63,8 @@ Für Rechtsklick, Menüs, Rechte (Schiffsbesitzer/Teams): einen Befehl (`Registe
   `helper.makeMockPlayer(GameType)` startet bei 0/0/0 **außerhalb** des geladenen Bereichs: dort entstehen keine Item-Entities;
   erst `player.setPos(helper.absoluteVec(…))`. Entity speichern/laden: `TagValueOutput.createWithContext(ProblemReporter.DISCARDING,
   level.registryAccess())`, `entity.saveWithoutId(out)`, `copy.load(TagValueInput.create(…, out.buildResult()))`.
+- Der GameTest-Server hat **keine eigenen Dimensionen** (`getLevel(…)` ist null): die Dimension an der Aufrufstelle abfragen und die Logik
+  direkt testen (Vorlage `ship/RamTest`).
 - Ohne Spieler in der Nähe laufen Zufalls-Wanderziele der Mobs nicht (`noActionTime`): ein Mob „steht still“, obwohl er
   tickt. Ziele mit eigener Steuerung (Lichtsuche des Falters) laufen trotzdem.
 

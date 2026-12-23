@@ -11,7 +11,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.life.Heat;
+import de.spacers.life.JetpackItem;
 import de.spacers.life.SpaceSuitItem;
+import de.spacers.life.TankSlots;
+import de.spacers.life.Weightless;
 import de.spacers.ship.AssistPayload;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.JumpCost;
@@ -37,6 +40,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -77,7 +81,7 @@ public final class ShipHud {
     private static long plasmaEnd;
     private static final int PLASMA = 0xFF7A2E, COLD = 0xFF7BD4FF;
     /** Oxygen gauges: column width, bar height, blue fill; below LOW seconds in all the HUD warns. */
-    private static final int GAUGE_COL = 18, GAUGE_H = 40, OXYGEN = 0xFF4FA8E0, LOW = 60;
+    private static final int GAUGE_COL = 18, GAUGE_H = 40, OXYGEN = 0xFF4FA8E0, HYDROGEN = 0xFF9F8CE6, LOW = 60;
 
     private ShipHud() {}
 
@@ -131,7 +135,7 @@ public final class ShipHud {
             navLost = false;
             last = new PilotPayload(0, 0, 0, false, Optional.empty(), -1, false);
         }
-        while (ASSIST.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.ASSIST));
+        while (ASSIST.consumeClick()) if (seated || Minecraft.getInstance().player != null && !pack(Minecraft.getInstance().player).isEmpty()) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.ASSIST));
         while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.TRAVEL));
         while (AUTOPILOT.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.AUTOPILOT));
         while (JUMP.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.JUMP));
@@ -298,7 +302,7 @@ public final class ShipHud {
 
     /**
      * Oxygen like Galacticraft's: top right (below the effect icons), one upright gauge each for the two bottle slots
-     * (the suit counts only into the time), the time left and the temperature under them, and a blinking warning when it runs low.
+     * (the suit counts only into the time) and the jetpack, the time left and the temperature under them, and a blinking warning when it runs low.
      */
     static void renderOxygen(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -318,18 +322,30 @@ public final class ShipHud {
             // gauges for the two bottle slots only; the suit's own oxygen just counts into the time
             ItemStack[] icons = {ItemStack.EMPTY, ItemStack.EMPTY};
             int[] amounts = {-1, -1};
-            int oxygen = suit;
-            for (int i = 0; i < de.spacers.life.TankSlots.SIZE; i++) {
-                ItemStack s = de.spacers.life.TankSlots.of(mc.player).getItem(i);
+            for (int i = 0; i < TankSlots.SIZE; i++) {
+                ItemStack s = TankSlots.of(mc.player).getItem(i);
                 if (s.is(Content.OXYGEN_TANK.get())) {
                     icons[i] = s;
                     amounts[i] = s.getOrDefault(Content.OXYGEN.get(), 0);
-                    oxygen += amounts[i];
                 }
             }
             int x = right - 2 * GAUGE_COL;
-            for (int k = 0; k < 2; k++) gauge(g, x + k * GAUGE_COL, y, amounts[k], icons[k]);
-            y += GAUGE_H + 20;
+            for (int k = 0; k < 2; k++) gauge(g, x + k * GAUGE_COL, y, amounts[k] / (float) SpaceSuitItem.CAPACITY, OXYGEN, icons[k]);
+        }
+        // left of them the jetpack's hydrogen, and how fast one floats (amber while its brake is off)
+        ItemStack pack = pack(mc.player);
+        if (!pack.isEmpty()) {
+            int x = right - 3 * GAUGE_COL;
+            gauge(g, x, y, JetpackItem.hydrogen(pack) / (float) JetpackItem.CAPACITY, HYDROGEN, pack);
+            if (Weightless.is(mc.player)) {
+                String speed = String.format("%.1f m/s", mc.player.getDeltaMovement().length() * 20);
+                g.text(font, speed, x - 3 - font.width(speed), y, JetpackItem.brakeOff(pack) ? AMBER : WHITE, true);
+            }
+        }
+        if (suit != null || !pack.isEmpty()) y += GAUGE_H + 20;
+        if (suit != null) {
+            int oxygen = suit;
+            for (int i = 0; i < TankSlots.SIZE; i++) oxygen += TankSlots.of(mc.player).getItem(i).getOrDefault(Content.OXYGEN.get(), 0);
             boolean full = SpaceSuitItem.isWornFully(mc.player);
             String value = full ? String.format("%d:%02d", oxygen / 60, oxygen % 60)
                     : Component.translatable("hud.spacers.suit_open").getString();
@@ -349,15 +365,19 @@ public final class ShipHud {
         }
     }
 
-    /** One upright gauge with the item under it; {@code amount} -1 = empty slot. */
-    private static void gauge(GuiGraphicsExtractor g, int x, int y, int amount, ItemStack icon) {
+    /** What the player wears on the back, a jetpack or nothing. */
+    private static ItemStack pack(Player player) {
+        return TankSlots.of(player).getItem(TankSlots.BACK);
+    }
+
+    /** One upright gauge with the item under it, filled to {@code f} (0 to 1, below 0 = empty slot). */
+    private static void gauge(GuiGraphicsExtractor g, int x, int y, float f, int color, ItemStack icon) {
         int bx = x + (GAUGE_COL - 8) / 2;
         g.fill(bx - 1, y - 1, bx + 9, y + GAUGE_H + 1, 0xFF000000);
         g.fill(bx, y, bx + 8, y + GAUGE_H, 0xFF2B2B2B);
-        if (amount > 0) {
-            float f = Math.min(1, amount / (float) SpaceSuitItem.CAPACITY);
-            int h = Mth.ceil(GAUGE_H * f);
-            g.fill(bx, y + GAUGE_H - h, bx + 8, y + GAUGE_H, f > 0.25f ? OXYGEN : f > 0.1f ? AMBER : RED);
+        if (f > 0) {
+            int h = Mth.ceil(GAUGE_H * Math.min(1, f));
+            g.fill(bx, y + GAUGE_H - h, bx + 8, y + GAUGE_H, f > 0.25f ? color : f > 0.1f ? AMBER : RED);
             g.fill(bx, y + GAUGE_H - h, bx + 2, y + GAUGE_H, 0x40FFFFFF); // a highlight down the left, like glass
         }
         for (int t = 1; t < 4; t++) g.fill(bx + 5, y + t * GAUGE_H / 4, bx + 8, y + t * GAUGE_H / 4 + 1, 0x80000000); // scale marks

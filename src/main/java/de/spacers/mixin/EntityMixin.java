@@ -10,10 +10,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import de.spacers.ship.CelestialBody;
+import de.spacers.life.Weightless;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
-import de.spacers.world.SaturnRings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -43,17 +42,17 @@ abstract class EntityMixin {
     @Shadow
     protected abstract void onBelowWorld();
 
-    /** Nothing falls in Saturn's rings: living beings, items, arrows and falling blocks all ask this. */
+    /** Nothing falls in Saturn's rings and in system space outside the ships: living beings, items, arrows and falling blocks all ask this. */
     @Inject(method = "getGravity", at = @At("HEAD"), cancellable = true)
     private void spacers$weightless(CallbackInfoReturnable<Double> cir) {
-        if (SaturnRings.weightless(((Entity) (Object) this).level())) cir.setReturnValue(0.0);
+        if (Weightless.is((Entity) (Object) this)) cir.setReturnValue(0.0);
     }
 
     /** System space reaches far below the orbits, and ships leave Saturn's rings downwards: vanilla's check (minimum y − 64) is replaced by {@link #SPACE_BOTTOM}. */
     @Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
     private void spacers$deepSpaceBottom(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
-        if (self.level().dimension() != CelestialBody.SYSTEM && !SaturnRings.weightless(self.level())) return;
+        if (!Weightless.in(self.level())) return;
         ci.cancel();
         if (self.getY() < SPACE_BOTTOM) onBelowWorld();
     }

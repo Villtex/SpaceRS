@@ -413,7 +413,7 @@
   "subtitles.spacers.moon_additions": "Something ticks",
   "subtitles.spacers.mars_additions": "Pebbles roll",
   "gui.spacers.oxygen_tab": "Oxygen",
-  "gui.spacers.suit_slots": "Space suit (over armor)",
+  "gui.spacers.suit_slots": "Space suit (over armor) and jetpack",
   "gui.spacers.suit": "Suit",
   "gui.spacers.oxygen_total": "Total",
   "gui.spacers.suit_sealed": "Suit sealed",
@@ -631,5 +631,13 @@
   "item.spacers.rift_spanner_spawn_egg": "Rift Spanner Spawn Egg",
   "item.spacers.filing_swarm_spawn_egg": "Filing Swarm Spawn Egg",
   "item.spacers.tipping_slab_spawn_egg": "Tipping Slab Spawn Egg",
-  "item.spacers.light_kite_spawn_egg": "Light Kite Spawn Egg"
+  "item.spacers.light_kite_spawn_egg": "Light Kite Spawn Egg",
+  "item.spacers.jetpack": "Jetpack",
+  "item.spacers.jetpack.tip": "Worn on the back (suit slots). Fill it with hydrogen: right-click a tank or the electrolyzer",
+  "message.spacers.jetpack.brake_on": "Jetpack: brake on",
+  "message.spacers.jetpack.brake_off": "Jetpack: brake off, you drift on",
+  "subtitles.spacers.jetpack": "Jetpack hisses",
+  "entity.spacers.drift_rock": "Drifting Ring Rock",
+  "death.attack.spacers.rammed": "%1$s was rammed by a ring rock",
+  "death.attack.spacers.rammed.player": "%1$s was rammed by a ring rock while fighting %2$s"
 }

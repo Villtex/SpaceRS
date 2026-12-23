@@ -378,6 +378,8 @@ public final class Content {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_GRAIN = PARTICLES.register("dust_grain", () -> new SimpleParticleType(false));
     /** Clouds and whirls are big: drawn further out than vanilla's 32 blocks. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
+    /** The dark dust of a spoke over Saturn's B ring (client/SpokeFx, Teil 13zn). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPOKE_DUST = PARTICLES.register("spoke_dust", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_SWIRL = PARTICLES.register("dust_swirl", () -> new SimpleParticleType(true));
     /** Venus eruptions (Teil 13m): a glowing lava blob in flight, and a fountain that throws them up for a second. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LAVA_BLOB = PARTICLES.register("lava_blob", () -> new SimpleParticleType(true));
@@ -392,6 +394,7 @@ public final class Content {
     public static final DeferredHolder<SoundEvent, SoundEvent> COCKPIT_ON_SOUND = sound("cockpit_on");
     public static final DeferredHolder<SoundEvent, SoundEvent> COCKPIT_BEEP_SOUND = sound("cockpit_beep");
     public static final DeferredHolder<SoundEvent, SoundEvent> JUMP_SOUND = sound("jump");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JETPACK_SOUND = sound("jetpack");
     public static final DeferredHolder<SoundEvent, SoundEvent> PUMPJACK_SOUND = sound("pumpjack");
     public static final DeferredHolder<SoundEvent, SoundEvent> REFINERY_SOUND = sound("refinery");
     public static final DeferredHolder<SoundEvent, SoundEvent> SEISMIC_STATION_SOUND = sound("seismic_station");
@@ -465,6 +468,11 @@ public final class Content {
 
     public static final DeferredItem<OxygenTankItem> OXYGEN_TANK = ITEMS.registerItem("oxygen_tank",
             p -> new OxygenTankItem(p.stacksTo(1).component(OXYGEN.get(), SpaceSuitItem.CAPACITY)));
+
+    /** On a jetpack: its brake is off, the player drifts on when no key is pressed (Teil 13zn). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> BRAKE_OFF = COMPONENTS.registerComponentType("brake_off",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+    public static final DeferredItem<de.spacers.life.JetpackItem> JETPACK = ITEMS.registerItem("jetpack", p -> new de.spacers.life.JetpackItem(p.stacksTo(1)));
 
     /** The player's oxygen bottle slots (inventory tab, {@link de.spacers.life.TankMenu}). */
     public static final Supplier<AttachmentType<de.spacers.life.TankSlots>> TANKS = ATTACHMENTS.register("tanks",
@@ -758,6 +766,9 @@ public final class Content {
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
                     .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.world.DriftRock>> DRIFT_ROCK = ENTITIES.register("drift_rock",
+            id -> EntityType.Builder.<de.spacers.world.DriftRock>of(de.spacers.world.DriftRock::new, MobCategory.MISC).sized(3, 3).fireImmune().noSave()
+                    .clientTrackingRange(8).updateInterval(2).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.world.WinchCage>> WINCH_CAGE = ENTITIES.register("winch_cage",
             id -> EntityType.Builder.<de.spacers.world.WinchCage>of(de.spacers.world.WinchCage::new, MobCategory.MISC).sized(2.8f, (float) de.spacers.world.WinchCage.FLOOR).fireImmune().noSummon()
                     .clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -1151,6 +1162,7 @@ public final class Content {
         });
         modBus.addListener((RegisterCapabilitiesEvent e) -> {
             e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
+            e.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new de.spacers.life.JetpackItem.Tank(access), JETPACK.get());
             e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, STATION_MACHINE_BE.get(), (be, side) -> be.energy);
             e.registerBlockEntity(Capabilities.Energy.BLOCK, JUMP_DRIVE_BE.get(), (be, side) -> be.energy);

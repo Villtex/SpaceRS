@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "O": "spacers:oxygen_tank",
+    "R": "minecraft:redstone",
+    "L": "minecraft:leather",
+    "E": "spacers:titanium_engine"
+  },
+  "pattern": [
+    "LRL",
+    "OEO",
+    "T T"
+  ],
+  "result": {
+    "id": "spacers:jetpack"
+  }
+}

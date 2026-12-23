@@ -7333,6 +7333,70 @@ def fusion_reactor():
         top.im = _titanium(top.im)
         top.save("block/fusion_reactor_top" + suffix)
 
+def jetpack():
+    """Teil 13zn: jetpack, an item model hung on the player's back (client/JetpackLayer: 8/16/4 is the neck, south the back). One
+    32x32 sheet: plate, tank, nozzle, strap, screen; every box takes the corner of its region that fits its faces."""
+    import json
+    t = Tex(fill=None)
+    t.rect(0, 0, 15, 15, GUN[0]).rect(0, 0, 15, 0, GUN[1]).rect(0, 15, 15, 15, GUN[2]).rect(0, 0, 0, 15, GUN[1]).rect(15, 0, 15, 15, GUN[2])
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.px(x, y, HI)
+    t.rect(3, 8, 12, 8, GUN[2])
+    for x, c in enumerate(("8e99a6", "c3cdd8", "eef2f6", "e4e7ec", "c3cdd8", "a5afbb", "8e99a6", "6f7a87")):  # tank: round, white
+        t.rect(16 + x, 0, 16 + x, 23, c)
+    t.rect(16, 4, 23, 6, "9f8ce6").rect(16, 4, 23, 4, "c7b8ff").rect(16, 17, 23, 17, "6f7a87").rect(16, 23, 23, 23, "6f7a87")  # hydrogen band, weld
+    t.rect(24, 0, 31, 7, EDGE).frame(24, 0, 31, 7, "717b88").rect(26, 2, 29, 5, DEEP).rect(27, 3, 28, 4, "1a1428")  # nozzle
+    t.rect(24, 8, 31, 31, "2a2e34").rect(25, 8, 25, 31, ORANGE).rect(30, 8, 30, 31, ORANGE)  # strap with stitching
+    t.rect(0, 16, 15, 31, FACE).frame(0, 16, 15, 31, EDGE).rect(2, 18, 13, 23, RECESS)  # screen: tank level, lamps, warning stripe
+    t.rect(3, 19, 9, 20, "9f8ce6").rect(3, 22, 7, 22, BLUE).px(11, 19, GREEN).px(11, 21, AMBER)
+    for x in range(1, 15):
+        t.rect(x, 27, x, 29, ORANGE if (x // 2) % 2 == 0 else DEEP)
+    t.save("item/jetpack")
+
+    regions = {"plate": (0, 0, 8, 8), "tank": (8, 0, 12, 12), "nozzle": (12, 0, 16, 4), "strap": (12, 4, 16, 16), "screen": (0, 8, 8, 16)}
+    out = []
+
+    def box(x0, y0, z0, x1, y1, z1, side, south=None, ends=None):
+        """A box in the player's pixels: x from the middle, y from the feet, z behind the spine."""
+        faces = {}
+        for d in SIDES:
+            region = (south if d == "south" else ends if d in ("up", "down") else None) or side
+            u, v, u1, v1 = regions[region]
+            w, h = {"x": (z1 - z0, y1 - y0), "y": (x1 - x0, z1 - z0), "z": (x1 - x0, y1 - y0)}[{"e": "x", "w": "x", "u": "y", "d": "y"}.get(d[0], "z")]
+            # tanks, nozzles and the screen show their whole region, plates and straps at two pixels a unit
+            full = region in ("tank", "nozzle", "screen")
+            faces[d] = {"uv": [u, v, u1 if full else min(u1, u + w / 2), v1 if full else min(v1, v + h / 2)], "texture": "#0"}
+        out.append({"from": [round(x0 + 8, 3), round(y0 - 8, 3), round(z0 + 4, 3)], "to": [round(x1 + 8, 3), round(y1 - 8, 3), round(z1 + 4, 3)], "faces": faces})
+
+    box(-4, 12, 5.6, 4, 23, 7, "plate")
+    box(-2.5, 14, 7, 2.5, 20, 8.4, "plate", south="screen")
+    box(-1, 11.6, 7, 1, 13.4, 8.6, "nozzle")
+    for s in (-1, 1):
+        def side(x0, x1, *rest, **kw):
+            lo, hi = sorted((s * x0, s * x1))
+            y0, z0, y1, z1, tex = rest
+            box(lo, y0, z0, hi, y1, z1, tex, **kw)
+        side(3.6, 7.2, 12, 5.6, 22, 8.2, "tank", ends="plate")  # a round tank: two crossed boxes
+        side(4.3, 6.5, 12, 4.9, 22, 8.9, "tank", ends="plate")
+        side(4.6, 6.2, 22, 6.1, 23.2, 7.7, "nozzle")  # nozzles up, down and to the side
+        side(4.4, 6.4, 10.4, 5.9, 12, 7.9, "nozzle")
+        side(7.2, 8.2, 16, 6.1, 17.6, 7.7, "nozzle")
+        side(2, 3.6, 24, -3.4, 24.7, 6.4, "strap")  # straps over the shoulders, down the chest
+        side(2, 3.6, 22, 5.8, 24, 6.8, "strap")
+        side(2, 3.6, 15.5, -3.5, 24, -2.9, "strap")
+    model = {"gui_light": "side", "textures": {"0": "spacers:item/jetpack", "particle": "spacers:item/jetpack"}, "elements": out, "display": {
+        "gui": {"rotation": [20, 30, 0], "translation": [0, -1.5, 0], "scale": [0.85, 0.85, 0.85]},
+        "ground": {"translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+        "fixed": {"rotation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]},
+        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.45, 0.45, 0.45]},
+        "firstperson_righthand": {"rotation": [0, 215, 0], "scale": [0.45, 0.45, 0.45]}}}
+    (OUT.parent / "models/item/jetpack.json").write_text(json.dumps(model, indent=1) + "\n")
+    e = Tex(16, 16, fill=None)  # the empty slot: outline of the pack, as vanilla's armour slots
+    e.frame(5, 3, 10, 12, "555555").rect(2, 4, 3, 11, "555555").rect(12, 4, 13, 11, "555555").rect(7, 5, 8, 6, "555555")
+    e.rect(2, 13, 3, 13, "555555").rect(12, 13, 13, 13, "555555").rect(4, 6, 4, 6, "555555").rect(11, 6, 11, 6, "555555")
+    e.save("gui/sprites/container/slot/jetpack")
+
+
 if __name__ == "__main__":
     nav_computer()
     fuel()
@@ -7379,3 +7443,4 @@ if __name__ == "__main__":
     io_observatory()
     listening_post()
     kraken()
+    jetpack()

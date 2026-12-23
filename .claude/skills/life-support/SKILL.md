@@ -43,6 +43,18 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
   Effekte mit `showIcon()` 25 px tiefer), senkrechte Balken nur für die beiden Flaschen-Slots (kein Anzug-Balken, Nutzerwunsch) mit Item darunter, Restzeit
   und Temperatur darunter; unter 60 s blinkt „Sauerstoff knapp!“ unter dem Fadenkreuz. Text immer mit Alpha (`0xFF…`).
 
+## Schweben und Düsenrucksack (Teil 13zn)
+
+- `PlayerMixin.travel` (HEAD) → `life/Weightless.travel`: ersetzt im Schwerelosen Vanillas Bewegung, `life/Push.step` ist die ganze Rechnung
+  (JUnit). Läuft nur beim eigenen Spieler (Client); der Server rechnet in `Weightless.tick` (`PlayerTickEvent.Post`) aus
+  `getLastClientInput()` und `getKnownMovement()` dieselbe Kraft nach und bucht den Wasserstoff ab, ohne eigenes Paket.
+- Geschwindigkeit zählt an Bord relativ zum Schiff: beim Verlassen `drift` addieren, beim Betreten abziehen, **nicht** gleich nach einem
+  Dimensionswechsel (neuer `LocalPlayer`). Neben Planeten `Space.bodyMotion` mitbewegen.
+- Rucksack: `TankSlots.BACK` (Index 6), Füllstand = Komponente `Content.STORED_HYDROGEN`, Fluid-Capability `JetpackItem.Tank`. Modell am
+  Rücken = Item-Modell in `client/JetpackLayer`. Flug-Kick: Schwerkraft 0 nimmt Vanilla aus, Schweben auf Monden `noBlocksAround`.
+- Prüfen im Testclient: Slots lassen sich nicht per `item replace` füllen; Inventar öffnen, Helmknopf (526,220), Hotbar (496,494) →
+  Rückenslot (440,370) bei 1280×720/GUI 2. Danach `data get entity Dev neoforge:attachments`.
+
 ## Dichte Räume
 
 - `OxygenGeneratorBlockEntity.room(level, start)`: Breitensuche von den sechs Seiten durch alles, was nicht

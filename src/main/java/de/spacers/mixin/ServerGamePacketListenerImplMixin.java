@@ -10,12 +10,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 
+import de.spacers.life.JetpackItem;
 import de.spacers.ship.Ship;
 import de.spacers.ship.ShipSync;
 import de.spacers.ship.Shipyard;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +59,10 @@ abstract class ServerGamePacketListenerImplMixin {
     @Inject(method = "noBlocksAround", at = @At("RETURN"), cancellable = true)
     private void spacers$shipBlocks(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ()) return;
+        if (entity instanceof Player p && JetpackItem.carries(p)) { // hovers over a little moon
+            cir.setReturnValue(false);
+            return;
+        }
         AABB box = entity.getBoundingBox();
         for (Ship ship : Shipyard.ships(entity.level())) {
             // same area as vanilla, turned into the shipyard (inflated a little more, the box turns with the ship)

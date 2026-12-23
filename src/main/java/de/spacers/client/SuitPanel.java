@@ -22,12 +22,12 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 
 /**
  * The fold-out suit panel left of the survival inventory, level with the armour slots: a small helmet in the top left
- * corner of the black player box opens and closes it, the panel holds the four {@link SuitSlot}s. A widget draws before the slots, so the panel lies under them.
+ * corner of the black player box opens and closes it, the panel holds the {@link SuitSlot}s. A widget draws before the slots, so the panel lies under them.
  */
 class SuitPanel extends AbstractButton {
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
     /** Panel from the slots' left edge into the inventory's rim, so both look like one piece. */
-    private static final int PANEL_X = SuitSlot.X - 5, PANEL_W = 3 - PANEL_X, PANEL_Y = SuitSlot.Y - 5, PANEL_H = 4 * 18 + 8;
+    private static final int PANEL_X = SuitSlot.X - 5, PANEL_W = 3 - PANEL_X, PANEL_Y = SuitSlot.Y - 5, PANEL_H = SuitSlot.ROWS * 18 + 8;
     /** The button: a half-size helmet with a pixel of margin, in the player box's corner (box from 26,8 in the inventory). */
     private static final int ICON = 10, ICON_X = 26, ICON_Y = 8;
     /** Stays unfolded until folded again, also across closing the inventory. */
@@ -51,7 +51,7 @@ class SuitPanel extends AbstractButton {
         int left = screen.getLeftPos(), top = screen.getTopPos();
         if (open) {
             TankScreen.panel(g, left + PANEL_X, top + PANEL_Y, PANEL_W, PANEL_H);
-            for (int row = 0; row < SuitSlot.ORDER.length; row++)
+            for (int row = 0; row < SuitSlot.ROWS; row++)
                 g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, left + SuitSlot.X - 1, top + SuitSlot.Y + row * 18 - 1, 18, 18);
         }
         setX(left + ICON_X);
@@ -84,6 +84,7 @@ class SuitPanel extends AbstractButton {
                 state.chestEquipment = over(p, SuitSlot.ORDER[1], state.chestEquipment);
                 state.legsEquipment = over(p, SuitSlot.ORDER[2], state.legsEquipment);
                 state.feetEquipment = over(p, SuitSlot.ORDER[3], state.feetEquipment);
+                JetpackLayer.extract(p, state);
             }
         });
     }

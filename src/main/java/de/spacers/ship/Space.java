@@ -37,10 +37,10 @@ public final class Space {
     private Space() {}
 
     /**
-     * How far the body {@code pose} is close to moves this tick in system space (the innermost such body; moons inside
-     * their planet's reach win), so ships parked by a planet stay by it; {@code null} elsewhere.
+     * How far the body x/y/z is close to moves this tick in system space (the innermost such body; moons inside
+     * their planet's reach win), so ships parked and players floating by a planet stay by it; {@code null} elsewhere.
      */
-    static @Nullable Vector3d bodyMotion(ServerLevel level, Pose pose) {
+    public static @Nullable Vector3d bodyMotion(Level level, double x, double y, double z) {
         if (level.dimension() != CelestialBody.SYSTEM) return null;
         Registry<CelestialBody> bodies = CelestialBody.all(level);
         long t = level.getGameTime();
@@ -48,7 +48,7 @@ public final class Space {
         double reach = Double.MAX_VALUE;
         for (CelestialBody body : bodies) {
             double r = INFLUENCE * NavMenu.reach(body);
-            if (r < reach && body.centre(bodies, t).distance(pose.x(), pose.y(), pose.z()) < r) {
+            if (r < reach && body.centre(bodies, t).distance(x, y, z) < r) {
                 near = body;
                 reach = r;
             }

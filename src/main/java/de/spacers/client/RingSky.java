@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import de.spacers.world.RingTerrain;
 import de.spacers.world.SaturnRings;
+import de.spacers.world.Spokes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
@@ -32,12 +33,14 @@ final class RingSky {
     private static final double CLUMPS_SEEN = 1_800;
     /** Light on the ring at night, and by day (the sun stands low over it). */
     private static final double NIGHT = 0.05, DAY = 0.8;
+    /** How much of the light the middle of a spoke takes. */
+    private static final double SPOKE = 0.75;
     /** The edge-on band: half its height (tangent), and the distance from the plane within which it fades, blocks. */
     private static final double BAND = 0.011, BAND_FADE = 30;
 
     /** The camera from the planet's centre, blocks; {@code null} outside the rings. */
     private static @Nullable Vector3d eye;
-    private static double sunBearing, near;
+    private static double sunBearing, near, time;
 
     private RingSky() {}
 
@@ -45,7 +48,8 @@ final class RingSky {
         eye = null;
     }
 
-    static void extract(Vector3d camera, double bearing, double renderDistance) {
+    static void extract(Vector3d camera, double bearing, double renderDistance, double gameTime) {
+        time = gameTime;
         eye = camera;
         sunBearing = bearing;
         near = renderDistance;
@@ -118,6 +122,7 @@ final class RingSky {
     }
 
     private static int light(double x, double z, double alpha) {
-        return ARGB.color((float) alpha, ARGB.gray((float) (NIGHT + (DAY - NIGHT) * RingTerrain.sunlight(x, z, sunBearing))));
+        double spoke = 1 - SPOKE * Spokes.at(x, z, time);
+        return ARGB.color((float) alpha, ARGB.gray((float) (spoke * (NIGHT + (DAY - NIGHT) * RingTerrain.sunlight(x, z, sunBearing)))));
     }
 }

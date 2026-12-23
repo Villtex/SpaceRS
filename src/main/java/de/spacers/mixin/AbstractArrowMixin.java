@@ -31,7 +31,7 @@ abstract class AbstractArrowMixin {
     @Inject(method = "shouldFall", at = @At("RETURN"), cancellable = true)
     private void spacers$stuckInShip(CallbackInfoReturnable<Boolean> cir) {
         AbstractArrow self = (AbstractArrow) (Object) this;
-        if (cir.getReturnValueZ() && Shipyard.hitsShip(self.level(), new AABB(self.position(), self.position()).inflate(0.06)))
+        if (cir.getReturnValueZ() && Shipyard.hit(self.level(), new AABB(self.position(), self.position()).inflate(0.06)) != null)
             cir.setReturnValue(false);
     }
 }

@@ -36,6 +36,8 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -72,6 +74,7 @@ public class SpaceRSClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
             e.registerEntityRenderer(Content.WINCH_CAGE.get(), WinchCageRenderer::new);
+            e.registerEntityRenderer(Content.DRIFT_ROCK.get(), DriftRockRenderer::new);
             e.registerEntityRenderer(Content.SHARD.get(), ThrownItemRenderer::new);
             // moon dungeon (17l: lively like the Mars creatures)
             e.registerEntityRenderer(Content.REGOLITH_MITE.get(), ctx -> new LivelyRenderer<>(ctx, Content.REGOLITH_MITE.get(), "head", "body", false));
@@ -184,6 +187,12 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);
+        modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            for (var skin : e.getSkins()) {
+                AvatarRenderer<AbstractClientPlayer> r = e.getPlayerRenderer(skin);
+                if (r != null) r.addLayer(new JetpackLayer(r));
+            }
+        });
         modBus.addListener((RegisterMenuScreensEvent e) -> {
             e.register(Content.NAV_MENU.get(), NavScreen::new);
             e.register(Content.TANK_MENU.get(), TankScreen::new);
@@ -221,6 +230,7 @@ public class SpaceRSClient {
             e.registerSpriteSet(Content.DUST_GRAIN.get(), DustParticles::grain);
             e.registerSpriteSet(Content.DUST_CLOUD.get(), DustParticles::cloud);
             e.registerSpriteSet(Content.DUST_SWIRL.get(), DustParticles::swirl);
+            e.registerSpriteSet(Content.SPOKE_DUST.get(), DustParticles::spoke);
             e.registerSpriteSet(Content.LAVA_BLOB.get(), LavaParticles::blob);
             e.registerSpecial(Content.LAVA_FOUNTAIN.get(), LavaParticles.FOUNTAIN);
             e.registerSpriteSet(Content.ASH_PLUME.get(), LavaParticles::plume);
@@ -237,6 +247,7 @@ public class SpaceRSClient {
             ShipHud.tick();
             DustStormFx.tick();
             VenusSkyFx.tick();
+            SpokeFx.tick();
             ShieldFx.tick();
             GantryHologram.tick();
         });
@@ -249,6 +260,8 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener(JupiterSkyFx::fog);
         NeoForge.EVENT_BUS.addListener(JupiterSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener(RingSky::fog);
+        NeoForge.EVENT_BUS.addListener(SpokeFx::fog);
+        NeoForge.EVENT_BUS.addListener(SpokeFx::fogColor);
         NeoForge.EVENT_BUS.addListener((ExtractLevelRenderStateEvent e) -> {
             ShipRenderer.extract(e);
             SystemRenderer.extract(e);
@@ -258,6 +271,7 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> {
             SystemRenderer.submit(e);
             JupiterSkyFx.submit(e);
+            SpokeFx.submit(e);
             ShipRenderer.submit(e);
             ShieldFx.submit(e);
             GantryHologram.submit(e);

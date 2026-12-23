@@ -413,7 +413,7 @@
   "subtitles.spacers.moon_additions": "Etwas tickt",
   "subtitles.spacers.mars_additions": "Steinchen rollen",
   "gui.spacers.oxygen_tab": "Sauerstoff",
-  "gui.spacers.suit_slots": "Raumanzug (über der Rüstung)",
+  "gui.spacers.suit_slots": "Raumanzug (über der Rüstung) und Düsenrucksack",
   "gui.spacers.suit": "Anzug",
   "gui.spacers.oxygen_total": "Gesamt",
   "gui.spacers.suit_sealed": "Anzug dicht",
@@ -631,5 +631,13 @@
   "item.spacers.rift_spanner_spawn_egg": "Kluftspanner-Spawn-Ei",
   "item.spacers.filing_swarm_spawn_egg": "Feilspan-Spawn-Ei",
   "item.spacers.tipping_slab_spawn_egg": "Kippscholle-Spawn-Ei",
-  "item.spacers.light_kite_spawn_egg": "Lichtdrachen-Spawn-Ei"
+  "item.spacers.light_kite_spawn_egg": "Lichtdrachen-Spawn-Ei",
+  "item.spacers.jetpack": "Düsenrucksack",
+  "item.spacers.jetpack.tip": "Auf dem Rücken tragen (Anzug-Slots). Mit Wasserstoff füllen: Rechtsklick auf einen Tank oder den Elektrolyseur",
+  "message.spacers.jetpack.brake_on": "Düsenrucksack: Bremse an",
+  "message.spacers.jetpack.brake_off": "Düsenrucksack: Bremse aus, du treibst weiter",
+  "subtitles.spacers.jetpack": "Düsenrucksack zischt",
+  "entity.spacers.drift_rock": "Treibender Ringbrocken",
+  "death.attack.spacers.rammed": "%1$s wurde von einem Ringbrocken gerammt",
+  "death.attack.spacers.rammed.player": "%1$s wurde im Kampf mit %2$s von einem Ringbrocken gerammt"
 }

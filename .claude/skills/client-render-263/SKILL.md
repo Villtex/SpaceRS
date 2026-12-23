@@ -116,6 +116,10 @@ Items an Entities: `ItemModelResolver.updateForNonLiving` + `ItemStackRenderStat
    `MyLayer extends RenderLayer<AvatarRenderState, PlayerModel>`, `submit(pose, collector, light, state, yRot, xRot)`.
 3. `getParentModel().body.translateAndRotate(pose)` folgt Schleichen/Schwimmen; drehen mit `pose.rotateDegrees(Axis.XP, a)`.
 
+Beispiel: `client/JetpackLayer` (Item-Modell am Rücken: `ItemModelResolver.updateForLiving` beim Extrahieren, `pose.scale(-1, -1, 1)`, weil der
+Modellraum auf dem Kopf steht). Dunst, der auch Brocken verdeckt: `client/SpokeFx` (Gitter um die Kamera, waagerechte und senkrechte
+durchscheinende Flächen mit `SystemRenderer.SKY`, dazu Partikel und Nebel).
+
 ## Rüstung
 
 - In 26.3 gibt es kein `ArmorItem` mehr: Rüstung ist ein normales Item mit `props.humanoidArmor(..)` (Komponente

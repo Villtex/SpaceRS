@@ -5,7 +5,7 @@ looked at without the game client (software z-buffer, nearest texture sampling, 
   python3 tools/model_preview.py MODEL TEXTURE OUT.png [--views 4] [--size 400] [--bones bone=rx,ry,rz ...] [--anim FILE NAME SECONDS]
 
 MODEL: path to a .geo.json (Bedrock/GeckoLib, box or per-face UV), .obj (UVs in 0..1, one texture) or a block model
-(models/block/*.json with elements; TEXTURE is ignored, use -: its own textures are read, missing uv as in vanilla).
+(models/block or item/*.json with elements; TEXTURE is ignored, use -: its own textures are read, missing uv as in vanilla).
 --bones poses a bone (degrees, as in an animation keyframe), e.g. --bones beam=-11,0,0 to check a pose;
 --anim poses the model as an animation has it at that second (rotation, position and scale of every bone).
 GeckoLib conventions: model x is mirrored, bone rotations x and y are negated, applied Z·Y·X about the pivot.
@@ -13,6 +13,7 @@ GeckoLib conventions: model x is mirrored, bone rotations x and y are negated, a
 import argparse
 import json
 import math
+import re
 
 from pathlib import Path
 
@@ -228,7 +229,7 @@ def main():
     pose = anim_pose(a.anim[0], a.anim[1], float(a.anim[2])) if a.anim else {}
     for k, v in (s.split("=") for s in a.bones):
         pose.setdefault(k, {})["rotation"] = [float(x) for x in v.split(",")]
-    if "/models/block/" in a.model and not a.model.endswith(".geo.json"):
+    if re.search("/models/(block|item)/", a.model) and not a.model.endswith(".geo.json"):
         polys, tex = load_block(a.model, a.extra)
     else:
         tex = Image.open(a.texture)

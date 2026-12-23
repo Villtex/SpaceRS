@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 
-/** The four suit slots after the vanilla ones (indices 46–49), on client and server alike so the indices match. */
+/** The suit slots and the jetpack's after the vanilla ones (indices 46–50), on client and server alike so the indices match. */
 @Mixin(InventoryMenu.class)
 abstract class InventoryMenuMixin extends AbstractCraftingMenu {
     private InventoryMenuMixin() {
@@ -20,6 +20,6 @@ abstract class InventoryMenuMixin extends AbstractCraftingMenu {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void spacers$suitSlots(Inventory inventory, boolean active, Player owner, CallbackInfo ci) {
-        for (int row = 0; row < SuitSlot.ORDER.length; row++) addSlot(new SuitSlot(owner, row));
+        for (int row = 0; row < SuitSlot.ROWS; row++) addSlot(new SuitSlot(owner, row));
     }
 }

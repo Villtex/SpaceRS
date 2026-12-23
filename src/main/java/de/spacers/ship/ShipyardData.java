@@ -158,7 +158,7 @@ public class ShipyardData extends SavedData {
                 List<ShipPhysics.Contact> contacts = new java.util.ArrayList<>();
                 next = ShipPhysics.step(level, s, body(level, s), controls.get(s.plot()), others, contacts);
                 for (ShipPhysics.Contact c : contacts) next = knock(level, next, c);
-                Vector3d along = Space.bodyMotion(level, next.pose());
+                Vector3d along = Space.bodyMotion(level, next.pose().x(), next.pose().y(), next.pose().z());
                 Vector3d was = along == null ? carried.remove(s.plot()) : carried.put(s.plot(), along);
                 if (along != null) next = next.withPose(next.pose().moved(along.x, along.y, along.z));
                 if (was != null) {

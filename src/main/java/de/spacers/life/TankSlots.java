@@ -25,12 +25,12 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
  * The player's two oxygen bottle slots, like Galacticraft's tank slots (docs/ENTWURF.md 12), followed by the four
- * {@link SuitSlot}s the space suit is worn in over the armour: a player attachment, the bottles shown in
+ * {@link SuitSlot}s the space suit is worn in over the armour and the jetpack's on the back: a player attachment, the bottles shown in
  * {@link TankMenu}. {@link Air} draws only on bottles here. Synced on every change (HUD, suit drawn on other players).
  */
 public class TankSlots extends SimpleContainer {
-    /** Bottle slots; the suit slots follow, see {@link #suitIndex}. */
-    public static final int SIZE = 2;
+    /** Bottle slots; the suit slots follow, see {@link #suitIndex}, then the slot on the back for a {@link JetpackItem}. */
+    public static final int SIZE = 2, BACK = SIZE + 4;
     private static final com.mojang.serialization.Codec<List<ItemStack>> ITEMS = ItemStack.OPTIONAL_CODEC.listOf();
     public static final IAttachmentSerializer<TankSlots> SERIALIZER = new IAttachmentSerializer<>() {
         @Override
@@ -57,7 +57,7 @@ public class TankSlots extends SimpleContainer {
     private final @Nullable IAttachmentHolder holder;
 
     public TankSlots(@Nullable IAttachmentHolder holder) {
-        super(SIZE + 4);
+        super(BACK + 1);
         this.holder = holder;
     }
 
@@ -83,6 +83,7 @@ public class TankSlots extends SimpleContainer {
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot < SIZE) return stack.is(Content.OXYGEN_TANK.get());
+        if (slot == BACK) return stack.is(Content.JETPACK.get());
         Equippable e = stack.get(DataComponents.EQUIPPABLE);
         return stack.getItem() instanceof SpaceSuitItem && e != null && suitIndex(e.slot()) == slot;
     }

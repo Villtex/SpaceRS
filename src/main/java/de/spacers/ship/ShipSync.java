@@ -52,6 +52,7 @@ public final class ShipSync {
         }
         Reentry.tick(level, data);
         JupiterHazards.tick(level, data);
+        RingHazards.tick(level, data);
         GasScoop.tick(level, data);
         Space.tick(level, data);
         data.lastPoses.keySet().removeIf(id -> data.get(id) == null);

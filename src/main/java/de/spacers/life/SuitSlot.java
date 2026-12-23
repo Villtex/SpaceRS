@@ -1,5 +1,6 @@
 package de.spacers.life;
 
+import de.spacers.SpaceRS;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -9,7 +10,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * One of the four suit slots in the fold-out panel beside the armour slots (added to every player's InventoryMenu by
+ * One of the four suit slots, or the jetpack's under them, in the fold-out panel beside the armour slots (added to every player's InventoryMenu by
  * {@code InventoryMenuMixin}). The suit is worn over the armour: it counts for life support and is drawn in place of
  * the armour, which keeps its protection. The items live in {@link TankSlots}.
  */
@@ -17,7 +18,9 @@ public class SuitSlot extends Slot {
     /** Head to feet, top to bottom like the armour slots they sit next to. */
     public static final EquipmentSlot[] ORDER = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final Identifier[] ICONS = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
-            InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
+            InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "container/slot/jetpack")};
+    /** Rows of the panel: the suit from head to feet, then the back. */
+    public static final int ROWS = ORDER.length + 1;
     /** Position of the top slot, left of the inventory panel, level with the armour slots. */
     public static final int X = -20, Y = 8;
     /**
@@ -27,7 +30,7 @@ public class SuitSlot extends Slot {
     public static boolean shown;
 
     public SuitSlot(Player player, int row) {
-        super(live(player), TankSlots.suitIndex(ORDER[row]), X, Y + row * 18);
+        super(live(player), row < ORDER.length ? TankSlots.suitIndex(ORDER[row]) : TankSlots.BACK, X, Y + row * 18);
         setBackground(ICONS[row]);
     }
 

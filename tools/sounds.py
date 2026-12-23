@@ -244,6 +244,15 @@ def weld():
     write("weld", norm(squash(crackle + buzz * 0.5, 0.4) * env(t, 0.01, 0.08, 0.35), 0.7))
 
 
+def jetpack():
+    """Jetpack nozzle (0.45 s, repeated while it pushes): a soft burst of cold gas."""
+    rng = np.random.default_rng(17)
+    n = int(0.45 * RATE)
+    t = np.arange(n) / RATE
+    gas = bandpass(rng.standard_normal(n), 2600 - 1800 * t, 0.9) + lowpass(rng.standard_normal(n), 300) * 0.5
+    write("jetpack", norm(squash(gas, 0.25) * env(t, 0.03, 0.2, 0.45), 0.6))
+
+
 def moon_loop():
     """Moon ambience (loops, 20 s): no air, so only what the suit hears: a low hum that slowly beats, a faint hiss."""
     rng = np.random.default_rng(12)
@@ -299,7 +308,7 @@ def write(name, samples):
 
 
 ALL = [dust_storm, engine, cockpit_on, cockpit_beep, jump, pumpjack, refinery, seismic_station, generator, electrolyzer,
-       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions]
+       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack]
 
 if __name__ == "__main__":
     for f in ALL:

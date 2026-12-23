@@ -109,17 +109,23 @@ public final class Shipyard {
         return hit;
     }
 
-    /** Whether a world box (as large, turned into each ship's yard about its bottom centre) runs into ship blocks. */
-    public static boolean hitsShip(Level level, AABB box) {
+    /** The ship whose blocks a world box (as large, turned into each ship's yard about its bottom centre) runs into, or null. */
+    public static @Nullable Ship hit(Level level, AABB box) {
         Vec3 bottom = box.getBottomCenter();
         for (Ship ship : ships(level)) {
             if (!ship.rideArea(ship.pose()).contains(bottom)) continue;
             Vec3 f = ship.toYard(ship.pose(), bottom);
             double w = box.getXsize() / 2, d = box.getZsize() / 2;
             if (level.getBlockCollisions(null, new AABB(f.x - w, f.y, f.z - d, f.x + w, f.y + box.getYsize(), f.z + d)).iterator().hasNext())
-                return true;
+                return ship;
         }
-        return false;
+        return null;
+    }
+
+    /** The ship that carries an entity with its feet at {@code feet}, or null. */
+    public static @Nullable Ship aboard(Level level, Vec3 feet) {
+        for (Ship ship : ships(level)) if (ship.carries(ship.toYard(ship.pose(), feet))) return ship;
+        return null;
     }
 
     /**

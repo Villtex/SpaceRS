@@ -92,6 +92,9 @@ public final class ServerTests {
         TESTS.put("light_kite", new Test(ServerTests::lightKite, 800, 32));
         TESTS.put("winch", new Test(ServerTests::winch, 300, 16));
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
+        TESTS.put("jetpack_tank", new Test(ServerTests::jetpackTank, 20, 8));
+        TESTS.put("drift_rock", new Test(ServerTests::driftRock, 100, 8));
+        TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
     }
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
@@ -761,5 +764,47 @@ public final class ServerTests {
         }).thenWaitUntil(() -> helper.assertTrue(kite.getY() > mid.y + 8, "rises"))
                 .thenWaitUntil(() -> helper.assertTrue(!kite.isAlive() && !player.isPassenger(), "sets them down and is spent"))
                 .thenSucceed();
+    }
+
+    /** A click on a tank fills the jetpack with hydrogen up to its brim, never with kerosene; the pack fits the back slot only. */
+    private static void jetpackTank(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        helper.setBlock(at, Content.FUEL_TANK.get());
+        var tank = helper.getBlockEntity(at, de.spacers.ship.FuelTankBlockEntity.class).tank;
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        Runnable click = () -> net.neoforged.neoforge.transfer.fluid.FluidUtil.interactWithFluidHandler(player, hand, helper.getLevel(), helper.absolutePos(at), null, null);
+        java.util.function.IntSupplier filled = () -> de.spacers.life.JetpackItem.hydrogen(player.getItemInHand(hand));
+        player.setItemInHand(hand, new ItemStack(Content.JETPACK.get()));
+        tank.set(0, FluidResource.of(Content.FUEL.get()), 5_000);
+        click.run();
+        helper.assertTrue(filled.getAsInt() == 0 && tank.getAmountAsLong(0) == 5_000, "takes no kerosene");
+        tank.set(0, FluidResource.of(Content.HYDROGEN.get()), 5_000);
+        click.run();
+        helper.assertTrue(filled.getAsInt() == de.spacers.life.JetpackItem.CAPACITY && tank.getAmountAsLong(0) == 3_000, "full of hydrogen: " + filled.getAsInt());
+        var slots = de.spacers.life.TankSlots.of(player);
+        for (int i = 0; i < slots.getContainerSize(); i++)
+            helper.assertTrue(slots.canPlaceItem(i, player.getItemInHand(hand)) == (i == de.spacers.life.TankSlots.BACK), "slot " + i);
+        helper.succeed();
+    }
+
+    /** A drifting rock hurts and carries off whoever is in its way and breaks; a blow breaks it before that. */
+    private static void driftRock(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 7, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var cow = prey(helper, mid.add(3, 0, 0));
+        float health = cow.getHealth();
+        var rock = new de.spacers.world.DriftRock(Content.DRIFT_ROCK.get(), level);
+        rock.setPos(mid.add(-2, 0.5, 0));
+        rock.setDeltaMovement(0.2, 0, 0);
+        level.addFreshEntity(rock);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(rock.isRemoved(), "breaks on her")).thenExecute(() -> {
+            helper.assertTrue(cow.getHealth() < health, "hurt: " + cow.getHealth());
+            var second = new de.spacers.world.DriftRock(Content.DRIFT_ROCK.get(), level);
+            second.setPos(mid.add(-3, 0.5, 0));
+            level.addFreshEntity(second);
+            second.hurtServer(level, level.damageSources().generic(), 1);
+            helper.assertTrue(second.isRemoved(), "a blow breaks it");
+        }).thenSucceed();
     }
 }

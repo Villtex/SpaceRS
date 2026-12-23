@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
 import de.spacers.world.Mars;
+import de.spacers.world.SaturnRings;
 import de.spacers.world.Wind;
 import de.spacers.Content;
 import net.minecraft.world.level.block.Block;
@@ -363,7 +364,7 @@ public final class ShipPhysics {
 
     /** Travel drive (or autopilot) on and in open system space, away from every body (near one it would overshoot arrivals). */
     static boolean travelling(ServerLevel level, Ship ship) {
-        return (ship.travel() || ship.autopilot()) && level.dimension() == CelestialBody.SYSTEM && Space.bodyMotion(level, ship.pose()) == null;
+        return (ship.travel() || ship.autopilot()) && level.dimension() == CelestialBody.SYSTEM && Space.bodyMotion(level, ship.pose().x(), ship.pose().y(), ship.pose().z()) == null;
     }
 
     private static double dot(Vector3d v, Direction d) {
@@ -460,10 +461,11 @@ public final class ShipPhysics {
         // shortcut: the knock goes through the centres, no spin from it; give ships angular impulse if glancing hits look wrong
         for (Direction.Axis axis : axes)
             if (hits[axis.ordinal()] >= 0) contacts.add(new Contact(hits[axis.ordinal()], axis, v.get(axis), rigid.mass()));
-        boolean ground = v.y < 0 && moved.y != v.y;
+        boolean ground = v.y < 0 && moved.y != v.y && gravity(level) > 0;
         double friction = ground ? GROUND_FRICTION : 1;
-        Vec3 drift = new Vec3(rest(moved.x != v.x ? 0 : v.x * friction), rest(moved.y != v.y ? 0 : v.y),
-                rest(moved.z != v.z ? 0 : v.z * friction));
+        Vec3 kept = !SaturnRings.weightless(level) ? Vec3.ZERO : RingHazards.ram(level, ship, body, boxes, v, moved, hits);
+        Vec3 drift = new Vec3(rest(moved.x != v.x ? kept.x : v.x * friction), rest(moved.y != v.y ? kept.y : v.y),
+                rest(moved.z != v.z ? kept.z : v.z * friction));
         spin.mul(friction);
         if (spin.length() < REST) spin.zero();
         if (moved.lengthSqr() > REST * REST) pose = pose.moved(moved.x, moved.y, moved.z);

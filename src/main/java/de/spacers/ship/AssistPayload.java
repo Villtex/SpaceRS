@@ -2,6 +2,7 @@ package de.spacers.ship;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.life.JetpackItem;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * From a pilot: switch flight assist, the travel drive or the autopilot ({@code mode}) of the ship they sit in on or off,
- * or jump ({@link #JUMP}).
+ * or jump ({@link #JUMP}). On foot {@link #ASSIST} switches the brake of the {@link JetpackItem}.
  */
 public record AssistPayload(int mode) implements CustomPacketPayload {
     public static final int ASSIST = 0, TRAVEL = 1, AUTOPILOT = 2, JUMP = 3;
@@ -27,6 +28,10 @@ public record AssistPayload(int mode) implements CustomPacketPayload {
     }
 
     public static void handle(AssistPayload payload, IPayloadContext context) {
+        if (payload.mode == ASSIST && !context.player().isPassenger()) {
+            JetpackItem.toggleBrake(context.player());
+            return;
+        }
         if (!(context.player().getVehicle() instanceof Seat seat) || !(seat.level() instanceof ServerLevel level)) return;
         Ship ship = seat.ship();
         if (ship == null) return;
