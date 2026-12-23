@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 52190467,
+    "separation": 7,
+    "spacing": 8
+  },
+  "structures": [
+    {
+      "structure": "spacers:listening_post",
+      "weight": 1
+    }
+  ]
+}

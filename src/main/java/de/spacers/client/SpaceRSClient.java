@@ -68,6 +68,7 @@ public class SpaceRSClient {
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
+            e.registerEntityRenderer(Content.WINCH_CAGE.get(), WinchCageRenderer::new);
             e.registerEntityRenderer(Content.SHARD.get(), ThrownItemRenderer::new);
             // moon dungeon (17l: lively like the Mars creatures)
             e.registerEntityRenderer(Content.REGOLITH_MITE.get(), ctx -> new LivelyRenderer<>(ctx, Content.REGOLITH_MITE.get(), "head", "body", false));

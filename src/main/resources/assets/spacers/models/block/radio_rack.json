@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/radio_rack_front",
+    "side": "spacers:block/radio_rack_side",
+    "top": "spacers:block/radio_rack_side"
+  }
+}

@@ -271,3 +271,12 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Kaputte Maschine als Aufgabe: Multiblock mit fehlenden Gehäusen setzen, die Steuerung sagt selbst, wie viele fehlen; die Teile sicher in eine Kiste legen.
 - Bewegtes ohne Entity (Kransonde): Zustand aus der Welt lesen (Kette abwärts bis zur Sonde), je Sekunde ein Block; im Pult nur Richtung und Wartezeit speichern.
 - Fester Ort neben dem 8-Chunk-Raster: `JupiterArt.fixedChunk` und Anker aufs Ziel; `/locate` nennt dann die Ecke des Raster-Chunks (hier 40 Blöcke daneben).
+
+## Station in einer Kluft, Aufzug (Horchposten, Teil 13ze)
+
+- **Kluft ausmessen, dann den Plan darauf legen:** Querschnitt je z und Tiefe mit einem kleinen Java-Programm aus `GanymedeTerrain` ausgeben (die Klasse läuft ohne Minecraft: `javac -sourcepath src/main/java`). Großstruktur aus festem Salz = Plan ohne Seed.
+- **Dichtheit im JUnit ab dem Sauerstofferzeuger fluten, nicht ab dem Raum:** Ein Kabel unter dem Erzeuger im Boden ist ein Leck. Akku in den Boden über das Kabelende, Erzeuger daneben.
+- **Hängendes:** Querträger von Rand zu Rand, daran senkrechte Ketten; waagrechte Ketten (`AXIS`) für Drähte zwischen Masten gleicher Höhe und für Halteseile ins Eis (`canBeReplaced` prüfen, dann enden sie am Eis). Schräge Gitterseile wirken ausgefranst.
+- **Aufzug:** `WinchCage`: Entity mit flachem Kasten (nur der Boden, `canBeCollidedWith`), Mitfahrer als stehende Passagiere, Tasten am Server über `ServerPlayer.getLastClientInput()`, `updateInterval(1)`; Seil = Bone mit `setScaleY`. Eigene Hinweiszeile erst nach 2,5 s senden, sonst überdeckt sie Vanillas „Absteigen“-Zeile.
+- Entity neben einem Block „genau einmal“ halten: Block prüft je Sekunde, aber erst wenn `ServerLevel.areEntitiesLoaded` (Entities laden nach dem Chunk), und entfernt überzählige.
+- Isometrie-Vorschau mit Gelände (Java2D, je `Kind` eine Farbe, aufgeschnitten) hat drei Client-Runden gespart.

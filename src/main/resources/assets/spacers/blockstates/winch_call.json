@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/winch_call"
+    },
+    "facing=east": {
+      "model": "spacers:block/winch_call",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/winch_call",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/winch_call",
+      "y": 270
+    }
+  }
+}

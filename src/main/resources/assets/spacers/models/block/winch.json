@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/winch_front",
+    "side": "spacers:block/winch_side",
+    "top": "spacers:block/winch_top"
+  }
+}

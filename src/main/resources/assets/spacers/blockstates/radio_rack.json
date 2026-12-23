@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "spacers:block/radio_rack"
+    },
+    "facing=east": {
+      "model": "spacers:block/radio_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spacers:block/radio_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spacers:block/radio_rack",
+      "y": 270
+    }
+  }
+}

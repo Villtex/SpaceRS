@@ -416,3 +416,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Liegende Brocken stehen nur im Speicher: Wird der Server in diesen Minuten beendet, bleiben sie als Magmablöcke liegen (`IoVolcanoes.LUMPS`).
 - **Alte Welten:** Der Spawner der Vulkanwarte ist leer, wenn die Warte vor 13zl erzeugt wurde. Auf der Venus sammeln sich seit der Korrektur wieder Magmablöcke um aktive Vulkane (jeder vierte Brocken, wie im Entwurf).
 - In der Ich-Ansicht verdeckt ein angeklammerter Glutstern die untere Bildhälfte; nach unten schauen und zuschlagen löst ihn.
+
+## Horchposten (Teil 13ze)
+
+- Zwölf Panele geben mittags 48 FE/t; drei Sauerstofferzeuger und das Licht brauchen 20, die Winde 10 während der Fahrt. Unter jedem Raum liegt ein Akku (200.000 FE), der sich mit füllt.
+- Ohne Strom kommt man über die Leiter bis zum Funkraum (31 Blöcke), an den Boden nur mit einem Sprung; hinaus führt der Boden der Kluft zu Fuß (nach Süden ≈ 250 Blöcke). Ins Lager springt man von der Plattform 6 Blöcke hinab auf den losen Steg.
+- `/locate` nennt die Ecke des Raster-Chunks, hier 55 Blöcke daneben. Ein eingestellter Kompass dreht sich in jeder anderen Dimension im Kreis (Vanilla).
+- **Alte Welten:** Der Posten entsteht nur in neuen Chunks; im Umkreis von 100 Blöcken ist das Gelände jetzt etwas ebener.

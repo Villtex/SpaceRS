@@ -83,6 +83,7 @@ public final class ServerTests {
         TESTS.put("ember_star", new Test(ServerTests::emberStar, 300, 24));
         TESTS.put("cinder_hoop", new Test(ServerTests::cinderHoop, 800, 32));
         TESTS.put("crust_raft", new Test(ServerTests::crustRaft, 400, 24));
+        TESTS.put("winch", new Test(ServerTests::winch, 300, 16));
         TESTS.put("ship_sleeps", new Test(ServerTests::shipSleeps, 200, 8));
     }
 
@@ -613,6 +614,47 @@ public final class ServerTests {
             edit(raft, "Food", 30);
         }).thenIdle(20).thenExecute(() -> helper.assertTrue(raft.isVehicle(), "it warns first"))
                 .thenWaitUntil(() -> helper.assertFalse(raft.isVehicle(), "goes under"))
+                .thenSucceed();
+    }
+
+    /**
+     * The listening post's winch hangs a cage in its shaft; a call post fetches it only with power, and boards it once it is there. A compass
+     * put on the direction finder points to the post it is set to, on that post's moon.
+     */
+    private static void winch(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos shaft = BlockPos.containing(arena(helper, 6, Blocks.STONE.defaultBlockState())).above(9), call = shaft.offset(3, -6, -1), finder = shaft.offset(-4, 0, 0);
+        BlockPos winch = shaft.offset(de.spacers.world.ListeningPostLayout.WINCH_X, 0, de.spacers.world.ListeningPostLayout.WINCH_Z);
+        level.setBlockAndUpdate(winch, Content.WINCH.get().defaultBlockState());
+        level.setBlockAndUpdate(call, Content.WINCH_CALL.get().defaultBlockState());
+        level.setBlockAndUpdate(finder, Content.DIRECTION_FINDER.get().defaultBlockState());
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(call.west()));
+        java.util.function.Supplier<java.util.List<de.spacers.world.WinchCage>> cages = () -> level.getEntitiesOfClass(de.spacers.world.WinchCage.class, new net.minecraft.world.phys.AABB(shaft).inflate(1, 12, 1));
+        java.util.function.Consumer<BlockPos> click = pos -> level.getBlockState(pos).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), Direction.WEST, pos, false));
+        java.util.function.Consumer<BlockPos> charge = pos -> ((de.spacers.world.StationMachineBlockEntity) level.getBlockEntity(pos)).energy.set(20_000);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(cages.get().size() == 1, "one cage"))
+                .thenExecute(() -> click.accept(call)).thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(cages.get().getFirst().getY() == shaft.getY(), "no power, no ride");
+                    charge.accept(winch);
+                    click.accept(call);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(cages.get().getFirst().getY() == call.getY(), "comes to the call post: " + (cages.get().getFirst().getY() - call.getY())))
+                .thenExecute(() -> {
+                    click.accept(call);
+                    helper.assertTrue(player.getVehicle() == cages.get().getFirst(), "boards");
+                    player.stopRiding();
+                    charge.accept(finder);
+                    var compass = new ItemStack(net.minecraft.world.item.Items.COMPASS);
+                    level.getBlockState(finder).useItemOn(compass, level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(finder), Direction.UP, finder, false));
+                    var set = player.getInventory().getItem(0).get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+                    helper.assertTrue(compass.isEmpty() && set != null && !set.tracked() && set.target().orElseThrow().dimension().identifier().getPath().equals("callisto"), "compass set: " + set);
+                    cages.get().getFirst().discard();
+                    level.removeBlock(winch, false);
+                })
                 .thenSucceed();
     }
 }

@@ -1,0 +1,6 @@
+{
+  "type": "spacers:listening_post",
+  "biomes": "#spacers:has_structure/listening_post",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

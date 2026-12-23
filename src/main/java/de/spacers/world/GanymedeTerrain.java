@@ -30,6 +30,8 @@ public final class GanymedeTerrain {
     private static final double[] GILGAMESH_RINGS = {0, 0, 175, 640, 4};
     /** Enki Catena (39° N 14° W): centre x, z, direction. */
     static final double[] ENKI = {-1_444, -4_046, 0.7};
+    /** The listening post in a rift of Arbela Sulcus ({@link ListeningPost}): within CLEAR blocks the ice beside the rift is level and no crater reaches in. */
+    static final int POST_X = 1_509, POST_Z = 3_024, CLEAR = 60;
 
     /** How the ground of a band or bright patch is broken: tilted blocks, flat-topped ridges, smooth ice, fine ridges. */
     private static final int TILT = 0, HORST = 1, SHEET = 2, FINE = 3;
@@ -151,7 +153,9 @@ public final class GanymedeTerrain {
             } else edge = Math.min(edge, out);
         }
 
-        double level = BASE + 9 * fbm(x / 2_500.0, z / 2_500.0, 2, salt ^ 1), top = level, h = 0;
+        double post = Math.hypot(x - POST_X, z - POST_Z), site = post < CLEAR + 40 ? smooth(CLEAR + 40, CLEAR, post) : 0;
+        double level = swell(x, z, salt), top = level, h = 0;
+        if (site > 0) level += site * (swell(POST_X, POST_Z, salt) - level);
         boolean floor = false, rift = false;
         if (band != 0) {
             level -= 4 + 14 * unit(mix(band ^ 3));
@@ -186,7 +190,7 @@ public final class GanymedeTerrain {
                 }
                 case SHEET -> {
                     level -= 5;
-                    h = 1.6 * Math.sin(2 * Math.PI * v / 38) * smooth(-0.2, 0.3, fbm(u / 300, v / 60, 2, band ^ 9));
+                    h = 1.6 * (1 - site) * Math.sin(2 * Math.PI * v / 38) * smooth(-0.2, 0.3, fbm(u / 300, v / 60, 2, band ^ 9));
                     double depth = rift(u, v, band);
                     rift = depth >= 0;
                     h -= Math.max(0, depth);
@@ -252,6 +256,11 @@ public final class GanymedeTerrain {
         }
         if (hit.erased > 0.5) floor = rift = false;
         return new Column(Math.max(MIN + 10, Math.min(MAX - 10, level + hit.h)), level, top, dark, style, floor || hit.floor, hit.fresh, rift);
+    }
+
+    /** The long swells of the ground, everywhere. */
+    private static double swell(int x, int z, long salt) {
+        return BASE + 9 * fbm(x / 2_500.0, z / 2_500.0, 2, salt ^ 1);
     }
 
     /** Centre of a piece of crust, one coordinate ({@code cell} = i or k). */
@@ -377,7 +386,7 @@ public final class GanymedeTerrain {
                 if (unit(s) >= chance) continue;
                 double px = (i + unit(s = mix(s))) * cell, pz = (k + unit(s = mix(s))) * cell, r = r0 + (r1 - r0) * sq(unit(s = mix(s)));
                 double d = Math.hypot(x - px, z - pz);
-                if (d < 1.9 * r) out.add(d * (1 + 0.05 * noise(x / (0.4 * r), z / (0.4 * r), s)), r, unit(mix(s)) < 0.3);
+                if (d < 1.9 * r && Math.hypot(px - POST_X, pz - POST_Z) > 1.9 * r + CLEAR) out.add(d * (1 + 0.05 * noise(x / (0.4 * r), z / (0.4 * r), s)), r, unit(mix(s)) < 0.3);
             }
         }
     }

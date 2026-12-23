@@ -1,6 +1,6 @@
 # Entwurf: Horchposten in der Kluft (Ganymed, Teil 13ze)
 
-Status: **freigegeben** (Nutzer, 23.12.2026: 1A, 2 alle drei, 3A), noch nicht gebaut. Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 3A (verlassene
+Status: **freigegeben** (Nutzer, 23.12.2026: 1A, 2 alle drei, 3A), **gebaut 23.12.2026** (Umsetzung: `docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief [ganymed.md](ganymed.md), Entscheidung 3A (verlassene
 **Magnetfeld-Station** mit Antennenfeld), nach dem Neubau des Geländes neu entworfen. Gebaut wird nach „Schön bauen“
 (Skill `spacers-structures`).
 

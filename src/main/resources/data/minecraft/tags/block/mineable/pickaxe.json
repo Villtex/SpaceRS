@@ -74,6 +74,7 @@
     "spacers:sonar",
     "spacers:io_basalt",
     "spacers:geothermal_generator",
-    "spacers:seismograph"
+    "spacers:seismograph",
+    "spacers:radio_rack"
   ]
 }

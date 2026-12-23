@@ -492,6 +492,13 @@ public final class Content {
     public static final DeferredBlock<de.spacers.world.CraneConsoleBlock> CRANE_CONSOLE = BLOCKS.registerBlock("crane_console", de.spacers.world.CraneConsoleBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
     public static final DeferredBlock<de.spacers.world.SeismographBlock> SEISMOGRAPH = BLOCKS.registerBlock("seismograph", de.spacers.world.SeismographBlock::new, Content::metal);
+    // Ganymede's listening post (docs/planeten/ganymed-station.md, Teil 13ze); its dials glow on without power
+    public static final DeferredBlock<de.spacers.world.DirectionFinderBlock> DIRECTION_FINDER = BLOCKS.registerBlock("direction_finder", de.spacers.world.DirectionFinderBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 10 : 5));
+    public static final DeferredBlock<net.minecraft.world.level.block.GlazedTerracottaBlock> RADIO_RACK = BLOCKS.registerBlock("radio_rack", net.minecraft.world.level.block.GlazedTerracottaBlock::new,
+            () -> metal().noLootTable().lightLevel(s -> 7));
+    public static final DeferredBlock<de.spacers.world.WinchBlock.Hoist> WINCH = BLOCKS.registerBlock("winch", de.spacers.world.WinchBlock.Hoist::new, () -> metal().strength(-1, 3_600_000).noLootTable());
+    public static final DeferredBlock<de.spacers.world.WinchBlock> WINCH_CALL = BLOCKS.registerBlock("winch_call", de.spacers.world.WinchBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable());
     public static final DeferredBlock<de.spacers.power.LightningCollectorBlock> LIGHTNING_COLLECTOR = BLOCKS.registerBlock("lightning_collector", de.spacers.power.LightningCollectorBlock::new, Content::metal);
     public static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.COPPER).noOcclusion());
@@ -710,7 +717,8 @@ public final class Content {
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
-            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SEISMOGRAPH.get()));
+            () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SEISMOGRAPH.get(),
+                    DIRECTION_FINDER.get(), WINCH.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get()));
@@ -738,6 +746,10 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
             id -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.5f, 0.1f).noSummon()
                     .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.world.WinchCage>> WINCH_CAGE = ENTITIES.register("winch_cage",
+            id -> EntityType.Builder.<de.spacers.world.WinchCage>of(de.spacers.world.WinchCage::new, MobCategory.MISC).sized(2.8f, (float) de.spacers.world.WinchCage.FLOOR).fireImmune().noSummon()
+                    .clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     // lava tube spawner mobs (Teil 12b), in the order of LavaTubeLayout.Room#mob
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonMob.Mite>> REGOLITH_MITE = mob("regolith_mite", DungeonMob.Mite::new, 0.6f, 0.4f);
@@ -980,6 +992,8 @@ public final class Content {
         de.spacers.world.EuropaStation.PIECE = STRUCTURE_PIECES.register("europa_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.EuropaStation.Piece::new);
         de.spacers.world.IoObservatory.TYPE = STRUCTURE_TYPES.register("io_observatory", () -> () -> de.spacers.world.IoObservatory.CODEC);
         de.spacers.world.IoObservatory.PIECE = STRUCTURE_PIECES.register("io_observatory", () -> (StructurePieceType.ContextlessType) de.spacers.world.IoObservatory.Piece::new);
+        de.spacers.world.ListeningPost.TYPE = STRUCTURE_TYPES.register("listening_post", () -> () -> de.spacers.world.ListeningPost.CODEC);
+        de.spacers.world.ListeningPost.PIECE = STRUCTURE_PIECES.register("listening_post", () -> (StructurePieceType.ContextlessType) de.spacers.world.ListeningPost.Piece::new);
         OilField.TYPE = STRUCTURE_TYPES.register("oil_field", () -> () -> OilField.CODEC);
         OilField.PIECE = STRUCTURE_PIECES.register("oil_field", () -> (StructurePieceType.ContextlessType) OilField.Piece::new);
     }

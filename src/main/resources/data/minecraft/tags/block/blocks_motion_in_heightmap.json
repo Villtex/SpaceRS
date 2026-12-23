@@ -90,6 +90,10 @@
     "spacers:io_basalt",
     "spacers:geothermal_generator",
     "spacers:seismograph",
-    "spacers:crane_console"
+    "spacers:crane_console",
+    "spacers:direction_finder",
+    "spacers:radio_rack",
+    "spacers:winch",
+    "spacers:winch_call"
   ]
 }

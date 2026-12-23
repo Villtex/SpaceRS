@@ -3524,6 +3524,26 @@ def _paint_europa(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return True
 
 
+# The listening post's cage (Teil 13ze): a copper grating with a lip, four posts, a rail on three sides, a white hood drawn together to the hook;
+# the rope (16 px long, stretched by its renderer) goes on from there.
+MACHINES += ("winch_cage",)
+_WCU, _WWH = ("c8714a", "e69a70", "8f4a2e"), ("d5dade", "f4f7f9", "9aa2a8")
+MOBS["winch_cage"] = {
+    "body": ([0, 0, 0], None, [
+        ([-21, 1, -21], [42, 2, 42], _WCU, None), ([-19, 0, -19], [38, 1, 4], GUN, None), ([-19, 0, 15], [38, 1, 4], GUN, None),
+        *[([sx * 20 - 1.5, 3, sz * 20 - 1.5], [3, 34, 3], GUN, None) for sx in (1, -1) for sz in (1, -1)],
+        *[([-18.5, y, 19.2], [37, 2, 1.6], _WWH, None) for y in (11, 20)], *[([-18.5, y, -20.8], [37, 2, 1.6], _WWH, None) for y in (11, 20)],
+        ([19.2, 11, -18.5], [1.6, 2, 37], _WWH, None), ([19.2, 20, -18.5], [1.6, 2, 37], _WWH, None), ([-20.8, 20, -18.5], [1.6, 2, 37], _WWH, None),
+        ([-21.5, 36, -21.5], [43, 3, 3], _WWH, None), ([-21.5, 36, 18.5], [43, 3, 3], _WWH, None), ([-21.5, 36, -18.5], [3, 3, 37], _WWH, None), ([18.5, 36, -18.5], [3, 3, 37], _WWH, None),
+        ([-18.5, 36.5, -1.5], [37, 2, 3], _WWH, None), ([-1.5, 36.6, -18.5], [3, 1.8, 37], _WWH, None),
+        ([-4, 38, -4], [8, 2.5, 8], _WCU, None), ([-2, 40.5, -2], [4, 4.3, 4], GUN, None),
+        ([-3, 34.6, -3], [6, 2, 6], ("ffd98a", "fff2cc", "b98a3a"), "led")]),
+    "rope": ([0, 44.8, 0], "body", [([-0.7, 44.8, -0.7], [1.4, 16, 1.4], ("4a4f57", "7a818b", "2a2e34"), None)]),
+}
+MOB_ANIMS["winch_cage"] = {}
+MOB_BOUNDS["winch_cage"] = (4, 1.5)
+
+
 # Life of Io (Teil 13zl, docs/planeten/io-kreaturen.md): each looks like a piece of the land first - a plate of crust on the lava
 # lake, three needles of rock on the plain, a lump thrown out by a vent, a tyre of cooled lava. "needle_walker_dim" is the walker
 # standing still, "ember_star_dim" the star gone cold.
@@ -6701,6 +6721,81 @@ def io_observatory():
     t.save("block/seismograph_top")
 
 
+def listening_post():
+    """Teil 13ze: direction finder (a compass rose under glass, lit with power), radio rack (dials that always glow), winch and its call post."""
+    c = (S - 1) / 2
+
+    def dial(t, cx, cy, r, needle, face, mark, tip):
+        """A round dial: scale marks round the edge, a needle at needle degrees."""
+        for y in range(round(cy - r - 1), round(cy + r + 2)):
+            for x in range(round(cx - r - 1), round(cx + r + 2)):
+                d, a = math.hypot(x - cx, y - cy), math.degrees(math.atan2(y - cy, x - cx))
+                if d <= r + 1:
+                    t.px(x, y, DEEP if d > r else mark if d > r - 1.6 and round(a / 15) % 2 == 0 else face)
+        for i in range(round(r - 1)):
+            a = math.radians(needle)
+            t.px(round(cx + i * math.cos(a)), round(cy + i * math.sin(a)), tip)
+
+    for lit in (False, True):
+        suffix = "_lit" if lit else ""
+        green, amber = ("43e88d", "e8a33d") if lit else ("1f5a3c", "6a4c20")
+        f = Tex().panel(rivets=True)
+        dial(f, 15.5, 12.5, 8, -60, "10261a" if lit else "17191d", green, "e05a5a" if lit else "6a3030")
+        for i in range(4):  # one lamp for each post
+            f.rect(5 + 6 * i, 24, 8 + 6 * i, 26, DEEP).rect(6 + 6 * i, 25, 7 + 6 * i, 25, amber)
+        f.save("block/direction_finder_front" + suffix)
+        t = Tex().panel(rivets=False)
+        for y in range(S):  # the rose: eight rays, the north one red, in a brass ring
+            for x in range(S):
+                d, a = math.hypot(x - c, y - c), math.degrees(math.atan2(x - c, c - y)) % 360
+                if d < 12.6:
+                    ray = min(a % 90, 90 - a % 90) * d / 57 < 2.4 * (1 - d / 11) or d < 7 and min((a + 45) % 90, 90 - (a + 45) % 90) * d / 57 < 1.6 * (1 - d / 7)
+                    t.px(x, y, "b98a3a" if d > 11 else ("e05a5a" if lit else "7a3a3a") if ray and (a < 40 or a > 320) and d > 1.5 else green if ray else "0d1f16")
+        t.save("block/direction_finder_top" + suffix)
+
+    f = Tex().panel(rivets=False)
+    for cy, dials in ((8, ((8, -120), (22, -35))), (23, ((8, -80),))):
+        for cx, n in dials:
+            dial(f, cx, cy, 5, n, "f0c878", "6a3a10", "3a1408")  # warm old scales
+    f.rect(15, 18, 27, 21, DEEP).rect(16, 19, 26, 20, "1c5a3a")
+    for x in range(16, 27, 2):
+        f.px(x, 19 + (x // 2) % 2, GREEN)
+    for i in range(4):
+        f.rect(15 + 3 * i, 24, 16 + 3 * i, 25, (GREEN, AMBER, GREEN, "e05a5a")[i]).rect(15 + 3 * i, 27, 16 + 3 * i, 27, DEEP)
+    f.save("block/radio_rack_front")
+    s = Tex().panel(rivets=True)
+    for y in range(8, 24, 3):
+        s.rect(7, y, 24, y, DEEP).rect(7, y + 1, 24, y + 1, HI)
+    s.save("block/radio_rack_side")
+
+    f = Tex().panel(rivets=True)  # winch: the drum with its rope behind a guard, a lever
+    f.rect(5, 6, 26, 19, DEEP)
+    for x in range(6, 26):
+        f.rect(x, 7, x, 18, ("8a8f95", "b7bcc2", "5a616b")[x % 3])
+    f.rect(6, 12, 25, 12, ORANGE).rect(6, 13, 25, 13, "8f4a2e").rect(7, 23, 14, 25, DEEP).rect(8, 24, 13, 24, GREEN).rect(20, 21, 21, 27, "b7bcc2").rect(19, 20, 22, 22, "e05a5a")
+    f.save("block/winch_front")
+    s = Tex().panel(rivets=True)
+    for y in range(S):  # end of the drum's axle
+        for x in range(S):
+            d = math.hypot(x - c, y - c)
+            if d < 9:
+                s.px(x, y, DEEP if d > 8 else "b7bcc2" if d < 2.5 else "5a616b" if (int(math.degrees(math.atan2(y - c, x - c))) // 45) % 2 else "3d434b")
+    s.save("block/winch_side")
+    t = Tex().panel(rivets=True)
+    t.rect(6, 6, 25, 25, DEEP)
+    for y in range(7, 25, 3):
+        t.rect(7, y, 24, y + 1, "3d434b")
+    t.save("block/winch_top")
+    f = Tex().panel(rivets=True)  # call post: up and down
+    for up in (True, False):
+        y0 = 7 if up else 24
+        f.rect(8, 6 if up else 17, 23, 14 if up else 25, DEEP)
+        for i in range(6):
+            y = y0 + i if up else y0 - i
+            f.rect(15 - i, y, 16 + i, y, GREEN if up else AMBER)
+    f.save("block/winch_call_front")
+
+
 def kraken():
     """Teil 13zi2: the vent altar (sea floor rock with a cold light in its bowl), the lure lantern and the kraken trophy (a little
     kraken on a plinth, its eye open)."""
@@ -6829,4 +6924,5 @@ if __name__ == "__main__":
     fusion_reactor()
     europa_station()
     io_observatory()
+    listening_post()
     kraken()
