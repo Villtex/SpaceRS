@@ -475,6 +475,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Gemessen: 36 Chunks erzeugen 0,8–1,8 s (Io 1,5 s). Spieler im Methan: sinkt bis 2,3 m/s, läuft am Grund 2 m/s, hüpft 2,2 Blöcke hoch.
 - Nächsten Regen finden: `TitanAir.rain(x, z, gameTime)` braucht kein Minecraft; kleine Klasse im Scratchpad über das Polgebiet laufen lassen, dann `tp`.
 - Methan steht als Quellblöcke, auch in den Schluchten: Es sieht ruhig aus und treibt niemanden.
+- Kreaturen (13zt), gemessen am Testclient: Jolle längs 16,8, quer 6 Blöcke/s; Zauberinsel zieht mit 2,2 Blöcken/s hoch; ein stehender Spieler im vollen Anzug verlor gegen einen Drehling 5 Leben je Treffer; der Pfeifer bringt einen in ≈ 7 s aus der Schlucht.
 - Bei Regen endet ein Tropfen an der Höhenkarte oder an Schiffsblöcken.
 - Mit Iris-Shaderpaketen nicht geprüft (wie die Venus: dichte Luft, SpaceRS schaltet das Pack dort nicht ab).
 - Titan auf der Himmelskugel bleibt die glatte orange Kugel: Von außen sieht man durch den Dunst keinen Boden.

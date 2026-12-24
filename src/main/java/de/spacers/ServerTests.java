@@ -7,6 +7,7 @@ import de.spacers.mob.EuropaMob;
 import de.spacers.mob.GanymedeMob;
 import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
+import de.spacers.mob.TitanMob;
 import de.spacers.mob.RingMob;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
@@ -102,6 +103,11 @@ public final class ServerTests {
         TESTS.put("shepherd_moon", new Test(ServerTests::shepherdMoon, 1_500, 24));
         TESTS.put("bolas", new Test(ServerTests::bolas, 1_500, 24));
         TESTS.put("spoke_fan", new Test(ServerTests::spokeFan, 1_500, 32));
+        TESTS.put("dune_skiff", new Test(ServerTests::duneSkiff, 1_500, 40));
+        TESTS.put("samara", new Test(ServerTests::samara, 2_500, 32));
+        TESTS.put("magic_island", new Test(ServerTests::magicIsland, 2_500, 32));
+        TESTS.put("canyon_piper", new Test(ServerTests::canyonPiper, 1_500, 32));
+        TESTS.put("spark_train", new Test(ServerTests::sparkTrain, 2_500, 32));
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
@@ -832,6 +838,126 @@ public final class ServerTests {
             helper.assertTrue(player.getVehicle() == kite, "carries the player");
         }).thenWaitUntil(() -> helper.assertTrue(kite.getY() > mid.y + 8, "rises"))
                 .thenWaitUntil(() -> helper.assertTrue(!kite.isAlive() && !player.isPassenger(), "sets them down and is spent"))
+                .thenSucceed();
+    }
+
+    /** A wild one sails off by itself and carries nobody; won over with sugar it does, and folds its sail once its rider is off. */
+    private static void duneSkiff(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 14, Blocks.SAND.defaultBlockState());
+        var skiff = put(helper, Content.DUNE_SKIFF.get(), mid);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var main = net.minecraft.world.InteractionHand.MAIN_HAND;
+        whenLoaded(helper, mid, 14)
+                .thenWaitUntil(() -> helper.assertTrue(skiff.position().subtract(mid).horizontalDistance() > 3 && !skiff.asleep(), "sails"))
+                .thenExecute(() -> {
+                    skiff.interact(player, main, Vec3.ZERO);
+                    helper.assertFalse(skiff.isVehicle(), "wild it carries nobody");
+                    for (int i = 0; i < 60; i++) {
+                        player.setItemInHand(main, new ItemStack(net.minecraft.world.item.Items.SUGAR));
+                        skiff.interact(player, main, Vec3.ZERO);
+                    }
+                    player.stopRiding();
+                    player.setItemInHand(main, ItemStack.EMPTY);
+                    skiff.interact(player, main, Vec3.ZERO);
+                    helper.assertTrue(skiff.getFirstPassenger() == player, "tame it does");
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertFalse(skiff.asleep(), "awake under its rider");
+                    player.stopRiding();
+                })
+                .thenWaitUntil(() -> helper.assertTrue(skiff.asleep() && skiff.getDeltaMovement().horizontalDistance() < 0.01, "lies still, asleep"))
+                .thenSucceed();
+    }
+
+    /** It comes down on its prey and cuts it; if that has gone it sticks in the ground, takes double, and gets up again. */
+    private static void samara(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 8, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var seed = put(helper, Content.SAMARA.get(), mid.add(3, 5, 0));
+        var cow = prey(helper, mid);
+        whenLoaded(helper, mid, 8)
+                .thenExecute(() -> seed.setTarget(cow))
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 95 && seed.state() == TitanMob.Samara.RISE, "cuts its prey"))
+                .thenWaitUntil(() -> helper.assertTrue(seed.state() == TitanMob.Samara.DIVE && seed.distanceTo(cow) < 4.5, "comes again, too near to turn"))
+                .thenExecute(() -> cow.setPos(mid.add(7, 0, 7)))
+                .thenWaitUntil(() -> helper.assertTrue(seed.state() == TitanMob.Samara.STUCK, "sticks in the ground"))
+                .thenExecute(() -> {
+                    float before = seed.getHealth();
+                    seed.hurtServer(level, level.damageSources().mobAttack(cow), 4);
+                    helper.assertTrue(Math.abs(before - seed.getHealth() - 8) < 0.01, "takes double, not " + (before - seed.getHealth()));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(seed.state() == TitanMob.Samara.RISE, "gets free"))
+                .thenSucceed();
+    }
+
+    /** Whoever walks into a string on the bottom is hauled up to the mouth and bitten; striking it they land on its back. */
+    private static void magicIsland(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 7, Blocks.GLASS.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-6, 0, -6), at.offset(6, 6, 6)))
+            level.setBlock(p, (Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) == 6 ? Blocks.GLASS : Content.METHANE_BLOCK.get()).defaultBlockState(), Block.UPDATE_CLIENTS);
+        var island = put(helper, Content.MAGIC_ISLAND.get(), mid.add(0, 7, 0));
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(4, 0, 4));
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+        whenLoaded(helper, mid, 7).thenIdle(30)
+                .thenExecute(() -> {
+                    helper.assertTrue(Math.abs(island.getY() - mid.y - 6.77) < 0.1, "floats at " + (island.getY() - mid.y));
+                    Vec3 rim = TitanMob.MagicIsland.rim(2);
+                    pig.setPos(island.getX() + rim.x, mid.y, island.getZ() + rim.z);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(island.state() == TitanMob.MagicIsland.FEED, "catches it"))
+                .thenWaitUntil(() -> helper.assertTrue(pig.getY() > mid.y + 4 && pig.getHealth() < pig.getMaxHealth(), "hauls it up and bites"))
+                .thenExecute(() -> island.hurtServer(level, level.damageSources().mobAttack(pig), 1))
+                .thenWaitUntil(() -> helper.assertTrue(pig.onGround() && pig.getY() > island.getY() + 0.8 && island.state() == TitanMob.MagicIsland.FLOAT, "sits on its back: " + pig.position().subtract(island.position()) + " " + pig.getHealth() + " " + island.state()))
+                .thenSucceed();
+    }
+
+    /** Its breath carries whoever stands at it high up; struck it blows them off sideways. */
+    private static void canyonPiper(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 10, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var piper = put(helper, Content.CANYON_PIPER.get(), mid);
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(5, 0, 0));
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+        whenLoaded(helper, mid, 10)
+                .thenExecute(piper::breathe)
+                .thenWaitUntil(() -> helper.assertTrue(pig.getY() > mid.y + 5, "drawn in and carried up"))
+                .thenExecute(() -> {
+                    pig.discard();
+                    var cow = prey(helper, mid.add(3, 0, 0));
+                    cow.addTag("blown");
+                    piper.hurtServer(level, level.damageSources().mobAttack(cow), 1);
+                    helper.assertTrue(piper.state() == TitanMob.CanyonPiper.ANGRY, "angry");
+                })
+                .thenIdle(12)
+                .thenExecute(() -> {
+                    var cow = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, piper.getBoundingBox().inflate(14), e -> e.entityTags().contains("blown")).getFirst();
+                    helper.assertTrue(cow.getHealth() < 100 && cow.getDeltaMovement().x > 0.5, "blown off: " + cow.getDeltaMovement());
+                })
+                .thenSucceed();
+    }
+
+    /** Circling its prey it sparks between its arches; one arch broken out of it leaves two trains, whose lives add up. */
+    private static void sparkTrain(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 12, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        var level = helper.getLevel();
+        var train = put(helper, Content.SPARK_TRAIN.get(), mid.add(7, 0, 0));
+        var cow = prey(helper, mid);
+        whenLoaded(helper, mid, 12)
+                .thenExecute(() -> train.setTarget(cow))
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 96, "a spark strikes the prey"))
+                .thenExecute(() -> {
+                    train.getParts()[2].hurtServer(level, level.damageSources().mobAttack(cow), 20);
+                    helper.assertTrue(train.arches() == 2 && train.getHealth() == 16, "two arches go on, not " + train.arches());
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    var all = level.getEntitiesOfClass(TitanMob.SparkTrain.class, train.getBoundingBox().inflate(16));
+                    helper.assertTrue(all.size() == 2 && all.stream().mapToInt(TitanMob.SparkTrain::arches).sum() == 5, "three run by themselves");
+                    all.forEach(net.minecraft.world.entity.Entity::discard);
+                })
                 .thenSucceed();
     }
 

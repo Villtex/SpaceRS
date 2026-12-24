@@ -83,6 +83,7 @@ import de.spacers.world.DustWebBlock;
 import de.spacers.mob.MarsMob;
 import de.spacers.mob.PhobosMob;
 import de.spacers.mob.RingMob;
+import de.spacers.mob.TitanMob;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
@@ -915,6 +916,16 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<RingMob.Bolas>> BOLAS = adrift("bolas", RingMob.Bolas::new, 1.0f, 1.0f);
     public static final DeferredHolder<EntityType<?>, EntityType<RingMob.SpokeFan>> SPOKE_FAN = adrift("spoke_fan", RingMob.SpokeFan::new, 0.9f, 2.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<RingMob.Helmling>> HELMLING = adrift("helmling", RingMob.Helmling::new, 0.9f, 1.5f);
+    // Titan (Teil 13zt)
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanMob.DuneSkiff>> DUNE_SKIFF = ENTITIES.register("dune_skiff",
+            id -> EntityType.Builder.of(TitanMob.DuneSkiff::new, MobCategory.CREATURE).sized(1.6f, 1.1f).clientTrackingRange(10).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanMob.Samara>> SAMARA = adrift("samara", TitanMob.Samara::new, 0.9f, 0.9f);
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanMob.MagicIsland>> MAGIC_ISLAND = adrift("magic_island", TitanMob.MagicIsland::new, 2.7f, 0.9f);
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanMob.CanyonPiper>> CANYON_PIPER = ENTITIES.register("canyon_piper",
+            id -> EntityType.Builder.of(TitanMob.CanyonPiper::new, MobCategory.CREATURE).sized(2.6f, 3f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanMob.SparkTrain>> SPARK_TRAIN = adrift("spark_train", TitanMob.SparkTrain::new, 0.9f, 0.9f);
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.CleopatraGuardian>> CLEOPATRA_GUARDIAN = ENTITIES.register("cleopatra_guardian",
             id -> EntityType.Builder.of(de.spacers.mob.CleopatraGuardian::new, MobCategory.MONSTER).sized(3f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -1008,6 +1019,11 @@ public final class Content {
         egg("shepherd_moon", SHEPHERD_MOON);
         egg("bolas", BOLAS);
         egg("spoke_fan", SPOKE_FAN);
+        egg("dune_skiff", DUNE_SKIFF);
+        egg("samara", SAMARA);
+        egg("magic_island", MAGIC_ISLAND);
+        egg("canyon_piper", CANYON_PIPER);
+        egg("spark_train", SPARK_TRAIN);
         egg("helmling", HELMLING);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
@@ -1196,6 +1212,11 @@ public final class Content {
             e.put(SHEPHERD_MOON.get(), RingMob.ShepherdMoon.attributes().build());
             e.put(BOLAS.get(), RingMob.Bolas.attributes().build());
             e.put(SPOKE_FAN.get(), RingMob.SpokeFan.attributes().build());
+            e.put(DUNE_SKIFF.get(), TitanMob.DuneSkiff.attributes().build());
+            e.put(SAMARA.get(), TitanMob.Samara.attributes().build());
+            e.put(MAGIC_ISLAND.get(), TitanMob.MagicIsland.attributes().build());
+            e.put(CANYON_PIPER.get(), TitanMob.CanyonPiper.attributes().build());
+            e.put(SPARK_TRAIN.get(), TitanMob.SparkTrain.attributes().build());
             e.put(HELMLING.get(), RingMob.Helmling.attributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {

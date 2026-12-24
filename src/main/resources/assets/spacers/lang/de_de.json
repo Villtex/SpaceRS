@@ -672,6 +672,17 @@
   "item.spacers.bolas_spawn_egg": "Schleuderpaar-Spawn-Ei",
   "entity.spacers.spoke_fan": "Speichenfächer",
   "item.spacers.spoke_fan_spawn_egg": "Speichenfächer-Spawn-Ei",
+  "entity.spacers.dune_skiff": "Dünenjolle",
+  "item.spacers.dune_skiff_spawn_egg": "Dünenjolle-Spawn-Ei",
+  "entity.spacers.samara": "Drehling",
+  "item.spacers.samara_spawn_egg": "Drehling-Spawn-Ei",
+  "entity.spacers.magic_island": "Zauberinsel",
+  "item.spacers.magic_island_spawn_egg": "Zauberinsel-Spawn-Ei",
+  "entity.spacers.canyon_piper": "Schluchtpfeifer",
+  "item.spacers.canyon_piper_spawn_egg": "Schluchtpfeifer-Spawn-Ei",
+  "entity.spacers.spark_train": "Funkenzug",
+  "item.spacers.spark_train_spawn_egg": "Funkenzug-Spawn-Ei",
+  "entity.spacers.dune_skiff.wild": "Die Dünenjolle ist wild: gewinne sie mit Zucker",
   "entity.spacers.helmling": "Helmling",
   "item.spacers.helmling_spawn_egg": "Helmling-Spawn-Ei"
 }

@@ -672,6 +672,17 @@
   "item.spacers.bolas_spawn_egg": "Bolas Spawn Egg",
   "entity.spacers.spoke_fan": "Spoke Fan",
   "item.spacers.spoke_fan_spawn_egg": "Spoke Fan Spawn Egg",
+  "entity.spacers.dune_skiff": "Dune Skiff",
+  "item.spacers.dune_skiff_spawn_egg": "Dune Skiff Spawn Egg",
+  "entity.spacers.samara": "Samara",
+  "item.spacers.samara_spawn_egg": "Samara Spawn Egg",
+  "entity.spacers.magic_island": "Magic Island",
+  "item.spacers.magic_island_spawn_egg": "Magic Island Spawn Egg",
+  "entity.spacers.canyon_piper": "Canyon Piper",
+  "item.spacers.canyon_piper_spawn_egg": "Canyon Piper Spawn Egg",
+  "entity.spacers.spark_train": "Spark Train",
+  "item.spacers.spark_train_spawn_egg": "Spark Train Spawn Egg",
+  "entity.spacers.dune_skiff.wild": "The dune skiff is wild: win it over with sugar",
   "entity.spacers.helmling": "Helmling",
   "item.spacers.helmling_spawn_egg": "Helmling Spawn Egg"
 }

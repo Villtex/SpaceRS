@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "spacers:item/dune_skiff_spawn_egg"
+  }
+}

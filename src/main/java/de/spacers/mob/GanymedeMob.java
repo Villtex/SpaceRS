@@ -150,7 +150,7 @@ public final class GanymedeMob {
     }
 
     /** A hit that pushes its victim by {@code push} instead of Vanilla's knockback, which throws them far in this gravity. */
-    private static boolean strike(ServerLevel level, Mob by, LivingEntity e, float damage, Vec3 push) {
+    static boolean strike(ServerLevel level, Mob by, LivingEntity e, float damage, Vec3 push) {
         if (!e.hurtServer(level, by.damageSources().mobAttack(by), damage)) return false;
         EuropaMob.drag(e, push);
         return true;

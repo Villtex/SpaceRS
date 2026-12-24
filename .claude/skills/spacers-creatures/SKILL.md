@@ -317,3 +317,13 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Band oder Faden strecken:** Bones im Renderer auf eine Kurve legen (`SpannerRenderer`), Richtung mit `setRotX(asin z)`, `setRotZ(atan2(x, y))` (`KiteRenderer`). **Würfel unter 1 px Dicke flimmern** (GeckoLib rundet die Texturbreite auf 0): 1 px bauen und den Bone dünner skalieren.
 - **Vorschau schnell:** nur einzelne Mobs erzeugen: `import textures as T; T.MOBS = {…}; T.mobs()` (2 s statt 25).
 - **GameTests:** `makeMockPlayer` steht nicht in `level.players()` und löst solche Fallen nicht aus. Weit fliegende Mobs in einen Barrieren-Schacht setzen: Fremde Tests geben erzwungene Chunks wieder frei.
+
+## Titan (Teil 13zt): Segeln, Sturzflug, Kette zum Grund, Luftstoß, Zug aus Gliedern
+
+- Muster `mob/TitanMob`. **Gleiten auf dem Boden:** eigenes `travel` (Schwerkraft + `move`), Geschwindigkeit nur in Blickrichtung (`drive`); bei kleiner Schwerkraft mit ≥ 0,4 nach unten drücken, solange Boden
+  unter 1,3 Blöcken ist, sonst schwebt das Tier über jede Stufe. Reiter lenkt über `tickRidden` am Client.
+- **Ausweichen möglich machen:** Angriffe im Flug ab einem festen Abstand nicht mehr nachlenken (merken, nicht jeden Tick neu prüfen). Kampf immer am Testclient im Anzug messen: Der erste Drehling tötete in 10 s.
+- **Glieder, die einem Weg folgen** (`SparkTrain.arch`, `TrainRenderer`): beide Seiten sammeln die Orte des Kopfes, jedes Glied steht `i × Abstand` weiter hinten; Trefferzonen und Bild nutzen dieselbe Methode.
+- **Kette wechselnder Länge** (`IslandRenderer`): Perlen und Zwischenstücke als eigene Bones, Länge synchronisiert; das Tier nie drehen, dann stimmen Ort am Server und im Bild ohne Rechnung.
+- **Begehbares, das sich bewegt:** Mitfahrer in `tick()` um die eigene Bewegung verschieben, nur wo `canSimulateMovement()` gilt (Spieler am eigenen Client): kein Rutschen, keine Fahrgäste nötig.
+- **Bauteile je Mob schnell bauen:** `T.MOBS = {…}; T.mobs()` und mehrere Posen parallel mit `model_preview.py --anim` in ein Bild (`convert -append`): 3 s je Runde. Flügel-/Beinwinkel um z: Vorzeichen in der Vorschau prüfen (x ist gespiegelt).

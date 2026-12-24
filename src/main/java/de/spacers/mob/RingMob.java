@@ -111,12 +111,12 @@ public final class RingMob {
 
     // --- shared ---
 
-    private static boolean prey(LivingEntity e) {
+    static boolean prey(LivingEntity e) {
         return e.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(e);
     }
 
     /** Brings {@code mob} nearer to the speed {@code want}, by {@code force} a tick at most. */
-    private static void steer(Mob mob, Vec3 want, double force) {
+    static void steer(Mob mob, Vec3 want, double force) {
         Vec3 v = mob.getDeltaMovement(), d = want.subtract(v);
         mob.setDeltaMovement(d.length() <= force ? want : v.add(d.normalize().scale(force)));
     }

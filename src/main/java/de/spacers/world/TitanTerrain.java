@@ -338,7 +338,7 @@ public final class TitanTerrain {
     }
 
     /** Blocks to the edge of the nearest canyon, negative inside it; a big number far from Vid Flumina. */
-    static double canyon(double x, double z) {
+    public static double canyon(double x, double z) {
         return nearest(x, z, false);
     }
 

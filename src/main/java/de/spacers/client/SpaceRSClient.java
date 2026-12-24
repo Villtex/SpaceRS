@@ -200,6 +200,12 @@ public class SpaceRSClient {
                 }
             });
             e.registerEntityRenderer(Content.HELMLING.get(), ctx -> new LivelyRenderer<>(ctx, Content.HELMLING.get(), "helmet", "body", true));
+            // Titan: tall sails and horns are seen before the body is
+            e.registerEntityRenderer(Content.DUNE_SKIFF.get(), ctx -> tall(ctx, Content.DUNE_SKIFF.get(), "neck", "hull", true, 1.5, 4.5));
+            e.registerEntityRenderer(Content.SAMARA.get(), ctx -> tall(ctx, Content.SAMARA.get(), null, "seed", false, 3, 1).withScale(0.9f));
+            e.registerEntityRenderer(Content.CANYON_PIPER.get(), ctx -> tall(ctx, Content.CANYON_PIPER.get(), null, "bag", false, 2, 4).withScale(1.25f));
+            e.registerEntityRenderer(Content.MAGIC_ISLAND.get(), IslandRenderer::new);
+            e.registerEntityRenderer(Content.SPARK_TRAIN.get(), TrainRenderer::new);
             e.registerEntityRenderer(Content.EMBER.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.5f, true));
         });
         modBus.addListener(SuitPanel::register);
@@ -311,6 +317,17 @@ public class SpaceRSClient {
      * lights full bright (glow mask); visible while any part of the machine is on screen.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
+    /** A creature that reaches far out of its box: {@code wide} blocks to all sides, {@code high} above. */
+    private static <T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable> LivelyRenderer<T> tall(EntityRendererProvider.Context ctx,
+            net.minecraft.world.entity.EntityType<? extends T> type, String head, String root, boolean translucent, double wide, double high) {
+        return new LivelyRenderer<T>(ctx, type, head, root, translucent) {
+            @Override
+            protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(T mob, float partialTick) {
+                return super.getBoundingBoxForCulling(mob, partialTick).inflate(wide).expandTowards(0, high, 0);
+            }
+        };
+    }
+
     private static <T extends RigBlockEntity> GeoBlockRenderer<T, BlockEntityRenderState> rig(BlockEntityRendererProvider.Context ctx, BlockEntityType<T> type) {
         var r = new GeoBlockRenderer<T, BlockEntityRenderState>(ctx, type) {
             @Override

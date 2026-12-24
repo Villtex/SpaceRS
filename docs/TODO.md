@@ -53,6 +53,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Eisminen (13zo) im Überleben: am Zinnenrand entlangfliegen und eine finden (Häufigkeit), am Dock anlegen, Kabel flicken und auf die Speiche warten (reichen zehn Minuten Abstand?), innen ohne Oben und Unten bewegen, Schiff betanken; Sägegeräusch anhören.
 - Titan (13zq) im Überleben: mit echtem Schiff durch den Dunst anfliegen (Kugel 860, 40 Blöcke Sicht: zu schwierig?), Hitzeschild beim Eintritt, Abflug bei 0,14 g; in einen See fallen und hinauslaufen, einen Methanregen abwarten (Häufigkeit), Nacht bewerten (zu dunkel?), Regenton anhören.
 - Methan (13zr) im Überleben: mit Schiff und Gasschöpfer in einem See tanken (kommt man aus dem See wieder heraus?), Raffinerie und Generator an Bord oder am Ufer betreiben, JEI-Seiten ansehen.
+- Titan-Kreaturen (13zt) im Überleben: Häufigkeit je Gebiet, Jolle mit Zucker zähmen und weit fahren, Drehlingen ausweichen (reichen 5 Blöcke?), aus einem tiefen See mit der Zauberinsel ans Ufer, vom Pfeifer aus der Schlucht tragen lassen, Funkenzug zerlegen; Töne anhören; zweiter Spieler als Zuschauer beim Reiten.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
