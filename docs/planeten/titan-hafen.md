@@ -1,6 +1,6 @@
 # Entwurf: Hafenstation am Ligeia Mare und Huygens-Sonde (Titan, Teil 13zs)
 
-Status: **freigegeben** (Nutzer, 24.12.2026: 1A, 2 alle vier, 3A). Grundlage: Steckbrief [titan.md](titan.md), Entscheidung 4A (verlassene **Hafenstation am Ligeia Mare** mit
+Status: **gebaut 24.12.2026** (Teil 13zs, Umsetzung: `docs/ENTWURF.md` Abschnitt 12), freigegeben 24.12.2026 (Nutzer: 1A, 2 alle vier, 3A). Grundlage: Steckbrief [titan.md](titan.md), Entscheidung 4A (verlassene **Hafenstation am Ligeia Mare** mit
 Tauchglocke am Grund, dazu die kleine **Huygens-Sonde** an der echten Landestelle). Gebaut wird nach „Schön bauen“ (Skill
 `spacers-structures`).
 
@@ -22,7 +22,7 @@ gleich). Das Meer fällt dort auf 60 Blöcken bis 30 Blöcke tief ab. Das letzte
 2. **Die drei Boote kieloben:** gewölbte Rümpfe auf Steinsockeln, der Kiel als First, Bullaugen in den Planken, mit Gängen verbunden:
    **Wohnen** (sechs Kojen, sechs Becher), **Werkstatt** und **Lager**. Der Lagerrumpf ist aufgerissen.
 3. **Der Steg:** 45 Blöcke auf schlanken Stelzen hinaus über das schwarze Meer, am Ende ein Ladebaum mit Kette.
-4. **Die Tauchglocke** hängt an der Kette. Unten am Grund (≈ 28 tief) steht ihr Gestell, und daneben liegt **das vierte Boot**, aufrecht,
+4. **Die Tauchglocke** hängt an der Kette. Unten am Grund (≈ 32 tief) steht ihr Gestell, und daneben liegt **das vierte Boot**, aufrecht,
    als wäre es nie gesunken.
 5. **Landeplatz** mit einer kleinen Raffinerie und Kugeltank.
 

@@ -2,6 +2,7 @@ package de.spacers.client;
 
 import de.spacers.Content;
 import de.spacers.ship.Shipyard;
+import de.spacers.world.DivingBell;
 import de.spacers.world.Titan;
 import de.spacers.world.TitanAir;
 import net.minecraft.client.Camera;
@@ -15,12 +16,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
@@ -29,11 +32,15 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  * colours by height are in {@code EnvironmentAttributeSystemMixin}.
  */
 final class TitanSkyFx {
-    /** Sight inside liquid methane, blocks. */
-    private static final float METHANE_SIGHT = 7;
+    /** Sight inside liquid methane, blocks; from the lit diving bell. */
+    private static final float METHANE_SIGHT = 7, BELL_SIGHT = 16;
     /** Drops spawned each tick in the hardest rain, within REACH blocks round the camera. */
     private static final int DROPS = 45;
     private static final double REACH = 18;
+
+    /** Top of the haze as seen from over it, y; rings of the deck, degrees under the horizon. */
+    private static final double DECK = 630;
+    private static final double[] DOWN = {0, 2.5, 6, 14, 30, 55, 90};
 
     private TitanSkyFx() {}
 
@@ -86,7 +93,7 @@ final class TitanSkyFx {
         if (e.getType() != FogType.ATMOSPHERIC) return;
         var fog = e.getFogData();
         if (inMethane(e.getCamera())) {
-            e.setFarPlaneDistance(METHANE_SIGHT);
+            e.setFarPlaneDistance(Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof DivingBell ? BELL_SIGHT : METHANE_SIGHT);
             e.setNearPlaneDistance(0);
             fog.skyEnd = 0;
             return;
@@ -97,6 +104,25 @@ final class TitanSkyFx {
         e.setFarPlaneDistance(sight);
         e.setNearPlaneDistance(Mth.lerp(thick, e.getNearPlaneDistance(), 0));
         fog.skyEnd = Mth.lerp(thick, fog.skyEnd, 0); // nothing but haze overhead
+    }
+
+    /** From over the haze its top: a deck out to the horizon, over the stars below it. */
+    static void submit(SubmitCustomGeometryEvent e) {
+        var camera = e.getLevelRenderState().cameraRenderState;
+        float thick = onTitan() ? 1 - (float) TitanAir.cover(camera.pos.y) : 0;
+        if (thick <= 0) return;
+        double over = Math.max(4, camera.pos.y - DECK), far = 0.9 * camera.depthFar;
+        float day = 1 - Minecraft.getInstance().level.getSkyDarken() / 11f;
+        int color = ARGB.colorFromFloat(1, Mth.lerp(day, 0.03f, 0.80f), Mth.lerp(day, 0.02f, 0.50f), Mth.lerp(day, 0.01f, 0.20f));
+        e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
+            for (int i = 0; i < DOWN.length - 1; i++)
+                for (int k = 0; k < 48; k++)
+                    for (int c = 0; c < 4; c++) { // degrees under the horizon; at its edge the deck fades out
+                        double down = Math.toRadians(DOWN[c == 1 || c == 2 ? i + 1 : i]), round = Math.PI * (k + c / 2) / 24, d = Math.min(far, over / Math.max(1e-3, Math.sin(down)));
+                        SystemRenderer.vertex(vc, pose, d * Math.cos(down) * Math.cos(round), -d * Math.sin(down), d * Math.cos(down) * Math.sin(round), 0.5, SystemRenderer.PLAIN + 0.5,
+                                ARGB.color((int) (255 * (down < 1e-6 ? 0 : thick)), color));
+                    }
+        });
     }
 
     static void fogColor(ViewportEvent.ComputeFogColor e) {

@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
+import de.spacers.world.DivingBell;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -50,11 +51,12 @@ public final class Air {
         boolean diving = !e.canBreathe();
         CelestialBody body = CelestialBody.of(level);
         if (diving && (body == null || body.breathable())) return;
-        boolean air = !diving && breathable(level, living.getEyePosition());
+        boolean air = !diving && breathable(level, living.getEyePosition()) || DivingBell.shelters(level, living);
         ItemStack tank = SpaceSuitItem.piece(living, EquipmentSlot.CHEST);
         int oxygen = tank.getOrDefault(Content.OXYGEN.get(), -1);
         boolean second = (level.getGameTime() + living.getId()) % SECOND == 0;
         if (air) {
+            e.setCanBreathe(true); // in the diving bell the eyes are in the methane
             // the suit fills first, then one bottle at a time
             if (second && oxygen >= 0) {
                 ItemStack fill = oxygen < SpaceSuitItem.CAPACITY ? tank : bottle(living, false);

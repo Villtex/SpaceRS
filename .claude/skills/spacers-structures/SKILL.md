@@ -289,3 +289,14 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Aufzug:** `WinchCage`: Entity mit flachem Kasten (nur der Boden, `canBeCollidedWith`), Mitfahrer als stehende Passagiere, Tasten am Server über `ServerPlayer.getLastClientInput()`, `updateInterval(1)`; Seil = Bone mit `setScaleY`. Eigene Hinweiszeile erst nach 2,5 s senden, sonst überdeckt sie Vanillas „Absteigen“-Zeile.
 - Entity neben einem Block „genau einmal“ halten: Block prüft je Sekunde, aber erst wenn `ServerLevel.areEntitiesLoaded` (Entities laden nach dem Chunk), und entfernt überzählige.
 - Isometrie-Vorschau mit Gelände (Java2D, je `Kind` eine Farbe, aufgeschnitten) hat drei Client-Runden gespart.
+
+## Hafen am Meer, Dinge die sich selbst versorgen, Licht über weite Strecken (Titan, Teil 13zs)
+
+- **Bauplatz ins Gelände schneiden** (`TitanTerrain.harbour`): abgerundetes Rechteck über `hypot(max(0, …), max(0, …)) − r` plus grobes Rauschen; gerade Kante nur dort, wo eine Kaimauer steht. Mit dem Kartenprogramm (Java2D aus `TitanTerrain`, ohne
+  Minecraft) ansehen, dann erst den Plan darauf legen. JUnit prüft Ebene und Seegrund für mehrere Seeds.
+- **Bekannte Form umgedreht** (Boot kieloben): Superellipse `|v/w|^2,5 + (h/t)^2,5 ≤ 1`, Schale = außen minus 1,12 dünner; Bug über `slim`. Farbstreifen (hell, rote Wasserlinie, dunkelrot) machen es lesbar; dieselbe Funktion mit `h = 5 − y` gibt das aufrechte Boot.
+- **Wendeltreppe:** halbe Stufen aus dem Winkel um die Spindel (`half`, 16 je Umlauf = 8 Blöcke hoch), der Boden oben nur über den letzten Stufen offen. JUnit läuft den Weg zu Fuß ab (`walk`), das fand zwei Fehler.
+- **Selbstlaufende Anlage:** ein unzerstörbares Pult, das den Plan kennt, bedient echte Maschinen über ihre Capabilities (`HarbourConsoleBlock`): Nutzer startet den Generator, die Pumpe hält ihn am Laufen; große Verbraucher erst ab einem Vorrat.
+- **Weithin sichtbares** (Leuchtfeuer): Zustand als `SavedData`, ein Bit per Payload an alle in der Dimension; Bild maßstäblich an die Kamera holen (`p × k`), eigene additive Pipeline **ohne** Nebel (`SystemRenderer.GLOW`, `ShieldFx` nebelt) und
+  `getSubmitNodeCollector().order(1)`, sonst wechselt die Reihenfolge zwischen Render-Typen von Start zu Start.
+- Testwelt: Tankinhalt per `data merge` nie mit `stacks:[]` leeren (Absturz), sondern `stacks:[{}]`. `tp … facing` und F5: vorher sicherstellen, dass die Ich-Ansicht an ist, sonst schaut man rückwärts.

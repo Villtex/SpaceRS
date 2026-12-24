@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spacers:block/harbour_light"
+    },
+    "lit=true": {
+      "model": "spacers:block/harbour_light_lit"
+    }
+  }
+}

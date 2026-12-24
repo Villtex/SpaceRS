@@ -3543,6 +3543,31 @@ MOBS["winch_cage"] = {
 MOB_ANIMS["winch_cage"] = {}
 MOB_BOUNDS["winch_cage"] = (4, 1.5)
 
+# The harbour's diving bell (Teil 13zs): a copper bell in eight staves, every other one with a window, open below; a floor hangs under its rim.
+MACHINES += ("diving_bell",)
+_BCU, _BBR = ("b86a44", "e29a6c", "7c4028"), ("c9a24a", "f0d890", "8a6a24")
+
+
+def _stave(a, r, t, w, y, h, thick, cols, detail=None):
+    """A plate of a ring: a degrees round the axis, r from it, shifted t along the ring."""
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    x, z = r * c - t * s, r * s + t * c
+    return ([x - thick / 2, y, z - w / 2], [thick, h, w], cols, detail, [0, -a, 0])
+
+
+MOBS["diving_bell"] = {
+    "body": ([0, 0, 0], None, [
+        *_round("y", (0, 0), 42, 0, 2.6, _BCU), *[_stave(45 * i + 22.5, 19, 0, 3, 2, 12, 3, GUN) for i in range(8)],
+        *[_stave(45 * i, 22.4, 0, 19, 11, 4, 3, _BBR) for i in range(8)], *[_stave(45 * i, 21.6, 0, 18, 15, 5, 2, _BCU) for i in range(8)],
+        *[_stave(45 * i, 21.6, 0, 18, 20, 12, 2, _BCU) for i in range(1, 8, 2)], *[_stave(45 * i, 21.6, s * 7.4, 3.4, 20, 12, 2, _BBR) for i in range(0, 8, 2) for s in (-1, 1)],
+        *[_stave(45 * i, 21.6, 0, 18, 32, 5, 2, _BCU) for i in range(8)], *[_stave(45 * i, 21, 0, 17.6, 37, 2.4, 3, _BBR) for i in range(8)],
+        *_round("y", (0, 0), 40, 39, 2, _BCU), *_round("y", (0, 0), 30, 41, 2, _BCU), *_round("y", (0, 0), 14, 43, 1.8, _BBR), ([-2, 44, -2], [4, 1.2, 4], GUN, None),
+        ([-3.5, 36.4, -3.5], [7, 2.6, 7], ("ffd98a", "fff2cc", "b98a3a"), "flame"), *[_stave(45 * i, 23.4, 0, 3, 21, 3, 1.6, ("ffd98a", "fff2cc", "b98a3a"), "flame") for i in range(1, 8, 2)]]),
+    "rope": ([0, 44.8, 0], "body", [([-0.7, 44.8, -0.7], [1.4, 16, 1.4], ("4a4f57", "7a818b", "2a2e34"), None)]),
+}
+MOB_ANIMS["diving_bell"] = {}
+MOB_BOUNDS["diving_bell"] = (4, 1.5)
+
 
 # Life of Io (Teil 13zl, docs/planeten/io-kreaturen.md): each looks like a piece of the land first - a plate of crust on the lava
 # lake, three needles of rock on the plain, a lump thrown out by a vent, a tyre of cooled lava. "needle_walker_dim" is the walker
@@ -6810,6 +6835,25 @@ def saturn_rings():
     lumps("ring_dust", "c3b6a2", 4, 233, "d3c8b6", "ab9d89", "e6ddce")
 
 
+def harbour():
+    """Teil 13zs: the lens of the beacon, dull and burning, and its brass frame."""
+    for lit in (False, True):
+        t = Tex(fill="fff0c0" if lit else "8fa8a8")
+        for y in range(S):  # stepped rings of a Fresnel lens
+            for x in range(S):
+                d = abs(y - 15.5) + 0.35 * abs(x - 15.5)
+                ring = int(d) % 4
+                t.px(x, y, (("ffffff", "fff4c8", "ffdc88", "e8b050") if lit else ("c4dcdc", "9cb8b8", "7c9898", "5c7474"))[ring])
+        t.rect(0, 0, S - 1, 0, "8a6a24").rect(0, S - 1, S - 1, S - 1, "8a6a24").save("block/harbour_light" + ("_lit" if lit else ""))
+    f, rnd = Tex(fill="b08c3c"), random.Random(1313)
+    for _ in range(140):
+        f.px(rnd.randrange(S), rnd.randrange(S), rnd.choice(("9a7830", "c8a450", "7c8a58")))  # verdigris
+    f.frame(0, 0, S - 1, S - 1, "7a5c20").rect(1, 1, S - 2, 1, "e0c070")
+    for x, y in ((4, 4), (27, 4), (4, 27), (27, 27)):
+        f.rect(x - 1, y - 1, x + 1, y + 1, "7a5c20").px(x, y, "f0d890")
+    f.save("block/harbour_light_frame")
+
+
 def ice_mine():
     """Teil 13zo: the ice mines' saw blade, three blocks wide (docs/planeten/saturn-eismine.md): rusty with six slots at rest; running, its
     slots blur to rings and the teeth run on, a quarter of a tooth a frame."""
@@ -8308,6 +8352,7 @@ if __name__ == "__main__":
     io()
     saturn_rings()
     titan()
+    harbour()
     ice_mine()
     venus()
     lava_blob()

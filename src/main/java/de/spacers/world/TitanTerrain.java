@@ -44,6 +44,15 @@ public final class TitanTerrain {
             {11_330, -7_390, 9, 11_230, -7_150, 8}, {11_230, -7_150, 8, 11_330, -6_880, 3}, {11_500, -7_200, 9, 11_700, -7_390, 8}, {11_700, -7_390, 8, 11_960, -7_490, 3},
             {11_730, -7_080, 8.5, 11_670, -6_830, 7.5}, {11_670, -6_830, 7.5, 11_790, -6_580, 3}, {11_910, -6_860, 8, 12_130, -6_980, 7.5}, {12_130, -6_980, 7.5, 12_340, -7_170, 3},
             {11_700, -7_390, 7, 11_760, -7_590, 3}, {11_670, -6_830, 7, 11_500, -6_690, 3}, {12_190, -6_740, 7, 12_440, -6_830, 3}, {11_230, -7_150, 7, 11_020, -7_010, 3}};
+    /**
+     * The harbour on the Ligeia Mare ({@link Harbour}), north of the mouth of Vid Flumina: a terrace at HARBOUR_Y (first air) cut into the cliffs, the sea falling
+     * off steeply to the west of HARBOUR_X, a rock for the lighthouse at its north end.
+     */
+    public static final int HARBOUR_X = 11_232, HARBOUR_Z = -7_520, HARBOUR_Y = 67;
+    /** Where the probe Huygens landed (10.3° S 192.3° W, {@link HuygensProbe}): a level plain of pebbles. */
+    public static final int HUYGENS_X = 16_301, HUYGENS_Z = 996;
+    /** Size of the terrace (inland, to each side), depth of the harbour, middle and height of the rock. */
+    static final int TERRACE = 64, TERRACE_SIDE = 40, HARBOUR_DEEP = 32, ROCK_X = 5, ROCK_Z = -44, ROCK_UP = 10;
     /** Depth of the methane in the canyons. */
     private static final int STREAM = 4;
     private static final double HILL_CELL = 950, LAKE_CELL = 270, ISLE_CELL = 230;
@@ -100,6 +109,10 @@ public final class TitanTerrain {
         crater(l, x, z, SELK_X, SELK_Z, SELK_R, 11, 15, true);
         crater(l, x, z, MENRVA_X, MENRVA_Z, MENRVA_R, 15, 11, false);
         if (Math.abs(z) > LAKE_EDGE - 500) poles(l, x, z, salt, grain);
+        harbour(l, x, z);
+        double probe = Math.hypot(x - HUYGENS_X, z - HUYGENS_Z), level = smooth(55, 24, probe);
+        if (level > 0) l.h = l.h * (1 - level) + plain(HUYGENS_X, HUYGENS_Z, salt) * level;
+        if (probe + 9 * grain < 34) l.lay(Ground.PEBBLES, 3);
 
         int height = (int) Math.round(Math.clamp(l.h, 5, 300));
         return new Column(height, l.region, l.ground, Math.max(0, (int) Math.round(l.cover)), l.level);
@@ -311,6 +324,29 @@ public final class TitanTerrain {
         else l.lay(Ground.ROCK, 0);
         l.h = h;
         l.level = Math.round(h) < SEA ? SEA : Integer.MIN_VALUE;
+    }
+
+    /** Room for the harbour: see {@link #HARBOUR_X}. */
+    private static void harbour(Land l, int x, int z) {
+        int a = x - HARBOUR_X, b = z - HARBOUR_Z;
+        if (a < -110 || a > TERRACE + 30 || Math.abs(b) > 80) return;
+        double wavy = 4 * fbm(x / 15.0, z / 15.0, 2, FIXED ^ 86), ragged = 9 * fbm(x / 37.0, z / 37.0, 3, FIXED ^ 87);
+        boolean land = a >= 0;
+        double in = land ? smooth(12, 0, Math.hypot(Math.max(0, a - TERRACE + 20), Math.max(0, Math.abs(b) - TERRACE_SIDE + 20)) - 20 + Math.max(0, ragged))
+                : smooth(26, 0, Math.hypot(Math.max(0, -a - 60), Math.max(0, Math.abs(b) - TERRACE_SIDE + 16)) - 20 + ragged);
+        double was = l.level > Math.round(l.h) ? Math.min(l.h, SEA - 1) : l.h;
+        if (in > 0) {
+            double h = was * (1 - in) + (land ? HARBOUR_Y : SEA - 1.5 - (HARBOUR_DEEP - 1.5) * smooth(3, 50, -a)) * in;
+            l.lay(land ? in > 0.97 ? Math.floorMod(Math.round(wavy), 3) == 0 ? Ground.PEBBLES : Ground.SOIL : Ground.ROCK : in > 0.9 ? Ground.PEBBLES : Ground.ROCK, in > 0.9 ? 3 : 0);
+            l.h = h;
+        }
+        double rock = Math.hypot(a - ROCK_X, b - ROCK_Z) + 0.5 * wavy;
+        if (rock < 19) {
+            double top = HARBOUR_Y + ROCK_UP, up = smooth(18, 9.5, rock);
+            l.h = Math.max(l.h, l.h * (1 - up) + top * up);
+            if (up > 0.05) l.lay(Ground.ROCK, 0);
+        }
+        if (in > 0 || rock < 19) l.level = Math.round(l.h) < SEA ? SEA : Integer.MIN_VALUE;
     }
 
     /** How far inside the nearest sea, in blocks from its shore; negative on land. Islands and narrows come from its ragged shore. */

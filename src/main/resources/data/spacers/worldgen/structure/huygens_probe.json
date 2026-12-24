@@ -1,0 +1,6 @@
+{
+  "type": "spacers:huygens_probe",
+  "biomes": "#spacers:has_structure/huygens_probe",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

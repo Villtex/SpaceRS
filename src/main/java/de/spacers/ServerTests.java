@@ -111,6 +111,8 @@ public final class ServerTests {
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
+        TESTS.put("harbour_console", new Test(ServerTests::harbourConsole, 400, 8));
+        TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
         TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
         TESTS.put("methane_split", new Test(ServerTests::methaneSplit, 1_500, 8));
         TESTS.put("methane_burns", new Test(ServerTests::methaneBurns, 100, 8));
@@ -278,6 +280,47 @@ public final class ServerTests {
     private static BlockPos find(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.Block block) {
         for (BlockPos p : BlockPos.withinManhattan(pos, 4)) if (level.getBlockState(p).is(block)) return p.immutable();
         throw new IllegalStateException("no " + block);
+    }
+
+    /** A little methane in the generator starts the harbour's console, whose pump then keeps the generator going. */
+    private static void harbourConsole(GameTestHelper helper) {
+        BlockPos console = new BlockPos(1, 2, 1);
+        helper.setBlock(console, Content.HARBOUR_CONSOLE.get());
+        helper.setBlock(console.east(), Content.GENERATOR.get());
+        var generator = helper.getBlockEntity(console.east(), de.spacers.oil.GeneratorBlockEntity.class);
+        generator.oil.set(0, FluidResource.of(Content.METHANE.get()), 200);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertBlockProperty(console, de.spacers.world.StationConsoleBlock.LIT, true))
+                .thenIdle(250)
+                .thenExecute(() -> helper.assertTrue(generator.oil.getAmountAsLong(0) > 200 && helper.getBlockState(console).getValue(de.spacers.world.StationConsoleBlock.LIT),
+                        "runs by itself with " + generator.oil.getAmountAsLong(0) + " mB"))
+                .thenSucceed();
+    }
+
+    /** The bell's winch hangs one bell in its shaft; with power there is air in it. */
+    private static void divingBell(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 5, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos winch = BlockPos.containing(mid).offset(3, 0, 3);
+        level.setBlockAndUpdate(winch, Content.BELL_WINCH.get().defaultBlockState());
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(-3, 0, 0));
+        java.util.function.Supplier<java.util.List<de.spacers.world.DivingBell>> bells = () -> level.getEntitiesOfClass(de.spacers.world.DivingBell.class, new net.minecraft.world.phys.AABB(winch).inflate(6));
+        whenLoaded(helper, mid, 5)
+                .thenWaitUntil(() -> helper.assertTrue(bells.get().size() == 1, "one bell"))
+                .thenExecute(() -> {
+                    helper.assertTrue(bells.get().getFirst().position().distanceTo(mid) < 0.1, "in the middle of the shaft");
+                    pig.startRiding(bells.get().getFirst());
+                    helper.assertFalse(de.spacers.world.DivingBell.shelters(level, pig), "no air without power");
+                    ((de.spacers.world.StationMachineBlockEntity) level.getBlockEntity(winch)).energy.set(1_000);
+                    helper.assertTrue(de.spacers.world.DivingBell.shelters(level, pig), "air with power");
+                })
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    helper.assertTrue(bells.get().size() == 1, "still one");
+                    bells.get().forEach(net.minecraft.world.entity.Entity::discard);
+                    level.setBlockAndUpdate(winch, Blocks.AIR.defaultBlockState());
+                })
+                .thenSucceed();
     }
 
     /** A combustion generator burns methane: {@code RATE} FE for each mB. */
@@ -956,7 +999,19 @@ public final class ServerTests {
                 .thenExecute(() -> {
                     var all = level.getEntitiesOfClass(TitanMob.SparkTrain.class, train.getBoundingBox().inflate(16));
                     helper.assertTrue(all.size() == 2 && all.stream().mapToInt(TitanMob.SparkTrain::arches).sum() == 5, "three run by themselves");
-                    all.forEach(net.minecraft.world.entity.Entity::discard);
+                    all.stream().filter(t -> t != train).forEach(net.minecraft.world.entity.Entity::discard);
+                })
+                .thenIdle(25) // no longer invulnerable
+                .thenExecute(() -> {
+                    train.heal(20);
+                    train.getParts()[0].hurtServer(level, level.damageSources().mobAttack(cow), 20);
+                    helper.assertTrue(train.arches() == 1 && train.isAlive(), "one arch goes on, not " + train.arches());
+                })
+                .thenIdle(25)
+                .thenExecute(() -> {
+                    train.heal(20); // more life than its last arch has
+                    train.getParts()[0].hurtServer(level, level.damageSources().mobAttack(cow), 20);
+                    helper.assertFalse(train.isAlive(), "gone with its last arch");
                 })
                 .thenSucceed();
     }

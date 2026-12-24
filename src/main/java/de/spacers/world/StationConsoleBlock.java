@@ -67,10 +67,15 @@ public class StationConsoleBlock extends Block implements EntityBlock {
         boolean lit = be.use(LIGHTS);
         if (lit != state.getValue(LIT)) {
             level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
-            FusionReactorBlock.lights(level, pos, lit, DEPTH);
+            ((StationConsoleBlock) state.getBlock()).lights(level, pos, lit);
             level.playSound(null, pos, lit ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1, 1);
         }
         if (lit) ((StationConsoleBlock) state.getBlock()).work(level, pos, be, time / 20);
+    }
+
+    /** Switches the station's bulbs as the power comes and goes. */
+    void lights(ServerLevel level, BlockPos pos, boolean lit) {
+        FusionReactorBlock.lights(level, pos, lit, DEPTH);
     }
 
     /** Once a second while it has power: melts the shaft free. */

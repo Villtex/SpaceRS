@@ -83,7 +83,7 @@ public final class Heat {
                 || living instanceof Player p && p.getAbilities().invulnerable) return;
         Double t = temperature(level, living.getEyePosition());
         if (t == null || bearable(t, living)
-                || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition())) return;
+                || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition()) || de.spacers.world.DivingBell.shelters(level, living)) return;
         if (t > 0 && MercuryMob.Snail.cools(level, living.position())) return; // in the shade of a hollow snail's shell
         if (t < 0) {
             // vanilla thaws 2 per tick; full frost hurts every 40 ticks

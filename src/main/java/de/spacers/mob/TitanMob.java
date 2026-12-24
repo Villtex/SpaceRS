@@ -71,6 +71,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * breath lifts one out of the canyon) and the spark train (six arches of melted sand). None breathes (tag {@code can_breathe_under_water}).
  */
 public final class TitanMob {
+    /** Round the harbour only its spawner's. */
+    private static final int HARBOUR = 140;
+
     private TitanMob() {}
 
     // --- spawning ---
@@ -83,7 +86,7 @@ public final class TitanMob {
         boolean night = level.getSkyDarken() >= 4, monsters = level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS);
         for (ServerPlayer p : level.players()) {
             // from high above, none of those below would count as near
-            if (p.isSpectator() || p.getY() > TitanTerrain.at(p.getBlockX(), p.getBlockZ(), salt).top() + 40) continue;
+            if (p.isSpectator() || Math.hypot(p.getX() - TitanTerrain.HARBOUR_X, p.getZ() - TitanTerrain.HARBOUR_Z) < HARBOUR || p.getY() > TitanTerrain.at(p.getBlockX(), p.getBlockZ(), salt).top() + 40) continue;
             if (r.nextInt(4) == 0 && JupiterMob.near(level, DuneSkiff.class, p, 96) == 0) spawn(level, p, salt, Content.DUNE_SKIFF.get(), 3 + r.nextInt(3));
             if (JupiterMob.near(level, CanyonPiper.class, p, 80) == 0) spawn(level, p, salt, Content.CANYON_PIPER.get(), 1);
             if (!monsters) continue;
@@ -656,7 +659,7 @@ public final class TitanMob {
         private void fish(ServerLevel level) {
             double deep = this.entityData.get(DEPTH);
             AABB under = new AABB(this.position(), this.position()).inflate(RIM + 1, 0, RIM + 1).expandTowards(0, -deep, 0);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, under, e -> !(e instanceof MagicIsland) && RingMob.prey(e) && e.getFluidHeight(Content.METHANE_TYPE.get()) > 0 && e.getY() < this.getY() - 2)) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, under, e -> !(e instanceof MagicIsland) && RingMob.prey(e) && !e.isPassenger() && e.getFluidHeight(Content.METHANE_TYPE.get()) > 0 && e.getY() < this.getY() - 2 && RingMob.sees(this, e))) {
                 for (int i = 0; i < 4; i++) {
                     if (this.position().add(rim(i)).subtract(e.position()).horizontalDistance() > NEAR) continue;
                     this.held = e;
@@ -673,7 +676,7 @@ public final class TitanMob {
         /** Hauls its catch up to the mouth and eats at them there. */
         private void feed(ServerLevel level) {
             LivingEntity e = this.held;
-            if (e == null || !RingMob.prey(e) || e.level() != level || e.distanceToSqr(this) > (MOST + 4) * (MOST + 4)) {
+            if (e == null || !RingMob.prey(e) || e.isPassenger() || e.level() != level || e.distanceToSqr(this) > (MOST + 4) * (MOST + 4)) {
                 this.let(false);
                 return;
             }
@@ -1094,7 +1097,7 @@ public final class TitanMob {
             this.clock++;
             LivingEntity t = this.getTarget();
             if (t != null && (!RingMob.prey(t) || t.distanceToSqr(this) > 4 * SEES * SEES)) this.setTarget(t = null);
-            if (t == null && this.tickCount % 10 == 0) this.setTarget(t = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), SEES, e -> e instanceof Player p && RingMob.prey(p) && this.hasLineOfSight(p)));
+            if (t == null && this.tickCount % 10 == 0) this.setTarget(t = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), SEES, e -> e instanceof Player p && RingMob.prey(p) && RingMob.sees(this, p)));
             if (t == null) {
                 this.entityData.set(CHARGED, false);
                 this.veer(this.heading + 0.04 * Math.sin(0.05 * this.tickCount), 0.05);
@@ -1137,7 +1140,7 @@ public final class TitanMob {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y + 0.8 + 0.25 * Math.sin(i * 1.9), p.z, 2, 0.05, 0.12, 0.05, 0.02);
             }
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(1, 1.5, 1), e -> !(e instanceof SparkTrain) && RingMob.prey(e)))
-                if (off(e.position(), a, b) < 0.9) GanymedeMob.strike(level, this, e, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE), e.getKnownMovement().multiply(0.3, 0, 0.3));
+                if (off(e.position(), a, b) < 0.9 && RingMob.sees(this, e)) GanymedeMob.strike(level, this, e, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE), e.getKnownMovement().multiply(0.3, 0, 0.3));
         }
 
         /** How far {@code p} is from the line between two points, seen from above. */
@@ -1192,7 +1195,12 @@ public final class TitanMob {
             if (!super.hurtServer(level, source, Math.min(amount, this.arches[i]))) return false;
             if (source.getEntity() instanceof LivingEntity by && RingMob.prey(by)) this.setTarget(by);
             this.arches[i] -= before - this.getHealth();
-            if (this.arches[i] < 0.01 && this.isAlive()) this.fallApart(level, i);
+            if (this.arches[i] >= 0.01 || !this.isAlive()) return true;
+            if (this.arches() > 1) this.fallApart(level, i);
+            else { // healed it has life left, but nothing to live in
+                this.setHealth(0);
+                this.die(source);
+            }
             return true;
         }
 

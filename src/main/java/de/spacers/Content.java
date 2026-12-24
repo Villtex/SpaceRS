@@ -528,6 +528,12 @@ public final class Content {
             () -> metal().noLootTable().lightLevel(s -> 7));
     public static final DeferredBlock<de.spacers.world.WinchBlock.Hoist> WINCH = BLOCKS.registerBlock("winch", de.spacers.world.WinchBlock.Hoist::new, () -> metal().strength(-1, 3_600_000).noLootTable());
     public static final DeferredBlock<de.spacers.world.WinchBlock> WINCH_CALL = BLOCKS.registerBlock("winch_call", de.spacers.world.WinchBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable());
+    // the harbour on Titan (docs/planeten/titan-hafen.md, Teil 13zs); its light is a bulb the console switches with the others
+    public static final DeferredBlock<de.spacers.world.HarbourConsoleBlock> HARBOUR_CONSOLE = BLOCKS.registerBlock("harbour_console", de.spacers.world.HarbourConsoleBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
+    public static final DeferredBlock<net.minecraft.world.level.block.CopperBulbBlock> HARBOUR_LIGHT = BLOCKS.registerBlock("harbour_light", net.minecraft.world.level.block.CopperBulbBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().noOcclusion().lightLevel(s -> s.getValue(net.minecraft.world.level.block.CopperBulbBlock.LIT) ? 15 : 5));
+    public static final DeferredBlock<de.spacers.world.WinchBlock.Hoist> BELL_WINCH = BLOCKS.registerBlock("bell_winch", de.spacers.world.WinchBlock.Hoist::bell, () -> metal().strength(-1, 3_600_000).noLootTable());
     // the ice mines in Saturn's rings (docs/planeten/saturn-eismine.md, Teil 13zo)
     public static final DeferredBlock<de.spacers.world.SawConsoleBlock> SAW_CONSOLE = BLOCKS.registerBlock("saw_console", de.spacers.world.SawConsoleBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
@@ -769,7 +775,7 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
             () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SAW_CONSOLE.get(), SEISMOGRAPH.get(),
-                    DIRECTION_FINDER.get(), WINCH.get()));
+                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get()));
@@ -801,6 +807,9 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.world.DriftRock>> DRIFT_ROCK = ENTITIES.register("drift_rock",
             id -> EntityType.Builder.<de.spacers.world.DriftRock>of(de.spacers.world.DriftRock::new, MobCategory.MISC).sized(3, 3).fireImmune().noSave()
                     .clientTrackingRange(8).updateInterval(2).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.world.DivingBell>> DIVING_BELL = ENTITIES.register("diving_bell",
+            id -> EntityType.Builder.<de.spacers.world.DivingBell>of(de.spacers.world.DivingBell::new, MobCategory.MISC).sized(2.8f, (float) de.spacers.world.WinchCage.FLOOR).fireImmune().noSummon()
+                    .clientTrackingRange(10).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.world.WinchCage>> WINCH_CAGE = ENTITIES.register("winch_cage",
             id -> EntityType.Builder.<de.spacers.world.WinchCage>of(de.spacers.world.WinchCage::new, MobCategory.MISC).sized(2.8f, (float) de.spacers.world.WinchCage.FLOOR).fireImmune().noSummon()
                     .clientTrackingRange(8).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -1095,6 +1104,10 @@ public final class Content {
         de.spacers.world.EuropaStation.PIECE = STRUCTURE_PIECES.register("europa_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.EuropaStation.Piece::new);
         de.spacers.world.IoObservatory.TYPE = STRUCTURE_TYPES.register("io_observatory", () -> () -> de.spacers.world.IoObservatory.CODEC);
         de.spacers.world.IoObservatory.PIECE = STRUCTURE_PIECES.register("io_observatory", () -> (StructurePieceType.ContextlessType) de.spacers.world.IoObservatory.Piece::new);
+        de.spacers.world.Harbour.TYPE = STRUCTURE_TYPES.register("harbour", () -> () -> de.spacers.world.Harbour.CODEC);
+        de.spacers.world.Harbour.PIECE = STRUCTURE_PIECES.register("harbour", () -> (StructurePieceType.ContextlessType) de.spacers.world.Harbour.Piece::new);
+        de.spacers.world.HuygensProbe.TYPE = STRUCTURE_TYPES.register("huygens_probe", () -> () -> de.spacers.world.HuygensProbe.CODEC);
+        de.spacers.world.HuygensProbe.PIECE = STRUCTURE_PIECES.register("huygens_probe", () -> (StructurePieceType.ContextlessType) de.spacers.world.HuygensProbe.Piece::new);
         de.spacers.world.ListeningPost.TYPE = STRUCTURE_TYPES.register("listening_post", () -> () -> de.spacers.world.ListeningPost.CODEC);
         de.spacers.world.ListeningPost.PIECE = STRUCTURE_PIECES.register("listening_post", () -> (StructurePieceType.ContextlessType) de.spacers.world.ListeningPost.Piece::new);
         de.spacers.world.IceMine.TYPE = STRUCTURE_TYPES.register("ice_mine", () -> () -> de.spacers.world.IceMine.CODEC);

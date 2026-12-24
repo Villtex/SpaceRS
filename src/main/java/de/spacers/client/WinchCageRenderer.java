@@ -7,31 +7,30 @@ import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 
-import de.spacers.Content;
-import de.spacers.world.ListeningPostLayout;
 import de.spacers.world.WinchCage;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 
-/** The listening post's cage; its rope (a bone 16 px long) stretches up to the crane's beam. */
+/** The listening post's cage and the harbour's diving bell; the rope (a bone 16 px long) stretches up to the crane's beam. */
 @SuppressWarnings({"unchecked", "rawtypes"}) // GeckoLib's mixin makes every render state a GeoRenderState at runtime only
 public class WinchCageRenderer extends GeoEntityRenderer<WinchCage, EntityRenderState> {
     private static final DataTicket<Float> ROPE = DataTickets.create("spacers_rope", Float.class);
 
-    public WinchCageRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, Content.WINCH_CAGE.get());
+    public WinchCageRenderer(EntityRendererProvider.Context ctx, EntityType<? extends WinchCage> type) {
+        super(ctx, type);
     }
 
     @Override
     protected AABB getBoundingBoxForCulling(WinchCage cage, float partialTick) {
-        return super.getBoundingBoxForCulling(cage, partialTick).setMaxY(cage.deck() + ListeningPostLayout.BEAM);
+        return super.getBoundingBoxForCulling(cage, partialTick).setMaxY(cage.deck() + cage.beam());
     }
 
     @Override
     public void extractRenderState(WinchCage cage, EntityRenderState state, float partialTick) {
         super.extractRenderState(cage, state, partialTick);
-        ((GeoRenderState) state).addGeckolibData(ROPE, (float) (cage.deck() + ListeningPostLayout.BEAM - cage.getPosition(partialTick).y - WinchCage.HEIGHT));
+        ((GeoRenderState) state).addGeckolibData(ROPE, (float) (cage.deck() + cage.beam() - cage.getPosition(partialTick).y - WinchCage.HEIGHT));
     }
 
     @Override

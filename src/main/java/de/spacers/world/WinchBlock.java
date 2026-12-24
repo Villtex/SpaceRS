@@ -1,6 +1,7 @@
 package de.spacers.world;
 
 import java.util.List;
+import java.util.function.BiFunction;
 
 import org.jspecify.annotations.Nullable;
 
@@ -54,8 +55,24 @@ public class WinchBlock extends GlazedTerracottaBlock {
 
     /** The winch itself. Cannot be broken: it knows where its shaft is ({@link ListeningPostLayout}). */
     public static class Hoist extends WinchBlock implements EntityBlock {
+        private final int x, z;
+        private final BiFunction<ServerLevel, BlockPos, WinchCage> cage;
+
         public Hoist(Properties p) {
+            this(p, ListeningPostLayout.WINCH_X, ListeningPostLayout.WINCH_Z, WinchCage::new);
+        }
+
+        /** Its place from the middle of the shaft; {@code cage} makes a new one for the shaft (its middle, on the deck's level). */
+        private Hoist(Properties p, int x, int z, BiFunction<ServerLevel, BlockPos, WinchCage> cage) {
             super(p);
+            this.x = x;
+            this.z = z;
+            this.cage = cage;
+        }
+
+        /** The winch of the harbour on Titan with its {@link DivingBell}. */
+        public static Hoist bell(Properties p) {
+            return new Hoist(p, HarbourLayout.WINCH_X, HarbourLayout.WINCH_Z, DivingBell::new);
         }
 
         @Override
@@ -65,15 +82,15 @@ public class WinchBlock extends GlazedTerracottaBlock {
 
         @Override
         public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-            return level.isClientSide() || type != Content.STATION_MACHINE_BE.get() ? null : (world, pos, s, be) -> keepCage((ServerLevel) world, pos);
+            return level.isClientSide() || type != Content.STATION_MACHINE_BE.get() ? null : (world, pos, s, be) -> this.keepCage((ServerLevel) world, pos);
         }
 
         /** One cage in the shaft, not two: a player who logs out in it takes it along and brings it back. */
-        private static void keepCage(ServerLevel level, BlockPos pos) {
-            BlockPos shaft = pos.offset(-ListeningPostLayout.WINCH_X, 0, -ListeningPostLayout.WINCH_Z);
+        private void keepCage(ServerLevel level, BlockPos pos) {
+            BlockPos shaft = pos.offset(-this.x, 0, -this.z);
             if (level.getGameTime() % 20 != 0 || !level.areEntitiesLoaded(ChunkPos.containing(shaft).pack())) return;
             List<WinchCage> cages = cages(level, pos);
-            if (cages.isEmpty()) level.addFreshEntity(new WinchCage(level, shaft));
+            if (cages.isEmpty()) level.addFreshEntity(this.cage.apply(level, shaft));
             else if (cages.size() > 1) cages.stream().filter(c -> !c.isVehicle()).findFirst().ifPresent(WinchCage::discard);
         }
     }

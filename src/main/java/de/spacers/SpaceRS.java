@@ -54,6 +54,7 @@ public class SpaceRS {
                 .playToClient(TransitionPayload.TYPE, TransitionPayload.CODEC)
                 .playToClient(de.spacers.ship.GantryPreviewPayload.TYPE, de.spacers.ship.GantryPreviewPayload.CODEC)
                 .playToClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC)
+                .playToClient(de.spacers.world.HarbourLight.Payload.TYPE, de.spacers.world.HarbourLight.Payload.CODEC)
                 .playToClient(de.spacers.ship.EnginePayload.TYPE, de.spacers.ship.EnginePayload.CODEC)
                 .playToClient(de.spacers.oil.SurveyPayload.TYPE, de.spacers.oil.SurveyPayload.CODEC)
                 .playToClient(de.spacers.power.MachinePayload.TYPE, de.spacers.power.MachinePayload.CODEC)
@@ -89,6 +90,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.EuropaMob::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.IoMob::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.TitanMob::tick);
+        NeoForge.EVENT_BUS.addListener(de.spacers.world.HarbourLight::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.GanymedeMob::tick);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.RingMob::tick);
         NeoForge.EVENT_BUS.addListener(Mars::pourWater);

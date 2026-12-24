@@ -58,7 +58,11 @@ public class WinchCage extends Entity implements GeoEntity {
     }
 
     WinchCage(ServerLevel level, BlockPos shaft) {
-        this(Content.WINCH_CAGE.get(), level);
+        this(Content.WINCH_CAGE.get(), level, shaft);
+    }
+
+    WinchCage(EntityType<? extends WinchCage> type, ServerLevel level, BlockPos shaft) {
+        this(type, level);
         this.entityData.set(DECK, shaft.getY());
         this.snapTo(shaft.getX() + 0.5, shaft.getY(), shaft.getZ() + 0.5, 0, 0);
     }
@@ -69,8 +73,24 @@ public class WinchCage extends Entity implements GeoEntity {
 
     /** The winch it hangs on, null if it is gone. */
     @Nullable StationMachineBlockEntity hoist(ServerLevel level) {
-        return level.getBlockEntity(new BlockPos(this.getBlockX() + ListeningPostLayout.WINCH_X, deck(), this.getBlockZ() + ListeningPostLayout.WINCH_Z))
-                instanceof StationMachineBlockEntity be ? be : null;
+        return level.getBlockEntity(new BlockPos(this.getBlockX(), deck(), this.getBlockZ()).offset(winch())) instanceof StationMachineBlockEntity be ? be : null;
+    }
+
+    /** The winch from the middle of the shaft; heights over the deck where it settles, the lowest first; how far the shaft goes down; the beam it hangs from. */
+    BlockPos winch() {
+        return new BlockPos(ListeningPostLayout.WINCH_X, 0, ListeningPostLayout.WINCH_Z);
+    }
+
+    int[] stops() {
+        return ListeningPostLayout.STOPS;
+    }
+
+    int bottom() {
+        return ListeningPostLayout.BOTTOM;
+    }
+
+    public double beam() {
+        return ListeningPostLayout.BEAM;
     }
 
     void call(double y) {
@@ -100,13 +120,13 @@ public class WinchCage extends Entity implements GeoEntity {
 
     /** The height of a stop close by, else where it is. */
     private double stop() {
-        for (int s : ListeningPostLayout.STOPS) if (Math.abs(deck() + s - this.getY()) < NEAR) return deck() + s;
+        for (int s : stops()) if (Math.abs(deck() + s - this.getY()) < NEAR) return deck() + s;
         return this.getY();
     }
 
     /** Moves up or down if there is power, room, and shaft left. */
     private boolean move(ServerLevel level, double dy) {
-        double y = Mth.clamp(this.getY() + dy, deck() + ListeningPostLayout.BOTTOM, deck());
+        double y = Mth.clamp(this.getY() + dy, deck() + bottom(), deck());
         StationMachineBlockEntity hoist = hoist(level);
         if (y == this.getY() || hoist == null || !level.noBlockCollision(this, new AABB(this.getX() - 1.3, y + 0.01, this.getZ() - 1.3, this.getX() + 1.3, y + HEIGHT, this.getZ() + 1.3))
                 || !hoist.use(COST)) return false;

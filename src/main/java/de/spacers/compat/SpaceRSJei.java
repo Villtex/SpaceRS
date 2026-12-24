@@ -89,8 +89,8 @@ public class SpaceRSJei implements IModPlugin {
                     for (ItemStack i : s.items) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().add(i);
                     for (FluidStack f : s.in) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
                     x = 0;
-                    for (FluidStack f : s.out) b.addOutputSlot(66 + x++ * 18, 0).setOutputSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
-                    if (s.graphite) b.addOutputSlot(66 + x * 18, 0).setOutputSlotBackground().add(new ItemStack(Content.GRAPHITE.get()))
+                    for (FluidStack f : s.out) b.addOutputSlot(66 + x++ * 26, 0).setOutputSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
+                    if (s.graphite) b.addOutputSlot(66 + x * 26, 0).setOutputSlotBackground().add(new ItemStack(Content.GRAPHITE.get()))
                             .addRichTooltipCallback((slot, tip) -> tip.add(Component.translatable("jei.spacers.per_methane", RefineryBlockEntity.METHANE_PER_GRAPHITE)));
                 }
 

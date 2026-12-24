@@ -1,7 +1,7 @@
 # Steckbrief: Titan
 
 Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
-23.12.2026** (Entscheidungen unten: 1A, 2C, 3B, 4A). **Gelände gebaut 24.12.2026** (Teil 13zq).
+23.12.2026** (Entscheidungen unten: 1A, 2C, 3B, 4A). **Fertig gebaut 24.12.2026** (Teile 13zq bis 13zt).
 
 Titan ist die **dunkle Schwester der Erde**: der einzige Mond mit dichter Luft und der einzige Ort neben der Erde mit
 **Regen, Flüssen und Meeren**. Nur ist hier alles vertauscht: Es regnet **flüssiges Methan**, die Felsen sind aus
@@ -79,7 +79,7 @@ Boss** (3B), **Hafenstation und Huygens-Sonde** (4A).
 ## Teile
 
 - **13zq** Gelände, Himmel, Dunst, Methan als Flüssigkeit, Regen (gebaut). **13zr** Methan in Generator und Raffinerie (gebaut). **13zs**
-  Hafenstation und Huygens-Sonde ([titan-hafen.md](titan-hafen.md)). **13zt** Kreaturen ([titan-kreaturen.md](titan-kreaturen.md)).
+  Hafenstation und Huygens-Sonde ([titan-hafen.md](titan-hafen.md), gebaut). **13zt** Kreaturen ([titan-kreaturen.md](titan-kreaturen.md), gebaut).
 
 ## Quellen
 

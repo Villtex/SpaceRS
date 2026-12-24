@@ -66,6 +66,7 @@ public class SpaceRSClient {
             e.register(PilotPayload.TYPE, ShipHud::receive);
             e.register(TransitionPayload.TYPE, ShipHud::receiveTransition);
             e.register(HeatShieldPayload.TYPE, ShieldFx::receive);
+            e.register(de.spacers.world.HarbourLight.Payload.TYPE, HarbourLightFx::receive);
             e.register(de.spacers.ship.EnginePayload.TYPE, EngineSound::receive);
             e.register(de.spacers.ship.GantryPreviewPayload.TYPE, GantryHologram::receive);
             e.register(de.spacers.oil.SurveyPayload.TYPE, SurveyScreen::receive);
@@ -73,7 +74,8 @@ public class SpaceRSClient {
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(Content.SEAT.get(), NoopRenderer::new);
-            e.registerEntityRenderer(Content.WINCH_CAGE.get(), WinchCageRenderer::new);
+            e.registerEntityRenderer(Content.WINCH_CAGE.get(), ctx -> new WinchCageRenderer(ctx, Content.WINCH_CAGE.get()));
+            e.registerEntityRenderer(Content.DIVING_BELL.get(), ctx -> new WinchCageRenderer(ctx, Content.DIVING_BELL.get()));
             e.registerEntityRenderer(Content.DRIFT_ROCK.get(), DriftRockRenderer::new);
             e.registerEntityRenderer(Content.SHARD.get(), ThrownItemRenderer::new);
             // moon dungeon (17l: lively like the Mars creatures)
@@ -245,6 +247,7 @@ public class SpaceRSClient {
             e.registerPipeline(ShieldFx.PIPELINE);
             e.registerPipeline(SystemRenderer.PIPELINE);
             e.registerPipeline(SystemRenderer.DEPTH_PIPELINE);
+            e.registerPipeline(SystemRenderer.GLOW_PIPELINE);
             e.registerOitPipelineSet(DustParticles.OIT);
             e.registerOitPipelineSet(LavaParticles.ASH_OIT);
         });
@@ -297,10 +300,12 @@ public class SpaceRSClient {
         });
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> {
             SystemRenderer.submit(e);
+            TitanSkyFx.submit(e);
             JupiterSkyFx.submit(e);
             SpokeFx.submit(e);
             ShipRenderer.submit(e);
             ShieldFx.submit(e);
+            HarbourLightFx.submit(e);
             GantryHologram.submit(e);
         });
         NeoForge.EVENT_BUS.addListener((ExtractBlockOutlineRenderStateEvent e) -> ShipRenderer.outline(e));

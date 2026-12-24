@@ -68,9 +68,12 @@ public final class SystemRenderer {
     /** The same, writing depth: near bodies at true size, so ships behind them are hidden. */
     static final RenderPipeline DEPTH_PIPELINE = RenderPipeline.builder(SNIPPET).withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/celestial_depth"))
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true)).build();
+    /** The same, adding light, which no fog dims (ShieldFx' does): the beacon of the harbour on Titan. */
+    static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(SNIPPET).withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/celestial_glow"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build();
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SpaceRS.MODID, "textures/celestial/bodies.png");
     /** Unsorted on purpose: one buffer keeps the painter's order. */
-    static final RenderType SKY = type("spacers_system_sky", PIPELINE), DEPTH = type("spacers_system_depth", DEPTH_PIPELINE);
+    static final RenderType SKY = type("spacers_system_sky", PIPELINE), DEPTH = type("spacers_system_depth", DEPTH_PIPELINE), GLOW = type("spacers_system_glow", GLOW_PIPELINE);
     /** Rows of {@link #TEXTURE}, top to bottom (same list as {@code CELESTIAL_ATLAS} in tools/textures.py). */
     private static final List<String> ATLAS = List.of("sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter",
             "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring");
