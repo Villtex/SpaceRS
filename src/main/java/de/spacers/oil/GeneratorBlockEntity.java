@@ -33,7 +33,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * The combustion generator: burns what a furnace burns (nine slots, the dispenser's screen; hoppers fill it) or, when
- * that runs out, crude oil (1 mB a tick, buckets or pipes); {@link #RATE} FE a tick either way, given to every
+ * that runs out, crude oil or methane (one of them at a time, 1 mB a tick, buckets or pipes); {@link #RATE} FE a tick either way, given to every
  * neighbour that takes energy. Burns nothing while its store is full.
  */
 public class GeneratorBlockEntity extends BaseContainerBlockEntity {
@@ -49,7 +49,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     public final FluidStacksResourceHandler oil = new FluidStacksResourceHandler(1, OIL_CAPACITY) {
         @Override
         public boolean isValid(int index, FluidResource resource) {
-            return resource.getFluid() == Content.CRUDE_OIL.get();
+            return resource.getFluid() == Content.CRUDE_OIL.get() || resource.getFluid() == Content.METHANE.get();
         }
 
         @Override
@@ -74,7 +74,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
                 on = true;
             } else if (be.oil.getAmountAsLong(0) > 0) {
                 long o = be.oil.getAmountAsLong(0) - 1;
-                be.oil.set(0, o == 0 ? FluidResource.EMPTY : FluidResource.of(Content.CRUDE_OIL.get()), (int) o);
+                be.oil.set(0, o == 0 ? FluidResource.EMPTY : be.oil.getResource(0), (int) o);
                 on = true;
             }
             if (on) be.energy.set(e + RATE);
@@ -116,7 +116,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     }
 
     Component status() {
-        return Component.translatable("block.spacers.generator.status", energy.getAmountAsLong(), oil.getAmountAsLong(0), burn / 20);
+        return Component.translatable("block.spacers.generator.status", energy.getAmountAsLong(), RigBlockEntity.name(oil, Content.CRUDE_OIL.get()), oil.getAmountAsLong(0), burn / 20);
     }
 
     @Override

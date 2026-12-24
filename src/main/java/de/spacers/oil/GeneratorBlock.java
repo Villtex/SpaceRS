@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
-/** The combustion generator ({@link GeneratorBlockEntity}): opens its fuel slots; buckets of crude oil pour in. */
+/** The combustion generator ({@link GeneratorBlockEntity}): opens its fuel slots; buckets of crude oil or methane pour in. */
 public class GeneratorBlock extends Block implements EntityBlock {
     public GeneratorBlock(Properties p) {
         super(p);

@@ -78,8 +78,8 @@ Boss** (3B), **Hafenstation und Huygens-Sonde** (4A).
 
 ## Teile
 
-- **13zq** Gelände, Himmel, Dunst, Methan als Flüssigkeit, Regen. **13zr** Methan in Generator und Raffinerie. **13zs**
-  Hafenstation und Huygens-Sonde. **13zt** Kreaturen.
+- **13zq** Gelände, Himmel, Dunst, Methan als Flüssigkeit, Regen (gebaut). **13zr** Methan in Generator und Raffinerie (gebaut). **13zs**
+  Hafenstation und Huygens-Sonde ([titan-hafen.md](titan-hafen.md)). **13zt** Kreaturen ([titan-kreaturen.md](titan-kreaturen.md)).
 
 ## Quellen
 

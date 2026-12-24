@@ -50,7 +50,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 
     protected final SimpleEnergyHandler energy = store();
-    final FluidStacksResourceHandler oil = tank(Content.CRUDE_OIL.get());
+    final FluidStacksResourceHandler oil = input();
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected RigBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -71,11 +71,17 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         };
     }
 
-    protected FluidStacksResourceHandler tank(Fluid fluid) {
+    /** The tank of its oil port. */
+    protected FluidStacksResourceHandler input() {
+        return tank(Content.CRUDE_OIL.get());
+    }
+
+    /** A tank for any of {@code fluids}, one at a time. */
+    protected final FluidStacksResourceHandler tank(Fluid... fluids) {
         return new FluidStacksResourceHandler(1, CAPACITY) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid() == fluid;
+                return List.of(fluids).contains(resource.getFluid());
             }
 
             @Override
@@ -91,6 +97,15 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
 
     protected static void set(FluidStacksResourceHandler tank, Fluid fluid, int amount) {
         tank.set(0, amount == 0 ? FluidResource.EMPTY : FluidResource.of(fluid), amount);
+    }
+
+    protected static boolean holds(FluidStacksResourceHandler tank, Fluid fluid) {
+        return tank.getResource(0).getFluid() == fluid;
+    }
+
+    /** The name of what is in {@code tank}, of {@code usual} if it is empty. */
+    static Component name(FluidStacksResourceHandler tank, Fluid usual) {
+        return (tank.getResource(0).isEmpty() ? usual : tank.getResource(0).getFluid()).getFluidType().getDescription();
     }
 
     /** Takes {@code cost} FE if there is that much. */
@@ -168,7 +183,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
         if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
-        if (amount(oil) > 0) b.set(Content.STORED_OIL.get(), amount(oil));
+        if (amount(oil) > 0) b.set(holds(oil, Content.METHANE.get()) ? Content.STORED_METHANE.get() : Content.STORED_OIL.get(), amount(oil));
     }
 
     @Override
@@ -176,9 +191,10 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         super.applyImplicitComponents(in);
         energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
         set(oil, Content.CRUDE_OIL.get(), in.getOrDefault(Content.STORED_OIL.get(), 0));
+        if (in.has(Content.STORED_METHANE.get())) set(oil, Content.METHANE.get(), in.get(Content.STORED_METHANE.get()));
     }
 
-    /** Ports of the machines: energy in (or out, geothermal generator), oil in (refinery) or out (pumpjack), kerosene out (refinery). */
+    /** Ports of the machines: energy in (or out, geothermal generator), oil or methane in (refinery) or oil out (pumpjack), kerosene or hydrogen out (refinery). */
     public static void registerPorts(RegisterCapabilitiesEvent e) {
         for (Multiblock shape : List.of(PumpjackBlockEntity.SHAPE, RefineryBlockEntity.SHAPE, SeismicBlockEntity.SHAPE, GeothermalBlockEntity.SHAPE)) {
             e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) ->
@@ -188,7 +204,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         }
         e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->
                 at(level, pos, 'F', RefineryBlockEntity.SHAPE) instanceof RefineryBlockEntity m ? m.fuel : null, Content.FUEL_PORT.get());
-        e.registerBlockEntity(Capabilities.Item.BLOCK, Content.REFINERY_BE.get(), (be, side) -> be.sand);
+        e.registerBlockEntity(Capabilities.Item.BLOCK, Content.REFINERY_BE.get(), (be, side) -> be.items);
     }
 
     private static @Nullable BlockEntity at(Level level, BlockPos pos, char port, Multiblock shape) {

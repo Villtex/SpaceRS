@@ -119,16 +119,13 @@ public final class ShipPhysics {
         return part != null ? part : DENSITY.getOrDefault(state.getSoundType(), DEFAULT_DENSITY);
     }
 
-    /** Fuel weighs what it is: kerosene 0.8 kg/l, liquid hydrogen 0.07 kg/l (per mB). */
-    static final double KEROSENE_KG = 0.8, HYDROGEN_KG = 0.07;
-
     /** The ship's mass properties with the fuel of its tanks added at the tanks (a fresh copy, no forces yet). */
     static RigidBody wet(ServerLevel level, Ship ship, Body body) {
         RigidBody rigid = new RigidBody(body.rigid());
         for (BlockPos p : body.tanks())
             if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && t.fuel() > 0) {
                 Vector3d l = ship.local(p);
-                rigid.addBlock(l.x, l.y, l.z, t.fuel() * (t.hydrogen() ? HYDROGEN_KG : KEROSENE_KG));
+                rigid.addBlock(l.x, l.y, l.z, t.mass());
             }
         return rigid;
     }

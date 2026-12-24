@@ -15,7 +15,8 @@
               "source": "block_entity",
               "include": [
                 "spacers:stored_fuel",
-                "spacers:stored_hydrogen"
+                "spacers:stored_hydrogen",
+                "spacers:stored_methane"
               ]
             }
           ]

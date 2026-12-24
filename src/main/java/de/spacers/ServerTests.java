@@ -105,6 +105,9 @@ public final class ServerTests {
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
+        TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
+        TESTS.put("methane_split", new Test(ServerTests::methaneSplit, 1_500, 8));
+        TESTS.put("methane_burns", new Test(ServerTests::methaneBurns, 100, 8));
     }
 
     private record Test(Consumer<GameTestHelper> fn, int ticks, int padding) {}
@@ -230,6 +233,56 @@ public final class ServerTests {
                     Integer oil = be == null ? null : be.collectComponents().get(Content.STORED_OIL.get());
                     helper.assertTrue(oil != null && oil == 250, "oil from two oil sand, got " + oil);
                 })
+                .thenSucceed();
+    }
+
+    /** A refinery splits a bucket of methane: 1.5 times as much hydrogen and one graphite, which a hopper takes; crude oil does not mix with it. */
+    private static void methaneSplit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 1));
+        var shape = de.spacers.oil.RefineryBlockEntity.SHAPE;
+        shape.place(level, pos, Direction.NORTH);
+        level.setBlockAndUpdate(pos.below(), Blocks.HOPPER.defaultBlockState());
+        var oil = find(level, pos, Content.OIL_PORT.get());
+        var fuel = find(level, pos, Content.FUEL_PORT.get());
+        var energy = find(level, pos, Content.ENERGY_PORT.get());
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getCapability(Capabilities.Fluid.BLOCK, oil, null) != null, "formed"))
+                .thenExecute(() -> {
+                    try (var tx = Transaction.openRoot()) {
+                        var in = level.getCapability(Capabilities.Fluid.BLOCK, oil, null);
+                        helper.assertTrue(in.insert(FluidResource.of(Content.METHANE.get()), 1_000, tx) == 1_000, "takes methane");
+                        helper.assertTrue(in.insert(FluidResource.of(Content.CRUDE_OIL.get()), 1_000, tx) == 0, "mixes no oil in");
+                        tx.commit();
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    try (var tx = Transaction.openRoot()) { // as a cable would
+                        level.getCapability(Capabilities.Energy.BLOCK, energy, null).insert(200, tx);
+                        tx.commit();
+                    }
+                    var out = level.getCapability(Capabilities.Fluid.BLOCK, fuel, null);
+                    helper.assertTrue(out.getResource(0).getFluid() == Content.HYDROGEN.get() && out.getAmountAsLong(0) == 1_500, "hydrogen " + out.getAmountAsLong(0));
+                    helper.assertTrue(level.getBlockEntity(pos.below()) instanceof HopperBlockEntity h && h.getItem(0).is(Content.GRAPHITE.get()) && h.getItem(0).getCount() == 1, "graphite in the hopper");
+                })
+                .thenSucceed();
+    }
+
+    /** The one block of a kind within 3 blocks of {@code pos}. */
+    private static BlockPos find(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.Block block) {
+        for (BlockPos p : BlockPos.withinManhattan(pos, 4)) if (level.getBlockState(p).is(block)) return p.immutable();
+        throw new IllegalStateException("no " + block);
+    }
+
+    /** A combustion generator burns methane: {@code RATE} FE for each mB. */
+    private static void methaneBurns(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        helper.setBlock(at, Content.GENERATOR.get());
+        var be = helper.getBlockEntity(at, de.spacers.oil.GeneratorBlockEntity.class);
+        be.oil.set(0, FluidResource.of(Content.METHANE.get()), 50);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(be.oil.getAmountAsLong(0) == 0, "burnt"))
+                .thenExecute(() -> helper.assertTrue(be.energy.getAmountAsLong() == 50 * de.spacers.oil.GeneratorBlockEntity.RATE, "FE " + be.energy.getAmountAsLong()))
                 .thenSucceed();
     }
 
