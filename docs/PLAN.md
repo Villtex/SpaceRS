@@ -292,7 +292,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     **Ringe:** **13zm Ring-Dimension** (**erledigt 23.12.2026**, Status in der Tabelle unten; Übergang an der Ringscheibe, Schwerelosigkeit, Himmel, Brocken und Zonen), **13zn
     Düsenrucksack und Ring-Gefahren** (**erledigt 23.12.2026**, Status in der Tabelle unten), **13zo Eismine** (**erledigt 23.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/saturn-eismine.md`), **13zp Ring-Kreaturen** (**erledigt 23.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/saturn-kreaturen.md`);
     **Titan:** **13zq Titan-Gelände** (**erledigt 24.12.2026**, Status in der Tabelle unten; mit Dunst, Methan als Flüssigkeit, Regen), **13zr Methan in Generator und
-    Raffinerie** (**erledigt 24.12.2026**, Status in der Tabelle unten), **13zs Hafenstation und Huygens-Sonde** (Entwurf `docs/planeten/titan-hafen.md`, zur Auswahl), **13zt Titan-Kreaturen** (vier Arten, kein Boss; Entwurf `docs/planeten/titan-kreaturen.md`, zur Auswahl);
+    Raffinerie** (**erledigt 24.12.2026**, Status in der Tabelle unten), **13zs Hafenstation und Huygens-Sonde** (Entwurf `docs/planeten/titan-hafen.md`, freigegeben 24.12.2026), **13zt Titan-Kreaturen** (fünf Arten, kein Boss; Entwurf `docs/planeten/titan-kreaturen.md`, freigegeben 24.12.2026; vor 13zs gebaut, der Hafen braucht den Drehling);
     **Planet:** **13zu Saturn-Kern** (Schichten, Wind, Ringbogen, Sechseck), **13zv Bauwerk im Sechseck**, **13zw Boss**.
     Kein Fliegen aus eigener Kraft auf Titan (Nutzer). Bauwerke, Kreaturen und Boss bekommen vorher einen Entwurf zur Auswahl.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.

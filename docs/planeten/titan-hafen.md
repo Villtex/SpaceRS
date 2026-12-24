@@ -1,6 +1,6 @@
 # Entwurf: Hafenstation am Ligeia Mare und Huygens-Sonde (Titan, Teil 13zs)
 
-Status: **zur Auswahl**. Grundlage: Steckbrief [titan.md](titan.md), Entscheidung 4A (verlassene **Hafenstation am Ligeia Mare** mit
+Status: **freigegeben** (Nutzer, 24.12.2026: 1A, 2 alle vier, 3A). Grundlage: Steckbrief [titan.md](titan.md), Entscheidung 4A (verlassene **Hafenstation am Ligeia Mare** mit
 Tauchglocke am Grund, dazu die kleine **Huygens-Sonde** an der echten Landestelle). Gebaut wird nach „Schön bauen“ (Skill
 `spacers-structures`).
 
@@ -28,7 +28,7 @@ gleich). Das Meer fällt dort auf 60 Blöcken bis 30 Blöcke tief ab. Das letzte
 
 Das eine Licht: das Leuchtfeuer, das alle paar Sekunden schwach aufglimmt. Im Dämmerlicht sieht man es von weit her.
 
-## Wieder anwerfen (zur Auswahl)
+## Wieder anwerfen
 
 - **(a) Methanstrom:** Der Verbrennungsgenerator in der Werkstatt ist trocken. Ein paar Eimer aus dem Meer, und Licht, Luft und Winde gehen an.
 - **(b) Leuchtfeuer:** Mit Strom läuft der Turm wieder voll: ein drehender Lichtstrahl, der **durch den Dunst dringt**. Schiffe sehen ihn
@@ -47,13 +47,12 @@ Auf der Kieselebene bei x ≈ 16.300, z ≈ 1.000, ihrer echten Landestelle (10�
 halb in den Kieseln, daneben der lange Fallschirm und eine Schleifspur. Die Expedition war hier: ein Steinkreis, eine Tafel mit den echten
 Daten (gelandet am 14. Januar 2005, 72 Minuten gesendet, die fernste Landung der Menschheit) und eine Kiste mit einem **Kompass zum Hafen**.
 
-## Entscheidungen
+## Entscheidungen (Nutzer, 24.12.2026)
 
-1. **Gestalt:** (A, empfohlen) Leuchtturm und Boote kieloben wie oben. (B) alles auf dem Wasser: eine Plattform auf Stelzen mitten im Meer,
-   ohne Turm und Boote. (C) unter Methan: die Station steht am Grund, oben ragt nur der Turm heraus.
-2. **Wieder anwerfen:** (a) Methanstrom, (b) Leuchtfeuer, (c) Tankstelle, (d) Tauchglocke. Empfohlen: alle vier.
-3. **Bewohner:** (A, empfohlen) Spawner mit **Drehlingen** ([titan-kreaturen.md](titan-kreaturen.md)) im aufgerissenen Lagerrumpf; sie hängen
-   dort wie Fledermäuse am Kiel. (B) keine Gegner.
+1. **Gestalt:** Leuchtturm und Boote kieloben (1A).
+2. **Wieder anwerfen:** alle vier: Methanstrom, Leuchtfeuer, Tankstelle, Tauchglocke.
+3. **Bewohner:** Spawner mit **Drehlingen** ([titan-kreaturen.md](titan-kreaturen.md)) im aufgerissenen Lagerrumpf; sie hängen dort wie
+   Fledermäuse am Kiel (3A).
 
 ## Technik
 
