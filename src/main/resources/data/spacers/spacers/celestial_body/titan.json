@@ -1,8 +1,20 @@
 {
+  "dimension": "spacers:titan",
   "parent": "spacers:saturn",
   "distance": 9000,
   "radius": 700,
+  "atmosphere": 860,
+  "gravity": 1.35,
+  "air_density": 3.0,
+  "space_boundary": 1000,
+  "circumference": 35000,
+  "jump_height": 2.0,
+  "temperature": {
+    "day": -179,
+    "night": -179
+  },
   "period": 187200,
   "phase": 30,
-  "color": "#D29A45"
+  "color": "#D29A45",
+  "locked_width": 35.0
 }

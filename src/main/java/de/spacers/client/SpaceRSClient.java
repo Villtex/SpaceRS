@@ -247,6 +247,7 @@ public class SpaceRSClient {
             e.registerSpriteSet(Content.DUST_CLOUD.get(), DustParticles::cloud);
             e.registerSpriteSet(Content.DUST_SWIRL.get(), DustParticles::swirl);
             e.registerSpriteSet(Content.SPOKE_DUST.get(), DustParticles::spoke);
+            e.registerSpriteSet(Content.METHANE_DROP.get(), TitanSkyFx::drop);
             e.registerSpriteSet(Content.LAVA_BLOB.get(), LavaParticles::blob);
             e.registerSpecial(Content.LAVA_FOUNTAIN.get(), LavaParticles.FOUNTAIN);
             e.registerSpriteSet(Content.ASH_PLUME.get(), LavaParticles::plume);
@@ -256,6 +257,7 @@ public class SpaceRSClient {
             e.register(fluid("fuel"), Content.FUEL, Content.FLOWING_FUEL);
             e.register(fluid("crude_oil"), Content.CRUDE_OIL, Content.FLOWING_CRUDE_OIL);
             e.register(fluid("hydrogen"), Content.HYDROGEN, Content.FLOWING_HYDROGEN);
+            e.register(fluid("methane"), Content.METHANE, Content.FLOWING_METHANE);
             e.register(fluid("oxygen"), Content.LIQUID_OXYGEN, Content.FLOWING_OXYGEN);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -264,6 +266,7 @@ public class SpaceRSClient {
             DustStormFx.tick();
             VenusSkyFx.tick();
             SpokeFx.tick();
+            TitanSkyFx.tick();
             ShieldFx.tick();
             GantryHologram.tick();
         });
@@ -275,6 +278,8 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener(VenusSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener(JupiterSkyFx::fog);
         NeoForge.EVENT_BUS.addListener(JupiterSkyFx::fogColor);
+        NeoForge.EVENT_BUS.addListener(TitanSkyFx::fog);
+        NeoForge.EVENT_BUS.addListener(TitanSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener(RingSky::fog);
         NeoForge.EVENT_BUS.addListener(SpokeFx::fog);
         NeoForge.EVENT_BUS.addListener(SpokeFx::fogColor);

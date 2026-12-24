@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import org.jspecify.annotations.Nullable;
@@ -27,6 +28,8 @@ import de.spacers.world.JupiterAir;
 import de.spacers.world.Mars;
 import de.spacers.world.RingTerrain;
 import de.spacers.world.SaturnRings;
+import de.spacers.world.Titan;
+import de.spacers.world.TitanAir;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -100,9 +103,23 @@ public final class SystemRenderer {
      * (a direction), else from the sun; a {@code point} (a far planet) has a clear night side, so only its lit part shows.
      */
     private record Body(Vector3d centre, double radius, int row, int tint, double ring, boolean glow, double spin, double rim,
-            int rimColor, @Nullable Vector3d light, boolean point) {
+            int rimColor, @Nullable Vector3d light, boolean point, @Nullable Quaterniond axis) {
+        Body(Vector3d centre, double radius, int row, int tint, double ring, boolean glow, double spin, double rim, int rimColor, @Nullable Vector3d light, boolean point) {
+            this(centre, radius, row, tint, ring, glow, spin, rim, rimColor, light, point, null);
+        }
+
         Body lit(Vector3d light) {
-            return new Body(centre, radius, row, tint, ring, glow, spin, rim, rimColor, light, point);
+            return new Body(centre, radius, row, tint, ring, glow, spin, rim, rimColor, light, point, axis);
+        }
+
+        /** With its pole (+y) turned by {@code axis}, ring and all. */
+        Body turned(Quaterniond axis) {
+            return new Body(centre, radius, row, tint, ring, glow, spin, rim, rimColor, light, point, axis);
+        }
+
+        /** Seen through haze that lets {@code share} of it through. */
+        Body faded(float share) {
+            return new Body(centre, radius, row, ARGB.multiplyAlpha(tint, share), ring, glow, spin, rim, ARGB.multiplyAlpha(rimColor, share), light, point, axis);
         }
     }
 
@@ -119,7 +136,7 @@ public final class SystemRenderer {
         // thin air glows faintly (Mars), thick air strongly; thickness from the atmosphere sphere, at most a tenth
         double rim = b.airDensity() > 0 ? Math.clamp(b.atmosphere() / b.radius() - 1, 0.03, 0.1) : 0;
         int rimColor = ARGB.color((int) (200 * Math.min(1, Math.pow(b.airDensity(), 0.3))), ARGB.srgbLerp(0.45f, b.color(), 0xFFFFFFFF));
-        return new Body(centre, radius, row, row == PLAIN ? b.color() : 0xFFFFFFFF, b.ring(), b.parent().isEmpty(), spin, rim, rimColor, null, false);
+        return new Body(centre, radius, row, row == PLAIN ? b.color() : 0xFFFFFFFF, b.ring() * radius / b.radius(), b.parent().isEmpty(), spin, rim, rimColor, null, false);
     }
 
     /** Bodies relative to the camera, far to near, and the sun's centre relative to the camera; outside system space at most a moon's planet. */
@@ -198,6 +215,21 @@ public final class SystemRenderer {
                 && mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER;
     }
 
+    /** How much of sun, stars and planets gets through the air at the camera: nothing under Titan's haze, all of it elsewhere. */
+    public static float clear(Level level) {
+        return level.dimension() == Titan.DIMENSION ? 1 - (float) TitanAir.cover(Minecraft.getInstance().gameRenderer.mainCamera().position().y) : 1;
+    }
+
+    /** How far a ringed planet's ring is tipped towards us, degrees: its moons circle in the plane of the ring and would only see a line. */
+    private static final double RING_TIP = 5;
+
+    /** Turns the pole of a planet in direction {@code dir} square to the line of sight and north (-z), as from a moon over its equator, tipped by {@link #RING_TIP}. */
+    private static Quaterniond upright(Vector3d dir) {
+        Vector3d to = new Vector3d(dir).normalize(), pole = new Vector3d(0, 0, -1);
+        pole.sub(new Vector3d(to).mul(pole.dot(to))).normalize().mul(Math.cos(Math.toRadians(RING_TIP))).sub(new Vector3d(to).mul(Math.sin(Math.toRadians(RING_TIP))));
+        return new Quaterniond().rotationTo(new Vector3d(0, 1, 0), pole);
+    }
+
     /**
      * On a moon, its planet stands still where the place on the tidally locked moon puts it ({@link CelestialBody#planetInSky}):
      * the Earth 55° above the south at x = 0, z = 0 (docs/planeten/mond.md), Mars overhead there (docs/planeten/phobos.md),
@@ -209,7 +241,8 @@ public final class SystemRenderer {
      */
     private static void planetInSky(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies) {
         CelestialBody body = CelestialBody.of(e.getLevel());
-        if (body == null || inEuropasOcean()) return;
+        float clear = clear(e.getLevel());
+        if (body == null || inEuropasOcean() || clear <= 0) return;
         float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         // vanilla sun: angle 0 at noon overhead, rising in the east (+x)
         double a = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
@@ -227,8 +260,10 @@ public final class SystemRenderer {
             var cam = e.getCamera().position();
             Vector3d dir = body.planetInSky(cam.x, cam.z).mul(d);
             double r = Math.sin(Math.toRadians(body.look().lockedWidth().orElse(20.0) / 2));
-            if (dir.y > -r * d)
-                BODIES.add(body(bodies, planet, dir, d * r, planet.spin(bodies, time)).lit(phaseLight(dir, body.planetPhase(bodies, time))));
+            if (dir.y > -r * d) {
+                Body seen = body(bodies, planet, dir, d * r, planet.spin(bodies, time)).lit(phaseLight(dir, body.planetPhase(bodies, time)));
+                BODIES.add(planet.ring() > 0 ? seen.turned(upright(dir)) : seen);
+            }
         }
         boolean overworld = e.getLevel().dimension() == Level.OVERWORLD;
         if (!overworld && Mars.storm(e.getLevel()) > 0.3f) return; // a dust storm hides the sky
@@ -251,6 +286,7 @@ public final class SystemRenderer {
         float shine = overworld ? Math.min(1, 2 * e.getCamera().attributeProbe().getValue(EnvironmentAttributes.STAR_BRIGHTNESS, partial))
                 * (1 - e.getLevel().getRainLevel(partial)) : 1;
         if (!moon && planet != null && shine > 0) neighbours(bodies, body, a, time, d, shine);
+        if (clear < 1) BODIES.replaceAll(b -> b.faded(clear));
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
 
@@ -326,6 +362,7 @@ public final class SystemRenderer {
                 boolean seen = false; // drawn when any corner faces the camera, so the rim has no gaps
                 for (int k = 0; k < 4; k++) {
                     n[k] = sphere(ij[k][0], ij[k][1], lat, lon, b.spin);
+                    if (b.axis != null) b.axis.transform(n[k]);
                     seen |= c.dot(n[k]) + r < 0; // (c + k·r)·k < 0: the corner's normal points at the camera
                 }
                 if (!seen) continue;
@@ -386,22 +423,28 @@ public final class SystemRenderer {
         int steps = 128, bands = 8;
         for (int i = 0; i < steps; i++) {
             double a0 = 2 * Math.PI * i / steps, a1 = 2 * Math.PI * (i + 1) / steps, mid = (a0 + a1) / 2;
-            boolean behind = new Vector3d(c.x + Math.cos(mid) * outer * s, c.y, c.z - Math.sin(mid) * outer * s).lengthSquared() > c.lengthSquared();
+            boolean behind = ringPoint(b, mid, outer * s).add(c).lengthSquared() > c.lengthSquared();
             if (behind != back) continue;
             for (int k = 0; k < bands; k++) {
                 double[][] corner = {{a0, k}, {a0, k + 1}, {a1, k + 1}, {a1, k}};
                 for (double[] q : corner) {
                     double rr = inner + (outer - inner) * q[1] / bands;
-                    Vector3d p = new Vector3d(Math.cos(q[0]) * rr, 0, -Math.sin(q[0]) * rr); // from the planet's centre, true size
+                    Vector3d p = ringPoint(b, q[0], rr); // from the planet's centre, true size
                     // shadow behind the planet: by the distance from the line through its centre towards the sun, with a
                     // soft edge so the coarse ring mesh shows no steps
                     double along = p.dot(toSun), off = Math.sqrt(new Vector3d(toSun).mul(along).sub(p).lengthSquared()) / b.radius;
                     double lit = along >= 0 ? 1 : Math.clamp((off - 0.9) / 0.2, 0, 1);
                     float light = (float) (AMBIENT + (1 - AMBIENT) * 0.75 * lit);
-                    vertex(vc, pose, c.x + p.x * s, c.y, c.z + p.z * s, q[1] / bands, RING + 0.5, ARGB.scaleRGB(0xFFFFFFFF, light));
+                    vertex(vc, pose, c.x + p.x * s, c.y + p.y * s, c.z + p.z * s, q[1] / bands, RING + 0.5, ARGB.scaleRGB(ARGB.color(ARGB.alpha(b.tint), 0xFFFFFF), light));
                 }
             }
         }
+    }
+
+    /** Point of the ring at {@code angle}, {@code r} from the planet's centre. */
+    private static Vector3d ringPoint(Body b, double angle, double r) {
+        Vector3d p = new Vector3d(Math.cos(angle) * r, 0, -Math.sin(angle) * r);
+        return b.axis == null ? p : b.axis.transform(p);
     }
 
     /** Unit vector at polar angle step i (from +y) and longitude step j (from +x towards +z), turned by {@code spin}. */

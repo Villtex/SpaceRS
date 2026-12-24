@@ -468,3 +468,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Gemessen am Testclient: Abschleppen 22 Blöcke in ≈ 5 s; das Schleuderpaar trifft einen stehenden Spieler ≈ 1,5 s nach dem Wirbeln, im vollen Anzug −2 Leben; Helmling saugt 100 mB in 1,5 s und fliegt im Freien ≈ 17 Blöcke weit, in Räumen prallt er ab.
 - Der Hirtenmond sucht den Brocken mit 60 zufälligen Strahlen: Er nimmt einen nahen, nicht immer den nächsten.
 - Ein gefütterter Hirtenmond folgt nicht in andere Dimensionen; danach wird er wieder ein wilder.
+
+## Titan (Teil 13zq)
+
+- Orte (x/z): Shangri-La −16.042/972, Belet 10.208/486, Xanadu −9.722/1.458, Mithrim −12.347/194, Doom Mons −3.889/1.458, Sotra Patera −3.727/1.425, Selk 15.653/−681, Menrva −8.458/−1.944, Kraken Mare 4.900/−6.500 (Insel 4.750/−5.870), Ligeia 10.889/−7.680, Punga 2.042/−8.270, Vid Flumina (Hauptschlucht) 11.700/−7.090, Ontario Lacus 17.190/7.000.
+- Gemessen: 36 Chunks erzeugen 0,8–1,8 s (Io 1,5 s). Spieler im Methan: sinkt bis 2,3 m/s, läuft am Grund 2 m/s, hüpft 2,2 Blöcke hoch.
+- Nächsten Regen finden: `TitanAir.rain(x, z, gameTime)` braucht kein Minecraft; kleine Klasse im Scratchpad über das Polgebiet laufen lassen, dann `tp`.
+- Methan steht als Quellblöcke, auch in den Schluchten: Es sieht ruhig aus und treibt niemanden.
+- Bei Regen endet ein Tropfen an der Höhenkarte oder an Schiffsblöcken.
+- Mit Iris-Shaderpaketen nicht geprüft (wie die Venus: dichte Luft, SpaceRS schaltet das Pack dort nicht ab).
+- Titan auf der Himmelskugel bleibt die glatte orange Kugel: Von außen sieht man durch den Dunst keinen Boden.

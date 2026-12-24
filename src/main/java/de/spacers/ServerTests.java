@@ -23,6 +23,8 @@ import de.spacers.world.IoTerrain;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.RingDensity;
 import de.spacers.world.RingTerrain;
+import de.spacers.world.TitanDensity;
+import de.spacers.world.TitanTerrain;
 import de.spacers.world.VenusDensity;
 import de.spacers.world.VenusTerrain;
 import net.minecraft.core.BlockPos;
@@ -83,6 +85,7 @@ public final class ServerTests {
         TESTS.put("europa_senses", new Test(ServerTests::europaSenses, 20, 8));
         TESTS.put("geothermal", new Test(ServerTests::geothermal, 120, 8));
         TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
+        TESTS.put("methane_sinks", new Test(ServerTests::methaneSinks, 1_500, 8));
         TESTS.put("needle_walker", new Test(ServerTests::needleWalker, 200, 24));
         TESTS.put("ember_star", new Test(ServerTests::emberStar, 300, 24));
         TESTS.put("cinder_hoop", new Test(ServerTests::cinderHoop, 800, 32));
@@ -273,7 +276,7 @@ public final class ServerTests {
     /** What volcanoes, sonar and structures work out from the terrain's salt is the terrain the world is made of (13zk: the lookup gave 0). */
     private static void terrainSalts(GameTestHelper helper) {
         var random = helper.getLevel().getChunkSource().randomState();
-        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random);
+        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random), titan = TitanDensity.salt(random);
         for (int x = -3_000; x <= 3_000; x += 750) {
             int z = x / 2 + 100;
             same(helper, "Venus", random.sampleBlockValueUncached(VenusDensity.VENUS_HEIGHT, x, 0, z), VenusTerrain.height(x, z, venus));
@@ -281,6 +284,7 @@ public final class ServerTests {
             same(helper, "Europa", random.sampleBlockValueUncached(EuropaDensity.EUROPA_HEIGHT, x, 0, z), EuropaTerrain.at(x, z, europa).top());
             same(helper, "Ganymede", random.sampleBlockValueUncached(JovianDensity.GANYMEDE_HEIGHT, x, 0, z), GanymedeTerrain.height(x, z, ganymede));
             same(helper, "Io", random.sampleBlockValueUncached(JovianDensity.IO_HEIGHT, x, 0, z), IoTerrain.at(x, z, io).height());
+            same(helper, "Titan", random.sampleBlockValueUncached(TitanDensity.TITAN_HEIGHT, x, 0, z), TitanTerrain.at(x, z, titan).top());
         }
         long rings = RingDensity.salt(random);
         // ships cross where the rocks are: the ring's datapack file and RingTerrain name the same edges
@@ -776,6 +780,23 @@ public final class ServerTests {
         }).thenWaitUntil(() -> helper.assertTrue(kite.getY() > mid.y + 8, "rises"))
                 .thenWaitUntil(() -> helper.assertTrue(!kite.isAlive() && !player.isPassenger(), "sets them down and is spent"))
                 .thenSucceed();
+    }
+
+    /** Methane carries nobody: a pig and a log lie on the bottom of a pool five blocks deep after five seconds, unhurt. */
+    private static void methaneSinks(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 2, Blocks.GLASS.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos at = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, -2), at.offset(2, 4, 2)))
+            level.setBlockAndUpdate(p, (Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) == 2 ? Blocks.GLASS : Content.METHANE_BLOCK.get()).defaultBlockState());
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(0, 4, 0));
+        var log = new net.minecraft.world.entity.item.ItemEntity(level, mid.x + 1, mid.y + 4, mid.z + 1, new ItemStack(net.minecraft.world.item.Items.OAK_LOG));
+        level.addFreshEntity(log);
+        whenLoaded(helper, mid, 2).thenIdle(100).thenExecute(() -> {
+            helper.assertTrue(pig.getY() < mid.y + 2.5, "the pig swims " + (pig.getY() - mid.y) + " over the bottom"); // it may be hopping
+            helper.assertTrue(log.getY() < mid.y + 0.3, "wood floats " + (log.getY() - mid.y) + " over the bottom");
+            helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), "hurt by the fall");
+        }).thenSucceed();
     }
 
     /** A click on a tank fills the jetpack with hydrogen up to its brim, never with kerosene; the pack fits the back slot only. */

@@ -78,6 +78,7 @@
     "spacers:dirty_ring_ice",
     "spacers:geothermal_generator",
     "spacers:seismograph",
-    "spacers:radio_rack"
+    "spacers:radio_rack",
+    "spacers:titan_ice_rock"
   ]
 }

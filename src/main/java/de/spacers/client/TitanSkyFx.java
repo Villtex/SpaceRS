@@ -1,0 +1,154 @@
+package de.spacers.client;
+
+import de.spacers.Content;
+import de.spacers.ship.Shipyard;
+import de.spacers.world.Titan;
+import de.spacers.world.TitanAir;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+
+/**
+ * What one sees through Titan's air ({@link TitanAir}, docs/planeten/titan.md): the orange haze closing sight in between y 160 and 600, and the
+ * rare methane rain, big drops that sink as slowly as snowflakes. Also the darkness inside liquid methane, wherever it lies. The
+ * colours by height are in {@code EnvironmentAttributeSystemMixin}.
+ */
+final class TitanSkyFx {
+    /** Sight inside liquid methane, blocks. */
+    private static final float METHANE_SIGHT = 7;
+    /** Drops spawned each tick in the hardest rain, within REACH blocks round the camera. */
+    private static final int DROPS = 45;
+    private static final double REACH = 18;
+
+    private TitanSkyFx() {}
+
+    private static boolean onTitan() {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level != null && level.dimension() == Titan.DIMENSION;
+    }
+
+    private static float rain(Vec3 at) {
+        return (float) TitanAir.rain(at.x, at.z, Minecraft.getInstance().level.getGameTime());
+    }
+
+    private static boolean inMethane(Camera camera) {
+        ClientLevel level = Minecraft.getInstance().level;
+        BlockPos pos = camera.blockPosition();
+        var fluid = level == null ? null : level.getFluidState(pos);
+        return fluid != null && fluid.getFluidType() == Content.METHANE_TYPE.get() && camera.position().y < pos.getY() + fluid.getHeight(level, pos);
+    }
+
+    static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!onTitan() || mc.isPaused()) return;
+        ClientLevel level = mc.level;
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
+        float rain = rain(cam);
+        if (rain <= 0) return;
+        RandomSource random = level.getRandom();
+        for (int i = (int) (DROPS * rain + random.nextFloat()); i > 0; i--) {
+            double x = cam.x + (random.nextDouble() * 2 - 1) * REACH, y = cam.y - 5 + 20 * random.nextDouble(), z = cam.z + (random.nextDouble() * 2 - 1) * REACH;
+            if (y > ground(level, x, z) && !ship(level, x, y, z, 12)) level.addParticle(Content.METHANE_DROP.get(), x, y, z, 0, 0, 0);
+        }
+        if (random.nextInt(4) == 0) {
+            boolean open = level.canSeeSky(BlockPos.containing(cam));
+            level.playLocalSound(cam.x + random.nextGaussian() * 6, cam.y + 1, cam.z + random.nextGaussian() * 6, open ? SoundEvents.WEATHER_RAIN : SoundEvents.WEATHER_RAIN_ABOVE,
+                    SoundSource.WEATHER, (open ? 0.2f : 0.1f) * rain, 0.5f + 0.1f * random.nextFloat(), false); // heavy, slow drops
+        }
+    }
+
+    /** Whether a ship's blocks (they are in no heightmap) lie within {@code up} blocks over a place. */
+    private static boolean ship(ClientLevel level, double x, double y, double z, double up) {
+        return Shipyard.hit(level, new AABB(x - 0.1, y, z - 0.1, x + 0.1, y + up, z + 0.1)) != null;
+    }
+
+    /** Top of ground, roof or methane. */
+    private static int ground(ClientLevel level, double x, double z) {
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+    }
+
+    static void fog(ViewportEvent.RenderFog e) {
+        if (e.getType() != FogType.ATMOSPHERIC) return;
+        var fog = e.getFogData();
+        if (inMethane(e.getCamera())) {
+            e.setFarPlaneDistance(METHANE_SIGHT);
+            e.setNearPlaneDistance(0);
+            fog.skyEnd = 0;
+            return;
+        }
+        if (!onTitan()) return;
+        Vec3 cam = e.getCamera().position();
+        float sight = (float) TitanAir.sight(cam.y, rain(cam)), thick = Mth.clamp((180 - sight) / 100, 0, 1);
+        e.setFarPlaneDistance(sight);
+        e.setNearPlaneDistance(Mth.lerp(thick, e.getNearPlaneDistance(), 0));
+        fog.skyEnd = Mth.lerp(thick, fog.skyEnd, 0); // nothing but haze overhead
+    }
+
+    static void fogColor(ViewportEvent.ComputeFogColor e) {
+        float dim;
+        if (inMethane(e.getCamera())) {
+            e.setRed(0.035f);
+            e.setGreen(0.022f);
+            e.setBlue(0.014f);
+        } else if (onTitan() && (dim = 1 - 0.3f * rain(e.getCamera().position())) < 1) {
+            e.setRed(e.getRed() * dim);
+            e.setGreen(e.getGreen() * dim);
+            e.setBlue(e.getBlue() * dim);
+        }
+    }
+
+    /** A drop of methane as big as a cherry: sinks at 1.6 m/s, wobbling, until it meets the ground. */
+    static final class Drop extends SingleQuadParticle {
+        private final float size, phase;
+        private final double end;
+
+        Drop(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+            super(level, x, y, z, sprite);
+            hasPhysics = false;
+            lifetime = 120 + random.nextInt(60);
+            size = quadSize = 0.07f + 0.05f * random.nextFloat();
+            phase = random.nextFloat() * Mth.TWO_PI;
+            end = ground(level, x, z) + 0.1; // a tick later it would be in the ground, black
+            yd = -0.07 - 0.03 * random.nextFloat();
+            alpha = 0;
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            if (age++ >= lifetime || y <= end || ship(level, x, y, z, 0.1)) {
+                remove();
+                return;
+            }
+            move(0.01 * Mth.sin(age * 0.2f + phase), yd, 0.01 * Mth.cos(age * 0.17f + phase));
+            quadSize = size * (1 + 0.12f * Mth.sin(age * 0.6f + phase));
+            alpha = Math.min(1, age / 8f);
+        }
+
+        @Override
+        protected Layer getLayer() {
+            return Layer.TRANSLUCENT;
+        }
+    }
+
+    static ParticleProvider<SimpleParticleType> drop(SpriteSet sprites) {
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Drop(level, x, y, z, sprites.get(random));
+    }
+}

@@ -6317,6 +6317,60 @@ def ganymede():
     t.save("block/ganymede_rock")
 
 
+def titan():
+    """Titan (docs/planeten/titan.md, Teil 13zq): dirty ice rock in broken layers, round pebbles of ice, dark organic sand in fine ripples,
+    bright organic soil, black methane that hardly moves, its bucket and its big raindrops."""
+    rock("titan_ice_rock", "a8977c", 6, 251, ("93836a", "b9a98f", "c9bda6"))
+    t, rnd = Tex(), random.Random(252)
+    t.im = Image.open(OUT / "block/titan_ice_rock.png").convert("RGBA")
+    for row in range(5):  # layers, broken here and there; whole waves across, so they tile
+        wave = rnd.random() * 6.28
+        for x in range(S):
+            y = row * S // 5 + round(1.2 * math.sin(2 * math.pi * x / S + wave))
+            if rnd.random() < 0.8:
+                t.px(x, y % S, "8a7a62")
+            if rnd.random() < 0.6:
+                t.px(x, (y + 1) % S, "bfb199")
+    t.save("block/titan_ice_rock")
+    t, rnd = Tex(), random.Random(253)
+    cols = (("8d7b62", "a7957a", "6f604b"), ("9c8d76", "b9ab93", "7b6d57"), ("7f6f58", "988770", "63553f"), ("aca08c", "c8bda9", "8a7d68"))
+    stones = [((i + 0.5 * (k % 2) + 0.25 * rnd.random()) * 8, (k + 0.3 * rnd.random()) * 5.4, 3.0 + 1.1 * rnd.random(), rnd.choice(cols)) for i in range(4) for k in range(6)]
+    for y in range(S):
+        for x in range(S):  # the stone whose middle lies nearest, by its size; dark between them
+            d, (cx, cy, r, c) = min((math.hypot((x - a + S / 2) % S - S / 2, (y - b + S / 2) % S - S / 2) / r, (a, b, r, c)) for a, b, r, c in stones)
+            lit = ((x - cx + S / 2) % S - S / 2 + (y - cy + S / 2) % S - S / 2) / r
+            t.px(x, y, "4a3d2c" if d > 1.04 else c[1] if lit < -0.5 else c[2] if lit > 0.6 else c[0])
+    t.save("block/titan_pebbles")
+    rock("organic_sand", "4a2f1d", 4, 254, ("3e2616", "583a25"))
+    t, rnd = Tex(), random.Random(255)
+    t.im = Image.open(OUT / "block/organic_sand.png").convert("RGBA")
+    for row in range(4):  # ripples
+        for x in range(S):
+            y = round(row * 8 + 1.5 * math.sin(2 * math.pi * x / S + row * 1.7) + 0.7 * math.sin(6 * math.pi * x / S + row))
+            if rnd.random() < 0.85:
+                t.px(x, y % S, "5b3c26")
+                t.px(x, (y + 1) % S, "3c2515")
+    t.save("block/organic_sand")
+    lumps("organic_soil", "a2794a", 6, 256, "b38a59", "8d673b", "c9a473")
+    for name, w, h in (("block/methane_still", S, S), ("block/methane_flow", 2 * S, 2 * S)):
+        t = Tex(w, h, "0e0906")
+        for y in range(h):
+            for x in range(w):  # a faint sheen in wide bands, whole waves both ways
+                k = math.sin(2 * math.pi * (x / S + 0.6 * math.sin(2 * math.pi * y / S)) + 2 * math.pi * 2 * y / S)
+                r, g, b = rgb("150e09" if k > 0.86 else "110b07" if k > 0.5 else "0e0906")[:3]
+                t.im.putpixel((x, y), (r, g, b, 236))
+        t.save(name)
+    b = Tex()
+    b.im = Image.open(OUT / "item/crude_oil_bucket.png").convert("RGBA")
+    b.rect(8, 10, 23, 11, "3a281a").rect(8, 12, 23, 13, "140d08").rect(10, 17, 21, 18, "d29a45")
+    b.save("item/methane_bucket")
+    d = Tex(8, 8, None)
+    for y, (x0, x1) in enumerate(((3, 4), (3, 4), (2, 5), (1, 6), (1, 6), (1, 6), (2, 5), (3, 4))):
+        for x in range(x0, x1 + 1):
+            d.im.putpixel((x, y), (*rgb("f0d8a8" if (x, y) in ((2, 3), (2, 4), (3, 2)) else "b08d60")[:3], 190))
+    d.save("particle/methane_drop")
+
+
 def saturn_rings():
     """Saturn's rings (docs/planeten/saturn.md, Teil 13zm): broken faces of clean and of dirty ice, fine beige dust."""
     for name, seed, faces, edge, crack, glint in (("ring_ice", 231, ("e2e6e6", "ecefed", "d6dcde", "e7eae8"), "fafbf8", "bcc6ca", "ffffff"),
@@ -7833,6 +7887,7 @@ if __name__ == "__main__":
     europa()
     io()
     saturn_rings()
+    titan()
     ice_mine()
     venus()
     lava_blob()

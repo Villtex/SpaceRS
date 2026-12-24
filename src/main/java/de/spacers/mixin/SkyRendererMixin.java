@@ -17,6 +17,6 @@ abstract class SkyRendererMixin {
     private float spacers$sunSize(float size) {
         var level = Minecraft.getInstance().level;
         if (SystemRenderer.inEuropasOcean()) return 0;
-        return level == null ? size : (float) (size * CelestialBody.sunScale(level));
+        return level == null ? size : (float) (size * CelestialBody.sunScale(level) * SystemRenderer.clear(level));
     }
 }

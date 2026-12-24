@@ -10,6 +10,8 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JupiterAir;
 import de.spacers.world.SaturnRings;
+import de.spacers.world.Titan;
+import de.spacers.world.TitanAir;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeLayer;
@@ -31,18 +33,29 @@ abstract class EnvironmentAttributeSystemMixin {
     private static void spacers$space(EnvironmentAttributeSystem.Builder builder, Level level, CallbackInfo ci) {
         CelestialBody body = level.registryAccess().lookup(CelestialBody.REGISTRY).isPresent() ? CelestialBody.of(level) : null;
         boolean system = level.dimension() == CelestialBody.SYSTEM; // all space; else the void biome tints its sky blue
-        if (body != null && body.look().lockedWidth().isPresent()) planetLight(builder, level, body);
+        boolean titan = level.dimension() == Titan.DIMENSION; // its haze lets neither Saturn nor the stars through
+        if (body != null && body.look().lockedWidth().isPresent() && !titan) planetLight(builder, level, body);
         if (body != null && body.isRing()) // night in the planet's shadow, by place: the rings have no day cycle of their own
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     Mth.lerp((float) SaturnRings.sunlight(level, pos.x, pos.z), NIGHT, factor));
         if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
         int top = system ? Integer.MIN_VALUE / 2 : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
+        if (titan) {
+            EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> veil = (color, pos, biomes) -> // orange haze below, a blue-violet veil over it; red measures the day
+                    new Vector3f(color).lerp(new Vector3f(0.55f, 0.53f, 0.95f).mul(color.x()), 1 - (float) TitanAir.cover(pos.y));
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_COLOR, veil);
+            builder.addPositionalLayer(EnvironmentAttributes.FOG_COLOR, veil);
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
+                    factor * (1 - 0.35f * (float) TitanAir.rain(pos.x, pos.z, level.getGameTime())));
+        }
         EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> dark = (color, pos, biomes) ->
                 new Vector3f(color).mul(1 - space(pos, top, boundary));
         builder.addPositionalLayer(EnvironmentAttributes.SKY_COLOR, dark);
         builder.addPositionalLayer(EnvironmentAttributes.FOG_COLOR, dark);
         builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> Math.max(stars, space(pos, top, boundary)));
+        if (titan) builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
+                (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - TitanAir.cover(pos.y)));
         if (level.dimension() == Jupiter.DIMENSION) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
             builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                     (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - JupiterAir.clouds(pos.x, pos.z, pos.y)));

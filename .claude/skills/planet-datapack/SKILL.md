@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13zj, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto, Europa, Io)
+# Landbaren Himmelskörper bauen (Stand Teil 13zq, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto, Europa, Io, Titan)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -153,6 +153,21 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
   vergleichen, dazu die Blockarten zählen (so fiel der fehlende Schlick auf).
 - Orte, die auf der Himmelskugel stimmen sollen, aus festem Salz rechnen und denselben SplitMix-Hash in `tools/textures.py`
   nachbauen (`europa_globe`).
+
+## Seen auf verschiedener Höhe, dichte Luft, Dunst (Titan, Teil 13zq)
+
+- **Flüssigkeit über die Materialregel statt `sea_level`:** Säule bis zum Spiegel fest rechnen (`top()`), die Regel setzt oben Flüssigkeit
+  (`TitanDensity.Rule`). So steht jeder See auf eigener Höhe, und tiefe Gruben bleiben trocken. JUnit: kein Nachbar tiefer als der Spiegel.
+- **Eigene Flüssigkeit, die nicht trägt:** 26.3 bewegt Lebewesen in fremden Flüssigkeiten nur, wenn `isWaterLike` gesetzt ist oder `FluidType.move`
+  `true` liefert; sonst stehen sie starr (so im Rohöl). Sprungtaste gibt dort je Tick +0,04 (`jumpInFluid`), in `move` abziehen. Vorlage `Titan.Methane`.
+- Wer nicht schwimmen kann oder ohne Schaden fällt, braucht einen Weg hinaus: Breitensuche mit Stufen ≤ 2 aus jedem See und jeder Grube (JUnit).
+- **Fallgeschwindigkeit begrenzen** ohne Tick-Code: Attribut `air_drag_modifier` (`LowGravity.titanDrag`); gilt am Client mit.
+- **Himmel je Höhe:** Farben, Sterne, Licht als Ebenen im `EnvironmentAttributeSystemMixin`, Sicht in `RenderFog`; Sonne über `SkyRendererMixin`,
+  Planet über `SystemRenderer.clear`. Eigenes Wetter allein aus Ort und Spielzeit (`TitanAir.rain`), Vanilla-Wetter per `LevelMixin` aus.
+  Zellen immer mit den Nachbarn rechnen, sonst regnet es auf den Zellgrenzen (z = 0!) nie.
+- Partikel prüfen Schiffsdächer mit `Shipyard.hit` (Schiffsblöcke stehen in keiner Höhenkarte) und enden knapp **über** dem Boden, sonst schwarz.
+- Lauf im Testclient: Spieler aus dem Zuschauermodus fliegt in Kreativ weiter; erst `survival`, dann `creative`.
+- Salz der Welt offline: `XoroshiroRandomSource(seed).forkPositional().fromHashOf("spacers:titan")`; damit Karten und Blockvergleich rechnen.
 
 ## Erze und Features (Teil 12c)
 

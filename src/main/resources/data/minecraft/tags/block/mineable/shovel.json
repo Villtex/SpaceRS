@@ -23,6 +23,9 @@
     "spacers:yellow_sulfur",
     "spacers:orange_sulfur",
     "spacers:red_sulfur",
-    "spacers:sulfur_dioxide_frost"
+    "spacers:sulfur_dioxide_frost",
+    "spacers:titan_pebbles",
+    "spacers:organic_sand",
+    "spacers:organic_soil"
   ]
 }

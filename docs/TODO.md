@@ -51,11 +51,14 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Ring-Gefahren (13zn) im Überleben: mit echtem Schiff durch den B-Ring (Verlust zu hart?), treibende Brocken (Häufigkeit), durch eine Speiche fliegen (zu dunkel?).
 - Ring-Kreaturen (13zp) im Überleben: Häufigkeit an Zinnen und in Speichen; sich vom Schleuderpaar fesseln lassen und losschlagen; dem Speichenfächer hinter einem Brocken ausweichen; abtreiben und auf den Hirtenmond warten, ihn füttern und mitnehmen; Helmlinge in der aufgerissenen Röhre; Töne anhören.
 - Eisminen (13zo) im Überleben: am Zinnenrand entlangfliegen und eine finden (Häufigkeit), am Dock anlegen, Kabel flicken und auf die Speiche warten (reichen zehn Minuten Abstand?), innen ohne Oben und Unten bewegen, Schiff betanken; Sägegeräusch anhören.
+- Titan (13zq) im Überleben: mit echtem Schiff durch den Dunst anfliegen (Kugel 860, 40 Blöcke Sicht: zu schwierig?), Hitzeschild beim Eintritt, Abflug bei 0,14 g; in einen See fallen und hinauslaufen, einen Methanregen abwarten (Häufigkeit), Nacht bewerten (zu dunkel?), Regenton anhören.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
 
 ## Fehler
+
+- Im **Rohöl** stehen Lebewesen starr (24.12.2026 mit einem Zombie am Server geprüft: kein Sinken, keine Bewegung): 26.3 bewegt in Flüssigkeiten nur, wenn `isWaterLike` gesetzt ist oder `FluidType.move` etwas tut. Lösung wie beim Methan (`Titan.Methane.move`), zäher eingestellt.
 
 - Regnet es in der Overworld, wird es auch auf Mond, Merkur, Phobos, Deimos, Kallisto, Ganymed, Europa und Io dunkler und bläulich, Solarpanele liefern weniger (ein Wetter für den ganzen Server, 26.3). Lösung wie in den Ringen: `LevelMixin` (`canHaveWeather`) auf alle Körper ohne Luft ausweiten.
 

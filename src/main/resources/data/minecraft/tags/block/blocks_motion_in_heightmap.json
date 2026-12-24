@@ -97,6 +97,10 @@
     "spacers:direction_finder",
     "spacers:radio_rack",
     "spacers:winch",
-    "spacers:winch_call"
+    "spacers:winch_call",
+    "spacers:titan_ice_rock",
+    "spacers:titan_pebbles",
+    "spacers:organic_sand",
+    "spacers:organic_soil"
   ]
 }

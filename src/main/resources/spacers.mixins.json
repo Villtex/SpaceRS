@@ -6,6 +6,7 @@
   "mixins": [
     "AbstractArrowMixin",
     "AbstractInterpolationHandlerMixin",
+    "BaseFireBlockMixin",
     "BlockItemMixin",
     "ChunkGeneratorMixin",
     "ChunkMapMixin",

@@ -6,6 +6,7 @@ import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import de.spacers.world.Mars;
+import de.spacers.world.Titan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -77,6 +78,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         if (sky == 0) return 0;
         // under Venus' closed cloud deck only scattered light arrives: a tenth, day and night alike (docs/planeten/venus.md)
         if (level.dimension() == VENUS) return (int) Math.round(PEAK * VENUS_CLOUDS);
+        if (level.dimension() == Titan.DIMENSION) return 0; // a thousandth of the light gets down through the haze (docs/planeten/titan.md)
         // closer in than Earth there is more sunlight (Mercury 6.25×, docs/planeten/merkur.md)
         double scale = CelestialBody.sunScale(level), sun = scale * scale * de.spacers.world.SaturnRings.sunlight(level, pos.getX(), pos.getZ());
         return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));

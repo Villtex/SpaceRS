@@ -310,6 +310,15 @@ public final class Content {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.0f).sound(SoundType.GLASS));
     public static final DeferredBlock<Block> RING_DUST = BLOCKS.registerSimpleBlock("ring_dust",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.SAND));
+    // titan surface (docs/planeten/titan.md, Teil 13zq): only the sand falls
+    public static final DeferredBlock<Block> TITAN_ICE_ROCK = BLOCKS.registerSimpleBlock("titan_ice_rock",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_WHITE));
+    public static final DeferredBlock<Block> TITAN_PEBBLES = BLOCKS.registerSimpleBlock("titan_pebbles",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GRAVEL).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<ColoredFallingBlock> ORGANIC_SAND = BLOCKS.registerBlock("organic_sand", p -> new ColoredFallingBlock(new ColorRGBA(0xFF4A2E1C), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<Block> ORGANIC_SOIL = BLOCKS.registerSimpleBlock("organic_soil",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.6f).sound(SoundType.PACKED_MUD));
     // io surface (docs/planeten/io.md, Teil 13zj): sulphur does not fall like sand, it would run into the lava lakes
     public static final DeferredBlock<Block> YELLOW_SULFUR = BLOCKS.registerSimpleBlock("yellow_sulfur",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.SAND));
@@ -379,6 +388,8 @@ public final class Content {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_GRAIN = PARTICLES.register("dust_grain", () -> new SimpleParticleType(false));
     /** Clouds and whirls are big: drawn further out than vanilla's 32 blocks. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
+    /** Methane rain on Titan (Teil 13zq): big slow drops. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> METHANE_DROP = PARTICLES.register("methane_drop", () -> new SimpleParticleType(false));
     /** The dark dust of a spoke over Saturn's B ring (client/SpokeFx, Teil 13zn). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPOKE_DUST = PARTICLES.register("spoke_dust", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_SWIRL = PARTICLES.register("dust_swirl", () -> new SimpleParticleType(true));
@@ -565,6 +576,15 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.ICE));
     public static final DeferredItem<BucketItem> HYDROGEN_BUCKET = ITEMS.registerItem("hydrogen_bucket",
             p -> new BucketItem(HYDROGEN.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+    /** Titan's lakes and rain (Teil 13zq); carries nobody ({@link de.spacers.world.Titan.Methane}). */
+    public static final DeferredHolder<FluidType, de.spacers.world.Titan.Methane> METHANE_TYPE = FLUID_TYPES.register("methane",
+            () -> new de.spacers.world.Titan.Methane(FluidType.Properties.create().density(450).viscosity(200).temperature(94).canSwim(false).canExtinguish(true).fallDistanceModifier(0)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> METHANE = FLUIDS.register("methane", () -> new BaseFlowingFluid.Source(methaneProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_METHANE = FLUIDS.register("flowing_methane", () -> new BaseFlowingFluid.Flowing(methaneProperties()));
+    public static final DeferredBlock<LiquidBlock> METHANE_BLOCK = BLOCKS.registerBlock("methane", p -> new LiquidBlock(METHANE.get(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BLACK));
+    public static final DeferredItem<BucketItem> METHANE_BUCKET = ITEMS.registerItem("methane_bucket",
+            p -> new BucketItem(METHANE.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
     /** Liquid oxygen, the electrolyzer's second product (Teil 17f); fills bottles and suits in its screen. */
     public static final DeferredHolder<FluidType, FluidType> OXYGEN_TYPE = FLUID_TYPES.register("oxygen",
             () -> new FluidType(FluidType.Properties.create().density(1140).viscosity(200).temperature(90).isWaterLike(true)));
@@ -678,6 +698,10 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(RING_ICE);
         ITEMS.registerSimpleBlockItem(DIRTY_RING_ICE);
         ITEMS.registerSimpleBlockItem(RING_DUST);
+        ITEMS.registerSimpleBlockItem(TITAN_ICE_ROCK);
+        ITEMS.registerSimpleBlockItem(TITAN_PEBBLES);
+        ITEMS.registerSimpleBlockItem(ORGANIC_SAND);
+        ITEMS.registerSimpleBlockItem(ORGANIC_SOIL);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
         ITEMS.registerSimpleBlockItem(RED_SULFUR);
@@ -1017,6 +1041,8 @@ public final class Content {
         for (de.spacers.world.JovianDensity f : de.spacers.world.JovianDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.RingDensity f : de.spacers.world.RingDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.TitanDensity f : de.spacers.world.TitanDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        MATERIAL_RULES.register("titan", () -> de.spacers.world.TitanDensity.Rule.CODEC);
         MATERIAL_RULES.register("saturn_rings", () -> de.spacers.world.RingDensity.Rule.CODEC);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);
         MATERIAL_RULES.register("ganymede", () -> de.spacers.world.JovianDensity.GanymedeRule.CODEC);
@@ -1074,6 +1100,10 @@ public final class Content {
         // thick: spreads slowly and not far, like lava in the Overworld
         return new BaseFlowingFluid.Properties(CRUDE_OIL_TYPE, CRUDE_OIL, FLOWING_CRUDE_OIL).block(CRUDE_OIL_BLOCK).bucket(CRUDE_OIL_BUCKET)
                 .tickRate(30).slopeFindDistance(2).levelDecreasePerBlock(2);
+    }
+
+    private static BaseFlowingFluid.Properties methaneProperties() {
+        return new BaseFlowingFluid.Properties(METHANE_TYPE, METHANE, FLOWING_METHANE).block(METHANE_BLOCK).bucket(METHANE_BUCKET);
     }
 
     private static BaseFlowingFluid.Properties oxygenProperties() {

@@ -1,7 +1,7 @@
 # Steckbrief: Titan
 
 Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
-23.12.2026** (Entscheidungen unten: 1A, 2C, 3B, 4A).
+23.12.2026** (Entscheidungen unten: 1A, 2C, 3B, 4A). **Gelände gebaut 24.12.2026** (Teil 13zq).
 
 Titan ist die **dunkle Schwester der Erde**: der einzige Mond mit dichter Luft und der einzige Ort neben der Erde mit
 **Regen, Flüssen und Meeren**. Nur ist hier alles vertauscht: Es regnet **flüssiges Methan**, die Felsen sind aus
@@ -36,7 +36,7 @@ Formen liegen wie in echt und sind in jeder Welt gleich. Kaum Krater, dafür **S
 - **Selk** (7° N, 199° W, Ø ≈ 190) mit eingewehtem Sand, Ziel der Sonde Dragonfly; **Menrva** (20° N, 87° W, Ø ≈ 850),
   der größte Krater, flach und halb verwaschen.
 - **Meere am Nordpol:** **Kraken Mare** (Ø ≈ 1.500, das größte, mit Inseln und Engstellen), **Ligeia Mare** und **Punga
-  Mare**, schwarz und spiegelglatt. Ringsum hunderte kleine Seen mit **steilen, aufgeworfenen Rändern**.
+  Mare**, schwarz und spiegelglatt. Ringsum hunderte kleine Seen mit **steilen, aufgeworfenen Rändern** und je einem flachen Strand (man kann nicht schwimmen).
 - **Vid Flumina:** verzweigte **Schluchten** mit senkrechten Wänden (echt bis 570 m tief), 12–25 breit, 30–50 tief,
   am Boden fließt Methan bis ins Ligeia Mare.
 - **Südpol:** nur ein großer See, **Ontario Lacus**. Keine Höhlen.
