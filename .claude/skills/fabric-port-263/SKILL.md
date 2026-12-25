@@ -19,7 +19,10 @@ Mojang-Namen, kein `mappings`, kein `remapJar`, `implementation` statt `modImple
 
 1. Geht es mit Vanilla auf beiden Loadern? Dann so, ohne Naht.
 2. Greift ein gemeinsames Mixin auf beiden? Dann eines in `de.spacers.mixin`.
-3. Sonst `Platform` (Interface im gemeinsamen Code, je Loader eine Klasse über `ServiceLoader`).
+3. Sonst `Platform` (Interface im gemeinsamen Code, je Loader eine Klasse, `Platform.set(…)` als erste Zeile im Start).
+   Kein `ServiceLoader`: Seine Datei in `src/main/resources` läge auch im Fabric-Jar.
+
+Was NeoForge in Spielstände schreibt (Anhänge, `getPersistentData`, Tickets), dort nie ersetzen, nur hinter die Naht legen.
 
 Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.neoforged.*`.
 

@@ -69,7 +69,7 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
 - **Keine Datei wandert nach `common/`.** Pfade in Skills, Doku und Wissensgraph bleiben gültig, offene Arbeit an `main`
   lässt sich zusammenführen. Der Fabric-Compiler überwacht, dass gemeinsamer Code NeoForge nicht nennt.
 - Reihenfolge beim Ersetzen: **erst Vanilla** für beide, dann ein gemeinsames Mixin, erst zuletzt die Naht
-  `de.spacers.platform.Platform` (ein Interface, `ServiceLoader`, je Loader eine Klasse).
+  `de.spacers.platform.Platform` (ein Interface, je Loader eine Klasse, gesetzt in der ersten Zeile des Mod-Starts).
 - **Branch:** `claude/fabric-modloader-port-plan-8akaeg`, Ausnahme von „nur `main`“ (Nutzer, 25.12.2026). Grund: Ein halb
   umgebauter Teil darf `main` nicht blockieren, dort entstehen fast täglich Planeten-Teile.
   - Beginn jedes Teils: `git fetch origin && git merge origin/main`.
@@ -92,15 +92,24 @@ Maßstab für NeoForge ist immer: 57 GameTests und 234 JUnit-Tests laufen wie vo
   die zwei neuen Einstiegsklassen mehr. Fabric: Modul, Metadaten und Class Tweaker stehen, **1210 Fehler in 99 Dateien** als
   Ausgangswert. `SpaceRSClient` bleibt bis F5 in `client/` und wird von `SpaceRSNeoForgeClient` aufgerufen.
 
-### F2 – Einfacher Kleber (Sonnet, hoch, mit Auftrag nach `sonnet-auftrag`)
-- Vanilla statt NeoForge, wo beides geht: `BlockEntityType` mit `Set.of`, Fluid-Tags statt `getFluidType()`,
-  Schiffsdaten am Spieler als Anhang statt `getPersistentData()`, Tickets über `TicketType`.
-- Hülle für die Registrierung; Netzwerk, Ticks, Login, Befehle, Datapack-Registry, Anhang `TankSlots`, Konfigurationswert.
-- Ereignis-Methoden bekommen einfache Parameter statt `…Event`, z. B. `Air.onBreathe(LivingEntity, …)`.
-- **Fertig:** im gemeinsamen Code kein NeoForge-Import außer Transfer, Trefferzonen und Client.
+**Gleichzeitig arbeiten:** Nur F2a und F3 gehen parallel, in zwei Sessions auf demselben Branch (Dateien getrennt, siehe
+Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests besteht, denn jede Zusammenführung nach
+`main` nimmt auch den Stand der anderen Session mit. Danach nacheinander: F2b, F4, F5, F6.
+
+### F2a – Naht, Ereignisse, Netzwerk (Sonnet, hoch)
+- Auftrag: `docs/auftraege/fabric-f2a-naht.md`.
+- Auf NeoForge bleibt alles, was in Spielständen steht (Anhang der Flaschen, Spielerdaten, Tickets), wie es ist und kommt
+  nur hinter die Naht. Der erste Plan wollte es durch Vanilla ersetzen; alte Welten hätten dabei Daten verloren.
+
+### F2b – Registrierung (Sonnet, hoch, nach F2a und F3)
+- Auftrag: `docs/auftraege/fabric-f2b-registrierung.md`.
+- **Fertig:** im gemeinsamen Code kein NeoForge-Import außer Trefferzonen und Client.
 
 ### F3 – Energie, Flüssigkeiten, Items (Opus, hoch)
 - Eigene kleine Speicher für Energie und Flüssigkeit im gemeinsamen Code, je Loader ein Adapter nach außen.
+  Eigene Naht `de.spacers.platform.Stores` (gesetzt wie `Platform`), damit F2a parallel laufen kann.
+- Dateien: alle mit `transfer`, `capabilities` oder `fluids.FluidStack`, dazu `RigBlockEntity.name` ohne `getFluidType()`
+  und `GeneratorBlockEntity.getLootContext`. In `Content` nur den Block mit `RegisterCapabilitiesEvent`.
 - Intern bleibt mB. An der Fabric-Grenze umrechnen: 1 mB = 81 Droplets, Reste nie stillschweigend verlieren.
 - Alte Spielstände auf NeoForge müssen laden: Speicherformat der Tanks und Akkus nicht ändern.
 - **Fertig:** Maschinen-GameTests grün; JUnit für die Umrechnung; ein Spielstand von vorher behält Tank- und Akkustände.
