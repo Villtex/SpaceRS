@@ -521,7 +521,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 ## Fabric F2a (25.12.2026)
 
 - GameTests wackeln selten auch ohne den Umbau: `helmling` („its chunks tick“) und `catcher_console` („power for the air“). Mit F2a einmal `helmling` „full“, nicht wieder aufgetreten (11 Einzelläufe, 5 volle).
-- Noch NeoForge, voll ausgeschrieben statt importiert: `ship/RamTest` (FakePlayer mit eigenem Profil), `ServerTests` (`FluidUtil`).
+- Noch NeoForge, voll ausgeschrieben statt importiert: `ship/RamTest` (FakePlayer mit eigenem Profil).
 - Für F4 an Fabric prüfen: Anhänge und Sync, gespeicherte Tickets, `config/spacers.properties`; ob Werft-Chunks dort wie mit NeoForges tickendem Ticket Zufallsticks und Spawns bekommen.
 - Für F5: `CockpitBlock.onChunkLoad` läuft auf Fabric nur am Server, der Client braucht `ClientChunkEvents`.
 
