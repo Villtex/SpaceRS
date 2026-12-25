@@ -18,7 +18,9 @@
     [],
     [],
     [],
-    []
+    [
+      "spacers:toppler_altar"
+    ]
   ],
   "has_precipitation": false,
   "temperature": -0.5,

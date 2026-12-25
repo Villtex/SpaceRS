@@ -32,6 +32,19 @@ public final class UranusTerrain {
     private static final double MOUNTAIN_CELL = 520, MOUNTAIN_REACH = 125;
     /** Pieces of the other planet's iron core in the scar: one at most per square, and the reach of the largest. */
     private static final double IRON_CELL = 84, IRON_REACH = 30;
+    /**
+     * Rocks and pieces of iron on the ice round the scar's middle, the only things there to hold on to (the boss tips the ground, {@code mob/Toppler}): x and z
+     * from the middle, size. The same in every world.
+     */
+    public static final double[][] ROCKS = new double[14][];
+
+    static {
+        for (int i = 0; i < ROCKS.length; i++) {
+            double a = i * 2.39996, r = 13 + 33 * Math.sqrt(i / (double) ROCKS.length);
+            ROCKS[i] = new double[] {r * Math.cos(a), r * Math.sin(a), 4.6 + 1.2 * unit(mix(i + 11))};
+        }
+    }
+
     /** Ring walls of the scar: radius, height, half width. */
     private static final double[][] WALLS = {{560, 34, 60}, {930, 52, 80}, {1_370, 78, 105}};
 
@@ -127,6 +140,7 @@ public final class UranusTerrain {
                 fold = 0.8 * h;
             }
             if (scar < SCAR_R && scar > ARENA) iron(x, z, h, salt, bodies);
+            if (scar < 60) for (int i = 0; i < ROCKS.length; i++) lump(x, z, SCAR_X + ROCKS[i][0], SCAR_Z + ROCKS[i][1], ROCKS[i][2], mix(i + 5), SCAR_FLOOR + 0.8, i % 3 == 0 ? Kind.ROCK : Kind.IRON, bodies);
         }
 
         double rift = scar < SCAR_R + 100 ? ringRift(x, z, scar, salt) : wild < 0.5 ? 99 : rift(x, z, salt);
@@ -246,6 +260,24 @@ public final class UranusTerrain {
         return new double[] {sheet ? floor : floor + rise + rubble + Math.max(0, blanket), sheet ? 1 : 0};
     }
 
+    /**
+     * Which way, radians, to tip the ground under someone at x/z (blocks from the scar's middle) who is to slide off about towards {@code away}: against the
+     * rock they would reach soonest, else just away.
+     */
+    public static double slide(double x, double z, double away) {
+        double best = 1e9, way = away;
+        for (int k = -3; k <= 3; k++) {
+            double a = away + k * Math.PI / 8, c = Math.cos(a), s = Math.sin(a);
+            for (double[] rock : ROCKS) {
+                double along = (rock[0] - x) * c + (rock[1] - z) * s, beside = Math.abs((rock[1] - z) * c - (rock[0] - x) * s);
+                if (beside > rock[2] * 0.45 || along < 6 || along > 28 || along > best) continue;
+                best = along;
+                way = a;
+            }
+        }
+        return way;
+    }
+
     /** Pieces of iron, the core of the planet that struck: jagged lumps, half sunk into the ground; more and bigger ones near the middle. */
     private static void iron(int x, int z, double ground, long salt, List<Span> out) {
         int cx = (int) Math.floor(x / IRON_CELL), cz = (int) Math.floor(z / IRON_CELL);
@@ -255,15 +287,20 @@ public final class UranusTerrain {
             if (unit(s) > 0.75 - 0.4 * middle / SCAR_R || middle > SCAR_R - IRON_REACH || middle < ARENA + IRON_REACH) continue;
             double size = 4 + 24 * Math.pow(unit(mix(s ^ 3)), 2.5) * (1.2 - 0.6 * middle / SCAR_R);
             if (Math.hypot(x - px, z - pz) > size) continue;
-            double[] cut = {-size, size};
-            for (int f = 0; f < 11; f++) {
-                long q = mix(s + 77 * f);
-                double up = 2 * unit(q) - 1, turn = 2 * Math.PI * unit(mix(q)), side = Math.sqrt(1 - up * up);
-                plane(cut, x + 0.5 - px, z + 0.5 - pz, side * Math.cos(turn), up, side * Math.sin(turn), size * (0.5 + 0.45 * unit(mix(q ^ 5))));
-            }
-            double at = scarGround(px, pz, salt) + size * 0.2;
-            if (cut[1] - cut[0] > 0.5) out.add(new Span(at + cut[0], at + cut[1], Kind.IRON));
+            lump(x, z, px, pz, size, s, scarGround(px, pz, salt) + size * 0.2, Kind.IRON, out);
         }
+    }
+
+    /** A jagged piece with its middle at px/at/pz: what lies behind eleven faces that look every way. */
+    private static void lump(int x, int z, double px, double pz, double size, long s, double at, Kind kind, List<Span> out) {
+        if (Math.hypot(x - px, z - pz) > size) return;
+        double[] cut = {-size, size};
+        for (int f = 0; f < 11; f++) {
+            long q = mix(s + 77 * f);
+            double up = 2 * unit(q) - 1, turn = 2 * Math.PI * unit(mix(q)), side = Math.sqrt(1 - up * up);
+            plane(cut, x + 0.5 - px, z + 0.5 - pz, side * Math.cos(turn), up, side * Math.sin(turn), size * (0.5 + 0.45 * unit(mix(q ^ 5))));
+        }
+        if (cut[1] - cut[0] > 0.5) out.add(new Span(at + cut[0], at + cut[1], kind));
     }
 
     private static double scarGround(double x, double z, long salt) {

@@ -771,5 +771,11 @@
   "entity.spacers.fold_crane": "Fold Crane",
   "item.spacers.fold_crane_spawn_egg": "Fold Crane Spawn Egg",
   "entity.spacers.mirror_image": "Mirror Image",
-  "item.spacers.mirror_image_spawn_egg": "Mirror Image Spawn Egg"
+  "item.spacers.mirror_image_spawn_egg": "Mirror Image Spawn Egg",
+  "entity.spacers.toppler": "The Toppler",
+  "item.spacers.toppler_spawn_egg": "Toppler Spawn Egg",
+  "block.spacers.toppler_altar": "Altar of Iron Debris",
+  "block.spacers.toppler_trophy": "Toppler Trophy",
+  "advancements.spacers.toppler.title": "Knocked Off Its Feet",
+  "advancements.spacers.toppler.description": "Defeat the Toppler in the impact scar on Uranus"
 }

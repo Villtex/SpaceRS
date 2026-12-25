@@ -338,3 +338,14 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - GameTest: Tote bleiben 20 Ticks in der Welt, beim Zählen `LivingEntity::isAlive` filtern; ohne Spieler heilt ein Boss.
 - `MobEffects.DARKNESS` kennt eigene Himmel nicht: `SystemRenderer.sight()`.
 
+## Uranus (Teile 13zz3, 13zz4): Sitzplätze am Schiff, Spiegelbild, Boss als klare Figur
+
+- **Ein Boss muss auf den ersten Blick etwas darstellen** (Nutzer, 25.12.2026: „zu undefiniert und komisch, man kann kaum erkennen was er darstellen soll“ zu zwölf rauen Brocken um eine Kugel). Immer eine Figur mit
+  Namen (Widder, Hand, Gesicht), klare Flächen mit hellen Kanten statt Rauschtextur, Leuchten nur an Augen, Gelenken und der Schwachstelle. Vor dem Ausarbeiten zwei, drei grobe Gestalten als Bild zeigen (ein Skript
+  mit eigenem `T.MOBS`, 5 s) und wählen lassen; das spart den Umbau.
+- **Schwachstelle zeigen, nicht erklären:** Rippen klappen auf, das Herz glüht. Trefferzone des Herzens breiter als die übrigen, dann trifft man es nur von der Seite. Mit echten Klicks prüfen (`click 1` alle 0,7 s, Leben lesen).
+- Muster `mob/Toppler`: Zustand als Enum mit Animation und `open`, alles in `customServerAiStep`; `travel` leer → `isMoving()` von GeckoLib bleibt falsch, eigene Abfrage aus `xo`/`zo`. Keyframes: **+x senkt die Nase**, ein Bein schwingt mit −x nach vorn.
+- **Tiere am Schiff festsetzen** (`UranusMob.Rivetling`, `ship/Rivets`): Platz (Werftblock und Fläche) synchronisieren, Lage in `Ship.carry` und in `tick` aus der Schiffslage setzen, sonst laufen sie einen Tick hinterher. Vergabe zentral je Schiff.
+- **Etwas, das einem Spieler genau folgt** (`MirrorImage`): Wirt als Entity-ID, Ort in `tick` auf beiden Seiten setzen. Treffer auf Festgehaltene mit `RingMob.strike` (ohne Rückstoß), sonst reißt der Griff auf Eis ab.
+- **Flache Dreiecke** (Origami): dünner Würfel, Detail `fold:`/`fin:` mit Eckpunkten in `tools/textures.py`; der Rest ist durchsichtig, die Kante leuchtet.
+- GameTests mit Schiffen oder weit fliegenden Wesen: Chunks selbst mit `setChunkForced` halten und auf `isPositionEntityTicking` warten; allein lief der Test, im ganzen Lauf nicht.

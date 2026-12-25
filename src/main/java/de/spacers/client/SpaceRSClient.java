@@ -164,6 +164,7 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.RIVETLING.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIVETLING.get(), null, "head", false).pitching("body"));
             e.registerEntityRenderer(Content.FOLD_CRANE.get(), ctx -> tall(ctx, Content.FOLD_CRANE.get(), null, "keel", false, 2, 1).pitching("body").withScale(1.15f));
             e.registerEntityRenderer(Content.MIRROR_IMAGE.get(), ctx -> tall(ctx, Content.MIRROR_IMAGE.get(), null, "chest", false, 2.5, 0.5));
+            e.registerEntityRenderer(Content.TOPPLER.get(), ctx -> tall(ctx, Content.TOPPLER.get(), "neck", "heart", false, 7, 4).rolling("roll", de.spacers.mob.Toppler::spin).withScale(2f));
             e.registerEntityRenderer(Content.ORGANIST.get(), OrganistRenderer::new);
             e.registerEntityRenderer(Content.ORGANIST_HAND.get(), ctx -> new LivelyRenderer<>(ctx, Content.ORGANIST_HAND.get(), null, "h0", false).withScale(3f));
             // Europa (13zi): the jelly goes dark in the kraken's ink, hunter and eel tip over along their way

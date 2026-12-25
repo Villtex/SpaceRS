@@ -771,5 +771,11 @@
   "entity.spacers.fold_crane": "Faltkranich",
   "item.spacers.fold_crane_spawn_egg": "Faltkranich-Spawn-Ei",
   "entity.spacers.mirror_image": "Gegenbild",
-  "item.spacers.mirror_image_spawn_egg": "Gegenbild-Spawn-Ei"
+  "item.spacers.mirror_image_spawn_egg": "Gegenbild-Spawn-Ei",
+  "entity.spacers.toppler": "Der Umwerfer",
+  "item.spacers.toppler_spawn_egg": "Umwerfer-Spawn-Ei",
+  "block.spacers.toppler_altar": "Altar aus Eisentrümmern",
+  "block.spacers.toppler_trophy": "Umwerfer-Trophäe",
+  "advancements.spacers.toppler.title": "Aus der Bahn geworfen",
+  "advancements.spacers.toppler.description": "Besiege den Umwerfer in der Einschlagsnarbe auf dem Uranus"
 }

@@ -5311,7 +5311,7 @@ def _paint_saturn(detail, f, sides, t, g, glow, rnd, base, hi, lo):
 
 # ---- life on Uranus (docs/planeten/uranus-kreaturen.md, Teil 13zz3): each is known by one sign. The rivetling, a living blind rivet; the fold crane, a bird
 # of flat triangles that folds up to a diamond; the mirror image, no body at all, only an outline lying in the ice. ----
-URANUS_MOBS = ("rivetling", "fold_crane", "mirror_image")
+URANUS_MOBS = ("rivetling", "fold_crane", "mirror_image", "toppler")
 _URM, _URC, _URE = ("8d949e", "dfe5ea", "4c525c"), ("b8703f", "f0b07a", "6b3a1c"), ("ffc85a", "fff2c0", "b0761e")
 _UCR, _UCV, _UGE = ("9fd8ea", "f2fdff", "4c8fb4"), ("b9b4f0", "f4f2ff", "6a62b8"), ("c8f4ff", "ffffff", "7cc4e0")
 _UIM, _UIS = ("07080e", "0d0f1a", "030408"), "8f7bff"
@@ -5420,7 +5420,138 @@ MOB_ANIMS["mirror_image"] = {
                             **{f"leg_{n}": {"rotation": lambda t, s=s: [-26 * _s(t, 0.35, 0.05), s * 10, 0]} for n, s in (("l", 1), ("r", -1))}, **{f"shin_{n}": {"rotation": lambda t: [-34 * _s(t, 0.35, -0.05), 0, 0]} for n in "lr"},
                             **{f"arm_{n}": {"rotation": lambda t, s=s: [30 * _s(t, 0.35, 0.3), s * 60, 0]} for n, s in (("l", 1), ("r", -1))}}, n=24),
 }
-MOB_BOUNDS.update({"rivetling": (2, 0.3), "fold_crane": (5, 1), "mirror_image": (6, 0.5)})
+MOB_BOUNDS.update({"rivetling": (2, 0.3), "fold_crane": (5, 1), "mirror_image": (6, 0.5), "toppler": (14, 3)})
+
+_URND = random.Random(1344)
+# The boss (docs/planeten/uranus-boss.md, Teil 13zz4), drawn twice its model size: a ram of iron, hammered together from the debris of the planet that struck here.
+# A fleece of plates, horns wound one and a third times that glow along their coil, and between its ribs the heart; the ribs fold open when it is spent.
+_URF, _URD = ("7f8691", "cfd6de", "3b3f48"), ("565b66", "98a0ac", "26282f")
+_URH, _URT = ("a08a6c", "ecdcbc", "5a4a36"), ("8a6246", "cf9a70", "472c1c")
+_UHE, _URE2 = ("ff9a2e", "fff2b0", "b8320c"), ("ffc04a", "fff6cc", "d8521a")
+
+
+def _uplates(y, z, r, angles, size, tilt, cols=_URF):
+    """Plates of the fleece on a barrel along z: at these degrees from the top, r from its middle, standing off towards the tail."""
+    w, h, d = size
+    return [([r * math.sin(math.radians(a)) - w / 2, y + r * math.cos(math.radians(a)) - h / 2, z - d / 2], [w, h, d], cols, "forged", [tilt, 0, a]) for a in angles]
+
+
+def _uhorn(s):
+    cubes = []
+    for i in range(23):
+        a, r, w = 88 + 21.5 * i, 12.4 - 0.38 * i, 9.6 - 0.3 * i
+        x, y, z = s * (6 + 0.62 * i + 0.01 * i * i), 34.6 + r * math.sin(math.radians(a)), -25.5 - r * math.cos(math.radians(a))
+        k = w if i % 2 else w * 0.84
+        cubes.append(([x - k / 2, y - k / 2, z - w * 0.36], [k, k, w * 0.72], _URH if i % 2 else _URT, "horn_ring", [-a, 0, 0]))
+        if i % 2 == 0 and i < 21:
+            cubes.append(([x + s * k / 2 - 0.7, y - k * 0.2, z - k * 0.2], [1.4, k * 0.4, k * 0.4], _UHE, "seam", [-a, 0, 0]))
+    return cubes
+
+
+def _uleg(n, s, z, hind):
+    """Thigh, shin and cloven hoof; the hock of a hind leg points back."""
+    x, k, f = s * 9.6, (z + 5.5 if hind else z + 0.5), (z + 1.5 if hind else z)
+    return {f"{n}": ([x, 27, z], "body", [([x - 5, 17.5, z - 6.5], [10, 15, 13], _URF, "forged", [0, 0, s * 5]), ([x - 5.8, 20, z - 4.6], [11.6, 9, 9.2], _URD, "forged"), _strut_yz((20, z), (11.4, k), 7, x, _URD, "forged")]),
+            f"{n}_shin": ([x, 11.4, k], n, [([x - 3.9, 9.2, k - 3.9], [7.8, 4.6, 7.8], _URF, "forged", [45, 0, 0]), ([x - 4.2, 10.3, k - 1.6], [8.4, 2.4, 3.2], _UHE, "seam"), _strut_yz((11, k), (3.4, f), 5, x, _URF, "forged")]),
+            f"{n}_hoof": ([x, 4, f], f"{n}_shin", [([x - 3.6, 3.4, f - 3.6], [7.2, 2.6, 7.2], _URD, "forged"), *[([x + t * 2.2 - 2, 0, f - 6], [4, 4, 9.6], _URH, "horn_ring", [0, t * -7, 0]) for t in (-1, 1)], ([x - 0.8, 0.6, f - 5], [1.6, 2.4, 7], _UHE, "seam")])}
+
+
+def _urib(s, i):
+    z = -2.6 + 4.6 * i
+    return ([s * 3, 38.4, z], "body", [_strut((s * 2.4, 38.8), (s * 11, 34.6), 3, z, _URF, "forged"), _strut((s * 11, 35), (s * 13.2, 26.4), 3.2, z, _URF, "forged"), _strut((s * 13.2, 27), (s * 10.6, 18.6), 2.8, z, _URF, "forged"), _strut((s * 10.8, 19), (s * 5, 15.6), 2.2, z, _URD, "forged")])
+
+
+MOBS["toppler"] = {
+    "roll": ([0, 20, 0], None, []),  # turns when it rolls (the renderer), curled up round this point
+    "body": ([0, 26, 2], "roll", [
+        ([-3.4, 36.6, -5], [6.8, 4.2, 14], _URD, "forged"), *[([-1.6, 39.6, z], [3.2, 4 - abs(z - 1) * 0.12, 2.6], _URF, "forged", [-16, 0, 0]) for z in (-4, 0.2, 4.4)], ([-4, 13.6, -5], [8, 3, 14], _URD, "forged")]),
+    "heart": ([0, 26, 2], "body", _ball((0, 26, 2), 8.6, _UHE, "molten", 2.15)),
+    **{f"rib_{n}{i}": _urib(s, i) for n, s in (("l", 1), ("r", -1)) for i in range(3)},
+    "chest": ([0, 26, -12], "body", [
+        *_round("z", (0, 26), 22, -7, 3, _URD, "forged"), *_round("z", (0, 26.5), 26, -19, 12, _URF, "forged"), *_round("z", (0, 27), 21, -23, 4, _URD, "forged"), ([-4.5, 14, -24.4], [9, 13, 4], _URD, "forged", [18, 0, 0]),
+        *_uplates(26.5, -8.4, 14.2, range(-105, 106, 30), (7.6, 2.4, 8), -17), *_uplates(26.5, -14, 14.4, range(-90, 91, 30), (7.8, 2.4, 8), -17, _URT), *_uplates(27, -19.4, 13.4, range(-105, 106, 30), (7.4, 2.4, 7.6), -17)]),
+    "rump": ([0, 26, 13], "body", [
+        *_round("z", (0, 26), 21, 8.6, 2.6, _URD, "forged"), *_round("z", (0, 26), 24, 11, 10, _URF, "forged"), *_round("z", (0, 25.5), 18, 21, 3.4, _URD, "forged"),
+        *_uplates(26, 14, 13.2, range(-90, 91, 30), (7.4, 2.4, 8), -17, _URT), *_uplates(26, 19.6, 12.2, range(-105, 106, 30), (7, 2.4, 8), -22)]),
+    "tail": ([0, 34, 23], "rump", [([-2.4, 27, 22], [4.8, 9, 3.6], _URF, "forged", [-24, 0, 0]), ([-1.6, 23.4, 23.4], [3.2, 5, 3], _URD, "forged", [-34, 0, 0])]),
+    "neck": ([0, 30, -20], "chest", [
+        *_round("z", (0, 33), 17, -29, 11, _URD, "forged"), *_uplates(33, -23, 10, range(-120, 121, 34), (6.6, 2.2, 7.4), -20), *_uplates(33, -27.6, 9, range(-102, 103, 34), (6, 2.2, 7), -20, _URT)], [-9, 0, 0]),
+    "skull": ([0, 36, -27], "neck", [
+        ([-6.6, 32, -38], [13.2, 12, 12], _URF, "forged"), ([-4.6, 30.6, -44.4], [9.2, 9.6, 8.4], _URF, "plate", [9, 0, 0]), ([-3.8, 30.4, -49], [7.6, 7, 6.4], _URF, "plate", [9, 0, 0]), ([-4.3, 30.2, -50.6], [8.6, 4.8, 3], _URD, "plate"), ([-3, 38.4, -46], [6, 3.4, 13], _URD, "forged", [15, 0, 0]),
+        ([-7, 42.4, -38.4], [14, 2.6, 9], _URD, "forged", [-7, 0, 0]),
+        *[([s * 6.5 - 2.1, 36.4, -40.4], [4.2, 3.6, 4.6], _URE2, "ram_eye", [0, s * 14, 0]) for s in (-1, 1)], *[([s * 6 - 3.1, 39.7, -41.6], [6.2, 2.2, 7], _URF, "plate", [0, 0, s * 15]) for s in (-1, 1)],
+        *[([s * 2.5 - 0.9, 32.6, -50.9], [1.8, 1, 0.8], ("a83a10", "d8521a", "4a1808"), "seam", [0, 0, s * 24]) for s in (-1, 1)], *[_strut((s * 7, 37), (s * 15, 33), 3, -30.4, _URD, "forged") for s in (-1, 1)]], [9, 0, 0]),
+    "jaw": ([0, 31.6, -36], "skull", [([-3.4, 27, -48.4], [6.8, 3.6, 15], _URD, "plate"), ([-2, 23.8, -47.6], [4, 3.6, 3.6], _URF, "plate"), ([-1.2, 21.4, -47], [2.4, 2.8, 2.4], _URD, "plate")]),
+    "horn_l": ([6, 45, -28], "skull", _uhorn(1)), "horn_r": ([-6, 45, -28], "skull", _uhorn(-1)),
+    **_uleg("fore_l", 1, -13, False), **_uleg("fore_r", -1, -13, False), **_uleg("hind_l", 1, 15, True), **_uleg("hind_r", -1, 15, True),
+}
+
+_ubeat = lambda n, k=0.09: {"heart": {"scale": lambda t: [1 + k * _bump(t % n, 0.18 * n, 0.12 * n) + 0.6 * k * _bump(t % n, 0.42 * n, 0.12 * n)] * 3}}
+_uribs = lambda f: {f"rib_{n}{i}": {"rotation": lambda t, s=s, i=i: [0, (i - 1) * -10 * f(t), s * f(t) * (58 - 5 * i)]} for n, s in (("l", 1), ("r", -1)) for i in range(3)}
+_uopen = lambda n=0.7: {**_ubeat(n, 0.13), **_uribs(lambda t: 1 + 0.06 * _s(t, n))}
+
+
+def _ulimb(n, thigh, shin, hoof, z=0):
+    """One leg by its three joints, each a function of time: degrees forwards."""
+    return {n: {"rotation": lambda t: [-thigh(t), 0, z]}, f"{n}_shin": {"rotation": lambda t: [-shin(t), 0, 0]}, f"{n}_hoof": {"rotation": lambda t: [-hoof(t), 0, 0]}}
+
+
+def _ugait(length, swing, lift, phases):
+    out = {}
+    for n, ph in phases.items():
+        back = 1 if n.startswith("hind") else -1
+        out.update(_ulimb(n, lambda t, ph=ph: swing * _s(t, length, ph), lambda t, ph=ph, back=back: back * lift * max(0, _s(t, length, ph + 0.25)), lambda t, ph=ph, back=back: -back * 0.6 * lift * max(0, _s(t, length, ph + 0.25))))
+    return out
+
+
+_ufold = lambda f, z=0: {**{k: v for n in ("fore_l", "fore_r") for k, v in _ulimb(n, lambda t: 78 * f(t), lambda t: -138 * f(t), lambda t: 40 * f(t), z).items()}, **{k: v for n in ("hind_l", "hind_r") for k, v in _ulimb(n, lambda t: 74 * f(t), lambda t: -132 * f(t), lambda t: 40 * f(t), z).items()}}
+_USCAT = {n: [_URND.uniform(-1, 1) for _ in range(5)] for n in ("chest", "rump", "neck", "skull", "horn_l", "horn_r", "fore_l", "fore_r", "hind_l", "hind_r", "rib_l1", "rib_r1")}
+_URAMP = lambda t, a, b: _smooth(min(1, max(0, (t - a) / (b - a))))
+
+
+def _uassemble(length):
+    """Its twelve pieces lie about in the ice and come together round the heart, one after the other."""
+    out = {}
+    for i, (n, r) in enumerate(_USCAT.items()):
+        a = 2.4 * i
+        off = [(34 + 20 * abs(r[0])) * math.cos(a), -24 if n in ("chest", "rump") else -6, (34 + 20 * abs(r[1])) * math.sin(a)]
+        t0 = 0.5 + 0.17 * i
+        out[n] = {"position": lambda t, off=off, t0=t0: [o * (1 - _URAMP(t, t0, t0 + 1.1)) + (14 * _bump(t, t0 + 0.55, 0.55) if k == 1 else 0) for k, o in enumerate(off)],
+                  "rotation": lambda t, r=r, t0=t0: [160 * r[2 + k] * (1 - _URAMP(t, t0, t0 + 1.2)) for k in range(3)]}
+    return out
+
+
+MOB_ANIMS["toppler"] = {
+    # stands and breathes, looks about, an ear of iron; the heart beats slowly behind shut ribs
+    "misc.idle": _anim(4.0, {**_ubeat(2.0), "body": {"position": lambda t: [0, -0.5 * _b(t, 4), 0]}, "neck": {"rotation": lambda t: [2.5 * _s(t, 4), 0, 0]}, "skull": {"rotation": lambda t: [-2 * _s(t, 4, 0.1), 0, 7 * _bump(t, 2.8, 0.6)]}, "jaw": {"rotation": lambda t: [9 * _bump(t, 1.2, 0.5), 0, 0]}, "tail": {"rotation": lambda t: [0, 0, 16 * _s(t, 1)]}}, n=40),
+    "move.walk": _anim(1.4, {**_ubeat(1.4), **_ugait(1.4, 20, 34, {"fore_l": 0, "hind_r": 0.12, "fore_r": 0.5, "hind_l": 0.62}), "body": {"position": lambda t: [0, 0.8 * _s(t, 0.7), 0], "rotation": lambda t: [0, 0, 2 * _s(t, 1.4)]}, "neck": {"rotation": lambda t: [5 * _s(t, 0.7, 0.2), 0, 0]}, "tail": {"rotation": lambda t: [0, 0, 12 * _s(t, 0.7)]}}, n=28),
+    # paws the ice, horns lowered, weight on its haunches
+    "scrape": _anim(0.7, {**_ubeat(0.7), "body": {"position": lambda t: [0, -2.4, 3], "rotation": lambda t: [6, 0, 0]}, "neck": {"rotation": lambda t: [30 + 3 * _s(t, 0.7), 0, 0]}, "skull": {"rotation": lambda t: [26, 0, 0]}, "jaw": {"rotation": lambda t: [8, 0, 0]},
+                          **_ulimb("fore_r", lambda t: 26 * _s(t, 0.7), lambda t: -46 * _b(t, 0.7, 0.3), lambda t: 20 * _b(t, 0.7, 0.3)), **_ulimb("fore_l", lambda t: 8, lambda t: -6, lambda t: 0), **_ulimb("hind_l", lambda t: -14, lambda t: 20, lambda t: -8), **_ulimb("hind_r", lambda t: -10, lambda t: 16, lambda t: -6)}, n=16),
+    # full gallop, horns first
+    "charge": _anim(0.45, {**_ubeat(0.45), **_ugait(0.45, 46, 52, {"fore_l": 0, "fore_r": 0.12, "hind_l": 0.5, "hind_r": 0.62}), "body": {"position": lambda t: [0, 1.6 * _s(t, 0.45), 0], "rotation": lambda t: [5 * _s(t, 0.45, 0.25), 0, 0]}, "neck": {"rotation": lambda t: [34, 0, 0]}, "skull": {"rotation": lambda t: [30, 0, 0]}, "tail": {"rotation": lambda t: [-50, 0, 0]}}, n=16),
+    # its horns stuck in the ice, down on its knees, pulling; the ribs spring open
+    "stuck": _anim(1.4, {**_uopen(), "body": {"position": lambda t: [0, -9, 0.8 * _s(t, 0.7)], "rotation": lambda t: [15 + 1.5 * _s(t, 0.7), 0, 2 * _s(t, 1.4)]}, "neck": {"rotation": lambda t: [16 + 3 * _s(t, 0.7), 0, 3 * _s(t, 1.4)]}, "skull": {"rotation": lambda t: [34, 0, 0]},
+                         **{k: v for n in ("fore_l", "fore_r") for k, v in _ulimb(n, lambda t: 58, lambda t: -112, lambda t: 40).items()}, **{k: v for n, ph in (("hind_l", 0), ("hind_r", 0.5)) for k, v in _ulimb(n, lambda t, ph=ph: 4 + 7 * _s(t, 0.7, ph), lambda t, ph=ph: 22 - 9 * _s(t, 0.7, ph), lambda t: -8).items()}}, n=28),
+    # rears up and comes down with both hooves (Toppler.TIP - SLIDES), and the ground tips
+    "stomp": _anim(2.4, {**_ubeat(0.6), "body": {"position": lambda t: [0, 8 * _URAMP(t, 0.2, 1.1) * (1 - _URAMP(t, 1.35, 1.5)) - 4 * _bump(t, 1.56, 0.2), 7 * _URAMP(t, 0.2, 1.1) * (1 - _URAMP(t, 1.35, 1.5))], "rotation": lambda t: [-46 * _URAMP(t, 0.2, 1.1) * (1 - _URAMP(t, 1.35, 1.5)) + 5 * _bump(t, 1.56, 0.25), 0, 0]},
+                         **{k: v for n, ph in (("fore_l", 0), ("fore_r", 0.4)) for k, v in _ulimb(n, lambda t, ph=ph: (62 + 12 * _s(t, 0.4, ph)) * _URAMP(t, 0.3, 0.9) * (1 - _URAMP(t, 1.36, 1.5)), lambda t, ph=ph: (-84 + 16 * _s(t, 0.4, ph)) * _URAMP(t, 0.3, 0.9) * (1 - _URAMP(t, 1.36, 1.5)), lambda t: 24 * _URAMP(t, 0.3, 0.9) * (1 - _URAMP(t, 1.36, 1.5))).items()},
+                         **{k: v for n in ("hind_l", "hind_r") for k, v in _ulimb(n, lambda t: -40 * _URAMP(t, 0.2, 1.1) * (1 - _URAMP(t, 1.35, 1.5)), lambda t: -4 * _URAMP(t, 0.2, 1.1), lambda t: 0).items()},
+                         "skull": {"rotation": lambda t: [-14 * _bump(t, 0.9, 0.5) + 22 * _URAMP(t, 1.4, 1.6), 0, 0]}, "jaw": {"rotation": lambda t: [20 * _bump(t, 0.9, 0.6), 0, 0]}}, n=48),
+    # curled up, head and hooves drawn in, the horns its rims; the renderer turns it
+    "roll": _anim(0.6, {**_ubeat(0.6), **_ufold(lambda t: 1), "body": {"position": lambda t: [0, -6, -2]}, "chest": {"rotation": lambda t: [30, 0, 0], "position": lambda t: [0, -1, 5]}, "rump": {"rotation": lambda t: [-34, 0, 0], "position": lambda t: [0, -1, -5]}, "neck": {"rotation": lambda t: [52, 0, 0], "position": lambda t: [0, -2, 6]}, "skull": {"rotation": lambda t: [56, 0, 0], "position": lambda t: [0, 1, 5]}, "tail": {"rotation": lambda t: [40, 0, 0]}}, n=4),
+    # thrown on its side, kicking
+    "fallen": _anim(0.9, {**_uopen(), "body": {"position": lambda t: [0, -12.5, 0], "rotation": lambda t: [0, 0, 84 + 2 * _s(t, 0.9)]}, "neck": {"rotation": lambda t: [10 + 8 * _s(t, 0.9), 0, 14 * _s(t, 0.9, 0.2)]}, "jaw": {"rotation": lambda t: [16 * _b(t, 0.45), 0, 0]}, **_ugait(0.9, 34, 60, {"fore_l": 0, "fore_r": 0.5, "hind_l": 0.3, "hind_r": 0.8})}, n=24),
+    # gathers itself, springs, and is gone
+    "leap": _anim(3.5, {**_ubeat(0.5), "body": {"position": lambda t: [0, -9 * _bump(t, 0.5, 0.5), 0], "rotation": lambda t: [-34 * _URAMP(t, 0.6, 0.9), 0, 0]}, **{k: v for n in ("fore_l", "fore_r") for k, v in _ulimb(n, lambda t: 40 * _bump(t, 0.5, 0.5) + 44 * _URAMP(t, 0.7, 1.0), lambda t: -72 * _bump(t, 0.5, 0.5) - 70 * _URAMP(t, 0.7, 1.0), lambda t: 20).items()},
+                        **{k: v for n in ("hind_l", "hind_r") for k, v in _ulimb(n, lambda t: 34 * _bump(t, 0.5, 0.5) - 50 * _URAMP(t, 0.65, 0.85), lambda t: -40 * _bump(t, 0.5, 0.5) - 12 * _URAMP(t, 0.65, 0.85), lambda t: 0).items()}, "neck": {"rotation": lambda t: [-12 * _URAMP(t, 0.6, 0.9), 0, 0]}}, n=70),
+    # comes down horns first
+    "drop": _anim(0.5, {**_ubeat(0.5), **_ufold(lambda t: 0.6), "body": {"position": lambda t: [0, 6, 0], "rotation": lambda t: [58, 0, 0]}, "neck": {"rotation": lambda t: [18, 0, 0]}, "skull": {"rotation": lambda t: [30, 0, 0]}, "tail": {"rotation": lambda t: [-60, 0, 0]}}, n=4),
+    # flat on its belly in the crater, all fours from under it
+    "crater": _anim(1.6, {**_uopen(0.8), "body": {"position": lambda t: [0, -11.6 - 0.5 * _b(t, 1.6), 0]}, "neck": {"rotation": lambda t: [16 + 3 * _s(t, 1.6), 0, 0]}, "skull": {"rotation": lambda t: [-8, 0, 6 * _s(t, 1.6)]}, "jaw": {"rotation": lambda t: [14 * _b(t, 0.8), 0, 0]},
+                          **{n: {"rotation": lambda t, a=a, s=s: [a, 0, s * -62]} for n, a, s in (("fore_l", 30, 1), ("fore_r", 24, -1), ("hind_l", -30, 1), ("hind_r", -22, -1))}, **{f"{n}_shin": {"rotation": lambda t, a=a: [a, 0, 0]} for n, a in (("fore_l", -26), ("fore_r", -40), ("hind_l", 30), ("hind_r", 40))}}, n=24),
+    "rise": _anim(4.0, {**_ubeat(1.0, 0.16), **_uassemble(4.0), "body": {"position": lambda t: [0, -3 * (1 - _URAMP(t, 2.8, 3.8)), 0]}, "jaw": {"rotation": lambda t: [24 * _bump(t, 3.6, 0.35), 0, 0]}}, n=48),
+}
 
 
 def _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
@@ -5463,6 +5594,46 @@ def _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
         for r in every:
             for x, y in cells(r):
                 glow(x, y, hi)
+        return True
+    if detail in ("forged", "plate", "horn_ring"):  # hammered plate: light runs across it, a bright upper edge, rust; the rings of a horn are ridged
+        for fn, (x0, y0, x1, y1) in f.items():
+            for x, y in cells(f[fn]):
+                k, edge = (x - x0 + y - y0) / max(1, x1 - x0 + y1 - y0), min(x - x0, x1 - x, y - y0, y1 - y)
+                c = _mix(hi, base, min(1, k * 2.2)) if k < 0.45 else _mix(base, lo, min(1, (k - 0.45) * 1.5))
+                c = _mix(c, hi, 0.45) if fn == "top" else _mix(c, lo, 0.6) if fn == "bottom" else c
+                if edge == 0:
+                    c = _mix(hi, "ffffff", 0.25) if y == y0 or x == x0 else _mix(lo, "000000", 0.4)
+                elif detail == "horn_ring" and (x + y) % 4 == 0:
+                    c = _mix(c, lo, 0.4)
+                elif rnd.random() < 0.035:
+                    c = _mix(c, _URT[0], 0.6)
+                t.px(x, y, c)
+            if detail == "forged" and x1 - x0 > 14 and y1 - y0 > 12 and rnd.random() < 0.6:  # a crack, still hot inside
+                x, y = rnd.randint(x0 + 3, x1 - 7), rnd.randint(y0 + 3, y1 - 5)
+                for _ in range(rnd.randint(6, 11)):
+                    if x0 < x < x1 and y0 < y < y1:
+                        glow(x, y, "ff7a2a" if rnd.random() < 0.7 else "ffd070")
+                    x, y = x + rnd.choice((0, 1, 1)), y + rnd.choice((-1, 0, 1))
+        return True
+    if detail == "seam":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, hi if (x * 3 + y * 5) % 7 == 0 else base if min(x - r[0], r[2] - x, y - r[1], r[3] - y) > 0 else _mix(base, lo, 0.6))
+        return True
+    if detail == "ram_eye":  # a goat's: the pupil a bar
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                if abs(y - cy) < 0.9 and abs(x - cx) < (r[2] - r[0]) * 0.32:
+                    t.px(x, y, "1a0a04")
+                else:
+                    glow(x, y, hi if min(x - r[0], r[2] - x, y - r[1], r[3] - y) > 0 else base)
+        return True
+    if detail == "molten":  # bright, with flakes of crust adrift on it
+        for r in every:
+            for x, y in cells(r):
+                v = math.sin(x * 0.55 + 1.7 * math.sin(y * 0.31)) + math.sin(y * 0.6 + 1.3 * math.sin(x * 0.27 + 2))
+                glow(x, y, lo if v > 1.35 else _mix(base, lo, 0.45) if v > 0.95 else hi if v < -0.9 else base)
         return True
     if detail in ("outline", "outline_head"):
         for r in every:
@@ -6767,7 +6938,7 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "rift_spanner": (*_GSK, _GHEART[0]), "filing_swarm": (*_GFE, "ff5a3a"), "tipping_slab": (*_GICE, _GFL[0]), "light_kite": (*_GRK, "ff3a6a"),
         "shepherd_moon": (*_RIC, _RGO[0]), "bolas": (*_RSI, _RIC[1]), "spoke_fan": (*_RFR, "b8a0ff"), "helmling": (*_RHS, _RHO[0]),
         "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK),
-        "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS)}
+        "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS), "toppler": (*_URF, _UHE[0])}
 
 
 def eggs():
@@ -7269,6 +7440,60 @@ def saturn_hexagon(col, lat, lon, hexc, mix):
     return mix(col, hexc("f7ecc8"), 0.8 * np.exp(-((wall - 1.01) / 0.02) ** 2))
 
 
+_UIR = ("a6836c", "d8af93", "5e483b")  # Vanilla's raw iron
+
+
+def toppler_blocks():
+    """The altar in the impact scar and the toppler's trophy (docs/planeten/uranus-boss.md, Teil 13zz4)."""
+    import json
+    rnd, top, side = random.Random(1345), Tex(fill=_UIR[0]), Tex(fill=_UIR[0])
+    for t in (top, side):
+        for _ in range(42):
+            x0, y0, n, c = rnd.randint(0, S - 1), rnd.randint(0, S - 1), rnd.randint(2, 4), rnd.choice((_UIR[1], _UIR[2], "bf9a80", "8a6a56"))
+            for x in range(x0, min(S - 1, x0 + n) + 1):
+                for y in range(y0, min(S - 1, y0 + n - 1) + 1):
+                    t.px(x, y, _mix(c, "ffffff", 0.16) if x == x0 or y == y0 else c)
+    for y in range(S):  # a square bed for a block of diamond, embers in its corners, cracks running out of it
+        for x in range(S):
+            d = max(abs(x - 15.5), abs(y - 15.5))
+            if d < 8:
+                top.px(x, y, "2a1c16" if d < 7 else "120b08")
+            elif d < 9:
+                top.px(x, y, "f0c9a8")
+    for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        x, y = 15.5 + 6 * sx, 15.5 + 6 * sy
+        for k in range(10):
+            top.px(int(x), int(y), "ffd070" if k < 3 else "ff6a1e")
+            x, y = x + sx * rnd.random() * 1.6, y + sy * rnd.random() * 1.6
+    for x0 in (4, 12, 21, 28):
+        x = x0
+        for y in range(1, rnd.randint(14, 28)):
+            side.px(x, y, "ffd070" if rnd.random() < 0.25 else "ff6a1e")
+            x = min(S - 1, max(0, x + rnd.choice((-1, 0, 0, 1))))
+    top.save("block/toppler_altar_top")
+    side.save("block/toppler_altar_side")
+    a = OUT.parent
+    dump = lambda p, o: (a / p).write_text(json.dumps(o, indent=2) + "\n")
+    dump("models/block/toppler_altar.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "spacers:block/toppler_altar_top", "side": "spacers:block/toppler_altar_side", "bottom": "minecraft:block/raw_iron_block"}})
+    t = Tex(fill=None)  # trophy sheet: plate, horn, embers, black ice, one band each
+    for y in range(S):
+        for x in range(S):
+            c = _mix(_URF[1], _URF[2], (x % 16 + y) / 24) if y < 10 else (_URH[0] if x % 4 else _URH[2]) if y < 18 else rnd.choice(("ff9a2e", "ffc85a", "fff2b0")) if y < 22 else "1b1d2e" if (x + y) % 9 else "8a90c8"
+            t.px(x, y, _mix(c, _URT[0], 0.5) if y < 10 and rnd.random() < 0.06 else c)
+    t.save("block/toppler_trophy")
+    box = lambda f, to, uv, **rot: {"from": [round(v, 2) for v in f], "to": [round(v, 2) for v in to], "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}, **rot}
+    plate, dark, horn, ember, ice = [0, 0, 5, 5], [5, 1, 8, 5], [0, 5, 4, 9], [0, 9, 2, 11], [0, 11, 16, 16]
+    coils = []
+    for sx in (-1, 1):  # the horns: once round and a bit
+        for i in range(12):
+            b, r, w = math.radians(80 + 40 * i), 3.6 - 0.18 * i, 2.7 - 0.13 * i
+            x, y, z = 8 + sx * (2.7 + 0.3 * i), 9.6 + r * math.sin(b), 8.6 - r * math.cos(b)
+            coils.append(box([x - w / 2, y - w / 2, z - w / 2], [x + w / 2, y + w / 2, z + w / 2], horn))
+    dump("models/block/toppler_trophy.json", {"parent": "minecraft:block/block", "textures": {"t": "spacers:block/toppler_trophy", "particle": "spacers:block/toppler_trophy"}, "elements": [
+        box([2, 0, 2], [14, 2, 14], ice), box([5.5, 2, 8], [10.5, 9, 12.5], dark), box([5.4, 7.2, 5], [10.6, 12, 10], plate), box([6.2, 6, 1.6], [9.8, 9.8, 5.4], plate), box([5.9, 6.4, 0.8], [10.1, 8.8, 2], dark), box([6.6, 4.9, 2], [9.4, 6.1, 6], dark),
+        box([5, 11.4, 4.6], [11, 12.6, 8.4], dark), *[box([8 + s * 2.4 - 0.65, 9.3, 4.5], [8 + s * 2.4 + 0.65, 10.6, 6], ember) for s in (-1, 1)], *[box([8 + s * 1.1 - 0.35, 7.3, 0.6], [8 + s * 1.1 + 0.35, 8, 1], ember) for s in (-1, 1)], *coils]})
+
+
 def uranus():
     """Uranus (docs/planeten/uranus.md, Teil 13zx): a falling diamond, white with blue edges."""
     d = Tex(8, 8, None)
@@ -7278,6 +7503,7 @@ def uranus():
             if r <= 4:
                 d.im.putpixel((x, y), (*rgb("ffffff" if r <= 2 else "c8f4ff")[:3], 255))
     d.save("particle/diamond_drop")
+    toppler_blocks()
     # Teil 13zy, the land on the core: black ice with a deep violet sheen and white hairline cracks, dark folded rock, glittering grit
     t, rnd = Tex(), random.Random(271)
     for y in range(S):

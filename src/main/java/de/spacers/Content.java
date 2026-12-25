@@ -379,6 +379,11 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(-1, 3_600_000).noLootTable());
     public static final DeferredBlock<BustBlock> ORGANIST_TROPHY = BLOCKS.registerBlock("organist_trophy", BustBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK).strength(1.5f).lightLevel(s -> 3).noOcclusion());
+    // the toppler in the impact scar on Uranus (docs/planeten/uranus-boss.md, Teil 13zz4)
+    public static final DeferredBlock<de.spacers.world.TopplerAltarBlock> TOPPLER_ALTAR = BLOCKS.registerBlock("toppler_altar", de.spacers.world.TopplerAltarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
+    public static final DeferredBlock<BustBlock> TOPPLER_TROPHY = BLOCKS.registerBlock("toppler_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).strength(1.5f).lightLevel(s -> 9).noOcclusion());
     // storm leviathan in the Great Red Spot (docs/planeten/jupiter-kreaturen.md, Teil 13z4)
     public static final DeferredBlock<de.spacers.world.StormAltarBlock> STORM_ALTAR = BLOCKS.registerBlock("storm_altar", de.spacers.world.StormAltarBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
@@ -770,6 +775,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(STORM_ALTAR);
         ITEMS.registerSimpleBlockItem(LEVIATHAN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(KRAKEN_ALTAR);
+        ITEMS.registerSimpleBlockItem(TOPPLER_ALTAR);
+        ITEMS.registerSimpleBlockItem(TOPPLER_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(KRAKEN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
@@ -948,6 +955,9 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.UranusMob.MirrorImage>> MIRROR_IMAGE = ENTITIES.register("mirror_image",
             id -> EntityType.Builder.of(de.spacers.mob.UranusMob.MirrorImage::new, MobCategory.MONSTER).sized(1.2f, 0.35f).fireImmune().clientTrackingRange(4).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.Toppler>> TOPPLER = ENTITIES.register("toppler",
+            id -> EntityType.Builder.of(de.spacers.mob.Toppler::new, MobCategory.MONSTER).sized(2.2f, 2.2f).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     // the eye of Saturn's hexagon (Teil 13zw)
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.Organist>> ORGANIST = ENTITIES.register("organist",
             id -> EntityType.Builder.of(de.spacers.mob.Organist::new, MobCategory.MONSTER).sized(2.4f, 9.5f).fireImmune().clientTrackingRange(12).updateInterval(1)
@@ -1087,6 +1097,7 @@ public final class Content {
         egg("rivetling", RIVETLING);
         egg("fold_crane", FOLD_CRANE);
         egg("mirror_image", MIRROR_IMAGE);
+        egg("toppler", TOPPLER);
         egg("helmling", HELMLING);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
@@ -1137,6 +1148,7 @@ public final class Content {
         FEATURE_TYPES.register("hoarfrost", () -> de.spacers.world.HoarfrostFeature.CODEC);
         FEATURE_TYPES.register("cleopatra", () -> de.spacers.world.CleopatraFeature.CODEC);
         FEATURE_TYPES.register("kraken_altar", () -> de.spacers.world.KrakenAltarFeature.CODEC);
+        FEATURE_TYPES.register("toppler_altar", () -> de.spacers.world.TopplerAltarFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);
@@ -1268,6 +1280,7 @@ public final class Content {
             e.put(RIVETLING.get(), de.spacers.mob.UranusMob.Rivetling.attributes().build());
             e.put(FOLD_CRANE.get(), de.spacers.mob.UranusMob.FoldCrane.attributes().build());
             e.put(MIRROR_IMAGE.get(), de.spacers.mob.UranusMob.MirrorImage.attributes().build());
+            e.put(TOPPLER.get(), de.spacers.mob.Toppler.attributes().build());
             e.put(ORGANIST.get(), de.spacers.mob.Organist.attributes().build());
             e.put(ORGANIST_HAND.get(), de.spacers.mob.Organist.Hand.attributes().build());
             e.put(LANTERN_JELLY.get(), EuropaMob.LanternJelly.attributes().build());

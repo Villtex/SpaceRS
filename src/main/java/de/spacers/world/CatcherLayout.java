@@ -123,6 +123,12 @@ public final class CatcherLayout implements JupiterArt.Plan {
         return inside(u, y, w) ? ARTS[cells[index(u, y, w)]] : JupiterArt.NONE;
     }
 
+    /** Nothing built there yet, whether the ground was cut away or not. */
+    private boolean clear(int u, int y, int w) {
+        JupiterArt a = block(u, y, w);
+        return a == JupiterArt.NONE || a == JupiterArt.AIR;
+    }
+
     private void set(int u, int y, int w, JupiterArt a) {
         if (inside(u, y, w)) cells[index(u, y, w)] = (byte) a.ordinal();
     }
@@ -262,7 +268,7 @@ public final class CatcherLayout implements JupiterArt.Plan {
                 double d = JupiterArt.segment(u, y + 0.5, w, a, b);
                 if (d > out || y < 0 || wide && Math.abs((u - a[0]) * (b[0] - a[0]) + (y + 0.5 - a[1]) * (b[1] - a[1]) + (w - a[2]) * (b[2] - a[2])) > 0.8 * len) return;
                 if (d < 0.62) set(u, y, w, JupiterArt.GRIT);
-                else if (block(u, y, w) == JupiterArt.NONE || wide && block(u, y, w) != JupiterArt.GRIT) set(u, y, w, skin);
+                else if (clear(u, y, w) || wide && block(u, y, w) != JupiterArt.GRIT) set(u, y, w, skin);
             });
         }
     }
@@ -289,7 +295,7 @@ public final class CatcherLayout implements JupiterArt.Plan {
             if (petal(c, u, y, w, OPEN) && !(y > 6 && at[0] > 5 && field % 3 == 1)) set(u, y, w, art(c, u, y, w, OPEN)); // some of its skin is gone
             else {
                 double rim = outline(c, at[0]);
-                if (at[1] > rim || block(u, y, w) != JupiterArt.NONE) return;
+                if (at[1] > rim || !clear(u, y, w)) return;
                 double fill = 2.6 - 0.14 * at[0] + 1.6 * MarsTerrain.noise(u / 5.0, w / 5.0, seed);
                 set(u, y, w, y < fill ? JupiterArt.GRIT : JupiterArt.AIR);
             }
@@ -297,7 +303,7 @@ public final class CatcherLayout implements JupiterArt.Plan {
         // what ran out of the kink
         double hu = 19 * a, hw = 19 * b;
         box(hu - 6, hu + 6, 0, 5, hw - 6, hw + 6, (u, y, w) -> {
-            if (y < 4.4 - 0.85 * Math.hypot(u - hu, w - hw) && block(u, y, w) == JupiterArt.NONE) set(u, y, w, JupiterArt.GRIT);
+            if (y < 4.4 - 0.85 * Math.hypot(u - hu, w - hw) && clear(u, y, w)) set(u, y, w, JupiterArt.GRIT);
         });
     }
 

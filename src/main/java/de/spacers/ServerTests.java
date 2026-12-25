@@ -110,6 +110,7 @@ public final class ServerTests {
         TESTS.put("magic_island", new Test(ServerTests::magicIsland, 2_500, 32));
         TESTS.put("canyon_piper", new Test(ServerTests::canyonPiper, 1_500, 32));
         TESTS.put("spark_train", new Test(ServerTests::sparkTrain, 2_500, 32));
+        TESTS.put("toppler", new Test(ServerTests::toppler, 6_000, 32));
         TESTS.put("organist", new Test(ServerTests::organist, 2_500, 32));
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
@@ -118,7 +119,7 @@ public final class ServerTests {
         TESTS.put("catcher_console", new Test(ServerTests::catcherConsole, 5_000, 32));
         TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
         TESTS.put("solid_state_battery", new Test(ServerTests::solidStateBattery, 60, 0));
-        TESTS.put("rivetlings", new Test(de.spacers.ship.RamTest::rivetlings, 2_000, 16));
+        TESTS.put("rivetlings", new Test(de.spacers.ship.RamTest::rivetlings, 4_000, 16));
         TESTS.put("fold_crane", new Test(ServerTests::foldCrane, 2_500, 16));
         TESTS.put("mirror_image", new Test(ServerTests::mirrorImage, 3_000, 16));
         TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
@@ -316,7 +317,8 @@ public final class ServerTests {
         BlockPos chest = at.apply(de.spacers.world.CatcherLayout.YIELD), air = at.apply(de.spacers.world.CatcherLayout.GENERATOR), foot = at.apply(new int[] {e[0], e[1], e[2]});
         level.setBlockAndUpdate(foot, Content.BLACK_ICE.get().defaultBlockState());
         level.setBlockAndUpdate(at.apply(new int[] {e[0], e[1], -e[2]}), Content.BLACK_ICE.get().defaultBlockState());
-        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState()); // never opened yet, as in the mill: up to 11 splinters are its loot
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, level.getRandom(), chest, ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/uranus_catcher_yield")));
         level.setBlockAndUpdate(air, Content.OXYGEN_GENERATOR.get().defaultBlockState());
         level.setBlockAndUpdate(console, Content.CATCHER_CONSOLE.get().defaultBlockState());
         var be = (de.spacers.world.StationMachineBlockEntity) level.getBlockEntity(console);
@@ -328,7 +330,7 @@ public final class ServerTests {
                     helper.assertFalse(lit.getAsBoolean(), "dead with the switch off");
                     level.setBlockAndUpdate(console.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
                 })
-                .thenWaitUntil(() -> helper.assertTrue(lit.getAsBoolean() && ((net.minecraft.world.Container) level.getBlockEntity(chest)).countItem(Content.DIAMOND_SPLINTER.get()) >= 2, "splinters in the chest"))
+                .thenWaitUntil(() -> helper.assertTrue(lit.getAsBoolean() && ((net.minecraft.world.Container) level.getBlockEntity(chest)).countItem(Content.DIAMOND_SPLINTER.get()) >= 12, "more splinters in the chest than its loot"))
                 .thenExecute(() -> {
                     helper.assertTrue(((de.spacers.life.OxygenGeneratorBlockEntity) level.getBlockEntity(air)).energy.getAmountAsLong() > 500, "power for the air");
                     level.setBlockAndUpdate(foot, Blocks.STONE.defaultBlockState());
@@ -1132,6 +1134,52 @@ public final class ServerTests {
                     train.heal(20); // more life than its last arch has
                     train.getParts()[0].hurtServer(level, level.damageSources().mobAttack(cow), 20);
                     helper.assertFalse(train.isAlive(), "gone with its last arch");
+                })
+                .thenSucceed();
+    }
+
+    /** The toppler: it rams, and with its horns stuck its heart lies bare; it stamps, all slide, and it rolls after them; it crashes down, which leaves whoever is under it two health. */
+    private static void toppler(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 24, Content.BLACK_ICE.get().defaultBlockState());
+        var level = helper.getLevel();
+        var cow = prey(helper, mid.add(6, 0, 0));
+        var boss = put(helper, Content.TOPPLER.get(), mid);
+        var blow = level.damageSources().mobAttack(cow);
+        java.util.function.Consumer<de.spacers.mob.Toppler.Act> now = act -> helper.assertTrue(boss.act() == act, "waiting for " + act + ", it is " + boss.act());
+        whenLoaded(helper, mid, 24)
+                .thenExecute(() -> {
+                    boss.setTarget(cow);
+                    boss.getParts()[0].hurtServer(level, blow, 10);
+                    helper.assertTrue(boss.getHealth() == 300, "shut");
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.Toppler.Act.STUCK))
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() < 96, "rammed");
+                    boss.getParts()[1].hurtServer(level, blow, 50);
+                    helper.assertTrue(boss.getHealth() == 300, "iron");
+                    boss.getParts()[0].hurtServer(level, blow, 50);
+                    helper.assertTrue(boss.getHealth() == 280, "its heart, 20 at most: " + boss.getHealth());
+                    boss.setHealth(180);
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.Toppler.Act.ROLL))
+                .thenExecute(() -> cow.setHealth(100))
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 96, "the wheel rolls over it"))
+                .thenExecute(() -> helper.assertTrue(cow.getDeltaMovement().horizontalDistance() > 0.3, "thrown along: " + cow.getDeltaMovement()))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.Toppler.Act.FALLEN))
+                .thenExecute(() -> boss.setHealth(90))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.Toppler.Act.LEAP))
+                .thenExecute(() -> cow.setHealth(100))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.Toppler.Act.CRATER))
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() == 2, "spared by a hair: " + cow.getHealth());
+                    cow.setHealth(100);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() == 100, "the wave does not hit it again");
+                    boss.setHealth(5);
+                    boss.getParts()[0].hurtServer(level, blow, 10);
+                    helper.assertTrue(boss.isDeadOrDying(), "beaten");
                 })
                 .thenSucceed();
     }

@@ -48,12 +48,49 @@ class UranusTerrainTest {
         assertTrue(pairs > 50_000 && steps < pairs / 50, steps + " steps in " + pairs);
     }
 
+    /** Something to hold on to in every direction: each rock is two blocks high and three wide at least, none stands at the altar. */
+    @Test
+    void rocksInTheArena() {
+        for (double[] rock : UranusTerrain.ROCKS) {
+            assertTrue(Math.hypot(rock[0], rock[1]) > 12 && Math.hypot(rock[0], rock[1]) < 48);
+            int cover = 0, top = 0;
+            for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) {
+                int over = UranusTerrain.at(UranusTerrain.SCAR_X + (int) Math.floor(rock[0]) + x, UranusTerrain.SCAR_Z + (int) Math.floor(rock[1]) + z, SALT).top() - UranusTerrain.SCAR_FLOOR;
+                if (over >= 2) cover++;
+                top = Math.max(top, over);
+            }
+            assertTrue(cover >= 9 && top <= 8, "rock at " + rock[0] + " " + rock[1] + " covers " + cover + ", " + top + " high");
+        }
+    }
+
+    /** From most places in the arena the ground can be tipped so that one ends up against a rock; far off it just tips away. */
+    @Test
+    void mostlySomethingToHoldOnTo() {
+        int all = 0, held = 0;
+        for (int x = -36; x <= 36; x += 4) for (int z = -36; z <= 36; z += 4) for (int k = 0; k < 8; k++) {
+            if (Math.hypot(x, z) > 36) continue;
+            double away = k * Math.PI / 4, way = UranusTerrain.slide(x, z, away);
+            assertTrue(Math.abs(way - away) < 1.2, "about away");
+            all++;
+            for (double[] rock : UranusTerrain.ROCKS) {
+                double along = (rock[0] - x) * Math.cos(way) + (rock[1] - z) * Math.sin(way), beside = Math.abs((rock[1] - z) * Math.cos(way) - (rock[0] - x) * Math.sin(way));
+                if (along < 6 || along > 28 || beside > rock[2] * 0.45) continue;
+                held++;
+                break;
+            }
+        }
+        System.out.println("held " + held + " of " + all);
+        assertTrue(held > all / 2, held + " of " + all);
+        assertEquals(1.0, UranusTerrain.slide(500, 500, 1.0));
+    }
+
     /** The scar: a level floor in the middle for the boss, three walls round it, the outer over 60 blocks high, and iron lying about. */
     @Test
     void theScar() {
         for (int x = -170; x <= 170; x += 10) for (int z = -170; z <= 170; z += 10) if (Math.hypot(x, z) < 170) {
             UranusTerrain.Column c = UranusTerrain.at(UranusTerrain.SCAR_X + x, UranusTerrain.SCAR_Z + z, SALT);
-            assertEquals(UranusTerrain.SCAR_FLOOR, c.top());
+            assertEquals(UranusTerrain.SCAR_FLOOR, c.height());
+            if (Math.hypot(x, z) > 60) assertEquals(UranusTerrain.SCAR_FLOOR, c.top());
             assertEquals(UranusTerrain.SCAR, c.region());
         }
         int iron = 0, wall = 0;

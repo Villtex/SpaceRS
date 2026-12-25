@@ -513,5 +513,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Druckprüfung an einem Schiff mit ≈ 17.600 Blöcken (40 × 24 × 40): Spitze 29 ms je Tick (einmal je Sekunde), im Schnitt 6 ms.
 - Solarpanele auf Schiffen rechneten mit der Werftposition: in den Saturnringen falscher Schatten, auf dem Uranus ewige Nacht. Behoben (`SolarPanelBlock.output` fragt `Shipyard.toWorld`); wer etwas nach Ort rechnet, muss das bei Blöcken auf Schiffen auch tun.
 - Diamantfänger und Tauchschiff (13zz2) finden: `execute in spacers:uranus run locate structure spacers:uranus_catcher` (oder `uranus_diver`), im Mittel alle 3.000 bis 4.000 und alle 1.500 Blöcke; sie entstehen nur in neuen Chunks. `/place structure` in fertigen Chunks lässt den Diamantsplitt fallen (nur beim Befehl).
+- Umwerfer direkt rufen: `execute in spacers:uranus run summon spacers:toppler 11990.5 38 6096.5 {home:[I;12000,38,6100]}`; bestimmten Angriff testen: `attacks:1,Health:190f` (Kippen), `attacks:2,Health:90f` (Einschlag). Altar und Felsen entstehen nur in neuen Chunks.
+- Nietlinge: höchstens 64 um einen Spieler, das reicht für 512 ungeschützte Außenblöcke; größere Schiffe brauchen dazu das Werftportal.
 - Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.

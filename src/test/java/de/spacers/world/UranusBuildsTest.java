@@ -129,6 +129,20 @@ class UranusBuildsTest {
         });
     }
 
+    /** Over the heaps on the ground the grit always lies in a pipe. */
+    @Test
+    void theStemsAreWhole() {
+        for (long seed : SEEDS) {
+            CatcherLayout plan = CatcherLayout.of(seed);
+            int[] bare = {0};
+            each(plan, (u, y, w, a) -> {
+                if (a != JupiterArt.GRIT || y < 7) return;
+                for (int[] d : SIDES) if (d[1] == 0 && free(world(plan, u + d[0], y, w + d[2]))) bare[0]++;
+            });
+            assertEquals(0, bare[0], "open sides, seed " + seed);
+        }
+    }
+
     @Test
     void roomToLandOnThePad() {
         for (long seed : SEEDS) {

@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "toppler": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:toppler"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:toppler_trophy"
+    },
+    "title": {
+      "translate": "advancements.spacers.toppler.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.toppler.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "toppler"
+    ]
+  ],
+  "parent": "spacers:main/organist"
+}

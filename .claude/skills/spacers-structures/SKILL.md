@@ -309,3 +309,10 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - Boden zum Kämpfen: Rand zwei Blöcke hoch ziehen, JUnit läuft alle erreichbaren Felder ab und prüft, dass keins an einen Absturz grenzt.
 - Vanillas `pale_hanging_moss` (`TIP` am Ende) macht aus jedem Gerüst etwas Altes.
 
+## Bauwerk auf unebenem Boden, Teile die sich öffnen (Diamantfänger, Teil 13zz2)
+
+- Neue Arten von `JupiterBuild` können auch stehen: `site()` sucht im Umkreis von 24 Blöcken die ebenste Stelle aus der Geländerechnung; der Plan schneidet eine Mulde (`off`), füllt nach unten auf und dreht sich über Bits im Seed zum Ziel.
+- **Vorschau:** `tools/plan_preview.py` (ein Strahl je Pixel, außen schräg oder innen mit Kamera, wenige Sekunden je Bild). Plan mit einem Java-Programm als Bytes ausgeben, Rezept im Kopf der Datei.
+- **Bewegliche Großteile** (Kelche): Form als Funktion der Stufe, Pult tauscht je Sekunde nur die Zellen, die sich ändern (`CatcherLayout.turn`); JUnit prüft, dass Schritt für Schritt und auf einmal dasselbe ergeben.
+- Lampen: 15 an der Decke ergeben 5 Blöcke tiefer nur 7–10, das wirkt im Stockdunkeln trüb. Auf Augenhöhe in Wände und Möbel setzen.
+- Pult ohne Generator: `StationConsoleBlock.feed` (je Sekunde, auch ohne Strom).

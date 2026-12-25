@@ -79,8 +79,9 @@ public final class UranusMob {
             if (p.isSpectator()) continue;
             switch (UranusAir.layer(p.getY())) {
                 case METHANE, SULFIDE -> {
-                    int near = JupiterMob.near(level, Rivetling.class, p, 96);
-                    if (near < 4 && r.nextInt(3) == 0 || near < Math.min(MOST_RIVETS, Rivets.wanted(level, p))) school(level, p);
+                    List<Rivetling> near = level.getEntitiesOfClass(Rivetling.class, p.getBoundingBox().inflate(96));
+                    // while a hull has places left that none of the free ones will take, more come
+                    if (near.size() < 4 && r.nextInt(3) == 0 || near.size() < MOST_RIVETS && near.stream().filter(o -> o.plot() < 0).count() < Rivets.wanted(level, p)) school(level, p);
                 }
                 case DIAMONDS -> {
                     if (monsters && r.nextInt(5) == 0 && JupiterMob.near(level, FoldCrane.class, p, 80) < 2) for (int i = 1 + r.nextInt(2); i > 0; i--) crane(level, p);

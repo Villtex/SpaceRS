@@ -1,6 +1,6 @@
 # Entwurf: Boss in der Einschlagsnarbe (Uranus, Teil 13zz4)
 
-Status: **freigegeben** (Nutzer, 25.12.2026): A, der Umwerfer. Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 3A (ein **Boss in der
+Status: **gebaut 25.12.2026**: A, der Umwerfer, als **Eisenwidder** (Nutzer, 25.12.2026; Abschnitt „So ist er gebaut“). Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 3A (ein **Boss in der
 Einschlagsnarbe**). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen
 Items, dazu Trophäe und Erfolg.
 
@@ -33,3 +33,20 @@ Eisenblöcke, Schwarzeis, Helium-3.
 ## Entscheidungen (Nutzer, 25.12.2026)
 
 1. **Gestalt:** A, der Umwerfer.
+2. **Aussehen:** Die zwölf losen Brocken um eine Kugel waren „zu undefiniert und komisch, man kann kaum erkennen, was er darstellen soll“. Zur Wahl
+   standen eine Hand, ein Widder und ein Gesicht: **der Widder**.
+
+## So ist er gebaut
+
+Ein Widder aus dem Eisen des eingeschlagenen Planeten, 5,5 Blöcke hoch und 8 lang: Vlies aus Eisenplatten, Hörner mit glühendem Gewinde, gespaltene Hufe.
+Zwischen seinen Rippen glüht das Herz. **Regel:** Nur das Herz ist verwundbar, nur von der Flanke, und nur, solange die Rippen offen stehen. Seine zwölf Teile
+liegen als Trümmer im Eis und fügen sich beim Rufen zusammen.
+
+1. **Rammen** (statt Faust): Er scharrt, zwei Glutlinien zeigen seine Bahn, dann rennt er. Danach stecken seine Hörner im Eis (4 s offen). Ein Felsen in
+   der Bahn hält ihn sofort auf. Ab zwei Dritteln seines Lebens rammt er zweimal hintereinander.
+2. **Kippen** (ab 200 Leben): Er bäumt sich auf, helle Linien im Eis zeigen die Richtung. Wenn die Hufe aufschlagen, rutscht alles von ihm weg, meist gegen
+   einen Felsen, und er rollt zusammengerollt hinterher. Danach liegt er auf der Seite (4 s offen).
+3. **Einschlag** (ab 100 Leben): Er springt außer Sicht, ein Ring aus Glut zieht sich um die Beute zusammen und bleibt 1,2 s vor dem Aufprall stehen. Wer
+   darunter steht, behält 2 Leben; die Druckwelle wirft bis 14 Blöcke weit, Springen lässt sie durch. Danach liegt er platt im Krater (6 s offen).
+
+**Arena:** 14 Felsen und Eisentrümmer im Umkreis von 46 Blöcken, in jeder Welt gleich. **Altar** in der Mitte (x 12.000, z 6.100).

@@ -147,13 +147,19 @@ public final class RamTest {
         } catch (CommandSyntaxException e) {
             throw new IllegalStateException(e);
         }
-        for (int i = 0; i < 5; i++) {
-            var r = Content.RIVETLING.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-            r.snapTo(low.getX() - 2 + i, low.getY() + 5, low.getZ() - 2);
-            level.addFreshEntity(r);
-        }
+        for (int x = low.getX() - 16 >> 4; x <= low.getX() + 16 >> 4; x++) for (int z = low.getZ() - 16 >> 4; z <= low.getZ() + 16 >> 4; z++) level.setChunkForced(x, z, true); // else some of them never tick
         java.util.function.Supplier<java.util.List<de.spacers.mob.UranusMob.Rivetling>> all = () -> level.getEntitiesOfClass(de.spacers.mob.UranusMob.Rivetling.class, new net.minecraft.world.phys.AABB(low).inflate(24));
         helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (int i = 0; i < 4; i++) helper.assertTrue(level.isPositionEntityTicking(low.offset(i % 2 * 24 - 12, 0, i / 2 * 24 - 12)), "its chunks tick");
+                })
+                .thenExecute(() -> {
+                    for (int i = 0; i < 5; i++) {
+                        var r = Content.RIVETLING.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                        r.snapTo(low.getX() - 2 + i, low.getY() + 5, low.getZ() - 2);
+                        level.addFreshEntity(r);
+                    }
+                })
                 .thenWaitUntil(() -> {
                     if (level.getGameTime() % 20 == 0) Rivets.settle(level, data.get(plot)); // Uranus' own tick does it there
                     var now = all.get();
