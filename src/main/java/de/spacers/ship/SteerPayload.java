@@ -6,6 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 
 /** From a pilot, every tick in the seat: the steering keys vanilla's input packet does not carry (bits below). */
 public record SteerPayload(byte keys) implements CustomPacketPayload {
@@ -18,7 +19,7 @@ public record SteerPayload(byte keys) implements CustomPacketPayload {
         return TYPE;
     }
 
-    public static void handle(SteerPayload payload, net.neoforged.neoforge.network.handling.IPayloadContext context) {
-        if (context.player().getVehicle() instanceof Seat seat) seat.keys = payload.keys() & 15;
+    public static void handle(SteerPayload payload, Player sender) {
+        if (sender.getVehicle() instanceof Seat seat) seat.keys = payload.keys() & 15;
     }
 }

@@ -11,7 +11,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 
 /** Rules of the Titan dimension (docs/planeten/titan.md, Teil 13zq); the maths of its air is in {@link TitanAir}. */
@@ -26,8 +25,7 @@ public final class Titan {
     }
 
     /** Burning living beings go out too. */
-    public static void onBreathe(LivingBreatheEvent e) {
-        LivingEntity living = e.getEntity();
+    public static void onBreathe(LivingEntity living) {
         if (living.isOnFire() && smothers(living.level(), living.getEyePosition())) living.clearFire();
     }
 

@@ -70,7 +70,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
  * The life of Mercury (docs/planeten/merkur-kreaturen.md): the glow burrower, the cliff strider, the ash spitter and
@@ -619,11 +618,10 @@ public final class MercuryMob {
         }
 
         /** A player mining its ore makes the eaters within 12 blocks go for them. */
-        public static void onBreak(BreakBlockEvent e) {
-            Player player = e.getPlayer();
-            if (!(e.getLevel() instanceof ServerLevel level) || player.isCreative() || player.isSpectator()) return;
+        public static void onBreak(ServerLevel level, BlockPos pos, BlockState state, Player player) {
+            if (player.isCreative() || player.isSpectator()) return;
             // as if hit: HurtByTargetGoal then hunts the player and drops them again out of range
-            for (Eater eater : level.getEntitiesOfClass(Eater.class, new AABB(e.getPos()).inflate(ALERT), m -> m.eats(e.getState()))) eater.setLastHurtByMob(player);
+            for (Eater eater : level.getEntitiesOfClass(Eater.class, new AABB(pos).inflate(ALERT), m -> m.eats(state))) eater.setLastHurtByMob(player);
         }
 
         @Override

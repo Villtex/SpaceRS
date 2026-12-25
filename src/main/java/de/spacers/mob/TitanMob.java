@@ -63,7 +63,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The life of Titan (docs/planeten/titan-kreaturen.md), where the air carries and the sea does not: the dune skiff (a living sailing boat to ride), the
@@ -79,8 +78,8 @@ public final class TitanMob {
     // --- spawning ---
 
     /** Every 5 seconds round each player on Titan, each kind in its own land; the two hunters of the open are rarer by day. */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Titan.DIMENSION || level.getGameTime() % 100 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != Titan.DIMENSION || level.getGameTime() % 100 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         RandomSource r = level.getRandom();
         long salt = TitanDensity.salt(level.getChunkSource().randomState());
         boolean night = level.getSkyDarken() >= 4, monsters = level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS);

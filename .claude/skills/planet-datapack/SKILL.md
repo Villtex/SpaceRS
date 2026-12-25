@@ -300,7 +300,7 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 ## Ereignisse ohne Zustand (Venus-Ausbrüche, Teil 13m)
 
 - Wiederkehrende Ereignisse an festen Orten (Ausbrüche): aus `level.getGameTime()` + Seed des Orts rechnen (Zyklus,
-  ja/nein, Punkte), nichts speichern; nur Orte nahe Spielern bearbeiten (`LevelTickEvent.Post`, alle 20 Ticks). Das
+  ja/nein, Punkte), nichts speichern; nur Orte nahe Spielern bearbeiten (`tick(ServerLevel)` in `platform/Hooks.levelTick`, alle 20 Ticks). Das
   Geländesalz zur Laufzeit: `VenusDensity.salt(level.getChunkSource().randomState())` (liest es aus dem kompilierten
   Sampler). Prüfen: Zeitpunkt vorübergehend loggen, mit `tick sprint 36000` (≈ 2.900 Ticks/s) vorspulen.
 - Kleine Dinge an genauen Blöcken (Geysir-Schlote): Feature ohne Platzierung (`"placement": []`, einmal je Chunk) mit

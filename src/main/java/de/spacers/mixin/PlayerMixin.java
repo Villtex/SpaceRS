@@ -11,8 +11,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import de.spacers.life.Weightless;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
+import de.spacers.world.Europa;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +30,13 @@ abstract class PlayerMixin {
     private @Nullable Ship spacers$aboard;
     @Unique
     private int spacers$outside;
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void spacers$serverTick(CallbackInfo ci) {
+        if (!((Object) this instanceof ServerPlayer self)) return;
+        Weightless.tick(self);
+        Europa.thinIce(self);
+    }
 
     /** Without weight players float ({@link Weightless}). Aboard a ship their speed counts from it: leaving keeps the ship's, coming aboard takes it off. */
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)

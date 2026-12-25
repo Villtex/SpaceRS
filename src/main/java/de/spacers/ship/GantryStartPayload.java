@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import io.netty.buffer.ByteBuf;
 
 /** Start buttons of the check screen of the gantry at {@code gantry}: weld the ship or take the docked one apart, or ({@code plate}) strengthen its hull. */
@@ -21,9 +21,9 @@ public record GantryStartPayload(BlockPos gantry, boolean plate) implements Cust
         return TYPE;
     }
 
-    public static void handle(GantryStartPayload p, IPayloadContext context) {
+    public static void handle(GantryStartPayload p, Player sender) {
         // from the client: only a gantry in reach, loaded, in the player's level
-        if (context.player() instanceof ServerPlayer player && player.isWithinBlockInteractionRange(p.gantry, 1)
+        if (sender instanceof ServerPlayer player && player.isWithinBlockInteractionRange(p.gantry, 1)
                 && player.level().isLoaded(p.gantry) && player.level().getBlockEntity(p.gantry) instanceof GantryBlockEntity be)
             be.start(player, p.plate);
     }

@@ -7,6 +7,7 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.SpaceRS;
+import de.spacers.platform.Net;
 import de.spacers.world.GasGiant;
 import de.spacers.world.RingTerrain;
 import de.spacers.world.Saturn;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Ships changing dimension (docs/ENTWURF.md 6.2, 6.4): above a planet's space boundary into system space, over the
@@ -152,7 +152,7 @@ public final class Space {
         ShipyardData.get(to).lastPoses.put(moved.plot(), pose); // riders are carried from the first tick there
         Vec3 offset = Vec3.atLowerCornerOf(moved.anchor().subtract(ship.anchor()));
         for (Entity e : riders) {
-            if (e instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, fade);
+            if (e instanceof ServerPlayer player) Net.send(player, fade);
             Vec3 at = moved.toWorld(pose, ship.toYard(ship.pose(), e.position()).add(offset));
             e.teleport(new TeleportTransition(to, at, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
         }
@@ -160,7 +160,7 @@ public final class Space {
             BlockPos cockpit = seat.cockpit();
             if (cockpit == null || !(seat.getFirstPassenger() instanceof ServerPlayer pilot)) continue;
             BlockPos now = cockpit.offset(moved.anchor().subtract(ship.anchor()));
-            PacketDistributor.sendToPlayer(pilot, fade);
+            Net.send(pilot, fade);
             pilot.stopRiding();
             Vec3 at = moved.toWorld(pose, Vec3.atCenterOf(now));
             pilot.teleport(new TeleportTransition(to, at, Vec3.ZERO, pilot.getYRot(), pilot.getXRot(), TeleportTransition.DO_NOTHING));

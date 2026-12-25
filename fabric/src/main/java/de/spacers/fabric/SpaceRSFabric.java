@@ -1,9 +1,73 @@
 package de.spacers.fabric;
 
-import net.fabricmc.api.ModInitializer;
+import java.util.function.BiConsumer;
 
-/** Starts the mod on Fabric. Registers nothing yet: content and events follow in docs/FABRIC.md F2. */
+import de.spacers.platform.Hooks;
+import de.spacers.platform.Platform;
+import de.spacers.ship.CelestialBody;
+import de.spacers.ship.CockpitBlock;
+import de.spacers.ship.ShipCommands;
+import de.spacers.ship.ShipSync;
+import de.spacers.ship.Space;
+import de.spacers.world.LowGravity;
+import de.spacers.world.Mars;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+
+/** Starts the mod on Fabric. Content follows in docs/FABRIC.md F2b, what needs mixins in F4. */
 public final class SpaceRSFabric implements ModInitializer {
     @Override
-    public void onInitialize() {}
+    public void onInitialize() {
+        Platform.set(new FabricPlatform());
+        DynamicRegistries.registerSynced(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC);
+        Hooks.payloads(new Hooks.Payloads() {
+            @Override
+            public <T extends CustomPacketPayload> void toClient(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+                PayloadTypeRegistry.clientboundPlay().register(type, codec);
+            }
+
+            @Override
+            public <T extends CustomPacketPayload> void toServer(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+                    BiConsumer<T, Player> handler) {
+                PayloadTypeRegistry.serverboundPlay().register(type, codec);
+                ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.accept(payload, context.player()));
+            }
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ShipCommands.register(dispatcher));
+        ServerTickEvents.END_LEVEL_TICK.register(Hooks::levelTick);
+        ServerPlayerEvents.JOIN.register(player -> {
+            ShipSync.onLogin(player);
+            ShipSync.onJoin(player);
+        });
+        ServerPlayerEvents.LEAVE.register(ShipSync::onLogout);
+        ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> ShipSync.onJoin(player));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> ShipSync.onJoin(player));
+        ServerLevelEvents.LOAD.register((server, level) -> Space.border(level));
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, isNew) -> {
+            if (!isNew) CockpitBlock.onChunkLoad(chunk); // server only: the client's side comes with F5
+        });
+        ServerEntityEvents.ENTITY_LOAD.register(LowGravity::onJoin);
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (level instanceof ServerLevel server) Hooks.breakBlock(server, pos, state, player);
+        });
+        UseItemCallback.EVENT.register(Mars::pourWater);
+        // F4: breathing and drowning (Hooks.breathe, Air.onDrown) have no Fabric event, mixins in LivingEntity.baseTick
+        // F4: the bottles and the suit drop on death (TankSlots.takeDrops)
+    }
 }

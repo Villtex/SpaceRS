@@ -17,6 +17,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 import de.spacers.SpaceRS;
+import de.spacers.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -48,7 +49,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
-import net.neoforged.neoforge.common.world.chunk.TicketController;
 
 /** Moves blocks between the world and the shipyard, and keeps shipyard chunks loaded and ticking. */
 public final class Shipyard {
@@ -63,8 +63,6 @@ public final class Shipyard {
 
     /** First shipyard chunk x; the yard spans chunk z = YARD/16 +- 8 (plots are 256 wide). */
     private static final int YARD_CHUNK_X = (YARD - PLOT_SPACING) >> 4;
-
-    public static final TicketController TICKETS = new TicketController(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"));
 
     private static final SimpleCommandExceptionType NO_BLOCK = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.no_block"));
     private static final SimpleCommandExceptionType TOO_MANY = new SimpleCommandExceptionType(Component.translatable("commands.spacers.ship.too_many", MAX_BLOCKS));
@@ -398,6 +396,6 @@ public final class Shipyard {
     private static void forceChunks(ServerLevel level, Ship ship, boolean add) {
         for (int cx = ship.minChunk().x(); cx <= ship.maxChunk().x(); cx++)
             for (int cz = ship.minChunk().z(); cz <= ship.maxChunk().z(); cz++)
-                TICKETS.forceChunk(level, ship.anchor(), cx, cz, add, true);
+                Platform.get().forceChunk(level, ship.anchor(), cx, cz, add);
     }
 }

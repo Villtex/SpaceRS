@@ -30,7 +30,7 @@ public class ShipyardData extends SavedData {
             TICKS.optionalFieldOf("reentry", Map.of()).forGetter(d -> d.reentry)
     ).apply(i, ShipyardData::new)), Ship.CODEC.listOf().xmap(l -> new ShipyardData(l, Map.of()), d -> List.copyOf(d.ships.values())));
     private static final SavedDataType<ShipyardData> TYPE =
-            new SavedDataType<>(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"), ShipyardData::new, CODEC);
+            new SavedDataType<>(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "shipyard"), ShipyardData::new, CODEC, null);
 
     final Map<Integer, Ship> ships = new TreeMap<>();
     /** Ships changed since the last sync to clients. */

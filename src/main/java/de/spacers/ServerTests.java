@@ -9,6 +9,7 @@ import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
 import de.spacers.mob.TitanMob;
 import de.spacers.mob.RingMob;
+import de.spacers.platform.Platform;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
 import de.spacers.power.ElectrolyzerBlock;
@@ -58,9 +59,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -543,7 +542,7 @@ public final class ServerTests {
         var chunk = level.getChunkAt(pos);
         chunk.removeBlockEntity(pos);
         helper.assertTrue(!chunk.getBlockEntities().containsKey(pos), "cockpit without block entity");
-        de.spacers.ship.CockpitBlock.onChunkLoad(new ChunkEvent.Load(chunk, false));
+        de.spacers.ship.CockpitBlock.onChunkLoad(chunk);
         helper.assertTrue(chunk.getBlockEntities().get(pos) instanceof de.spacers.ship.CockpitBlock.Entity, "block entity made on load");
         helper.succeed();
     }
@@ -617,7 +616,7 @@ public final class ServerTests {
     private static void eaterAnger(GameTestHelper helper, net.minecraft.world.entity.EntityType<? extends MercuryMob.Eater> type, Block ore) {
         MercuryMob.Eater eater = helper.spawnWithNoFreeWill(type, 5, 1, 1);
         // a fake player: the mock player of GameTests has no channel for our payloads
-        ServerPlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
+        ServerPlayer player = Platform.get().fakePlayer(helper.getLevel());
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
         BlockPos at = helper.absolutePos(new BlockPos(1, 1, 3));
@@ -644,7 +643,7 @@ public final class ServerTests {
     /** The blueprint builds nothing without the blocks, then the whole electrolyzer from the inventory, which forms. */
     private static void blueprint(GameTestHelper helper) {
         var level = helper.getLevel();
-        ServerPlayer player = FakePlayerFactory.getMinecraft(level);
+        ServerPlayer player = Platform.get().fakePlayer(level);
         player.getInventory().clearContent();
         player.setYRot(0); // looking south: the machine faces north, towards the player
         BlockPos ground = helper.absolutePos(new BlockPos(2, 1, 1)), pos = ground; // clicked air: built right there

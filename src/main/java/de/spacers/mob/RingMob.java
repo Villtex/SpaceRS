@@ -65,7 +65,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The life of Saturn's rings (docs/planeten/saturn-kreaturen.md): nothing here walks. The shepherd moon (a Saturn in little that brings back who
@@ -78,8 +77,8 @@ public final class RingMob {
     // --- spawning ---
 
     /** Every 5 seconds round each player in the rings. There is hardly any night, so numbers keep them rare, not light; none in the bays of the ice mines or on ships. */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || !SaturnRings.weightless(level) || level.getGameTime() % 100 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
+    public static void tick(ServerLevel level) {
+        if (!SaturnRings.weightless(level) || level.getGameTime() % 100 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         RandomSource r = level.getRandom();
         boolean monsters = level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS);
         for (ServerPlayer p : level.players()) {

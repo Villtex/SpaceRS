@@ -4,12 +4,13 @@ import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.minecraft.world.level.Level;
 
 /**
  * Living beings on a body with other gravity than Earth's (docs/planeten/mond.md): they fall with the body's gravity,
@@ -24,16 +25,16 @@ public final class LowGravity {
 
     private LowGravity() {}
 
-    public static void onJoin(EntityJoinLevelEvent e) {
-        if (e.getLevel().isClientSide() || !(e.getEntity() instanceof LivingEntity living)) return;
-        CelestialBody body = CelestialBody.of(e.getLevel());
+    public static void onJoin(Entity entity, Level level) {
+        if (level.isClientSide() || !(entity instanceof LivingEntity living)) return;
+        CelestialBody body = CelestialBody.of(level);
         double ratio = body == null || body.gravity() <= 0 ? 1 : body.gravity() / EARTH;
         set(living, Attributes.GRAVITY, ratio - 1);
         // in Titan's thick air the drag, not only the gravity, sets how fast one falls, and that hurts nobody
-        boolean titan = e.getLevel().dimension() == Titan.DIMENSION;
+        boolean titan = level.dimension() == Titan.DIMENSION;
         double drag = titan ? titanDrag(GRAVITY * ratio) : DRAG;
         set(living, Attributes.AIR_DRAG_MODIFIER, (1 - drag) / (1 - DRAG) - 1);
-        set(living, Attributes.FALL_DAMAGE_MULTIPLIER, titan || SaturnRings.weightless(e.getLevel()) ? -1 : ratio - 1); // weightless: EntityMixin
+        set(living, Attributes.FALL_DAMAGE_MULTIPLIER, titan || SaturnRings.weightless(level) ? -1 : ratio - 1); // weightless: EntityMixin
         set(living, Attributes.SAFE_FALL_DISTANCE, 1 / ratio - 1);
         double jump = ratio == 1 || body.jumpHeight().isEmpty() ? 1 : jumpStrength(body.jumpHeight().get(), GRAVITY * ratio, drag) / JUMP;
         set(living, Attributes.JUMP_STRENGTH, jump - 1);

@@ -83,7 +83,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.joml.Vector3d;
 
 /**
@@ -107,8 +106,8 @@ public final class JupiterMob {
      * 48 blocks; now and then a floater out of sight when none is within {@link #FLOATER_RANGE}; a pack of 2 or 3 hunters
      * when fewer than {@link #HUNTERS_NEAR} are within 64, at night, by day rarely ({@link DungeonMob#rareByDay}).
      */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Jupiter.DIMENSION || level.getGameTime() % 100 != 0) return;
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != Jupiter.DIMENSION || level.getGameTime() % 100 != 0) return;
         RandomSource r = level.getRandom();
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;

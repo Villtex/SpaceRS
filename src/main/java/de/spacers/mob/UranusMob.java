@@ -58,7 +58,6 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The life of Uranus (docs/planeten/uranus-kreaturen.md), each known by one sign: the rivetling (a click on the hull; it holds plates the shipyard forgot), the
@@ -71,8 +70,8 @@ public final class UranusMob {
     // --- spawning ---
 
     /** Every 5 seconds round each player: by the layer of the air, on the core by the land. Nothing in the scar, where the boss lives. */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Uranus.DIMENSION || level.getGameTime() % 100 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != Uranus.DIMENSION || level.getGameTime() % 100 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         RandomSource r = level.getRandom();
         boolean monsters = level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS);
         for (ServerPlayer p : level.players()) {

@@ -64,7 +64,7 @@ public class BlueprintItem extends Item {
         }
         shape.get().place(level, pos, facing);
         BlockState controller = blocks.get(pos);
-        var sound = controller.getSoundType(level, pos, player);
+        var sound = controller.getSoundType();
         level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
         return InteractionResult.SUCCESS;
     }

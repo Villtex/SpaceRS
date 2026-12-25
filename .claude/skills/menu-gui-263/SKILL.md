@@ -35,10 +35,11 @@ Zeichnen im Screen (GuiGraphicsExtractor, Tooltips, Textfarben): Skill `client-r
 
 - `record X(...) implements CustomPacketPayload` mit `Type` und `StreamCodec` (`StreamCodec.composite`,
   `ByteBufCodecs.*`, `StreamCodec.unit(INSTANCE)`).
-- Mod-Bus `RegisterPayloadHandlersEvent`: `event.registrar("1").playToServer(TYPE, CODEC, handler)`; Server→Client
-  ohne Handler (`playToClient(TYPE, CODEC)`), Handler im Client über `RegisterClientPayloadHandlersEvent.register(TYPE, handler)`.
-- Senden: `ClientPacketDistributor.sendToServer(p)`, `PacketDistributor.sendToPlayer(serverPlayer, p)`,
-  `sendToPlayersTrackingChunk`, `sendToPlayersNear`.
+- Anmelden in `platform/Hooks.payloads` (beide Loader): `toServer(TYPE, CODEC, X::handle)` mit
+  `handle(X, Player)`, Server→Client `toClient(TYPE, CODEC)`; Handler im Client über
+  `RegisterClientPayloadHandlersEvent.register(TYPE, handler)`.
+- Senden: vom Server `platform/Net.send(player, p)` / `Net.sendAll(level, p)` (nie `PacketDistributor` im gemeinsamen
+  Code), vom Client `ClientPacketDistributor.sendToServer(p)`.
 - **Server prüft alles neu** (Menü offen und gültig, Reichweite, Rechte am Gerät, Werte im erlaubten Bereich).
   Jede Payload, die ein Schiff oder Gerät steuert (Schub, Lenken, Docken), prüft, ob der Spieler es steuern darf und in Reichweite ist.
 - Paketgrößen: große Daten (z. B. ganze Schiffs-Blockmuster) in Stücken senden.

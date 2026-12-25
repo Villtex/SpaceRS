@@ -5,13 +5,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Rules of the Europa dimension (docs/planeten/europa.md): the skin of ice over open water breaks under a player. */
 public final class Europa {
@@ -21,10 +20,9 @@ public final class Europa {
 
     private Europa() {}
 
-    public static void thinIce(PlayerTickEvent.Post e) {
-        Player player = e.getEntity();
+    public static void thinIce(ServerPlayer player) {
         Level level = player.level();
-        if (level.isClientSide() || level.dimension() != DIMENSION || player.tickCount % STEP != 0 || !player.onGround()) return;
+        if (level.dimension() != DIMENSION || player.tickCount % STEP != 0 || !player.onGround()) return;
         BlockPos on = player.getOnPos();
         if (!thin(level, on)) return;
         level.playSound(null, on, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 1.5f, 0.6f);

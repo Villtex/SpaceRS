@@ -65,7 +65,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The life of Venus, first part (Teil 13o, docs/planeten/venus-kreaturen.md): the peaceful cloud jelly in the cloud deck
@@ -118,8 +117,8 @@ public final class VenusMob {
      * Every 5 s: around each player in the cloud deck, tops the jellies within 64 blocks up to {@link #JELLIES_NEAR}, one at a
      * time, 18 to 32 blocks away (just out of sight in the fog) in free air.
      */
-    public static void tickJellies(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != VenusVolcanoes.VENUS || level.getGameTime() % 100 != 0) return;
+    public static void tickJellies(ServerLevel level) {
+        if (level.dimension() != VenusVolcanoes.VENUS || level.getGameTime() % 100 != 0) return;
         RandomSource r = level.getRandom();
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || player.getY() < DECK_BOTTOM || player.getY() > DECK_TOP) continue;
@@ -937,8 +936,8 @@ public final class VenusMob {
     static final int SWARM_COOLDOWN = 1800; // 90 s per player
     private static final java.util.Map<java.util.UUID, Long> LAST_SWARM = new java.util.HashMap<>();
 
-    public static void tickBrood(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != VenusVolcanoes.VENUS || level.getGameTime() % 40 != 0) return;
+    public static void tickBrood(ServerLevel level) {
+        if (level.dimension() != VenusVolcanoes.VENUS || level.getGameTime() % 40 != 0) return;
         RandomSource r = level.getRandom();
         long now = level.getGameTime();
         LAST_SWARM.values().removeIf(t -> now - t >= SWARM_COOLDOWN); // also drops players who logged out

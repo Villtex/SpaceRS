@@ -15,6 +15,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.platform.Net;
 import de.spacers.world.GasGiant;
 import de.spacers.world.Mars;
 import de.spacers.world.SaturnRings;
@@ -38,7 +39,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -316,7 +316,7 @@ public final class ShipPhysics {
                 sum += f;
                 throttle = Math.max(throttle, share);
             }
-            if (sum > 0) PacketDistributor.sendToPlayersInDimension(level, new EnginePayload(ship.plot(), (float) throttle,
+            if (sum > 0) Net.sendAll(level, new EnginePayload(ship.plot(), (float) throttle,
                     new org.joml.Vector3f((float) (centre.x / sum), (float) (centre.y / sum), (float) (centre.z / sum))));
         }
 

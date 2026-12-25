@@ -22,6 +22,11 @@ Mojang-Namen, kein `mappings`, kein `remapJar`, `implementation` statt `modImple
 3. Sonst `Platform` (Interface im gemeinsamen Code, je Loader eine Klasse, `Platform.set(…)` als erste Zeile im Start).
    Kein `ServiceLoader`: Seine Datei in `src/main/resources` läge auch im Fabric-Jar.
 
+**Seit F2a:** Ereignisse, die beide Loader haben, ruft jeder aus seiner Einstiegsklasse in `platform/Hooks`
+(`levelTick`, `breathe`, `breakBlock`, `payloads`); neue Ticks, Pakete und Atem-Regeln dort eintragen. Pakete senden mit
+`platform/Net` (reines Vanilla). Loader-Dienste (Spielerdaten, Flaschen-Anhang, Tickets, Konfig, FakePlayer):
+`platform/Platform`. `Player.tick` auf dem Server: `PlayerMixin` (`Weightless`, `Europa`).
+
 Was NeoForge in Spielstände schreibt (Anhänge, `getPersistentData`, Tickets), dort nie ersetzen, nur hinter die Naht legen.
 
 Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.neoforged.*`.
@@ -69,6 +74,12 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
 | `ScreenEvent.Init.Post`, `ItemTooltipEvent` | `ScreenEvents.AFTER_INIT`, `ItemTooltipCallback.EVENT` |
 | `data/spacers/neoforge/biome_modifier/`, `neoforge:add_features` | `data/spacers/fabric/biome_modifier/`, `fabric:add_features`; Felder `biomes`, `features`, `step` gleich |
 
+## Anhänge auf Fabric (F2a, `javap -c`)
+
+- `setAttached` mit demselben, geänderten Objekt tut nichts (Vergleich per `equals`): kein Sync, nicht als geändert
+  markiert. `removeAttached`, dann `setAttached` (`FabricPlatform.syncTanks`).
+- `initializer` und Codec kennen den Besitzer nicht, `copyOnDeath` behält das Objekt: Besitzer beim Holen setzen.
+
 ## Lücken: kein Gegenstück in Fabric API
 
 - **Trefferzonen (`PartEntity`)**: Vanilla kennt nur `EnderDragonPart` mit festem Drachen als Besitzer. Stellen, die Teile
@@ -111,7 +122,7 @@ stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataSto
 - `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
 - Stand messen (rund 80 s, NeoForge und Fabric in einem Lauf):
   `CI=true ./gradlew -Pfabric :build :fabric:compileJava --continue --console=plain > build.log 2>&1; grep -E '^ *[0-9,]+ errors' build.log`.
-  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Ausgangswert nach F1: 1210 Fehler in 99 Dateien.
+  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67.
 - `-Pfabric build` (ohne Doppelpunkt) baut auch Fabric und scheitert bis F5.
 - Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
   `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.

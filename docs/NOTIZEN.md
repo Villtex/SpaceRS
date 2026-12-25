@@ -517,3 +517,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Nietlinge: höchstens 64 um einen Spieler, das reicht für 512 ungeschützte Außenblöcke; größere Schiffe brauchen dazu das Werftportal.
 - Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.
+
+## Fabric F2a (25.12.2026)
+
+- GameTests wackeln selten auch ohne den Umbau: `helmling` („its chunks tick“) und `catcher_console` („power for the air“). Mit F2a einmal `helmling` „full“, nicht wieder aufgetreten (11 Einzelläufe, 5 volle).
+- Noch NeoForge, voll ausgeschrieben statt importiert: `ship/RamTest` (FakePlayer mit eigenem Profil), `ServerTests` (`FluidUtil`).
+- Für F4 an Fabric prüfen: Anhänge und Sync, gespeicherte Tickets, `config/spacers.properties`; ob Werft-Chunks dort wie mit NeoForges tickendem Ticket Zufallsticks und Spawns bekommen.
+- Für F5: `CockpitBlock.onChunkLoad` läuft auf Fabric nur am Server, der Client braucht `ClientChunkEvents`.

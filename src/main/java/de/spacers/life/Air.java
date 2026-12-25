@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.platform.Hooks;
 import de.spacers.ship.CelestialBody;
 import de.spacers.world.DivingBell;
 import net.minecraft.core.registries.Registries;
@@ -17,8 +18,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDrownEvent;
 
 /**
  * Breathing (docs/ENTWURF.md 7): in vacuum living beings lose their air supply and drown, unless they wear a full
@@ -43,12 +42,12 @@ public final class Air {
         return open || OxygenGeneratorBlockEntity.inSealedRoom(level, pos);
     }
 
-    public static void onBreathe(LivingBreatheEvent e) {
-        LivingEntity living = e.getEntity();
+    public static void onBreathe(Hooks.Breath breath) {
+        LivingEntity living = breath.entity;
         if (!(living.level() instanceof ServerLevel level) || living.canBreatheUnderwater()
                 || living instanceof Player p && p.getAbilities().invulnerable) return;
         // eyes under water: vanilla's drowning, but on a body without air (Europa's ocean) a full suit still gives its oxygen
-        boolean diving = !e.canBreathe();
+        boolean diving = !breath.canBreathe;
         CelestialBody body = CelestialBody.of(level);
         if (diving && (body == null || body.breathable())) return;
         boolean air = !diving && breathable(level, living.getEyePosition()) || DivingBell.shelters(level, living);
@@ -56,7 +55,7 @@ public final class Air {
         int oxygen = tank.getOrDefault(Content.OXYGEN.get(), -1);
         boolean second = (level.getGameTime() + living.getId()) % SECOND == 0;
         if (air) {
-            e.setCanBreathe(true); // in the diving bell the eyes are in the methane
+            breath.canBreathe = true; // in the diving bell the eyes are in the methane
             // the suit fills first, then one bottle at a time
             if (second && oxygen >= 0) {
                 ItemStack fill = oxygen < SpaceSuitItem.CAPACITY ? tank : bottle(living, false);
@@ -74,13 +73,13 @@ public final class Air {
                     from.set(Content.OXYGEN.get(), from.getOrDefault(Content.OXYGEN.get(), 1) - 1);
                     if (living instanceof Player p) TankSlots.of(p).setChanged();
                 }
-                e.setCanBreathe(true);
+                breath.canBreathe = true;
                 return;
             }
         }
         if (diving) return;
-        e.setCanBreathe(false);
-        e.setConsumeAirAmount(VACUUM_LOSS);
+        breath.canBreathe = false;
+        breath.airLoss = VACUUM_LOSS;
     }
 
     /** The first bottle in a player's {@link TankSlots} with oxygen left ({@code full}) or room left; null for none or a non-player. */
@@ -94,14 +93,14 @@ public final class Air {
         return null;
     }
 
-    /** Out of air in vacuum, not under water: vanilla's drowning damage as vacuum damage, without bubbles. */
-    public static void onDrown(LivingDrownEvent e) {
-        LivingEntity living = e.getEntity();
-        if (!(living.level() instanceof ServerLevel level) || !e.isDrowning() || living.isUnderWater()
-                || breathable(level, living.getEyePosition())) return;
-        float damage = e.getDamageAmount();
-        e.setDamageAmount(0);
-        e.setBubbleCount(0);
+    /**
+     * Out of air in vacuum, not under water: vanilla's drowning damage as vacuum damage. True if it took that over:
+     * then the drowning itself does no damage and makes no bubbles.
+     */
+    public static boolean onDrown(LivingEntity living, float damage) {
+        if (!(living.level() instanceof ServerLevel level) || living.isUnderWater()
+                || breathable(level, living.getEyePosition())) return false;
         living.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(VACUUM)), damage);
+        return true;
     }
 }

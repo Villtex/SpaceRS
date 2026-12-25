@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.core.Direction;
@@ -92,9 +91,7 @@ public class CockpitBlock extends HorizontalDirectionalBlock implements EntityBl
     }
 
     /** Cockpits placed before Teil 15b have no block entity (no turning ball): make it when their chunk loads, on both sides. */
-    public static void onChunkLoad(ChunkEvent.Load e) {
-        if (e.isNewChunk()) return;
-        LevelChunk chunk = e.getChunk();
+    public static void onChunkLoad(LevelChunk chunk) {
         Block cockpit = Content.COCKPIT.get();
         LevelChunkSection[] sections = chunk.getSections();
         for (int i = 0; i < sections.length; i++) {

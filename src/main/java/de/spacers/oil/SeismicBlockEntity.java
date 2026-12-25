@@ -3,6 +3,7 @@ package de.spacers.oil;
 import java.util.Arrays;
 
 import de.spacers.Content;
+import de.spacers.platform.Net;
 import de.spacers.power.Multiblock;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The seismic station: a thumper whose blows are read by geophones. Surveys the chunks within {@link #RADIUS} of its
@@ -74,7 +74,7 @@ public class SeismicBlockEntity extends RigBlockEntity {
         next = (next + 1) % survey.length;
         if (level.getGameTime() % 20 == 0) // keeps open screens up to date
             for (ServerPlayer p : level.players())
-                if (worldPosition.closerToCenterThan(p.position(), 8)) PacketDistributor.sendToPlayer(p, payload(false));
+                if (worldPosition.closerToCenterThan(p.position(), 8)) Net.send(p, payload(false));
         return true;
     }
 
@@ -112,6 +112,6 @@ public class SeismicBlockEntity extends RigBlockEntity {
 
     @Override
     protected void open(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, payload(true));
+        Net.send(player, payload(true));
     }
 }

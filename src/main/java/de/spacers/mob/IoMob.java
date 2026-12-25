@@ -68,7 +68,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The life of Io (docs/planeten/io-kreaturen.md): the ground itself is alive, each kind looks like a piece of it first. The crust raft
@@ -86,8 +85,8 @@ public final class IoMob {
      * Every 5 seconds round each player on Io: rafts on open lava, a single needle walker on the plain, hoops on cooled lava tongues
      * (both rarer by day). Ember stars come with the eruptions ({@link EmberStar#thrown}).
      */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != IoVolcanoes.IO || level.getGameTime() % 100 != 0
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != IoVolcanoes.IO || level.getGameTime() % 100 != 0
                 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         RandomSource r = level.getRandom();
         long salt = JovianDensity.ioSalt(level.getChunkSource().randomState());

@@ -96,10 +96,13 @@ Maßstab für NeoForge ist immer: 57 GameTests und 234 JUnit-Tests laufen wie vo
 Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests besteht, denn jede Zusammenführung nach
 `main` nimmt auch den Stand der anderen Session mit. Danach nacheinander: F2b, F4, F5, F6.
 
-### F2a – Naht, Ereignisse, Netzwerk (Sonnet, hoch)
+### F2a – Naht, Ereignisse, Netzwerk: erledigt (25.12.2026)
 - Auftrag: `docs/auftraege/fabric-f2a-naht.md`.
 - Auf NeoForge bleibt alles, was in Spielständen steht (Anhang der Flaschen, Spielerdaten, Tickets), wie es ist und kommt
   nur hinter die Naht. Der erste Plan wollte es durch Vanilla ersetzen; alte Welten hätten dabei Daten verloren.
+- **Ergebnis:** NeoForge grün (234 JUnit, 57 GameTests); ein Spielstand von vorher lädt mit Schiff, Werft-Tickets, Flasche
+  im Slot und Platz auf dem Schiff; am Testclient Flaschen-Reiter, Wassereimer, Ersticken, Beute beim Tod, dünnes Eis.
+  Fabric: **1089 Fehler in 67 Dateien**, keiner in `fabric/` oder `platform/`; dort noch nichts gestartet.
 
 ### F2b – Registrierung (Sonnet, hoch, nach F2a und F3)
 - Auftrag: `docs/auftraege/fabric-f2b-registrierung.md`.

@@ -129,8 +129,8 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   später), Anspringen von oben auf Spinnenbasis (`Strider extends Spider`, eigene Ziele statt der Spinnen-Ziele, die nur
   im Dunkeln jagen; Sprung mit `Leap.speed`), Fernkampf mit Bogengeschoss (`Spitter` + `AshClump`, Wolke beim Aufprall),
   Erz fressen mit sichtbarem Wachstum (`Eater`: Kristall-Bones per Animation `crystals_<n>` mit Skalierung 0,001/1 in
-  einem zweiten Controller, Rüstung als `AttributeModifier`, Zusatzbeute in `dropCustomDeathLoot`), Abbau-Ereignis in 26.3
-  `BreakBlockEvent` (nicht mehr `BlockEvent.BreakEvent`), Spielwirkung eines Tiers über `life/Heat` (`Snail.cools`).
+  einem zweiten Controller, Rüstung als `AttributeModifier`, Zusatzbeute in `dropCustomDeathLoot`), Abbau-Ereignis über
+  `platform/Hooks.breakBlock` (NeoForge: `BreakBlockEvent`), Spielwirkung eines Tiers über `life/Heat` (`Snail.cools`).
 - Spawnregel „nachts, am Tag seltener“: `MercuryMob.spawn` (wie `PhobosMob.surfaceSpawn`, am Tag `DungeonMob.rareByDay`).
 - **Ziel ohne Spieler:** Zombie mit `{NoAI:1b,attributes:[{id:"minecraft:max_health",base:1000}],Health:1000f}`, dann
   `damage <mob> 1 minecraft:mob_attack by <zombie>` → `HurtByTargetGoal` setzt ihn als Ziel. Prüfen mit
@@ -161,7 +161,7 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 
 ## Venus (Teil 13p): Schwarm, Mobs mit einem Feature, Geschosse abprallen
 
-- **Schwarm um einen Spieler** (Rissbrut): eigener Spawner im `LevelTickEvent` (`VenusMob.tickBrood`), Biom am Spieler
+- **Schwarm um einen Spieler** (Rissbrut): eigener Spawner in `Hooks.levelTick` (`VenusMob.tickBrood`), Biom am Spieler
   prüfen (`level.getBiome(pos).is(key)`), nur wenn keiner der Art in der Nähe ist. **Höhenkarten der Venus-Chunks sind
   unbrauchbar** (`getHeightmapPos` gibt y ≈ −61): Boden selbst suchen (`VenusMob.ground`, ±4 um die Spielerhöhe).
 - **Mobs an seltenen Punkten** (Säureläufer an Geysir-Schloten): im Feature mit erzeugen (wie `HollowSnailFeature`), bei

@@ -22,7 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 
 /**
  * Temperature (docs/ENTWURF.md 7): a body's surface swings between its day and night {@code temperature}; system space is
@@ -79,8 +78,7 @@ public final class Heat {
     }
 
     /** Each tick: frost or fire for living beings outside what they stand. */
-    public static void onBreathe(LivingBreatheEvent e) {
-        LivingEntity living = e.getEntity();
+    public static void onBreathe(LivingEntity living) {
         // vacuum creatures (tag can_breathe_under_water, Air.onBreathe) stand any temperature too
         if (!(living.level() instanceof ServerLevel level) || living.canBreatheUnderwater()
                 || living instanceof Player p && p.getAbilities().invulnerable) return;

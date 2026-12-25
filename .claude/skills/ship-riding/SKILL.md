@@ -23,7 +23,7 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 | Client | `ClientShips.tick` (`ClientTickEvent.Post`) → `carry` | eigener Spieler **und** fremde Entities |
 | Flug-Kick | `mixin/ServerGamePacketListenerImplMixin` (`noBlocksAround`) | Schiffsblöcke unter dem Spieler zählen als Boden |
 | Setzen | `mixin/BlockItemMixin` (`canPlace` RETURN) | Entities an der Weltposition gegen die Kollisionsform in der Werft |
-| Ein-/Ausloggen | `ShipSync.onLogout/onLogin` | Schiff, Werft-Position, Gierwinkel relativ in `getPersistentData()` (`spacers:on_ship`) |
+| Ein-/Ausloggen | `ShipSync.onLogout/onLogin` | Schiff, Werft-Position, Gierwinkel relativ in `Platform.savedData` (NeoForge: `getPersistentData()`, `spacers:on_ship`) |
 
 ## Kollision mit Entities, Geschosse, Block unter den Füßen (17h)
 

@@ -20,6 +20,7 @@ import com.geckolib.util.GeckoLibUtil;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import de.spacers.Content;
+import de.spacers.platform.Net;
 import de.spacers.power.ElectrolyzerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,7 +57,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
@@ -217,7 +217,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                 mass += ShipPhysics.density(level.getBlockState(m[0]));
                 (area().isInside(m[1]) ? in : out).add(m[1]);
             }
-            PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, in, List.of(), out, (float) mass, 0, 0, 0,
+            Net.send(player, new GantryPreviewPayload(worldPosition, in, List.of(), out, (float) mass, 0, 0, 0,
                     (int) energy.getAmountAsLong(), false, true, bare(docked)));
             checkedBy = player.getUUID();
             return;
@@ -411,7 +411,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         for (BlockPos p : blocks)
             if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.getResource(0).getFluid())) fuel += t.fuel();
-        PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut),
+        Net.send(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut),
                 (float) mass, (float) lift, (float) (mass * ShipPhysics.gravity(level)), fuel, (int) energy.getAmountAsLong(), !burnt.isEmpty(), false, 0));
     }
 

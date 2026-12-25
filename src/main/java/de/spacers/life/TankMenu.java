@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** The oxygen tab of the inventory: the two {@link TankSlots} above the player's inventory, opened with {@link Open}. */
 public class TankMenu extends AbstractContainerMenu {
@@ -67,9 +66,9 @@ public class TankMenu extends AbstractContainerMenu {
             return TYPE;
         }
 
-        public static void handle(Open p, IPayloadContext context) {
+        public static void handle(Open p, Player sender) {
             // only from the plain inventory, not over another open menu
-            if (context.player() instanceof ServerPlayer player && !player.isSpectator() && player.containerMenu == player.inventoryMenu)
+            if (sender instanceof ServerPlayer player && !player.isSpectator() && player.containerMenu == player.inventoryMenu)
                 player.openMenu(new SimpleMenuProvider((id, inv, pl) -> new TankMenu(id, inv, TankSlots.of(pl)),
                         Component.translatable("gui.spacers.oxygen_tab")));
         }

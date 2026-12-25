@@ -1,10 +1,12 @@
 package de.spacers.life;
 
+import com.mojang.serialization.Codec;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.Platform;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,11 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.attachment.IAttachmentSerializer;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
  * The player's two oxygen bottle slots, like Galacticraft's tank slots (docs/ENTWURF.md 12), followed by the four
@@ -31,22 +28,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 public class TankSlots extends SimpleContainer {
     /** Bottle slots; the suit slots follow, see {@link #suitIndex}, then the slot on the back for a {@link JetpackItem}. */
     public static final int SIZE = 2, BACK = SIZE + 4;
-    private static final com.mojang.serialization.Codec<List<ItemStack>> ITEMS = ItemStack.OPTIONAL_CODEC.listOf();
-    public static final IAttachmentSerializer<TankSlots> SERIALIZER = new IAttachmentSerializer<>() {
-        @Override
-        public TankSlots read(IAttachmentHolder holder, ValueInput in) {
-            TankSlots t = new TankSlots(holder);
-            in.read("items", ITEMS).ifPresent(t::load);
-            return t;
-        }
-
-        @Override
-        public boolean write(TankSlots t, ValueOutput out) {
-            if (t.isEmpty()) return false;
-            out.store("items", ITEMS, t.getItems());
-            return true;
-        }
-    };
+    /** As saved with the player, under {@code items}. */
+    public static final Codec<List<ItemStack>> ITEMS = ItemStack.OPTIONAL_CODEC.listOf();
     public static final StreamCodec<RegistryFriendlyByteBuf, TankSlots> STREAM_CODEC = ItemStack.OPTIONAL_LIST_STREAM_CODEC.map(
             list -> {
                 TankSlots t = new TankSlots(null);
@@ -54,15 +37,20 @@ public class TankSlots extends SimpleContainer {
                 return t;
             }, TankSlots::getItems);
 
-    private final @Nullable IAttachmentHolder holder;
+    private @Nullable Player holder;
 
-    public TankSlots(@Nullable IAttachmentHolder holder) {
+    public TankSlots(@Nullable Player holder) {
         super(BACK + 1);
         this.holder = holder;
     }
 
+    /** For a loader that makes the slots without knowing whose they are. */
+    public void heldBy(Player player) {
+        holder = player;
+    }
+
     public static TankSlots of(Player player) {
-        return player.getData(Content.TANKS);
+        return Platform.get().tanks(player);
     }
 
     /** Container index of the suit slot for an armour slot. */
@@ -70,14 +58,14 @@ public class TankSlots extends SimpleContainer {
         return SIZE + slot.getIndex();
     }
 
-    private void load(List<ItemStack> items) {
+    public void load(List<ItemStack> items) {
         for (int i = 0; i < Math.min(getContainerSize(), items.size()); i++) getItems().set(i, items.get(i));
     }
 
     @Override
     public void setChanged() {
         super.setChanged();
-        if (holder instanceof ServerPlayer p) p.syncData(Content.TANKS);
+        if (holder instanceof ServerPlayer p) Platform.get().syncTanks(p);
     }
 
     @Override
@@ -93,12 +81,16 @@ public class TankSlots extends SimpleContainer {
         return 1;
     }
 
-    /** The bottles and the suit drop with the rest of the inventory, unless keepInventory (the attachment is copied on death). */
-    public static void onDrops(LivingDropsEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level)
-                || level.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+    /**
+     * The bottles and the suit drop with the rest of the inventory, unless keepInventory (the slots are kept on death):
+     * takes them out and returns them as items to drop.
+     */
+    public static List<ItemEntity> takeDrops(ServerPlayer p) {
+        ServerLevel level = p.level();
+        if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) return List.of();
         TankSlots t = of(p);
-        for (ItemStack s : t.removeAllItems()) e.getDrops().add(new ItemEntity(level, p.getX(), p.getEyeY() - 0.3, p.getZ(), s));
+        List<ItemEntity> drops = t.removeAllItems().stream().map(s -> new ItemEntity(level, p.getX(), p.getEyeY() - 0.3, p.getZ(), s)).toList();
         t.setChanged();
+        return drops;
     }
 }

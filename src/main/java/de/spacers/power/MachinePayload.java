@@ -3,6 +3,7 @@ package de.spacers.power;
 import java.util.List;
 
 import de.spacers.SpaceRS;
+import de.spacers.platform.Net;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -11,7 +12,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * What the multiblock controller at {@code pos} shows in its screen (heat shield): bars and a status line
@@ -39,7 +39,7 @@ public record MachinePayload(BlockPos pos, List<Bar> bars, String status, int ar
     /** Keeps open screens of players near the controller up to date (once a second). */
     public void send(ServerLevel level) {
         for (ServerPlayer p : level.players())
-            if (pos.closerToCenterThan(p.position(), 8)) PacketDistributor.sendToPlayer(p, this);
+            if (pos.closerToCenterThan(p.position(), 8)) Net.send(p, this);
     }
 
     @Override

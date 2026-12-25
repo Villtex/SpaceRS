@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * From a client: its next move packets are made in the ship poses of {@link ShipsPayload} number {@code stamp}, so the
@@ -22,7 +22,7 @@ public record RidePayload(long stamp) implements CustomPacketPayload {
         return TYPE;
     }
 
-    public static void handle(RidePayload payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) ShipSync.stamp(player, payload.stamp);
+    public static void handle(RidePayload payload, Player sender) {
+        if (sender instanceof ServerPlayer player) ShipSync.stamp(player, payload.stamp);
     }
 }

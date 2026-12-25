@@ -12,7 +12,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 
 /** Rules of the Uranus dimension (docs/planeten/uranus.md); the maths of its air is in {@link UranusAir}. */
 public final class Uranus {
@@ -25,8 +24,7 @@ public final class Uranus {
     private Uranus() {}
 
     /** The pressure on living beings; a sealed room keeps it out as it does the cold and the heat, and what lives without air is used to it. */
-    public static void onBreathe(LivingBreatheEvent e) {
-        LivingEntity living = e.getEntity();
+    public static void onBreathe(LivingEntity living) {
         if (living.tickCount % 20 != 0 || !(living.level() instanceof ServerLevel level) || level.dimension() != DIMENSION || living.getY() >= PRESSURE
                 || living.canBreatheUnderwater() || withstands(living) || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition())) return;
         living.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(Jupiter.CRUSHED)), CRUSH);

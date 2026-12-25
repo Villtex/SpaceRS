@@ -58,7 +58,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
  * The life of Callisto (docs/planeten/kallisto-kreaturen.md), all calm until disturbed: the knob lurker in the ice knob
@@ -74,10 +73,9 @@ public final class CallistoMob {
     }
 
     /** Mining near a knob lurker wakes it: it goes for the player as if hit. */
-    public static void onBreak(BreakBlockEvent e) {
-        Player player = e.getPlayer();
-        if (!(e.getLevel() instanceof ServerLevel level) || player.isCreative() || player.isSpectator()) return;
-        for (KnobLurker lurker : level.getEntitiesOfClass(KnobLurker.class, new AABB(e.getPos()).inflate(KnobLurker.ALERT))) lurker.setLastHurtByMob(player);
+    public static void onBreak(ServerLevel level, BlockPos pos, Player player) {
+        if (player.isCreative() || player.isSpectator()) return;
+        for (KnobLurker lurker : level.getEntitiesOfClass(KnobLurker.class, new AABB(pos).inflate(KnobLurker.ALERT))) lurker.setLastHurtByMob(player);
     }
 
     /**

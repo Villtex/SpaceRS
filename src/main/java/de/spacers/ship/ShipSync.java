@@ -11,6 +11,8 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
 import de.spacers.mixin.ServerGamePacketListenerAccessor;
+import de.spacers.platform.Net;
+import de.spacers.platform.Platform;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
@@ -22,7 +24,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Sends ship poses to the clients of a dimension and each ship's shipyard chunks to the players near the ship. */
 public final class ShipSync {
@@ -64,14 +65,14 @@ public final class ShipSync {
             if (ship == null) return;
             ShipPhysics.Body body = data.body(level, ship);
             double lift = body.thrust()[Direction.UP.ordinal()], weight = ShipPhysics.wet(level, ship, body).mass() * ShipPhysics.gravity(level);
-            PacketDistributor.sendToPlayer(c.pilot(), new PilotPayload(ShipPhysics.fuel(level, body),
+            Net.send(c.pilot(), new PilotPayload(ShipPhysics.fuel(level, body),
                     ShipPhysics.capacity(level, body), weight > 0 ? (float) (lift / weight) : Float.POSITIVE_INFINITY,
                     ShipPhysics.travelling(level, ship), ShipPhysics.target(level, body), ShipPhysics.jumpEnergy(level, body), !body.navs().isEmpty()));
         });
         data.controls.clear();
         if (data.changed) {
             data.changed = false;
-            PacketDistributor.sendToPlayersInDimension(level, payload(data));
+            Net.sendAll(level, payload(data));
         }
         int range = level.getServer().getPlayerList().getViewDistance() * 16;
         for (ServerPlayer player : List.copyOf(level.players())) {
@@ -102,7 +103,7 @@ public final class ShipSync {
     public static void onJoin(ServerPlayer player) {
         TRACKED.remove(player);
         ShipsPayload payload = payload(ShipyardData.get(player.level()));
-        PacketDistributor.sendToPlayer(player, payload);
+        Net.send(player, payload);
         // the client was just put here in these poses (on a ship after a dimension change or login)
         STAMPS.put(player, payload.stamp());
     }
@@ -171,15 +172,15 @@ public final class ShipSync {
             tag.store("pos", Vec3.CODEC, yard);
             tag.putFloat("yaw", player.getYRot() + Pose.yawChange(new Quaterniond(ship.pose().rot()).conjugate(), player.getYRot()));
             if (player.getVehicle() instanceof Seat seat && seat.cockpit() != null) tag.store("seat", BlockPos.CODEC, seat.cockpit());
-            player.getPersistentData().put(ON_SHIP, tag);
+            Platform.get().savedData(player).put(ON_SHIP, tag);
             return;
         }
-        player.getPersistentData().remove(ON_SHIP);
+        Platform.get().savedData(player).remove(ON_SHIP);
     }
 
     public static void onLogin(ServerPlayer player) {
-        CompoundTag tag = player.getPersistentData().getCompoundOrEmpty(ON_SHIP);
-        player.getPersistentData().remove(ON_SHIP);
+        CompoundTag tag = Platform.get().savedData(player).getCompoundOrEmpty(ON_SHIP);
+        Platform.get().savedData(player).remove(ON_SHIP);
         Ship ship = ShipyardData.get(player.level()).get(tag.getIntOr("ship", -1));
         Vec3 yard = tag.read("pos", Vec3.CODEC).orElse(null);
         if (ship == null || yard == null) return;

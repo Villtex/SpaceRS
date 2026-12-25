@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * From a pilot: switch flight assist, the travel drive or the autopilot ({@code mode}) of the ship they sit in on or off,
@@ -27,16 +27,16 @@ public record AssistPayload(int mode) implements CustomPacketPayload {
         return TYPE;
     }
 
-    public static void handle(AssistPayload payload, IPayloadContext context) {
-        if (payload.mode == ASSIST && !context.player().isPassenger()) {
-            JetpackItem.toggleBrake(context.player());
+    public static void handle(AssistPayload payload, Player sender) {
+        if (payload.mode == ASSIST && !sender.isPassenger()) {
+            JetpackItem.toggleBrake(sender);
             return;
         }
-        if (!(context.player().getVehicle() instanceof Seat seat) || !(seat.level() instanceof ServerLevel level)) return;
+        if (!(sender.getVehicle() instanceof Seat seat) || !(seat.level() instanceof ServerLevel level)) return;
         Ship ship = seat.ship();
         if (ship == null) return;
         if (payload.mode == JUMP) {
-            if (context.player() instanceof ServerPlayer pilot) pilot.sendOverlayMessage(Jump.jump(level, ship, pilot));
+            if (sender instanceof ServerPlayer pilot) pilot.sendOverlayMessage(Jump.jump(level, ship, pilot));
             return;
         }
         if (payload.mode == AUTOPILOT && !ship.autopilot()) {
@@ -44,7 +44,7 @@ public record AssistPayload(int mode) implements CustomPacketPayload {
             String why = level.dimension() != CelestialBody.SYSTEM ? "space"
                     : Autopilot.target(level, ShipyardData.get(level).body(level, ship)) == null ? "target" : null;
             if (why != null) {
-                context.player().sendOverlayMessage(Component.translatable("message.spacers.autopilot." + why));
+                sender.sendOverlayMessage(Component.translatable("message.spacers.autopilot." + why));
                 return;
             }
         }

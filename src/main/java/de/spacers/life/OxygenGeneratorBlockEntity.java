@@ -8,6 +8,8 @@ import de.spacers.Content;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
@@ -16,14 +18,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
@@ -33,6 +36,8 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  * On a ship the room lies in the shipyard; positions in the world are turned into the shipyard to test them.
  */
 public class OxygenGeneratorBlockEntity extends BlockEntity {
+    /** NeoForge and Fabric share the c: tags; no constant of either loader. */
+    private static final TagKey<Block> GLASS_PANES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_panes"));
     static final int MAX_ROOM = 2000, USE = 100;
 
     public final SimpleEnergyHandler energy = new SimpleEnergyHandler(100_000, 200, 0) {
@@ -129,7 +134,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     /** Full collision blocks keep air in, and stairs, glass panes (user's wish) and closed pressure doors (airlocks, Teil 17p), whole block positions each. */
     static boolean seals(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS) || state.is(Tags.BlockItems.GLASS_PANES.block())
+        return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS) || state.is(GLASS_PANES)
                 || state.is(Content.PRESSURE_DOOR) && !state.getValue(DoorBlock.OPEN);
     }
 

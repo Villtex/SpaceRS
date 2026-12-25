@@ -10,9 +10,9 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 
 ## Atmen
 
-- Hook: NeoForge `LivingBreatheEvent` (jedes Lebewesen, jeder Tick, nur Server). `canBreathe() == false` heißt: Augen
-  unter Wasser – dann nichts tun, Vanilla regelt das. Sonst bei Vakuum `setCanBreathe(false)` +
-  `setConsumeAirAmount(3)`; Blasen-HUD von Vanilla. Bei leerem Vorrat feuert `LivingDrownEvent` (jeden Tick, Schaden
+- Hook: `platform/Hooks.breathe` (auf NeoForge aus `LivingBreatheEvent`: jedes Lebewesen, jeder Tick, nur Server). `Breath.canBreathe == false` heißt: Augen
+  unter Wasser – dann nichts tun, Vanilla regelt das. Sonst bei Vakuum `canBreathe = false` +
+  `airLoss = 3`; Blasen-HUD von Vanilla. Bei leerem Vorrat feuert `LivingDrownEvent` (jeden Tick, Schaden
   wird durch die Unverwundbarkeitszeit gebremst): `Air.onDrown` setzt Schaden/Blasen auf 0 und verursacht denselben
   Schaden als `spacers:vacuum` (`data/spacers/damage_type/vacuum.json`, Tags `bypasses_armor`, `no_impact`,
   `no_knockback`; Meldung `death.attack.spacers.vacuum`). Prüfen: Schwein mit `CustomName` – der Server loggt
@@ -46,7 +46,7 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 ## Schweben und Düsenrucksack (Teil 13zn)
 
 - `PlayerMixin.travel` (HEAD) → `life/Weightless.travel`: ersetzt im Schwerelosen Vanillas Bewegung, `life/Push.step` ist die ganze Rechnung
-  (JUnit). Läuft nur beim eigenen Spieler (Client); der Server rechnet in `Weightless.tick` (`PlayerTickEvent.Post`) aus
+  (JUnit). Läuft nur beim eigenen Spieler (Client); der Server rechnet in `Weightless.tick` (Ende von `Player.tick`, `PlayerMixin`) aus
   `getLastClientInput()` und `getKnownMovement()` dieselbe Kraft nach und bucht den Wasserstoff ab, ohne eigenes Paket.
 - Geschwindigkeit zählt an Bord relativ zum Schiff: beim Verlassen `drift` addieren, beim Betreten abziehen, **nicht** gleich nach einem
   Dimensionswechsel (neuer `LocalPlayer`). Neben Planeten `Space.bodyMotion` mitbewegen.
@@ -84,10 +84,10 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
 - `life/OxygenTankItem` mit Komponente `spacers:oxygen` (600, stapelt 1). `Air.onBreathe`: ist der Anzug leer, wird die
   erste Flasche mit Inhalt in den **Flaschen-Slots** (`life/TankSlots`) verbraucht; in Luft füllt sich erst der Anzug,
   dann eine Flasche (+10/s). Nur Spieler. Anzeige (`ShipHud.renderOxygen`) zählt Anzug + Flaschen-Slots.
-- Flaschen-Slots (08.12.2026): Spieler-Attachment `Content.TANKS` = `TankSlots extends SimpleContainer(2)`, Serializer
-  mit Holder, `copyOnDeath`, `.sync(StreamCodec)`; `setChanged()` ruft `syncData` – nach jeder Änderung an einem
+- Flaschen-Slots (08.12.2026): Spieler-Anhang hinter `Platform.tanks` (NeoForge: `spacers:tanks` in `NeoPlatform`) = `TankSlots`,
+  `copyOnDeath`, synchronisiert; `setChanged()` ruft `Platform.syncTanks` – nach jeder Änderung an einem
   Flaschen-Stack (Komponente setzen) `TankSlots.of(p).setChanged()` aufrufen, sonst stimmt das HUD nicht. Tod:
-  `LivingDropsEvent` hängt die Flaschen an die Drops (außer `keepInventory`). GUI: `life/TankMenu` (Öffnen per
+  `TankSlots.takeDrops` gibt die Flaschen als Drops (leer bei `keepInventory`). GUI: `life/TankMenu` (Öffnen per
   Payload `TankMenu.Open` nur aus dem leeren Inventar), `client/TankScreen` im Vanilla-Stil (Sprites `container/slot`, `container/creative_inventory/tab_top_(un)selected_N`; nicht gewählter Reiter nur 26×28 aus dem 26×32-Sprite, damit er hinter der Fläche zu enden scheint) mit Reitern (auch in `InventoryScreen`
   über `ScreenEvent.Init.Post`; Lage je Bild aus `getLeftPos()`, weil das Rezeptbuch das Panel verschiebt).
   Geprüft 08.12.2026 im Testclient: Shift-Klick in die Slots, Verbrauch im Vakuum, Nachfüllen in Luft, Drop beim Tod (`data get entity Dev neoforge:attachments`).
@@ -107,7 +107,7 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   `level.getSkyDarken()` (0 Mittag … 11 Nacht, auch am Mond richtig); ohne freien Himmel Mittel, mit Tiefe unter der
   Höhenkarte bis 32 Blöcke linear zu 20 °C (`Temperature.underground`, 17q); Hitzeschutz-Anzug (13i) bis 500 °C; Systemraum `CelestialBody.Temperature.space(d)`;
   sonst `null` (keine Wirkung, keine Anzeige). Grenzen `BARE_*`/`SUIT_*`, dichter Raum schützt.
-- Wirkung im selben `LivingBreatheEvent` (zweiter Listener): Kälte über `setTicksFrozen` (Vanilla taut 2/Tick ab und
+- Wirkung im selben `Hooks.breathe` (nach `Air`): Kälte über `setTicksFrozen` (Vanilla taut 2/Tick ab und
   schadet alle 40 Ticks erst bei `>= getTicksRequiredToFreeze()` → +3/Tick, Deckel +2 darüber); Hitze `igniteForSeconds`.
 - **JUnit lädt keine Minecraft-Klassen:** Rechnungen, die getestet werden, in Klassen/Records ohne MC-Typen in
   Signaturen und ohne Codec im statischen Init (sonst `NoClassDefFoundError` Level/`App`). Darum liegt der Codec von
@@ -117,7 +117,7 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
   Hitzeschild-Multiblock auf dem Schiff zahlt (`HeatShieldBlockEntity.shield` → Anteil 0–1, 20 FE je Spalte, Tick und
   Luftdichte; fehlende Zellen/Strom = Teilschutz, 17q); Restticks in `shipyard.dat` gespeichert; dann
   `HeatShieldPayload` an alle in der Dimension → `client/ShieldFx` (Schildblase + Plasma, Skill `render-api-263`).
-  Konfig `ModConfig.Type.STARTUP` (`Reentry.SPEC`, `reentryDamage`). Client: `TransitionPayload(glow, reentry)` →
+  Konfig `reentryDamage` über `Platform.reentryDamage()` (NeoForge: `NeoPlatform`, `STARTUP`). Client: `TransitionPayload(glow, reentry)` →
   `ShipHud.renderFade` zeichnet Bänder am Rand für `Reentry.TICKS`.
 - Prüfen per RCON: zwei Wände bauen/`assemble`, `hold`, `move` auf y 995, `drift 0 1 0` → Systemraum; dort
   `drift <id> -1 0 0` (Erdmitte bei −x) → Overworld. **Ids ändern sich beim Dimensionswechsel** (`ship list` je

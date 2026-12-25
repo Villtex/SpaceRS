@@ -37,8 +37,8 @@ Skill `ship-physics`.
   `UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS` wirft das Entfernen einer Kiste ihren Inhalt aus (`preRemoveSideEffects`).
 - Block-Entity kopieren: `tag = be.saveWithFullMetadata(level.registryAccess())`, nach `setBlock` am Ziel
   `level.setBlockEntity(BlockEntity.loadStatic(to, state, tag, registryAccess))` (kann `null` liefern).
-- Chunks halten: NeoForge `new TicketController(id)` im Mod-Bus-Event `RegisterTicketControllersEvent` registrieren,
-  `forceChunk(level, ownerBlockPos, cx, cz, add, ticking=true)`. Wird von NeoForge gespeichert, übersteht Neustart.
+- Chunks halten: `Platform.get().forceChunk(level, ownerBlockPos, cx, cz, add)` (tickend, gespeichert, übersteht
+  Neustart; NeoForge: `TicketController` in `NeoPlatform`, Fabric: eigener `TicketType`).
 - SavedData: `new SavedDataType<>(Identifier, Supplier, Codec)`, `level.getDataStorage().computeIfAbsent(TYPE)`.
 - Befehle: `Commands.literal(..).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))`.
 - JUnit sieht keine Minecraft-Klassen, nur JOML (`testImplementation 'org.joml:joml:1.10.9'`): reine Mathematik in

@@ -18,7 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Players without weight (docs/planeten/saturn.md, Teil 13zn): in Saturn's rings, and in system space outside the ships (on board
@@ -102,8 +101,8 @@ public final class Weightless {
     }
 
     /** Server: nobody is hurt by drifting far before they touch down, and the pack burns what the client's keys ask for. */
-    public static void tick(PlayerTickEvent.Post e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || p.isSpectator()) return;
+    public static void tick(ServerPlayer p) {
+        if (p.isSpectator()) return;
         boolean floating = is(p);
         if (floating) p.resetFallDistance();
         ItemStack pack = JetpackItem.ready(p);

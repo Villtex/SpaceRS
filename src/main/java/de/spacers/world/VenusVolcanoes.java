@@ -37,7 +37,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Eruptions of the Venus volcanoes (docs/planeten/venus.md, Entscheidung 4B). Nothing is stored: from the game time
@@ -87,8 +86,8 @@ public final class VenusVolcanoes {
     /** Bombs in flight; where one lands it bursts (see {@link #bursts}). */
     private static final List<FallingBlockEntity> BOMBS = new ArrayList<>();
 
-    public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != VENUS) return;
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != VENUS) return;
         bursts(level);
         if (level.getGameTime() % 20 != 0) return;
         long salt = VenusDensity.salt(level.getChunkSource().randomState());

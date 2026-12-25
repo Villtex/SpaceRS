@@ -62,7 +62,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The life of Ganymede (docs/planeten/ganymed-kreaturen.md): two live off its magnetic field, two off its broken ground. The rift spanner (a hammock
@@ -78,8 +77,8 @@ public final class GanymedeMob {
     // --- spawning ---
 
     /** Every 5 seconds round each player on Ganymede, each kind in its own land; the three hunters rarer by day, the kites more often towards the poles. */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != JovianDensity.GANYMEDE || level.getGameTime() % 100 != 0
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != JovianDensity.GANYMEDE || level.getGameTime() % 100 != 0
                 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         RandomSource r = level.getRandom();
         long salt = JovianDensity.ganymedeSalt(level.getChunkSource().randomState());

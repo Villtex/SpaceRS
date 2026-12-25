@@ -68,7 +68,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -91,8 +90,8 @@ public final class EuropaMob {
      * Every 5 seconds round each player in Europa's water: jellies in strings of 3 to 5, single echo hunters in the deep, crabs and
      * colonies on the vent fields; on the ice a rift eel under a skin of thin ice.
      */
-    public static void tick(LevelTickEvent.Post e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || level.dimension() != Europa.DIMENSION || level.getGameTime() % 100 != 0
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != Europa.DIMENSION || level.getGameTime() % 100 != 0
                 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         RandomSource r = level.getRandom();
         long salt = EuropaDensity.salt(level.getChunkSource().randomState());
