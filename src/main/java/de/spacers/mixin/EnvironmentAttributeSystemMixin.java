@@ -7,8 +7,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import de.spacers.ship.CelestialBody;
-import de.spacers.world.Jupiter;
-import de.spacers.world.JupiterAir;
+import de.spacers.world.GasGiant;
+import de.spacers.world.SaturnAir;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Titan;
 import de.spacers.world.TitanAir;
@@ -56,13 +56,17 @@ abstract class EnvironmentAttributeSystemMixin {
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> Math.max(stars, space(pos, top, boundary)));
         if (titan) builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - TitanAir.cover(pos.y)));
-        if (level.dimension() == Jupiter.DIMENSION) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
+        GasGiant giant = GasGiant.of(level);
+        if (giant != null) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
             builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
-                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - JupiterAir.clouds(pos.x, pos.z, pos.y)));
+                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - giant.clouds(pos.x, pos.z, pos.y)));
+        if (giant == GasGiant.SATURN) // its ring lights the night, deep down it is always dark
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
+                    Math.max(factor, NIGHT + RING_LIGHT * (float) SaturnAir.ringLight(pos.z)) * (float) SaturnAir.light(pos.y));
     }
 
-    /** Night sky light factor of the moon timelines (docs/ENTWURF.md 12) and what a full planet overhead adds to it. */
-    private static final float NIGHT = 0.24f, PLANET_LIGHT = 0.45f;
+    /** Night sky light factor of the moon timelines (docs/ENTWURF.md 12) and what a full planet overhead or Saturn's ring adds to it. */
+    private static final float NIGHT = 0.24f, PLANET_LIGHT = 0.45f, RING_LIGHT = 0.25f;
 
     private static void planetLight(EnvironmentAttributeSystem.Builder builder, Level level, CelestialBody moon) {
         var bodies = CelestialBody.all(level);

@@ -1,7 +1,6 @@
 package de.spacers.power;
 
-import de.spacers.world.Jupiter;
-import de.spacers.world.JupiterAir;
+import de.spacers.world.GasGiant;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Spokes;
 import net.minecraft.core.BlockPos;
@@ -15,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Lightning collector on the crown of the lightning station (docs/planeten/jupiter-bauwerke.md, Teil 13y1): in Jupiter's
+ * Lightning collector on the crown of the lightning station (docs/planeten/jupiter-bauwerke.md, Teil 13y1): in Jupiter's and Saturn's
  * water clouds and in the {@link Spokes} of Saturn's rings (Teil 13zo) it draws a real bolt every few seconds and gives {@link #CHARGE} FE in
  * all (about 250 FE a tick, so stacking batteries gains nothing) to the cable beside it and the batteries in the column below. Elsewhere it
  * waits; it keeps its own scheduled tick going (the structure schedules the first).
@@ -55,7 +54,8 @@ public class LightningCollectorBlock extends Block {
 
     /** Whether the air, or the dust, here is full of lightning. */
     private static boolean charged(ServerLevel level, BlockPos pos) {
-        return level.dimension() == Jupiter.DIMENSION ? JupiterAir.layer(pos.getY()) == JupiterAir.Layer.WATER
+        GasGiant giant = GasGiant.of(level);
+        return giant != null ? giant.stormy(pos.getY())
                 : SaturnRings.weightless(level) && Spokes.at(pos.getX(), pos.getZ(), level.getGameTime()) > SPOKE;
     }
 }

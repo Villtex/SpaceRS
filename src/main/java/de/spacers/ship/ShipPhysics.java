@@ -15,8 +15,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.jspecify.annotations.Nullable;
 
-import de.spacers.world.Jupiter;
-import de.spacers.world.JupiterAir;
+import de.spacers.world.GasGiant;
 import de.spacers.world.Mars;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Wind;
@@ -56,8 +55,6 @@ public final class ShipPhysics {
     static final double REST = 1e-4;
     /** Push of a full Mars dust storm at mean gust, m/s² (a quarter of Mars gravity). */
     static final double WIND = 0.9;
-    /** Full push of a Jupiter wind band, m/s² (docs/planeten/jupiter.md): a ship drifts sideways unless it steers against it. */
-    static final double JUPITER_WIND = 3;
 
     // shortcut: density by sound type, kg per full block; a table by block or tag when mass starts to matter (Teil 6)
     private static final Map<SoundType, Double> DENSITY = Map.ofEntries(
@@ -379,11 +376,12 @@ public final class ShipPhysics {
      * {@link #WIND} m/s² (flight assist steers against it). Ships resting on the ground stay put.
      */
     private static void wind(ServerLevel level, Ship ship, Body body, RigidBody rigid, List<Hull> hulls) {
-        if (level.dimension() == Jupiter.DIMENSION) { // the band wind by latitude, or the Great Red Spot's whirl; nothing to rest on
+        GasGiant giant = GasGiant.of(level);
+        if (giant != null) { // the bands' wind by latitude, or a storm's; nothing to rest on
             double t = level.getGameTime();
-            rigid.applyForce(JupiterAir.wind(ship.pose().x(), ship.pose().z(), ship.pose().y()).mul(JUPITER_WIND * rigid.mass() * Wind.gust(t)), new Vector3d());
+            rigid.applyForce(giant.wind(ship.pose().x(), ship.pose().z(), ship.pose().y()).mul(rigid.mass() * Wind.gust(t)), new Vector3d());
             // the storm leviathan's whirl in its second phase (Teil 13z4)
-            rigid.applyForce(de.spacers.mob.StormLeviathan.gale(level, ship.pose().x(), ship.pose().y(), ship.pose().z()).mul(rigid.mass()), new Vector3d());
+            if (giant == GasGiant.JUPITER) rigid.applyForce(de.spacers.mob.StormLeviathan.gale(level, ship.pose().x(), ship.pose().y(), ship.pose().z()).mul(rigid.mass()), new Vector3d());
             return;
         }
         float storm = Mars.storm(level);

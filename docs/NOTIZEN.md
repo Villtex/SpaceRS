@@ -482,3 +482,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Bei Regen endet ein Tropfen an der Höhenkarte oder an Schiffsblöcken.
 - Mit Iris-Shaderpaketen nicht geprüft (wie die Venus: dichte Luft, SpaceRS schaltet das Pack dort nicht ab).
 - Titan auf der Himmelskugel bleibt die glatte orange Kugel: Von außen sieht man durch den Dunst keinen Boden.
+
+## Saturn, der Planet (Teil 13zu)
+
+- Orte (x/z): Sechseck Mitte 0/−31.500, Wände 1.500 davon entfernt (zwei zeigen nach Norden und Süden, Ecken im Osten und Westen bei x ±1.732), Auge Radius 350; Ringschatten z 1.500 bis 8.200, der helle Streifen darin (Cassini-Teilung) bei z ≈ 6.500; der Ring steht am schönsten bei z ±17.000.
+- Uhr wie auf dem Jupiter: Mittag `time set 3000`, Mitternacht 9000.
+- Gemessen: Floß ohne Schub am Äquator nach 3,5 s 18 Blöcke/s nach Osten, dabei 50 Blöcke tiefer. Ein Gasschöpfer, 0,5 Blöcke/Tick, je 30 s: Ammoniakwolken 480 mB Wasserstoff und 5 Ammoniak, braune Wolken 1.070, Wasserwolken 2.100 und 1 Helium-3, Heliumregen 3.900 und 7 Helium-3.
+- Der gezeichnete Himmel kostet am Testclient ≈ 2 ms je Bild (Rechnen und Ecken schreiben, ohne Grafikkarte).
+- Aus dem Systemraum liegt der Pol immer an der Tag-Nacht-Grenze (die Sonne steht in der Bahnebene): Vom Sechseck ist die sonnennahe Hälfte hell.
+- In der Karte gibt es nördlich von z −26.250 abseits des Sechsecks noch Himmel; wer dort hinausfliegt und wieder eintaucht, landet im Sechseck.
+- `/locate` hilft hier nicht, solange das Bauwerk (13zv) fehlt: Das Sechseck ist Wetter, keine Struktur.

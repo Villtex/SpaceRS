@@ -65,7 +65,7 @@ final class DustParticles {
     }
 
     /** A grain of sand racing with the wind as a streak, fluttering up and down in the gusts. */
-    static final class Grain extends SingleQuadParticle {
+    static class Grain extends SingleQuadParticle {
         private final float flutter, peak;
 
         Grain(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, TextureAtlasSprite sprite) {
@@ -122,6 +122,39 @@ final class DustParticles {
         @Override
         protected Layer getLayer() {
             return LAYER;
+        }
+    }
+
+    /** A shred of cloud torn along by the wind on Saturn ({@link SaturnSkyFx}): keeps its speed, ends at the hull of a ship. */
+    static final class Shred extends Grain {
+        private final float strength;
+
+        Shred(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, TextureAtlasSprite sprite) {
+            super(level, x, y, z, xd, yd, zd, sprite);
+            quadSize = 0.5f + 1.6f * random.nextFloat();
+            strength = 0.25f + 0.35f * random.nextFloat();
+            float[] c = SaturnSkyFx.color(new Vec3(x, y, z));
+            float light = 0.85f + 0.5f * random.nextFloat();
+            setColor(Math.min(1, c[0] * light), Math.min(1, c[1] * light), Math.min(1, c[2] * light));
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            if (age++ >= lifetime || TitanSkyFx.ship(level, x, y, z, 0.1)) {
+                remove();
+                return;
+            }
+            move(xd, yd, zd);
+            double near = Math.sqrt(Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(x, y, z));
+            alpha = strength * envelope(age, lifetime, 6, 8) * (float) Mth.clamp((near - 2) / 4, 0, 1);
+        }
+
+        @Override
+        protected int getLightCoords(float partial) {
+            return 0xF000F0; // its colour is the fog's, light and all
         }
     }
 
@@ -275,6 +308,10 @@ final class DustParticles {
 
     static ParticleProvider<SimpleParticleType> grain(SpriteSet sprites) {
         return (type, level, x, y, z, xd, yd, zd, random) -> new Grain(level, x, y, z, xd, yd, zd, sprites.get(random));
+    }
+
+    static ParticleProvider<SimpleParticleType> shred(SpriteSet sprites) {
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Shred(level, x, y, z, xd, yd, zd, sprites.get(random));
     }
 
     static ParticleProvider<SimpleParticleType> cloud(SpriteSet sprites) {

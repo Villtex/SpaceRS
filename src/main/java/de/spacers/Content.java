@@ -391,6 +391,10 @@ public final class Content {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
     /** Methane rain on Titan (Teil 13zq): big slow drops. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> METHANE_DROP = PARTICLES.register("methane_drop", () -> new SimpleParticleType(false));
+    /** A drop of the helium rain deep in Saturn (client/SaturnSkyFx, Teil 13zu). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HELIUM_DROP = PARTICLES.register("helium_drop", () -> new SimpleParticleType(false));
+    /** A shred of cloud in the wind of Saturn. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CLOUD_SHRED = PARTICLES.register("cloud_shred", () -> new SimpleParticleType(false));
     /** The dark dust of a spoke over Saturn's B ring (client/SpokeFx, Teil 13zn). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPOKE_DUST = PARTICLES.register("spoke_dust", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_SWIRL = PARTICLES.register("dust_swirl", () -> new SimpleParticleType(true));

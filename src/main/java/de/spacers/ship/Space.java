@@ -7,7 +7,10 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.SpaceRS;
+import de.spacers.world.GasGiant;
 import de.spacers.world.RingTerrain;
+import de.spacers.world.Saturn;
+import de.spacers.world.SaturnAir;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +26,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Ships changing dimension (docs/ENTWURF.md 6.2, 6.4): above a planet's space boundary into system space, over the
  * point of the planet's sphere that matches their x/z; into a planet's atmosphere sphere in system space down into the
- * planet's dimension at the matching x/z. A planet's ring is entered through its disc ({@link RingMap}). The ship keeps its turn and velocity; passengers and cargo come along.
+ * planet's dimension at the matching x/z. A planet's ring is entered through its disc ({@link RingMap}). On a planet without ground ships go
+ * round it: past the edge of the map in the east or west they come in on the other side. The ship keeps its turn and velocity; passengers and cargo come along.
  */
 public final class Space {
     /** Arrival this far outside the atmosphere sphere, or below the space boundary, so a ship does not flip straight back. */
@@ -85,7 +89,9 @@ public final class Space {
                     }
                     if (d.length() >= body.atmosphere()) continue;
                     // the point of the turning sphere under the ship, as the sky draws it (a red spot seen is the red spot reached)
-                    double[] xz = SphereMap.toSurface(d.rotateY(body.spin(bodies, level.getGameTime())), body.circumference());
+                    d.rotateY(body.spin(bodies, level.getGameTime()));
+                    double[] xz = to.dimension() == Saturn.DIMENSION ? SaturnAir.arrival(d) : null; // into the hexagon on its pole
+                    if (xz == null) xz = SphereMap.toSurface(d, body.circumference());
                     double y = body.spaceBoundary().orElse(to.getMaxY()) - MARGIN;
                     moves.add(new Move(ship, to, new Pose(xz[0], y, xz[1], ship.pose().rot())));
                 }
@@ -103,9 +109,15 @@ public final class Space {
                     moves.add(new Move(ship, to, new Pose(d.x, d.y, d.z, ship.pose().rot())));
                     continue;
                 }
-                if (ship.pose().y() <= body.spaceBoundary().get()) continue;
-                Vector3d at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference())
-                        .rotateY(-body.spin(bodies, level.getGameTime())).mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
+                if (ship.pose().y() <= body.spaceBoundary().get()) {
+                    double x = ship.pose().x(), round = body.circumference();
+                    if (GasGiant.of(level) != null && Math.abs(x) > round / 2) // the wind carries ships round the planet, and there is no ground to stop at
+                        moves.add(new Move(ship, level, new Pose(x - Math.signum(x) * (round - MARGIN), ship.pose().y(), ship.pose().z(), ship.pose().rot())));
+                    continue;
+                }
+                Vector3d at = level.dimension() == Saturn.DIMENSION ? SaturnAir.departure(ship.pose().x(), ship.pose().z()) : null;
+                if (at == null) at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference());
+                at.rotateY(-body.spin(bodies, level.getGameTime())).mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
                 moves.add(new Move(ship, to, new Pose(at.x, at.y, at.z, ship.pose().rot())));
             }
         }

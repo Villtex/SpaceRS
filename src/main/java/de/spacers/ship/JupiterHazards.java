@@ -5,8 +5,7 @@ import java.util.List;
 
 import org.joml.Vector3d;
 
-import de.spacers.world.Jupiter;
-import de.spacers.world.JupiterAir;
+import de.spacers.world.GasGiant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,8 +21,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Jupiter's dangers to ships (docs/planeten/jupiter.md, Teil 13u): below the pressure floor the hull is crushed from
- * every side; in the water clouds hail breaks soft blocks on top and lightning strikes now and then.
+ * The dangers of Jupiter (docs/planeten/jupiter.md, Teil 13u) and Saturn to ships: below the pressure floor the hull is crushed from
+ * every side; in the water clouds lightning strikes now and then, on Jupiter hail breaks soft blocks on top.
  */
 final class JupiterHazards {
     /** Below the floor: chance per tick and outer block on one side, a random side each tick (a 5×5 side loses one in 2 s). */
@@ -39,20 +38,21 @@ final class JupiterHazards {
     private JupiterHazards() {}
 
     static void tick(ServerLevel level, ShipyardData data) {
-        if (level.dimension() != Jupiter.DIMENSION) return;
+        GasGiant giant = GasGiant.of(level);
+        if (giant == null) return;
         RandomSource r = level.getRandom();
         List<Integer> crushed = new ArrayList<>();
         for (Ship ship : data.all()) {
-            JupiterAir.Layer layer = JupiterAir.layer(ship.pose().y());
-            if (layer == JupiterAir.Layer.FLOOR) {
+            double y = ship.pose().y();
+            if (y < giant.floor) {
                 var side = Reentry.frontBlocks(level, ship, Direction.getRandom(r)).values();
                 if (side.isEmpty()) crushed.add(ship.plot()); // nothing left: gone, instead of sinking for ever
                 for (BlockPos p : side)
                     if (r.nextDouble() < CRUSH) breakBlock(level, ship, p);
-            } else if (layer == JupiterAir.Layer.WATER && level.getGameTime() % EVERY == 0) {
+            } else if (giant.stormy(y) && level.getGameTime() % EVERY == 0) {
                 List<BlockPos> top = new ArrayList<>(Reentry.frontBlocks(level, ship, up(ship)).values());
                 if (top.isEmpty()) continue;
-                for (BlockPos p : top)
+                if (giant.hails(y)) for (BlockPos p : top)
                     if (level.getBlockState(p).getBlock().getExplosionResistance() < HARD && r.nextDouble() < HAIL) breakBlock(level, ship, p);
                 if (r.nextDouble() < LIGHTNING) strike(level, ship, top.get(r.nextInt(top.size())));
             }

@@ -6816,6 +6816,56 @@ def titan():
     d.save("particle/methane_drop")
 
 
+def saturn():
+    """Saturn itself (docs/planeten/saturn.md, Teil 13zu): a long, shining drop of the helium rain."""
+    d = Tex(8, 8, None)
+    for y in range(8):
+        for x in (3, 4):
+            d.im.putpixel((x, y), (*rgb("ffffff" if y > 5 else "e6dcff" if x == 3 else "b9a8e8")[:3], 40 + 27 * y))
+    d.save("particle/helium_drop")
+    d = Tex(32, 32, None)  # a shred of cloud in the wind: a soft streak
+    for y in range(32):
+        for x in range(32):
+            u, v = (x - 15.5) / 16, (y - 15.5 - 1.5 * math.sin(x / 5)) / 16
+            d.im.putpixel((x, y), (255, 255, 255, int(255 * max(0, 1 - u * u) ** 1.5 * math.exp(-(v / 0.16) ** 2))))
+    d.save("particle/cloud_shred")
+    # wisps over the cloud tops (client/SaturnSkyFx): white with alpha, tiling both ways, drawn out along the wind
+    import numpy as np
+    n, rnd = 512, np.random.default_rng(1301)
+    y, x = np.mgrid[0:n, 0:n] * 2 * math.pi / n
+
+    def waves(lo, hi, count, stretch):
+        out = np.zeros((n, n))
+        for _ in range(count):
+            kx, ky = rnd.integers(-hi, hi + 1), rnd.integers(lo, hi + 1) * rnd.choice((-1, 1))
+            kx = int(round(kx / stretch))
+            out += np.sin(kx * x + ky * y + rnd.uniform(0, 6.3)) / math.hypot(kx * stretch, ky) ** 0.9
+        return out / out.std()
+
+    dx, dy = waves(1, 4, 14, 2) * 0.22, waves(1, 4, 14, 2) * 0.22
+    x, y = x + dx, y + dy
+    soft = waves(3, 7, 40, 2.2) * 0.55 + waves(6, 16, 60, 2.5) * 0.55 + waves(14, 44, 70, 2.5) * 0.3
+    soft = np.clip((soft + 0.55) / 2.6, 0, 1) ** 1.3
+    im = np.dstack([np.full((n, n, 3), 255.0), soft * 255]).astype(np.uint8)
+    (OUT / "celestial").mkdir(parents=True, exist_ok=True)
+    Image.fromarray(im, "RGBA").save(OUT / "celestial" / "wisps.png")
+
+
+def saturn_hexagon(col, lat, lon, hexc, mix):
+    """The hexagon on Saturn's north pole as SaturnAir has it (HEX_ANGLE 14° from the pole to its walls, eye 350 of 1,500), blue-green in the
+    gold, drawn in a flat view of the pole; longitude as in the world: two walls face along ±90°."""
+    import numpy as np
+    c = (math.pi / 2 - lat) / math.radians(14)  # 1 = the distance of a wall
+    wall = c * np.cos((lon % (math.pi / 3)) - math.pi / 6)  # below 1 inside
+    for k, tint in ((1.5, "b98f58"), (1.32, "f0dcae"), (1.16, "a97f4c")):  # the bands round it still follow its shape
+        col = mix(col, hexc(tint), 0.55 * np.exp(-((wall * 0.6 + c * 0.4 - k) / 0.06) ** 2))
+    arms = 0.5 + 0.5 * np.cos(5 * (lon + 1.8 * np.log(c + 0.1)))
+    inside = mix(mix(hexc("2f6b6c"), hexc("6fb0a2"), c), hexc("9ccdbd"), 0.35 * arms * np.clip(c * 2 - 0.5, 0, 1))
+    inside = mix(inside, hexc("0f2a30"), np.clip((0.25 - c) / 0.04, 0, 1) * 0.9)
+    col = mix(col, inside, np.clip((1 - wall) / 0.03, 0, 1))
+    return mix(col, hexc("f7ecc8"), 0.8 * np.exp(-((wall - 1.01) / 0.02) ** 2))
+
+
 def saturn_rings():
     """Saturn's rings (docs/planeten/saturn.md, Teil 13zm): broken faces of clean and of dirty ice, fine beige dust."""
     for name, seed, faces, edge, crack, glint in (("ring_ice", 231, ("e2e6e6", "ecefed", "d6dcde", "e7eae8"), "fafbf8", "bcc6ca", "ffffff"),
@@ -7495,7 +7545,8 @@ def planets():
                 rk = inner * (outer / inner) ** (k / count)
                 callisto = mix(callisto, hexc("8c857b"), 0.5 * np.exp(-((ang - rk) / (0.012 * outer)) ** 2))
         save("callisto", callisto)
-        save("saturn", gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15))
+        saturn_col = gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15)
+        save("saturn", saturn_hexagon(saturn_col, lat, np.arctan2(pz, px), hexc, mix))
         save("titan", mix(hexc("c98a3a"), hexc("e8b45e"), field(140, 3, 1) * 0.5 + 0.5 + 0.15 * np.sin(lat * 4)))
         save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
         save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
@@ -8351,6 +8402,7 @@ if __name__ == "__main__":
     europa()
     io()
     saturn_rings()
+    saturn()
     titan()
     harbour()
     ice_mine()

@@ -466,6 +466,9 @@ public final class ServerTests {
         helper.assertTrue(phobos != null && phobos.look().lockedWidth().equals(java.util.Optional.of(40.0)), "Phobos locked width 40");
         helper.assertTrue(saturn != null && saturn.look().lockedWidth().isEmpty() && saturn.ring() == 6200 && saturn.color() == 0xFFD9C08A,
                 "Saturn: ring 6200, colour D9C08A, not locked");
+        // SaturnAir reckons with the numbers of saturn.json and saturn_rings.json
+        helper.assertTrue(saturn.dimension().equals(java.util.Optional.of(de.spacers.world.Saturn.DIMENSION)) && saturn.circumference() == 4 * de.spacers.world.SaturnAir.POLE
+                && saturn.ring() / saturn.radius() == de.spacers.world.SaturnAir.RING_OUT, "Saturn: circumference and ring as in SaturnAir");
         helper.succeed();
     }
 

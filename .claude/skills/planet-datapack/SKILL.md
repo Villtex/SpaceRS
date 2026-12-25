@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13zq, Mond, Mars, Phobos/Deimos, Merkur, Venus, Kallisto, Europa, Io, Titan)
+# Landbaren Himmelskörper bauen (Stand Teil 13zu, Mond, Mars, Phobos/Deimos, Merkur, Venus, Jupiter, Kallisto, Europa, Io, Titan, Saturn)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -244,6 +244,17 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - Gefahren am Schiff wie beim Wiedereintritt über `Reentry.frontBlocks` (läuft über den ganzen Kasten: nicht jeden
   Tick, sondern alle 20 Ticks mit 20-facher Chance). Schaden, der Rüstung durchschlagen soll, ins Tag
   `data/minecraft/tags/damage_type/bypasses_armor.json`.
+
+## Zweiter Gasplanet, gezeichnete Wolkendecke (Saturn, Teil 13zu)
+
+- Neuer Gasplanet = Konstante in `world/GasGiant` (Gefahren, Schöpfer, Temperatur, Wind fragen dort) + reine Klasse wie `SaturnAir` + `client/…SkyFx`. `noise_settings` und Zeitleiste
+  des Jupiters lassen sich direkt verweisen; eigenes Biom, sonst kommen Jupiters Bauwerke.
+- **Landschaft als Himmelsbild** (`SaturnSkyFx`): Ecken in echten Koordinaten rechnen und einzeln auf die Fernebene schieben (`Brush.corner`): Kanten bleiben gerade, Schiffe davor. Von hinten nach vorne
+  malen; Löcher in der Decke, indem jeder Strahl an der Kante unterbrochen wird und die Ecken eigene Strahlen bekommen.
+- **Mehrere Render-Typen in fester Reihenfolge:** `getSubmitNodeCollector().order(n)` mit negativen Zahlen (Himmelskörper −9, Wolken −4 bis −1), dann bleibt Schiffsglas davor richtig.
+- Nur Eckfarben sehen nach Sanddünen aus: zweite Lage mit kachelnder Schleier-Textur (`celestial/wisps.png`, zwei Größen, bei flachem Blick ausgeblendet) macht Wolken daraus.
+- Einfarbiger Nebel zeigt keinen Wind: ziehende Fetzen (`DustParticles.Shred`) in der Farbe des Nebels.
+- Etwas am Pol, das man als Form erleben soll, gehört neben den Pol der Karte; Ein- und Austritt darauf abbilden (`SaturnAir.arrival/departure`, `Space`).
 
 ## Schwebende Brocken statt Boden (Saturnringe, Teil 13zm)
 

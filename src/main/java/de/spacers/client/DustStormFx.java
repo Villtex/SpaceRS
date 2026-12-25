@@ -2,6 +2,7 @@ package de.spacers.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
@@ -79,7 +80,7 @@ final class DustStormFx {
         double t = level.getGameTime(), wx = Wind.x(t), wz = Wind.z(t);
 
         if (storm > 0 && (sound == null || sound.isStopped())) {
-            sound = new Howl(random);
+            sound = new Howl(random, DustStormFx::storm);
             mc.getSoundManager().play(sound);
         }
         devils(level, random, cam, storm);
@@ -182,10 +183,13 @@ final class DustStormFx {
         g.blit(RenderPipelines.GUI_TEXTURED, STREAKS, o, 0, 0, 0, w, h, w, h, color);
     }
 
-    /** The storm's howl: loud with the storm and its gusts, muffled under a roof, gone with the storm. */
-    private static final class Howl extends AbstractTickableSoundInstance {
-        Howl(RandomSource random) {
+    /** The storm's howl: loud with the storm and its gusts, muffled under a roof, gone with the storm. Also the wind's on Saturn ({@link SaturnSkyFx}). */
+    static final class Howl extends AbstractTickableSoundInstance {
+        private final Supplier<Float> strength;
+
+        Howl(RandomSource random, Supplier<Float> strength) {
             super(Content.DUST_STORM_SOUND.get(), SoundSource.WEATHER, random);
+            this.strength = strength;
             looping = true;
             delay = 0;
             relative = true;
@@ -201,7 +205,7 @@ final class DustStormFx {
         @Override
         public void tick() {
             Minecraft mc = Minecraft.getInstance();
-            float s = storm();
+            float s = strength.get();
             if (s <= 0 || mc.player == null) {
                 stop();
                 return;

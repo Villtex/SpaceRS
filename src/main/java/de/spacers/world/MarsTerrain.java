@@ -514,7 +514,7 @@ public final class MarsTerrain {
         return sum / norm;
     }
 
-    static double noise(double x, double z, long salt) {
+    public static double noise(double x, double z, long salt) {
         int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
         double fx = fade(x - ix), fz = fade(z - iz);
         double a = lattice(salt, ix, iz), b = lattice(salt, ix + 1, iz);

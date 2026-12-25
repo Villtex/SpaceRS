@@ -20,11 +20,12 @@ public final class Jupiter {
 
     private Jupiter() {}
 
-    /** Below the pressure floor every living being is crushed, in a suit, on a ship or not. */
+    /** Below the pressure floor of a planet without ground every living being is crushed, in a suit, on a ship or not. */
     public static void onBreathe(LivingBreatheEvent e) {
         LivingEntity living = e.getEntity();
-        if (!(living.level() instanceof ServerLevel level) || level.dimension() != DIMENSION
-                || living.getY() >= JupiterAir.FLOOR || living.tickCount % 20 != 0) return;
+        GasGiant giant = living.level() instanceof ServerLevel ? GasGiant.of(living.level()) : null;
+        if (giant == null || living.getY() >= giant.floor || living.tickCount % 20 != 0) return;
+        ServerLevel level = (ServerLevel) living.level();
         living.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(CRUSHED)), CRUSH);
     }
 }

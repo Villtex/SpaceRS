@@ -1,7 +1,19 @@
 {
+  "dimension": "spacers:saturn",
   "parent": "spacers:sun",
   "distance": 140000,
   "radius": 2700,
+  "atmosphere": 3050,
+  "gravity": 8.96,
+  "air_density": 1.0,
+  "scale_height": 207,
+  "space_boundary": 1000,
+  "circumference": 135000,
+  "jump_height": 1.3,
+  "temperature": {
+    "day": -139,
+    "night": -139
+  },
   "period": 4032000,
   "phase": 160,
   "color": "#D9C08A",

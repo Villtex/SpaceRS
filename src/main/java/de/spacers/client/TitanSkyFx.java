@@ -80,7 +80,7 @@ final class TitanSkyFx {
     }
 
     /** Whether a ship's blocks (they are in no heightmap) lie within {@code up} blocks over a place. */
-    private static boolean ship(ClientLevel level, double x, double y, double z, double up) {
+    static boolean ship(ClientLevel level, double x, double y, double z, double up) {
         return Shipyard.hit(level, new AABB(x - 0.1, y, z - 0.1, x + 0.1, y + up, z + 0.1)) != null;
     }
 
@@ -138,19 +138,20 @@ final class TitanSkyFx {
         }
     }
 
-    /** A drop of methane as big as a cherry: sinks at 1.6 m/s, wobbling, until it meets the ground. */
-    static final class Drop extends SingleQuadParticle {
-        private final float size, phase;
+    /** A drop of methane as big as a cherry: sinks at 1.6 m/s, wobbling, until it meets the ground. Also the helium rain's ({@link SaturnSkyFx}). */
+    static class Drop extends SingleQuadParticle {
+        private final float size, phase, wobble;
         private final double end;
 
-        Drop(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+        Drop(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite, double speed, float wobble) {
             super(level, x, y, z, sprite);
             hasPhysics = false;
             lifetime = 120 + random.nextInt(60);
             size = quadSize = 0.07f + 0.05f * random.nextFloat();
             phase = random.nextFloat() * Mth.TWO_PI;
             end = ground(level, x, z) + 0.1; // a tick later it would be in the ground, black
-            yd = -0.07 - 0.03 * random.nextFloat();
+            yd = -speed * (1 + 0.4 * random.nextFloat());
+            this.wobble = wobble;
             alpha = 0;
         }
 
@@ -163,8 +164,8 @@ final class TitanSkyFx {
                 remove();
                 return;
             }
-            move(0.01 * Mth.sin(age * 0.2f + phase), yd, 0.01 * Mth.cos(age * 0.17f + phase));
-            quadSize = size * (1 + 0.12f * Mth.sin(age * 0.6f + phase));
+            move(0.01 * wobble * Mth.sin(age * 0.2f + phase), yd, 0.01 * wobble * Mth.cos(age * 0.17f + phase));
+            quadSize = size * (1 + 0.12f * wobble * Mth.sin(age * 0.6f + phase));
             alpha = Math.min(1, age / 8f);
         }
 
@@ -175,6 +176,6 @@ final class TitanSkyFx {
     }
 
     static ParticleProvider<SimpleParticleType> drop(SpriteSet sprites) {
-        return (type, level, x, y, z, xd, yd, zd, random) -> new Drop(level, x, y, z, sprites.get(random));
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Drop(level, x, y, z, sprites.get(random), 0.07, 1);
     }
 }

@@ -30,7 +30,7 @@ public final class JupiterAir {
      */
     static final double CYCLONE_Z = 34_600, NORTH_OFFSET = 9375, NORTH_RADIUS = 750, SOUTH_OFFSET = 0, SOUTH_RADIUS = 1100;
     static final int NORTH_CYCLONES = 8, SOUTH_CYCLONES = 5;
-    /** Cyclones: ring wind as a share of the equator's, the pull inward as a share of it, the updraft in the eye (10 m/s² at {@code ShipPhysics.JUPITER_WIND} 3). */
+    /** Cyclones: ring wind as a share of the equator's, the pull inward as a share of it, the updraft in the eye (10 m/s² at {@link GasGiant#JUPITER_WIND}). */
     static final double CYCLONE_WIND = 1, CYCLONE_IN = 1 / 3.0, CYCLONE_LIFT = 10 / 3.0;
     /** Circumference: x wraps every this many blocks. */
     static final double AROUND = 4 * POLE;

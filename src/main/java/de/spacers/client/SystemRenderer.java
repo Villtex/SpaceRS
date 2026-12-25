@@ -23,8 +23,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
-import de.spacers.world.Jupiter;
-import de.spacers.world.JupiterAir;
+import de.spacers.world.GasGiant;
 import de.spacers.world.Mars;
 import de.spacers.world.RingTerrain;
 import de.spacers.world.SaturnRings;
@@ -77,6 +76,7 @@ public final class SystemRenderer {
     /** Rows of {@link #TEXTURE}, top to bottom (same list as {@code CELESTIAL_ATLAS} in tools/textures.py). */
     private static final List<String> ATLAS = List.of("sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter",
             "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring");
+    static final int ROWS = ATLAS.size();
     /** White row (stars, glows, bodies of other datapacks in their colour) and the ring's row. */
     static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
     /** Half a pixel of a 512 pixel row (tools/textures.py MAP_H): linear filtering never reaches the next row. */
@@ -127,8 +127,12 @@ public final class SystemRenderer {
     }
 
     private static RenderType type(String name, RenderPipeline pipeline) {
-        return RenderType.create(name, RenderSetup.builder(pipeline)
-                .withTexture("Sampler0", TEXTURE, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)).createRenderSetup());
+        return type(name, pipeline, TEXTURE, false);
+    }
+
+    static RenderType type(String name, RenderPipeline pipeline, Identifier texture, boolean repeat) {
+        return RenderType.create(name, RenderSetup.builder(pipeline).withTexture("Sampler0", texture,
+                () -> repeat ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR) : RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)).createRenderSetup());
     }
 
     /** A body of the registry at {@code centre}, size {@code radius}, turned by {@code spin}. */
@@ -270,7 +274,9 @@ public final class SystemRenderer {
         }
         boolean overworld = e.getLevel().dimension() == Level.OVERWORLD;
         if (!overworld && Mars.storm(e.getLevel()) > 0.3f) return; // a dust storm hides the sky
-        if (e.getLevel().dimension() == Jupiter.DIMENSION && JupiterAir.clouds(e.getCamera().position().x, e.getCamera().position().z, e.getCamera().position().y) > 0.5) return; // so do Jupiter's clouds
+        GasGiant giant = GasGiant.of(e.getLevel());
+        var at = e.getCamera().position();
+        if (giant != null && giant.clouds(at.x, at.z, at.y) > 0.5) return; // so do the clouds of Jupiter and Saturn
         int i = 0;
         var self = bodies.getResourceKey(body).map(ResourceKey::identifier);
         var around = moon ? body.parent() : self;
@@ -323,11 +329,14 @@ public final class SystemRenderer {
         return side.lengthSquared() < 1e-9 ? view : view.mul(Math.cos(phase)).add(side.normalize().mul(Math.sin(phase)));
     }
 
+    /** Before everything else in the sky, so clouds ({@link SaturnSkyFx}) and ships cover it. */
+    private static final int ORDER = -9;
+
     static void submit(SubmitCustomGeometryEvent e) {
         if (BODIES.isEmpty()) return;
         float far = e.getLevelRenderState().cameraRenderState.depthFar;
         PoseStack ps = e.getPoseStack();
-        e.getSubmitNodeCollector().submitCustomGeometry(ps, SKY, (pose, vc) -> {
+        e.getSubmitNodeCollector().order(ORDER).submitCustomGeometry(ps, SKY, (pose, vc) -> {
             float d = far * 0.95f;
             float cos = (float) Math.cos(starSpin), sin = (float) Math.sin(starSpin);
             for (int i = 0; stars && i < STAR_DATA.length; i += 3)
@@ -336,7 +345,7 @@ public final class SystemRenderer {
             RingSky.draw(vc, pose, far);
         });
         if (BODIES.stream().anyMatch(b -> scale(b, far) == 1))
-            e.getSubmitNodeCollector().submitCustomGeometry(ps, DEPTH, (pose, vc) -> {
+            e.getSubmitNodeCollector().order(ORDER).submitCustomGeometry(ps, DEPTH, (pose, vc) -> {
                 for (Body b : BODIES) if (scale(b, far) == 1) body(vc, pose, b, far, true);
             });
     }
