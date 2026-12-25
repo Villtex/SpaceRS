@@ -110,7 +110,7 @@ sichtbar** (5B, keiner wird landbar).
 
 **13zx** (erledigt 25.12.2026) Dimension, Schichten, Wind, Himmel, gekippte Achse und Ringe, die fünf großen Monde
 sichtbar. **13zy** (erledigt 25.12.2026) Kern-Gelände, Druck und Druckschutz (Werftportal, Anzug). **13zz1** (erledigt 25.12.2026) Schwarzeis und Festkörperakku.
-**13zz2** (erledigt 25.12.2026) Bauwerke ([Entwurf](uranus-bauwerke.md)). **13zz3** Kreaturen ([Entwurf](uranus-kreaturen.md)). **13zz4** Boss ([Entwurf](uranus-boss.md)).
+**13zz2** (erledigt 25.12.2026) Bauwerke ([Entwurf](uranus-bauwerke.md)). **13zz3** (erledigt 25.12.2026) Kreaturen ([Entwurf](uranus-kreaturen.md)): Nietling, Faltkranich, Gegenbild; an den Glutrissen lebt nichts (Nutzer). **13zz4** Boss ([Entwurf](uranus-boss.md)).
 
 ## Quellen
 

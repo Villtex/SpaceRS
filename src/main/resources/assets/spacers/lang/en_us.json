@@ -765,5 +765,11 @@
   "book.spacers.diver_log.1": "Fourth trip. The yard reports: hull strengthened, 1,312 of 1,313 plates. One window is missing, starboard. They are out of titanium, and a window is not a wall after all.",
   "book.spacers.diver_log.2": "Height 620. Green first, then yellow. It smells through the seal, of eggs. Everybody laughs.",
   "book.spacers.diver_log.3": "Height 440. From here on it presses. You hear every plate crack once, one after the other, as if someone outside were counting.",
-  "book.spacers.diver_log.4": "Height 190. We can see the cups down there already. He is at 1,312 now."
+  "book.spacers.diver_log.4": "Height 190. We can see the cups down there already. He is at 1,312 now.",
+  "entity.spacers.rivetling": "Rivetling",
+  "item.spacers.rivetling_spawn_egg": "Rivetling Spawn Egg",
+  "entity.spacers.fold_crane": "Fold Crane",
+  "item.spacers.fold_crane_spawn_egg": "Fold Crane Spawn Egg",
+  "entity.spacers.mirror_image": "Mirror Image",
+  "item.spacers.mirror_image_spawn_egg": "Mirror Image Spawn Egg"
 }

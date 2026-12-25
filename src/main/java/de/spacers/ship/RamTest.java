@@ -109,7 +109,7 @@ public final class RamTest {
                     Ship done = data.get(plot);
                     helper.assertTrue(!done.held() && be.energy.getAmountAsLong() < 49_500, "free again, power used");
                     java.util.Set<BlockPos> hull = Reentry.hull(level, done);
-                    double safe = UranusHazards.crush(200, UranusHazards.bare(done, hull.size())), bare = UranusHazards.crush(200, UranusHazards.bare(done.withPlated(0), hull.size()));
+                    double safe = UranusHazards.crush(200, UranusHazards.bare(done, hull.size(), 0)), bare = UranusHazards.crush(200, UranusHazards.bare(done.withPlated(0), hull.size(), 0));
                     helper.assertTrue(hull.size() == 26 && safe == 0 && bare == UranusHazards.CRUSH && UranusHazards.crush(500, 1) == 0, "safe " + safe + ", bare " + bare);
                     for (int i = 0; i < 100; i++) UranusHazards.press(level, done, hull, safe);
                     helper.assertTrue(count(level, done.min(), done.max()) == 27, "nothing crushed");
@@ -129,6 +129,54 @@ public final class RamTest {
                     int left = count(level, free.min(), free.max());
                     data.remove(plot);
                     helper.assertTrue(left < 5, "a bare one is crushed, left " + left);
+                })
+                .thenSucceed();
+    }
+
+    /** Four of five rivetlings settle on a bare 3×3×3 cube, hold off all of the pressure, turn along with it, and go once it is strengthened. */
+    public static void rivetlings(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos low = helper.absolutePos(new BlockPos(2, 3, 2));
+        for (BlockPos p : BlockPos.betweenClosed(low, low.offset(2, 2, 2))) level.setBlock(p, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+        ShipyardData data = ShipyardData.get(level);
+        int plot;
+        try {
+            Ship ship = Shipyard.assemble(level, low);
+            plot = ship.plot();
+            data.put(ship.withHeld(true));
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        for (int i = 0; i < 5; i++) {
+            var r = Content.RIVETLING.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            r.snapTo(low.getX() - 2 + i, low.getY() + 5, low.getZ() - 2);
+            level.addFreshEntity(r);
+        }
+        java.util.function.Supplier<java.util.List<de.spacers.mob.UranusMob.Rivetling>> all = () -> level.getEntitiesOfClass(de.spacers.mob.UranusMob.Rivetling.class, new net.minecraft.world.phys.AABB(low).inflate(24));
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    if (level.getGameTime() % 20 == 0) Rivets.settle(level, data.get(plot)); // Uranus' own tick does it there
+                    var now = all.get();
+                    helper.assertTrue(now.stream().filter(de.spacers.mob.UranusMob.Rivetling::sits).count() == 4, "four sit: " + now.stream().map(r -> r.plot() + " " + r.sits() + " " + r.position().subtract(Vec3.atLowerCornerOf(low))).toList());
+                })
+                .thenExecute(() -> {
+                    Ship ship = data.get(plot);
+                    helper.assertTrue(Rivets.held(level, ship) == 32 && UranusHazards.bare(ship, 26, Rivets.held(level, ship)) == 0, "nothing bare, held " + Rivets.held(level, ship));
+                    helper.assertTrue(all.get().stream().filter(de.spacers.mob.UranusMob.Rivetling::isFree).count() == 1, "one is not needed");
+                    data.put(ship.withPose(Pose.of(ship.pose().x(), ship.pose().y() + 1, ship.pose().z(), 90, 20, 0)));
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    Ship ship = data.get(plot);
+                    for (var r : all.get()) if (r.sits()) {
+                        double off = r.getBoundingBox().getCenter().distanceTo(Rivets.place(ship, ship.pose(), r.seat(), r.face()));
+                        helper.assertTrue(off < 0.01, "off its place by " + off);
+                    }
+                    data.put(ship.withPlated(26));
+                    Rivets.settle(level, data.get(plot));
+                    helper.assertTrue(all.get().stream().noneMatch(r -> r.plot() >= 0), "all gone");
+                    all.get().forEach(net.minecraft.world.entity.Entity::discard);
+                    data.remove(plot);
                 })
                 .thenSucceed();
     }

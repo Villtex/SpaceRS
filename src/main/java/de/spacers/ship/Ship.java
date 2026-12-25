@@ -126,6 +126,7 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
 
     /** Moves an entity riding the ship from where it was at pose {@code from} to the same spot at {@code to}. */
     public void carry(Entity e, Pose from, Pose to) {
+        if (e instanceof de.spacers.mob.UranusMob.Rivetling r && r.ride(this, to)) return; // sits on the outside, not in the ship's box
         Vec3 yard = toYard(from, e.position());
         if (!carries(yard)) return;
         Quaterniond turn = turn(from, to);

@@ -121,8 +121,8 @@ public final class RingMob {
         mob.setDeltaMovement(d.length() <= force ? want : v.add(d.normalize().scale(force)));
     }
 
-    /** A hit without Vanilla's knockback: here it would send its victim off for ever. */
-    private static boolean strike(ServerLevel level, Mob by, LivingEntity e) {
+    /** A hit without Vanilla's knockback: without weight it would send its victim off for ever, on black ice out of the grip that holds it. */
+    static boolean strike(ServerLevel level, Mob by, LivingEntity e) {
         Vec3 v = e.getKnownMovement();
         if (!e.hurtServer(level, by.damageSources().mobAttack(by), (float) by.getAttributeValue(Attributes.ATTACK_DAMAGE))) return false;
         EuropaMob.drag(e, v);

@@ -765,5 +765,11 @@
   "book.spacers.diver_log.1": "Vierte Fahrt. Die Werft meldet: Hülle verstärkt, 1.312 von 1.313 Platten. Es fehlt ein Fenster, steuerbord. Das Titan ist alle, und ein Fenster ist ja keine Wand.",
   "book.spacers.diver_log.2": "Höhe 620. Erst grün, dann gelb. Es riecht durch die Dichtung, nach Eiern. Alle lachen.",
   "book.spacers.diver_log.3": "Höhe 440. Ab hier drückt es. Man hört jede Platte einmal knacken, der Reihe nach, als würde draußen jemand durchzählen.",
-  "book.spacers.diver_log.4": "Höhe 190. Unten sieht man schon die Kelche. Er ist jetzt bei 1.312."
+  "book.spacers.diver_log.4": "Höhe 190. Unten sieht man schon die Kelche. Er ist jetzt bei 1.312.",
+  "entity.spacers.rivetling": "Nietling",
+  "item.spacers.rivetling_spawn_egg": "Nietling-Spawn-Ei",
+  "entity.spacers.fold_crane": "Faltkranich",
+  "item.spacers.fold_crane_spawn_egg": "Faltkranich-Spawn-Ei",
+  "entity.spacers.mirror_image": "Gegenbild",
+  "item.spacers.mirror_image_spawn_egg": "Gegenbild-Spawn-Ei"
 }

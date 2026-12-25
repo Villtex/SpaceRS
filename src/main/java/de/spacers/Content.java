@@ -938,6 +938,16 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.VentKraken>> VENT_KRAKEN = ENTITIES.register("vent_kraken",
             id -> EntityType.Builder.of(de.spacers.mob.VentKraken::new, MobCategory.MONSTER).sized(6.5f, 11f).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // life on Uranus (Teil 13zz3)
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.UranusMob.Rivetling>> RIVETLING = ENTITIES.register("rivetling",
+            id -> EntityType.Builder.of(de.spacers.mob.UranusMob.Rivetling::new, MobCategory.AMBIENT).sized(0.7f, 0.6f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.UranusMob.FoldCrane>> FOLD_CRANE = ENTITIES.register("fold_crane",
+            id -> EntityType.Builder.of(de.spacers.mob.UranusMob.FoldCrane::new, MobCategory.MONSTER).sized(1.1f, 0.9f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.UranusMob.MirrorImage>> MIRROR_IMAGE = ENTITIES.register("mirror_image",
+            id -> EntityType.Builder.of(de.spacers.mob.UranusMob.MirrorImage::new, MobCategory.MONSTER).sized(1.2f, 0.35f).fireImmune().clientTrackingRange(4).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     // the eye of Saturn's hexagon (Teil 13zw)
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.Organist>> ORGANIST = ENTITIES.register("organist",
             id -> EntityType.Builder.of(de.spacers.mob.Organist::new, MobCategory.MONSTER).sized(2.4f, 9.5f).fireImmune().clientTrackingRange(12).updateInterval(1)
@@ -1074,6 +1084,9 @@ public final class Content {
         egg("magic_island", MAGIC_ISLAND);
         egg("canyon_piper", CANYON_PIPER);
         egg("spark_train", SPARK_TRAIN);
+        egg("rivetling", RIVETLING);
+        egg("fold_crane", FOLD_CRANE);
+        egg("mirror_image", MIRROR_IMAGE);
         egg("helmling", HELMLING);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
@@ -1252,6 +1265,9 @@ public final class Content {
             e.put(FROST_TICK.get(), CallistoMob.FrostTick.attributes().build());
             e.put(CRATER_LEAPER.get(), CallistoMob.CraterLeaper.attributes().build());
             e.put(VENT_KRAKEN.get(), de.spacers.mob.VentKraken.attributes().build());
+            e.put(RIVETLING.get(), de.spacers.mob.UranusMob.Rivetling.attributes().build());
+            e.put(FOLD_CRANE.get(), de.spacers.mob.UranusMob.FoldCrane.attributes().build());
+            e.put(MIRROR_IMAGE.get(), de.spacers.mob.UranusMob.MirrorImage.attributes().build());
             e.put(ORGANIST.get(), de.spacers.mob.Organist.attributes().build());
             e.put(ORGANIST_HAND.get(), de.spacers.mob.Organist.Hand.attributes().build());
             e.put(LANTERN_JELLY.get(), EuropaMob.LanternJelly.attributes().build());

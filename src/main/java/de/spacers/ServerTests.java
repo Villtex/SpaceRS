@@ -118,6 +118,9 @@ public final class ServerTests {
         TESTS.put("catcher_console", new Test(ServerTests::catcherConsole, 5_000, 32));
         TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
         TESTS.put("solid_state_battery", new Test(ServerTests::solidStateBattery, 60, 0));
+        TESTS.put("rivetlings", new Test(de.spacers.ship.RamTest::rivetlings, 2_000, 16));
+        TESTS.put("fold_crane", new Test(ServerTests::foldCrane, 2_500, 16));
+        TESTS.put("mirror_image", new Test(ServerTests::mirrorImage, 3_000, 16));
         TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
         TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
         TESTS.put("methane_split", new Test(ServerTests::methaneSplit, 1_500, 8));
@@ -1015,6 +1018,62 @@ public final class ServerTests {
                 .thenWaitUntil(() -> helper.assertTrue(pig.getY() > mid.y + 4 && pig.getHealth() < pig.getMaxHealth(), "hauls it up and bites"))
                 .thenExecute(() -> island.hurtServer(level, level.damageSources().mobAttack(pig), 1))
                 .thenWaitUntil(() -> helper.assertTrue(pig.onGround() && pig.getY() > island.getY() + 0.8 && island.state() == TitanMob.MagicIsland.FLOAT, "sits on its back: " + pig.position().subtract(island.position()) + " " + pig.getHealth() + " " + island.state()))
+                .thenSucceed();
+    }
+
+    /** Folded nothing gets at the crane; over its prey it hangs still, unfolds, cuts, climbs and folds up again. */
+    private static void foldCrane(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 12, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var cow = prey(helper, mid);
+        var crane = put(helper, Content.FOLD_CRANE.get(), mid.add(4, 22, 0));
+        whenLoaded(helper, mid, 12)
+                .thenExecute(() -> crane.setTarget(cow))
+                .thenWaitUntil(() -> helper.assertTrue(crane.getY() < mid.y + 14 && crane.getDeltaMovement().y == 0, "hangs still over its prey"))
+                .thenExecute(() -> {
+                    crane.hurtServer(level, level.damageSources().mobAttack(cow), 10);
+                    helper.assertTrue(crane.getHealth() == 24, "nothing gets at a diamond");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(crane.state() == de.spacers.mob.UranusMob.FoldCrane.FLIES, "unfolds"))
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 95, "cuts its prey"))
+                .thenExecute(() -> {
+                    crane.hurtServer(level, level.damageSources().mobAttack(cow), 5);
+                    helper.assertTrue(crane.getHealth() == 19, "open it can be hurt");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(crane.state() == de.spacers.mob.UranusMob.FoldCrane.FOLDED, "folds up"))
+                .thenExecute(crane::discard)
+                .thenSucceed();
+    }
+
+    /** The mirror image goes along, then stays behind, takes whoever stands still by the feet, lets go when its hands are hit, and flaps about out of the ice. */
+    private static void mirrorImage(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 10, Content.BLACK_ICE.get().defaultBlockState());
+        var level = helper.getLevel();
+        var cow = prey(helper, mid);
+        var image = put(helper, Content.MIRROR_IMAGE.get(), mid.add(6, 0, 0));
+        whenLoaded(helper, mid, 10)
+                .thenExecute(() -> image.echo(cow))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertTrue(image.position().distanceTo(cow.position()) < 0.1, "under its feet");
+                    cow.setPos(mid.add(3, 0, 3));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertTrue(image.position().distanceTo(cow.position()) < 0.1, "goes along");
+                    image.hurtServer(level, level.damageSources().mobAttack(cow), 10);
+                    helper.assertTrue(image.getHealth() == 30, "nothing to hit in the ice");
+                    cow.setPos(mid.add(3, 5, 3)); // off the ice for too long
+                })
+                .thenWaitUntil(() -> helper.assertTrue(image.state() == de.spacers.mob.UranusMob.MirrorImage.HUNTS, "goes its own way"))
+                .thenExecute(() -> cow.setPos(mid.add(-3, 0, -3)))
+                .thenWaitUntil(() -> helper.assertTrue(image.state() == de.spacers.mob.UranusMob.MirrorImage.GRABS && cow.getHealth() < 93, "takes it by the feet and holds on"))
+                .thenExecute(() -> image.hurtServer(level, level.damageSources().mobAttack(cow), 6))
+                .thenWaitUntil(() -> helper.assertTrue(image.state() == de.spacers.mob.UranusMob.MirrorImage.HUNTS && image.getHealth() == 24, "lets go"))
+                .thenExecute(() -> level.setBlockAndUpdate(BlockPos.containing(image.position()).below(), Blocks.AIR.defaultBlockState()))
+                .thenWaitUntil(() -> helper.assertTrue(image.state() == de.spacers.mob.UranusMob.MirrorImage.STRANDED, "out of the ice"))
+                .thenWaitUntil(() -> helper.assertTrue(image.state() == de.spacers.mob.UranusMob.MirrorImage.HUNTS, "back in"))
+                .thenExecute(image::discard)
                 .thenSucceed();
     }
 

@@ -5309,6 +5309,212 @@ def _paint_saturn(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return False
 
 
+# ---- life on Uranus (docs/planeten/uranus-kreaturen.md, Teil 13zz3): each is known by one sign. The rivetling, a living blind rivet; the fold crane, a bird
+# of flat triangles that folds up to a diamond; the mirror image, no body at all, only an outline lying in the ice. ----
+URANUS_MOBS = ("rivetling", "fold_crane", "mirror_image")
+_URM, _URC, _URE = ("8d949e", "dfe5ea", "4c525c"), ("b8703f", "f0b07a", "6b3a1c"), ("ffc85a", "fff2c0", "b0761e")
+_UCR, _UCV, _UGE = ("9fd8ea", "f2fdff", "4c8fb4"), ("b9b4f0", "f4f2ff", "6a62b8"), ("c8f4ff", "ffffff", "7cc4e0")
+_UIM, _UIS = ("07080e", "0d0f1a", "030408"), "8f7bff"
+
+MOBS["rivetling"] = {
+    # it swims head first: a broad domed head with an eye on either rim, a short shank, and behind it the four split ends it paddles with
+    "body": ([0, 5, 0], None, []),
+    "head": ([0, 5, 0], "body", [*_round("z", (0, 5), 12, -2.6, 2.6, _URM, "rivet"), *_round("z", (0, 5), 9.6, -4.2, 1.8, _URM, "rivet"), *_round("z", (0, 5), 5.6, -5.2, 1.2, _URM, "rivet_cap")]),
+    **{f"eye{n}": ([s * 4.6, 5.4, -3], "head", [([s * 4.7 - 1.5, 4, -4.3], [3, 3, 2.4], _URE, "rivet_eye")]) for n, s in (("l", -1), ("r", 1))},
+    **{f"lid{n}": ([s * 4.7, 7, -2.6], f"eye{n}", [([s * 4.7 - 1.8, 6.4, -4.7], [3.6, 1.4, 3], _URM, "rivet", [0, 0, s * -10])]) for n, s in (("l", -1), ("r", 1))},
+    "shank": ([0, 5, 0], "body", [*_round("z", (0, 5), 5, 0, 4.4, _URC, "shank")]),
+    **{f"split{i}": ([1.3 * math.cos(math.radians(45 + 90 * i)), 5 + 1.3 * math.sin(math.radians(45 + 90 * i)), 4.2], "shank", [
+        ([2 * math.cos(math.radians(45 + 90 * i)) - 0.9, 5 + 2 * math.sin(math.radians(45 + 90 * i)) - 0.9, 4], [1.8, 1.8, 5.4], _URC, "shank")]) for i in range(4)},
+}
+
+
+def _tri(x, y, z, w, d, corners, cols):
+    """A flat panel, w by d, whose upper and lower side only show the triangle (or more) with these corners (0..1 to the left, 0..1 to the back)."""
+    return ([x, y, z], [w, 1, d], cols, "fold:" + ";".join(f"{a},{b}" for a, b in corners))
+
+
+def _fin(x, y, z, h, d, corners, cols):
+    """The same standing on edge along the bird: corners (0..1 up, 0..1 to the back)."""
+    return ([x, y, z], [1, h, d], cols, "fin:" + ";".join(f"{a},{b}" for a, b in corners))
+
+
+_UW = lambda s, x, w: x if s > 0 else -x - w  # mirror a cube
+_uw = lambda s, c: [(a if s > 0 else 1 - a, b) for a, b in c]
+MOBS["fold_crane"] = {
+    "body": ([0, 12, 0], None, []),
+    # the hull: two long triangles leaning together to a keel, a ridge of paper over them
+    "keel": ([0, 12, 0], "body", [([-3, 8.6, -7], [1, 7, 15], _UCR, "fin:0,0.5;1,0;1,1", [0, 0, 24]), ([2, 8.6, -7], [1, 7, 15], _UCV, "fin:0,0.5;1,0;1,1", [0, 0, -24]),
+                                  _tri(-4.5, 14.4, -7, 9, 15, ((0.5, 0), (0, 0.5), (0.5, 1), (1, 0.5)), _UCR)]),
+    "neck": ([0, 13, -6], "body", [_fin(-0.5, 12.5, -13, 5, 9, ((0, 1), (1, 1), (1, 0)), _UCR)], [-34, 0, 0]),
+    "neck2": ([0, 16.6, -12.4], "neck", [_fin(-0.5, 14.6, -21, 3, 9, ((0, 1), (1, 1), (0.8, 0)), _UCV)], [-14, 0, 0]),
+    "beak": ([0, 16.4, -20.4], "neck2", [_fin(-0.5, 14.4, -26.4, 3, 6.6, ((1, 1), (0, 1), (0.2, 0)), _UCR), ([-1.1, 15.8, -21.6], [2.2, 1.4, 1.4], _UGE, "gem_eye")], [58, 0, 0]),
+    "tail": ([0, 13, 7], "body", [_fin(-0.5, 12, 6, 6, 15, ((0, 0), (1, 0), (1, 1)), _UCV), _tri(-4, 15, 7, 8, 11, ((0.5, 0), (0, 1), (1, 1)), _UCR)], [26, 0, 0]),
+    **{f"wing_{n}": ([s * 1, 14.6, 0], "body", [_tri(_UW(s, 1, 13), 14.1, -7, 13, 15, _uw(s, ((0, 0), (1, 0.12), (1, 0.72), (0, 1))), a)]) for n, s, a in (("l", 1, _UCR), ("r", -1, _UCV))},
+    **{f"tip_{n}": ([s * 14, 14.6, 0], f"wing_{n}", [_tri(_UW(s, 14, 18), 14.1, -5.2, 18, 9, _uw(s, ((0, 0), (1, 0.75), (0, 1))), a)]) for n, s, a in (("l", 1, _UCV), ("r", -1, _UCR))},
+    "gem": ([0, 12, 0], None, [([-1.8, 10.2, -1.8], [3.6, 3.6, 3.6], _UGE, "gem", [45, 0, 45]), ([-1.4, 10.6, -1.4], [2.8, 2.8, 2.8], _UGE, "gem", [0, 45, 45])]),
+}
+
+MOBS["mirror_image"] = {
+    # lies on its back in the ice, its feet at one's own, the head ahead (-z); as large as whoever stands on it
+    "body": ([0, 0, 0], None, []),
+    "chest": ([0, 0.5, -12], "body", [([-4, 0, -24], [8, 1, 12.4], _UIM, "outline")]),
+    "head": ([0, 0.5, -24], "chest", [([-3.4, 0, -31.6], [6.8, 1, 7], _UIM, "outline_head"), ([-1.6, 0, -25], [3.2, 1, 1.4], _UIM, "outline")]),
+    "eyes": ([0, 0.9, -28], "head", [([-2.8, 0.7, -28.8], [2, 0.6, 1.4], ("e8e2ff", "ffffff", _UIS), "slit"), ([0.8, 0.7, -28.8], [2, 0.6, 1.4], ("e8e2ff", "ffffff", _UIS), "slit")]),
+    **{f"arm_{n}": ([s * 4, 0.5, -23], "chest", [([_UW(s, 4, 4), 0, -24], [4, 1, 6.6], _UIM, "outline")]) for n, s in (("l", 1), ("r", -1))},
+    **{f"hand_{n}": ([s * 6, 0.5, -17.6], f"arm_{n}", [([_UW(s, 4, 4), 0, -17.6], [4, 1, 5.6], _UIM, "outline"), *[([_UW(s, 4.1 + 1.45 * k, 0.9), 0, -12.2], [0.9, 1, 3.4 - abs(k - 1) * 0.8], _UIM, "outline") for k in range(3)]]) for n, s in (("l", 1), ("r", -1))},
+    **{f"leg_{n}": ([s * 2, 0.5, -12], "body", [([_UW(s, 0, 4), 0, -12], [4, 1, 6.2], _UIM, "outline")]) for n, s in (("l", 1), ("r", -1))},
+    **{f"shin_{n}": ([s * 2, 0.5, -6], f"leg_{n}", [([_UW(s, 0, 4), 0, -6], [4, 1, 6], _UIM, "outline")]) for n, s in (("l", 1), ("r", -1))},
+}
+
+_splits = lambda f: {f"split{i}": {"rotation": lambda t, i=i: [f(t, i) * -math.sin(math.radians(45 + 90 * i)), f(t, i) * math.cos(math.radians(45 + 90 * i)), 0]} for i in range(4)}
+_blink = lambda f: {f"lid{n}": {"position": lambda t: [0, -2.2 * f(t), 0]} for n in "lr"}
+MOB_ANIMS["rivetling"] = {
+    # paddles: the split ends open slowly and shut with a jerk, which drives the head on
+    "misc.idle": _anim(2.0, {**_splits(lambda t, i: 10 + 26 * _b(t, 1.0) ** 2), **_blink(lambda t: _bump(t, 1.4, 0.14)), "body": {"position": lambda t: [0, 0.7 * _s(t, 2), 0.8 * _s(t, 1, 0.1)], "rotation": lambda t: [3 * _s(t, 2, 0.2), 0, 8 * _s(t, 2)]}}, n=24),
+    # on a hull: the ends spread flat behind the plate, the eyes look about
+    "sit": _anim(5.0, {**_splits(lambda t, i: 88), **_blink(lambda t: max(_bump(t, 1.1, 0.12), _bump(t, 3.9, 0.12))), "body": {"rotation": lambda t: [0, 0, 14 * _bump(t, 2.6, 0.7)]}, "head": {"position": lambda t: [0, 0, -0.25 * _b(t, 2.5)]}}, n=40),
+}
+_parts = ("keel", "neck", "tail", "wing_l", "wing_r")
+_open = {"gem": {"scale": lambda t: [0.001] * 3}}
+_wings = lambda f, g: {**{f"wing_{n}": {"rotation": lambda t, s=s: [0, 0, s * -f(t)]} for n, s in (("l", 1), ("r", -1))}, **{f"tip_{n}": {"rotation": lambda t, s=s: [0, 0, s * -g(t)]} for n, s in (("l", 1), ("r", -1))}}
+MOB_ANIMS["fold_crane"] = {
+    # a diamond among thousands: it only turns and glitters
+    "folded": _anim(3.0, {"gem": {"rotation": lambda t: [0, 120 * t, 0], "scale": lambda t: [1 + 0.12 * _bump(t, 1.5, 0.3)] * 3}, **{b: {"scale": lambda t: [0.001] * 3} for b in _parts}, "wing_l": {"scale": lambda t: [0.001] * 3, "rotation": lambda t: [0, 0, -84]},
+                          "wing_r": {"scale": lambda t: [0.001] * 3, "rotation": lambda t: [0, 0, 84]}, "tip_l": {"rotation": lambda t: [0, 0, 150]}, "tip_r": {"rotation": lambda t: [0, 0, -150]}, "neck": {"scale": lambda t: [0.001] * 3, "rotation": lambda t: [100, 0, 0]},
+                          "tail": {"scale": lambda t: [0.001] * 3, "rotation": lambda t: [-90, 0, 0]}}, n=12),
+    # beats its paper wings, stiff, creased in the middle
+    "misc.idle": _anim(1.0, {**_open, **_wings(lambda t: 8 + 34 * _s(t, 1), lambda t: -10 + 30 * _s(t, 1, -0.18)), "body": {"position": lambda t: [0, -1.4 * _s(t, 1, 0.02), 0]}, "neck": {"rotation": lambda t: [5 * _s(t, 1, 0.3), 0, 0]}, "neck2": {"rotation": lambda t: [-6 * _s(t, 1, 0.2), 0, 0]},
+                             "tail": {"rotation": lambda t: [7 * _s(t, 1, 0.4), 0, 0]}}, n=20),
+    # stoops: wings laid back flat to a dart, neck straight, the edges sing
+    "dive": _anim(0.4, {**_open, "wing_l": {"rotation": lambda t: [0, -52, -14 + 2 * _s(t, 0.2)]}, "wing_r": {"rotation": lambda t: [0, 52, 14 - 2 * _s(t, 0.2)]}, "tip_l": {"rotation": lambda t: [0, -16, 3 * _s(t, 0.2, 0.3)]}, "tip_r": {"rotation": lambda t: [0, 16, -3 * _s(t, 0.2, 0.3)]},
+                        "neck": {"rotation": lambda t: [30, 0, 0]}, "neck2": {"rotation": lambda t: [12, 0, 0]}, "beak": {"rotation": lambda t: [-52, 0, 0]}, "tail": {"rotation": lambda t: [-22, 0, 0]}}, n=8),
+}
+_noeyes = {"eyes": {"scale": lambda t: [0.001] * 3}}
+_flat = {"body": {"scale": lambda t: [1, 0.25, 1]}}
+
+
+def _stride(length, k):
+    """Walking as a flat figure shows it: legs and arms get shorter and longer in turn."""
+    out = {}
+    for n, s in (("l", 1), ("r", -1)):
+        out[f"leg_{n}"] = {"scale": lambda t, s=s: [1, 1, 1 - k * max(0, s * _s(t, length))], "position": lambda t, s=s: [0, 0, 0]}
+        out[f"shin_{n}"] = {"scale": lambda t, s=s: [1, 1, 1 - 1.3 * k * max(0, s * _s(t, length, 0.1))]}
+        out[f"arm_{n}"] = {"scale": lambda t, s=s: [1, 1, 1 - k * max(0, -s * _s(t, length))], "rotation": lambda t, s=s: [0, s * (4 + 3 * _s(t, length)), 0]}
+        out[f"hand_{n}"] = {"scale": lambda t, s=s: [1, 1, 1 - k * max(0, -s * _s(t, length, 0.1))]}
+    return out
+
+
+MOB_ANIMS["mirror_image"] = {
+    # just what one's reflection would do
+    "misc.idle": _anim(4.0, {**_noeyes, **_flat, "arm_l": {"rotation": lambda t: [0, 3 + 1.5 * _s(t, 4), 0]}, "arm_r": {"rotation": lambda t: [0, -3 - 1.5 * _s(t, 4), 0]}}, n=12),
+    "move.walk": _anim(0.9, {**_noeyes, **_flat, **_stride(0.9, 0.45)}, n=16),
+    # no longer: it swims after one through the ice, arm over arm
+    "hunt": _anim(1.2, {**_flat, **{f"arm_{n}": {"rotation": lambda t, s=s, ph=ph: [0, s * (95 + 75 * _s(t, 1.2, ph)), 0]} for n, s, ph in (("l", 1, 0), ("r", -1, 0.5))}, **{f"hand_{n}": {"rotation": lambda t, s=s, ph=ph: [0, s * (20 + 25 * _s(t, 1.2, ph - 0.1)), 0]} for n, s, ph in (("l", 1, 0), ("r", -1, 0.5))},
+                        **{f"leg_{n}": {"rotation": lambda t, s=s, ph=ph: [0, s * 6 + 12 * _s(t, 1.2, ph), 0]} for n, s, ph in (("l", 1, 0.2), ("r", -1, 0.2))}, **{f"shin_{n}": {"rotation": lambda t, ph=ph: [0, 16 * _s(t, 1.2, ph), 0]} for n, ph in (("l", 0.05), ("r", 0.05))},
+                        "chest": {"rotation": lambda t: [0, 9 * _s(t, 1.2, 0.25), 0]}, "head": {"rotation": lambda t: [0, -12 * _s(t, 1.2, 0.2), 0]}}, n=24),
+    # both hands closed round one's ankles
+    "grab": _anim(0.4, {"body": {"position": lambda t: [0, 0, 36], "scale": lambda t: [1, 0.25, 1]}, "arm_l": {"rotation": lambda t: [0, 158 + 2 * _s(t, 0.2), 0]}, "arm_r": {"rotation": lambda t: [0, -158 - 2 * _s(t, 0.2), 0]}, "hand_l": {"rotation": lambda t: [-18, 34 + 4 * _s(t, 0.1), 0]}, "hand_r": {"rotation": lambda t: [-18, -34 - 4 * _s(t, 0.1, 0.5), 0]},
+                        "head": {"position": lambda t: [0.3 * _s(t, 0.1), 0, 0]}, "eyes": {"scale": lambda t: [1.25, 1, 1.5 + 0.3 * _s(t, 0.2)]}, "leg_l": {"rotation": lambda t: [0, 14, 0]}, "leg_r": {"rotation": lambda t: [0, -14, 0]}}, n=12),
+    # thrown out of the ice: flaps like a fish on dry land
+    "stranded": _anim(0.7, {"body": {"position": lambda t: [0, 1 + 4 * abs(_s(t, 0.7)), 16], "rotation": lambda t: [0, 12 * _s(t, 0.7), 16 * _s(t, 0.7, 0.2)]}, "chest": {"rotation": lambda t: [26 * _s(t, 0.35), 0, 0]}, "head": {"rotation": lambda t: [34 * _s(t, 0.35, -0.1), 0, 0]},
+                            **{f"leg_{n}": {"rotation": lambda t, s=s: [-26 * _s(t, 0.35, 0.05), s * 10, 0]} for n, s in (("l", 1), ("r", -1))}, **{f"shin_{n}": {"rotation": lambda t: [-34 * _s(t, 0.35, -0.05), 0, 0]} for n in "lr"},
+                            **{f"arm_{n}": {"rotation": lambda t, s=s: [30 * _s(t, 0.35, 0.3), s * 60, 0]} for n, s in (("l", 1), ("r", -1))}}, n=24),
+}
+MOB_BOUNDS.update({"rivetling": (2, 0.3), "fold_crane": (5, 1), "mirror_image": (6, 0.5)})
+
+
+def _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Polished steel with a scratch here and there; creased facets, clear at their edges; a black outline with sparks in its joints."""
+    every = [*sides, f["top"], f["bottom"]]
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    if not detail:
+        return False
+    if detail in ("rivet", "rivet_cap", "shank"):
+        for r in every:
+            for x, y in cells(r):
+                if detail == "shank" and (y if r in sides else x) % 4 == 3:
+                    t.px(x, y, _mix(lo, "000000", 0.2))  # a thread
+                elif rnd.random() < 0.05:
+                    t.px(x, y, _mix(hi, "ffffff", 0.4))
+        if detail == "rivet_cap":
+            x0, y0, x1, y1 = f["front"]
+            for x, y in cells(f["front"]):  # the mark every rivet of the yard carries
+                d = math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2)
+                if 2.6 < d < 3.8:
+                    t.px(x, y, _mix(lo, "000000", 0.15))
+        return True
+    if detail == "rivet_eye":
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy)
+                if d < 1.1:
+                    t.px(x, y, "14100a")
+                else:
+                    glow(x, y, hi if x + y < cx + cy - 1 else base)
+        return True
+    if detail in ("gem", "gem_eye"):
+        for r in every:
+            for x, y in cells(r):
+                rim = x in (r[0], r[2]) or y in (r[1], r[3])
+                glow(x, y, "ffffff" if rim else base if x - r[0] + y - r[1] < (r[2] - r[0] + r[3] - r[1]) / 2 else lo)
+        return True
+    if detail == "slit":
+        for r in every:
+            for x, y in cells(r):
+                glow(x, y, hi)
+        return True
+    if detail in ("outline", "outline_head"):
+        for r in every:
+            for x, y in cells(r):
+                t.px(x, y, _mix(base, hi, rnd.random()) if rnd.random() < 0.8 else lo)
+            for x, y in cells(r):  # the seams where it is put together
+                edge = min(y - r[1], r[3] - y)
+                if edge == 0 and rnd.random() < 0.55:
+                    glow(x, y, _UIS if rnd.random() < 0.7 else "d8ccff")
+        x0, y0, x1, y1 = f["top"]
+        for _ in range((x1 - x0) * (y1 - y0) // 90 + 1):  # sparks that creep over it
+            x, y = rnd.randint(x0, x1), rnd.randint(y0, y1)
+            for _ in range(rnd.randint(2, 5)):
+                if x0 <= x <= x1 and y0 <= y <= y1:
+                    glow(x, y, _mix(_UIS, "000000", 0.35))
+                x, y = x + rnd.choice((-1, 0, 1)), y + rnd.choice((0, 1))
+        return True
+    if detail.startswith(("fold:", "fin:")):
+        kind, spec = detail.split(":")
+        pts = [tuple(float(v) for v in p.split(",")) for p in spec.split(";")]
+        mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        for r in every:
+            t.rect(*r, None)
+        for fn in ("top", "bottom") if kind == "fold" else ("left", "right"):
+            x0, y0, x1, y1 = f[fn]
+            w, h = x1 - x0 + 1, y1 - y0 + 1
+            for x, y in cells(f[fn]):
+                if kind == "fold":  # a: to the left (+x of the model, which GeckoLib mirrors), b: to the back
+                    a, b = (x - x0 + 0.5) / w, (y1 - y + 0.5) / h if fn == "top" else (y - y0 + 0.5) / h
+                    px, py = w, h
+                else:
+                    a, b = (y1 - y + 0.5) / h, (x - x0 + 0.5) / w if fn == "left" else (x1 - x + 0.5) / w
+                    px, py = h, w
+                # signed distance inside the polygon, in pixels
+                order = sorted(pts, key=lambda p: math.atan2(p[1] - my, p[0] - mx))
+                dist = 1e9
+                for i, p in enumerate(order):
+                    q = order[(i + 1) % len(order)]
+                    ex, ey = (q[0] - p[0]) * px, (q[1] - p[1]) * py
+                    dist = min(dist, (ex * (b - p[1]) * py - ey * (a - p[0]) * px) / max(1e-6, math.hypot(ex, ey)))
+                if dist < 0:
+                    continue
+                shade = (a - mx) * 0.9 + (b - my) * 1.3  # each facet runs from light to dark across
+                c = _mix(base, hi, min(1, 0.5 - shade)) if shade < 0.5 else _mix(base, lo, min(1, shade - 0.4))
+                if abs((a - pts[0][0]) * (my - pts[0][1]) - (b - pts[0][1]) * (mx - pts[0][0])) < 0.02:
+                    c = _mix(c, "ffffff", 0.55)  # a crease from the first corner
+                (glow if dist < 1.3 else t.px)(x, y, _mix(hi, "ffffff", 0.4) if dist < 1.3 else c)
+        return True
+    return False
+
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -5389,7 +5595,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS or name in TITAN_MOBS or name in SATURN_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS or name in TITAN_MOBS or name in SATURN_MOBS or name in URANUS_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -5441,6 +5647,8 @@ def mobs():
             if name in TITAN_MOBS and _paint_titan(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in SATURN_MOBS and _paint_saturn(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in URANUS_MOBS and _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in GANYMEDE_MOBS and _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
@@ -6558,7 +6766,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "crust_raft": (*_IB, MAGMA), "needle_walker": (*_INR, _ISU[0]), "ember_star": (*_IFL, MAGMA_HI), "cinder_hoop": (*_IBR, MAGMA_LO),
         "rift_spanner": (*_GSK, _GHEART[0]), "filing_swarm": (*_GFE, "ff5a3a"), "tipping_slab": (*_GICE, _GFL[0]), "light_kite": (*_GRK, "ff3a6a"),
         "shepherd_moon": (*_RIC, _RGO[0]), "bolas": (*_RSI, _RIC[1]), "spoke_fan": (*_RFR, "b8a0ff"), "helmling": (*_RHS, _RHO[0]),
-        "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK)}
+        "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK),
+        "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS)}
 
 
 def eggs():

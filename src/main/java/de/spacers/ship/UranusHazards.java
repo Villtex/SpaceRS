@@ -30,9 +30,9 @@ final class UranusHazards {
 
     private UranusHazards() {}
 
-    /** Share of the hull that is not strengthened, 0 to 1. */
-    static double bare(Ship ship, int hull) {
-        return hull == 0 ? 0 : Math.max(0, 1 - ship.plated() / (double) hull);
+    /** Share of the hull that is neither strengthened nor {@code held} by rivetlings ({@link Rivets}), 0 to 1. */
+    static double bare(Ship ship, int hull, int held) {
+        return hull == 0 ? 0 : Math.max(0, 1 - (ship.plated() + held) / (double) hull);
     }
 
     /** Chance per check that the pressure at height y crushes a block of a hull whose {@code bare} share has no titanium. */
@@ -53,7 +53,7 @@ final class UranusHazards {
                 crushed.add(ship.plot());
                 continue;
             }
-            double bare = bare(ship, hull.size()), chance = crush(y, bare);
+            double bare = bare(ship, hull.size(), Rivets.held(level, ship)), chance = crush(y, bare);
             if (bare > 0) warn(level, ship, chance > 0 ? "message.spacers.pressure.crushing" : "message.spacers.pressure.near", (int) Math.ceil(100 * bare));
             press(level, ship, hull, chance);
             UranusAir.Layer layer = UranusAir.layer(y);
