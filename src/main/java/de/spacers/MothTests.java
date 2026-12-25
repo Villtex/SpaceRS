@@ -32,7 +32,7 @@ public final class MothTests {
 
     private MothTests() {}
 
-    static void register(IEventBus modBus) {
+    public static void register(IEventBus modBus) {
         FUNCTIONS.register(modBus);
         modBus.addListener((RegisterGameTestsEvent e) -> {
             var env = e.registerEnvironment(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "default"), new TestEnvironmentDefinition.AllOf());

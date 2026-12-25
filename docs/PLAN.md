@@ -16,7 +16,7 @@ und das hier eingetragen. Meilensteine (M0–M8) wie im Entwurf, Abschnitt 9.
   Klicks auf dem Schiff (Teil 3), Mitfahren ohne Zittern (Teil 4), Dimensionswechsel (Teil 8), Chunk-Last im All
   (Teil 9).
 
-Port auf Fabric: eigener Plan in [`FABRIC.md`](FABRIC.md) (Entwurf vom 25.12.2026, noch nicht freigegeben).
+Port auf Fabric: eigener Plan in [`FABRIC.md`](FABRIC.md) (freigegeben 25.12.2026, eigener Branch).
 
 ### Abhängigkeiten
 

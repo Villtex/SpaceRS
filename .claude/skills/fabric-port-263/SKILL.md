@@ -86,9 +86,9 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
 
 NeoForge macht vieles selbst öffentlich, Fabric nicht. Datei `fabric/src/main/resources/spacers.classtweaker`, erste Zeile
 `classTweaker v1 official`, dann z. B. `accessible method <klasse> <init> (Z)V`. Eintragen in `loom.accessWidenerPath` und
-`fabric.mod.json` → `"accessWidener"`. Bekannt nötig: `SimpleParticleType.<init>`, `BlockSetType.register`,
-`LivingEntityRenderer.addLayer`, `Item.getPlayerPOVHitResult`. Die Fehler zu `SpriteParticleRegistration` verschwinden mit
-`ParticleProviderRegistry`.
+`fabric.mod.json` → `"accessWidener"`. Drin: `SimpleParticleType.<init>`, `BlockSetType.register`,
+`Item.getPlayerPOVHitResult`. Nicht nötig, weil Fabric API die Stelle ersetzt: `SpriteParticleRegistration`
+(`ParticleProviderRegistry`), `LivingEntityRenderer.addLayer` (`LivingEntityRenderLayerRegistrationCallback`).
 
 ## Vanilla-Form, die auf beiden Loadern geht
 
@@ -106,7 +106,10 @@ stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataSto
 ## Prüfen
 
 - `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
-- Alle Compilerfehler sehen: `options.compilerArgs += ['-Xmaxerrs', '20000', '-XDshould-stop.ifError=FLOW']`.
+- Stand messen (rund 80 s, NeoForge und Fabric in einem Lauf):
+  `CI=true ./gradlew -Pfabric :build :fabric:compileJava --continue --console=plain > build.log 2>&1; grep -E '^ *[0-9,]+ errors' build.log`.
+  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Ausgangswert nach F1: 1210 Fehler in 99 Dateien.
+- `-Pfabric build` (ohne Doppelpunkt) baut auch Fabric und scheitert bis F5.
 - Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
   `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.
   Ausgangswert 25.12.2026: 123.

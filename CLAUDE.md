@@ -19,8 +19,8 @@ Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `do
   Eintrag in `NOTICE.md`.
 - **Einfach bauen** (Plugin `ponytail`): einfachste Lösung, nichts „für später“; Vanilla/NeoForge/JOML vor eigenem Code.
 - **Sprache:** Doku und Commits Deutsch; Code, Kommentare, `en_us` Englisch, dazu `de_de`.
-- Mod-ID `spacers`, Paket `de.spacers`. Pflicht-Abhängigkeit nur GeckoLib; ohne JEI, Jade, CC:Tweaked, Sodium, Iris,
-  Distant Horizons voll spielbar.
+- Mod-ID `spacers`, Paket `de.spacers`. Pflicht-Abhängigkeit nur GeckoLib (auf Fabric dazu Fabric API); ohne JEI, Jade,
+  CC:Tweaked, Sodium, Iris, Distant Horizons voll spielbar.
 
 ## Sparsam arbeiten
 

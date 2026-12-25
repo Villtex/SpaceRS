@@ -1,6 +1,7 @@
 # Gradle / IDE
 .gradle/
 /build/
+/fabric/build/
 run/
 runs/
 out/

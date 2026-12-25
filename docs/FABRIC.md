@@ -1,6 +1,6 @@
 # Plan: SpaceRS auf Fabric
 
-Stand 25.12.2026, Entwurf auf Wunsch des Nutzers. **Noch nicht freigegeben** (offene Fragen: Abschnitt 6).
+Stand 25.12.2026, vom Nutzer am selben Tag freigegeben (Entscheidungen: Abschnitt 6).
 API-Zuordnung und Fallen: Skill `fabric-port-263`. Regeln für jeden Teil: `docs/PLAN.md`, „Regeln für jeden Teil“.
 
 ## 1. Kurzfassung
@@ -81,13 +81,16 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
 ## 5. Teile
 
 Aufruf in einer neuen Session: „Branch `claude/fabric-modloader-port-plan-8akaeg`: Starte Fabric Teil F1“.
-Maßstab für NeoForge ist immer: 56 GameTests und 234 JUnit-Tests laufen wie vorher.
+Maßstab für NeoForge ist immer: 57 GameTests und 234 JUnit-Tests laufen wie vorher.
 
-### F1 – Gerüst (Opus, mittel)
+### F1 – Gerüst: erledigt (25.12.2026)
 - Nicht-Ziel „Fabric/Forge. Nur NeoForge.“ in `docs/ENTWURF.md` 3 ersetzen, Entscheidung in 10 eintragen.
 - `fabric/` mit Loom, `fabric.mod.json`, Class Tweaker; Schalter `-Pfabric`; Einstiegsklassen nach `de.spacers.neoforge`.
 - **Fertig:** NeoForge unverändert grün; `:fabric:compileJava -Pfabric` läuft durch bis zu den erwarteten Fehlern, Zahl
   notiert.
+- **Ergebnis:** NeoForge grün (234 JUnit, 57 GameTests, Client bis zum Startbild mit allen SpaceRS-Tasten); das Jar hat nur
+  die zwei neuen Einstiegsklassen mehr. Fabric: Modul, Metadaten und Class Tweaker stehen, **1210 Fehler in 99 Dateien** als
+  Ausgangswert. `SpaceRSClient` bleibt bis F5 in `client/` und wird von `SpaceRSNeoForgeClient` aufgerufen.
 
 ### F2 – Einfacher Kleber (Sonnet, hoch, mit Auftrag nach `sonnet-auftrag`)
 - Vanilla statt NeoForge, wo beides geht: `BlockEntityType` mit `Set.of`, Fluid-Tags statt `getFluidType()`,
@@ -107,7 +110,7 @@ Maßstab für NeoForge ist immer: 56 GameTests und 234 JUnit-Tests laufen wie vo
   `data/spacers/fabric/biome_modifier/`, `onLoad`/`onChunkUnloaded` über `ServerBlockEntityEvents`.
 - Trefferzonen zuerst: größtes Risiko. Scheitert es, hier neu planen, bevor F5 beginnt.
 - GameTests auf Fabric anmelden (Weg klären: `DynamicRegistrySetupCallback` oder Vanilla-`test_instance`-JSON).
-- **Fertig:** Server startet bis „Done“ ohne Mixin- und Datenfehler; dieselben 56 GameTests grün auf Fabric.
+- **Fertig:** Server startet bis „Done“ ohne Mixin- und Datenfehler; dieselben 57 GameTests grün auf Fabric.
 
 ### F5 – Client auf Fabric (Opus, hoch)
 - Anmeldungen, Level-Rendern, Nebel-Mixin, HUD, Partikel, Flüssigkeitsmodelle, `SoundEngineMixin` auf `play` umstellen,
@@ -126,11 +129,11 @@ Maßstab für NeoForge ist immer: 56 GameTests und 234 JUnit-Tests laufen wie vo
 `transfer-capabilities-263`, `client-render-263`, `server-tests-263`, `headless-client`; der Rest wird gelöscht. Weitere
 Skills nur, wenn ein Teil etwas hervorbringt, das wieder gebraucht wird (Kandidat: Trefferzonen ohne NeoForge).
 
-## 6. Offene Fragen an den Nutzer
+## 6. Entscheidungen (Nutzer, 25.12.2026)
 
-1. **Beide Loader behalten?** Der Plan geht davon aus. Soll Fabric NeoForge ersetzen, entfallen Naht und `neoforge/`.
-2. **Fabric API als zweite Pflicht-Abhängigkeit?** Bisher gilt „nur GeckoLib“. Ohne sie wären dutzende eigene Mixins nötig.
-3. **Wann?** Empfehlung: zwischen zwei Planeten. Ab F2 kostet jeder neue Teil auf `main` sonst Nacharbeit.
+1. **Beide Loader bleiben:** ein Code, zwei Jars.
+2. **Fabric API** ist auf Fabric Pflicht, neben GeckoLib.
+3. **Beginn sofort**, zwischen Uranus und dem nächsten Planeten.
 
 ## 7. Risiken
 

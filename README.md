@@ -184,7 +184,8 @@ turns shaders off so the black sky with stars and planets shows; they come back 
 
 ## Bauen und Starten
 
-Java 25 lädt Gradle selbst (Foojay). Minecraft 26.3, NeoForge 26.3.0.119.
+Java 25 lädt Gradle selbst (Foojay). Minecraft 26.3, NeoForge 26.3.0.119. Die Befehle gelten für NeoForge; der Port auf
+Fabric läuft (`docs/FABRIC.md`), sein Modul `fabric/` kommt nur mit `-Pfabric` dazu und kompiliert noch nicht.
 
 ```bash
 CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
@@ -195,7 +196,8 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 
 ## Aufbau
 
-- `src/main/java/de/spacers/SpaceRS.java` – Hauptklasse (Mod-ID `spacers`); `Content.java` – Blöcke, Items,
+- `src/main/java/de/spacers/SpaceRS.java` – Mod-ID `spacers` und Log; Start auf NeoForge und alle Anmeldungen dort:
+  `neoforge/SpaceRSNeoForge.java`; `Content.java` – Blöcke, Items,
   Treibstoff, Block-Entities, Entities, Kreativ-Tab; `src/test/java` – JUnit für reine Rechnungen
 - `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
   Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`),
@@ -210,6 +212,8 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 - `src/main/resources/data/spacers/` – Systemraum und Mond (`dimension/`, `dimension_type/`, `timeline/`,
   `worldgen/`), Himmelskörper (`spacers/celestial_body/`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
+- `fabric/` – Modul für das Fabric-Jar: nimmt `src/main` ohne `de/spacers/neoforge/`, dazu eigener Start
+  (`SpaceRSFabric`), `fabric.mod.json` und Class Tweaker
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
 - `tools/model_preview.py` – zeichnet ein GeckoLib- oder OBJ-Modell aus vier Richtungen als Bild (Vorschau ohne Client)

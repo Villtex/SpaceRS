@@ -1213,7 +1213,7 @@ public final class Content {
         return new BaseFlowingFluid.Properties(HYDROGEN_TYPE, HYDROGEN, FLOWING_HYDROGEN).block(HYDROGEN_BLOCK).bucket(HYDROGEN_BUCKET);
     }
 
-    static void register(IEventBus modBus) {
+    public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         MAP_DECORATIONS.register(modBus);
         ITEMS.register(modBus);

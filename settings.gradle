@@ -2,6 +2,7 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.fabricmc.net/' }
     }
 }
 
@@ -11,3 +12,6 @@ plugins {
 }
 
 rootProject.name = 'spacers'
+
+// Fabric only on request (-Pfabric) until its code compiles, docs/FABRIC.md F5
+if (providers.gradleProperty('fabric').isPresent()) include 'fabric'

@@ -132,7 +132,7 @@ public final class ServerTests {
 
     private ServerTests() {}
 
-    static void register(IEventBus modBus) {
+    public static void register(IEventBus modBus) {
         TESTS.forEach((name, t) -> FUNCTIONS.register(name, () -> t.fn()));
         FUNCTIONS.register(modBus);
         modBus.addListener((RegisterGameTestsEvent e) -> {
