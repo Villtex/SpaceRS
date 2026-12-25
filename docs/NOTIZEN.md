@@ -536,4 +536,4 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 
 ## Sicht durch Wände (25.12.2026)
 
-- Flächenangriffe (Säurewolke der Aschespucker, Platzen des Gassaugers, Blitz des Aals) prüfen keine Wand, weder an Land noch am Schiff; nur Zielen, Bisse und Schüsse tun das.
+- Flächenangriffe (Aschewolke der Aschespucker, Platzen des Gassaugers, Blitz des Aals) prüfen keine Wand, weder an Land noch am Schiff; nur Zielen, Bisse und Schüsse tun das.
