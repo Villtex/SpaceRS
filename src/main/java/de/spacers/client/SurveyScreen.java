@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Screen of the seismic station: a map of the chunks around it, north up, each tinted by the crude oil under it (dark =
@@ -30,7 +29,7 @@ public class SurveyScreen extends Screen {
         this.data = data;
     }
 
-    static void receive(SurveyPayload p, IPayloadContext context) {
+    static void receive(SurveyPayload p) {
         Minecraft mc = Minecraft.getInstance();
         if (p.open()) mc.gui.setScreen(new SurveyScreen(p));
         else if (mc.gui.screen() instanceof SurveyScreen s && s.data.pos().equals(p.pos())) s.data = p;

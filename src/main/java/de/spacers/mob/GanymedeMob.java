@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.Content;
 import de.spacers.platform.BodyPart;
 import de.spacers.platform.Multipart;
+import de.spacers.platform.Ride;
 import de.spacers.world.GanymedeTerrain;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.LowGravity;
@@ -1131,7 +1132,7 @@ public final class GanymedeMob {
      * {@link #HOLD} ticks, or until they hit it. Beaten down to {@link #LOOSE} health with someone at hand, the stone tears loose: the sail carries it and
      * whoever holds the thread up and some way off, sets them down and is spent.
      */
-    public static class LightKite extends DungeonMob {
+    public static class LightKite extends DungeonMob implements Ride {
         static final double SNARES = 2.7;
         static final int HOLD = 70, PAUSE = 60;
         static final float LOOSE = 9;
@@ -1283,7 +1284,7 @@ public final class GanymedeMob {
             return new Vec3(0, REEL + passenger.getVehicleAttachmentPoint(this).y, 0.3);
         }
 
-        /** Only NeoForge has this, so no {@code @Override}; on Fabric docs/FABRIC.md F5. */
+        @Override
         public boolean shouldRiderSit() {
             return false;
         }

@@ -28,7 +28,7 @@ final class GeothermalRenderer extends GeoBlockRenderer<GeothermalBlockEntity, B
         withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(this));
     }
 
-    @Override
+    /** NeoForge culls by this; vanilla draws whatever stands in a visible section, so no {@code @Override}. */
     public AABB getRenderBoundingBox(GeothermalBlockEntity be) {
         return new AABB(be.getBlockPos()).inflate(3, 0, 3).expandTowards(0, 4, 0).expandTowards(0, -GeothermalBlockEntity.REACH, 0);
     }

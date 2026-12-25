@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Screen of a multiblock controller ({@link MachinePayload}, the heat shield) in the Modern style: a bar per store and the machine's state;
@@ -22,7 +21,7 @@ public class MachineScreen extends Screen {
         this.data = data;
     }
 
-    static void receive(MachinePayload p, IPayloadContext context) {
+    static void receive(MachinePayload p) {
         Minecraft mc = Minecraft.getInstance();
         if (p.open()) mc.gui.setScreen(new MachineScreen(p));
         else if (mc.gui.screen() instanceof MachineScreen s && s.data.pos().equals(p.pos())) s.data = p;

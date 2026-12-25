@@ -2,7 +2,7 @@ package de.spacers.client;
 
 import de.spacers.Content;
 import de.spacers.life.SuitSlot;
-import net.minecraft.client.entity.ClientAvatarEntity;
+import de.spacers.mixin.AbstractContainerScreenAccessor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -13,18 +13,15 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
-import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
 /**
  * The fold-out suit panel left of the survival inventory, level with the armour slots: a small helmet in the top left
  * corner of the black player box opens and closes it, the panel holds the {@link SuitSlot}s. A widget draws before the slots, so the panel lies under them.
  */
-class SuitPanel extends AbstractButton {
+public class SuitPanel extends AbstractButton {
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
     /** Panel from the slots' left edge into the inventory's rim, so both look like one piece. */
     private static final int PANEL_X = SuitSlot.X - 5, PANEL_W = 3 - PANEL_X, PANEL_Y = SuitSlot.Y - 5, PANEL_H = SuitSlot.ROWS * 18 + 8;
@@ -44,11 +41,11 @@ class SuitPanel extends AbstractButton {
     @Override
     protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float partial) {
         // the recipe book takes the room left of the inventory and pushes it right: fold away meanwhile
-        boolean room = screen.getLeftPos() == (screen.width - 176) / 2;
+        boolean room = ((AbstractContainerScreenAccessor) screen).spacers$left() == (screen.width - 176) / 2;
         SuitSlot.shown = open && room;
         active = room;
         if (!room) return;
-        int left = screen.getLeftPos(), top = screen.getTopPos();
+        int left = ((AbstractContainerScreenAccessor) screen).spacers$left(), top = ((AbstractContainerScreenAccessor) screen).spacers$top();
         if (open) {
             TankScreen.panel(g, left + PANEL_X, top + PANEL_Y, PANEL_W, PANEL_H);
             for (int row = 0; row < SuitSlot.ROWS; row++)
@@ -75,18 +72,11 @@ class SuitPanel extends AbstractButton {
     }
 
     /** Players are drawn with the suit in place of the armour under it (GeckoLib's side: {@code GeoArmorRendererMixin}). */
-    static void register(RegisterRenderStateModifiersEvent e) {
-        e.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
-            @Override
-            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
-                if (!(avatar instanceof Player p)) return;
-                state.headEquipment = over(p, SuitSlot.ORDER[0], state.headEquipment);
-                state.chestEquipment = over(p, SuitSlot.ORDER[1], state.chestEquipment);
-                state.legsEquipment = over(p, SuitSlot.ORDER[2], state.legsEquipment);
-                state.feetEquipment = over(p, SuitSlot.ORDER[3], state.feetEquipment);
-                JetpackLayer.extract(p, state);
-            }
-        });
+    public static void wear(Player p, AvatarRenderState state) {
+        state.headEquipment = over(p, SuitSlot.ORDER[0], state.headEquipment);
+        state.chestEquipment = over(p, SuitSlot.ORDER[1], state.chestEquipment);
+        state.legsEquipment = over(p, SuitSlot.ORDER[2], state.legsEquipment);
+        state.feetEquipment = over(p, SuitSlot.ORDER[3], state.feetEquipment);
     }
 
     private static ItemStack over(Player p, EquipmentSlot slot, ItemStack armour) {

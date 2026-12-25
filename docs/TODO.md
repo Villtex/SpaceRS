@@ -66,6 +66,11 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
 
+## Kleine Fehler
+
+- HUD mit F1: NeoForge zeigt unsere Anzeigen (Sauerstoff, Temperatur, Piloten-HUD) weiter, sie sollen wie Vanillas verschwinden; die Blende beim
+  Dimensionswechsel soll auf beiden Loadern auch mit F1 kommen (fehlt auf Fabric).
+
 ## Später (vom Nutzer zurückgestellt)
 
 - Rezept für Sprungantrieb und Sprungkristall; der Antrieb braucht dann einen Mondkern (Nutzer 17a, erneut 11.12.2026).

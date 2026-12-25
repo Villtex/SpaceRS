@@ -30,9 +30,6 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * What one sees on Saturn ({@link SaturnAir}, docs/planeten/saturn.md, Teil 13zu). Over the haze: the ring as an arc from horizon to
@@ -126,37 +123,37 @@ final class SaturnSkyFx {
         return 0.5 * (swirl(x + 100, z + across) + swirl(x - across, z - 100));
     }
 
-    static void fog(ViewportEvent.RenderFog e) {
-        if (!here() || e.getType() != FogType.ATMOSPHERIC) return;
-        Vec3 p = e.getCamera().position();
+    static void fog(SpaceRSClient.Fog e) {
+        if (!here() || e.type() != FogType.ATMOSPHERIC) return;
+        Vec3 p = e.camera().position();
         float s = (float) SaturnAir.clouds(p.x, p.z, p.y);
         if (s <= 0) return;
         double key = key(p.y);
         float sight = (float) Mth.lerp(key % 1, KEYS[(int) key][1], KEYS[(int) key + 1][1]);
-        var fog = e.getFogData();
-        e.setFarPlaneDistance(Mth.lerp(s, e.getFarPlaneDistance(), sight));
-        e.setNearPlaneDistance(Mth.lerp(s, e.getNearPlaneDistance(), 0));
+        var fog = e.data();
+        fog.environmentalEnd = Mth.lerp(s, fog.environmentalEnd, sight);
+        fog.environmentalStart = Mth.lerp(s, fog.environmentalStart, 0);
         fog.skyEnd = Mth.lerp(s, fog.skyEnd, 0); // the black sky would show through overhead
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, sight);
     }
 
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
+    static void fogColor(SpaceRSClient.Fog e) {
         if (!here()) return;
-        Vec3 p = e.getCamera().position();
+        Vec3 p = e.camera().position();
         float s = (float) SaturnAir.clouds(p.x, p.z, p.y);
         float[] c = color(p);
-        e.setRed(Mth.lerp(s, e.getRed(), c[0]));
-        e.setGreen(Mth.lerp(s, e.getGreen(), c[1]));
-        e.setBlue(Mth.lerp(s, e.getBlue(), c[2]));
+        e.color().x = Mth.lerp(s, e.color().x, c[0]);
+        e.color().y = Mth.lerp(s, e.color().y, c[1]);
+        e.color().z = Mth.lerp(s, e.color().z, c[2]);
     }
 
     // ---------------------------------------------------------------- over the clouds
 
-    static void extract(ExtractLevelRenderStateEvent e) {
+    static void extract(SpaceRSClient.Extraction e) {
         if (!here()) return;
-        float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        sunAngle = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
-        time = e.getLevel().getGameTime() + partial;
+        float partial = e.deltaTracker().getGameTimeDeltaPartialTick(false);
+        sunAngle = Math.toRadians(e.camera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
+        time = e.level().getGameTime() + partial;
         sight = SystemRenderer.sight();
     }
 
@@ -200,27 +197,27 @@ final class SaturnSkyFx {
         }
     }
 
-    static void submit(SubmitCustomGeometryEvent e) {
-        var camera = e.getLevelRenderState().cameraRenderState;
+    static void submit(SpaceRSClient.Submission e) {
+        var camera = e.levelState().cameraRenderState;
         Vec3 p = camera.pos;
         float clear = here() ? 1 - (float) SaturnAir.clouds(p.x, p.z, p.y) : 0;
         if (clear <= 0) return;
         double far = 0.92 * camera.depthFar;
         boolean hole = Math.hypot(p.x - SaturnAir.HEX_X, p.z - SaturnAir.HEX_Z) < SEEN, inside = SaturnAir.hexagon(p.x, p.z) < 0;
         List<double[][][]> pit = hole ? hexagon(p) : List.of(), tops = !inside || p.y > DECK + SaturnAir.RIM ? tops(p, hole) : List.of();
-        e.getSubmitNodeCollector().order(-4).submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
+        e.collector().order(-4).submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> {
             Brush brush = new Brush(vc, pose, far, clear, null);
             ring(brush, p.z);
             limb(brush, p);
             pit.forEach(brush::sheet);
         });
         wisps(e, -3, pit, far, clear);
-        e.getSubmitNodeCollector().order(-2).submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> tops.forEach(new Brush(vc, pose, far, clear, null)::sheet));
+        e.collector().order(-2).submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> tops.forEach(new Brush(vc, pose, far, clear, null)::sheet));
         wisps(e, -1, tops, far, clear);
     }
 
-    private static void wisps(SubmitCustomGeometryEvent e, int order, List<double[][][]> sheets, double far, float clear) {
-        e.getSubmitNodeCollector().order(order).submitCustomGeometry(e.getPoseStack(), WISPS, (pose, vc) -> {
+    private static void wisps(SpaceRSClient.Submission e, int order, List<double[][][]> sheets, double far, float clear) {
+        e.collector().order(order).submitCustomGeometry(e.poseStack(), WISPS, (pose, vc) -> {
             for (double[] tile : TILES) sheets.forEach(new Brush(vc, pose, far, clear, tile)::sheet);
         });
     }

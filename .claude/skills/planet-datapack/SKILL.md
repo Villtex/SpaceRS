@@ -285,9 +285,9 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
   deutet also Regen um: `level.getRainLevel(1)` nur in seiner Dimension (`world/Mars.storm`). Biome mit
   `has_precipitation: false`, dann zeichnet Vanilla keinen Regen; Himmel, Sonne und Licht dunkelt es trotzdem ab
   (`WeatherAttributes.RAIN`: Himmelslicht −¼, wirkt auf Solarpanele).
-- Am Client: Sicht und Farbe über `ViewportEvent.RenderFog` (`setFarPlaneDistance`, auch `getFogData().skyEnd` und
-  `cloudEnd`, nur bei `FogType.ATMOSPHERIC`) und `ViewportEvent.ComputeFogColor`; Partikel in `ClientTickEvent.Post`
-  um die Kamera erzeugen; Bildschirm-Schleier als GUI-Ebene über `VanillaGuiLayers.CAMERA_OVERLAYS`; Ton als
+- Am Client: Sicht und Farbe in `SpaceRSClient.fog` (`e.data().environmentalEnd`, auch `skyEnd` und `cloudEnd`, nur bei
+  `FogType.ATMOSPHERIC`; Farbe `e.color()`); Partikel in `SpaceRSClient.tick`
+  um die Kamera erzeugen; Bildschirm-Schleier als GUI-Ebene in `SpaceRSClient.hud` (`overCamera`); Ton als
   `AbstractTickableSoundInstance` (looping, relative, `Attenuation.NONE`, `canStartSilent` true), Lautstärke im Tick.
   Partikel-Pipeline: Skill `render-api-263`, Abschnitt „Eigene Partikel-Pipeline“.
 - Wind, der auf Server und Client gleich sein muss (Schiffe, Partikel): reine Rechnung aus `level.getGameTime()`

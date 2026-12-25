@@ -24,7 +24,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * What a Mars dust storm looks and sounds like (docs/planeten/mars.md, Teil 13b; the storm is vanilla's rain, see
@@ -139,25 +138,25 @@ final class DustStormFx {
     }
 
     /** Sight closes in to {@link #SIGHT} blocks; the sky goes under in the dust too. */
-    static void fog(ViewportEvent.RenderFog e) {
+    static void fog(SpaceRSClient.Fog e) {
         float s = storm();
-        if (s <= 0 || e.getType() != FogType.ATMOSPHERIC) return;
-        var fog = e.getFogData();
-        e.setFarPlaneDistance(Mth.lerp(s, e.getFarPlaneDistance(), SIGHT));
-        e.setNearPlaneDistance(Mth.lerp(s, e.getNearPlaneDistance(), 0));
+        if (s <= 0 || e.type() != FogType.ATMOSPHERIC) return;
+        var fog = e.data();
+        fog.environmentalEnd = Mth.lerp(s, fog.environmentalEnd, SIGHT);
+        fog.environmentalStart = Mth.lerp(s, fog.environmentalStart, 0);
         fog.skyEnd = Mth.lerp(s, fog.skyEnd, SIGHT);
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, SIGHT);
     }
 
     /** Rust-orange fog, a little brighter than vanilla's rain fog (day and night), darker in the gusts. */
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
+    static void fogColor(SpaceRSClient.Fog e) {
         ClientLevel level = Minecraft.getInstance().level;
         float s = storm();
         if (s <= 0 || level == null) return;
-        float l = Math.max(e.getRed(), Math.max(e.getGreen(), e.getBlue())) * (float) (1.1 - 0.12 * Wind.gust(level.getGameTime() + e.getPartialTick()));
-        e.setRed(Mth.lerp(s, e.getRed(), Math.min(1, l * 1.3f)));
-        e.setGreen(Mth.lerp(s, e.getGreen(), Math.min(1, l * 0.86f)));
-        e.setBlue(Mth.lerp(s, e.getBlue(), Math.min(1, l * 0.55f)));
+        float l = Math.max(e.color().x, Math.max(e.color().y, e.color().z)) * (float) (1.1 - 0.12 * Wind.gust(level.getGameTime() + e.partialTick()));
+        e.color().x = Mth.lerp(s, e.color().x, Math.min(1, l * 1.3f));
+        e.color().y = Mth.lerp(s, e.color().y, Math.min(1, l * 0.86f));
+        e.color().z = Mth.lerp(s, e.color().z, Math.min(1, l * 0.55f));
     }
 
     /**

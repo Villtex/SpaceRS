@@ -65,7 +65,7 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
 | `ExtractLevelRenderStateEvent` | `F.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION` |
 | `SubmitCustomGeometryEvent` | `LevelRenderEvents.COLLECT_SUBMITS` (`submitNodeCollector()`, `poseStack()`) |
 | `ExtractBlockOutlineRenderStateEvent` | `LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION`, `LevelRenderEvents.BEFORE_BLOCK_OUTLINE` |
-| `setRenderData`/`getRenderData` (`ContextKey`) | `setData`/`getData` mit `RenderStateDataKey.create()` |
+| `setRenderData`/`getRenderData` (`ContextKey`) | auf beiden GeckoLibs Daten (Abschnitt „Client“) |
 | `EntityRenderersEvent.RegisterRenderers`, `AddLayers` | `EntityRendererRegistry`, `BlockEntityRendererRegistry`, `LivingEntityRenderLayerRegistrationCallback` |
 | `RegisterGuiLayersEvent` | `F.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(VanillaHudElements.X, id, e)` |
 | `RegisterKeyMappingsEvent` | `F.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(k)` |
@@ -118,12 +118,17 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
   `setLevel` und `setRemoved` (kommt auch beim Entladen; NeoForges `onLoad` läuft erst nach dem Tick der Lebewesen). Tod des Spielers: `ServerLivingEntityEvents.AFTER_DEATH`.
 - `ItemStack.useOn` gibt in Vanilla ein neues `Success` zurück: `consumesAction()` fragen, nie `== SUCCESS`.
 
-## Lücken: kein Gegenstück in Fabric API
+## Client (F5, erledigt)
 
-- **Nebel**: `FogRenderer.setupFog(…)` gibt `FogData` zurück, `computeFogColor(…, Vector4f)` schreibt in den Vektor.
-- **Sichtbox von Block-Entities** (`getRenderBoundingBox`): Vanilla hat nur `shouldRender`, `shouldRenderOffScreen`,
-  `getViewDistance`.
-- **`shouldRiderSit`, `canRiderInteract`**: ohne Wirkung auf Fabric; Mixin oder Verzicht je Stelle entscheiden.
+- Neues am Client in `client/SpaceRSClient` eintragen (`renderers`, `menus`, `keys`, `hud`, `pipelines`, `particles`, `fluids`, `receivers`, `tick`, `fog`, `extract`,
+  `submit`, `tooltip`, `screen`), nie in den Einstiegsklassen. Pakete zum Server: `SpaceRSClient.send`.
+- **Nebel:** `FogRendererMixin` am Ende von `setupFog`, Farbe und Reichweite zusammen (`Fog.data`, `Fog.color()`); auf NeoForge liegt dort auch das Ereignis.
+- **Render-State:** eigene Daten mit GeckoLib (`((GeoRenderState) state).addGeckolibData(ticket, wert)`), geht auf beiden. Der State wird wiederverwendet: jedes Mal setzen, auch `null`.
+- **Sichtbox** (`getRenderBoundingBox`): ohne `@Override` stehen lassen. Nur NeoForge schneidet danach weg, Vanilla zeichnet alles aus sichtbaren Abschnitten.
+- **`shouldRiderSit`:** `platform/Ride`. **`canRiderInteract`:** nur das Krustenfloß, `ProjectileUtilMixin` (Fabric).
+- `OitPipelineSet.builder` nimmt in Vanilla nur einen `String` (Namensraum `minecraft`): Namen mit `spacers_` beginnen. `BlockStateModel.collectParts(random, teile)` und
+  `hasMaterialFlag(flag)` gibt es auf beiden, die Fassungen mit Level und Position nicht. `leftPos`/`topPos`: `AbstractContainerScreenAccessor`.
+- `Camera.getCullFrustum()` ersetzt `getFrustum()` des NeoForge-Ereignisses.
 
 ## Zugriffsrechte (Class Tweaker)
 
@@ -142,23 +147,22 @@ stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataSto
 ## Fallen
 
 - Fluid-Mengen: NeoForge mB (1000 je Eimer), Fabric Droplets (81000 je Eimer). 1 mB = 81 Droplets; Mengen sind `long`.
-- `SoundEngineMixin` zielt auf `playWithoutEvent`, das fügt NeoForge ein. Auf Fabric heißt die Stelle `play`.
+- `SoundEngineMixin` nennt `play` und `playWithoutEvent` (fügt NeoForge ein): Mixin verlangt nur einen Treffer insgesamt.
 - Methoden aus NeoForge-Erweiterungen ohne `@Override` kompilieren auf Fabric und werden nie aufgerufen.
 - Erst Client-Code ausschließen und den Server starten; Client-Mixins prüft der Serverstart nicht.
 
 ## Prüfen
 
 - `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
-- Stand messen (rund 80 s, NeoForge und Fabric in einem Lauf):
-  `CI=true ./gradlew -Pfabric :build :fabric:compileJava --continue --console=plain > build.log 2>&1; grep -E '^ *[0-9,]+ errors' build.log`.
-  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67, nach F2a und F3: 804 in 49, nach F2b: 300 in 42, nach F4: 0 (ohne Client).
-- `-Pfabric build` baut beide Jars; das Fabric-Jar taugt bis F5 nur für den Server.
+- Beide übersetzen (rund 20 s): `CI=true ./gradlew compileJava --continue > build.log 2>&1; grep -n 'error:' build.log | head`. `build` baut beide Jars.
+- **Aufgaben immer mit Doppelpunkt** (`:runServer`, `:fabric:runServer`): `./gradlew runServer` startet beide Loader zugleich.
+- Bilder beider Clients nebeneinander: `tools/duo.py`, Ablauf im Skill `headless-client`.
 - Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
   `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.
   Ausgangswert 25.12.2026: 123.
 - Server: nach „Done“ im Log auf `FAILED during APPLY|was not applied|Couldn't parse` suchen.
 - Mixins des Moduls: `python3 tools/mixin_check.py <vanilla.jar> fabric/src/main/java/de/spacers/fabric/mixin` (Jar unter `~/.gradle/caches/fabric-loom/minecraftMaven`).
-- GameTests beider Loader zugleich (rund 45 s): `CI=true ./gradlew -Pfabric :runGameTestServer :fabric:runGametest --parallel --continue`, Auswahl `-Ptests=spacers:<name>`.
+- GameTests beider Loader zugleich (rund 45 s): `CI=true ./gradlew :runGameTestServer :fabric:runGametest --parallel --continue`, Auswahl `-Ptests=spacers:<name>`.
   Fabric meldet sie in `FabricTests` über `DynamicRegistrySetupCallback` an, dort auch Tests nur für Fabric.
 - **Loader vergleichen:** beide Server zugleich (`:runServer :fabric:runServer --parallel`), Ordner `run/server` und `fabric/run/server`, gleicher `level-seed`, verschiedene
   `server-port`/`rcon.port`; dieselben Befehle an beide, mit `tick freeze` und `tick step <n>` lassen sich Werte auf den Tick vergleichen.

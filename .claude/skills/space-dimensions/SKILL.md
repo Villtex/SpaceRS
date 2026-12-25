@@ -96,7 +96,7 @@ Server ohne Registry: nichts zeichnen).
 - Übergang: `ship/RingMap` (rein, JUnit), Welt = Scheibe im Maßstab um x/z 0; Richtung über `rotateY(±spin)` wie bei Kugeln.
 - Himmel aus dem Ring: `SystemRenderer.fromTheRing` (wahre Lagen × Maßstab − Kamera, `skybox: none`, eigene Sterne und Sonne) und
   `client/RingSky` (Netz auf der Ringebene, jede Ecke auf die Fernebene geschoben: so bleiben Blöcke davor, was `scale()` nicht kann).
-- Nebel an der Sichtgrenze abschalten: `ViewportEvent.RenderFog`, `renderDistanceStart/End` **und** `environmentalStart/End`.
+- Nebel an der Sichtgrenze abschalten: `SpaceRSClient.fog`, `renderDistanceStart/End` **und** `environmentalStart/End`.
 - Spieler schweben über `life/Weightless` (13zn, Skill `life-support`); `Weightless.is(entity)` fragt nach dem Ort, `in(level)` nach der Dimension.
 - Schwerelos: `Entity.getGravity` (final, gilt für alles), Fallschaden-Attribut 0, `checkBelowWorld` und die Bodensperre in
   `ShipPhysics.step` ausnehmen. Vanilla wirft Schwebende bei Schwerkraft 0 nicht raus.

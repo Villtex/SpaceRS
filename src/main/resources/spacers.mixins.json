@@ -30,9 +30,12 @@
     "WorldBorderMixin"
   ],
   "client": [
+    "AbstractContainerScreenAccessor",
+    "AvatarRendererMixin",
     "ClientChunkCacheMixin",
     "ClientPacketListenerMixin",
     "ClientLevelMixin",
+    "FogRendererMixin",
     "GeoArmorRendererMixin",
     "IrisMixin",
     "LevelExtractorMixin",

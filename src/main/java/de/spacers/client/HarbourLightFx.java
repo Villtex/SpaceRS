@@ -9,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The beacon of the harbour on Titan ({@link HarbourLight}): with power two beams that turn slowly and shine through the haze, seen from as far as
@@ -25,19 +23,19 @@ final class HarbourLightFx {
 
     private HarbourLightFx() {}
 
-    static void receive(HarbourLight.Payload payload, IPayloadContext context) {
+    static void receive(HarbourLight.Payload payload) {
         lit = payload.lit();
     }
 
-    static void submit(SubmitCustomGeometryEvent e) {
+    static void submit(SpaceRSClient.Submission e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.level.dimension() != Titan.DIMENSION) return;
-        Vec3 off = HarbourLight.AT.subtract(e.getLevelRenderState().cameraRenderState.pos);
+        Vec3 off = HarbourLight.AT.subtract(e.levelState().cameraRenderState.pos);
         double d = off.length(), far = lit ? FAR : NEAR;
         if (d > far || d < 0.5) return;
-        double time = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), fade = Math.min(1, 2 * (1 - d / far)), k = Math.min(1, Math.min(CLIP, FILL * e.getLevelRenderState().cameraRenderState.depthFar) / d);
+        double time = mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), fade = Math.min(1, 2 * (1 - d / far)), k = Math.min(1, Math.min(CLIP, FILL * e.levelState().cameraRenderState.depthFar) / d);
         // order: else the haze's deck (TitanSkyFx) may be drawn over it
-        e.getSubmitNodeCollector().order(1).submitCustomGeometry(e.getPoseStack(), SystemRenderer.GLOW, (pose, vc) -> {
+        e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
             if (!lit) {
                 double pulse = Math.pow(Math.max(0, Math.sin(2 * Math.PI * time / GLIMMER)), 4);
                 star(vc, pose, off, k, d, 0.8 + 0.006 * d, pulse * fade);

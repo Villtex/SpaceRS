@@ -41,7 +41,7 @@ final class LavaParticles {
             .withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/ash_plume"))
             .withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/ash_plume"))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
-    static final OitPipelineSet ASH_OIT = OitPipelineSet.builder(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ash_plume"),
+    static final OitPipelineSet ASH_OIT = OitPipelineSet.builder("spacers_ash_plume",
             RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/ash_plume"))).build();
     private static final SingleQuadParticle.Layer ASH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ASH_PIPELINE, ASH_OIT);
 

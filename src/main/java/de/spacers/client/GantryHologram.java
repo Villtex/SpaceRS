@@ -21,8 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Hologram of a ship the shipyard gantry checked ({@link GantryPreviewPayload}): the outer faces of what comes along
@@ -42,7 +40,7 @@ public final class GantryHologram {
 
     private GantryHologram() {}
 
-    static void receive(GantryPreviewPayload p, IPayloadContext context) {
+    static void receive(GantryPreviewPayload p) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         FloatArrayList corners = new FloatArrayList();
@@ -86,17 +84,17 @@ public final class GantryHologram {
                 || !(level.getBlockEntity(holo.gantry) instanceof GantryBlockEntity be) || be.running()) holo = null;
     }
 
-    static void submit(SubmitCustomGeometryEvent e) {
+    static void submit(SpaceRSClient.Submission e) {
         Holo h = holo;
         ClientLevel level = Minecraft.getInstance().level;
         if (h == null || level == null) return;
-        Vec3 cam = e.getLevelRenderState().cameraRenderState.pos;
+        Vec3 cam = e.levelState().cameraRenderState.pos;
         float time = level.getGameTime() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float fade = Mth.clamp((h.until - time) / 20, 0, 1);
-        PoseStack ps = e.getPoseStack();
+        PoseStack ps = e.poseStack();
         ps.pushPose();
         ps.translate(h.gantry.getX() - cam.x, h.gantry.getY() - cam.y, h.gantry.getZ() - cam.z);
-        e.getSubmitNodeCollector().submitCustomGeometry(ps, GLOW, (pose, vc) -> {
+        e.collector().submitCustomGeometry(ps, GLOW, (pose, vc) -> {
             for (int f = 0; f < h.colors.length; f++) {
                 for (int i = 0; i < 4; i++) {
                     float x = h.corners[f * 12 + i * 3], y = h.corners[f * 12 + i * 3 + 1], z = h.corners[f * 12 + i * 3 + 2];

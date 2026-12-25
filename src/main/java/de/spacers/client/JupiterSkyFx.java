@@ -11,9 +11,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Vector3d;
 
 /**
@@ -96,36 +93,36 @@ final class JupiterSkyFx {
         return new float[] {Mth.lerp(t, from[0], to[0]), Mth.lerp(t, from[1], to[1]), Mth.lerp(t, from[2], to[2])};
     }
 
-    static void fog(ViewportEvent.RenderFog e) {
+    static void fog(SpaceRSClient.Fog e) {
         Vec3 cam = camera();
-        if (cam == null || e.getType() != FogType.ATMOSPHERIC) return;
+        if (cam == null || e.type() != FogType.ATMOSPHERIC) return;
         float s = (float) key(cam, 1), sight = (float) key(cam, 2);
         if (s <= 0) return;
         if (cam.y >= JupiterAir.FLOOR) // the eyes are clear, fading in over a tenth of the spot's size
             sight = (float) Mth.lerp(Mth.clamp((JupiterAir.EYE + 0.1 - Math.min(JupiterAir.spot(cam.x, cam.z), JupiterAir.cyclone(cam.x, cam.z))) / 0.1, 0, 1),
                     sight, Math.max(sight, EYE_SIGHT));
-        var fog = e.getFogData();
-        e.setFarPlaneDistance(Mth.lerp(s, e.getFarPlaneDistance(), sight));
-        e.setNearPlaneDistance(Mth.lerp(s, e.getNearPlaneDistance(), 0));
+        var fog = e.data();
+        fog.environmentalEnd = Mth.lerp(s, fog.environmentalEnd, sight);
+        fog.environmentalStart = Mth.lerp(s, fog.environmentalStart, 0);
         fog.skyEnd = Mth.lerp(s, fog.skyEnd, 0); // the black sky dome would show through dark overhead
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, sight);
     }
 
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
+    static void fogColor(SpaceRSClient.Fog e) {
         Vec3 cam = camera();
         if (cam == null) return;
         float s = (float) key(cam, 1);
         float[] c = color(cam);
-        e.setRed(Mth.lerp(s, e.getRed(), c[0]));
-        e.setGreen(Mth.lerp(s, e.getGreen(), c[1]));
-        e.setBlue(Mth.lerp(s, e.getBlue(), c[2]));
+        e.color().x = Mth.lerp(s, e.color().x, c[0]);
+        e.color().y = Mth.lerp(s, e.color().y, c[1]);
+        e.color().z = Mth.lerp(s, e.color().z, c[2]);
     }
 
-    static void extract(ExtractLevelRenderStateEvent e) {
-        boolean ganymede = e.getLevel().dimension() == JovianDensity.GANYMEDE, jupiter = e.getLevel().dimension() == Jupiter.DIMENSION;
-        Vec3 cam = e.getCamera().position();
-        auroraTime = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        if (e.getLevel().dimension() == Uranus.DIMENSION) { // ovals round the magnetic poles, far from the others: towards the oval, and inside it all round
+    static void extract(SpaceRSClient.Extraction e) {
+        boolean ganymede = e.level().dimension() == JovianDensity.GANYMEDE, jupiter = e.level().dimension() == Jupiter.DIMENSION;
+        Vec3 cam = e.camera().position();
+        auroraTime = e.level().getGameTime() + e.deltaTracker().getGameTimeDeltaPartialTick(false);
+        if (e.level().dimension() == Uranus.DIMENSION) { // ovals round the magnetic poles, far from the others: towards the oval, and inside it all round
             double[] to = UranusAir.toMagneticPole(cam.x, cam.z);
             double far = Math.max(1, Math.hypot(to[0], to[1])), out = Mth.clamp((far - UranusAir.OVAL) / 7_000, 0, 1), in = Mth.clamp((UranusAir.OVAL + 1_000 - far) / 2_000, 0, 1);
             double seen = (1 - UranusAir.clouds(cam.y)) * (1 - 0.85 * UranusAir.day(cam.z));
@@ -146,14 +143,14 @@ final class JupiterSkyFx {
      * Three curtains of light across the sky towards the pole, 160° wide, slowly waving and flickering, in three colours from
      * the hem up. Painted over the sky's bodies, behind everything else.
      */
-    static void submit(SubmitCustomGeometryEvent e) {
-        float d = e.getLevelRenderState().cameraRenderState.depthFar * 0.9f;
+    static void submit(SpaceRSClient.Submission e) {
+        float d = e.levelState().cameraRenderState.depthFar * 0.9f;
         for (int i = 0; i < 2; i++) if (AURORA[i][0] > 0) curtains(e, AURORA[i], auroraColors, d);
     }
 
-    private static void curtains(SubmitCustomGeometryEvent e, double[] shape, int[] c, float d) {
+    private static void curtains(SpaceRSClient.Submission e, double[] shape, int[] c, float d) {
         double t = auroraTime;
-        e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
+        e.collector().submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> {
             int steps = 64;
             for (int k = 0; k < 3; k++) {
                 double base = shape[1] + shape[2] * k, height = shape[3] * (1 - k / 6.0);

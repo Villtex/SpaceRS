@@ -15,8 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * A spoke over Saturn's B ring from close by ({@link Spokes}): dark sheets, billows of dust with sparks between them, and dim sight inside. From afar
@@ -65,10 +63,10 @@ final class SpokeFx {
     }
 
     /** The sheets, out to where {@link RingSky} takes over. */
-    static void submit(SubmitCustomGeometryEvent e) {
+    static void submit(SpaceRSClient.Submission e) {
         if (cells == 0) return;
-        Vec3 cam = e.getLevelRenderState().cameraRenderState.pos;
-        e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
+        Vec3 cam = e.levelState().cameraRenderState.pos;
+        e.collector().submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> {
             for (int i = 0; i < cells; i++) for (int k = 0; k < cells; k++) {
                 int a = i * (cells + 1) + k, b = a + cells + 1;
                 if (grid[a] + grid[a + 1] + grid[b] + grid[b + 1] < 0.05f) continue;
@@ -109,20 +107,20 @@ final class SpokeFx {
     }
 
     /** After {@link RingSky#fog}, which takes all fog away. */
-    static void fog(ViewportEvent.RenderFog e) {
-        double s = depth(e.getCamera().position());
-        if (s <= 0.05 || e.getType() != FogType.ATMOSPHERIC) return;
-        var fog = e.getFogData();
+    static void fog(SpaceRSClient.Fog e) {
+        double s = depth(e.camera().position());
+        if (s <= 0.05 || e.type() != FogType.ATMOSPHERIC) return;
+        var fog = e.data();
         fog.environmentalStart = 0;
         fog.environmentalEnd = (float) (SIGHT / (s * s)); // far off at the rim, close in the middle
         fog.skyEnd = fog.environmentalEnd * 2;
     }
 
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
-        float s = (float) depth(e.getCamera().position());
+    static void fogColor(SpaceRSClient.Fog e) {
+        float s = (float) depth(e.camera().position());
         if (s <= 0.05) return;
-        e.setRed(Mth.lerp(s, e.getRed(), 0.10f));
-        e.setGreen(Mth.lerp(s, e.getGreen(), 0.095f));
-        e.setBlue(Mth.lerp(s, e.getBlue(), 0.12f));
+        e.color().x = Mth.lerp(s, e.color().x, 0.10f);
+        e.color().y = Mth.lerp(s, e.color().y, 0.095f);
+        e.color().z = Mth.lerp(s, e.color().z, 0.12f);
     }
 }

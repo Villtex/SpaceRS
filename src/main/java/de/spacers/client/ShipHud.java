@@ -42,8 +42,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The pilot's display (speed, altitude, fuel, thrust to weight, flight assist) in the flat "modern" look of SQ-Nuclear's
@@ -85,7 +83,7 @@ public final class ShipHud {
 
     private ShipHud() {}
 
-    static void receiveTransition(TransitionPayload payload, IPayloadContext context) {
+    static void receiveTransition(TransitionPayload payload) {
         fadeStart = Util.getMillis();
         fadeColor = payload.reentry() ? PLASMA : payload.glow() ? 0xFFFFFF : 0;
         cloudsDir = payload.reentry() ? -1 : payload.glow() ? 1 : 0;
@@ -123,7 +121,7 @@ public final class ShipHud {
         }
     }
 
-    static void receive(PilotPayload payload, IPayloadContext context) {
+    static void receive(PilotPayload payload) {
         if (last.nav() && !payload.nav()) navLost = true;
         else if (payload.nav()) navLost = false;
         last = payload;
@@ -135,11 +133,11 @@ public final class ShipHud {
             navLost = false;
             last = new PilotPayload(0, 0, 0, false, Optional.empty(), -1, false);
         }
-        while (ASSIST.consumeClick()) if (seated || Minecraft.getInstance().player != null && !pack(Minecraft.getInstance().player).isEmpty()) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.ASSIST));
-        while (TRAVEL.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.TRAVEL));
-        while (AUTOPILOT.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.AUTOPILOT));
-        while (JUMP.consumeClick()) if (seated) ClientPacketDistributor.sendToServer(new AssistPayload(AssistPayload.JUMP));
-        if (seated) ClientPacketDistributor.sendToServer(new SteerPayload((byte) ((NOSE_UP.isDown() ? SteerPayload.PITCH_UP : 0)
+        while (ASSIST.consumeClick()) if (seated || Minecraft.getInstance().player != null && !pack(Minecraft.getInstance().player).isEmpty()) SpaceRSClient.send(new AssistPayload(AssistPayload.ASSIST));
+        while (TRAVEL.consumeClick()) if (seated) SpaceRSClient.send(new AssistPayload(AssistPayload.TRAVEL));
+        while (AUTOPILOT.consumeClick()) if (seated) SpaceRSClient.send(new AssistPayload(AssistPayload.AUTOPILOT));
+        while (JUMP.consumeClick()) if (seated) SpaceRSClient.send(new AssistPayload(AssistPayload.JUMP));
+        if (seated) SpaceRSClient.send(new SteerPayload((byte) ((NOSE_UP.isDown() ? SteerPayload.PITCH_UP : 0)
                 | (NOSE_DOWN.isDown() ? SteerPayload.PITCH_DOWN : 0) | (ROLL_LEFT.isDown() ? SteerPayload.ROLL_LEFT : 0)
                 | (ROLL_RIGHT.isDown() ? SteerPayload.ROLL_RIGHT : 0))));
     }

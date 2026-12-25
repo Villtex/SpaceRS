@@ -12,8 +12,6 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25
-    // every error at once: their number is the port's progress until F5
-    options.compilerArgs += ['-Xmaxerrs', '20000', '-XDshould-stop.ifError=FLOW']
 }
 
 sourceSets.main {
@@ -22,9 +20,6 @@ sourceSets.main {
         exclude 'de/spacers/neoforge/**'
         // the one class both loaders have a version of their own of
         exclude { it.file == rootProject.file('src/main/java/de/spacers/platform/BodyPart.java') }
-        // the server only, until docs/FABRIC.md F5
-        exclude 'de/spacers/client/**', 'de/spacers/compat/**'
-        new groovy.json.JsonSlurper().parse(rootProject.file("src/main/resources/${mod_id}.mixins.json")).client.each { exclude "de/spacers/mixin/${it}.java" }
     }
     resources {
         srcDir rootProject.file('src/main/resources')
@@ -35,6 +30,9 @@ sourceSets.main {
 loom {
     accessWidenerPath = file("src/main/resources/${mod_id}.classtweaker")
     runs {
+        client {
+            runDir 'run/client'
+        }
         server {
             runDir 'run/server'
         }

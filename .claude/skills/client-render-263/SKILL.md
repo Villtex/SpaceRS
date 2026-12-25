@@ -9,6 +9,9 @@ Ergänzt den Plugin-Skill `minecraft-modding` („GUI / render cookbook“). Que
 (`get_minecraft_source`, 26.3, mojmap) und das NeoForge-Quell-Jar (Skill `api-263-lookup`).
 Client-Fehler zeigen sich oft nur im echten Client (Skill `headless-client`).
 
+**Seit Fabric F5 (25.12.2026) kein NeoForge-Ereignis im gemeinsamen Code:** Was unten an Ereignissen steht, erklärt den Ablauf; eingetragen wird es in
+`client/SpaceRSClient` (`extract`, `submit`, `fog`, `hud`, `renderers`, …), Einzelheiten im Skill `fabric-port-263`, Abschnitt „Client“.
+
 ## Client-Code sauber trennen
 
 - Mod-Konstruktor `(IEventBus modBus, ModContainer container)`; Client-Klassen nur hinter

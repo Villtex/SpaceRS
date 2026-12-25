@@ -13,6 +13,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+NEOFORGE_ONLY = {'playWithoutEvent'}  # listed next to vanilla's method in the same injector
 ROOT = Path(__file__).resolve().parent.parent
 GRADLE = Path.home() / '.gradle'
 
@@ -55,7 +56,7 @@ def targets(src):
         names = re.search(r'method\s*=\s*(\{[^}]*\}|"[^"]*")', a.group(1)).group(1)
         inv = re.search(r'target\s*=\s*(?:"([^"]+)"|(\w+))', a.group(1))
         inv = inv and (inv.group(1) or consts[inv.group(2)])
-        injectors += [(n, inv) for n in re.findall(r'"([^"]+)"', names)]
+        injectors += [(n, inv) for n in re.findall(r'"([^"]+)"', names) if n not in NEOFORGE_ONLY]
     return classes, injectors
 
 

@@ -5,7 +5,7 @@ description: "Verhalten ohne Spieler am Testserver prüfen: RCON (tools/rcon.py)
 
 # Verhalten ohne Spieler prüfen (26.3)
 
-Server: `./gradlew runServer`. `run/server/server.properties` (nicht in Git) braucht:
+Server: `./gradlew :runServer`. `run/server/server.properties` (nicht in Git) braucht:
 ```
 enable-rcon=true
 rcon.password=dev
@@ -69,8 +69,8 @@ Für Rechtsklick, Menüs, Rechte (Schiffsbesitzer/Teams): einen Befehl (`Registe
   tickt. Ziele mit eigener Steuerung (Lichtsuche des Falters) laufen trotzdem.
 
 ```
-./gradlew runGameTestServer                                   # alle Tests; Bericht run/gametest/report.xml
-./gradlew runGameTestServer -Ptests='spacers:shiptests.*'     # Auswahl, Platzhalter; einzelne Tests in Sekunden
+./gradlew :runGameTestServer                                   # alle Tests; Bericht run/gametest/report.xml
+./gradlew :runGameTestServer -Ptests='spacers:shiptests.*'     # Auswahl, Platzhalter; einzelne Tests in Sekunden
 L=<scratchpad>/gt.log; … > $L 2>&1; grep -E "GAME TESTS COMPLETE|required tests failed" $L
 grep -A60 "required tests failed" $L | grep "   - " | sed 's/.*   - spacers://'   # Liste der Fehlschläge
 ```
@@ -148,7 +148,7 @@ grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-
   die Unverwundbarkeitszeit (10 Ticks) und meldet „invulnerable“ – zwischen Treffern ≥ 1 s warten.
 - Angreifer für `/damage … by` im Vakuum: Rüstungsständer (ersticken nicht, anders als Schweine).
 - Server neu starten: `python3 tools/rcon.py stop`, warten bis kein Prozess mit `modFolders` läuft, dann `runServer` neu
-  (`run_in_background`). Nie `pkill -f 'gradlew runServer'` in demselben Befehl, der den Server startet: das Muster trifft
+  (`run_in_background`). Nie `pkill -f 'gradlew :runServer'` in demselben Befehl, der den Server startet: das Muster trifft
   die eigene Shell. Der Testclient (quickPlay) verbindet sich nicht neu, also auch ihn neu starten.
 - Vorübergehende Log-Zeilen immer als eigene Zeile mit `// DEBUG` einfügen, nie um vorhandenen Code wickeln: Beim
   Entfernen per Zeilenfilter geht sonst der Code mit (13p: `addFreshEntity` verschwand mit dem Log).

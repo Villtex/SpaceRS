@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Check screen of the shipyard gantry: a small isometric hologram of what the gantry found between the rails (ship blue,
@@ -253,7 +252,7 @@ public class GantryScreen extends Screen {
         int[][] b = buttons();
         for (int i = 0; i < b.length; i++)
             if (mx >= b[i][0] && mx < b[i][2] && my >= b[i][1] && my < b[i][3]) {
-                if (i != 1) ClientPacketDistributor.sendToServer(new GantryStartPayload(data.gantry(), i == 2));
+                if (i != 1) SpaceRSClient.send(new GantryStartPayload(data.gantry(), i == 2));
                 onClose();
                 return true;
             }

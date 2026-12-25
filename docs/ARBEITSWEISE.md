@@ -20,7 +20,7 @@ Ausgelagert aus `CLAUDE.md`, damit neue Sessions weniger Kontext laden. Die Kurz
   neuen, kurzen Auftrag weiterarbeiten. Große Subagents sollen deshalb früh und oft committen und offene Aufgaben in
   `docs/TODO.md` notieren (Anmerkungen in `docs/NOTIZEN.md`).
 - Kompilieren gezielt (`CI=true ./gradlew compileJava -q > build.log 2>&1`, dann `grep -n 'error:' build.log | head`),
-  Testläufe (`./gradlew runServer`, `runClient`) nur, wenn die Änderung dafür fertig ist, nicht nach jeder Kleinigkeit.
+  Testläufe (`./gradlew :runServer`, `runClient`) nur, wenn die Änderung dafür fertig ist, nicht nach jeder Kleinigkeit.
 - Neue, unabhängige Aufgabe = neue Session. Lange Sessions werden mit jedem Schritt teurer.
 - **Coding-Arbeit an Sonnet abgeben (Nutzerwunsch 09.12.2026):** Eine Opus-Session weist den Nutzer **von sich aus**
   darauf hin, wenn eine Aufgabe sich für Sonnet eignet: mittelgroß, klar umrissen, ein Muster oder Skill deckt sie ab

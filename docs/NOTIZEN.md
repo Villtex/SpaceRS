@@ -521,7 +521,6 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 ## Fabric F2a (25.12.2026)
 
 - GameTests wackeln selten auch ohne den Umbau: `helmling` („its chunks tick“) und `catcher_console` („power for the air“). Mit F2a einmal `helmling` „full“, nicht wieder aufgetreten (11 Einzelläufe, 5 volle).
-- Für F5: `CockpitBlock.onChunkLoad` läuft auf Fabric nur am Server, der Client braucht `ClientChunkEvents`.
 
 ## Fabric-Port
 
@@ -531,8 +530,11 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
   `NeoStores` melden weiter über `DeferredRegister` an (liegen in `neoforge/`). Das Methan bleibt als `FluidType` nur auf NeoForge.
 - F4 (25.12.2026): `helmling` hat jetzt 6.000 statt 1.500 Ticks: Der Test wartet fast nur auf das Laden der Chunks; danach auf beiden Loadern in allen Läufen grün.
 - F4: Boote schwimmen auf Fabric auf Wasserstoff, Sauerstoff und Kerosin (`FluidBehavior.WATER_LIKE`), auf NeoForge nicht.
-- F4: Werft-Chunks bekommen auf Fabric Zufallsticks (Eis schmilzt); ob dort auch Mobs spawnen, ist nicht geprüft. Der Sync der Flaschen zum Client auch nicht.
+- F4: Werft-Chunks bekommen auf Fabric Zufallsticks (Eis schmilzt); ob dort auch Mobs spawnen, ist nicht geprüft.
 - F4: In der Overworld unterscheiden sich die Loader bei gleichem Seed in Vanillas Dekoration (Moos, Tropfstein, Laub), nicht in unseren Blöcken.
+- F5 (25.12.2026): GameTest `tipping_slab` fiel auf Fabric in einem von drei vollen Läufen aus („rears up“ kam nicht in 300 Ticks), allein und danach grün; der Mob wandert zufällig.
+- F5: `spacers ship hold` hält auch den Drift: Ein fallendes Schiff sinkt weiter. Für Bilder erst `spacers ship drift <id> 0 0 0`.
+- F5: Mit F1 zeigt NeoForge unser HUD weiter, Fabric blendet es aus; dort fehlt dafür mit F1 auch die Blende beim Dimensionswechsel (`docs/TODO.md`).
 
 ## Sicht durch Wände (25.12.2026)
 

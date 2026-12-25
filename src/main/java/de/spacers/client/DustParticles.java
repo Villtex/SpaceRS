@@ -47,7 +47,7 @@ final class DustParticles {
             .withLocation(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "pipeline/dust"))
             .withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/dust"))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).build();
-    static final OitPipelineSet OIT = OitPipelineSet.builder(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "dust"),
+    static final OitPipelineSet OIT = OitPipelineSet.builder("spacers_dust",
             RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withFragmentShader(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "core/dust"))).build();
     private static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, PIPELINE, OIT);
 

@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.Content;
 import de.spacers.platform.BodyPart;
 import de.spacers.platform.Multipart;
+import de.spacers.platform.Ride;
 import de.spacers.world.IoTerrain;
 import de.spacers.world.IoVolcanoes;
 import de.spacers.world.JovianDensity;
@@ -157,7 +158,7 @@ public final class IoMob {
      * lets one ride it, {@link #MEAL} ticks each; it goes where its rider looks. Hungry, it glows for {@link #WARN} ticks, then goes under slowly.
      * It is solid: whoever gets off stands on it.
      */
-    public static class CrustRaft extends PathfinderMob implements GeoEntity {
+    public static class CrustRaft extends PathfinderMob implements GeoEntity, Ride {
         static final int MEAL = 1_200, FULL = 6_000, WARN = 300;
         static final double SPEED = 0.32, CRAWL = 0.07, TEMPT = 24, FRIEND = 48;
         /** How far its flat underside stays above a block of lava's edge, so that it slides over crust lying level with the lake. */
@@ -342,12 +343,12 @@ public final class IoMob {
             return new Vec3(0, size.height() + passenger.getVehicleAttachmentPoint(this).y, 0);
         }
 
-        /** Only NeoForge has this and the next, so no {@code @Override}; on Fabric docs/FABRIC.md F5. */
+        @Override
         public boolean shouldRiderSit() {
             return false;
         }
 
-        /** So that a rider can feed it. */
+        /** So that a rider can feed it. Only NeoForge has this, so no {@code @Override}; on Fabric {@code ProjectileUtilMixin}. */
         public boolean canRiderInteract() {
             return true;
         }

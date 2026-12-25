@@ -23,8 +23,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * What one sees through Titan's air ({@link TitanAir}, docs/planeten/titan.md): the orange haze closing sight in between y 160 and 600, and the
@@ -89,26 +87,26 @@ final class TitanSkyFx {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
     }
 
-    static void fog(ViewportEvent.RenderFog e) {
-        if (e.getType() != FogType.ATMOSPHERIC) return;
-        var fog = e.getFogData();
-        if (inMethane(e.getCamera())) {
-            e.setFarPlaneDistance(Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof DivingBell ? BELL_SIGHT : METHANE_SIGHT);
-            e.setNearPlaneDistance(0);
+    static void fog(SpaceRSClient.Fog e) {
+        if (e.type() != FogType.ATMOSPHERIC) return;
+        var fog = e.data();
+        if (inMethane(e.camera())) {
+            fog.environmentalEnd = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof DivingBell ? BELL_SIGHT : METHANE_SIGHT;
+            fog.environmentalStart = 0;
             fog.skyEnd = 0;
             return;
         }
         if (!onTitan()) return;
-        Vec3 cam = e.getCamera().position();
+        Vec3 cam = e.camera().position();
         float sight = (float) TitanAir.sight(cam.y, rain(cam)), thick = Mth.clamp((180 - sight) / 100, 0, 1);
-        e.setFarPlaneDistance(sight);
-        e.setNearPlaneDistance(Mth.lerp(thick, e.getNearPlaneDistance(), 0));
+        fog.environmentalEnd = sight;
+        fog.environmentalStart = Mth.lerp(thick, fog.environmentalStart, 0);
         fog.skyEnd = Mth.lerp(thick, fog.skyEnd, 0); // nothing but haze overhead
     }
 
     /** From over the haze its top: a deck out to the horizon, over the stars below it. */
-    static void submit(SubmitCustomGeometryEvent e) {
-        var camera = e.getLevelRenderState().cameraRenderState;
+    static void submit(SpaceRSClient.Submission e) {
+        var camera = e.levelState().cameraRenderState;
         float thick = onTitan() ? 1 - (float) TitanAir.cover(camera.pos.y) : 0;
         if (thick <= 0) return;
         float day = 1 - Minecraft.getInstance().level.getSkyDarken() / 11f;
@@ -117,10 +115,10 @@ final class TitanSkyFx {
     }
 
     /** A flat top of clouds {@code height} blocks under the camera out to the horizon, {@code thick} (0–1) opaque. */
-    static void deck(SubmitCustomGeometryEvent e, double height, float thick, int color) {
+    static void deck(SpaceRSClient.Submission e, double height, float thick, int color) {
         if (thick <= 0) return;
-        double over = Math.max(4, height), far = 0.9 * e.getLevelRenderState().cameraRenderState.depthFar;
-        e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
+        double over = Math.max(4, height), far = 0.9 * e.levelState().cameraRenderState.depthFar;
+        e.collector().submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> {
             for (int i = 0; i < DOWN.length - 1; i++)
                 for (int k = 0; k < 48; k++)
                     for (int c = 0; c < 4; c++) { // degrees under the horizon; at its edge the deck fades out
@@ -131,16 +129,16 @@ final class TitanSkyFx {
         });
     }
 
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
+    static void fogColor(SpaceRSClient.Fog e) {
         float dim;
-        if (inMethane(e.getCamera())) {
-            e.setRed(0.035f);
-            e.setGreen(0.022f);
-            e.setBlue(0.014f);
-        } else if (onTitan() && (dim = 1 - 0.3f * rain(e.getCamera().position())) < 1) {
-            e.setRed(e.getRed() * dim);
-            e.setGreen(e.getGreen() * dim);
-            e.setBlue(e.getBlue() * dim);
+        if (inMethane(e.camera())) {
+            e.color().x = 0.035f;
+            e.color().y = 0.022f;
+            e.color().z = 0.014f;
+        } else if (onTitan() && (dim = 1 - 0.3f * rain(e.camera().position())) < 1) {
+            e.color().x = e.color().x * dim;
+            e.color().y = e.color().y * dim;
+            e.color().z = e.color().z * dim;
         }
     }
 

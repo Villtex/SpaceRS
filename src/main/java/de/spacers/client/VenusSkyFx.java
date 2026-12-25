@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.minecraft.world.level.material.FogType;
 
 /**
@@ -71,31 +70,31 @@ final class VenusSkyFx {
     }
 
     /** Inside the cloud deck sight closes in to {@link #SIGHT} blocks. */
-    static void fog(ViewportEvent.RenderFog e) {
-        if (!onVenus() || e.getType() != FogType.ATMOSPHERIC) return;
+    static void fog(SpaceRSClient.Fog e) {
+        if (!onVenus() || e.type() != FogType.ATMOSPHERIC) return;
         float s = deck(camY());
         if (s <= 0) return;
-        var fog = e.getFogData();
-        e.setFarPlaneDistance(Mth.lerp(s, e.getFarPlaneDistance(), SIGHT));
-        e.setNearPlaneDistance(Mth.lerp(s, e.getNearPlaneDistance(), 0));
+        var fog = e.data();
+        fog.environmentalEnd = Mth.lerp(s, fog.environmentalEnd, SIGHT);
+        fog.environmentalStart = Mth.lerp(s, fog.environmentalStart, 0);
         fog.skyEnd = Mth.lerp(s, fog.skyEnd, SIGHT);
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, SIGHT);
     }
 
     /** Pale sulphur-yellow inside the deck, bright sunlit haze above it; a lightning flash lights it up nearly white. */
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
+    static void fogColor(SpaceRSClient.Fog e) {
         if (!onVenus()) return;
         double y = camY();
-        float s = deck(y), f = Mth.lerp((float) e.getPartialTick(), flashO, flash);
-        float red = Mth.lerp(s, e.getRed(), 0.86f), green = Mth.lerp(s, e.getGreen(), 0.76f), blue = Mth.lerp(s, e.getBlue(), 0.42f);
+        float s = deck(y), f = Mth.lerp(e.partialTick(), flashO, flash);
+        float red = Mth.lerp(s, e.color().x, 0.86f), green = Mth.lerp(s, e.color().y, 0.76f), blue = Mth.lerp(s, e.color().z, 0.42f);
         if (y > DECK_TOP) { // over the cloud tops the sun shines
             float a = 1 - s;
             red = Mth.lerp(a, red, 0.97f);
             green = Mth.lerp(a, green, 0.92f);
             blue = Mth.lerp(a, blue, 0.74f);
         }
-        e.setRed(Mth.lerp(f, red, 1));
-        e.setGreen(Mth.lerp(f, green, 0.96f));
-        e.setBlue(Mth.lerp(f, blue, 0.82f));
+        e.color().x = Mth.lerp(f, red, 1);
+        e.color().y = Mth.lerp(f, green, 0.96f);
+        e.color().z = Mth.lerp(f, blue, 0.82f);
     }
 }

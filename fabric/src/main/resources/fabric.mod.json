@@ -8,7 +8,9 @@
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
-    "main": ["de.spacers.fabric.SpaceRSFabric"]
+    "main": ["de.spacers.fabric.SpaceRSFabric"],
+    "client": ["de.spacers.fabric.SpaceRSFabricClient"],
+    "jei_mod_plugin": ["de.spacers.compat.SpaceRSJei"]
   },
   "mixins": ["${mod_id}.mixins.json", "${mod_id}.fabric.mixins.json"],
   "accessWidener": "${mod_id}.classtweaker",

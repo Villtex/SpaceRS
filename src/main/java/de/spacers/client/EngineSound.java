@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The roar of a ship's burning engines ({@link EnginePayload}, sent every tick they burn): one looping sound per ship at
@@ -35,7 +34,7 @@ final class EngineSound extends AbstractTickableSoundInstance {
         volume = 0.01f;
     }
 
-    static void receive(EnginePayload payload, IPayloadContext context) {
+    static void receive(EnginePayload payload) {
         EngineSound s = PLAYING.get(payload.plot());
         // isActive, not isStopped: a dimension change stops all sounds without calling stop() on ours
         if (s == null || !Minecraft.getInstance().getSoundManager().isActive(s)) {

@@ -113,7 +113,7 @@ public final class SpaceRSFabric implements ModInitializer {
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> ShipSync.onJoin(player));
         ServerLevelEvents.LOAD.register((server, level) -> Space.border(level));
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, isNew) -> {
-            if (!isNew) CockpitBlock.onChunkLoad(chunk); // server only: the client's side comes with F5
+            if (!isNew) CockpitBlock.onChunkLoad(chunk); // the client's side: SpaceRSFabricClient
         });
         ServerEntityEvents.ENTITY_LOAD.register(LowGravity::onJoin);
         ServerEntityEvents.ENTITY_LOAD.register(PartLevel::load);

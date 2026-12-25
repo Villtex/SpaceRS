@@ -15,8 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * What one sees through Uranus' air ({@link UranusAir}, docs/planeten/uranus.md): fog the colour of each layer, white-turquoise methane, dull
@@ -53,30 +51,30 @@ final class UranusSkyFx {
         return Mth.lerp((float) UranusAir.day(z), NIGHT, 1);
     }
 
-    static void fog(ViewportEvent.RenderFog e) {
-        if (!onUranus() || e.getType() != FogType.ATMOSPHERIC) return;
-        double y = e.getCamera().position().y;
+    static void fog(SpaceRSClient.Fog e) {
+        if (!onUranus() || e.type() != FogType.ATMOSPHERIC) return;
+        double y = e.camera().position().y;
         float s = (float) key(y, 1), sight = (float) key(y, 2);
         if (s <= 0) return;
-        var fog = e.getFogData();
-        e.setFarPlaneDistance(Mth.lerp(s, e.getFarPlaneDistance(), sight));
-        e.setNearPlaneDistance(Mth.lerp(s, e.getNearPlaneDistance(), 0));
+        var fog = e.data();
+        fog.environmentalEnd = Mth.lerp(s, fog.environmentalEnd, sight);
+        fog.environmentalStart = Mth.lerp(s, fog.environmentalStart, 0);
         fog.skyEnd = Mth.lerp(s, fog.skyEnd, 0);
         fog.cloudEnd = Mth.lerp(s, fog.cloudEnd, sight);
     }
 
-    static void fogColor(ViewportEvent.ComputeFogColor e) {
+    static void fogColor(SpaceRSClient.Fog e) {
         if (!onUranus()) return;
-        Vec3 cam = e.getCamera().position();
+        Vec3 cam = e.camera().position();
         float s = (float) key(cam.y, 1), day = daylight(cam.z);
-        e.setRed(Mth.lerp(s, e.getRed(), day * (float) key(cam.y, 3)));
-        e.setGreen(Mth.lerp(s, e.getGreen(), day * (float) key(cam.y, 4)));
-        e.setBlue(Mth.lerp(s, e.getBlue(), day * (float) key(cam.y, 5)));
+        e.color().x = Mth.lerp(s, e.color().x, day * (float) key(cam.y, 3));
+        e.color().y = Mth.lerp(s, e.color().y, day * (float) key(cam.y, 4));
+        e.color().z = Mth.lerp(s, e.color().z, day * (float) key(cam.y, 5));
     }
 
     /** From the haze the tops of the methane clouds: a deck out to the horizon. */
-    static void submit(SubmitCustomGeometryEvent e) {
-        Vec3 cam = e.getLevelRenderState().cameraRenderState.pos;
+    static void submit(SpaceRSClient.Submission e) {
+        Vec3 cam = e.levelState().cameraRenderState.pos;
         if (!onUranus()) return;
         float day = daylight(cam.z);
         TitanSkyFx.deck(e, cam.y - DECK, 1 - (float) UranusAir.clouds(cam.y), ARGB.colorFromFloat(1, day * 0.80f, day * 0.94f, day * 0.94f));

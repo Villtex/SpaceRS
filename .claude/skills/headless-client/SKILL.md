@@ -19,7 +19,7 @@ apt-get update && apt-get install -y xdotool mesa-utils libgl1-mesa-dri libglx-m
 Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset &
 # frühes Fenster aus (scheitert unter Xvfb); run/ ist nicht in Git
 sed -i 's/earlyWindowControl = true/earlyWindowControl = false/' run/client/config/fml.toml
-DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runClient > <scratchpad>/client.log 2>&1 &
+DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew :runClient > <scratchpad>/client.log 2>&1 &
 ```
 - `SDL_VIDEO_FORCE_EGL=1` ist der entscheidende Teil: über EGL liefert Mesa sRGB. Ohne `libegl1` (braucht vorher
   `apt-get update`) kommt `Failed to create backend OpenGL`.
@@ -33,6 +33,17 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 - Eingaben: `xdotool` (`mousemove`, `click 1`, `type`, `key`) auf `DISPLAY=:99`.
 - Beenden: `pkill -f net.neoforged; pkill Xvfb`. Nur den Client: Java-Prozess mit Arbeitsverzeichnis `run/client`
   killen (`for p in $(pgrep java); do [ "$(readlink /proc/$p/cwd)" = "$PWD/run/client" ] && kill $p; done`).
+
+## NeoForge und Fabric nebeneinander (Fabric F5)
+
+- Zwei Server: `:runServer` (RCON 25575, Port 25565) und `:fabric:runServer` (25576, 25566; Ordner `fabric/run/server`), gleicher `level-seed`. Zwei Bildschirme: `Xvfb :99`, `Xvfb :98`.
+- Fabric-Client **ohne `CI`** starten, sonst nimmt Loom einen eigenen Bildschirm, den niemand sonst lesen darf:
+  `env -u CI DISPLAY=:98 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 setsid nohup ./gradlew :fabric:runClient --args="--quickPlayMultiplayer localhost:25566 --username Dev --width 1280 --height 720" > <log> 2>&1 < /dev/null &`.
+  `--args` geht nur bei Loom, für NeoForge weiter die vorübergehende Zeile in `build.gradle`. `options.txt` nach `fabric/run/client/`.
+- Zwei Server und zwei Clients brauchen zusammen rund 10 GB; bis beide im Spiel sind, vergehen etwa 90 s.
+- `python3 tools/duo.py szenen.txt <ordner>`: dieselben Befehle, Tasten und Klicks an beide, je Szene ein Bild (links NeoForge). Beispielzeile:
+  `titan | 4 | execute in spacers:titan positioned 40 0 40 positioned over motion_blocking run tp Dev ~ ~6 ~ 30 0`. Vorher `gamemode spectator Dev`, dann fällt nichts.
+- Große Maschinen baut im Kreativmodus ein Rechtsklick mit `spacers:<maschine>_blueprint`. Trefferzonen und Boxen sehen: `!key F3+b`.
 
 ## Im Spiel
 
@@ -109,7 +120,7 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
   Overworld bauen, `hold`, Drift ≥ 0,11 Blöcke/Tick (darunter gilt „nach unten“), Spieler auf Barrieren daneben.
   `tp` per RCON bleibt in der Dimension des Spielers: `execute in minecraft:overworld run tp Dev …`; nach dem Tod
   „Respawn“ bei (644, 346) im 1280×720-Bild.
-- Client neu starten, während der Server läuft: `setsid nohup ./gradlew runClient …` (sonst beendet das Stoppen der
+- Client neu starten, während der Server läuft: `setsid nohup ./gradlew :runClient …` (sonst beendet das Stoppen der
   aufrufenden Shell den Client mit).
 
 - **Himmelskörper im Systemraum ansehen** (Teil 17j): Bahnpositionen aus `celestial_body/*.json` und `time query gametime`
@@ -135,7 +146,7 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew runCli
 
 ## Zweiter Client (Mehrspieler-Prüfung)
 
-- `./gradlew runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus
+- `./gradlew :runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus
   `/proc/<pid>/cmdline` (`tr '\0' '\n'`) übernehmen, darin `@build/moddev/clientRunProgramArgs.txt` durch eine Kopie
   mit anderem `--username` ersetzen, Arbeitsverzeichnis `run/client2` (mit `options.txt`, `config/fml.toml`), dann
   `mapfile -t A < cmd.txt; (cd run/client2 && DISPLAY=:99 … nohup "${A[@]}" &)`. 15 GB/4 Kerne reichen für zwei.

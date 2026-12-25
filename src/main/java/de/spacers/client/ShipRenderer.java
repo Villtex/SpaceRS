@@ -14,11 +14,12 @@ import de.spacers.ship.Ship;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.state.level.BlockBreakingRenderState;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.block.FluidRenderer;
@@ -39,9 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 /**
  * Draws ships at their pose. The block quads of a ship are tesselated once from the shipyard (with its light and face
@@ -68,17 +66,17 @@ public final class ShipRenderer {
 
     private ShipRenderer() {}
 
-    static void extract(ExtractLevelRenderStateEvent e) {
+    static void extract(SpaceRSClient.Extraction e) {
         FRAME.clear();
         if (ClientShips.SHIPS.isEmpty()) return;
-        float partialTick = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Vec3 cam = e.getCamera().position();
+        float partialTick = e.deltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 cam = e.camera().position();
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().levelRenderer.blockEntityRenderDispatcher();
         for (ClientShips.Entry ship : ClientShips.SHIPS.values()) {
-            ClientLevel level = e.getLevel();
+            ClientLevel level = e.level();
             Pose pose = ship.pose(partialTick);
             // out of view: no mesh, no light, no draw (17k); the cube around the ship holds all of it at any turn
-            if (!e.getFrustum().isVisible(ship.ship.rideArea(pose))) continue;
+            if (!e.camera().getCullFrustum().isVisible(ship.ship.rideArea(pose))) continue;
             if (ship.dirty) {
                 ship.dirty = false;
                 ship.mesh = build(level, ship.ship);
@@ -105,12 +103,12 @@ public final class ShipRenderer {
         dispatcher.prepare(cam);
     }
 
-    static void submit(SubmitCustomGeometryEvent e) {
+    static void submit(SpaceRSClient.Submission e) {
         if (FRAME.isEmpty()) return;
-        var levelState = e.getLevelRenderState();
+        var levelState = e.levelState();
         Vec3 cam = levelState.cameraRenderState.pos;
-        PoseStack ps = e.getPoseStack();
-        SubmitNodeCollector collector = e.getSubmitNodeCollector();
+        PoseStack ps = e.poseStack();
+        SubmitNodeCollector collector = e.collector();
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().levelRenderer.blockEntityRenderDispatcher();
         for (Draw d : FRAME) {
             ps.pushPose();
@@ -133,24 +131,22 @@ public final class ShipRenderer {
         }
     }
 
-    /** The crosshair is on a ship block (see {@code ClientShips.pick}): draw its outline at the ship's pose instead of in the yard. */
-    static void outline(ExtractBlockOutlineRenderStateEvent e) {
-        BlockPos pos = e.getBlockPos();
+    /** The crosshair is on a ship block (see {@code ClientShips.pick}): draws its outline at the ship's pose, true if vanilla must not draw it in the yard. */
+    public static boolean outline(BlockOutlineRenderState state, SubmitNodeCollector collector, PoseStack ps, LevelRenderState levelState) {
+        BlockPos pos = state.pos();
         ClientShips.Entry ship = ClientShips.at(pos.getX(), pos.getZ());
-        if (ship == null) return;
+        if (ship == null) return false;
         Pose pose = ship.pose(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
         BlockPos a = ship.ship.anchor();
-        e.addCustomRenderer((state, collector, ps, levelState) -> {
-            Vec3 cam = levelState.cameraRenderState.pos;
-            ps.pushPose();
-            ps.translate(pose.x() - cam.x, pose.y() - cam.y, pose.z() - cam.z);
-            ps.rotate(new Quaternionf(pose.rot()));
-            ps.translate(pos.getX() - a.getX() - 0.5, pos.getY() - a.getY() - 0.5, pos.getZ() - a.getZ() - 0.5);
-            collector.submitShapeOutline(ps, state.shape(), RenderTypes.linesTranslucent(), ARGB.black(102),
-                    Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, state.isTranslucent());
-            ps.popPose();
-            return true; // no vanilla outline in the yard
-        });
+        Vec3 cam = levelState.cameraRenderState.pos;
+        ps.pushPose();
+        ps.translate(pose.x() - cam.x, pose.y() - cam.y, pose.z() - cam.z);
+        ps.rotate(new Quaternionf(pose.rot()));
+        ps.translate(pos.getX() - a.getX() - 0.5, pos.getY() - a.getY() - 0.5, pos.getZ() - a.getZ() - 0.5);
+        collector.submitShapeOutline(ps, state.shape(), RenderTypes.linesTranslucent(), ARGB.black(102),
+                Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, state.isTranslucent());
+        ps.popPose();
+        return true;
     }
 
     private static void submitQuads(PoseStack ps, SubmitNodeCollector collector, RenderType type, List<Quad> quads, int[] light) {
@@ -204,9 +200,8 @@ public final class ShipRenderer {
         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
         RandomSource random = RandomSource.create(state.getSeed(pos));
         List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, random, parts);
-        collector.submitBreakingBlockModel(ps, parts, b.progress(),
-                model.hasMaterialFlag(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, BakedQuad.FLAG_TRANSLUCENT));
+        model.collectParts(random, parts);
+        collector.submitBreakingBlockModel(ps, parts, b.progress(), model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT));
         ps.popPose();
     }
 

@@ -13,7 +13,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,10 +55,10 @@ final class RingSky {
     }
 
     /** Nothing dims in space: vanilla's fog at the edge of the loaded chunks would blacken the far rocks and peaks. */
-    static void fog(ViewportEvent.RenderFog e) {
+    static void fog(SpaceRSClient.Fog e) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !SaturnRings.weightless(level) || e.getType() != FogType.ATMOSPHERIC) return;
-        var fog = e.getFogData();
+        if (level == null || !SaturnRings.weightless(level) || e.type() != FogType.ATMOSPHERIC) return;
+        var fog = e.data();
         fog.environmentalStart = fog.renderDistanceStart = 1e6f;
         fog.environmentalEnd = fog.renderDistanceEnd = 2e6f;
     }

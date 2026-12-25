@@ -1,15 +1,20 @@
 package de.spacers.client;
 
+import java.util.function.Consumer;
+
 import de.spacers.Content;
 import de.spacers.life.SpaceSuitItem;
 import de.spacers.life.SuitSlot;
 import de.spacers.life.TankMenu;
 import de.spacers.life.TankSlots;
 import de.spacers.life.TankMenu.Open;
+import de.spacers.mixin.AbstractContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -22,8 +27,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Oxygen tab of the inventory (like Galacticraft's): the player, the two bottle slots with a gauge each, and the
@@ -49,12 +52,12 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** Adds the tabs and the suit panel to the vanilla survival inventory. */
-    static void onInit(ScreenEvent.Init.Post e) {
+    static void onInit(Screen screen, Consumer<AbstractWidget> widgets) {
         SuitSlot.shown = false; // until a suit panel draws itself unfolded
-        if (e.getScreen() instanceof InventoryScreen inv) {
-            e.addListener(new Tab(inv, 0, true));
-            e.addListener(new Tab(inv, 1, false));
-            e.addListener(new SuitPanel(inv));
+        if (screen instanceof InventoryScreen inv) {
+            widgets.accept(new Tab(inv, 0, true));
+            widgets.accept(new Tab(inv, 1, false));
+            widgets.accept(new SuitPanel(inv));
         }
     }
 
@@ -144,8 +147,8 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         @Override
         protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float partial) {
             // follow the panel, which moves when the recipe book opens
-            setX(screen.getLeftPos() + index * 27);
-            setY(screen.getTopPos() - 28);
+            setX(((AbstractContainerScreenAccessor) screen).spacers$left() + index * 27);
+            setY(((AbstractContainerScreenAccessor) screen).spacers$top() - 28);
             Identifier sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
                     + (active ? "selected_" : "unselected_") + (index + 1));
             // the selected tab runs into the panel; the other ends at its edge, as if behind it
@@ -158,7 +161,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         public void onPress(InputWithModifiers input) {
             if (active) return;
             Minecraft mc = Minecraft.getInstance();
-            if (index == 1) ClientPacketDistributor.sendToServer(new Open());
+            if (index == 1) SpaceRSClient.send(new Open());
             else {
                 mc.player.closeContainer();
                 mc.gui.setScreen(new InventoryScreen(mc.player));

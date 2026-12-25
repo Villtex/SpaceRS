@@ -49,7 +49,7 @@ Der ganze Quellcode wurde probeweise gegen Vanilla 26.3 + Fabric API 0.170.0 + G
 | Fabric API 0.170.0+26.3 (Apache-2.0) | deckt fast alle genutzten Ereignisse ab, auch Biom-Modifier als JSON | **Pflicht-Abhängigkeit** (Frage 2) |
 | Team Reborn Energy 5.0.0 (MIT, `maven.fabricmc.net`) | Energie-Standard auf Fabric | einbetten (`include`), Eintrag in `NOTICE.md`. Achtung: Modrinth-Projekt `energy` ist ein Essens-Mod |
 | MultiLoader-Template (CC0) | zeigt Loom + ModDevGradle in einem Repo | nur als Vorlage für den Build; steht schon auf 26.4.1 |
-| Fabric Client-GameTests (`takeScreenshot`) | Bildschirmfotos ohne xdotool | in F5 ausprobieren |
+| Fabric Client-GameTests (`takeScreenshot`) | Bildschirmfotos ohne xdotool | nicht gebraucht, `tools/duo.py` fotografiert beide Loader |
 | `tools/mixin_check.py` (neu) | findet Mixins, die nur mit NeoForge greifen, in 10 s | vor jedem Fabric-Start |
 | Plugin-Skill `minecraft-modding` | Porting-Tabelle, Prüfreihenfolge | ergänzend zu `fabric-port-263` |
 | Forge Config API Port 26.3.1 (MPL-2.0) | `ModConfigSpec` auf Fabric | nein, wir haben genau **einen** Konfigurationswert |
@@ -75,13 +75,12 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
   - Beginn jedes Teils: `git fetch origin && git merge origin/main`.
   - Ende jedes Teils: NeoForge-Build und alle GameTests grün → nach `main` zusammenführen. `Content.java` ändert sich
     ständig, ein langer Branch wäre bald nicht mehr zusammenzuführen.
-  - Bis F5 fertig ist, wird das Modul nur mit `-Pfabric` eingebunden. So bleibt `./gradlew build` auf `main` grün.
 - **Erst portieren, dann Version heben.** 26.4.1 ist erschienen; beides zugleich macht Fehler unauffindbar.
 
 ## 5. Teile
 
 Aufruf in einer neuen Session: „Branch `claude/fabric-modloader-port-plan-8akaeg`: Starte Fabric Teil F1“.
-Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand nach F4: 61 und 237).
+Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand nach F5: 61 und 237).
 
 ### F1 – Gerüst: erledigt (25.12.2026)
 - Nicht-Ziel „Fabric/Forge. Nur NeoForge.“ in `docs/ENTWURF.md` 3 ersetzen, Entscheidung in 10 eintragen.
@@ -140,17 +139,20 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
   Vakuum, Anzug, Tauchen auf Europa, Methan und Ertrinken auf den Tick gleich, gleiche Todesmeldungen; Schiff, Werft-Tickets und dichter Raum überstehen
   Neustart und Entladen. Nicht geprüft: alles mit einem echten Spieler (F5, F6).
 
-### F5 – Client auf Fabric (Opus, hoch)
-- In `fabric/build.gradle` die Ausschlüsse von F4 streichen; `PartLevel.load`/`unload` an `ClientEntityEvents` hängen, Trefferzonen am Client nachsehen.
-- `shouldRiderSit` (Winde, Krustenfloß, Lichtdrache) und `canRiderInteract` (Krustenfloß) ruft auf Fabric niemand auf.
-- Anmeldungen, Level-Rendern, Nebel-Mixin, HUD, Partikel, Flüssigkeitsmodelle, `SoundEngineMixin` auf `play` umstellen,
-  Anzug-Ebene, Umriss von Schiffsblöcken; Sichtbarkeit großer Maschinen ohne `getRenderBoundingBox`.
-- **Fertig:** Testclient; dieselben Orte auf beiden Loadern fotografiert und verglichen: Schiff, Werft, Anzug, Himmel und
-  Nebel von Venus, Jupiter, Saturn, Titan, Uranus, ein Boss, ein Maschinenfenster. Schalter `-Pfabric` entfällt.
+### F5 – Client auf Fabric: erledigt (25.12.2026)
+- Der gemeinsame Client-Code nennt keinen Loader mehr: `client/SpaceRSClient` hat je Anmeldung und Ereignis eine Methode, `SpaceRSNeoForgeClient` und
+  `SpaceRSFabricClient` rufen sie auf. Nebel, Anzug und Jetpack kommen auf beiden aus gemeinsamen Mixins (`FogRendererMixin`, `AvatarRendererMixin`).
+- Stehen auf Winde, Krustenfloß und Lichtdrache: `platform/Ride` mit `HumanoidMobRendererMixin`; Füttern des Floßes im Reiten: `ProjectileUtilMixin`
+  (beide nur Fabric). Der Schalter `-Pfabric` ist weg, `./gradlew build` baut beide Jars.
+- **Ergebnis:** Zwei Server und zwei Clients nebeneinander, gleicher Weltseed, rund 40 Bildpaare (`tools/duo.py`): Himmel und Nebel von Venus, Mars, Jupiter,
+  Saturn, Uranus, Titan, Io, Ganymed, Europa, Ringen und Systemraum, Staubsturm, Anzug und Jetpack, Reiter, Schiff mit Wasser, gedrehter Umriss,
+  Abbau-Risse, Piloten-HUD, Tasten, alle Maschinen, sechs Fenster, Partikel, vier Bosse: gleich. Trefferzonen am Client: gleiche Standhöhe auf der
+  Kippscholle (201,9), gleicher Schaden (50 → 44,51). GameTests: 61 auf NeoForge, 62 auf Fabric; 237 JUnit.
+- Nicht geprüft: Ton (im Container kein Gerät; `SoundEngineMixin` greift, gehört hat es niemand), Mitfahren und Dimensionswechsel mit Spieler, Winde, Hitzeschild-Plasma.
 
 ### F6 – Zusammenspiel und Abschluss (Sonnet, mittel)
 - Echter Server mit Client: fliegen, mitfahren, Dimensionswechsel, neu einloggen. JEI, Jade, Sodium, Iris, DH.
-- Beide Jars aus einem `./gradlew build`; README; Regel für neue Teile in `CLAUDE.md`: kein NeoForge-Import im
+- README; Regel für neue Teile in `CLAUDE.md`: kein NeoForge-Import im
   gemeinsamen Code, beide Loader prüfen. Letzte Zusammenführung, Branch löschen.
 - **Fertig:** beide Release-Jars starten in frischer Installation.
 

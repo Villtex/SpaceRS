@@ -44,7 +44,7 @@ Neue feste Blöcke ins Tag `minecraft:blocks_motion_in_heightmap` eintragen (son
 
 ## Prüfen
 
-1. Server: `./gradlew runServer` – Registry-Fehler stehen gesammelt nach `Registry loading errors` (ein Fehler bricht
+1. Server: `./gradlew :runServer` – Registry-Fehler stehen gesammelt nach `Registry loading errors` (ein Fehler bricht
    alles ab), Rezept-/Beute-Probleme als `WARN`. Nur filtern:
    `awk '/Registry loading errors/,/Failed to load datapacks/' run/server/logs/latest.log | grep -E "^>>|Caused by" | cut -c1-300`.
    Nach einem Datenfehler beendet sich der Prozess nicht immer (`Closing FML Loader`): `pkill -f net.neoforged`.

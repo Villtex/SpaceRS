@@ -184,14 +184,16 @@ turns shaders off so the black sky with stars and planets shows; they come back 
 
 ## Bauen und Starten
 
-Java 25 lädt Gradle selbst (Foojay). Minecraft 26.3, NeoForge 26.3.0.119. Die Befehle gelten für NeoForge; der Port auf
-Fabric läuft (`docs/FABRIC.md`), sein Modul `fabric/` kommt nur mit `-Pfabric` dazu: Der Server läuft, der Client folgt.
+Java 25 lädt Gradle selbst (Foojay). Minecraft 26.3, NeoForge 26.3.0.119 und Fabric (Loader 0.20.1, Fabric API 0.170.0):
+Server und Client laufen auf beiden, offen ist das Zusammenspiel mit anderen Mods (`docs/FABRIC.md`, F6). Der Doppelpunkt
+gehört dazu: Ohne ihn startet Gradle beide Loader zugleich. Für Fabric `:fabric:runServer`, `:fabric:runClient`,
+`:fabric:runGametest` (Ordner `fabric/run/`).
 
 ```bash
-CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
-./gradlew runServer            # Testserver in run/server (eula.txt mit eula=true anlegen)
-./gradlew runClient            # Testclient in run/client; im Container ohne Bildschirm: Skill headless-client
-./gradlew runGameTestServer    # GameTests (Namespace spacers), Bericht run/gametest/report.xml
+CI=true ./gradlew build        # beide Jars (build/libs, fabric/build/libs), JUnit-Tests (src/test)
+./gradlew :runServer            # Testserver in run/server (eula.txt mit eula=true anlegen)
+./gradlew :runClient            # Testclient in run/client; im Container ohne Bildschirm: Skill headless-client
+./gradlew :runGameTestServer    # GameTests (Namespace spacers), Bericht run/gametest/report.xml
 ```
 
 ## Aufbau
@@ -215,11 +217,12 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
   `worldgen/`), Himmelskörper (`spacers/celestial_body/`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `fabric/` – Modul für das Fabric-Jar: nimmt `src/main` ohne `de/spacers/neoforge/`, dazu eigener Start
-  (`SpaceRSFabric`), Mixins nur für Fabric, `fabric.mod.json` und Class Tweaker
+  (`SpaceRSFabric`, `SpaceRSFabricClient`), Mixins nur für Fabric, `fabric.mod.json` und Class Tweaker
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
 - `tools/model_preview.py` – zeichnet ein GeckoLib- oder OBJ-Modell aus vier Richtungen als Bild (Vorschau ohne Client)
 - `tools/plan_preview.py` – zeichnet den Plan eines Bauwerks von außen oder innen als Bild (Vorschau ohne Client)
+- `tools/duo.py` – fotografiert dieselben Szenen auf NeoForge und Fabric nebeneinander (Skill `headless-client`)
 - `tools/mixin_check.py` – prüft, ob unsere Mixins auch im ungepatchten Vanilla greifen (für Fabric)
 - `.mcp.json` – MCP-Server `minecraft-dev` (Minecraft-Quellcode dekompilieren und durchsuchen)
 - `.claude/agents/log-reader.md` – Subagent (Haiku), der große Logs filtert

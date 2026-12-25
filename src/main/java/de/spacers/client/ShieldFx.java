@@ -31,9 +31,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The heat shield at work ({@link HeatShieldPayload}, sent every tick it holds): a blue shield bubble around the ship,
@@ -60,7 +57,7 @@ public final class ShieldFx {
 
     private ShieldFx() {}
 
-    static void receive(HeatShieldPayload payload, IPayloadContext context) {
+    static void receive(HeatShieldPayload payload) {
         long now = now();
         ACTIVE.computeIfAbsent(payload.plot(), p -> new long[]{now, now})[1] = now;
     }
@@ -91,9 +88,9 @@ public final class ShieldFx {
         }
     }
 
-    static void extract(ExtractLevelRenderStateEvent e) {
+    static void extract(SpaceRSClient.Extraction e) {
         FRAME.clear();
-        float partialTick = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partialTick = e.deltaTracker().getGameTimeDeltaPartialTick(false);
         for (Map.Entry<Integer, long[]> entry : ACTIVE.entrySet()) {
             Draw d = frame(entry.getKey(), entry.getValue(), partialTick, partialTick);
             if (d != null && d.alpha > 0) FRAME.add(d);
@@ -121,15 +118,15 @@ public final class ShieldFx {
         return new Draw(pose, centre, radii, dir, u, new Vector3d(dir).cross(u), alpha, time);
     }
 
-    static void submit(SubmitCustomGeometryEvent e) {
+    static void submit(SpaceRSClient.Submission e) {
         if (FRAME.isEmpty()) return;
-        Vec3 cam = e.getLevelRenderState().cameraRenderState.pos;
-        PoseStack ps = e.getPoseStack();
+        Vec3 cam = e.levelState().cameraRenderState.pos;
+        PoseStack ps = e.poseStack();
         for (Draw d : FRAME) {
             ps.pushPose();
             ps.translate(d.pose.x() - cam.x, d.pose.y() - cam.y, d.pose.z() - cam.z);
             ps.rotate(new Quaternionf(d.pose.rot()));
-            e.getSubmitNodeCollector().submitCustomGeometry(ps, PLASMA, (pose, vc) -> {
+            e.collector().submitCustomGeometry(ps, PLASMA, (pose, vc) -> {
                 bubble(vc, pose, d);
                 plasma(vc, pose, d, 1, 0);
                 plasma(vc, pose, d, 1.3, 2.1);

@@ -25,8 +25,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** The ships of the client's level as last sent by the server, with the poses of the last two ticks for smooth drawing. */
 public final class ClientShips {
@@ -60,7 +58,7 @@ public final class ClientShips {
 
     private ClientShips() {}
 
-    static void receive(ShipsPayload payload, IPayloadContext context) {
+    static void receive(ShipsPayload payload) {
         checkLevel();
         received = payload.stamp();
         Map<Integer, Entry> old = new HashMap<>(SHIPS);
@@ -106,7 +104,7 @@ public final class ClientShips {
         // the player's next move packets are made in these poses
         if (told != received && Minecraft.getInstance().getConnection() != null) {
             told = received;
-            ClientPacketDistributor.sendToServer(new RidePayload(received));
+            SpaceRSClient.send(new RidePayload(received));
         }
         animate(Minecraft.getInstance());
     }

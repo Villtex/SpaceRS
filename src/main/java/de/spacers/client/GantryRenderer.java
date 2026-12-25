@@ -53,7 +53,7 @@ final class GantryRenderer extends GeoBlockRenderer<GantryBlockEntity, BlockEnti
         withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(this));
     }
 
-    @Override
+    /** NeoForge culls by this; vanilla draws whatever stands in a visible section, so no {@code @Override}. */
     public AABB getRenderBoundingBox(GantryBlockEntity be) {
         return be.renderBox();
     }

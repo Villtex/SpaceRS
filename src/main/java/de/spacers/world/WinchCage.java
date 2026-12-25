@@ -8,6 +8,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 
 import de.spacers.Content;
+import de.spacers.platform.Ride;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -39,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * where it was called ({@link WinchBlock}) and settles at a stop close by. It draws its power from the hoist on the deck. Its box is only
  * the floor, which carries whoever steps on it.
  */
-public class WinchCage extends Entity implements GeoEntity {
+public class WinchCage extends Entity implements GeoEntity, Ride {
     /** Blocks a tick; FE for each tick it moves; from this near it settles at a stop; height of its floor and of all of it. */
     static final double SPEED = 0.25, NEAR = 1.2;
     static final int COST = 10, SEATS = 4;
@@ -159,7 +160,7 @@ public class WinchCage extends Entity implements GeoEntity {
         return new Vec3(i == 1 ? out : -out, FLOOR + passenger.getVehicleAttachmentPoint(this).y, i == 2 ? out : -out);
     }
 
-    /** Only NeoForge has this, so no {@code @Override}; on Fabric docs/FABRIC.md F5. */
+    @Override
     public boolean shouldRiderSit() {
         return false;
     }

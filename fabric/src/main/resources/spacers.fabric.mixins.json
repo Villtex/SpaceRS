@@ -8,8 +8,12 @@
     "LevelMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "ProjectileUtilMixin",
     "ServerLevelMixin",
     "ServerPlayerMixin"
+  ],
+  "client": [
+    "HumanoidMobRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
