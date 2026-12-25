@@ -302,6 +302,11 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     sichtbar), **13zy Kern** (**erledigt 25.12.2026**, Status in der Tabelle unten; Gelände, Druck, Hülle im Werftportal mit Titan verstärken, Druckschutz für den Anzug),
     **13zz1 Schwarzeis und Festkörperakku** (**erledigt 25.12.2026**), **13zz2 Bauwerke** (**erledigt 25.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/uranus-bauwerke.md`: Diamantfänger und zerdrücktes Tauchschiff), **13zz3 Kreaturen** (**erledigt 25.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/uranus-kreaturen.md`: Nietling, Faltkranich, Gegenbild), **13zz4 Boss** (**erledigt 25.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/uranus-boss.md`: der Umwerfer, ein Eisenwidder). Bauwerke, Kreaturen
     und Boss bekommen vorher einen Entwurf zur Auswahl.
+  - **Neptun** (Steckbrief `docs/planeten/neptun.md`, freigegeben 25.12.2026), nach dem Uranus: **13zz5 Neptun-Hülle** (Dimension,
+    Schichten, Wind und Stoßfronten, Himmel, Ringe, wandernder Dunkler Fleck), **13zz6 Meer** (Auftrieb, Schwimmen, Leuchten,
+    Treibeis), **13zz7 Schweres Eis, Deuterium, Fusionstriebwerk**, **13zz8 Bauwerke** (Geisterschiff, Station auf dem Treibeis,
+    Voyager-Boje), **13zz9 Kreaturen**, **13zz10 Boss**. Bauwerke, Kreaturen und Boss bekommen vorher einen Entwurf zur Auswahl.
+    Danach Triton als letztes Ziel mit eigenem Steckbrief.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

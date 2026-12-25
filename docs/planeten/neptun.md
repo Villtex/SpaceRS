@@ -1,7 +1,7 @@
 # Steckbrief: Neptun
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als Reiseziel **Vorschlag vom 25.12.2026,
-wartet auf Freigabe** (Entscheidungen unten); bis dahin wird nichts davon gebaut.
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als Reiseziel **freigegeben
+25.12.2026** (Entscheidungen unten).
 
 Neptun ist der **Planet der wandernden Stürme und des Meers ohne Oberfläche**. Oben rasen die schnellsten Winde des
 Sonnensystems, und der **Große Dunkle Fleck** bleibt nicht stehen: Er wird geboren, wandert, vergeht und taucht woanders
@@ -46,7 +46,7 @@ verwechselt man die beiden nicht.
 - **y 640–460, Schwefelwasserstoff-Wolken:** trüb braungrün, Sicht ≈ 24 Blöcke, der stärkste Wind.
 - **y 460–300, Wasserwolken:** grau, Blitze, windstiller nach unten. **Ab hier drückt der Druck** wie auf dem Uranus:
   Hülle im Werftportal verstärken, Druckschutz am Anzug.
-- **y 300–60, das Meer ohne Oberfläche** (Entscheidung 1).
+- **y 300–60, das Meer ohne Oberfläche** (siehe unten).
 - **unter y 60, Druckgrenze:** zerdrückt auch verstärkte Schiffe.
 
 ## Wind
@@ -59,7 +59,7 @@ sieht und hört sie kommen. Wer ihr den Bug zudreht, kommt mit einem Ruck davon;
 
 **Polarlicht:** wie in echt nicht an den Polen, sondern in mittleren Breiten (das Magnetfeld steht um 47° schief).
 
-## Das Meer ohne Oberfläche (Vorschlag 1A)
+## Das Meer ohne Oberfläche
 
 - **Schweben:** Ab y 300 trägt das dichte Wasser immer mehr. Ohne Schub pendelt sich ein Schiff bei y ≈ 200 ein; tiefer
   kommt man nur mit Schub nach unten. Außerhalb des Schiffs **schwimmt** man frei in alle Richtungen.
@@ -71,7 +71,7 @@ sieht und hört sie kommen. Wer ihr den Bug zudreht, kommt mit einem Ruck davon;
 - Es ist dichter, tragender Nebel statt Wasserblöcken: Schiffe bleiben innen trocken, und es braucht keine neue Schiffsphysik
   außer dem Auftrieb.
 
-## Der Große Dunkle Fleck (Vorschlag 2A)
+## Der Große Dunkle Fleck
 
 - Maßstäblich **8.800 × 4.400 Blöcke** (echt 13.000 × 6.600 km), am Rand der stärkste Wind, in der Mitte still und klar.
 - **Lebenslauf:** geboren bei etwa 40° Breite, wandert in **48 Stunden Serverzeit** zum Äquator, treibt dabei nach Westen
@@ -82,15 +82,19 @@ sieht und hört sie kommen. Wer ihr den Bug zudreht, kommt mit einem Ruck davon;
 
 | | |
 |---|---|
-| Rohstoffe | Entscheidung 3 |
+| Rohstoffe | **Schweres Eis** → Deuterium → **Fusionstriebwerk** (mit Helium-3), Wasserstoff aus den Wolken |
 | Gefahren | Wind, Stoßfronten, Kälte oben, Blitze, Druck |
-| Kreaturen | Entscheidung 5 (eigener Entwurf zur Auswahl) |
-| Bauwerke | Entscheidung 4 (eigener Entwurf zur Auswahl) |
+| Kreaturen | vier Arten und ein **Boss im Meer** (eigener Entwurf zur Auswahl) |
+| Bauwerke | **Geisterschiff** im Auge des Flecks, **Station auf dem Treibeis**, Gedenkboje für **Voyager 2** (eigener Entwurf zur Auswahl) |
 | Rolle im Fortschritt | **fünfzehntes Ziel**, nach dem Uranus: der letzte Planet. Voraussetzung: verstärkte Hülle und Druckschutz |
 
 Keine Strahlung (Nutzer 18.12.2026). Betten wie auf dem Mond.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 25.12.2026)
+
+Gewählt: **Meer ohne Oberfläche** (1A), der Fleck **wandert** (2A), **Deuterium und Fusionstriebwerk** (3A), Bauwerke **A und B
+zusammen** (Geisterschiff, Station auf dem Treibeis und Voyager-Boje), **vier Arten und ein Boss** (5A), **Triton danach** mit
+eigenem Steckbrief als letztes Ziel (6A).
 
 1. **Ganz unten:** (A, empfohlen) **Meer ohne Oberfläche**, wie oben. (B) **echtes Wasser** mit Oberfläche und Wellengang:
    sieht mehr nach Meer aus, braucht aber U-Boot-Technik für Schiffe (sonst läuft jedes Schiff innen voll), ein großer
@@ -109,10 +113,10 @@ Keine Strahlung (Nutzer 18.12.2026). Betten wie auf dem Mond.
    dort endet ihre Geschichte. (B) bleibt nur sichtbar. In jedem Fall rückt er im Systemraum von 5.000 auf 9.000 Blöcke
    Abstand, sonst läge er im äußeren Ring, und läuft wie in echt **rückwärts** um Neptun (5,9 h).
 
-## Teile (Vorschlag)
+## Teile
 
 **13zz5** Dimension, Schichten, Wind und Stoßfronten, Himmel, Ringe, Dunkler Fleck. **13zz6** Meer: Auftrieb, Schwimmen,
-Leuchten, Treibeis. **13zz7** Rohstoff. **13zz8** Bauwerke. **13zz9** Kreaturen. **13zz10** Boss.
+Leuchten, Treibeis. **13zz7** Rohstoff. **13zz8** Bauwerke. **13zz9** Kreaturen. **13zz10** Boss. Danach der Steckbrief für Triton.
 
 ## Quellen
 
