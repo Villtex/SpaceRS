@@ -295,6 +295,11 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Raffinerie** (**erledigt 24.12.2026**, Status in der Tabelle unten), **13zs Hafenstation und Huygens-Sonde** (Entwurf `docs/planeten/titan-hafen.md`) (**erledigt 24.12.2026**, Status in der Tabelle unten), **13zt Titan-Kreaturen** (fünf Arten, kein Boss; Entwurf `docs/planeten/titan-kreaturen.md`, **erledigt 24.12.2026**, Status in der Tabelle unten; vor 13zs gebaut, der Hafen braucht den Drehling);
     **Planet:** **13zu Saturn-Kern** (Schichten, Wind, Ringbogen, Sechseck), **13zv Bauwerk im Sechseck**, **13zw Boss**.
     Kein Fliegen aus eigener Kraft auf Titan (Nutzer). Bauwerke, Kreaturen und Boss bekommen vorher einen Entwurf zur Auswahl.
+  - **Uranus** (Steckbrief `docs/planeten/uranus.md`, freigegeben 25.12.2026: landbar mit festem Kern), **nach dem Planeten
+    Saturn** (Nutzer): **13zx Uranus-Hülle** (Dimension, Schichten, Wind, Himmel, gekippte Achse, Ringe, fünf Monde
+    sichtbar), **13zy Kern** (Gelände, Druck, Hülle im Werftportal mit Titan verstärken, Druckschutz für den Anzug),
+    **13zz1 Schwarzeis und Festkörperakku**, **13zz2 Bauwerke**, **13zz3 Kreaturen**, **13zz4 Boss**. Bauwerke, Kreaturen
+    und Boss bekommen vorher einen Entwurf zur Auswahl.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

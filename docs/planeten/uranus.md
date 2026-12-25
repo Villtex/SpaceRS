@@ -1,7 +1,8 @@
 # Steckbrief: Uranus
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Entwurf zur
-Freigabe** (25.12.2026, Entscheidungen unten offen). Vorgabe des Nutzers (25.12.2026): landbar, mit festem Kern.
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+25.12.2026** (Entscheidungen unten). Vorgabe des Nutzers: landbar, mit festem Kern. Gebaut wird er **nach dem Planeten
+Saturn** (13zu bis 13zw).
 
 Uranus ist der **gekippte Planet mit dem Diamantregen**. Er liegt auf der Seite: Die eine Hälfte hat jahrzehntelang
 Tag, die andere Nacht. Man taucht durch die kälteste Luft des Sonnensystems, durch Wolken, die nach faulen Eiern
@@ -45,12 +46,20 @@ bis zum Kern durch immer dickeren Nebel.
 - **y 1.000–800, Dunst:** klar, hellblau, eisig.
 - **y 800–620, Methanwolken:** weiß-türkis, Sicht ≈ 40 Blöcke. Hier schöpft der Gasschöpfer Wasserstoff.
 - **y 620–440, Schwefelwasserstoff-Wolken:** trüb gelbgrün, Sicht ≈ 24 Blöcke.
-- **y 440–280, Wassertiefe:** dunkelblau, Blitze. **Ab hier zerdrückt der Druck** ungeschützte Außenblöcke (Entscheidung 1).
+- **y 440–280, Wassertiefe:** dunkelblau, Blitze. **Ab hier zerdrückt der Druck** unverstärkte Schiffe (siehe Druckschutz).
 - **y 280–120, Diamantregen:** fast schwarz, ringsum fallen glitzernde Diamanten; große Brocken prasseln auf den Rumpf.
 - **unter y 120, Kernland:** die Sicht reißt auf (≈ 100 Blöcke), unten glühen die Risse.
 
 **Wind:** am Äquator nach Westen, bei 20° Breite still, am stärksten bei 50° nach Osten (echt 240 m/s). Am Kern
 windstill. **Polarlicht:** nicht an den Polen, sondern mitten auf der Kugel, weil das Magnetfeld um 59° schief steht.
+
+## Druckschutz
+
+- **Schiff:** Das **Werftportal** verstärkt die ganze Hülle mit Titan (Idee des Nutzers). Das gelandete Schiff liegt
+  zwischen den Schienen, „Hülle verstärken“ kostet Strom und etwa 1 Titanbarren je 8 Außenblöcke. Danach hält es dem
+  Druck stand, **egal aus welchen Blöcken es gebaut ist**, auch Glas. Wer später anbaut, muss nachverstärken; sonst
+  gehen Außenblöcke verloren, je größer der ungeschützte Anteil, desto schneller.
+- **Anzug:** Aufrüstung **Druckschutz** am Schmiedetisch (wie der Hitzeschutz). Am Kern braucht man beide.
 
 ## Gelände am Kern
 
@@ -68,17 +77,21 @@ Höhenfeld in Java (`world/UranusTerrain`, JUnit). Niemand kennt die Landschaft,
 
 | | |
 |---|---|
-| Rohstoffe | Diamanten in Mengen (Splitter, 9 ergeben einen), Schwarzeis (Entscheidung 2), Wasserstoff aus den Wolken, Eisen in der Narbe |
+| Rohstoffe | Diamanten in Mengen (Splitter, 9 ergeben einen), **Schwarzeis** → Festkörperakku mit vierfacher Kapazität, Wasserstoff aus den Wolken, Eisen in der Narbe |
 | Gefahren | Druck, Kälte oben und Hitze unten, Blitze, große Diamantbrocken, Dunkelheit, Glutrisse |
-| Kreaturen | Entscheidung 3 (eigener Entwurf zur Auswahl) |
-| Bauwerke | Entscheidung 4 (eigener Entwurf zur Auswahl) |
-| Rolle im Fortschritt | **vierzehntes Ziel**, nach dem Planeten Saturn (kann vorher gebaut werden): die tiefste Landung im Spiel. Voraussetzung: Hitzeschutz und Druckschutz |
+| Kreaturen | vier Arten (Wolken, Diamantregen, Schwarzeis, Glutrisse) und ein **Boss in der Einschlagsnarbe** (eigener Entwurf zur Auswahl) |
+| Bauwerke | verlassener **Diamantfänger** am Kern und ein **zerdrücktes Tauchschiff** (eigener Entwurf zur Auswahl) |
+| Rolle im Fortschritt | **vierzehntes Ziel**, nach dem Planeten Saturn: die tiefste Landung im Spiel. Voraussetzung: Hitzeschutz und Druckschutz |
 
 Keine Strahlung (Nutzer 18.12.2026). Wasser verdampft beim Ausgießen, Betten wie auf dem Mond.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 25.12.2026)
 
-1. **Druck:** (A, empfohlen) **Titanhülle hält stand**: Außenblöcke aus Titan bleiben heil, alles andere wird
+Gewählt: Druck **eigene Idee** (kein einzelner Hüllenblock, das Schiff wird im Werftportal mit Titan verstärkt),
+**Diamanten und Schwarzeis** (2A), **vier Arten und Boss** (3A), **Diamantfänger und Tauchschiff** (4A), Monde **nur
+sichtbar** (5B, keiner wird landbar).
+
+1. **Druck:** (A) **Titanhülle hält stand**: Außenblöcke aus Titan bleiben heil, alles andere wird
    zerdrückt; dazu neues Panzerglas für Fenster und **Druckschutz** als Aufrüstung für den Anzug (Schmiedetisch, wie der
    Hitzeschutz). (B) neues **Druckfeld**-Gerät, das Strom frisst; fällt es aus, wird das Schiff zerdrückt. (C) kein
    Druck, nur die Hitze schützt den Kern.
@@ -93,10 +106,11 @@ Keine Strahlung (Nutzer 18.12.2026). Wasser verdampft beim Ausgießen, Betten wi
    machen, **Miranda** mit der höchsten bekannten Klippe des Sonnensystems später mit eigenem Steckbrief landbar.
    (B) alle fünf nur sichtbar. (C) vorerst keine.
 
-## Teile (nach Freigabe)
+## Teile
 
-**13zx** Dimension, Schichten, Wind, Himmel, gekippte Achse und Ringe. **13zy** Kern-Gelände und Druck. **13zz1** Rohstoff.
-**13zz2** Bauwerke. **13zz3** Kreaturen und Boss. Monde eigener Teil.
+**13zx** Dimension, Schichten, Wind, Himmel, gekippte Achse und Ringe, die fünf großen Monde
+sichtbar. **13zy** Kern-Gelände, Druck und Druckschutz (Werftportal, Anzug). **13zz1** Schwarzeis und Festkörperakku.
+**13zz2** Bauwerke. **13zz3** Kreaturen. **13zz4** Boss.
 
 ## Quellen
 
