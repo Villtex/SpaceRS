@@ -115,7 +115,7 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
   lässt sich zusammenführen. Der Fabric-Compiler überwacht, dass gemeinsamer Code NeoForge nicht nennt.
 - Reihenfolge beim Ersetzen: **erst Vanilla** für beide, dann ein gemeinsames Mixin, erst zuletzt die Naht
   `de.spacers.platform.Platform` (ein Interface, je Loader eine Klasse, gesetzt in der ersten Zeile des Mod-Starts).
-- **Branch** (nach F6 gelöscht): `claude/fabric-modloader-port-plan-8akaeg`, Ausnahme von „nur `main`“ (Nutzer, 25.12.2026). Grund: Ein halb
+- **Branch** (seit F6 überholt, ganz in `main` enthalten, kann gelöscht werden): `claude/fabric-modloader-port-plan-8akaeg`, Ausnahme von „nur `main`“ (Nutzer, 25.12.2026). Grund: Ein halb
   umgebauter Teil darf `main` nicht blockieren, dort entstehen fast täglich Planeten-Teile.
   - Beginn jedes Teils: `git fetch origin && git merge origin/main`.
   - Ende jedes Teils: NeoForge-Build und alle GameTests grün → nach `main` zusammenführen. `Content.java` ändert sich
