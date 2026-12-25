@@ -349,3 +349,9 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Etwas, das einem Spieler genau folgt** (`MirrorImage`): Wirt als Entity-ID, Ort in `tick` auf beiden Seiten setzen. Treffer auf Festgehaltene mit `RingMob.strike` (ohne Rückstoß), sonst reißt der Griff auf Eis ab.
 - **Flache Dreiecke** (Origami): dünner Würfel, Detail `fold:`/`fin:` mit Eckpunkten in `tools/textures.py`; der Rest ist durchsichtig, die Kante leuchtet.
 - GameTests mit Schiffen oder weit fliegenden Wesen: Chunks selbst mit `setChunkForced` halten und auf `isPositionEntityTicking` warten; allein lief der Test, im ganzen Lauf nicht.
+
+## Trefferzonen auf beiden Loadern
+
+- **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),
+  Änderungen in beiden. Vanillas `dragonParts()` nimmt nur `EnderDragonPart` (ClassCastException), darum `PartLevel`. Die Suche läuft über drei Methoden in
+  `Level`: `getEntities` mit `Entity`, `getEntities` mit `EntityTypeTest`, `hasEntities`. Speere (`KineticWeapon`) und `ChunkMap` brauchen nichts, wie auf NeoForge.

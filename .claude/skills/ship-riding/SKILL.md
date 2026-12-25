@@ -23,7 +23,7 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 | Client | `ClientShips.tick` (`ClientTickEvent.Post`) → `carry` | eigener Spieler **und** fremde Entities |
 | Flug-Kick | `mixin/ServerGamePacketListenerImplMixin` (`noBlocksAround`) | Schiffsblöcke unter dem Spieler zählen als Boden |
 | Setzen | `mixin/BlockItemMixin` (`canPlace` RETURN) | Entities an der Weltposition gegen die Kollisionsform in der Werft |
-| Ein-/Ausloggen | `ShipSync.onLogout/onLogin` | Schiff, Werft-Position, Gierwinkel relativ in `Platform.savedData` (NeoForge: `getPersistentData()`, `spacers:on_ship`) |
+| Ein-/Ausloggen | `ShipSync.onLogout/onLogin` | Schiff, Werft-Position, Gierwinkel relativ in `Platform.savedData` (NeoForge: `getPersistentData()`, `spacers:on_ship`), beim Piloten der Steuerstand; sein Sitz wird beim Ausloggen entfernt (siehe Fallen) |
 
 ## Kollision mit Entities, Geschosse, Block unter den Füßen (17h)
 
@@ -83,6 +83,10 @@ Schiffskoordinaten gegen die Entity gerechnet; Mitfahren verschiebt die Entity u
 - `ServerGamePacketListenerImpl.handlePlayerPositionChange`: „moved wrongly“ prüft nur waagerecht (y wird auf 0
   gesetzt), > 0,0625² → Zurücksetzen, wenn die alte Hitbox frei ist; Flug-Kick nach 80 Ticks über `noBlocksAround`.
 - `PlayerList.remove` feuert `PlayerLoggedOutEvent` **vor** `save(player)` → Daten im Ereignis landen in der Datei.
+- **Vanilla speichert das Fahrzeug mit dem Spieler** (`RootVehicle`) und setzt ihn **nach** dem Login-Ereignis darauf (`PrepareSpawnTask`): was `onLogin` ihn
+  besteigen lässt, verliert er wieder. Eigene Sitze darum beim Ausloggen `discard()`.
+- **Server-Stopp:** NeoForge meldet dabei jeden Spieler ab, Fabric (wie Vanilla) nicht → `ServerLifecycleEvents.SERVER_STOPPING` in `SpaceRSFabric`.
+- GameTest mit Spieler auf einem Sitz: `FakePlayer` kann nicht reiten; `makeMockServerPlayer` nehmen und ihm die `connection` eines FakePlayers geben (`RamTest.pilotReturns`).
 - Vanilla-Quelltext gezielt: Klassen aus `applyDevTransforms_*_output.jar` entpacken und mit Vineflower aus dem
   Gradle-Cache dekompilieren (`java -jar …/vineflower-1.12.0.jar -log=ERROR <class-dateien> <ausgabe>`), schneller als
   der MCP-Server für eine ganze Version.

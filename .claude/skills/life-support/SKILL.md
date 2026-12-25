@@ -135,3 +135,10 @@ execute in spacers:moon run execute if block 3 201 3 spacers:oxygen_generator[se
 - Polkappen (17l): `temperature: {…, "polar": -120, "polar_z": 15000}` gilt unter offenem Himmel jenseits von |z|.
 - Client: Spieler im Systemraum fällt durch ein Schiff, wenn er per `tp` direkt aufs Deck kommt, bevor die Werft-Chunks
   da sind, und stirbt unter y −128: vorher `effect give Dev slow_falling`, dann `tp` 2 Blöcke über das Deck.
+
+## Atmen und Ertrinken auf Fabric
+
+- **Atmen:** `LivingEntityMixin` rechnet vor `isEyeInFluid` in `baseTick` und lenkt nur bei Widerspruch um. Fabric API hängt mit `@ModifyExpressionValue` an
+  derselben Stelle (eigene Flüssigkeiten); auf die Reihenfolge der beiden nicht verlassen, sondern dahinter ansetzen.
+- **Flüssigkeiten:** Bewegung und Ertrinken je Tag in `FabricFluids`, neue Flüssigkeit dort und in `fabric/src/main/resources/data/spacers/tags/fluid/` eintragen.
+  `getFluidHeight(tag)` geht auch ohne `FluidBehavior`. Items: `ItemEntityMixin`.

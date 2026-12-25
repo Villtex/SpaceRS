@@ -27,6 +27,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -109,6 +110,8 @@ public final class SpaceRSFabric implements ModInitializer {
             ShipSync.onJoin(player);
         });
         ServerPlayerEvents.LEAVE.register(ShipSync::onLogout);
+        // unlike NeoForge, a stopping server saves its players without LEAVE
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> server.getPlayerList().getPlayers().forEach(ShipSync::onLogout));
         ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> ShipSync.onJoin(player));
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> ShipSync.onJoin(player));
         ServerLevelEvents.LOAD.register((server, level) -> Space.border(level));

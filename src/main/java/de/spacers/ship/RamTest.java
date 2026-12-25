@@ -4,8 +4,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import de.spacers.Content;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -13,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * GameTests of dimension rules for ships (the test server has no dimensions of its own). {@code spacers:ring_ram}: {@link RingHazards#ram}
  * takes blocks off ships, so it must take the right ones. {@code spacers:methane_scoop}: {@link GasScoop#pump}. {@code spacers:hull_plating}: the gantry
- * against Uranus' pressure ({@link UranusHazards}).
+ * against Uranus' pressure ({@link UranusHazards}). {@code spacers:pilot_returns}: {@link ShipSync#onLogin}.
  */
 public final class RamTest {
     private RamTest() {}
@@ -44,6 +47,35 @@ public final class RamTest {
             helper.assertTrue(left == (fast ? 0 : 25), speed + ": ice " + left);
             helper.assertTrue(Math.abs(kept.y - (fast ? -speed * RingHazards.KEPT : 0)) < 1e-9, speed + ": keeps " + kept.y);
         }
+        helper.succeed();
+    }
+
+    /** A pilot who logs out leaves the seat (vanilla would save it and take the player off the new one) and sits there again after logging in. */
+    public static void pilotReturns(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos cockpit = helper.absolutePos(new BlockPos(2, 3, 2));
+        level.setBlock(cockpit.below(), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(cockpit, Content.COCKPIT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        Ship ship;
+        try {
+            ship = Shipyard.assemble(level, cockpit);
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        BlockPos yard = BlockPos.containing(ship.toYard(ship.pose(), Vec3.atCenterOf(cockpit)));
+        // fake players cannot ride and the mock has no connection
+        ServerPlayer pilot = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        pilot.connection = de.spacers.platform.Platform.get().fakePlayer(level).connection;
+        pilot.setPos(ship.toWorld(ship.pose(), Vec3.atCenterOf(yard)));
+        Seat.sitDown(level, yard, Direction.NORTH, pilot);
+        boolean sat = pilot.getVehicle() instanceof Seat;
+        ShipSync.onLogout(pilot);
+        boolean left = !pilot.isPassenger();
+        ShipSync.onLogin(pilot);
+        boolean back = pilot.getVehicle() instanceof Seat seat && yard.equals(seat.cockpit());
+        pilot.stopRiding();
+        ShipyardData.get(level).remove(ship.plot());
+        helper.assertTrue(sat && left && back, "sat " + sat + ", left " + left + ", back " + back);
         helper.succeed();
     }
 

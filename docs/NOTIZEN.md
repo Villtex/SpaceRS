@@ -535,6 +535,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - F5 (25.12.2026): GameTest `tipping_slab` fiel auf Fabric in einem von drei vollen Läufen aus („rears up“ kam nicht in 300 Ticks), allein und danach grün; der Mob wandert zufällig.
 - F5: `spacers ship hold` hält auch den Drift: Ein fallendes Schiff sinkt weiter. Für Bilder erst `spacers ship drift <id> 0 0 0`.
 - F5: Mit F1 zeigt NeoForge unser HUD weiter, Fabric blendet es aus; dort fehlt dafür mit F1 auch die Blende beim Dimensionswechsel (`docs/TODO.md`).
+- F6 (25.12.2026): Jade zeigt Tanks auf NeoForge in mB, auf Fabric in B („9B“); das macht Jade so. Den Bauplan kennt JEI auf beiden nicht als Maschine, die Seite
+  hängt am Steuerblock.
+- F6: Nach einem Absturz des Servers (kein Ausloggen gemeldet) steht der Pilot auf dem Steuerstand, statt zu sitzen.
+- F6: Distant Horizons 3.5.0 meldet beim Verlassen der Oberwelt manchmal `stmt pointer is closed` (seine eigene Datenbank, nicht unser Code).
 
 ## Sicht durch Wände (25.12.2026)
 

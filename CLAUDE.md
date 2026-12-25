@@ -1,7 +1,7 @@
 # SpaceRS – Hinweise für Claude
 
 Überblick/Bauen: `README.md`; was gebaut wird: `docs/ENTWURF.md`; Teile: `docs/PLAN.md`; offene Punkte: `docs/TODO.md`;
-Anmerkungen, Grenzen, Messwerte, kleine Festlegungen: `docs/NOTIZEN.md`.
+Anmerkungen, Grenzen, Messwerte, kleine Festlegungen: `docs/NOTIZEN.md`; NeoForge und Fabric: `docs/FABRIC.md`.
 Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `docs/ARBEITSWEISE.md` (bei Bedarf lesen).
 
 ## Grundregeln
@@ -15,6 +15,8 @@ Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `do
   („Schön bauen“, danach im Testclient von drei Seiten ansehen); Mobs → `spacers-creatures`.
 - **26.3 nachschlagen, nicht raten:** Signaturen mit Skill `api-263-lookup` (javap), Vanilla-Code über MCP
   `minecraft-dev`. Code aus Tutorials/anderen Mods (Starflight, VS2, Create) nie ungeprüft übernehmen.
+- **Zwei Loader, ein Code** (NeoForge und Fabric): kein Loader-Import im gemeinsamen Code, jede Änderung auf beiden prüfen
+  (`docs/FABRIC.md`, „Regeln für neuen Code“, vor neuen Anmeldungen, Ereignissen und Mixins lesen).
 - **Fremder Code:** aus Sable und Valkyrien Skies nichts kopieren (Lizenz). MIT-Code nur mit Herkunftskommentar und
   Eintrag in `NOTICE.md`.
 - **Einfach bauen** (Plugin `ponytail`): einfachste Lösung, nichts „für später“; Vanilla/NeoForge/JOML vor eigenem Code.
@@ -51,5 +53,4 @@ Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `do
 - Nur `main`, auch wenn die Umgebung einen anderen Branch zuweist; keine Session-Branches, keine Pull Requests.
 - Start: `git fetch origin && git switch -C main origin/main`. Push: `git push origin HEAD:main`, nie Force; bei
   Ablehnung `git pull --rebase origin main`, neu bauen, erneut pushen.
-- Ausnahme Fabric-Port (Nutzer, 25.12.2026): eigener Branch, siehe `docs/FABRIC.md` Abschnitt 4; danach entfällt sie.
 - Nur pushen, was baut (`CI=true ./gradlew build`); Zwischenstände als „work in progress“ kennzeichnen.

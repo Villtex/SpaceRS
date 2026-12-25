@@ -127,6 +127,7 @@ public final class ServerTests {
         TESTS.put("mirror_image", new Test(ServerTests::mirrorImage, 3_000, 16));
         TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
         TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
+        TESTS.put("pilot_returns", new Test(de.spacers.ship.RamTest::pilotReturns, 20, 8));
         TESTS.put("methane_split", new Test(ServerTests::methaneSplit, 1_500, 8));
         TESTS.put("methane_burns", new Test(ServerTests::methaneBurns, 100, 8));
     }

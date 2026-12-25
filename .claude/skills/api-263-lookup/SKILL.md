@@ -1,6 +1,6 @@
 ---
 name: api-263-lookup
-description: "26.3-Signaturen (javap) und Vanilla-Datenformate nachschlagen statt raten: Klasse/Methode nicht gefunden, Umbenennungen gegenüber älteren Versionen, FluidType."
+description: "26.3-Signaturen (javap) und Vanilla-Datenformate nachschlagen statt raten: Klasse/Methode nicht gefunden, Umbenennungen, FluidType, Entsprechungen NeoForge↔Fabric."
 ---
 
 # 26.3 nachschlagen statt raten
@@ -127,3 +127,71 @@ liefert und die Flüssigkeit nicht `isWaterLike(true)` ist (`LivingEntity.travel
 
 `InputConstants.MOUSE_BUTTON_LEFT = 1`, `MIDDLE = 2`, `RIGHT = 3` (SDL3). `event.button() == 0` trifft nie.
 Slot-Klicks ans Menü (`handleInventoryMouseClick`, PICKUP mit 0/1) sind davon nicht betroffen.
+
+## NeoForge und Fabric: was entspricht was
+
+`F.` = `net.fabricmc.fabric.api.`; Signaturen am 25.12.2026 mit `javap` gegen Fabric API 0.170.0+26.3 geprüft. Wo neuer Code hingehört: `docs/FABRIC.md`, „Regeln für neuen Code“.
+
+| NeoForge | Fabric |
+|---|---|
+| `@Mod`, Mod-Bus | `ModInitializer`, `ClientModInitializer` in `fabric.mod.json` |
+| `DeferredRegister` | `Registry.register(BuiltInRegistries.X, id, obj)`; Id vorher in `Properties.setId` |
+| `NewDatapackRegistryEvent` | `F.event.registry.DynamicRegistries.registerSynced(key, codec)` |
+| `RegisterPayloadHandlersEvent` | `F.networking.v1.PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, große Pakete `registerLarge` |
+| Handler mit `IPayloadContext` | `ServerPlayNetworking`/`ClientPlayNetworking.registerGlobalReceiver(type, handler)` |
+| `PacketDistributor` | `ServerPlayNetworking.send(player, payload)`, Client `ClientPlayNetworking.send(payload)` |
+| `RegisterCommandsEvent` | `F.command.v2.CommandRegistrationCallback.EVENT` |
+| `LevelTickEvent.Post` | `F.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK` (nur Server) |
+| `PlayerTickEvent.Post` | keins; gemeinsames Mixin am Ende von `Player.tick` (läuft auf beiden Seiten) |
+| `LevelEvent.Load`, `ChunkEvent.Load` | `ServerLevelEvents.LOAD`, `ServerChunkEvents.CHUNK_LOAD` |
+| `EntityJoinLevelEvent` | `ServerEntityEvents.ENTITY_LOAD`; abbrechen: `ALLOW_LOAD` |
+| Login, Logout, Respawn | `F.entity.event.v1.ServerPlayerEvents.JOIN`, `LEAVE` (nicht beim Server-Stopp: `ServerLifecycleEvents.SERVER_STOPPING`), `AFTER_RESPAWN` |
+| `PlayerChangedDimensionEvent` | `ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL` |
+| `BreakBlockEvent` | `F.event.player.PlayerBlockBreakEvents.BEFORE`/`AFTER` |
+| `PlayerInteractEvent.RightClickItem` | `F.event.player.UseItemCallback.EVENT` |
+| `BlockEntity.onLoad`/`onChunkUnloaded` | `ServerBlockEntityEvents.BLOCK_ENTITY_LOAD`/`BLOCK_ENTITY_UNLOAD` |
+| `AttachmentType` | `F.attachment.v1.AttachmentRegistry.create(id, b -> b.persistent(codec).initializer(…).syncWith(streamCodec, …))`; `getAttachedOrCreate`, `setAttached` |
+| `Capabilities.*.BLOCK`, `level.getCapability` | `FluidStorage.SIDED`, `ItemStorage.SIDED`, `EnergyStorage.SIDED`, jeweils `.find(level, pos, side)` |
+| `RegisterCapabilitiesEvent` | `LOOKUP.registerForBlockEntity((be, side) -> …, TYPE)` |
+| `Transaction.openRoot()` | `Transaction.openOuter()`; `commit()`, sonst Abbruch beim Schließen |
+| `FluidStacksResourceHandler`, `SimpleEnergyHandler` | `SingleVariantStorage<FluidVariant>`, `team.reborn.energy.api.base.SimpleEnergyStorage` |
+| `FakePlayerFactory` | `F.entity.FakePlayer.get(level, profile)` |
+| `CreativeModeTab.builder()` | `F.creativetab.v1.FabricCreativeModeTab.builder()` |
+| `RegisterSpawnPlacementsEvent` | `SpawnPlacements.register(…)`, von Fabric API freigegeben |
+| `RegisterMenuScreensEvent` | `MenuScreens.register(…)`, von Fabric API freigegeben |
+| `ExtractLevelRenderStateEvent` | `F.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION` |
+| `SubmitCustomGeometryEvent` | `LevelRenderEvents.COLLECT_SUBMITS` (`submitNodeCollector()`, `poseStack()`) |
+| `ExtractBlockOutlineRenderStateEvent` | `LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION`, `LevelRenderEvents.BEFORE_BLOCK_OUTLINE` |
+| `setRenderData`/`getRenderData` (`ContextKey`) | auf beiden GeckoLibs Daten (Skill `client-render-263`, „Beide Loader“) |
+| `EntityRenderersEvent.RegisterRenderers`, `AddLayers` | `EntityRendererRegistry`, `BlockEntityRendererRegistry`, `LivingEntityRenderLayerRegistrationCallback` |
+| `RegisterGuiLayersEvent` | `F.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(VanillaHudElements.X, id, e)` |
+| `RegisterKeyMappingsEvent` | `F.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(k)` |
+| `RegisterParticleProvidersEvent` | `F.client.particle.v1.ParticleProviderRegistry.getInstance().register(…)` |
+| `RegisterFluidModelsEvent` | `F.client.render.fluid.v1.FluidRenderingRegistry.register(still, flowing, model)` |
+| `ScreenEvent.Init.Post`, `ItemTooltipEvent` | `ScreenEvents.AFTER_INIT`, `ItemTooltipCallback.EVENT` |
+| `data/spacers/neoforge/biome_modifier/`, `neoforge:add_features` | `data/spacers/fabric/biome_modifier/`, `fabric:add_features`; Felder `biomes`, `features`, `step` gleich |
+
+### Nur auf einem Loader
+
+- **Biom-Modifier** nur unter `data/spacers/neoforge/biome_modifier` pflegen, `fabric/build.gradle` macht daraus die für Fabric.
+- `Slot.setBackground`, `DataComponentGetter.has`, `onLoad`/`onChunkUnloaded` gibt es nur auf NeoForge: `getNoItemIcon` überschreiben, `get(…) != null`,
+  `setLevel` und `setRemoved` (kommt auch beim Entladen; NeoForges `onLoad` läuft erst nach dem Tick der Lebewesen). Tod des Spielers: `ServerLivingEntityEvents.AFTER_DEATH`.
+- `ItemStack.useOn` gibt in Vanilla ein neues `Success` zurück: `consumesAction()` fragen, nie `== SUCCESS`.
+- Fluid-Mengen: NeoForge mB (1000 je Eimer), Fabric Droplets (81000 je Eimer). 1 mB = 81 Droplets; Mengen sind `long`.
+- `SoundEngineMixin` nennt `play` und `playWithoutEvent` (fügt NeoForge ein): Mixin verlangt nur einen Treffer insgesamt.
+- Methoden aus NeoForge-Erweiterungen ohne `@Override` kompilieren auf Fabric und werden nie aufgerufen.
+- Client-Mixins prüft der Serverstart nicht: erst der Clientstart zeigt, ob sie greifen.
+
+### Zugriffsrechte (Class Tweaker)
+
+NeoForge macht vieles selbst öffentlich, Fabric nicht. Datei `fabric/src/main/resources/spacers.classtweaker`, erste Zeile
+`classTweaker v1 official`, dann z. B. `accessible method <klasse> <init> (Z)V`. Eintragen in `loom.accessWidenerPath` und
+`fabric.mod.json` → `"accessWidener"`. Drin: `SimpleParticleType.<init>`, `BlockSetType.register`,
+`Item.getPlayerPOVHitResult`. Nicht nötig, weil Fabric API die Stelle ersetzt: `SpriteParticleRegistration`
+(`ParticleProviderRegistry`), `LivingEntityRenderer.addLayer` (`LivingEntityRenderLayerRegistrationCallback`).
+
+### Vanilla-Form, die auf beiden geht
+
+`new BlockEntityType<>(factory, Set.of(block))` statt Varargs; `fluidState.is(TAG)` statt `getFluidType()`;
+`state.getSoundType()` ohne Argumente. `SavedDataType` hat in Vanilla einen vierten Parameter `DataFixTypes`: Vanilla
+stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataStorageMixin`; Laden beim ersten Start prüfen).

@@ -1,6 +1,6 @@
 ---
 name: transfer-capabilities-263
-description: "Energie, Flüssigkeiten, Items mit der NeoForge-26.3-Transfer-API (EnergyHandler/ResourceHandler, Transaktionen, Capabilities, c:-Tags)."
+description: "Energie, Flüssigkeiten, Items mit den Transfer-APIs von NeoForge 26.3 und Fabric (EnergyHandler/ResourceHandler, Transaktionen, Capabilities, c:-Tags)."
 ---
 
 # Transfer-API und Capabilities (NeoForge 26.3)
@@ -85,3 +85,20 @@ event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEn
   `data get block x y z` lesen. Fremde Mods mit Rohren/Kabeln für 26.3 (z. B. Pipez) von Modrinth nach `run/server/mods`.
 - Vorlagen in HeroMC: `mods/*/…/ItemCapabilities.java` (alle BE-Typen eines Namensraums auf einmal), Mantle
   `fluid.compat.FluidHandlers`/`inventory.compat.ItemHandlers` (Beispiele für Handler auf der Transfer-API).
+
+## Fabric: Speicher und Anhänge
+
+- Gemeinsam: `platform/EnergyStore`, `FluidStore` (mB, Speicherformat wie NeoForge), `Stores` (Naht: anbieten, entnehmen, Eimer),
+  `Ports` (Liste der Anschlüsse). Je Loader eine Sicht mit Transaktionen: `neoforge/NeoStores`, `fabric/FabricStores`.
+- **Je Speicher genau eine Sicht** (`store.view`): Zwei Sichten desselben Speichers nähmen sich beim Abbruch gegenseitig Stände zurück.
+- Fabric behält je Block nur **einen** Anbieter (`registerForBlocks` warnt beim zweiten), NeoForge fragt alle: `FabricStores` sammelt erst.
+- Fabric braucht kein `invalidateCapabilities`: `BlockApiCache` fragt den Anbieter bei jedem `find`.
+- Droplets: nur ganze mB annehmen (`platform/Droplets`), der Rest bleibt beim Geber. Bei `SingleVariantItemStorage` die Menge vor
+  `super.insert`/`extract` auf Vielfache von 81 abrunden.
+- Vanillas `BaseContainerBlockEntity.getLootContext(level)` hat nur einen Parameter, der zweite kommt von NeoForge.
+- Name einer Flüssigkeit ohne `FluidType`: `fluid.defaultFluidState().createLegacyBlock().getBlock().getName()`.
+- **JEI** zählt in der Einheit des Loaders: `getPlatformFluidHelper().bucketVolume()`.
+
+- `setAttached` mit demselben, geänderten Objekt tut nichts (Vergleich per `equals`): kein Sync, nicht als geändert
+  markiert. `removeAttached`, dann `setAttached` (`FabricPlatform.syncTanks`).
+- `initializer` und Codec kennen den Besitzer nicht, `copyOnDeath` behält das Objekt: Besitzer beim Holen setzen.

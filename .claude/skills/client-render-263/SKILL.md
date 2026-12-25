@@ -10,7 +10,7 @@ Ergänzt den Plugin-Skill `minecraft-modding` („GUI / render cookbook“). Que
 Client-Fehler zeigen sich oft nur im echten Client (Skill `headless-client`).
 
 **Seit Fabric F5 (25.12.2026) kein NeoForge-Ereignis im gemeinsamen Code:** Was unten an Ereignissen steht, erklärt den Ablauf; eingetragen wird es in
-`client/SpaceRSClient` (`extract`, `submit`, `fog`, `hud`, `renderers`, …), Einzelheiten im Skill `fabric-port-263`, Abschnitt „Client“.
+`client/SpaceRSClient` (`extract`, `submit`, `fog`, `hud`, `renderers`, …), Einzelheiten unten, „Beide Loader“.
 
 ## Client-Code sauber trennen
 
@@ -159,3 +159,15 @@ durchscheinende Flächen mit `SystemRenderer.SKY`, dazu Partikel und Nebel).
 
 Wenn das Pack Sodium nutzt: bei Vanilla-Render-Typen, `DynamicBlockStateModel` mit ModelData und der Submit-Pipeline
 bleiben, keine Mixins in den Renderer – dann sieht es mit Sodium genauso aus (in HeroMC geprüft mit Sodium 0.9.3).
+
+## Beide Loader (Fabric F5)
+
+- Neues am Client in `client/SpaceRSClient` eintragen (`renderers`, `menus`, `keys`, `hud`, `pipelines`, `particles`, `fluids`, `receivers`, `tick`, `fog`, `extract`,
+  `submit`, `tooltip`, `screen`), nie in den Einstiegsklassen. Pakete zum Server: `SpaceRSClient.send`.
+- **Nebel:** `FogRendererMixin` am Ende von `setupFog`, Farbe und Reichweite zusammen (`Fog.data`, `Fog.color()`); auf NeoForge liegt dort auch das Ereignis.
+- **Render-State:** eigene Daten mit GeckoLib (`((GeoRenderState) state).addGeckolibData(ticket, wert)`), geht auf beiden. Der State wird wiederverwendet: jedes Mal setzen, auch `null`.
+- **Sichtbox** (`getRenderBoundingBox`): ohne `@Override` stehen lassen. Nur NeoForge schneidet danach weg, Vanilla zeichnet alles aus sichtbaren Abschnitten.
+- **`shouldRiderSit`:** `platform/Ride`. **`canRiderInteract`:** nur das Krustenfloß, `ProjectileUtilMixin` (Fabric).
+- `OitPipelineSet.builder` nimmt in Vanilla nur einen `String` (Namensraum `minecraft`): Namen mit `spacers_` beginnen. `BlockStateModel.collectParts(random, teile)` und
+  `hasMaterialFlag(flag)` gibt es auf beiden, die Fassungen mit Level und Position nicht. `leftPos`/`topPos`: `AbstractContainerScreenAccessor`.
+- `Camera.getCullFrustum()` ersetzt `getFrustum()` des NeoForge-Ereignisses.

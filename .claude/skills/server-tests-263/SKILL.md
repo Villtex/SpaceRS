@@ -124,22 +124,19 @@ Monitor-Filter: nicht auf `GameTestServer` (Fortschrittsbalken jede Sekunde) –
   das Laden der Registries den Start ab.
 - Nicht registrierte Netzwerk-Pakete fallen am Server ohne Spieler nicht auf – im Client prüfen.
 
-## Release-Jar auf frischem Server (vor Releases, nach NeoForge-Updates)
+## Release-Jars in frischer Installation (vor Releases, nach Loader-Updates)
 
-`runServer` lädt die Klassenordner, nicht das Jar. Vor einem Release das Jar selbst prüfen (dauert ~1 min):
+`runServer` und `runClient` laden die Klassenordner, nicht das Jar. Server und Client wie bei Spielern, je Loader rund 30 s:
 
 ```bash
-S=<scratchpad>/srv; mkdir -p $S/mods && cd $S
-NEO=$(grep ^neo_version /home/user/SpaceRS/gradle.properties | cut -d= -f2)
-curl -sSfLo installer.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar
-export PATH=$HOME/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin:$PATH   # JDK 25, von Gradle geladen
-java -jar installer.jar --install-server .
-cp /home/user/SpaceRS/build/libs/*.jar mods/
-cp ~/.gradle/caches/modules-2/files-2.1/maven.modrinth/geckolib/*/*/geckolib-*.jar mods/
-echo eula=true > eula.txt; printf 'online-mode=false\n' > server.properties
-(sleep 240; echo stop) | timeout 400 ./run.sh nogui > run.out 2>&1
-grep -n "Done (\|ERROR\|Exception" logs/latest.log      # Mod-Liste: grep spacers logs/latest.log
+CI=true ./gradlew build
+python3 tools/fresh_install.py neoforge <scratchpad>/neoforge     # ebenso fabric; weitere Mod-Jars dahinter kommen auf beide Seiten
+<scratchpad>/neoforge/server/start.sh
 ```
+
+Ports und RCON sind die von `tools/duo.py` (NeoForge 25565/25575, Fabric 25566/25576), Client-Start im Skill `headless-client`.
+Mod-Liste: `grep spacers logs/latest.log`. Der Ordner muss neu sein; Mods später in `server/mods` und `client/mods` legen geht auch.
+Die Whitelist ist in 26.3 von Haus aus an, das Skript schaltet sie ab.
 
 Neueste NeoForge-Version: `curl -s https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml |
 grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-Zweig, nicht 26.3).
@@ -180,3 +177,15 @@ grep -o '<version>26\.3[^<]*' | sort -V | tail -1` (`<latest>` zeigt einen 1.21-
 - Client (llvmpipe): die Bildrate taugt nicht als Maß (bleibt bei ~20); stattdessen die Zeit des eigenen Extract-/Build-
   Codes per vorübergehendem `System.nanoTime()`-Log messen (nie committen).
 
+## Beide Loader prüfen
+
+- `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
+- Beide übersetzen (rund 20 s): `CI=true ./gradlew compileJava --continue > build.log 2>&1; grep -n 'error:' build.log | head`. `build` baut beide Jars.
+- **Aufgaben immer mit Doppelpunkt** (`:runServer`, `:fabric:runServer`): `./gradlew runServer` startet beide Loader zugleich.
+- Bilder beider Clients nebeneinander: `tools/duo.py`, Ablauf im Skill `headless-client`.
+- Server: nach „Done“ im Log auf `FAILED during APPLY|was not applied|Couldn't parse` suchen.
+- Mixins des Moduls: `python3 tools/mixin_check.py <vanilla.jar> fabric/src/main/java/de/spacers/fabric/mixin` (Jar unter `~/.gradle/caches/fabric-loom/minecraftMaven`).
+- GameTests beider Loader zugleich (rund 45 s): `CI=true ./gradlew :runGameTestServer :fabric:runGametest --parallel --continue`, Auswahl `-Ptests=spacers:<name>`.
+  Fabric meldet sie in `FabricTests` über `DynamicRegistrySetupCallback` an, dort auch Tests nur für Fabric.
+- **Loader vergleichen:** beide Server zugleich (`:runServer :fabric:runServer --parallel`), Ordner `run/server` und `fabric/run/server`, gleicher `level-seed`, verschiedene
+  `server-port`/`rcon.port`; dieselben Befehle an beide, mit `tick freeze` und `tick step <n>` lassen sich Werte auf den Tick vergleichen.

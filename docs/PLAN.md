@@ -45,7 +45,7 @@ Verfügbarkeit neu prüfen: Modrinth-API `project/<slug>/version?loaders=["neofo
 5. Einfachste Lösung, die das Kriterium des Teils erfüllt (Ponytail). Zahlen als Konstanten; Konfigurationswerte erst,
    wenn ein Teil sie wirklich braucht.
 6. Prüfen: reine Rechnungen (Lage-Umrechnung, Physik, Koordinaten-Abbildung) mit JUnit; Server-Verhalten mit GameTests
-   oder RCON (`server-tests-263`); Darstellung mit Screenshots vom Testclient (`headless-client`). „Fertig“ heißt: das
+   auf **beiden Loadern** (`docs/FABRIC.md`) oder RCON (`server-tests-263`); Darstellung mit Screenshots vom Testclient (`headless-client`). „Fertig“ heißt: das
    Kriterium des Teils ist im laufenden Spiel gezeigt, nicht nur kompiliert.
 7. Zwischenstände committen, sobald sie bauen (`CI=true ./gradlew build`), mit „work in progress“ im Titel.
 8. Planeten: kein Inhalt für einen Himmelskörper ohne freigegebenen Steckbrief (`docs/planeten/<name>.md`). Ein Teil,

@@ -1,7 +1,52 @@
-# Plan: SpaceRS auf Fabric
+# SpaceRS auf NeoForge und Fabric
 
-Stand 25.12.2026, vom Nutzer am selben Tag freigegeben (Entscheidungen: Abschnitt 6).
-API-Zuordnung und Fallen: Skill `fabric-port-263`. Regeln für jeden Teil: `docs/PLAN.md`, „Regeln für jeden Teil“.
+**Der Port ist fertig (25.12.2026):** ein Code, zwei Jars, beide in frischer Installation geprüft. Für neue Arbeit zählt nur der nächste
+Abschnitt; der Plan darunter (Abschnitte 1 bis 7) bleibt als Verlauf stehen.
+
+## Regeln für neuen Code
+
+- **Kein NeoForge- und kein Fabric-Import im gemeinsamen Code** (`src/main` ohne `de/spacers/neoforge/`); der Fabric-Compiler merkt NeoForge,
+  `CI=true ./gradlew build` baut beide.
+- **Beide Loader prüfen:** GameTests auf beiden (Skill `server-tests-263`, „Beide Loader prüfen“), nach Mixin-Änderungen `tools/mixin_check.py`,
+  Bilder nur bei Client-Änderungen (`tools/duo.py`, Skill `headless-client`).
+- Entsprechungen NeoForge↔Fabric und Fallen: Skill `api-263-lookup`; Speicher: `transfer-capabilities-263`; Client: `client-render-263`;
+  Trefferzonen: `spacers-creatures`; Atmen und Flüssigkeiten: `life-support`.
+
+Braucht etwas den Loader, in dieser Reihenfolge:
+
+1. Geht es mit Vanilla auf beiden Loadern? Dann so, ohne Naht.
+2. Greift ein gemeinsames Mixin auf beiden? Dann eines in `de.spacers.mixin`.
+3. Sonst `Platform` (Interface im gemeinsamen Code, je Loader eine Klasse, `Platform.set(…)` als erste Zeile im Start).
+   Kein `ServiceLoader`: Seine Datei in `src/main/resources` läge auch im Fabric-Jar.
+
+Ereignisse, die beide Loader haben, ruft jeder aus seiner Einstiegsklasse in `platform/Hooks`
+(`levelTick`, `breathe`, `breakBlock`, `payloads`); neue Ticks, Pakete und Atem-Regeln dort eintragen. Pakete senden mit
+`platform/Net` (reines Vanilla). Loader-Dienste (Spielerdaten, Flaschen-Anhang, Tickets, Konfig, FakePlayer):
+`platform/Platform`. `Player.tick` auf dem Server: `PlayerMixin` (`Weightless`, `Europa`).
+
+Was NeoForge in Spielstände schreibt (Anhänge, `getPersistentData`, Tickets), nie durch etwas anderes ersetzen (alte Welten verlören Daten).
+
+Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.neoforged.*`.
+
+Anmelden:
+
+- Neues kommt in `Content` über `platform/Registrar` (Blöcke `Registrar.Blocks`, Items `Registrar.Items`), Attribute in
+  `Content.attributes`, Spawn-Regeln in `Content.spawns`, Test-Funktionen über einen `Registrar` in der Testklasse. Nie
+  `DeferredRegister` im gemeinsamen Code. `Reg<T>` ist kein `Holder`: `state.is(X.get())`.
+- Fabric ordnet nichts selbst: neue Registry-Art in `SpaceRSFabric.ORDER` eintragen, wenn ein anderer Eintrag sie beim
+  Erzeugen braucht.
+- Blockzustände, Flüssigkeitszustände und `Item.BY_BLOCK` trägt Fabric API nach (`registry-sync`, `BootstrapMixin`).
+- Flüssigkeiten: `FluidSpec` in `Content`, Werte nur dort; `FluidType` nur in `neoforge/NeoFluids`, im gemeinsamen Code
+  nach Tag fragen.
+
+Versionen auf Fabric: Loom-Plugin `net.fabricmc.fabric-loom` 1.17.21 (nicht `fabric-loom`, nicht `…-remap`), Loader 0.20.1, Fabric API
+0.170.0+26.3, GeckoLib `maven.modrinth:geckolib:kSxHvs99`, JEI `maven.modrinth:jei:E9rh5OqA`, Iris
+`maven.modrinth:iris:fvZhQOqk`, Energie `teamreborn:energy:5.0.0` (`maven.fabricmc.net`; **nicht** Modrinth `energy`).
+Mojang-Namen, kein `mappings`, kein `remapJar`, `implementation` statt `modImplementation`.
+
+# Verlauf: Plan und Teile
+
+Vom Nutzer am 25.12.2026 freigegeben (Entscheidungen: Abschnitt 6).
 
 ## 1. Kurzfassung
 
@@ -70,7 +115,7 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
   lässt sich zusammenführen. Der Fabric-Compiler überwacht, dass gemeinsamer Code NeoForge nicht nennt.
 - Reihenfolge beim Ersetzen: **erst Vanilla** für beide, dann ein gemeinsames Mixin, erst zuletzt die Naht
   `de.spacers.platform.Platform` (ein Interface, je Loader eine Klasse, gesetzt in der ersten Zeile des Mod-Starts).
-- **Branch:** `claude/fabric-modloader-port-plan-8akaeg`, Ausnahme von „nur `main`“ (Nutzer, 25.12.2026). Grund: Ein halb
+- **Branch** (nach F6 gelöscht): `claude/fabric-modloader-port-plan-8akaeg`, Ausnahme von „nur `main`“ (Nutzer, 25.12.2026). Grund: Ein halb
   umgebauter Teil darf `main` nicht blockieren, dort entstehen fast täglich Planeten-Teile.
   - Beginn jedes Teils: `git fetch origin && git merge origin/main`.
   - Ende jedes Teils: NeoForge-Build und alle GameTests grün → nach `main` zusammenführen. `Content.java` ändert sich
@@ -150,16 +195,23 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
   Kippscholle (201,9), gleicher Schaden (50 → 44,51). GameTests: 61 auf NeoForge, 62 auf Fabric; 237 JUnit.
 - Nicht geprüft: Ton (im Container kein Gerät; `SoundEngineMixin` greift, gehört hat es niemand), Mitfahren und Dimensionswechsel mit Spieler, Winde, Hitzeschild-Plasma.
 
-### F6 – Zusammenspiel und Abschluss (Sonnet, mittel)
+### F6 – Zusammenspiel und Abschluss: erledigt (25.12.2026)
 - Echter Server mit Client: fliegen, mitfahren, Dimensionswechsel, neu einloggen. JEI, Jade, Sodium, Iris, DH.
 - README; Regel für neue Teile in `CLAUDE.md`: kein NeoForge-Import im
   gemeinsamen Code, beide Loader prüfen. Letzte Zusammenführung, Branch löschen.
 - **Fertig:** beide Release-Jars starten in frischer Installation.
+- **Ergebnis:** `tools/fresh_install.py` legt je Loader Server und Client mit dem Release-Jar an; alles Folgende lief damit, auf beiden gleich:
+  - Mit Tastatur von der Erde ins All und zurück (Pilot im Sitz), im Stehen Mond → All → Mond; der Mitfahrer behält seinen Platz auf 0,01 Blöcke genau,
+    auch auf dem drehenden Schiff und nach Aus- und Einloggen (2,56 Blöcke zur Mitte vorher und nachher).
+  - JEI 31.25 (Maschinenseiten, Rezepte, Suche), Jade 26.3.5 (Tank mit Inhalt, Schiffsblöcke), Sodium 0.9.4, Iris 1.12.3 mit Complementary r5.10.1 (Oberwelt,
+    Mars; auf dem Mond aus), Distant Horizons 3.5.0 auf Server und Client: keine Mixin- und Ladefehler von uns ([Bild](bilder/fabric-f6-shader.png), links NeoForge).
+  - Dabei gefunden und behoben: Der Pilot saß nach dem Einloggen auf keinem Loader wieder (Vanilla setzte ihn nach unserem Ereignis auf den mitgespeicherten
+    alten Sitz), und auf Fabric fehlte das Ausloggen beim Stoppen des Servers. GameTest `pilot_returns`.
+  - GameTests: 62 auf NeoForge, 63 auf Fabric; JUnit grün.
+- Nicht geprüft: Ton, Winde, Hitzeschild-Plasma und zweiter Spieler auf Fabric (`docs/TODO.md`), CC:Tweaked.
 
 ### Skills
-`fabric-port-263` ist angelegt und wird am Ende jedes Teils mit Geprüftem ergänzt. Nach F6 aufteilen: Dauerhaftes in
-`transfer-capabilities-263`, `client-render-263`, `server-tests-263`, `headless-client`; der Rest wird gelöscht. Weitere
-Skills nur, wenn ein Teil etwas hervorbringt, das wieder gebraucht wird (Kandidat: Trefferzonen ohne NeoForge).
+`fabric-port-263` ist nach F6 aufgeteilt und gelöscht; wo was steht: „Regeln für neuen Code“ oben.
 
 ## 6. Entscheidungen (Nutzer, 25.12.2026)
 

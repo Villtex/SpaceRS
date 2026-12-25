@@ -164,6 +164,7 @@ public final class ShipSync {
 
     /** Logging out on a ship: remember the spot on the ship, so the player comes back there wherever the ship is then. */
     public static void onLogout(ServerPlayer player) {
+        if (Platform.get().savedData(player).contains(ON_SHIP)) return; // done already: a stopping Fabric server may report it twice
         for (Ship ship : ShipyardData.get(player.level()).all()) {
             Vec3 yard = ship.toYard(ship.pose(), player.position());
             if (!ship.carries(yard)) continue;
@@ -171,11 +172,13 @@ public final class ShipSync {
             tag.putInt("ship", ship.plot());
             tag.store("pos", Vec3.CODEC, yard);
             tag.putFloat("yaw", player.getYRot() + Pose.yawChange(new Quaterniond(ship.pose().rot()).conjugate(), player.getYRot()));
-            if (player.getVehicle() instanceof Seat seat && seat.cockpit() != null) tag.store("seat", BlockPos.CODEC, seat.cockpit());
+            if (player.getVehicle() instanceof Seat seat && seat.cockpit() != null) {
+                tag.store("seat", BlockPos.CODEC, seat.cockpit());
+                seat.discard(); // or vanilla saves it with the player and puts them back on it after onLogin
+            }
             Platform.get().savedData(player).put(ON_SHIP, tag);
             return;
         }
-        Platform.get().savedData(player).remove(ON_SHIP);
     }
 
     public static void onLogin(ServerPlayer player) {
@@ -187,7 +190,7 @@ public final class ShipSync {
         Vec3 to = ship.toWorld(ship.pose(), yard);
         float yaw = tag.getFloatOr("yaw", 0);
         player.connection.teleport(to.x, to.y, to.z, yaw + Pose.yawChange(ship.pose().rot(), yaw), player.getXRot());
-        // the pilot sits at the controls again (vanilla's saved seat has no cockpit and leaves at once)
+        // the pilot sits at the controls again
         BlockPos seat = tag.read("seat", BlockPos.CODEC).orElse(null);
         if (seat != null && player.level() instanceof ServerLevel level && level.getBlockState(seat).getBlock() instanceof CockpitBlock)
             Seat.sitDown(level, seat, level.getBlockState(seat).getValue(CockpitBlock.FACING), player);

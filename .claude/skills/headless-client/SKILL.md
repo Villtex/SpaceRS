@@ -45,6 +45,18 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew :runCl
   `titan | 4 | execute in spacers:titan positioned 40 0 40 positioned over motion_blocking run tp Dev ~ ~6 ~ 30 0`. Vorher `gamemode spectator Dev`, dann fällt nichts.
 - Große Maschinen baut im Kreativmodus ein Rechtsklick mit `spacers:<maschine>_blueprint`. Trefferzonen und Boxen sehen: `!key F3+b`.
 
+### Mit den Release-Jars statt runServer/runClient (Fabric F6)
+
+`tools/fresh_install.py` (Skill `server-tests-263`) legt je Loader Server und Client an, `options.txt` und `fml.toml` sind schon richtig. Client:
+`DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 setsid nohup <ordner>/client/start.sh --quickPlayMultiplayer localhost:25565 > <log> 2>&1 < /dev/null &`
+(Fabric `:98`, 25566). Server nach 22 s, beide Clients nach 30 bis 40 s im Spiel; `duo.py` geht unverändert.
+
+- **Nie `!click 1` im Kreativmodus ins Spielbild:** baut den Block im Fadenkreuz ab (Steuerstand weg). Rechtsklick geht ohne: `!down 3 ; !up 3`.
+- Testschiff symmetrisch bauen, Schub/Gewicht > 1 (HUD-Zeile T/W), sonst trudelt es. Zwischen `ship assemble` und `hold` mit `tick freeze` anhalten.
+- Mitfahren messen: Abstand Spieler–Schiffsmitte (`data get entity Dev Pos` gegen `ship list`) vor und nach Drehung, Grenze, Neu-Login gleich.
+- Shader (Iris-Taste K) auf zwei Clients zugleich: unter 1 Bild/s, neue Blöcke erscheinen erst nach über einer Minute. Szene ohne Shader aufbauen, dann K, 45 s warten.
+- JEI: Suchfeld behält den Fokus und schluckt `u`/`r`; erst Escape, `e`, dann Maus auf den Slot. Unsere Seite ist der zweite Reiter.
+
 ## Im Spiel
 
 - Das Fenster ist 854×480 im 1280×720-Bild (Spielbild bei +213+120). Erster Start: „Continue“ bei etwa 638,567.
@@ -159,7 +171,7 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew :runCl
 ## Kompatibilität prüfen (Sodium, Iris, Distant Horizons; Teil 15a)
 
 - Jars für 26.3 über die Modrinth-API finden: `curl -s "https://api.modrinth.com/v2/project/<sodium|iris|distanthorizons>/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%2226.3%22%5D"`
-  (`files[0].url`), nach `run/client/mods/` (DH auch nach `run/server/mods/`: erzeugt dann LODs am Server, prüft
+  (`files[0].url`; für Fabric `fabric` statt `neoforge`; JEI braucht dazu `mezz_config`, Projekt `7tEfOcA7`), nach `run/client/mods/` (DH auch nach `run/server/mods/`: erzeugt dann LODs am Server, prüft
   unsere Dichtefunktionen in fremden Threads). `runClient`/`runServer` laden diese Ordner mit.
 - Iris mit Shaderpack: Pack-Zip nach `run/client/shaderpacks/`, `run/client/config/iris.properties` mit
   `enableShaders=true` und `shaderPack=<datei>.zip`. Die Fehler „Unknown variable BIOME_…“ beim Laden kommen vom

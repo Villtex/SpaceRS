@@ -24,6 +24,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Reiffresser, Ätzbiss gegen die Rüstung eines Spielers.
 - 17n: Rissbrut-Abklingzeit, HUD-Hinweis „NAVIGATIONSCOMPUTER VERLOREN“.
 - Volle Tanks/Akkus setzen (Inhalt bleibt erhalten).
+- Auf Fabric: Töne anhören, mit der Winde fahren, Plasma am Hitzeschild ansehen, zu zweit fliegen (der Rest ist auf beiden Loadern verglichen).
 - Wiedereintritt auf Mars und Venus; Teilschutz des Hitzeschilds bei zu wenig gespeichertem Strom.
 - Jupiter (13u) mit echtem Schiff: Anflug, Tauchen durch die Schichten, Wind und Blitz vom Cockpit aus, Aufstieg aus den
   Wasserwolken bei 2,4 g mit Hochleistungstriebwerken (Steckbrief: sonst 1,6 g).
