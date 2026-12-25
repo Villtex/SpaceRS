@@ -79,6 +79,7 @@ public class SpaceRS {
         NeoForge.EVENT_BUS.addListener(de.spacers.life.Weightless::tick);
         NeoForge.EVENT_BUS.addListener(Heat::onBreathe);
         NeoForge.EVENT_BUS.addListener(de.spacers.world.Jupiter::onBreathe);
+        NeoForge.EVENT_BUS.addListener(de.spacers.world.Uranus::onBreathe);
         NeoForge.EVENT_BUS.addListener(de.spacers.world.Titan::onBreathe);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.MercuryMob.Eater::onBreak);
         NeoForge.EVENT_BUS.addListener(de.spacers.mob.CallistoMob::onBreak);

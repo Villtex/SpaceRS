@@ -101,6 +101,10 @@
     "spacers:titan_ice_rock",
     "spacers:titan_pebbles",
     "spacers:organic_sand",
-    "spacers:organic_soil"
+    "spacers:organic_soil",
+    "spacers:black_ice",
+    "spacers:core_rock",
+    "spacers:diamond_grit",
+    "spacers:raw_diamond_crystal"
   ]
 }

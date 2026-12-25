@@ -11,6 +11,8 @@ import de.spacers.world.GasGiant;
 import de.spacers.world.RingTerrain;
 import de.spacers.world.Saturn;
 import de.spacers.world.SaturnAir;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
@@ -89,7 +91,7 @@ public final class Space {
                     }
                     if (d.length() >= body.atmosphere()) continue;
                     // the point of the turning sphere under the ship, as the sky draws it (a red spot seen is the red spot reached)
-                    d.rotateY(body.spin(bodies, level.getGameTime()));
+                    body.toMap(bodies, level.getGameTime()).transform(d);
                     double[] xz = to.dimension() == Saturn.DIMENSION ? SaturnAir.arrival(d) : null; // into the hexagon on its pole
                     if (xz == null) xz = SphereMap.toSurface(d, body.circumference());
                     double y = body.spaceBoundary().orElse(to.getMaxY()) - MARGIN;
@@ -111,13 +113,14 @@ public final class Space {
                 }
                 if (ship.pose().y() <= body.spaceBoundary().get()) {
                     double x = ship.pose().x(), round = body.circumference();
-                    if (GasGiant.of(level) != null && Math.abs(x) > round / 2) // the wind carries ships round the planet, and there is no ground to stop at
+                    // the wind carries ships round the planet, where there is no ground to stop at (over Uranus' highest crystals)
+                    if ((GasGiant.of(level) != null || level.dimension() == Uranus.DIMENSION && ship.pose().y() > UranusTerrain.HIGHEST + ship.reach()) && Math.abs(x) > round / 2)
                         moves.add(new Move(ship, level, new Pose(x - Math.signum(x) * (round - MARGIN), ship.pose().y(), ship.pose().z(), ship.pose().rot())));
                     continue;
                 }
                 Vector3d at = level.dimension() == Saturn.DIMENSION ? SaturnAir.departure(ship.pose().x(), ship.pose().z()) : null;
                 if (at == null) at = SphereMap.toSphere(ship.pose().x(), ship.pose().z(), body.circumference());
-                at.rotateY(-body.spin(bodies, level.getGameTime())).mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
+                body.toMap(bodies, level.getGameTime()).transformTranspose(at).mul(body.atmosphere() + MARGIN).add(body.centre(bodies, level.getGameTime()));
                 moves.add(new Move(ship, to, new Pose(at.x, at.y, at.z, ship.pose().rot())));
             }
         }

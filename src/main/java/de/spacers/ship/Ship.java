@@ -22,10 +22,11 @@ import net.minecraft.world.phys.Vec3;
  * ship falls and collides ({@link ShipPhysics}), with spin and drift as its velocities. With {@code assist} (flight
  * assist) its engines hold it still while no key is pressed, with or without a pilot. With {@code travel} (travel drive)
  * its engines push harder and it may fly faster in open system space ({@link ShipPhysics#TRAVEL_SPEED}). With
- * {@code autopilot} its engines fly it to the navigation computer's target ({@link Autopilot}).
+ * {@code autopilot} its engines fly it to the navigation computer's target ({@link Autopilot}). The shipyard gantry strengthened
+ * {@code plated} blocks of its hull with titanium against pressure ({@link UranusHazards}).
  */
 public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose pose, Vec3 spin, Vec3 drift, boolean held, boolean assist,
-        boolean travel, boolean autopilot) {
+        boolean travel, boolean autopilot, int plated) {
     /** Entities this far above the ship's top still ride along (jumping, standing on a slab on the top block). */
     private static final int RIDE_HEIGHT = 3;
 
@@ -51,43 +52,48 @@ public record Ship(int plot, BlockPos anchor, BlockPos min, BlockPos max, Pose p
             Codec.BOOL.optionalFieldOf("held", false).forGetter(Ship::held),
             Codec.BOOL.optionalFieldOf("assist", true).forGetter(Ship::assist),
             Codec.BOOL.optionalFieldOf("travel", false).forGetter(Ship::travel),
-            Codec.BOOL.optionalFieldOf("autopilot", false).forGetter(Ship::autopilot)
+            Codec.BOOL.optionalFieldOf("autopilot", false).forGetter(Ship::autopilot),
+            Codec.INT.optionalFieldOf("plated", 0).forGetter(Ship::plated)
     ).apply(i, Ship::new));
 
     public Ship withPose(Pose pose) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withSpin(Vec3 spin) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withDrift(Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withHeld(boolean held) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withAssist(boolean assist) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withTravel(boolean travel) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withAutopilot(boolean autopilot) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
+    }
+
+    public Ship withPlated(int plated) {
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withBounds(BlockPos min, BlockPos max) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     public Ship withMotion(Pose pose, Vec3 spin, Vec3 drift) {
-        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot);
+        return new Ship(plot, anchor, min, max, pose, spin, drift, held, assist, travel, autopilot, plated);
     }
 
     /** Farthest distance of a ship block from the anchor along any axis, in blocks (the ship may lie on its side). */

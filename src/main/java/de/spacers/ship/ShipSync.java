@@ -52,6 +52,7 @@ public final class ShipSync {
         }
         Reentry.tick(level, data);
         JupiterHazards.tick(level, data);
+        UranusHazards.tick(level, data);
         RingHazards.tick(level, data);
         GasScoop.tick(level, data);
         Space.tick(level, data);

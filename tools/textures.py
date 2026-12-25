@@ -6866,6 +6866,79 @@ def saturn_hexagon(col, lat, lon, hexc, mix):
     return mix(col, hexc("f7ecc8"), 0.8 * np.exp(-((wall - 1.01) / 0.02) ** 2))
 
 
+def uranus():
+    """Uranus (docs/planeten/uranus.md, Teil 13zx): a falling diamond, white with blue edges."""
+    d = Tex(8, 8, None)
+    for y in range(8):
+        for x in range(8):
+            r = abs(x - 3.5) + abs(y - 3.5)
+            if r <= 4:
+                d.im.putpixel((x, y), (*rgb("ffffff" if r <= 2 else "c8f4ff")[:3], 255))
+    d.save("particle/diamond_drop")
+    # Teil 13zy, the land on the core: black ice with a deep violet sheen and white hairline cracks, dark folded rock, glittering grit
+    t, rnd = Tex(), random.Random(271)
+    for y in range(S):
+        for x in range(S):  # a soft gloss in slanting bands, whole waves both ways
+            k = 0.5 + 0.5 * math.sin(2 * math.pi * (x + y) / S + 1.3 * math.sin(2 * math.pi * (x - y) / S))
+            t.im.putpixel((x, y), (int(9 + 13 * k), int(9 + 14 * k), int(17 + 27 * k), 255))
+    for _ in range(3):
+        x, y, turn = rnd.randrange(S), rnd.randrange(S), rnd.random() * 6.28
+        for i in range(rnd.randint(6, 13)):
+            t.px(int(x) % S, int(y) % S, "39406a" if i % 6 else "7f8ad0")
+            turn += rnd.uniform(-0.5, 0.5)
+            x, y = x + math.cos(turn), y + math.sin(turn)
+    t.save("block/black_ice")
+    rock("core_rock", "2f2a2e", 4, 272, ("26222a", "3d363a"))
+    t, rnd = Tex(), random.Random(273)
+    t.im = Image.open(OUT / "block/core_rock.png").convert("RGBA")
+    for row in range(6):  # thin layers, squeezed into folds
+        for x in range(S):
+            y = round(row * S / 6 + 2.2 * math.sin(2 * math.pi * x / S + row * 0.5) + 0.8 * math.sin(6 * math.pi * x / S + row))
+            if rnd.random() < 0.8:
+                t.px(x, y % S, "4a4146")
+            if rnd.random() < 0.7:
+                t.px(x, (y + 1) % S, "1f1b20")
+    t.save("block/core_rock")
+    rock("diamond_grit", "b4d6dd", 9, 274, ("8fbcc9", "d6eef2", "a3c9d3"))
+    t, rnd = Tex(), random.Random(275)
+    t.im = Image.open(OUT / "block/diamond_grit.png").convert("RGBA")
+    for _ in range(16):  # single stones that catch the light
+        x, y = rnd.randrange(S), rnd.randrange(S)
+        t.px(x, y, "ffffff").px((x + 1) % S, y, "c9f6ff").px(x, (y + 1) % S, "7fd6e6")
+    t.save("block/diamond_grit")
+    t, rnd = Tex(), random.Random(276)
+    seeds = [(rnd.random() * S, rnd.random() * S, rnd.choice(("6fcfe0", "8fe3ef", "58b9cf", "a9eef6", "7cd8e6"))) for _ in range(9)]
+    for y in range(S):
+        for x in range(S):  # cut faces, bright along their upper edges
+            near = sorted((abs((x - a + 0.35 * (y - b) + S / 2) % S - S / 2) + 0.38 * abs((y - b + S / 2) % S - S / 2), i) for i, (a, b, _) in enumerate(seeds))  # long and slanting
+            (d0, i), (d1, _) = near[:2]
+            slope = ((x - seeds[i][0] + S / 2) % S - S / 2 + (y - seeds[i][1] + S / 2) % S - S / 2) / 18
+            r, g, b = rgb(seeds[i][2])[:3]
+            f = 0.9 - 0.28 * slope + (0.3 if d1 - d0 < 1.0 and slope < 0.1 else -0.2 if d1 - d0 < 1.0 else 0)
+            t.im.putpixel((x, y), (*(max(0, min(255, int(v * f))) for v in (r, g, b)), 255))
+    t.save("block/raw_diamond_crystal")
+    c = Tex(fill=None)  # a splinter: long, sharp, one face in the light
+    for i in range(20):
+        w = min(i // 3, 4, (22 - i) // 2)
+        x, y = 8 + i * 3 // 4, 25 - i
+        for k in range(-w // 2, w // 2 + 1):
+            c.px(x + k, y, "f2ffff" if k <= -w // 4 else "8fe6f2" if k <= w // 4 else "4aa9c0")
+        c.px(x - w // 2 - 1, y, "2b7488").px(x + w // 2 + 1, y, "1f5a6c")
+    c.save("item/diamond_splinter")
+    h = Tex(fill=None)  # pressure protection: a bolted titanium plate with ribs, pressed on from all four sides
+    h.rect(5, 5, 26, 26, "2a2f36").rect(6, 6, 25, 25, "8a929c").rect(6, 6, 25, 6, "c9d0d8").rect(6, 6, 6, 25, "b2bac3").rect(25, 7, 25, 25, "5d656e").rect(7, 25, 25, 25, "5d656e")
+    for x in (11, 15, 19):
+        h.rect(x, 9, x, 22, "c9d0d8").rect(x + 1, 9, x + 1, 22, "5d656e")
+    h.rect(9, 14, 22, 17, "2b7488").rect(9, 14, 22, 14, "8fe6f2").rect(10, 15, 21, 16, "4aa9c0")
+    for cx, cy in ((8, 8), (23, 8), (8, 23), (23, 23)):
+        h.px(cx, cy, "3a4048")
+    for x, y, dx, dy in ((15, 1, 0, 1), (15, 30, 0, -1), (1, 15, 1, 0), (30, 15, -1, 0)):  # arrowheads
+        for i in range(3):
+            for k in range(-2 + i, 3 - i):
+                h.px(x + dx * i + (k if dy else 0), y + dy * i + (k if dx else 0), "e8a33d")
+    h.save("item/pressure_protection")
+
+
 def saturn_rings():
     """Saturn's rings (docs/planeten/saturn.md, Teil 13zm): broken faces of clean and of dirty ice, fine beige dust."""
     for name, seed, faces, edge, crack, glint in (("ring_ice", 231, ("e2e6e6", "ecefed", "d6dcde", "e7eae8"), "fafbf8", "bcc6ca", "ffffff"),
@@ -7254,6 +7327,23 @@ def ring_row():
     return row
 
 
+def uranus_ring_row():
+    """Uranus' rings (Teil 13zx) from 1.25 to 2 planet radii, RGBA: narrow dark ringlets at their real distances (6, 5, 4, alpha, beta, eta,
+    gamma, delta, and the wide bright epsilon), drawn wider than they are, in a veil of dust, so that they show from far away."""
+    import numpy as np
+    r = 1.25 + 0.75 * (np.arange(MAP_W) + 0.5) / MAP_W
+    dens = 0.14 * np.clip((r - 1.6) / 0.03, 0, 1)
+    tone = np.full(MAP_W, 92.0)
+    for at, wide, strength in ((1.637, 3, 0.5), (1.652, 3, 0.45), (1.666, 3, 0.45), (1.750, 5, 0.7), (1.786, 5, 0.75), (1.834, 3, 0.5), (1.863, 4, 0.65),
+                               (1.900, 4, 0.7), (1.988, 14, 0.95)):
+        line = np.clip(wide / 2 + 0.5 - np.abs(r - at) * MAP_W / 0.75, 0, 1) * strength
+        dens, tone = np.maximum(dens, line), np.maximum(tone, line * (200 if wide == 14 else 150))
+    row = np.zeros((MAP_H, MAP_W, 4))
+    row[..., :3] = tone[:, None] * np.array([1.0, 1.02, 1.05])
+    row[..., 3] = np.clip(dens, 0, 1) * 255
+    return row
+
+
 def ganymede_globe(field, lon, lat, hexc, mix):
     """The broken crust exactly where GanymedeTerrain has it (LAYOUT, same hash and noise): dark pieces, bright ones, bands and smooth
     ice, the ray craters, Memphis Facula, Gilgamesh and the frost of the poles. Ridges are drawn wider, so that they show from space."""
@@ -7384,7 +7474,8 @@ def io_globe(col, field, lon, lat, hexc, mix):
 
 
 CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter", "io", "europa", "ganymede",
-                   "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring"]
+                   "callisto", "saturn", "titan", "uranus", "miranda", "ariel", "umbriel", "titania", "oberon", "neptune", "triton",
+                   "plain", "ring", "uranus_ring"]  # at most 32 rows of MAP_H: 16,384 pixels is what most graphics cards take
 
 
 def polar_cyclones(col, lat, lon, hexc, mix):
@@ -7411,7 +7502,7 @@ def planets():
     """Map icons of the bodies for the navigation computer (64x64, lit from the upper left), drawn from noise on the sphere;
     from the same noise the surface atlas for the sky (Teil 17j): one MAP_W x MAP_H row per body, longitude along x (0 at the
     left, eastward), north pole at the top, unlit; then a plain white row (stars, glows, bodies without a map) and
-    Saturn's ring (x = inner to outer edge, alpha = density)."""
+    the rings of Saturn and Uranus (x = inner to outer edge, alpha = density)."""
     import numpy as np
     rows = {}
     for view in ("icon", "map"):
@@ -7548,12 +7639,44 @@ def planets():
         saturn_col = gas(["d8c08a", "eadbb0", "c9a874", "f1e6c4", "d2b680", "eadbb0", "d8c08a"], 130, 0.15)
         save("saturn", saturn_hexagon(saturn_col, lat, np.arctan2(pz, px), hexc, mix))
         save("titan", mix(hexc("c98a3a"), hexc("e8b45e"), field(140, 3, 1) * 0.5 + 0.5 + 0.15 * np.sin(lat * 4)))
-        save("uranus", gas(["8fd3d8", "a9e3e6", "9ad9dd", "a9e3e6", "8fd3d8"], 150, 0.08))
+        # Teil 13zx: almost without a feature, a brighter cap of haze round the pole that has the sun (north), darker in the south
+        uranus = mix(hexc("7cc4ce"), hexc("aee4e7"), 0.5 + 0.35 * lat + 0.05 * field(150, 3, 1.2)) * (1 + 0.012 * np.sin(lat * 26))[..., None]
+        save("uranus", mix(uranus, hexc("d6f3f2"), 0.75 * np.clip((lat - 0.75) / 0.35, 0, 1)))
+        lon = np.arctan2(pz, px)
+
+        def spot(col, lon0, lat0, rad, color, strength=0.9, edge=0.25):
+            """A round patch (degrees), soft over its outer quarter."""
+            l0, b0 = math.radians(lon0), math.radians(lat0)
+            ang = np.degrees(np.arccos(np.clip(np.sin(lat) * math.sin(b0) + np.cos(lat) * math.cos(b0) * np.cos(lon - l0), -1, 1)))
+            return mix(col, hexc(color), strength * np.clip((rad - ang) / (edge * rad), 0, 1))
+
+        def cracks(col, seed, color, wide, scale=1.4):
+            """Long winding canyons: where a smooth noise crosses zero."""
+            return mix(col, hexc(color), 0.85 * np.clip(1 - np.abs(field(seed, 4, scale)) / wide, 0, 1))
+        # the five big moons, only to look at: Miranda pieced together from three grooved coronae, Ariel bright with canyons, Umbriel
+        # the darkest with one bright ring (Wunda), Titania with a long rift, Oberon with dark crater floors and one high peak
+        miranda = craters(mix(hexc("8f9294"), hexc("b9bbbb"), field(151) * 0.8 + 0.5), 152, 46, 0.8, 0.16)
+        for lon0, lat0, size in ((75, -6, 34), (200, -62, 30), (290, 12, 36)):
+            l0, b0 = math.radians(lon0), math.radians(lat0)
+            u, v = (np.degrees((lon - l0 + math.pi) % (2 * math.pi) - math.pi) * np.cos(lat)), np.degrees(lat - b0)
+            box = (np.abs(u) ** 3 + np.abs(v) ** 3) ** (1 / 3) + 3 * field(153, 3, 2)  # rounded squares, as the real ones
+            grooves = mix(hexc("6d7072"), hexc("cfd1d0"), 0.5 + 0.5 * np.sin(box * 1.1))
+            miranda = np.where((box < size)[..., None], grooves, miranda)
+        save("miranda", miranda)
+        save("ariel", cracks(cracks(rocky("b3aea8", "dad6d0", 154, 24), 156, "8a857f", 0.05), 157, "eeebe6", 0.03))
+        umbriel = rocky("4f4f54", "6e6e72", 158, 44)
+        umbriel = spot(spot(umbriel, 90, -8, 13, "d9dadb"), 90, -8, 8, "606065")
+        save("umbriel", umbriel)
+        save("titania", cracks(rocky("8e8074", "b9aa9c", 160, 40), 162, "d3c7bb", 0.035, 1.0))
+        oberon = rocky("75665c", "9c8a7d", 163, 48)
+        for k, (lon0, lat0, rad) in enumerate(((40, -40, 9), (200, 15, 8), (300, -20, 10), (120, 35, 7))):
+            oberon = spot(spot(oberon, lon0, lat0, rad * 1.5, "bfb0a4", 0.6), lon0, lat0, rad, "3c322c")
+        save("oberon", oberon)
         save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
         save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
     plain = np.full((MAP_H, MAP_W, 3), 255.0)
-    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-2]]
-    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring_row()]
+    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-3]]
+    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring_row(), uranus_ring_row()]
     out = OUT / "celestial" / "bodies.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.vstack(atlas).astype(np.uint8), "RGBA").save(out)
@@ -8404,6 +8527,7 @@ if __name__ == "__main__":
     saturn_rings()
     saturn()
     titan()
+    uranus()
     harbour()
     ice_mine()
     venus()

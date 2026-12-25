@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:sequence",
+  "sequence": [
+    "minecraft:bedrock_floor",
+    {
+      "type": "spacers:uranus"
+    }
+  ]
+}

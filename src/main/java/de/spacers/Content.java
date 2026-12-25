@@ -320,6 +320,15 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<Block> ORGANIC_SOIL = BLOCKS.registerSimpleBlock("organic_soil",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.6f).sound(SoundType.PACKED_MUD));
+    // uranus' core (docs/planeten/uranus.md, Teil 13zy)
+    public static final DeferredBlock<de.spacers.world.BlackIceBlock> BLACK_ICE = BLOCKS.registerBlock("black_ice", de.spacers.world.BlackIceBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.8f).friction(0.989f).requiresCorrectToolForDrops().sound(SoundType.GLASS));
+    public static final DeferredBlock<Block> CORE_ROCK = BLOCKS.registerSimpleBlock("core_rock",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE).mapColor(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<ColoredFallingBlock> DIAMOND_GRIT = BLOCKS.registerBlock("diamond_grit", p -> new ColoredFallingBlock(new ColorRGBA(0xFFBEE6EE), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.DIAMOND));
+    public static final DeferredBlock<Block> RAW_DIAMOND_CRYSTAL = BLOCKS.registerSimpleBlock("raw_diamond_crystal",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(4).requiresCorrectToolForDrops().sound(SoundType.AMETHYST));
     // io surface (docs/planeten/io.md, Teil 13zj): sulphur does not fall like sand, it would run into the lava lakes
     public static final DeferredBlock<Block> YELLOW_SULFUR = BLOCKS.registerSimpleBlock("yellow_sulfur",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.SAND));
@@ -382,6 +391,8 @@ public final class Content {
     public static final DeferredItem<Item> CARBON_FIBER = ITEMS.registerSimpleItem("carbon_fiber");
     /** Smithing template: lifts a space suit to {@link #HEAT_PROTECTED} (Teil 13i). */
     public static final DeferredItem<Item> HEAT_PROTECTION = ITEMS.registerItem("heat_protection", Item::new, p -> p.rarity(Rarity.RARE).fireResistant());
+    /** Smithing template: lifts a space suit to {@link #PRESSURE_PROTECTED} (Teil 13zy). */
+    public static final DeferredItem<Item> PRESSURE_PROTECTION = ITEMS.registerItem("pressure_protection", Item::new, p -> p.rarity(Rarity.RARE));
     public static final DeferredBlock<DustWebBlock> DUST_WEB = BLOCKS.registerBlock("dust_web", DustWebBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB).mapColor(MapColor.COLOR_ORANGE).noLootTable());
     public static final DeferredItem<Item> PERCHLORATE = ITEMS.registerSimpleItem("perchlorate");
@@ -390,6 +401,8 @@ public final class Content {
     /** Clouds and whirls are big: drawn further out than vanilla's 32 blocks. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DUST_CLOUD = PARTICLES.register("dust_cloud", () -> new SimpleParticleType(true));
     /** Methane rain on Titan (Teil 13zq): big slow drops. */
+    /** Uranus' diamond rain ({@code UranusSkyFx.Gem}). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DIAMOND_DROP = PARTICLES.register("diamond_drop", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> METHANE_DROP = PARTICLES.register("methane_drop", () -> new SimpleParticleType(false));
     /** A drop of the helium rain deep in Saturn (client/SaturnSkyFx, Teil 13zu). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HELIUM_DROP = PARTICLES.register("helium_drop", () -> new SimpleParticleType(false));
@@ -457,6 +470,8 @@ public final class Content {
     /** Only the look of the colossus' thrown rocks (Ember). */
     public static final DeferredItem<Item> GLOWING_ROCK = ITEMS.registerItem("glowing_rock", Item::new, p -> p.fireResistant());
     public static final DeferredItem<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
+    /** From Uranus' diamond dunes and mountains; nine make a diamond. */
+    public static final DeferredItem<Item> DIAMOND_SPLINTER = ITEMS.registerSimpleItem("diamond_splinter");
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
     /** Ammonia ice from Jupiter's clouds (gas scoop); fertilizes like bone meal. */
@@ -468,6 +483,9 @@ public final class Content {
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     /** On a space suit (chest): it holds up to {@link de.spacers.life.Heat#PROTECTED_MAX} °C (Teil 13i). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> HEAT_PROTECTED = COMPONENTS.registerComponentType("heat_protected",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+    /** On a space suit's chest piece: the suit withstands the pressure deep in Uranus ({@link de.spacers.world.Uranus#withstands}, Teil 13zy). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> PRESSURE_PROTECTED = COMPONENTS.registerComponentType("pressure_protected",
             b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
     /** What a tank, battery or machine held when it was broken: mB of fuel and water, FE (Ponytail review, Teil 12). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_FUEL = COMPONENTS.registerComponentType("stored_fuel",
@@ -714,6 +732,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TITAN_ICE_ROCK);
         ITEMS.registerSimpleBlockItem(TITAN_PEBBLES);
         ITEMS.registerSimpleBlockItem(ORGANIC_SAND);
+        for (DeferredBlock<?> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL)) ITEMS.registerSimpleBlockItem(b);
         ITEMS.registerSimpleBlockItem(ORGANIC_SOIL);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
@@ -1073,6 +1092,8 @@ public final class Content {
         for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.RingDensity f : de.spacers.world.RingDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.TitanDensity f : de.spacers.world.TitanDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.UranusDensity f : de.spacers.world.UranusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        MATERIAL_RULES.register("uranus", () -> de.spacers.world.UranusDensity.Rule.CODEC);
         MATERIAL_RULES.register("titan", () -> de.spacers.world.TitanDensity.Rule.CODEC);
         MATERIAL_RULES.register("saturn_rings", () -> de.spacers.world.RingDensity.Rule.CODEC);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);

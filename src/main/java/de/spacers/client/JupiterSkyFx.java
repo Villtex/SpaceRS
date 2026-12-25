@@ -3,6 +3,8 @@ package de.spacers.client;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.JupiterAir;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusAir;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
@@ -20,7 +22,8 @@ import org.joml.Vector3d;
  * water clouds and the glowing red pressure floor. Faded over 20 blocks at each face. Over the Great Red Spot
  * (docs/planeten/jupiter-fleck.md) the upper clouds are brick red, lighter towards the middle, their tops higher, and
  * the eye is clear. The polar regions (docs/planeten/jupiter-zyklone.md) are blue-grey, darker in the cyclones, clear in
- * their eyes, and under an aurora seen from above the clouds. Ganymede (docs/planeten/ganymed.md) has auroras of its own.
+ * their eyes, and under an aurora seen from above the clouds. Ganymede (docs/planeten/ganymed.md) and Uranus
+ * (docs/planeten/uranus.md) have auroras of their own.
  */
 final class JupiterSkyFx {
     /** Keyframes from the top down: y, how much fog (0 = the clear sky), sight in blocks; colour by {@link #color}. */
@@ -35,9 +38,10 @@ final class JupiterSkyFx {
     private static final double AURORA_FROM = 29_200;
     /** Ganymede's auroral ovals lie at 50° (|z|); from the equator both are a faint glow on the horizon. */
     private static final double GANYMEDE_OVAL = 5_200;
-    private static final int[] JUPITER_COLORS = {0xFF78BE, 0x8264FF, 0x506EFF}, GANYMEDE_COLORS = {0xFF5A46, 0xE0508C, 0x6E5AFF}; // red: its thin oxygen
-    /** This frame's curtains towards the north (0) and the south (1): strength (0 = none), elevation of the lowest, step to the next, height, all in degrees. */
-    private static final double[][] AURORA = new double[2][4];
+    private static final int[] JUPITER_COLORS = {0xFF78BE, 0x8264FF, 0x506EFF}, GANYMEDE_COLORS = {0xFF5A46, 0xE0508C, 0x6E5AFF}, // red: its thin oxygen
+            URANUS_COLORS = {0x78FFDC, 0x5AA0FF, 0xB478FF};
+    /** This frame's curtains towards the north (0) and the south (1): strength (0 = none), elevation of the lowest, step to the next, height, all in degrees; then the direction they stand in (x, z). */
+    private static final double[][] AURORA = new double[2][6];
     private static int[] auroraColors = JUPITER_COLORS;
     private static double auroraTime;
 
@@ -120,13 +124,22 @@ final class JupiterSkyFx {
     static void extract(ExtractLevelRenderStateEvent e) {
         boolean ganymede = e.getLevel().dimension() == JovianDensity.GANYMEDE, jupiter = e.getLevel().dimension() == Jupiter.DIMENSION;
         Vec3 cam = e.getCamera().position();
+        auroraTime = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        if (e.getLevel().dimension() == Uranus.DIMENSION) { // ovals round the magnetic poles, far from the others: towards the oval, and inside it all round
+            double[] to = UranusAir.toMagneticPole(cam.x, cam.z);
+            double far = Math.max(1, Math.hypot(to[0], to[1])), out = Mth.clamp((far - UranusAir.OVAL) / 7_000, 0, 1), in = Mth.clamp((UranusAir.OVAL + 1_000 - far) / 2_000, 0, 1);
+            double seen = (1 - UranusAir.clouds(cam.y)) * (1 - 0.85 * UranusAir.day(cam.z));
+            AURORA[0] = new double[] {seen * (1 - out), 8 + 34 * (1 - out), 8, 18, to[0] / far, to[1] / far};
+            AURORA[1] = new double[] {seen * in, 30, 8, 18, -to[0] / far, -to[1] / far};
+            auroraColors = URANUS_COLORS;
+            return;
+        }
         for (int i = 0; i < 2; i++) {
             double z = i == 0 ? -cam.z : cam.z, near = Mth.clamp(z / GANYMEDE_OVAL, -1, 1), rise = Math.max(0, near);
-            AURORA[i] = ganymede ? new double[] {Mth.clamp(0.35 + 0.65 * near, 0, 1), 2 + 32 * rise, 3 + 6 * rise, 9 + 12 * rise}
-                    : new double[] {jupiter ? Mth.clamp((z - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)) : 0, 10, 8, 18};
+            AURORA[i] = ganymede ? new double[] {Mth.clamp(0.35 + 0.65 * near, 0, 1), 2 + 32 * rise, 3 + 6 * rise, 9 + 12 * rise, 0, i * 2 - 1}
+                    : new double[] {jupiter ? Mth.clamp((z - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)) : 0, 10, 8, 18, 0, i * 2 - 1};
         }
         auroraColors = ganymede ? GANYMEDE_COLORS : JUPITER_COLORS;
-        auroraTime = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     /**
@@ -135,10 +148,10 @@ final class JupiterSkyFx {
      */
     static void submit(SubmitCustomGeometryEvent e) {
         float d = e.getLevelRenderState().cameraRenderState.depthFar * 0.9f;
-        for (int i = 0; i < 2; i++) if (AURORA[i][0] > 0) curtains(e, AURORA[i], auroraColors, i * 2 - 1, d);
+        for (int i = 0; i < 2; i++) if (AURORA[i][0] > 0) curtains(e, AURORA[i], auroraColors, d);
     }
 
-    private static void curtains(SubmitCustomGeometryEvent e, double[] shape, int[] c, double side, float d) {
+    private static void curtains(SubmitCustomGeometryEvent e, double[] shape, int[] c, float d) {
         double t = auroraTime;
         e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
             int steps = 64;
@@ -150,7 +163,7 @@ final class JupiterSkyFx {
                     for (int m = 0; m < 2; m++) {
                         double phi = Math.toRadians(-80 + 160.0 * (j + m) / steps), fold = phi + 0.05 * Math.sin(phi * 5 + t / 50 + k);
                         double low = Math.toRadians(base + shape[3] / 6 * Math.sin(phi * 3 + t / 80 + 2 * k)), h = Math.toRadians(height);
-                        col[m] = new Vector3d[] {sky(fold, low, side, d), sky(fold, low + h / 4, side, d), sky(fold, low + h, side, d)};
+                        col[m] = new Vector3d[] {sky(fold, low, shape, d), sky(fold, low + h / 4, shape, d), sky(fold, low + h, shape, d)};
                         a[m] = (int) (255 * shape[0] * 0.55 * Math.sin(Math.PI * (j + m) / steps) * (0.65 + 0.35 * Math.sin(phi * 7 + t / 20 + 3 * k)));
                     }
                     int[][] colors = {{ARGB.color(a[0], c[0]), ARGB.color(a[0] * 4 / 5, c[1]), ARGB.color(0, c[2])},
@@ -167,8 +180,9 @@ final class JupiterSkyFx {
         });
     }
 
-    /** Point on the sky at {@code d}: {@code phi} round from the pole's direction (z = side) towards east, {@code elevation} up. */
-    private static Vector3d sky(double phi, double elevation, double side, double d) {
-        return new Vector3d(Math.sin(phi) * Math.cos(elevation), Math.sin(elevation), side * Math.cos(phi) * Math.cos(elevation)).mul(d);
+    /** Point on the sky at {@code d}: {@code phi} round from the direction the curtains of {@code shape} stand in, {@code elevation} up. */
+    private static Vector3d sky(double phi, double elevation, double[] shape, double d) {
+        double x = shape[4] * Math.cos(phi) + shape[5] * Math.sin(phi), z = shape[5] * Math.cos(phi) - shape[4] * Math.sin(phi);
+        return new Vector3d(x * Math.cos(elevation), Math.sin(elevation), z * Math.cos(elevation)).mul(d);
     }
 }

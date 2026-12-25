@@ -259,6 +259,7 @@ public class SpaceRSClient {
             e.registerSpriteSet(Content.METHANE_DROP.get(), TitanSkyFx::drop);
             e.registerSpriteSet(Content.HELIUM_DROP.get(), SaturnSkyFx::drop);
             e.registerSpriteSet(Content.CLOUD_SHRED.get(), DustParticles::shred);
+            e.registerSpriteSet(Content.DIAMOND_DROP.get(), UranusSkyFx::gem);
             e.registerSpriteSet(Content.LAVA_BLOB.get(), LavaParticles::blob);
             e.registerSpecial(Content.LAVA_FOUNTAIN.get(), LavaParticles.FOUNTAIN);
             e.registerSpriteSet(Content.ASH_PLUME.get(), LavaParticles::plume);
@@ -279,6 +280,7 @@ public class SpaceRSClient {
             SpokeFx.tick();
             TitanSkyFx.tick();
             SaturnSkyFx.tick();
+            UranusSkyFx.tick();
             ShieldFx.tick();
             GantryHologram.tick();
         });
@@ -294,6 +296,8 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener(TitanSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener(SaturnSkyFx::fog);
         NeoForge.EVENT_BUS.addListener(SaturnSkyFx::fogColor);
+        NeoForge.EVENT_BUS.addListener(UranusSkyFx::fog);
+        NeoForge.EVENT_BUS.addListener(UranusSkyFx::fogColor);
         NeoForge.EVENT_BUS.addListener(RingSky::fog);
         NeoForge.EVENT_BUS.addListener(SpokeFx::fog);
         NeoForge.EVENT_BUS.addListener(SpokeFx::fogColor);
@@ -307,6 +311,7 @@ public class SpaceRSClient {
         NeoForge.EVENT_BUS.addListener((SubmitCustomGeometryEvent e) -> {
             SystemRenderer.submit(e);
             TitanSkyFx.submit(e);
+            UranusSkyFx.submit(e);
             JupiterSkyFx.submit(e);
             SaturnSkyFx.submit(e);
             SpokeFx.submit(e);

@@ -12,6 +12,8 @@ import de.spacers.world.SaturnAir;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Titan;
 import de.spacers.world.TitanAir;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusAir;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeLayer;
@@ -39,7 +41,8 @@ abstract class EnvironmentAttributeSystemMixin {
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     Mth.lerp((float) SaturnRings.sunlight(level, pos.x, pos.z), NIGHT, factor));
         if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
-        int top = system ? Integer.MIN_VALUE / 2 : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
+        boolean uranus = level.dimension() == Uranus.DIMENSION; // its sky turns black only over the haze
+        int top = system ? Integer.MIN_VALUE / 2 : uranus ? HAZE_TOP : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
         if (titan) {
             EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> veil = (color, pos, biomes) -> // orange haze below, a blue-violet veil over it; red measures the day
                     new Vector3f(color).lerp(new Vector3f(0.55f, 0.53f, 0.95f).mul(color.x()), 1 - (float) TitanAir.cover(pos.y));
@@ -47,6 +50,14 @@ abstract class EnvironmentAttributeSystemMixin {
             builder.addPositionalLayer(EnvironmentAttributes.FOG_COLOR, veil);
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     factor * (1 - 0.35f * (float) TitanAir.rain(pos.x, pos.z, level.getGameTime())));
+        }
+        if (uranus) { // day in the north, night in the south, dark in the depths, by place: it has no day cycle
+            EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> night = (color, pos, biomes) -> new Vector3f(color).mul((float) UranusAir.day(pos.z));
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_COLOR, night);
+            builder.addPositionalLayer(EnvironmentAttributes.FOG_COLOR, night);
+            builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS, (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> 1 - (float) UranusAir.day(pos.z));
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
+                    factor * Math.max((float) UranusAir.light(pos.y, pos.z), Mth.lerp((float) Mth.clamp((pos.y - UranusAir.WATER) / 200, 0, 1), DEPTHS, NIGHT)));
         }
         EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> dark = (color, pos, biomes) ->
                 new Vector3f(color).mul(1 - space(pos, top, boundary));
@@ -56,6 +67,8 @@ abstract class EnvironmentAttributeSystemMixin {
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> Math.max(stars, space(pos, top, boundary)));
         if (titan) builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                 (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - TitanAir.cover(pos.y)));
+        if (uranus) builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
+                (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - UranusAir.clouds(pos.y)));
         GasGiant giant = GasGiant.of(level);
         if (giant != null) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
             builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
@@ -64,6 +77,10 @@ abstract class EnvironmentAttributeSystemMixin {
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     Math.max(factor, NIGHT + RING_LIGHT * (float) SaturnAir.ringLight(pos.z)) * (float) SaturnAir.light(pos.y));
     }
+
+    /** Where Uranus' sky starts to turn black, y, and what the eye still makes out in the eternal dark below its clouds. */
+    private static final int HAZE_TOP = 850;
+    private static final float DEPTHS = 0.22f;
 
     /** Night sky light factor of the moon timelines (docs/ENTWURF.md 12) and what a full planet overhead or Saturn's ring adds to it. */
     private static final float NIGHT = 0.24f, PLANET_LIGHT = 0.45f, RING_LIGHT = 0.25f;

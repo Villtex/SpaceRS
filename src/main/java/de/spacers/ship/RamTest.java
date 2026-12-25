@@ -12,7 +12,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GameTests of dimension rules for ships (the test server has no dimensions of its own). {@code spacers:ring_ram}: {@link RingHazards#ram}
- * takes blocks off ships, so it must take the right ones. {@code spacers:methane_scoop}: {@link GasScoop#pump}.
+ * takes blocks off ships, so it must take the right ones. {@code spacers:methane_scoop}: {@link GasScoop#pump}. {@code spacers:hull_plating}: the gantry
+ * against Uranus' pressure ({@link UranusHazards}).
  */
 public final class RamTest {
     private RamTest() {}
@@ -66,6 +67,70 @@ public final class RamTest {
         ShipyardData.get(level).remove(ship.plot());
         helper.assertTrue(dry == 0 && wet == GasScoop.PUMPED && held == wet, "dry " + dry + ", wet " + wet + ", in the tank " + held);
         helper.succeed();
+    }
+
+    /**
+     * The gantry strengthens a docked 3×3×3 cube of planks: 26 outer blocks take four ingots, then the pressure leaves it alone, while
+     * it eats a bare one; broken off half way it hands the titanium back and lets the ship go.
+     */
+    public static void plating(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gantry = helper.absolutePos(new BlockPos(1, 2, 0)), first = gantry.south();
+        level.setBlock(gantry, Content.GANTRY.get().defaultBlockState().setValue(de.spacers.power.ElectrolyzerBlock.FACING, net.minecraft.core.Direction.NORTH), Block.UPDATE_ALL);
+        for (int i = 0; i < 5; i++) for (int row : new int[] {0, 6}) {
+            level.setBlock(first.offset(row, 0, i), Content.GANTRY_RAIL.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS, net.minecraft.core.Direction.Axis.Z), Block.UPDATE_ALL);
+        }
+        BlockPos low = first.offset(2, 0, 1); // clear of the rails, or they would join the ship
+        for (BlockPos p : BlockPos.betweenClosed(low.below(), low.offset(2, -1, 2))) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        for (BlockPos p : BlockPos.betweenClosed(low, low.offset(2, 2, 2))) level.setBlock(p, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+        Ship ship;
+        try {
+            ship = Shipyard.assemble(level, low);
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        int plot = ship.plot();
+        ShipyardData data = ShipyardData.get(level);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "plating"));
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(Content.TITANIUM_INGOT.get(), 10));
+        GantryBlockEntity be = (GantryBlockEntity) level.getBlockEntity(gantry);
+        be.energy.set(50_000);
+        Runnable start = () -> {
+            be.use(player);
+            be.start(player, true);
+        };
+        start.run();
+        helper.startSequence()
+                .thenExecute(() -> helper.assertTrue(be.running() && data.get(plot).held() && player.getInventory().countItem(Content.TITANIUM_INGOT.get()) == 6, "at work, four ingots paid"))
+                .thenWaitUntil(() -> helper.assertTrue(data.get(plot).plated() == 26, "strengthened: " + data.get(plot).plated()))
+                .thenExecute(() -> {
+                    Ship done = data.get(plot);
+                    helper.assertTrue(!done.held() && be.energy.getAmountAsLong() < 49_500, "free again, power used");
+                    java.util.Set<BlockPos> hull = Reentry.hull(level, done);
+                    double safe = UranusHazards.crush(200, UranusHazards.bare(done, hull.size())), bare = UranusHazards.crush(200, UranusHazards.bare(done.withPlated(0), hull.size()));
+                    helper.assertTrue(hull.size() == 26 && safe == 0 && bare == UranusHazards.CRUSH && UranusHazards.crush(500, 1) == 0, "safe " + safe + ", bare " + bare);
+                    for (int i = 0; i < 100; i++) UranusHazards.press(level, done, hull, safe);
+                    helper.assertTrue(count(level, done.min(), done.max()) == 27, "nothing crushed");
+                    data.put(done.withPlated(0));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!be.running(), "bridge parked"))
+                .thenExecute(start)
+                .thenIdle(70)
+                .thenExecute(() -> {
+                    helper.assertTrue(be.running(), "at work again");
+                    level.destroyBlock(gantry, false);
+                    int back = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(gantry).inflate(3), e -> e.getItem().is(Content.TITANIUM_INGOT.get()))
+                            .stream().mapToInt(e -> e.getItem().getCount()).sum();
+                    Ship free = data.get(plot);
+                    helper.assertTrue(back == 4 && !free.held() && free.plated() == 0, "titanium back: " + back);
+                    for (int i = 0; i < 100; i++) UranusHazards.press(level, free, Reentry.hull(level, free), UranusHazards.CRUSH);
+                    int left = count(level, free.min(), free.max());
+                    data.remove(plot);
+                    helper.assertTrue(left < 5, "a bare one is crushed, left " + left);
+                })
+                .thenSucceed();
     }
 
     private static int count(ServerLevel level, BlockPos from, BlockPos to) {

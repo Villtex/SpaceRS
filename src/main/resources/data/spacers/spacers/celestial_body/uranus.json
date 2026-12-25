@@ -1,8 +1,22 @@
 {
+  "dimension": "spacers:uranus",
   "parent": "spacers:sun",
   "distance": 170000,
   "radius": 2200,
+  "atmosphere": 2500,
+  "gravity": 8.69,
+  "air_density": 1.63,
+  "scale_height": 442,
+  "space_boundary": 1000,
+  "circumference": 110000,
+  "jump_height": 1.3,
+  "temperature": {
+    "day": -224,
+    "night": -224
+  },
   "period": 5400000,
   "phase": 250,
-  "color": "#9FD8DE"
+  "color": "#9FD8DE",
+  "ring": 4400,
+  "tilt": 98
 }

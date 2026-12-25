@@ -1,5 +1,7 @@
 package de.spacers.ship;
 
+import org.joml.Matrix3d;
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
@@ -28,6 +30,25 @@ public final class SphereMap {
     static Vector3d orbit(double distance, double period, double phase, double time) {
         double a = Math.toRadians(phase) + (period > 0 ? 2 * Math.PI * (time % period) / period : 0);
         return new Vector3d(distance * Math.cos(a), 0, -distance * Math.sin(a));
+    }
+
+    /**
+     * Turns +y onto the north pole of a body whose axis is tipped by {@code tilt} degrees towards its sun in direction {@code toSun}
+     * (98 = Uranus: the pole points at the sun and a little down).
+     */
+    static Quaterniond axis(double tilt, Vector3d toSun) {
+        Vector3d hinge = new Vector3d(0, 1, 0).cross(toSun);
+        return hinge.lengthSquared() < 1e-12 ? new Quaterniond() : new Quaterniond().fromAxisAngleRad(hinge.normalize(), Math.toRadians(tilt));
+    }
+
+    /**
+     * Turns directions from the body's own frame (+y its pole, +x longitude 0) into the sky at surface x/z: east (+x), up (+y), south
+     * (+z). A mirror, not a rotation, as the map runs clockwise round the sphere.
+     */
+    static Matrix3d sky(double x, double z, double circumference) {
+        double lon = 2 * Math.PI * x / circumference;
+        Vector3d up = toSphere(x, z, circumference), east = new Vector3d(-Math.sin(lon), 0, Math.cos(lon)), south = up.cross(east, new Vector3d());
+        return new Matrix3d(east, up, south).transpose();
     }
 
     /**

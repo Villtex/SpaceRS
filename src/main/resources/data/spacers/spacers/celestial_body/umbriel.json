@@ -1,0 +1,8 @@
+{
+  "parent": "spacers:uranus",
+  "distance": 8300,
+  "radius": 235,
+  "period": 298400,
+  "phase": 200,
+  "color": "#66666A"
+}

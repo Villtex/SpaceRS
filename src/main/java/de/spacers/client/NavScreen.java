@@ -558,7 +558,7 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
             if (!show) continue;
             double[] uv = {0, 0};
             if (!id.equals(focus) && b.parent().isPresent()) {
-                Vector3d c = b.centre(bodies, time).sub(origin);
+                Vector3d c = b.orbit(time); // in the plane of the orbits, however that is tipped (Uranus)
                 uv = Nav.map(c.x, c.z, outer);
                 boolean hot = id.equals(selected) || id.equals(course());
                 ring(g, cx, cy, scale * Math.sqrt(b.distance() / outer), hot ? 2 : 1.25f, (hot ? 0xC0000000 : 0x70000000) | b.color() & 0xFFFFFF);
@@ -613,6 +613,8 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
         Vec3 pos = minecraft.player.position();
         if (minecraft.level.dimension() == CelestialBody.SYSTEM) {
             Vector3d d = new Vector3d(pos.x, pos.y, pos.z).sub(origin);
+            var axis = focus == null ? null : bodies.getValue(focus).axis(bodies, minecraft.level.getGameTime());
+            if (axis != null) axis.transformInverse(d);
             if (focus != null && Math.hypot(d.x, d.z) > outer * 1.5) return null; // far from the planet we look at
             double[] uv = Nav.map(d.x, d.z, outer);
             return iso(cx, cy, uv[0] * scale, uv[1] * scale);

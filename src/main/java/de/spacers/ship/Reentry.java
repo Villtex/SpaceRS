@@ -1,7 +1,9 @@
 package de.spacers.ship;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import org.joml.Vector3d;
 
@@ -101,6 +103,13 @@ public final class Reentry {
             front.merge(column, p.immutable(), (a, b) -> along(a, d) >= along(b, d) ? a : b);
         }
         return front;
+    }
+
+    /** The ship's outer blocks: the frontmost ones of every side. */
+    static Set<BlockPos> hull(ServerLevel level, Ship ship) {
+        Set<BlockPos> hull = new HashSet<>();
+        for (Direction d : Direction.values()) hull.addAll(frontBlocks(level, ship, d).values());
+        return hull;
     }
 
     private static int along(BlockPos p, Direction d) {

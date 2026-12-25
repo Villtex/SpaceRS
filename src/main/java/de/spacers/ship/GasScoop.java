@@ -4,6 +4,8 @@ import de.spacers.Content;
 import de.spacers.world.GasGiant;
 import de.spacers.world.JupiterAir;
 import de.spacers.world.Titan;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusAir;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
  * Gas scoop (docs/planeten/jupiter.md, Teil 13v): while a ship flies through the air of Jupiter or Saturn each scoop fills its tanks with
  * hydrogen, more the thicker the air (deeper) and the faster the ship; on the way it catches helium-3 (mostly
  * deep down, {@link GasGiant#helium3}) and ammonia (ammonia clouds, Jupiter's hail), which it puts into a container next to it. In a lake
- * on Titan it pumps methane into them, standing still too (docs/planeten/titan.md, Teil 13zr).
+ * on Titan it pumps methane into them, standing still too (docs/planeten/titan.md, Teil 13zr). Uranus' methane clouds give
+ * hydrogen only.
  */
 final class GasScoop {
     /** Checked every this many ticks. */
@@ -35,16 +38,17 @@ final class GasScoop {
         if (level.getGameTime() % EVERY != 0) return;
         if (level.dimension() == Titan.DIMENSION) for (Ship ship : data.all()) pump(level, ship, data.body(level, ship));
         GasGiant giant = GasGiant.of(level);
-        if (giant == null) return;
+        if (giant == null && level.dimension() != Uranus.DIMENSION) return;
         CelestialBody body = CelestialBody.of(level);
         if (body == null) return;
         RandomSource r = level.getRandom();
         for (Ship ship : data.all()) {
             double y = ship.pose().y(), speed = ship.drift().length();
-            if (y < giant.floor || speed < JupiterAir.SCOOP_SPEED) continue;
+            if ((giant == null ? UranusAir.layer(y) != UranusAir.Layer.METHANE : y < giant.floor) || speed < JupiterAir.SCOOP_SPEED) continue;
             ShipPhysics.Body b = data.body(level, ship);
             if (b.scoops().isEmpty()) continue;
             ShipPhysics.fill(level, b, b.scoops().size() * (int) Math.round(JupiterAir.scooped(body.airDensity() * body.thickness(level, y), speed) * EVERY), Content.HYDROGEN.get());
+            if (giant == null) continue; // Uranus: nothing but hydrogen
             boolean ammonia = giant.ammonia(y);
             double helium3 = giant.helium3(ship.pose().x(), ship.pose().z(), y);
             for (BlockPos p : b.scoops()) {

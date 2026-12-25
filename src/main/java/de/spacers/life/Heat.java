@@ -9,6 +9,8 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.world.Europa;
 import de.spacers.world.GasGiant;
 import de.spacers.world.SaturnRings;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusAir;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -48,6 +50,7 @@ public final class Heat {
     public static @Nullable Double temperature(Level level, Vec3 pos) {
         GasGiant giant = GasGiant.of(level);
         if (giant != null) return giant.temperature(pos.y); // no ground: by height alone
+        if (level.dimension() == Uranus.DIMENSION) return UranusAir.temperature(pos.y); // so thick that no roof keeps it out
         CelestialBody body = CelestialBody.of(level);
         if (body != null) {
             if (body.isRing()) return body.temperature().map(t -> t.at(SaturnRings.sunlight(level, pos.x, pos.z))).orElse(null); // no ground to shelter in

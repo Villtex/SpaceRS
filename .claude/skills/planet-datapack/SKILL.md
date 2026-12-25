@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13zu, Mond, Mars, Phobos/Deimos, Merkur, Venus, Jupiter, Kallisto, Europa, Io, Titan, Saturn)
+# Landbaren Himmelskörper bauen (Stand Teil 13zy, Mond, Mars, Phobos/Deimos, Merkur, Venus, Jupiter, Kallisto, Europa, Io, Titan, Saturn, Uranus)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -168,6 +168,19 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 - Partikel prüfen Schiffsdächer mit `Shipyard.hit` (Schiffsblöcke stehen in keiner Höhenkarte) und enden knapp **über** dem Boden, sonst schwarz.
 - Lauf im Testclient: Spieler aus dem Zuschauermodus fliegt in Kreativ weiter; erst `survival`, dann `creative`.
 - Salz der Welt offline: `XoroshiroRandomSource(seed).forkPositional().fromHashOf("spacers:titan")`; damit Karten und Blockvergleich rechnen.
+
+## Gekippter Planet, Himmel nach Ort, Land unter Wolken (Uranus, Teil 13zx/13zy)
+
+- Körperfeld `tilt`: `CelestialBody.axis`, `toMap` (Systemraum → Karte), `toSky` (Systemraum → Himmel über x/z: Ost, oben, Süd). Damit den ganzen
+  Himmel zeichnen (`SystemRenderer.overUranus`), Vanillas Sonne über `SystemRenderer.vanillaSun` aus. Die Karte läuft im Uhrzeigersinn um die Kugel,
+  `toSky` ist deshalb eine Spiegelung, keine Drehung: nur für Richtungen, nicht für Quaternionen.
+- Kein Tagesgang, Licht nach Ort: `has_fixed_time`, `timelines: []`, `sky_light_level` 15, dann Ebenen im `EnvironmentAttributeSystemMixin`
+  (Farben, Sterne, `SKY_LIGHT_FACTOR`); Solarpanele in `SolarPanelBlock.output` eigens. 0,08 Himmelslicht ist unspielbar schwarz, 0,22 zeigt Umrisse.
+- **Schiefe Körper im Höhenfeld:** konvexer Körper = Ebenen, je Säule eine Spanne (`UranusTerrain.plane`); billig und sieht nach Kristall aus.
+  Dichte und Materialregel in 3D fragen Block für Block: letzte Säule je Thread merken (`UranusDensity.LAST`).
+- Lange Risse gleicher Breite: Nulllinie eines Rauschens, Abstand = |Wert| / Steigung (`UranusTerrain.line`).
+- Übergang prüfen: Schiff per `move` knapp in die Kugel, Ankunft mit der Rechnung in Python vergleichen (Achse, `spin`), dann über y 1.000 zurück.
+- `tools/textures.py planets()` dauert über eine Minute: nur aufrufen, wenn sich ein Himmelsbild ändert, im Hintergrund.
 
 ## Erze und Features (Teil 12c)
 

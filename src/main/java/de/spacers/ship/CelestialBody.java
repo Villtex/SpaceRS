@@ -2,6 +2,8 @@ package de.spacers.ship;
 
 import java.util.Optional;
 
+import org.joml.Matrix3d;
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
@@ -71,13 +73,15 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
      * {@code color}, {@code ring}, and for a tidally locked moon its planet's width in its sky in degrees,
      * {@code locked_width} (docs/planeten/phobos.md), standing overhead at x = 0 and the latitude {@code locked_latitude}
      * (degrees, north positive; off 0 the moon's orbit is tilted, so the planet keeps off the sun's path and casts no shadow).
+     * A planet's axis may {@code tilt} (degrees) towards the sun; its ring and the orbits of its moons tilt with it (Uranus, {@link #axis}).
      */
-    public record Look(int color, double ring, Optional<Double> lockedWidth, double lockedLatitude) {
+    public record Look(int color, double ring, Optional<Double> lockedWidth, double lockedLatitude, double tilt) {
         static final MapCodec<Look> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ExtraCodecs.STRING_RGB_COLOR.optionalFieldOf("color", 0xFF808080).forGetter(Look::color),
                 Codec.DOUBLE.optionalFieldOf("ring", 0.0).forGetter(Look::ring),
                 Codec.DOUBLE.optionalFieldOf("locked_width").forGetter(Look::lockedWidth),
-                Codec.DOUBLE.optionalFieldOf("locked_latitude", 0.0).forGetter(Look::lockedLatitude)).apply(i, Look::new));
+                Codec.DOUBLE.optionalFieldOf("locked_latitude", 0.0).forGetter(Look::lockedLatitude),
+                Codec.DOUBLE.optionalFieldOf("tilt", 0.0).forGetter(Look::tilt)).apply(i, Look::new));
     }
 
     /** Whether this is the ring of its parent, not a ball of its own: nothing to draw or to set course for. */
@@ -195,9 +199,42 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
             reportedCircle = true;
             SpaceRS.LOGGER.error("Celestial bodies with parents in a circle (via {}): fix data/*/spacers/celestial_body", parent.map(Identifier::toString).orElse("?"));
         }
-        Vector3d c = depth > 8 ? new Vector3d() // parents in a circle: stop instead of looping forever
-                : parent.flatMap(bodies::getOptional).map(p -> p.centre(bodies, time, depth + 1)).orElseGet(Vector3d::new);
-        return c.add(SphereMap.orbit(distance, period, phase, time));
+        CelestialBody up = depth > 8 ? null : parent.flatMap(bodies::getOptional).orElse(null); // parents in a circle: stop instead of looping forever
+        Vector3d orbit = orbit(time);
+        if (up == null) return orbit;
+        Quaterniond tilted = up.tilted(bodies, time, depth + 1);
+        return (tilted == null ? orbit : tilted.transform(orbit)).add(up.centre(bodies, time, depth + 1));
+    }
+
+    /** Offset from its parent's centre in the plane of its orbit (x/z, before the parent's {@code tilt}). */
+    public Vector3d orbit(double time) {
+        return SphereMap.orbit(distance, period, phase, time);
+    }
+
+    /**
+     * How its axis stands at {@code time}: turns +y onto its north pole; {@code null} = upright. The tilt is always towards the
+     * sun, so Uranus' north has eternal day (docs/planeten/uranus.md); moons stand like their planet.
+     */
+    public @Nullable Quaterniond axis(Registry<CelestialBody> bodies, double time) {
+        if (look.tilt() != 0) return tilted(bodies, time, 0);
+        return parent.flatMap(bodies::getOptional).map(p -> p.tilted(bodies, time, 0)).orElse(null);
+    }
+
+    private @Nullable Quaterniond tilted(Registry<CelestialBody> bodies, double time, int depth) {
+        CelestialBody star = look.tilt() == 0 || depth > 8 ? null : parent.flatMap(bodies::getOptional).orElse(null);
+        return star == null ? null : SphereMap.axis(look.tilt(), star.centre(bodies, time, depth + 1).sub(centre(bodies, time, depth + 1)));
+    }
+
+    /** From system space into the frame of this body's map at {@code time}: +y its north pole, +x longitude 0. */
+    public Matrix3d toMap(Registry<CelestialBody> bodies, double time) {
+        Matrix3d turn = new Matrix3d().rotationY(spin(bodies, time));
+        Quaterniond axis = axis(bodies, time);
+        return axis == null ? turn : turn.rotate(axis.conjugate());
+    }
+
+    /** From system space into the sky over surface x/z at {@code time}: east (+x), up (+y), south (+z). */
+    public Matrix3d toSky(Registry<CelestialBody> bodies, double time, double x, double z) {
+        return SphereMap.sky(x, z, circumference).mul(toMap(bodies, time));
     }
 
     /** A planet turns once in a Minecraft day, the sun in 25. */
@@ -205,7 +242,7 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
 
     /**
      * How far the sphere has turned about its axis at {@code time}, radians: its longitude 0 (surface x = 0) then points
-     * this far from +x towards +z. A moon keeps longitude 0 towards its planet. The sky draws the surface map turned so,
+     * this far from +x towards +z (before its {@link #axis} is tipped). A moon keeps longitude 0 towards its planet. The sky draws the surface map turned so,
      * and ships cross between system space and the surface at the point under them ({@code Space}).
      */
     public double spin(Registry<CelestialBody> bodies, double time) {
@@ -214,6 +251,8 @@ public record CelestialBody(Optional<ResourceKey<Level>> dimension, Optional<Ide
         if (isRing()) return period > 0 ? 2 * Math.PI * (time % period) / period : 0;
         if (planet.parent.isEmpty()) return 2 * Math.PI * time / DAY;
         Vector3d to = planet.centre(bodies, time).sub(centre(bodies, time));
+        Quaterniond axis = axis(bodies, time);
+        if (axis != null) axis.transformInverse(to);
         return Math.atan2(to.z, to.x);
     }
 

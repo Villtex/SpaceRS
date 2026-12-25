@@ -85,7 +85,7 @@ final class TitanSkyFx {
     }
 
     /** Top of ground, roof or methane. */
-    private static int ground(ClientLevel level, double x, double z) {
+    static int ground(ClientLevel level, double x, double z) {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
     }
 
@@ -111,9 +111,15 @@ final class TitanSkyFx {
         var camera = e.getLevelRenderState().cameraRenderState;
         float thick = onTitan() ? 1 - (float) TitanAir.cover(camera.pos.y) : 0;
         if (thick <= 0) return;
-        double over = Math.max(4, camera.pos.y - DECK), far = 0.9 * camera.depthFar;
         float day = 1 - Minecraft.getInstance().level.getSkyDarken() / 11f;
         int color = ARGB.colorFromFloat(1, Mth.lerp(day, 0.03f, 0.80f), Mth.lerp(day, 0.02f, 0.50f), Mth.lerp(day, 0.01f, 0.20f));
+        deck(e, camera.pos.y - DECK, thick, color);
+    }
+
+    /** A flat top of clouds {@code height} blocks under the camera out to the horizon, {@code thick} (0–1) opaque. */
+    static void deck(SubmitCustomGeometryEvent e, double height, float thick, int color) {
+        if (thick <= 0) return;
+        double over = Math.max(4, height), far = 0.9 * e.getLevelRenderState().cameraRenderState.depthFar;
         e.getSubmitNodeCollector().submitCustomGeometry(e.getPoseStack(), SystemRenderer.SKY, (pose, vc) -> {
             for (int i = 0; i < DOWN.length - 1; i++)
                 for (int k = 0; k < 48; k++)

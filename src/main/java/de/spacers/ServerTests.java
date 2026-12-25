@@ -26,6 +26,8 @@ import de.spacers.world.RingDensity;
 import de.spacers.world.RingTerrain;
 import de.spacers.world.TitanDensity;
 import de.spacers.world.TitanTerrain;
+import de.spacers.world.UranusDensity;
+import de.spacers.world.UranusTerrain;
 import de.spacers.world.VenusDensity;
 import de.spacers.world.VenusTerrain;
 import net.minecraft.core.BlockPos;
@@ -113,6 +115,7 @@ public final class ServerTests {
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
         TESTS.put("harbour_console", new Test(ServerTests::harbourConsole, 400, 8));
         TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
+        TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
         TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
         TESTS.put("methane_split", new Test(ServerTests::methaneSplit, 1_500, 8));
         TESTS.put("methane_burns", new Test(ServerTests::methaneBurns, 100, 8));
@@ -378,7 +381,7 @@ public final class ServerTests {
     /** What volcanoes, sonar and structures work out from the terrain's salt is the terrain the world is made of (13zk: the lookup gave 0). */
     private static void terrainSalts(GameTestHelper helper) {
         var random = helper.getLevel().getChunkSource().randomState();
-        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random), titan = TitanDensity.salt(random);
+        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random), titan = TitanDensity.salt(random), uranus = UranusDensity.salt(random);
         for (int x = -3_000; x <= 3_000; x += 750) {
             int z = x / 2 + 100;
             same(helper, "Venus", random.sampleBlockValueUncached(VenusDensity.VENUS_HEIGHT, x, 0, z), VenusTerrain.height(x, z, venus));
@@ -386,6 +389,7 @@ public final class ServerTests {
             same(helper, "Europa", random.sampleBlockValueUncached(EuropaDensity.EUROPA_HEIGHT, x, 0, z), EuropaTerrain.at(x, z, europa).top());
             same(helper, "Ganymede", random.sampleBlockValueUncached(JovianDensity.GANYMEDE_HEIGHT, x, 0, z), GanymedeTerrain.height(x, z, ganymede));
             same(helper, "Io", random.sampleBlockValueUncached(JovianDensity.IO_HEIGHT, x, 0, z), IoTerrain.at(x, z, io).height());
+            same(helper, "Uranus", random.sampleBlockValueUncached(UranusDensity.URANUS_HEIGHT, x, 0, z), UranusTerrain.at(x, z, uranus).top());
             same(helper, "Titan", random.sampleBlockValueUncached(TitanDensity.TITAN_HEIGHT, x, 0, z), TitanTerrain.at(x, z, titan).top());
         }
         long rings = RingDensity.salt(random);
@@ -469,6 +473,11 @@ public final class ServerTests {
         // SaturnAir reckons with the numbers of saturn.json and saturn_rings.json
         helper.assertTrue(saturn.dimension().equals(java.util.Optional.of(de.spacers.world.Saturn.DIMENSION)) && saturn.circumference() == 4 * de.spacers.world.SaturnAir.POLE
                 && saturn.ring() / saturn.radius() == de.spacers.world.SaturnAir.RING_OUT, "Saturn: circumference and ring as in SaturnAir");
+        var uranus = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "uranus"));
+        var ariel = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ariel"));
+        helper.assertTrue(uranus != null && ariel != null && uranus.look().tilt() == 98 && uranus.axis(bodies, 0).equals(ariel.axis(bodies, 0)), "Uranus tilted by 98, its moons with it");
+        var out = ariel.centre(bodies, 5_000).sub(uranus.centre(bodies, 5_000)); // it circles over Uranus' equator, not in the plane of the planets
+        helper.assertTrue(Math.abs(out.length() - ariel.distance()) < 1 && Math.abs(out.normalize().dot(uranus.axis(bodies, 5_000).transform(new org.joml.Vector3d(0, 1, 0)))) < 1e-6, "Ariel in the plane of the rings");
         helper.succeed();
     }
 

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.joml.Matrix3d;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
@@ -29,6 +30,8 @@ import de.spacers.world.RingTerrain;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Titan;
 import de.spacers.world.TitanAir;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusAir;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -75,10 +78,12 @@ public final class SystemRenderer {
     static final RenderType SKY = type("spacers_system_sky", PIPELINE), DEPTH = type("spacers_system_depth", DEPTH_PIPELINE), GLOW = type("spacers_system_glow", GLOW_PIPELINE);
     /** Rows of {@link #TEXTURE}, top to bottom (same list as {@code CELESTIAL_ATLAS} in tools/textures.py). */
     private static final List<String> ATLAS = List.of("sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter",
-            "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "neptune", "triton", "plain", "ring");
+            "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "miranda", "ariel", "umbriel", "titania", "oberon", "neptune", "triton",
+            "plain", "ring", "uranus_ring");
     static final int ROWS = ATLAS.size();
-    /** White row (stars, glows, bodies of other datapacks in their colour) and the ring's row. */
+    /** White row (stars, glows, bodies of other datapacks in their colour), the ring's row, Uranus and its rings' own row. */
     static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
+    private static final int URANUS = ATLAS.indexOf("uranus"), URANUS_RING = ATLAS.indexOf("uranus_ring");
     /** Half a pixel of a 512 pixel row (tools/textures.py MAP_H): linear filtering never reaches the next row. */
     private static final double ROW_EDGE = 0.5 / 512;
     /** Brightness of a neighbouring planet: sqrt(this · radius² / (sun distance² · distance²)), Venus seen from Earth at its closest = 1. */
@@ -139,7 +144,7 @@ public final class SystemRenderer {
     private static Body body(Registry<CelestialBody> bodies, CelestialBody b, Vector3d centre, double radius, double spin) {
         Identifier id = bodies.getKey(b);
         int row = id != null && id.getNamespace().equals(SpaceRS.MODID) ? ATLAS.indexOf(id.getPath()) : -1;
-        if (row < 0 || row == PLAIN || row == RING) row = PLAIN;
+        if (row < 0 || row >= PLAIN) row = PLAIN;
         // thin air glows faintly (Mars), thick air strongly; thickness from the atmosphere sphere, at most a tenth
         double rim = b.airDensity() > 0 ? Math.clamp(b.atmosphere() / b.radius() - 1, 0.03, 0.1) : 0;
         int rimColor = ARGB.color((int) (200 * Math.min(1, Math.pow(b.airDensity(), 0.3))), ARGB.srgbLerp(0.45f, b.color(), 0xFFFFFFFF));
@@ -160,6 +165,7 @@ public final class SystemRenderer {
         BODIES.clear();
         starSpin = 0;
         RingSky.clear();
+        ringsAbove = null;
         stars = e.getLevel().dimension() == CelestialBody.SYSTEM;
         Registry<CelestialBody> bodies = e.getLevel().registryAccess().lookup(CelestialBody.REGISTRY).orElse(null);
         if (bodies == null) return; // a server without our datapack registry: nothing to draw
@@ -176,7 +182,9 @@ public final class SystemRenderer {
         for (CelestialBody b : bodies) {
             if (b.isRing()) continue; // its planet wears it
             Vector3d c = b.centre(bodies, time).sub(cam.x, cam.y, cam.z);
-            BODIES.add(body(bodies, b, c, b.radius(), b.spin(bodies, time)));
+            Quaterniond axis = b.axis(bodies, time);
+            Body seen = body(bodies, b, c, b.radius(), b.spin(bodies, time));
+            BODIES.add(axis == null ? seen : seen.turned(axis));
             if (b.parent().isEmpty()) sun = c;
         }
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
@@ -222,10 +230,50 @@ public final class SystemRenderer {
                 && mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER;
     }
 
-    /** How much of sun, stars and planets gets through the air at the camera: nothing under Titan's haze, all of it elsewhere. */
+    /** How much of sun, stars and planets gets through the air at the camera: nothing under Titan's haze or Uranus' cloud tops, all of it elsewhere. */
     public static float clear(Level level) {
-        return level.dimension() == Titan.DIMENSION ? 1 - (float) TitanAir.cover(Minecraft.getInstance().gameRenderer.mainCamera().position().y) : 1;
+        double y = Minecraft.getInstance().gameRenderer.mainCamera().position().y;
+        return level.dimension() == Titan.DIMENSION ? 1 - (float) TitanAir.cover(y) : level.dimension() == Uranus.DIMENSION ? 1 - (float) UranusAir.clouds(y) : 1;
     }
+
+    /** Whether vanilla's sun shows on {@code level}; not over Uranus, whose sun circles near its pole and is drawn by {@link #overUranus}. */
+    public static boolean vanillaSun(Level level) {
+        return level.dimension() != Uranus.DIMENSION;
+    }
+
+    /** The rings over Uranus: where the planet's middle is from the camera, its pole; {@code null} elsewhere. */
+    private static @Nullable Body ringsAbove;
+
+    /**
+     * From Uranus' cloud tops (docs/planeten/uranus.md): a planet that lies on its side has no day in its sky, so everything stands
+     * where it truly is, turned with the planet: the sun near the north pole, the moons in their tilted orbits, the two planets
+     * with the nearest orbits as points, and the thin rings from horizon to horizon.
+     */
+    private static void overUranus(ExtractLevelRenderStateEvent e, Registry<CelestialBody> bodies, CelestialBody self, float clear) {
+        CelestialBody star = self.parent().flatMap(bodies::getOptional).orElse(null);
+        if (star == null) return;
+        var cam = e.getCamera().position();
+        double time = e.getLevel().getGameTime() + e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Matrix3d sky = self.toSky(bodies, time, cam.x, cam.z);
+        Vector3d here = self.centre(bodies, time);
+        sun = sky.transform(star.centre(bodies, time).sub(here));
+        BODIES.add(body(bodies, star, sun, sun.length() * SUN_WIDTH, 0));
+        var id = bodies.getResourceKey(self).map(ResourceKey::identifier);
+        Vector3d down = new Vector3d(0, -self.radius(), 0);
+        for (CelestialBody b : bodies) {
+            if (!b.parent().equals(id) || b.isRing()) continue;
+            Vector3d c = sky.transform(b.centre(bodies, time).sub(here)).add(down);
+            BODIES.add(body(bodies, b, c, b.radius(), Math.atan2(-c.z, -c.x)).lit(new Vector3d(sun).normalize()));
+        }
+        neighbours(bodies, self, 0, time, 100_000, 1, sky);
+        BODIES.replaceAll(b -> b.faded(clear));
+        BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
+        Vector3d pole = sky.transform(self.axis(bodies, time).transform(new Vector3d(0, 1, 0)));
+        ringsAbove = new Body(down, self.radius(), URANUS, ARGB.white(clear), self.ring(), false, 0, 0, 0, null, false).turned(new Quaterniond().rotationTo(new Vector3d(0, 1, 0), pole));
+    }
+
+    /** Half the width of the sun over Uranus, as a share of its distance: 2° across, a quarter of the sun over Earth. */
+    private static final double SUN_WIDTH = 0.018;
 
     /** How far a ringed planet's ring is tipped towards us, degrees: its moons circle in the plane of the ring and would only see a line. */
     private static final double RING_TIP = 5;
@@ -250,6 +298,10 @@ public final class SystemRenderer {
         CelestialBody body = CelestialBody.of(e.getLevel());
         float clear = clear(e.getLevel());
         if (body == null || inEuropasOcean() || clear <= 0) return;
+        if (e.getLevel().dimension() == Uranus.DIMENSION) {
+            overUranus(e, bodies, body, clear);
+            return;
+        }
         float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         // vanilla sun: angle 0 at noon overhead, rising in the east (+x)
         double a = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
@@ -294,7 +346,7 @@ public final class SystemRenderer {
         // in the overworld the planets come out with the stars (and above the build height, where those get bright)
         float shine = overworld ? Math.min(1, 2 * e.getCamera().attributeProbe().getValue(EnvironmentAttributes.STAR_BRIGHTNESS, partial))
                 * (1 - e.getLevel().getRainLevel(partial)) : 1;
-        if (!moon && planet != null && shine > 0) neighbours(bodies, body, a, time, d, shine);
+        if (!moon && planet != null && shine > 0) neighbours(bodies, body, a, time, d, shine, null);
         if (clear < 1) BODIES.replaceAll(b -> b.faded(clear));
         BODIES.sort(Comparator.comparingDouble((Body b) -> b.centre.length()).reversed());
     }
@@ -302,9 +354,10 @@ public final class SystemRenderer {
     /**
      * On a planet, the two planets with the nearest orbits shine as bright points on the sun's path (docs/planeten/merkur.md:
      * Venus and Earth), at their true angle from the sun as seen from here, as bright as their size and distances make
-     * them ({@link #SHINE}) and lit at their true phase angle, so a near inner planet shows as a sickle.
+     * them ({@link #SHINE}) and lit at their true phase angle, so a near inner planet shows as a sickle. With {@code sky} (from system
+     * space into this sky) they stand where that puts them instead.
      */
-    private static void neighbours(Registry<CelestialBody> bodies, CelestialBody self, double sunAngle, double time, double d, float fade) {
+    private static void neighbours(Registry<CelestialBody> bodies, CelestialBody self, double sunAngle, double time, double d, float fade, @Nullable Matrix3d sky) {
         CelestialBody star = self.parent().flatMap(bodies::getOptional).orElse(null);
         if (star == null) return;
         Vector3d here = self.centre(bodies, time), toSun = star.centre(bodies, time).sub(here);
@@ -313,7 +366,7 @@ public final class SystemRenderer {
                     Vector3d to = other.centre(bodies, time).sub(here);
                     // signed angle from the sun in the orbit plane (x/z)
                     double m = sunAngle - Math.atan2(toSun.x * to.z - toSun.z * to.x, toSun.x * to.x + toSun.z * to.z);
-                    Vector3d c = new Vector3d(-Math.sin(m), Math.cos(m), 0.05).normalize().mul(d);
+                    Vector3d c = (sky == null ? new Vector3d(-Math.sin(m), Math.cos(m), 0.05) : sky.transform(to, new Vector3d())).normalize().mul(d);
                     Vector3d oSun = star.centre(bodies, time).sub(other.centre(bodies, time));
                     double phase = oSun.angle(new Vector3d(to).negate()); // sun–planet–us
                     double shine = Math.clamp(Math.sqrt(SHINE * other.radius() * other.radius() / (oSun.lengthSquared() * to.lengthSquared())), MIN_SHINE, 1);
@@ -343,6 +396,7 @@ public final class SystemRenderer {
                 vertex(vc, pose, (STAR_DATA[i] * cos + STAR_DATA[i + 2] * sin) * d, STAR_DATA[i + 1] * d, (STAR_DATA[i + 2] * cos - STAR_DATA[i] * sin) * d, 0.5, PLAIN + 0.5, ARGB.gray(0.6f + 0.4f * (i / 12 % 5) / 4f));
             for (Body b : BODIES) body(vc, pose, b, far, false);
             RingSky.draw(vc, pose, far);
+            if (ringsAbove != null) ringsAbove(vc, pose, ringsAbove, far * 0.9);
         });
         if (BODIES.stream().anyMatch(b -> scale(b, far) == 1))
             e.getSubmitNodeCollector().order(ORDER).submitCustomGeometry(ps, DEPTH, (pose, vc) -> {
@@ -427,7 +481,7 @@ public final class SystemRenderer {
     }
 
     /**
-     * Saturn's ring in the x/z plane: the half behind the planet before it, the half in front after it; bands and gaps from
+     * A planet's ring in the x/z plane, or square to its tipped axis: the half behind the planet before it, the half in front after it; bands and gaps from
      * the atlas, dark where the planet's shadow falls.
      */
     private static void ring(VertexConsumer vc, PoseStack.Pose pose, Body b, Vector3d c, double s, Vector3d toSun, boolean back) {
@@ -447,8 +501,23 @@ public final class SystemRenderer {
                     double along = p.dot(toSun), off = Math.sqrt(new Vector3d(toSun).mul(along).sub(p).lengthSquared()) / b.radius;
                     double lit = along >= 0 ? 1 : Math.clamp((off - 0.9) / 0.2, 0, 1);
                     float light = (float) (AMBIENT + (1 - AMBIENT) * 0.75 * lit);
-                    vertex(vc, pose, c.x + p.x * s, c.y + p.y * s, c.z + p.z * s, q[1] / bands, RING + 0.5, ARGB.scaleRGB(ARGB.color(ARGB.alpha(b.tint), 0xFFFFFF), light));
+                    vertex(vc, pose, c.x + p.x * s, c.y + p.y * s, c.z + p.z * s, q[1] / bands, (b.row == URANUS ? URANUS_RING : RING) + 0.5, ARGB.scaleRGB(ARGB.color(ARGB.alpha(b.tint), 0xFFFFFF), light));
                 }
+            }
+        }
+    }
+
+    /** The rings of the planet under our feet as they span the sky at {@code d}, fading out towards the horizon that hides the rest. */
+    private static void ringsAbove(VertexConsumer vc, PoseStack.Pose pose, Body b, double d) {
+        double inner = b.radius * 1.55, first = (inner / b.radius - 1.25) / 0.75;
+        int steps = 256;
+        for (int i = 0; i < steps; i++) {
+            Vector3d[] p = new Vector3d[4];
+            for (int k = 0; k < 4; k++) p[k] = ringPoint(b, 2 * Math.PI * (i + k / 2) / steps, k == 1 || k == 2 ? b.ring : inner).add(b.centre).normalize();
+            if (p[0].y <= 0 && p[1].y <= 0 && p[2].y <= 0 && p[3].y <= 0) continue;
+            for (int k = 0; k < 4; k++) {
+                float share = (float) Math.clamp(p[k].y / 0.1, 0, 1);
+                vertex(vc, pose, p[k].x * d, p[k].y * d, p[k].z * d, k == 1 || k == 2 ? 1 : first, URANUS_RING + 0.5, ARGB.multiplyAlpha(b.tint, share));
             }
         }
     }

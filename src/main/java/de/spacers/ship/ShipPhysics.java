@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.world.GasGiant;
 import de.spacers.world.Mars;
 import de.spacers.world.SaturnRings;
+import de.spacers.world.Uranus;
+import de.spacers.world.UranusAir;
 import de.spacers.world.Wind;
 import de.spacers.Content;
 import net.minecraft.world.level.block.Block;
@@ -55,6 +57,8 @@ public final class ShipPhysics {
     static final double REST = 1e-4;
     /** Push of a full Mars dust storm at mean gust, m/s² (a quarter of Mars gravity). */
     static final double WIND = 0.9;
+    /** Uranus' wind at its strongest (50° latitude), m/s²; it blows harder than Jupiter's, 240 m/s (docs/planeten/uranus.md). */
+    static final double URANUS_WIND = 4;
 
     // shortcut: density by sound type, kg per full block; a table by block or tag when mass starts to matter (Teil 6)
     private static final Map<SoundType, Double> DENSITY = Map.ofEntries(
@@ -382,6 +386,10 @@ public final class ShipPhysics {
             rigid.applyForce(giant.wind(ship.pose().x(), ship.pose().z(), ship.pose().y()).mul(rigid.mass() * Wind.gust(t)), new Vector3d());
             // the storm leviathan's whirl in its second phase (Teil 13z4)
             if (giant == GasGiant.JUPITER) rigid.applyForce(de.spacers.mob.StormLeviathan.gale(level, ship.pose().x(), ship.pose().y(), ship.pose().z()).mul(rigid.mass()), new Vector3d());
+            return;
+        }
+        if (level.dimension() == Uranus.DIMENSION) { // by latitude; still where there is ground
+            rigid.applyForce(UranusAir.wind(ship.pose().z(), ship.pose().y()).mul(URANUS_WIND * rigid.mass() * Wind.gust(level.getGameTime())), new Vector3d());
             return;
         }
         float storm = Mars.storm(level);

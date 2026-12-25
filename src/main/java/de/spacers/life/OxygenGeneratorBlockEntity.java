@@ -134,7 +134,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     }
 
     /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */
-    static boolean inSealedRoom(ServerLevel level, Vec3 pos) {
+    public static boolean inSealedRoom(ServerLevel level, Vec3 pos) {
         for (OxygenGeneratorBlockEntity be : LOADED) {
             if (be.level != level || be.room.isEmpty()) continue;
             Ship ship = Shipyard.shipAt(level, be.worldPosition.getX() + 0.5, be.worldPosition.getZ() + 0.5);

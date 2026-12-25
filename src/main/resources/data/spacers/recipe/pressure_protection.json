@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "B": "spacers:titanium_block",
+    "K": "spacers:carbon_fiber"
+  },
+  "pattern": [
+    "TKT",
+    "KBK",
+    "TKT"
+  ],
+  "result": {
+    "id": "spacers:pressure_protection"
+  }
+}

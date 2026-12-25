@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "spacers:pressure_protection",
+  "base": "spacers:space_suit",
+  "addition": "spacers:titanium_ingot",
+  "result": {
+    "id": "spacers:space_suit",
+    "components": {
+      "spacers:pressure_protected": {}
+    }
+  }
+}

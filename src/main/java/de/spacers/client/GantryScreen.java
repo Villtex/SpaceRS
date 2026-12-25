@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * Check screen of the shipyard gantry: a small isometric hologram of what the gantry found between the rails (ship blue,
  * ground that stays orange, blocks cut off at the rails red; a click turns it a quarter), the figures as rows (label
  * left, value right) with bars for thrust against weight and for power, short warnings, and buttons to start welding
- * (or taking a landed ship apart) or close. Style as {@link ShipHud} (TermKit modern).
+ * (or taking a landed ship apart, or strengthening its hull with titanium) or close. Style as {@link ShipHud} (TermKit modern).
  */
 public class GantryScreen extends Screen {
     private static final int CARD = 0xFF2A2A2D, HEAD = 0xF019191B, EDGE = 0xFF38383C, TRACK = 0xFF161618;
@@ -88,10 +88,11 @@ public class GantryScreen extends Screen {
         return (height - H) / 2;
     }
 
-    /** Start and close buttons: x0, y0, x1, y1. */
+    /** Start and close buttons, and over them for a docked ship with bare outer blocks the one that strengthens its hull: x0, y0, x1, y1. */
     private int[][] buttons() {
         int x = x0() + W - 10 - BTN_W, y = y0() + H - 10 - BTN_H;
-        return new int[][] {{x - BTN_W - 6, y, x - 6, y + BTN_H}, {x, y, x + BTN_W, y + BTN_H}};
+        int[] start = {x - BTN_W - 6, y, x - 6, y + BTN_H}, close = {x, y, x + BTN_W, y + BTN_H};
+        return data.docked() && data.bare() > 0 ? new int[][] {start, close, {start[0], y - BTN_H - 5, close[2], y - 5}} : new int[][] {start, close};
     }
 
     @Override
@@ -122,10 +123,10 @@ public class GantryScreen extends Screen {
         figures(g, vx + VIEW_W + 10, vy, x0 + W - 8);
 
         int[][] b = buttons();
-        String[] keys = {data.docked() ? "gui.spacers.gantry.dismantle" : "gui.spacers.gantry.start", "gui.spacers.gantry.close"};
-        for (int i = 0; i < 2; i++) {
+        String[] keys = {data.docked() ? "gui.spacers.gantry.dismantle" : "gui.spacers.gantry.start", "gui.spacers.gantry.close", "gui.spacers.gantry.plate"};
+        for (int i = 0; i < b.length; i++) {
             boolean hover = mx >= b[i][0] && mx < b[i][2] && my >= b[i][1] && my < b[i][3];
-            int accent = i == 0 ? GREEN : MUTED;
+            int accent = i == 1 ? MUTED : GREEN;
             g.fill(b[i][0], b[i][1], b[i][2], b[i][3], hover ? accent : EDGE);
             g.fill(b[i][0] + 1, b[i][1] + 1, b[i][2] - 1, b[i][3] - 1, hover ? HEAD : TRACK);
             g.centeredText(font, Component.translatable(keys[i]), (b[i][0] + b[i][2]) / 2, b[i][1] + 5, hover ? accent : TEXT);
@@ -140,6 +141,8 @@ public class GantryScreen extends Screen {
             y = row(g, x, y, x1, "blocks", Component.literal(String.valueOf(d.ship().size() + d.cut().size())), TEXT);
             y = row(g, x, y, x1, "mass", Component.literal(Math.round(d.mass() / 1000) + " t"), TEXT);
             y = power(g, x, y, x1, needed);
+            y = d.bare() == 0 ? row(g, x, y, x1, "hull", Component.translatable("gui.spacers.gantry.hull_plated"), GREEN)
+                    : row(g, x, y, x1, "hull", Component.translatable("gui.spacers.gantry.ingots", net.minecraft.util.Mth.positiveCeilDiv(d.bare(), GantryBlockEntity.PER_INGOT)), TEXT);
             if (!d.cut().isEmpty()) y = row(g, x, y, x1, "outside", Component.literal(String.valueOf(d.cut().size())), 0xFF000000 | COLORS[2]);
             y += 4;
             g.fill(x, y, x1, y + 1, EDGE);
@@ -248,9 +251,9 @@ public class GantryScreen extends Screen {
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
         double mx = event.x(), my = event.y();
         int[][] b = buttons();
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < b.length; i++)
             if (mx >= b[i][0] && mx < b[i][2] && my >= b[i][1] && my < b[i][3]) {
-                if (i == 0) ClientPacketDistributor.sendToServer(new GantryStartPayload(data.gantry()));
+                if (i != 1) ClientPacketDistributor.sendToServer(new GantryStartPayload(data.gantry(), i == 2));
                 onClose();
                 return true;
             }

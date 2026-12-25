@@ -77,6 +77,7 @@ public class SpaceSuitItem extends Item implements GeoItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         if (stack.has(Content.HEAT_PROTECTED.get()))
             tooltip.accept(Component.translatable("item.spacers.space_suit.heat_protected", (int) Heat.PROTECTED_MAX).withStyle(ChatFormatting.GOLD));
+        if (stack.has(Content.PRESSURE_PROTECTED.get())) tooltip.accept(Component.translatable("item.spacers.space_suit.pressure_protected").withStyle(ChatFormatting.AQUA));
     }
 
     @Override

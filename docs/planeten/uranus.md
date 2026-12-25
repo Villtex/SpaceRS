@@ -1,8 +1,8 @@
 # Steckbrief: Uranus
 
 Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
-25.12.2026** (Entscheidungen unten). Vorgabe des Nutzers: landbar, mit festem Kern. Gebaut wird er **nach dem Planeten
-Saturn** (13zu bis 13zw).
+25.12.2026** (Entscheidungen unten). Vorgabe des Nutzers: landbar, mit festem Kern. Gebaut wird er seit
+25.12.2026, gleichzeitig mit dem Planeten Saturn (Nutzer).
 
 Uranus ist der **gekippte Planet mit dem Diamantregen**. Er liegt auf der Seite: Die eine Hälfte hat jahrzehntelang
 Tag, die andere Nacht. Man taucht durch die kälteste Luft des Sonnensystems, durch Wolken, die nach faulen Eiern
@@ -108,8 +108,8 @@ sichtbar** (5B, keiner wird landbar).
 
 ## Teile
 
-**13zx** Dimension, Schichten, Wind, Himmel, gekippte Achse und Ringe, die fünf großen Monde
-sichtbar. **13zy** Kern-Gelände, Druck und Druckschutz (Werftportal, Anzug). **13zz1** Schwarzeis und Festkörperakku.
+**13zx** (erledigt 25.12.2026) Dimension, Schichten, Wind, Himmel, gekippte Achse und Ringe, die fünf großen Monde
+sichtbar. **13zy** (erledigt 25.12.2026) Kern-Gelände, Druck und Druckschutz (Werftportal, Anzug). **13zz1** Schwarzeis und Festkörperakku.
 **13zz2** Bauwerke. **13zz3** Kreaturen. **13zz4** Boss.
 
 ## Quellen

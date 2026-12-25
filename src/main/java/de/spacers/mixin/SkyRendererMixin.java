@@ -16,7 +16,7 @@ abstract class SkyRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;applyCelestialBodyTransform(Lcom/mojang/blaze3d/vertex/PoseStack;FF)Lorg/joml/Matrix4f;"))
     private float spacers$sunSize(float size) {
         var level = Minecraft.getInstance().level;
-        if (SystemRenderer.inEuropasOcean()) return 0;
+        if (SystemRenderer.inEuropasOcean() || level != null && !SystemRenderer.vanillaSun(level)) return 0;
         return level == null ? size : (float) (size * CelestialBody.sunScale(level) * SystemRenderer.clear(level));
     }
 }

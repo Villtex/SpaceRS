@@ -492,3 +492,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Aus dem Systemraum liegt der Pol immer an der Tag-Nacht-Grenze (die Sonne steht in der Bahnebene): Vom Sechseck ist die sonnennahe Hälfte hell.
 - In der Karte gibt es nördlich von z −26.250 abseits des Sechsecks noch Himmel; wer dort hinausfliegt und wieder eintaucht, landet im Sechseck.
 - `/locate` hilft hier nicht, solange das Bauwerk (13zv) fehlt: Das Sechseck ist Wetter, keine Struktur.
+
+## Uranus (Teil 13zx, 13zy)
+
+- Orte: Einschlagsnarbe x 12.000, z 6.100 (Ringwälle bei 560, 930 und 1.370 Blöcken, Boden y 38); magnetischer Südpol x 27.500, z 9.470 (bestes Polarlicht bei z ≈ 9.000, x ≈ 26.000, y 880). Alles andere hängt am Weltseed (`UranusTerrain.at` mit Salz `spacers:uranus`).
+- Gemessen: 100 Chunks 2,9 s (Titan 3,2 s, Io 4,3 s), 0,6 µs je Säule; Floß 5 × 3 × 5 ungeschützt nach ≈ 45 s noch 8 Blöcke; Portal: 82 Außenblöcke in ≈ 12 s, 11 Barren.
+- Der Himmelsatlas `celestial/bodies.png` hat 26 Zeilen (13.312 Pixel hoch); mehr als 32 verträgt manche Grafikkarte nicht.
+- `plated` zählt nur: Wer verstärkte Blöcke abbaut und andere anbaut, behält den Schutz.
+- Im Kreativmodus kostet das Verstärken nichts, ein Abbruch wirft trotzdem Titan aus.
+- Das Druckwarnen läuft über die Meldung über der Schnellleiste an alle in der Nähe des Schiffs, nicht im Piloten-HUD.
+- Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.

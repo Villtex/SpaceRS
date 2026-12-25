@@ -79,6 +79,9 @@
     "spacers:geothermal_generator",
     "spacers:seismograph",
     "spacers:radio_rack",
-    "spacers:titan_ice_rock"
+    "spacers:titan_ice_rock",
+    "spacers:black_ice",
+    "spacers:core_rock",
+    "spacers:raw_diamond_crystal"
   ]
 }
