@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import de.spacers.Content;
+import de.spacers.platform.EnergyStore;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
  * Needs {@link #USE} FE a second ({@link #energy}, filled by solar panels next to it; a full buffer lasts a whole night).
@@ -40,12 +40,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     private static final TagKey<Block> GLASS_PANES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_panes"));
     static final int MAX_ROOM = 2000, USE = 100;
 
-    public final SimpleEnergyHandler energy = new SimpleEnergyHandler(100_000, 200, 0) {
-        @Override
-        protected void onEnergyChanged(int previous) {
-            setChanged();
-        }
-    };
+    public final EnergyStore energy = new EnergyStore(100_000, 200, 0, this::setChanged);
     /** Generators of all server levels whose chunks are loaded. */
     private static final Set<OxygenGeneratorBlockEntity> LOADED = ConcurrentHashMap.newKeySet();
 
@@ -76,7 +71,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     static void tick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity be) {
         if (!be.fresh && (level.getGameTime() + pos.hashCode()) % Air.SECOND != 0) return;
         be.fresh = false;
-        int e = (int) be.energy.getAmountAsLong();
+        int e = be.energy.amount();
         be.room = e < USE ? new LongOpenHashSet() : room(level, pos);
         if (e >= USE) be.energy.set(e - USE);
         // runs once a second, the hiss lasts two
@@ -89,14 +84,14 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        energy.deserialize(in);
+        energy.load(in);
     }
 
     /** Broken, it keeps its charge in the dropped item (loot copy_components). */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
-        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+        if (energy.amount() > 0) b.set(Content.STORED_ENERGY.get(), energy.amount());
     }
 
     @Override
@@ -108,7 +103,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        energy.serialize(out);
+        energy.save(out);
     }
 
     /** The sealed room around {@code start}; empty if it leaks. */

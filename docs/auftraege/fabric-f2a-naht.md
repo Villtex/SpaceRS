@@ -81,8 +81,8 @@ Tickets des `TicketController`), bleibt auf NeoForge genau so gespeichert; es wa
 - Unklares als Frage in `docs/TODO.md`, Anmerkungen nach `docs/NOTIZEN.md`, Rest fertig machen.
 
 ## Fertig, wenn
-- `CI=true ./gradlew build` grün (234 JUnit-Tests).
-- `./gradlew runGameTestServer`: „All 57 required tests passed“ (dauert unter 2 min).
+- `CI=true ./gradlew build` grün (237 JUnit-Tests, Stand F3).
+- `./gradlew runGameTestServer`: „All 58 required tests passed“ (dauert unter 2 min).
 - `python3 tools/mixin_check.py`: 52 Stellen, nur `SoundEngineMixin` fehlt.
 - `grep -rlE '^import net\.neoforged' src/main/java/de/spacers | grep -vE '/(client|neoforge|compat)/'` nennt nur noch
   `Content`, `ServerTests`, `MothTests`, `world/Titan` (Methan) sowie Dateien mit Transfer, Capabilities oder `PartEntity`.

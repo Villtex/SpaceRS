@@ -524,3 +524,8 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Noch NeoForge, voll ausgeschrieben statt importiert: `ship/RamTest` (FakePlayer mit eigenem Profil), `ServerTests` (`FluidUtil`).
 - Für F4 an Fabric prüfen: Anhänge und Sync, gespeicherte Tickets, `config/spacers.properties`; ob Werft-Chunks dort wie mit NeoForges tickendem Ticket Zufallsticks und Spawns bekommen.
 - Für F5: `CockpitBlock.onChunkLoad` läuft auf Fabric nur am Server, der Client braucht `ClientChunkEvents`.
+
+## Fabric-Port
+
+- F3 (25.12.2026): Der GameTest `helmling` fiel in einem von fünf vollen Läufen aus („its chunks tick“): Er wartet auf Chunks, die im
+  Hintergrund laden, während der Testserver schneller als Echtzeit tickt. Allein und in den vier folgenden Läufen grün, am alten Stand 3 von 3.

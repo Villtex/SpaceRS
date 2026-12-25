@@ -81,7 +81,7 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
 ## 5. Teile
 
 Aufruf in einer neuen Session: „Branch `claude/fabric-modloader-port-plan-8akaeg`: Starte Fabric Teil F1“.
-Maßstab für NeoForge ist immer: 57 GameTests und 234 JUnit-Tests laufen wie vorher.
+Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand F3: 58 und 237).
 
 ### F1 – Gerüst: erledigt (25.12.2026)
 - Nicht-Ziel „Fabric/Forge. Nur NeoForge.“ in `docs/ENTWURF.md` 3 ersetzen, Entscheidung in 10 eintragen.
@@ -102,13 +102,14 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
   nur hinter die Naht. Der erste Plan wollte es durch Vanilla ersetzen; alte Welten hätten dabei Daten verloren.
 - **Ergebnis:** NeoForge grün (234 JUnit, 57 GameTests); ein Spielstand von vorher lädt mit Schiff, Werft-Tickets, Flasche
   im Slot und Platz auf dem Schiff; am Testclient Flaschen-Reiter, Wassereimer, Ersticken, Beute beim Tod, dünnes Eis.
-  Fabric: **1089 Fehler in 67 Dateien**, keiner in `fabric/` oder `platform/`; dort noch nichts gestartet.
+  Fabric: **1089 Fehler in 67 Dateien**, keiner in `fabric/` oder `platform/` (zusammen mit F3: 804 in 49, die übrigen dort kommen von `Content`);
+  auf Fabric noch nichts gestartet.
 
 ### F2b – Registrierung (Sonnet, hoch, nach F2a und F3)
 - Auftrag: `docs/auftraege/fabric-f2b-registrierung.md`.
 - **Fertig:** im gemeinsamen Code kein NeoForge-Import außer Trefferzonen und Client.
 
-### F3 – Energie, Flüssigkeiten, Items (Opus, hoch)
+### F3 – Energie, Flüssigkeiten, Items: erledigt (25.12.2026)
 - Eigene kleine Speicher für Energie und Flüssigkeit im gemeinsamen Code, je Loader ein Adapter nach außen.
   Eigene Naht `de.spacers.platform.Stores` (gesetzt wie `Platform`), damit F2a parallel laufen kann.
 - Dateien: alle mit `transfer`, `capabilities` oder `fluids.FluidStack`, dazu `RigBlockEntity.name` ohne `getFluidType()`
@@ -116,6 +117,11 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
 - Intern bleibt mB. An der Fabric-Grenze umrechnen: 1 mB = 81 Droplets, Reste nie stillschweigend verlieren.
 - Alte Spielstände auf NeoForge müssen laden: Speicherformat der Tanks und Akkus nicht ändern.
 - **Fertig:** Maschinen-GameTests grün; JUnit für die Umrechnung; ein Spielstand von vorher behält Tank- und Akkustände.
+- **Ergebnis:** `EnergyStore`, `FluidStore`, `Stores`, `Ports`, `Droplets` in `de.spacers.platform`, dazu `neoforge/NeoStores` und
+  `fabric/FabricStores`. NeoForge grün: 237 JUnit, 58 GameTests (neu `store_transactions`: Abbruch lässt Akku, Tank und Raffinerie,
+  wie sie waren). Welt vom alten Stand: alle 14 Maschinen mit ihren Ständen geladen. Fabric: 925 Fehler in 82 Dateien.
+- **Offen bis F4:** Die Fabric-Sichten sind nur kompiliert, nicht gelaufen; `StoreTests` braucht dort ein Gegenstück (Abbruch, Reste
+  unter 1 mB). F2b ruft in `SpaceRSFabric` die Anmeldung von `Content` **vor** `FabricStores.register()` auf.
 
 ### F4 – Server auf Fabric (Opus, hoch)
 - Client-Paket vorerst ausgeschlossen. Mixins für Atmen/Ertrinken und Trefferzonen, `FluidBehavior`, Biom-Modifier unter

@@ -80,6 +80,19 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
   markiert. `removeAttached`, dann `setAttached` (`FabricPlatform.syncTanks`).
 - `initializer` und Codec kennen den Besitzer nicht, `copyOnDeath` behält das Objekt: Besitzer beim Holen setzen.
 
+## Energie, Flüssigkeiten, Items (F3, erledigt)
+
+- Gemeinsam: `platform/EnergyStore`, `FluidStore` (mB, Speicherformat wie NeoForge), `Stores` (Naht: anbieten, entnehmen, Eimer),
+  `Ports` (Liste der Anschlüsse). Je Loader eine Sicht mit Transaktionen: `neoforge/NeoStores`, `fabric/FabricStores`.
+- **Je Speicher genau eine Sicht** (`store.view`): Zwei Sichten desselben Speichers nähmen sich beim Abbruch gegenseitig Stände zurück.
+- Fabric behält je Block nur **einen** Anbieter (`registerForBlocks` warnt beim zweiten), NeoForge fragt alle: `FabricStores` sammelt erst.
+- Fabric braucht kein `invalidateCapabilities`: `BlockApiCache` fragt den Anbieter bei jedem `find`.
+- Droplets: nur ganze mB annehmen (`platform/Droplets`), der Rest bleibt beim Geber. Bei `SingleVariantItemStorage` die Menge vor
+  `super.insert`/`extract` auf Vielfache von 81 abrunden.
+- Vanillas `BaseContainerBlockEntity.getLootContext(level)` hat nur einen Parameter, der zweite kommt von NeoForge.
+- Name einer Flüssigkeit ohne `FluidType`: `fluid.defaultFluidState().createLegacyBlock().getBlock().getName()`.
+- JEI zählt in der Einheit des Loaders: `getPlatformFluidHelper().bucketVolume()`.
+
 ## Lücken: kein Gegenstück in Fabric API
 
 - **Trefferzonen (`PartEntity`)**: Vanilla kennt nur `EnderDragonPart` mit festem Drachen als Besitzer. Stellen, die Teile
@@ -122,7 +135,7 @@ stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataSto
 - `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
 - Stand messen (rund 80 s, NeoForge und Fabric in einem Lauf):
   `CI=true ./gradlew -Pfabric :build :fabric:compileJava --continue --console=plain > build.log 2>&1; grep -E '^ *[0-9,]+ errors' build.log`.
-  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67.
+  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67, nach F2a und F3: 804 in 49.
 - `-Pfabric build` (ohne Doppelpunkt) baut auch Fabric und scheitert bis F5.
 - Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
   `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.

@@ -59,7 +59,7 @@ public class BatteryBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BatteryBlockEntity be)
             player.sendOverlayMessage(Component.translatable("block.spacers.battery.status",
-                    be.energy.getAmountAsLong(), capacity));
+                    be.energy.amount(), capacity));
         return InteractionResult.SUCCESS;
     }
 }

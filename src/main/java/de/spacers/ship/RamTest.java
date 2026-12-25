@@ -107,7 +107,7 @@ public final class RamTest {
                 .thenWaitUntil(() -> helper.assertTrue(data.get(plot).plated() == 26, "strengthened: " + data.get(plot).plated()))
                 .thenExecute(() -> {
                     Ship done = data.get(plot);
-                    helper.assertTrue(!done.held() && be.energy.getAmountAsLong() < 49_500, "free again, power used");
+                    helper.assertTrue(!done.held() && be.energy.amount() < 49_500, "free again, power used");
                     java.util.Set<BlockPos> hull = Reentry.hull(level, done);
                     double safe = UranusHazards.crush(200, UranusHazards.bare(done, hull.size(), 0)), bare = UranusHazards.crush(200, UranusHazards.bare(done.withPlated(0), hull.size(), 0));
                     helper.assertTrue(hull.size() == 26 && safe == 0 && bare == UranusHazards.CRUSH && UranusHazards.crush(500, 1) == 0, "safe " + safe + ", bare " + bare);

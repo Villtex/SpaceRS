@@ -20,8 +20,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 
@@ -32,8 +32,8 @@ import java.util.List;
 @JeiPlugin
 public class SpaceRSJei implements IModPlugin {
     /** One process: items and fluids in, fluids out, energy used (or made, if negative) per second; now and then a graphite. */
-    record Step(List<ItemStack> items, List<FluidStack> in, List<FluidStack> out, int fe, boolean graphite) {
-        Step(List<ItemStack> items, List<FluidStack> in, List<FluidStack> out, int fe) {
+    record Step(List<ItemStack> items, List<Flow> in, List<Flow> out, int fe, boolean graphite) {
+        Step(List<ItemStack> items, List<Flow> in, List<Flow> out, int fe) {
             this(items, in, out, fe, false);
         }
     }
@@ -47,8 +47,11 @@ public class SpaceRSJei implements IModPlugin {
         return IRecipeType.create(SpaceRS.MODID, name, Step.class);
     }
 
-    static FluidStack fluid(net.minecraft.world.level.material.Fluid f, int mb) {
-        return new FluidStack(f, mb);
+    record Flow(Fluid fluid, int mb) {
+    }
+
+    static Flow fluid(Fluid f, int mb) {
+        return new Flow(f, mb);
     }
 
     static List<Machine> machines() {
@@ -80,6 +83,7 @@ public class SpaceRSJei implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration r) {
         var gui = r.getJeiHelpers().getGuiHelper();
+        long unit = r.getJeiHelpers().getPlatformFluidHelper().bucketVolume() / 1_000; // JEI counts as the loader does: mB, or droplets on Fabric
         for (Machine m : machines())
             r.addRecipeCategories(new AbstractRecipeCategory<>(m.type, m.block.asItem().getDefaultInstance().getHoverName(),
                     gui.createDrawableItemLike(m.block), 120, 40) {
@@ -87,9 +91,9 @@ public class SpaceRSJei implements IModPlugin {
                 public void setRecipe(IRecipeLayoutBuilder b, Step s, IFocusGroup focuses) {
                     int x = 0;
                     for (ItemStack i : s.items) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().add(i);
-                    for (FluidStack f : s.in) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
+                    for (Flow f : s.in) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().setFluidRenderer(f.mb * unit, false, 16, 16).add(f.fluid, f.mb * unit);
                     x = 0;
-                    for (FluidStack f : s.out) b.addOutputSlot(66 + x++ * 26, 0).setOutputSlotBackground().setFluidRenderer(f.getAmount(), false, 16, 16).add(f.getFluid(), f.getAmount());
+                    for (Flow f : s.out) b.addOutputSlot(66 + x++ * 26, 0).setOutputSlotBackground().setFluidRenderer(f.mb * unit, false, 16, 16).add(f.fluid, f.mb * unit);
                     if (s.graphite) b.addOutputSlot(66 + x * 26, 0).setOutputSlotBackground().add(new ItemStack(Content.GRAPHITE.get()))
                             .addRichTooltipCallback((slot, tip) -> tip.add(Component.translatable("jei.spacers.per_methane", RefineryBlockEntity.METHANE_PER_GRAPHITE)));
                 }

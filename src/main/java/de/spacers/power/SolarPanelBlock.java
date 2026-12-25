@@ -3,6 +3,7 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.Stores;
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.Shipyard;
@@ -32,9 +33,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * A standing solar panel (base, post with junction box, cell array tilted toward FACING): makes up to {@link #PEAK} FE a tick in sunlight and pushes it straight into the machines next to it
@@ -97,12 +95,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         int left = output(level, pos) * ((SolarPanelBlock) state.getBlock()).factor;
         for (Direction d : Direction.values()) {
             if (left <= 0) return;
-            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
-            if (target == null) continue;
-            try (var tx = Transaction.openRoot()) {
-                left -= target.insert(left, tx);
-                tx.commit();
-            }
+            left -= Stores.get().insertEnergy(level, pos.relative(d), d.getOpposite(), left);
         }
     }
 

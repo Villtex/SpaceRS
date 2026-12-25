@@ -3,6 +3,7 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.EnergyStore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentGetter;
@@ -12,11 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Stores {@link #CAPACITY} FE (two nights of an oxygen generator), the solid state battery of black ice from Uranus {@link #SOLID_STATE}
@@ -29,15 +25,10 @@ public class BatteryBlockEntity extends BlockEntity {
     /** While it pushes out, a cable loop back to one of its inputs must not hand the power straight back. */
     private boolean pushing;
 
-    final SimpleEnergyHandler energy = new SimpleEnergyHandler(capacity(), RATE, RATE) {
+    final EnergyStore energy = new EnergyStore(capacity(), RATE, RATE, this::setChanged) {
         @Override
-        public int insert(int amount, TransactionContext tx) {
-            return pushing ? 0 : super.insert(amount, tx);
-        }
-
-        @Override
-        protected void onEnergyChanged(int previous) {
-            setChanged();
+        public int takes(int fe) {
+            return pushing ? 0 : super.takes(fe);
         }
     };
 
@@ -47,14 +38,14 @@ public class BatteryBlockEntity extends BlockEntity {
 
     /** Adds up to {@code fe} past the transfer rate (lightning collector, generated stations); returns what went in. */
     public int charge(int fe) {
-        int in = (int) Math.min(fe, capacity() - energy.getAmountAsLong());
-        energy.set((int) energy.getAmountAsLong() + in);
+        int in = Math.min(fe, energy.capacity - energy.amount());
+        energy.set(energy.amount() + in);
         return in;
     }
 
     /** FE stored; {@link #charge} with a negative amount up to this takes it out (lightning eel). */
     public int stored() {
-        return (int) energy.getAmountAsLong();
+        return energy.amount();
     }
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
@@ -62,19 +53,16 @@ public class BatteryBlockEntity extends BlockEntity {
     }
 
     /** The front only gives, so a cable from the front cannot feed the battery back. */
-    public @Nullable EnergyHandler handler(@Nullable Direction side) {
+    public @Nullable EnergyStore store(@Nullable Direction side) {
         return side == getBlockState().getValue(BatteryBlock.FACING) ? null : energy;
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, BatteryBlockEntity be) {
         Direction front = state.getValue(BatteryBlock.FACING);
-        EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(front), front.getOpposite());
-        if (target == null || be.energy.getAmountAsLong() == 0) return;
+        if (be.energy.amount() == 0) return;
         be.pushing = true;
-        try (var tx = Transaction.openRoot()) {
-            int moved = target.insert((int) Math.min(RATE, be.energy.getAmountAsLong()), tx);
-            be.energy.extract(moved, tx);
-            tx.commit();
+        try {
+            be.energy.push(level, pos.relative(front), front.getOpposite());
         } finally {
             be.pushing = false;
         }
@@ -83,14 +71,14 @@ public class BatteryBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        energy.deserialize(in);
+        energy.load(in);
     }
 
     /** Broken, it keeps its charge in the dropped item (loot copy_components). */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
-        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+        if (energy.amount() > 0) b.set(Content.STORED_ENERGY.get(), energy.amount());
     }
 
     @Override
@@ -102,6 +90,6 @@ public class BatteryBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        energy.serialize(out);
+        energy.save(out);
     }
 }

@@ -38,6 +38,12 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    maven {
+        url = 'https://maven.fabricmc.net/'
+        content {
+            includeGroup 'teamreborn'
+        }
+    }
 }
 
 dependencies {
@@ -45,6 +51,8 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     implementation "maven.modrinth:geckolib:${geckolib_modrinth_fabric}"
+    // the energy standard among Fabric mods, inside our jar (NOTICE.md)
+    include(implementation("teamreborn:energy:${energy_version}")) { transitive = false }
     // optional, the same versions as on NeoForge: Iris 1.12.3 (IrisMixin), JEI 31.25.0.136 (SpaceRSJei)
     compileOnly 'maven.modrinth:iris:fvZhQOqk'
     compileOnly 'maven.modrinth:jei:E9rh5OqA'

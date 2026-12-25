@@ -3,6 +3,8 @@ package de.spacers.power;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.FluidStore;
+import de.spacers.platform.Ports;
 import de.spacers.life.SpaceSuitItem;
 import de.spacers.oil.RigBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -30,11 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /**
  * The electrolyzer: a 3×3×3 multiblock drawn as one GeckoLib machine ({@link de.spacers.oil.RigBlock}) that splits water
@@ -68,19 +65,9 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
             {"025", "242", "525"},
     });
 
-    final FluidStacksResourceHandler water = tank(Fluids.WATER);
-    final FluidStacksResourceHandler hydrogen = tank(Content.HYDROGEN.get());
-    final FluidStacksResourceHandler oxygen = new FluidStacksResourceHandler(1, OXYGEN_CAPACITY) {
-        @Override
-        public boolean isValid(int index, FluidResource resource) {
-            return resource.getFluid() == Content.LIQUID_OXYGEN.get();
-        }
-
-        @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
-            setChanged();
-        }
-    };
+    final FluidStore water = tank(Fluids.WATER);
+    public final FluidStore hydrogen = tank(Content.HYDROGEN.get());
+    public final FluidStore oxygen = new FluidStore(OXYGEN_CAPACITY, this::setChanged, Content.LIQUID_OXYGEN.get());
     /** The bottle or suit being filled with oxygen. */
     public final SimpleContainer bottle = new SimpleContainer(1) {
         @Override
@@ -103,10 +90,10 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
         @Override
         public int get(int i) {
             return switch (i) {
-                case 0 -> (int) energy.getAmountAsLong();
-                case 1 -> amount(water);
-                case 2 -> amount(hydrogen);
-                case 3 -> amount(oxygen);
+                case 0 -> energy.amount();
+                case 1 -> water.amount();
+                case 2 -> hydrogen.amount();
+                case 3 -> oxygen.amount();
                 default -> state();
             };
         }
@@ -131,47 +118,35 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
     }
 
     /** Ports: energy and water in, hydrogen and oxygen out, through whichever machine they belong to. */
-    public static void registerPorts(RegisterCapabilitiesEvent e) {
-        e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> {
-            ElectrolyzerBlockEntity m = at(level, pos, 'E');
-            return m == null ? null : m.energy;
-        }, Content.ENERGY_PORT.get());
-        e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
-            ElectrolyzerBlockEntity m = at(level, pos, 'W');
-            return m == null ? null : m.water;
-        }, Content.WATER_PORT.get());
-        e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
-            ElectrolyzerBlockEntity m = at(level, pos, 'F');
-            return m == null ? null : m.hydrogen;
-        }, Content.FUEL_PORT.get());
-        e.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
-            ElectrolyzerBlockEntity m = at(level, pos, 'X');
-            return m == null ? null : m.oxygen;
-        }, Content.OXYGEN_PORT.get());
+    public static void registerPorts(Ports p) {
+        p.energyPort(Content.ENERGY_PORT.get(), (level, pos) -> at(level, pos, 'E') instanceof ElectrolyzerBlockEntity m ? m.energy : null);
+        p.fluidPort(Content.WATER_PORT.get(), (level, pos) -> at(level, pos, 'W') instanceof ElectrolyzerBlockEntity m ? m.water : null);
+        p.fluidPort(Content.FUEL_PORT.get(), (level, pos) -> at(level, pos, 'F') instanceof ElectrolyzerBlockEntity m ? m.hydrogen : null);
+        p.fluidPort(Content.OXYGEN_PORT.get(), (level, pos) -> at(level, pos, 'X') instanceof ElectrolyzerBlockEntity m ? m.oxygen : null);
     }
 
     /** {@link #RUNNING} or why the machine stands still. */
     int state() {
-        if (amount(water) < RATE) return NO_WATER;
-        if (amount(hydrogen) + RATE > CAPACITY) return HYDROGEN_FULL;
-        if (amount(oxygen) + RATE > OXYGEN_CAPACITY) return OXYGEN_FULL;
-        if (energy.getAmountAsLong() < RATE * COST) return NO_POWER;
+        if (water.amount() < RATE) return NO_WATER;
+        if (hydrogen.amount() + RATE > CAPACITY) return HYDROGEN_FULL;
+        if (oxygen.amount() + RATE > OXYGEN_CAPACITY) return OXYGEN_FULL;
+        if (energy.amount() < RATE * COST) return NO_POWER;
         return RUNNING;
     }
 
     @Override
     protected boolean work(ServerLevel level) {
         fillBottle();
-        int w = amount(water);
+        int w = water.amount();
         if (w * 16 / CAPACITY != shownWater) { // the client draws the water in the glass
             shownWater = w * 16 / CAPACITY;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
         if (state() != RUNNING || !use(RATE * COST)) return false;
-        set(water, Fluids.WATER, w - RATE);
-        set(hydrogen, Content.HYDROGEN.get(), amount(hydrogen) + RATE);
+        water.set(Fluids.WATER, w - RATE);
+        hydrogen.set(Content.HYDROGEN.get(), hydrogen.amount() + RATE);
         half = !half;
-        if (!half) set(oxygen, Content.LIQUID_OXYGEN.get(), amount(oxygen) + RATE);
+        if (!half) oxygen.set(Content.LIQUID_OXYGEN.get(), oxygen.amount() + RATE);
         return true;
     }
 
@@ -179,10 +154,10 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
     private void fillBottle() {
         ItemStack s = bottle.getItem(0);
         int have = s.getOrDefault(Content.OXYGEN.get(), SpaceSuitItem.CAPACITY);
-        int n = Math.min(FILL, Math.min(SpaceSuitItem.CAPACITY - have, amount(oxygen)));
+        int n = Math.min(FILL, Math.min(SpaceSuitItem.CAPACITY - have, oxygen.amount()));
         if (n <= 0) return;
         s.set(Content.OXYGEN.get(), have + n);
-        set(oxygen, Content.LIQUID_OXYGEN.get(), amount(oxygen) - n);
+        oxygen.set(Content.LIQUID_OXYGEN.get(), oxygen.amount() - n);
     }
 
     @Override
@@ -203,7 +178,7 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
 
     /** The water level in the glass, 0–1, as the client knows it. */
     public float waterLevel() {
-        return amount(water) / (float) CAPACITY;
+        return water.amount() / (float) CAPACITY;
     }
 
     @Override
@@ -225,19 +200,19 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        water.deserialize(in.childOrEmpty("water"));
+        water.load(in.childOrEmpty("water"));
         // saves from before 06.12.2026 call the tank "fuel"
-        in.child("hydrogen").or(() -> in.child("fuel")).ifPresent(hydrogen::deserialize);
-        oxygen.deserialize(in.childOrEmpty("oxygen"));
+        in.child("hydrogen").or(() -> in.child("fuel")).ifPresent(hydrogen::load);
+        oxygen.load(in.childOrEmpty("oxygen"));
         bottle.setItem(0, in.read("bottle", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        water.serialize(out.child("water"));
-        hydrogen.serialize(out.child("hydrogen"));
-        oxygen.serialize(out.child("oxygen"));
+        water.save(out.child("water"));
+        hydrogen.save(out.child("hydrogen"));
+        oxygen.save(out.child("oxygen"));
         out.store("bottle", ItemStack.OPTIONAL_CODEC, bottle.getItem(0));
     }
 
@@ -245,16 +220,16 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
-        if (amount(water) > 0) b.set(Content.STORED_WATER.get(), amount(water));
-        if (amount(hydrogen) > 0) b.set(Content.STORED_HYDROGEN.get(), amount(hydrogen));
-        if (amount(oxygen) > 0) b.set(Content.STORED_OXYGEN.get(), amount(oxygen));
+        if (water.amount() > 0) b.set(Content.STORED_WATER.get(), water.amount());
+        if (hydrogen.amount() > 0) b.set(Content.STORED_HYDROGEN.get(), hydrogen.amount());
+        if (oxygen.amount() > 0) b.set(Content.STORED_OXYGEN.get(), oxygen.amount());
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter in) {
         super.applyImplicitComponents(in);
-        set(water, Fluids.WATER, in.getOrDefault(Content.STORED_WATER.get(), 0));
-        set(hydrogen, Content.HYDROGEN.get(), in.getOrDefault(Content.STORED_HYDROGEN.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0))); // or an older item
-        set(oxygen, Content.LIQUID_OXYGEN.get(), in.getOrDefault(Content.STORED_OXYGEN.get(), 0));
+        water.set(Fluids.WATER, in.getOrDefault(Content.STORED_WATER.get(), 0));
+        hydrogen.set(Content.HYDROGEN.get(), in.getOrDefault(Content.STORED_HYDROGEN.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0))); // or an older item
+        oxygen.set(Content.LIQUID_OXYGEN.get(), in.getOrDefault(Content.STORED_OXYGEN.get(), 0));
     }
 }

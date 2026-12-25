@@ -1,5 +1,7 @@
 package de.spacers.power;
 
+import de.spacers.platform.Stores;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,14 +26,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * A power cable. It stores nothing: power put into a cable goes straight on to the machines (and batteries) next to
- * any cable it is connected to ({@link Net}). The connection arms only show; the flow follows the cables.
+ * any cable it is connected to ({@link #spread}). The connection arms only show; the flow follows the cables.
  */
 public class CableBlock extends PipeBlock implements SimpleWaterloggedBlock {
     /** Cables one insert searches at most. */
@@ -71,7 +69,7 @@ public class CableBlock extends PipeBlock implements SimpleWaterloggedBlock {
     private static boolean connects(LevelReader level, BlockPos pos, Direction d) {
         BlockState n = level.getBlockState(pos.relative(d));
         return n.getBlock() instanceof CableBlock || n.getBlock() instanceof SolarPanelBlock
-                || level instanceof Level l && l.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite()) != null;
+                || level instanceof Level l && Stores.get().hasEnergy(l, pos.relative(d), d.getOpposite());
     }
 
     /** Per level and start cable: the faces next to its network that may take power, in search order. */
@@ -117,67 +115,40 @@ public class CableBlock extends PipeBlock implements SimpleWaterloggedBlock {
         });
     }
 
-    /** The capability of every cable: a view of the whole network from that cable. */
-    public static EnergyHandler net(Level level, BlockPos pos) {
-        return new Net(level, pos);
-    }
-
     /** Hands {@code fe} at once to whatever takes power beside {@code pos}, asking again those that take only so much a call (batteries); returns what is left. */
     public static int push(Level level, BlockPos pos, int fe) {
         int left = fe;
-        for (Direction d : Direction.values()) {
-            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
-            for (int moved = 1; target != null && left > 0 && moved > 0; left -= moved) {
-                try (var tx = Transaction.openRoot()) {
-                    moved = target.insert(left, tx);
-                    tx.commit();
-                }
-            }
-        }
+        for (Direction d : Direction.values())
+            for (int moved = 1; left > 0 && moved > 0; left -= moved) moved = Stores.get().insertEnergy(level, pos.relative(d), d.getOpposite(), left);
         return left;
     }
 
-    record Net(Level level, BlockPos start) implements EnergyHandler {
-        /** Guards against another mod's cable handing power straight back into this network. */
-        private static boolean busy;
+    /** Offers power to the block at {@code pos} through its {@code side}; returns what it took. */
+    public interface Taker {
+        int offer(BlockPos pos, Direction side, int fe);
+    }
 
-        /**
-         * Offers the power to every non-cable block with energy next to the network, each tick starting with another one, so
-         * that a big battery does not starve what lies behind it; the network is
-         * searched once ({@link #faces}), the machines are asked each time (a port has power only while its machine is whole).
-         */
-        @Override
-        public int insert(int amount, TransactionContext tx) {
-            if (busy || amount <= 0) return 0;
-            busy = true;
-            int left = amount;
-            try {
-                List<Face> faces = faces(level, start);
-                for (int i = 0, first = (int) (level.getGameTime() % Math.max(1, faces.size())); i < faces.size(); i++) {
-                    Face f = faces.get((first + i) % faces.size());
-                    EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, f.pos(), f.side());
-                    if (target != null) left -= target.insert(left, tx);
-                    if (left <= 0) break;
-                }
-            } finally {
-                busy = false;
+    /** Guards against another mod's cable handing power straight back into this network. */
+    private static boolean busy;
+
+    /**
+     * Power put into the cable at {@code start}: offers it to every non-cable block with energy next to the network, each tick starting with another
+     * one, so that a big battery does not starve what lies behind it; returns what was taken. The network is searched once ({@link #faces}), the
+     * machines are asked each time (a port has power only while its machine is whole). The loader's view of a cable calls this inside its transaction.
+     */
+    public static int spread(Level level, BlockPos start, int fe, Taker taker) {
+        if (busy || fe <= 0) return 0;
+        busy = true;
+        int left = fe;
+        try {
+            List<Face> faces = faces(level, start);
+            for (int i = 0, first = (int) (level.getGameTime() % Math.max(1, faces.size())); i < faces.size() && left > 0; i++) {
+                Face f = faces.get((first + i) % faces.size());
+                left -= taker.offer(f.pos(), f.side(), left);
             }
-            return amount - left;
+        } finally {
+            busy = false;
         }
-
-        @Override
-        public int extract(int amount, TransactionContext tx) {
-            return 0;
-        }
-
-        @Override
-        public long getAmountAsLong() {
-            return 0;
-        }
-
-        @Override
-        public long getCapacityAsLong() {
-            return 0;
-        }
+        return fe - left;
     }
 }

@@ -17,10 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /**
  * The jetpack (docs/planeten/saturn.md, Teil 13zn), worn in the back slot of {@link TankSlots}: pushes a floating player in every
@@ -120,37 +116,5 @@ public class JetpackItem extends Item {
     @Override
     public int getBarColor(ItemStack stack) {
         return 0x9F8CE6;
-    }
-
-    /** The pack as a fluid container that takes only hydrogen. */
-    public static class Tank extends ItemAccessResourceHandler<FluidResource> {
-        public Tank(ItemAccess access) {
-            super(access, 1);
-        }
-
-        @Override
-        protected FluidResource getResourceFrom(ItemResource item, int index) {
-            return getAmountFrom(item, index) > 0 ? FluidResource.of(Content.HYDROGEN.get()) : FluidResource.EMPTY;
-        }
-
-        @Override
-        protected int getAmountFrom(ItemResource item, int index) {
-            return item.is(Content.JETPACK.get()) ? item.getOrDefault(Content.STORED_HYDROGEN.get(), 0) : 0;
-        }
-
-        @Override
-        protected ItemResource update(ItemResource item, int index, FluidResource fluid, int amount) {
-            return item.with(Content.STORED_HYDROGEN.get(), amount);
-        }
-
-        @Override
-        public boolean isValid(int index, FluidResource fluid) {
-            return fluid.getFluid() == Content.HYDROGEN.get() && itemAccess.getResource().is(Content.JETPACK.get());
-        }
-
-        @Override
-        protected int getCapacity(int index, FluidResource fluid) {
-            return CAPACITY;
-        }
     }
 }

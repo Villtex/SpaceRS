@@ -3,6 +3,8 @@ package de.spacers.ship;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.EnergyStore;
+import de.spacers.platform.Ports;
 import java.util.List;
 
 import de.spacers.power.ElectrolyzerBlock;
@@ -19,9 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
  * The heat shield: a 3×3 multiblock of heat shield tiles with an emitter on top. During re-entry ({@link Reentry}) a
@@ -46,23 +45,18 @@ public class HeatShieldBlockEntity extends BlockEntity {
     /** Cells of {@link #SHAPE}. */
     static final int SIZE = 10;
 
-    final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 1_000, 0) {
-        @Override
-        protected void onEnergyChanged(int previous) {
-            setChanged();
-        }
-    };
+    final EnergyStore energy = new EnergyStore(CAPACITY, 1_000, 0, this::setChanged);
 
     public HeatShieldBlockEntity(BlockPos pos, BlockState state) {
         super(Content.HEAT_SHIELD_BE.get(), pos, state);
     }
 
     /** Energy port: power in, while complete (the electrolyzer's port provider comes first and gives null here). */
-    public static void registerPort(RegisterCapabilitiesEvent e) {
-        e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> {
+    public static void registerPort(Ports p) {
+        p.energyPort(Content.ENERGY_PORT.get(), (level, pos) -> {
             BlockPos c = SHAPE.controller(level, pos, 'E');
             return c != null && level.getBlockEntity(c) instanceof HeatShieldBlockEntity m ? m.energy : null;
-        }, Content.ENERGY_PORT.get());
+        });
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, HeatShieldBlockEntity be) {
@@ -80,7 +74,7 @@ public class HeatShieldBlockEntity extends BlockEntity {
     MachinePayload payload(boolean open) {
         int missing = getBlockState().getValue(ElectrolyzerBlock.FORMED) ? 0 : SHAPE.missing(level, worldPosition, getBlockState().getValue(ElectrolyzerBlock.FACING));
         return new MachinePayload(worldPosition,
-                List.of(new MachinePayload.Bar("gui.spacers.machine.energy", (int) energy.getAmountAsLong(), CAPACITY, MachinePayload.ENERGY)),
+                List.of(new MachinePayload.Bar("gui.spacers.machine.energy", energy.amount(), CAPACITY, MachinePayload.ENERGY)),
                 missing > 0 ? "block.spacers.heat_shield_controller.incomplete" : "gui.spacers.machine.ready", missing, open);
     }
 
@@ -113,7 +107,7 @@ public class HeatShieldBlockEntity extends BlockEntity {
         // whole but not formed: another controller owns these cells
         double cells = state.getValue(ElectrolyzerBlock.FORMED) ? 1 : missing == 0 ? 0 : 1 - missing / (double) SIZE;
         double share = Math.min(wanted, cells), need = cost * share;
-        int e = (int) energy.getAmountAsLong();
+        int e = energy.amount();
         if (share <= 0 || e <= 0) return 0;
         if (e >= need) {
             energy.set(e - (int) Math.ceil(need));
@@ -126,14 +120,14 @@ public class HeatShieldBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        energy.deserialize(in.childOrEmpty("energy"));
+        energy.load(in.childOrEmpty("energy"));
     }
 
     /** Broken, the controller keeps its power in the dropped item (loot copy_components). */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
-        if (energy.getAmountAsLong() > 0) b.set(Content.STORED_ENERGY.get(), (int) energy.getAmountAsLong());
+        if (energy.amount() > 0) b.set(Content.STORED_ENERGY.get(), energy.amount());
     }
 
     @Override
@@ -145,6 +139,6 @@ public class HeatShieldBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        energy.serialize(out.child("energy"));
+        energy.save(out.child("energy"));
     }
 }

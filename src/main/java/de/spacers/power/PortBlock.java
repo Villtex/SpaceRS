@@ -1,5 +1,7 @@
 package de.spacers.power;
 
+import de.spacers.platform.Stores;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -8,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 /**
  * A port of a multiblock machine: hands out the machine's energy or tank through its capability (registered in
@@ -22,7 +23,7 @@ public class PortBlock extends CasingBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        return FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null)
+        return Stores.get().useContainer(player, hand, level, pos, hit.getDirection())
                 ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 }

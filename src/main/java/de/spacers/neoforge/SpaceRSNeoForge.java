@@ -10,6 +10,7 @@ import de.spacers.life.Air;
 import de.spacers.life.TankSlots;
 import de.spacers.platform.Hooks;
 import de.spacers.platform.Platform;
+import de.spacers.platform.Stores;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.ShipCommands;
@@ -51,12 +52,15 @@ public class SpaceRSNeoForge {
     public SpaceRSNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         Platform.set(new NeoPlatform());
         NeoPlatform.register(modEventBus);
+        Stores.set(new NeoStores());
         modEventBus.addListener((RegisterTicketControllersEvent e) -> e.register(NeoPlatform.TICKETS));
         // server only for now; the client needs the bodies to draw them (Teil 9)
         modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC));
         Content.register(modEventBus);
+        modEventBus.addListener(NeoStores::register);
         MothTests.register(modEventBus);
         ServerTests.register(modEventBus);
+        StoreTests.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.STARTUP, NeoPlatform.CONFIG);
         modEventBus.addListener((RegisterPayloadHandlersEvent e) -> {
             PayloadRegistrar registrar = e.registrar("1");

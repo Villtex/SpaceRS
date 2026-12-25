@@ -4,6 +4,7 @@ import java.util.function.BiConsumer;
 
 import de.spacers.platform.Hooks;
 import de.spacers.platform.Platform;
+import de.spacers.platform.Stores;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.CockpitBlock;
 import de.spacers.ship.ShipCommands;
@@ -35,6 +36,9 @@ public final class SpaceRSFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Platform.set(new FabricPlatform());
+        Stores.set(new FabricStores());
+        // F2b: registers Content here
+        FabricStores.register();
         DynamicRegistries.registerSynced(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC);
         Hooks.payloads(new Hooks.Payloads() {
             @Override

@@ -1,6 +1,7 @@
 package de.spacers.world;
 
 import de.spacers.Content;
+import de.spacers.platform.Stores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -20,8 +21,6 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Console of the diamond catcher on Uranus' core (docs/planeten/uranus-bauwerke.md): with the lever beside it on, the black ice round its two electrodes
@@ -99,12 +98,7 @@ public class CatcherConsoleBlock extends StationConsoleBlock {
     /** Hands power on to the machine at {@code to}, as much as it takes at once. */
     private static void give(ServerLevel level, BlockPos to, StationMachineBlockEntity be, int most) {
         if (!level.isLoaded(to)) return;
-        var energy = level.getCapability(Capabilities.Energy.BLOCK, to, null);
-        if (energy == null) return;
-        try (var tx = Transaction.openRoot()) {
-            int given = energy.insert(Math.min(most, be.stored()), tx);
-            if (given > 0 && be.use(given)) tx.commit();
-        }
+        be.use(Stores.get().insertEnergy(level, to, null, Math.min(most, be.stored())));
     }
 
     @Override
