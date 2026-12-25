@@ -103,7 +103,7 @@ Gewählt: **Ringe und Planet**, Reihenfolge Ringe → Titan → Planet (1A), **D
   Gefahren (Rammen, Speichen). **13zo** (erledigt 23.12.2026) Eismine
   ([saturn-eismine.md](saturn-eismine.md)). **13zp** (erledigt 23.12.2026) Ring-Kreaturen ([saturn-kreaturen.md](saturn-kreaturen.md)).
 - **Planet** (nach Titan): **13zu** (erledigt 25.12.2026) Schichten, Wind, Ringbogen, Sechseck. **13zv** Bauwerk im Sechseck
-  ([Entwurf zur Auswahl](saturn-sechseck.md)). **13zw** Boss ([Entwurf zur Auswahl](saturn-boss.md)).
+  ([Das Gerippe und die Cassini-Boje](saturn-sechseck.md)). **13zw** Boss ([Der Organist](saturn-boss.md)).
 
 ## Quellen
 

@@ -1,35 +1,25 @@
-# Entwurf: Boss im Auge des Sechsecks (Saturn, Teil 13zw)
+# Entwurf: Der Organist (Boss im Auge des Sechsecks, Saturn, Teil 13zw)
 
-Status: **Entwurf zur Auswahl** (25.12.2026). Grundlage: Steckbrief [saturn.md](saturn.md), Entscheidung 4A (ein **Boss im Auge des
-Sechsecks**). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen
-Items, dazu Trophäe und Erfolg.
+Status: **freigegeben** (Nutzer, 25.12.2026: Kampf wie beim vorgeschlagenen Sechsstern, „aber unheimliche dunkle Gestalt, nicht Schneeflocken“, daraus
+**Der Organist**). Grundlage: Steckbrief [saturn.md](saturn.md), Entscheidung 4A. Gebaut wird nach Skill `spacers-creatures`.
 
-**Leitidee:** Der Boss gehört zu diesem einen Ort, und den Ort gibt es wirklich: ein Sturm mit sechs Ecken. Alles an ihm ist **sechs**.
-Gekämpft wird auf dem Schirm des [Bauwerks](saturn-sechseck.md) (Ø 64, flach gewölbt wie eine Schale, damit niemand abrutscht). Wer
-hinunterfällt, ist verloren, darum stößt keiner der drei Vorschläge vom Rand.
+**Gestalt:** neun Blöcke hoch, hager, schwarz. Ein Umhang aus Fetzen, der nicht bis zum Boden reicht; darunter ist nichts. Kein Gesicht, nur
+**ein blasses Auge**. Sechs viel zu lange, dünne Arme mit langen Fingern, nach allen Seiten.
 
-## Kandidaten
+**Ort:** der Brustkorb des [Gerippes](saturn-sechseck.md). Gerufen mit der Windorgel, beliebig oft. Nichts stößt einen über die Kante.
 
-- **A – Der Sechsstern** (empfohlen): eine **lebende Schneeflocke** aus Ammoniakeis, zwölf Blöcke breit, mit einem Auge in der Mitte und
-  sechs verästelten Armen. Kein Körper im Mod ist so gebaut.
-  1. **Ganz:** Er greift immer in sechs Richtungen zugleich an: Strahlen aus Eis, die sich langsam drehen. Zwischen ihnen ist Platz, man
-     geht mit. Dann kippt er auf die Kante und rollt als Kreissäge über das Deck.
-  2. **Zerbrochen:** Jeder Arm hat eigene Lebenspunkte und bricht ab. Mit jedem fehlenden Arm eiert er stärker, seine Muster werden schief
-     und schwerer zu lesen. Abgebrochene Arme wachsen nach, wenn man den Stumpf in Ruhe lässt.
-  3. **Kern:** Ohne Arme bleibt das Auge. Es friert den Schirm von außen nach innen zu, bis man es trifft.
-- **B – Der Kreisel:** ein **Brummkreisel**, acht Blöcke hoch, auf einer Spitze, mit drei Eisringen um den Bauch. Je schneller er dreht,
-  desto weniger spürt er; er zieht alles in eine Umlaufbahn um sich herum. Man bremst ihn, indem man Ringeis in seine Ringe wirft. Dann
-  taumelt er, kippt um und liegt offen da. Ein ruhigerer Kampf mit einem Trick.
-- **C – Die Sechs:** sechs **Masken aus Eis**, die in einem weiten Kreis um das Bauwerk ziehen, je eine Seite des Sturms. Jede kann etwas
-  anderes: Wind, Blitz, Frost, Sog, Helium (man wird leicht und steigt), Stille. Immer eine kommt herein, die anderen helfen ihr. Fällt
-  eine, geht ihre Kraft auf die nächste über, die letzte hat alle sechs. Sechs kurze Kämpfe statt eines langen.
+## Kampf
 
-## Werte (Vorschlag, für alle)
+1. **Uhrzeiger:** Er schwebt in der Mitte und stellt die Hände in sechs Richtungen auf den Boden. Dann dreht er sich, und die Unterarme **fegen
+   wie Uhrzeiger** über die Haut. Man geht zwischen ihnen mit oder springt darüber. Bevor er die Richtung wechselt, hebt er alle Finger. Zwischendurch
+   hebt er eine Hand und schlägt sie flach dorthin, wo jemand steht.
+2. **Abgeschlagene Arme** (je eigene Lebenspunkte) fallen zu Boden, und **die Hand kriecht allein weiter**, zurück zu ihm. Erreicht sie ihn, wächst der
+   Arm wieder an. Wer sie vorher erwischt, ist den Arm für immer los, und das kostet ihn Leben. Mit jedem fehlenden Arm dreht er unruhiger.
+3. **Ohne Arme** öffnet sich der Umhang, und **es wird dunkel**. Darin sind noch fünf Augen. Man hört die Orgel, sieht nur die Augen, und sie
+   stehen jedes Mal woanders. Er saugt einen heran und schreit.
 
-300 Leben wie die anderen Bosse, 6 Schaden je Treffer, höchstens 20 je Schlag nimmt er an. Er heilt und zieht ab, wenn eine Minute niemand
-da ist. **Rufen:** mit der Windorgel des Bauwerks, sonst mit Helium-3 an einem Altar auf dem Schirm; beliebig oft. **Beute:** Trophäe, 12–16
-Helium-3, Ammoniak, Kohlefaser.
+## Werte
 
-## Entscheidungen (offen)
-
-1. **Gestalt:** A Sechsstern (empfohlen), B Kreisel, C die Sechs.
+300 Leben: jeder verlorene Arm kostet 30, die letzten 120 nimmt man ihm im Dunkeln; solange er Arme hat, prallt fast alles an ihm ab. Arm 20 Leben, Hand 10.
+Fegen 6, Schlag 8, Hand 3, Schrei 5 Schaden. Höchstens 20 je Treffer; er heilt und geht, wenn eine Minute niemand da ist.
+**Beute:** Trophäe, 12–16 Helium-3, Ammoniak, Kohlefaser, Erfolg.

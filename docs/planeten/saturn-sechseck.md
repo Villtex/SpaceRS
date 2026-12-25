@@ -1,50 +1,42 @@
-# Entwurf: Bauwerk im Auge des Sechsecks (Saturn, Teil 13zv)
+# Entwurf: Das Gerippe im Auge des Sechsecks und die Cassini-Boje (Saturn, Teil 13zv)
 
-Status: **Entwurf zur Auswahl** (25.12.2026). Grundlage: Steckbrief [saturn.md](saturn.md), Entscheidung 5A (ein Bauwerk im Auge des
-Sechsecks). Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
+Status: **freigegeben** (Nutzer, 25.12.2026: „was Creepies“, daraus **Gerippe**; von den Vorschlägen zum Anwerfen **nur die Windorgel**; Cassini-Boje
+ja). Grundlage: Steckbrief [saturn.md](saturn.md), Entscheidung 5A. Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 
-**Der Ort:** Das Auge ist ein runder, stiller Schacht von 700 Blöcken Durchmesser mitten im Sechseck. Ringsum steigen blaugrüne
-Wolkenwände auf, oben ist schwarzer Himmel, unten wird es dunkel, dort fällt der Heliumregen. Ein sanfter Aufwind hält alles, was leicht
-ist, in der Schwebe. Es gibt keinen Boden.
+**Der Ort:** Das Auge ist ein runder, stiller Schacht von 700 Blöcken Durchmesser mitten im Sechseck. Es gibt keinen Boden, kein Licht und
+keinen Strom, auch nicht zum Anschalten. Man hört nur Töne.
 
-**Geschichte:** Ein Sturm mit sechs geraden Seiten, seit Jahrhunderten an derselben Stelle. Jemand aus der Expedition wollte wissen, warum,
-und blieb allein hier, Jahre bevor auf Kallisto alles schiefging. Das Logbuch zählt die Seiten, wieder und wieder, und es sind immer
-sechs. Die letzte Seite ist von anderer Hand: Die Sechs vom [Hafen](titan-hafen.md) kamen auf dem Weg nach Triton vorbei.
+## Das Gerippe
 
-## Gestalt (zur Wahl)
+Das Skelett eines Wesens, 120 Blöcke lang, das niemand kennt. Es hat keine Beine, dafür **sechs Arme** und sechs Augenhöhlen. Es hängt
+unterhalb des Schachtrands; man sieht es erst, wenn man über dem Auge steht: etwas Bleiches auf schwarzem Grund.
 
-- **A – Das Schirmchen** (empfohlen): der **Samen einer Pusteblume**, 130 Blöcke hoch. Oben ein flacher Schirm (Ø 64) aus vielen feinen,
-  nach außen gebogenen Strahlen mit Stoff dazwischen, der auf dem Aufwind liegt; darunter ein langer, dünner Stiel; ganz unten hängt das
-  Samenkorn, eine tropfenförmige Kapsel (Ø 15) mit Wohnraum, Werkstatt und einer Glaskanzel an der Spitze, die in die Tiefe schaut. Man
-  landet oben auf dem Schirm und fährt den Stiel hinunter. Nichts im Mod sieht so aus, und man versteht sofort, warum es schwebt.
-- **B – Das Windrad:** eine sechseckige Nabe mit sechs 45 Blöcke langen Armen, an jedem ein Segel. Weit und flach, von oben ein Stern im
-  Auge. Alles auf einer Ebene, leichter zu erkunden, aber näher an der Raffinerie des Jupiters.
-- **C – Das Lot:** ein **Turm, der nach unten wächst**: 120 Blöcke, oben breit an sechs Ballons, unten spitz. Zehn kleine Stockwerke
-  untereinander, jedes dunkler und wärmer als das vorige. Mehr Räume, dafür wieder Ballons wie auf der Venus.
+1. **Die offene Hand:** Fünf Arme hängen schlaff in die Tiefe. Der sechste ist ausgestreckt, **die Hand liegt offen da, Handfläche nach oben**.
+   Sie ist der Landeplatz. Über die Unterarmknochen geht man hinein.
+2. **Der Brustkorb:** acht Rippenpaare wölben sich wie ein Kirchenschiff über einem Boden aus **getrockneter Haut**, straff wie ein
+   Trommelfell (54 × 42). Hier wird gekämpft; zwischen den Rippen steht die Haut als Kante hoch, damit niemand abrutscht.
+3. **Der Schädel** hängt an einem Hals, der sich zurückbiegt: Er **schaut in seinen eigenen Brustkorb hinein**. Wohin man dort auch geht, sechs
+   leere Augenhöhlen sehen einen an.
+4. **Die Windorgel** steht dazwischen: sechs hohle Knochen, verschieden lang, jeder mit einer Öffnung und 1 bis 6 Kerben. Der Wind spielt
+   von selbst darauf.
+5. **Die Kabine:** ein kleiner Kasten der Expedition, hinten im Brustkorb festgemacht. Die Tür ist **von außen verriegelt**.
 
-Das eine Licht (bei jeder Gestalt): eine schwache Lampe ganz unten an der Spitze.
+**Windorgel:** Jede Pfeife klingt, wenn man sie anbläst (Rechtsklick), und nennt ihre Kerben. In der Reihenfolge aus dem Logbuch (drei, sechs, eins,
+fünf, zwei, vier) antwortet jemand: der [Organist](saturn-boss.md). Beliebig oft.
 
-## Wieder anwerfen (mehrere möglich)
+**Geschichte:** Ein Einzelner kam vor Jahren, um herauszufinden, warum ein Sturm sechs Ecken hat. Sein Logbuch zählt Arme. Die letzte Seite
+ist von anderer Hand: Die Sechs vom [Hafen](titan-hafen.md) kamen auf dem Weg nach Triton vorbei und flogen sofort weiter.
 
-- **(a) Windstrom:** Im Schirm stecken kleine Windräder, ihre Bremse klemmt. Gelöst, drehen sie sich für immer: Licht und Luft gehen an.
-- **(b) Aufzug** im Stiel (die Winde von Ganymed), vom Landeplatz zur Kapsel und zurück; ohne Strom bleibt die lange Leiter.
-- **(c) Heliumfänger:** Ein Schlauch hängt aus der Spitze in den Regen. Mit Strom landet alle paar Minuten Helium-3 im Fass, und Schiffe auf
-  dem Landeplatz bekommen Wasserstoff.
-- **(d) Windorgel:** sechs Pfeifen auf dem Schirm, eine je Seite des Sturms. In der richtigen Reihenfolge angeblasen (das Logbuch verrät
-  sie), antwortet der Sturm: So ruft man den [Boss](saturn-boss.md).
+**Beute** (nur vorhandene Items): Logbuch, viel Helium-3, Titan, Kohlefaser, Akku, Sauerstoffflaschen, selten ein Düsenrucksack.
 
-## Beute (nur vorhandene Items)
+## Die Cassini-Boje
 
-Logbuch, viel Helium-3, Titan, Kohlefaser, Akku, Sauerstoffflaschen, selten ein Düsenrucksack.
+**Cassini** verglühte am 15. September 2017 hier in den Wolken, nach dreizehn Jahren am Saturn. An der echten Eintrittsstelle (9° Nord, 53°
+West; x −19.832, z −3.512) schwebt über den Wolken eine kleine Gedenkboje: ein Ballon, darunter ein Nachbau der Sonde mit ihrer großen weißen
+Antenne, ein Steg mit einer Tafel mit den echten Daten und eine Kiste mit einem Kompass zum Gerippe.
 
-## Dazu: Cassini
+## Technik
 
-**Cassini** verglühte am 15. September 2017 hier in den Wolken, nach dreizehn Jahren am Saturn. Vorschlag: eine kleine **Gedenkboje** an der
-echten Eintrittsstelle (≈ 9° Nord, 53° West): ein Ballon, darunter ein Nachbau ihrer großen weißen Antenne, eine Tafel mit den echten
-Daten und ein Kompass zum Sechseck. Das Gegenstück zur Huygens-Sonde auf Titan, die mit ihr flog.
-
-## Entscheidungen (offen)
-
-1. **Gestalt:** A Schirmchen (empfohlen), B Windrad, C Lot.
-2. **Wieder anwerfen:** a, b, c, d (empfohlen: alle vier).
-3. **Cassini-Boje:** ja (empfohlen) oder nein.
+- Beide sind weitere Arten von `jupiter_build` (`world/JupiterBuild`) an festen Orten, mit `/locate`. Das Gerippe ist in jeder Welt gleich: Knochen als
+  dicke Linien, einmal in ein Gitter gerechnet (`SkeletonLayout`). JUnit: Weg von der Hand bis zur Kabine zu Fuß, Kampfboden ohne Loch.
+- Pfeifen sind unzerstörbar, damit man den Boss immer rufen kann.
