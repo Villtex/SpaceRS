@@ -126,7 +126,11 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew :runCl
   `execute in spacers:system run spacers ship list`; Bahnpositionen aus `celestial_body/*.json` und `time query gametime`
   nachrechnen (`SphereMap.orbit`).
 
-- **Effekte beim Wiedereintritt ansehen** (Hitzeschild-Plasma): den echten Flug mit Spieler an Bord vermeiden (Spieler
+- **Hitzeschild-Plasma ohne Testcode** (Fabric F6, einfachster Weg): Schiff mit Schild (Strom per `data merge block <werft-pos> {energy:{energy:100000}}`), Pilot im Sitz,
+  mit `drift` über die Grenze ins All, auf Abstand 2.230 zur Erdmitte setzen, `drift` −1 zur Erde. Nach dem Wechsel `tick rate 4`, nach 6 s `tick freeze`: Das Plasma
+  bleibt stehen, der Spieler kann als Zuschauer herumfliegen (Bild aus 13 Blöcken).
+- Ein Schiff im All nie zwischen zwei Aufrufen treiben lassen: Es fällt in die Atmosphäre und verbrennt. Länger prüfen immer über der Oberwelt mit `hold`.
+- **Effekte beim Wiedereintritt ansehen**, älterer Weg: den echten Flug mit Spieler an Bord vermeiden (Spieler
   bleibt bei schneller Drift zurück, landet im Systemraum, stirbt). Besser einen **temporären** Befehl in
   `ShipCommands`, der `ShipyardData.get(level).reentry.put(plot, Reentry.TICKS)` setzt (nie committen), Schiff in der
   Overworld bauen, `hold`, Drift ≥ 0,11 Blöcke/Tick (darunter gilt „nach unten“), Spieler auf Barrieren daneben.
@@ -158,6 +162,9 @@ DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 nohup ./gradlew :runCl
 
 ## Zweiter Client (Mehrspieler-Prüfung)
 
+- Mit den Release-Jars (`tools/fresh_install.py`): neuen Ordner `client2` anlegen, `assets`, `libraries`, `versions`, `mods` mit `cp -al` hinein, `start.sh` und
+  `options.txt` kopieren, in `start.sh` Pfad und `--username Dev2` ändern, eigener Bildschirm (`Xvfb :97`). Ein Loader, ein Server und zwei Clients zugleich passen gut.
+- Fahren zwei Spieler auf einem Fahrzeug, zeigt `data get entity … RootVehicle` nichts (Vanilla speichert es nur bei genau einem).
 - `./gradlew :runClient` läuft nur einmal. Zweiten Client direkt starten: Kommandozeile des ersten aus
   `/proc/<pid>/cmdline` (`tr '\0' '\n'`) übernehmen, darin `@build/moddev/clientRunProgramArgs.txt` durch eine Kopie
   mit anderem `--username` ersetzen, Arbeitsverzeichnis `run/client2` (mit `options.txt`, `config/fml.toml`), dann

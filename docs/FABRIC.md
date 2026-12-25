@@ -208,7 +208,14 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
   - Dabei gefunden und behoben: Der Pilot saß nach dem Einloggen auf keinem Loader wieder (Vanilla setzte ihn nach unserem Ereignis auf den mitgespeicherten
     alten Sitz), und auf Fabric fehlte das Ausloggen beim Stoppen des Servers. GameTest `pilot_returns`.
   - GameTests: 62 auf NeoForge, 63 auf Fabric; JUnit grün.
-- Nicht geprüft: Ton, Winde, Hitzeschild-Plasma und zweiter Spieler auf Fabric (`docs/TODO.md`), CC:Tweaked.
+- **Nachgeprüft (25.12.2026), wieder mit den Release-Jars und auf beiden gleich:**
+  - Ton: alle 19 Geräusche außer der Musik einzeln, dazu Triebwerk, Abbauen am Schiff, Winde, Umgebung auf Mond und Mars, als WAV aufgenommen und Pegel und Klangfarbe
+    verglichen. Angehört hat sie niemand.
+  - Winde: einsteigen, fahren, rufen, aussteigen, zu zweit; die Fahrer stehen. Hitzeschild: 38.000 FE je Eintritt, kein Block verbrannt, Plasma
+    ([Bild](bilder/fabric-f6-plasma.png), links NeoForge).
+  - Zwei Spieler: Pilot und stehender Mitfahrer im Flug und (nur Fabric) ins All, Abbau-Riss beim anderen sichtbar, Pilot loggt aus und wieder ein, während der andere
+    weiterfliegt; sitzt inzwischen jemand am Steuer, steht er daneben (nur Fabric geprüft).
+- CC:Tweaked wird nicht geprüft (Nutzer, 25.12.2026).
 
 ### Skills
 `fabric-port-263` ist nach F6 aufgeteilt und gelöscht; wo was steht: „Regeln für neuen Code“ oben.

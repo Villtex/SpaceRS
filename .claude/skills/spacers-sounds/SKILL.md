@@ -53,5 +53,15 @@ Map, Lage je Tick aus `ClientShips`, ausblenden nach 6 Ticks ohne Payload.
 ## Prüfen
 
 Server: Start ohne Fehler (unbekanntes Event im Dimensionstyp bricht das Laden ab). Testclient: Log auf
-`Unable to play unknown soundEvent` / `Missing sound` greppen. **Im Container gibt es kein OpenAL** („Failed to open
-OpenAL device“): gehört wird nichts – Lautstärken und Mischung bleiben für den Nutzer zum Anhören.
+`Unable to play unknown soundEvent` / `Missing sound` greppen. Ohne Weiteres startet im Container kein OpenAL („Failed to open OpenAL device“).
+
+**Ton messen ohne Lautsprecher:** OpenAL schreibt in eine WAV-Datei, in Echtzeit. Client mit `ALSOFT_DRIVERS=wave ALSOFT_CONF=<datei>` starten, darin:
+```
+[general]
+drivers=wave
+frequency=44100
+[wave]
+file=/pfad/client.wav
+```
+Dateigröße vor und nach dem Geräusch merken (32-Bit-Float, stereo, Kopf 68 Byte), das Stück mit numpy lesen: RMS, Spitze, Schwerpunkt des Spektrums. Stille ist genau 0.
+Vorher `stopsound Dev`; Spieler und Quelle müssen stillstehen, sonst ändert der Abstand den Pegel. Ob es gut klingt, bleibt für den Nutzer.

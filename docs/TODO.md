@@ -12,8 +12,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Fontänen 8, Stampfen 5), Cleopatra.
 - Mondflug im Überleben: Treibstoffbedarf (geschätzt 8–10 Eimer), Schub mit vollem Tank (ein Triebwerk trägt ≈ 20 t
   Rumpf); Anflug auf den Mars mit einem Schiff.
-- Zweiter echter Spieler: als Passagier, Mitfahren im Netz (17g); sieht den Abbau-Riss, wenn der andere Schiffsblöcke
-  abbaut (17i, Server-Mixin nicht im Spiel geprüft).
+- Zweiter echter Spieler über das Internet: Mitfahren mit echter Verzögerung (17g; auf einem Rechner geprüft).
 - Kollision 17h am eigenen Spieler: landendes Schiff schiebt ihn aufs Deck, Schleichen am Deckrand, Eis an Deck.
 - Schwimmen und Strömung in Wasser auf dem Schiff.
 - Neues Gelände 17l im Client ansehen: Hellas-Becken (x −20.000, z +7.000), Gullies, Barchane, Mond-Polgebiet mit
@@ -24,7 +23,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
   Reiffresser, Ätzbiss gegen die Rüstung eines Spielers.
 - 17n: Rissbrut-Abklingzeit, HUD-Hinweis „NAVIGATIONSCOMPUTER VERLOREN“.
 - Volle Tanks/Akkus setzen (Inhalt bleibt erhalten).
-- Auf Fabric: Töne anhören, mit der Winde fahren, Plasma am Hitzeschild ansehen, zu zweit fliegen (der Rest ist auf beiden Loadern verglichen).
 - Wiedereintritt auf Mars und Venus; Teilschutz des Hitzeschilds bei zu wenig gespeichertem Strom.
 - Jupiter (13u) mit echtem Schiff: Anflug, Tauchen durch die Schichten, Wind und Blitz vom Cockpit aus, Aufstieg aus den
   Wasserwolken bei 2,4 g mit Hochleistungstriebwerken (Steckbrief: sonst 1,6 g).
