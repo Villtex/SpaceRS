@@ -1,10 +1,16 @@
 package de.spacers;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import de.spacers.mob.PhobosMob;
+import de.spacers.platform.Reg;
+import de.spacers.platform.Registrar;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -20,26 +26,22 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** GameTest of the glow moth's bottle: one dust per rest, the rest is saved, a full inventory loses nothing. */
 public final class MothTests {
-    private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, SpaceRS.MODID);
-    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOTTLE = FUNCTIONS.register("moth_bottle", () -> MothTests::bottle);
+    private static final Registrar<Consumer<GameTestHelper>> FUNCTIONS = new Registrar<>(Registries.TEST_FUNCTION);
+    private static final Reg<Consumer<GameTestHelper>> BOTTLE = FUNCTIONS.register("moth_bottle", () -> MothTests::bottle);
 
     private MothTests() {}
 
-    public static void register(IEventBus modBus) {
-        FUNCTIONS.register(modBus);
-        modBus.addListener((RegisterGameTestsEvent e) -> {
-            var env = e.registerEnvironment(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "default"), new TestEnvironmentDefinition.AllOf());
-            e.registerTest(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "moth_bottle"), new FunctionGameTestInstance(
-                    ResourceKey.create(Registries.TEST_FUNCTION, BOTTLE.getId()),
-                    new TestData<>(env, Identifier.withDefaultNamespace("empty"), 20, 1, true)));
-        });
+    /** Loads the class, which notes down the test function. */
+    public static void init() {}
+
+    public static void instances(Function<Identifier, Holder<TestEnvironmentDefinition<?>>> environment, BiConsumer<Identifier, GameTestInstance> out) {
+        var env = environment.apply(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "default"));
+        out.accept(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "moth_bottle"), new FunctionGameTestInstance(
+                ResourceKey.create(Registries.TEST_FUNCTION, BOTTLE.getId()),
+                new TestData<>(env, Identifier.withDefaultNamespace("empty"), 20, 1, true)));
     }
 
     private static int dust(Player p) {

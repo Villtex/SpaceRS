@@ -1,7 +1,9 @@
 package de.spacers;
 
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import de.spacers.mob.EuropaMob;
 import de.spacers.mob.GanymedeMob;
@@ -10,6 +12,7 @@ import de.spacers.mob.MercuryMob;
 import de.spacers.mob.TitanMob;
 import de.spacers.mob.RingMob;
 import de.spacers.platform.Platform;
+import de.spacers.platform.Registrar;
 import de.spacers.platform.Stores;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
@@ -34,9 +37,11 @@ import de.spacers.world.VenusDensity;
 import de.spacers.world.VenusTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
@@ -58,13 +63,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** GameTests of machines, sealed rooms and mobs that had only been checked by hand (Teil 17d, 17e). */
 public final class ServerTests {
-    private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, SpaceRS.MODID);
+    private static final Registrar<Consumer<GameTestHelper>> FUNCTIONS = new Registrar<>(Registries.TEST_FUNCTION);
     /** Name → test; padding keeps machines built beyond the (empty) template apart from the next test. */
     private static final Map<String, Test> TESTS = new java.util.HashMap<>(Map.of(
             "electrolyzer_facings", new Test(ServerTests::electrolyzer, 200, 40),
@@ -129,16 +131,20 @@ public final class ServerTests {
 
     private ServerTests() {}
 
-    public static void register(IEventBus modBus) {
+    static {
         TESTS.forEach((name, t) -> FUNCTIONS.register(name, () -> t.fn()));
-        FUNCTIONS.register(modBus);
-        modBus.addListener((RegisterGameTestsEvent e) -> {
-            var env = e.registerEnvironment(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "server"), new TestEnvironmentDefinition.AllOf());
-            TESTS.forEach((name, t) -> e.registerTest(Identifier.fromNamespaceAndPath(SpaceRS.MODID, name), new FunctionGameTestInstance(
-                    ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, name)),
-                    new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), t.ticks(), 1, true, Rotation.NONE,
-                            false, 1, 1, true, t.padding()))));
-        });
+    }
+
+    /** Loads the class, which notes down the test functions. */
+    public static void init() {}
+
+    /** The loader hands in its way to register an environment and a test. */
+    public static void instances(Function<Identifier, Holder<TestEnvironmentDefinition<?>>> environment, BiConsumer<Identifier, GameTestInstance> out) {
+        var env = environment.apply(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "server"));
+        TESTS.forEach((name, t) -> out.accept(Identifier.fromNamespaceAndPath(SpaceRS.MODID, name), new FunctionGameTestInstance(
+                ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, name)),
+                new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), t.ticks(), 1, true, Rotation.NONE,
+                        false, 1, 1, true, t.padding()))));
     }
 
     /** The echo hunter hears swimming, not holding still or sinking slowly; the plume colony ducks from the side one comes from. */
@@ -240,7 +246,7 @@ public final class ServerTests {
         level.setBlockAndUpdate(pos, Content.REFINERY.get().defaultBlockState());
         level.setBlockAndUpdate(pos.above(), Blocks.HOPPER.defaultBlockState());
         if (level.getBlockEntity(pos.above()) instanceof HopperBlockEntity hopper)
-            hopper.setItem(0, new ItemStack(Content.OIL_SAND.asItem(), 2));
+            hopper.setItem(0, new ItemStack(Content.OIL_SAND.get().asItem(), 2));
         helper.startSequence()
                 .thenWaitUntil(() -> {
                     var be = level.getBlockEntity(pos);

@@ -57,7 +57,7 @@ final class TitanSkyFx {
         ClientLevel level = Minecraft.getInstance().level;
         BlockPos pos = camera.blockPosition();
         var fluid = level == null ? null : level.getFluidState(pos);
-        return fluid != null && fluid.getFluidType() == Content.METHANE_TYPE.get() && camera.position().y < pos.getY() + fluid.getHeight(level, pos);
+        return fluid != null && fluid.is(Content.METHANE_TAG) && camera.position().y < pos.getY() + fluid.getHeight(level, pos);
     }
 
     static void tick() {

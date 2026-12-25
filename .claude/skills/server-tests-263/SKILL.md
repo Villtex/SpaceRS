@@ -57,8 +57,8 @@ Für Rechtsklick, Menüs, Rechte (Schiffsbesitzer/Teams): einen Befehl (`Registe
 ## GameTests
 
 - In SpaceRS (26.3) sind GameTests datengetrieben und ohne Strukturdatei: Funktion in einem
-  `DeferredRegister<Consumer<GameTestHelper>>` auf `Registries.TEST_FUNCTION`, Test über `RegisterGameTestsEvent`
-  (`registerEnvironment(id, new TestEnvironmentDefinition.AllOf())`, `registerTest(id, new FunctionGameTestInstance(key,
+  `Registrar<Consumer<GameTestHelper>>` auf `Registries.TEST_FUNCTION`, Test in `instances(env, out)`
+  (`out.accept(id, new FunctionGameTestInstance(key,
   new TestData<>(env, Identifier.withDefaultNamespace("empty"), maxTicks, setupTicks, required)))`). Vorlage `de.spacers.MothTests`.
   `helper.makeMockPlayer(GameType)` startet bei 0/0/0 **außerhalb** des geladenen Bereichs: dort entstehen keine Item-Entities;
   erst `player.setPos(helper.absoluteVec(…))`. Entity speichern/laden: `TagValueOutput.createWithContext(ProblemReporter.DISCARDING,

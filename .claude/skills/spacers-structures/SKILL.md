@@ -72,7 +72,7 @@ Vorlage: Lavaröhre `de.spacers.world.LavaTube` (Struktur + Writer) und `LavaTub
 
 Ein Ort, keine Wiederholung, kein Struktur-Block: ein **Feature**, das nur den Teil des eigenen Chunks schreibt.
 - 26.3: `Feature` ist ein **Interface** (`codec()`, `place(WorldGenLevel, ChunkGenerator, RandomSource, BlockPos)`),
-  ein Record mit `MapCodec.unit(...)`; registriert in `Registries.FEATURE_TYPE` (`DeferredRegister<MapCodec<? extends Feature>>`).
+  ein Record mit `MapCodec.unit(...)`; angemeldet über den `Registrar` für `Registries.FEATURE_TYPE` in `Content`.
   Daten: `worldgen/feature/<id>.json` = `{"type": "spacers:<id>"}`, `worldgen/placed_feature/<id>.json` mit
   `"placement": []` (einmal je Chunk, Ursprung = Chunk-Ecke), Biom-Modifikator `neoforge:add_features` mit
   `"step": "top_layer_modification"` (läuft nach Erzen und Höhlen).

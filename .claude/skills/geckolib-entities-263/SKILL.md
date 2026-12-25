@@ -164,8 +164,9 @@ test -> …)`, Rückgabe `PlayState`. Vorgefertigt: `com.geckolib.constant.Defau
 
 ## Entities (Drohnen, Mobs, Geschosse)
 
-- `DeferredRegister.createEntities(MODID)`, `ENTITIES.registerEntityType(name, Klasse::new, MobCategory, b -> b.sized(w, h))`.
-- Attribute: `EntityAttributeCreationEvent` → `event.put(TYPE.get(), Klasse.createAttributes().build())`.
+- Typ in `Content`: `ENTITIES.register(name, id -> EntityType.Builder.<X>of(X::new, MobCategory.…).sized(w, h)
+  .build(ResourceKey.create(Registries.ENTITY_TYPE, id)))`.
+- Attribute: in `Content.attributes` → `out.accept(TYPE.get(), Klasse.createAttributes().build())`.
 - Synch-Daten: `defineSynchedData(SynchedEntityData.Builder)`; Speichern `addAdditionalSaveData(ValueOutput)` /
   `readAdditionalSaveData(ValueInput)`.
 - Schaden: `hurtServer(ServerLevel, DamageSource, float)` überschreiben; `hurt` ist final/void.

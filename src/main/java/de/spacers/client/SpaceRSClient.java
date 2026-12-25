@@ -404,7 +404,7 @@ public final class SpaceRSClient {
                     .withStyle(ChatFormatting.GRAY));
         }
         if (e.getItemStack().is(Content.KRAKEN_LURE.get())) e.getToolTip().add(Component.translatable("item.spacers.kraken_lure.tip").withStyle(ChatFormatting.GRAY));
-        if (e.getItemStack().is(Content.GAS_SCOOP.asItem())) e.getToolTip().add(Component.translatable("block.spacers.gas_scoop.tip").withStyle(ChatFormatting.GRAY));
-        if (e.getItemStack().is(Content.LIGHTNING_COLLECTOR.asItem())) e.getToolTip().add(Component.translatable("block.spacers.lightning_collector.tip").withStyle(ChatFormatting.GRAY));
+        if (e.getItemStack().is(Content.GAS_SCOOP.get().asItem())) e.getToolTip().add(Component.translatable("block.spacers.gas_scoop.tip").withStyle(ChatFormatting.GRAY));
+        if (e.getItemStack().is(Content.LIGHTNING_COLLECTOR.get().asItem())) e.getToolTip().add(Component.translatable("block.spacers.lightning_collector.tip").withStyle(ChatFormatting.GRAY));
     }
 }

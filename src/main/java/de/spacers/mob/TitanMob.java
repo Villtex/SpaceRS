@@ -15,6 +15,7 @@ import com.mojang.serialization.Codec;
 
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.platform.Platform;
 import de.spacers.Content;
 import de.spacers.world.Titan;
 import de.spacers.world.TitanDensity;
@@ -634,7 +635,7 @@ public final class TitanMob {
                 Vec3 dir = Vec3.directionFromRotation(0, 22.5f * (first + k));
                 double d = 3;
                 BlockPos at;
-                while (d < far && level.hasChunkAt(at = BlockPos.containing(this.position().add(dir.scale(d)).add(0, shore ? -0.5 : -0.5 - DEEP / 2.0, 0))) && level.getFluidState(at).getFluidType() == Content.METHANE_TYPE.get()) d += 3;
+                while (d < far && level.hasChunkAt(at = BlockPos.containing(this.position().add(dir.scale(d)).add(0, shore ? -0.5 : -0.5 - DEEP / 2.0, 0))) && level.getFluidState(at).is(Content.METHANE_TAG)) d += 3;
                 if (!shore) {
                     if (d >= far) return dir;
                 } else if (d < near && level.hasChunkAt(BlockPos.containing(this.position().add(dir.scale(d))))) {
@@ -658,7 +659,7 @@ public final class TitanMob {
         private void fish(ServerLevel level) {
             double deep = this.entityData.get(DEPTH);
             AABB under = new AABB(this.position(), this.position()).inflate(RIM + 1, 0, RIM + 1).expandTowards(0, -deep, 0);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, under, e -> !(e instanceof MagicIsland) && RingMob.prey(e) && !e.isPassenger() && e.getFluidHeight(Content.METHANE_TYPE.get()) > 0 && e.getY() < this.getY() - 2 && RingMob.sees(this, e))) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, under, e -> !(e instanceof MagicIsland) && RingMob.prey(e) && !e.isPassenger() && Platform.get().inMethane(e) && e.getY() < this.getY() - 2 && RingMob.sees(this, e))) {
                 for (int i = 0; i < 4; i++) {
                     if (this.position().add(rim(i)).subtract(e.position()).horizontalDistance() > NEAR) continue;
                     this.held = e;
@@ -735,7 +736,7 @@ public final class TitanMob {
             BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(this.getBlockX(), Mth.floor(this.getY() + 5), this.getBlockZ());
             for (int i = 0; i < 8; i++, at.move(0, -1, 0)) {
                 FluidState f = this.level().getFluidState(at);
-                if (f.getFluidType() == Content.METHANE_TYPE.get()) return at.getY() + f.getHeight(this.level(), at) - 0.12;
+                if (f.is(Content.METHANE_TAG)) return at.getY() + f.getHeight(this.level(), at) - 0.12;
             }
             return Double.NaN;
         }

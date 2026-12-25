@@ -9,8 +9,8 @@ Zeichnen im Screen (GuiGraphicsExtractor, Tooltips, Textfarben): Skill `client-r
 
 ## Menü
 
-- `DeferredRegister.create(Registries.MENU, MODID)`, Typ mit Zusatzdaten:
-  `IMenuTypeExtension.create((id, inv, buf) -> new MyMenu(id, inv, buf.readBlockPos()))`.
+- In `Content`: `MENUS.register(name, () -> new MenuType<>(MyMenu::new, FeatureFlags.VANILLA_SET))`. Ein Typ mit Zusatzdaten
+  (NeoForge `IMenuTypeExtension`, bisher nirgends gebraucht) ginge im gemeinsamen Code nicht.
 - Öffnen (Server): `serverPlayer.openMenu(new SimpleMenuProvider((id, inv, p) -> new MyMenu(id, inv, pos), title), buf -> buf.writeBlockPos(pos))`.
 - `stillValid(ContainerLevelAccess.create(level, pos), player, block)`; `removed()` → `clearContainer(player, inv)`.
 - `quickMoveStack` wird in einer Schleife aufgerufen, solange dasselbe Item zurückkommt.

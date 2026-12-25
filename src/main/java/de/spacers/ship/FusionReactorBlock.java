@@ -122,6 +122,6 @@ public class FusionReactorBlock extends Block {
     }
 
     private static boolean switched(BlockState s) {
-        return s.getBlock() instanceof CopperBulbBlock || s.is(Content.ICE_SAW);
+        return s.getBlock() instanceof CopperBulbBlock || s.is(Content.ICE_SAW.get());
     }
 }

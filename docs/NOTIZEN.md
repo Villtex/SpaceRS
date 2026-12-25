@@ -529,3 +529,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 
 - F3 (25.12.2026): Der GameTest `helmling` fiel in einem von fünf vollen Läufen aus („its chunks tick“): Er wartet auf Chunks, die im
   Hintergrund laden, während der Testserver schneller als Echtzeit tickt. Allein und in den vier folgenden Läufen grün, am alten Stand 3 von 3.
+- F2b (25.12.2026): `Reg` hat nur `get()` und `getId()`; `getKey()` und `holder()` aus dem Auftrag ruft niemand. `StoreTests` und
+  `NeoStores` melden weiter über `DeferredRegister` an (liegen in `neoforge/`). Das Methan bleibt als `FluidType` nur auf NeoForge;
+  auf Fabric liefert `Entity.getFluidHeight(spacers:methane)` erst etwas, wenn F4 das `FluidBehavior` anmeldet.
+- Für F4: `DataComponentGetter.has` gibt es in Vanilla nicht (`RigBlockEntity`, `RefineryBlockEntity`).

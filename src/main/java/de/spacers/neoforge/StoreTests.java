@@ -83,7 +83,7 @@ final class StoreTests {
         helper.setBlock(rig, Content.REFINERY.get());
         var refinery = helper.getBlockEntity(rig, RefineryBlockEntity.class);
         var items = level.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(rig), null);
-        ItemResource sand = ItemResource.of(Content.OIL_SAND.asItem()), graphite = ItemResource.of(Content.GRAPHITE.get());
+        ItemResource sand = ItemResource.of(Content.OIL_SAND.get().asItem()), graphite = ItemResource.of(Content.GRAPHITE.get());
         refinery.graphite(7);
         try (var tx = Transaction.openRoot()) {
             helper.assertTrue(items.insert(sand, 3, tx) == 3 && items.extract(graphite, 9, tx) == 7 && items.insert(graphite, 1, tx) == 0, "sand in, graphite out");

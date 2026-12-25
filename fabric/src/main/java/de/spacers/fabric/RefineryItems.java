@@ -46,7 +46,7 @@ final class RefineryItems extends SnapshotParticipant<Integer> implements Single
     @Override
     public long insert(ItemVariant item, long max, TransactionContext tx) {
         StoragePreconditions.notBlankNotNegative(item, max);
-        int n = item.isOf(Content.OIL_SAND.asItem()) ? (int) Math.min(max, refinery.sandRoom()) : 0;
+        int n = item.isOf(Content.OIL_SAND.get().asItem()) ? (int) Math.min(max, refinery.sandRoom()) : 0;
         return n == 0 ? 0 : Droplets.mb(FabricStores.tank(refinery.oil).insert(FluidVariant.of(Content.CRUDE_OIL.get()), Droplets.of(n * RefineryBlockEntity.SAND_OIL), tx)) / RefineryBlockEntity.SAND_OIL;
     }
 

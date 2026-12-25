@@ -52,7 +52,7 @@ public class CatcherConsoleBlock extends StationConsoleBlock {
         int[] e = CatcherLayout.ELECTRODE;
         for (int side = -1; side <= 1; side += 2) {
             BlockPos foot = at(pos, seed, e[0], e[1], side * e[2]);
-            if (level.isLoaded(foot) && !level.getBlockState(foot).is(Content.BLACK_ICE)) return false;
+            if (level.isLoaded(foot) && !level.getBlockState(foot).is(Content.BLACK_ICE.get())) return false;
         }
         return true;
     }

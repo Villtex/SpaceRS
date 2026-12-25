@@ -105,9 +105,15 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
   Fabric: **1089 Fehler in 67 Dateien**, keiner in `fabric/` oder `platform/` (zusammen mit F3: 804 in 49, die übrigen dort kommen von `Content`);
   auf Fabric noch nichts gestartet.
 
-### F2b – Registrierung (Sonnet, hoch, nach F2a und F3)
-- Auftrag: `docs/auftraege/fabric-f2b-registrierung.md`.
-- **Fertig:** im gemeinsamen Code kein NeoForge-Import außer Trefferzonen und Client.
+### F2b – Registrierung: erledigt (25.12.2026)
+- Auftrag (mit Ergebnis): `docs/auftraege/fabric-f2b-registrierung.md`.
+- Eigene `Registrar`/`Reg` in `de.spacers.platform`; `Content` und die Test-Funktionen melden sich darüber an, NeoForge an
+  `RegisterEvent`, Fabric in fester Reihenfolge in `SpaceRSFabric`. Flüssigkeiten: `FluidSpec`, `neoforge/NeoFluids`,
+  `fabric/SpaceRSFluid`, Tag `spacers:methane`.
+- **Ergebnis:** NeoForge grün (237 JUnit, 58 GameTests); Ids, Eigenschaften, Attribute, Spawn-Regeln und Tab-Reihenfolge
+  wie vorher; ein Spielstand von vorher lädt; am Testclient Tab, Öl, Methan, Kerosin. Im gemeinsamen Code nur noch
+  `PartEntity` aus NeoForge. Fabric: **300 Fehler in 42 Dateien** (vorher 804 in 49), keiner in `Content`, `fabric/`,
+  `platform/`; auf Fabric noch nichts gestartet.
 
 ### F3 – Energie, Flüssigkeiten, Items: erledigt (25.12.2026)
 - Eigene kleine Speicher für Energie und Flüssigkeit im gemeinsamen Code, je Loader ein Adapter nach außen.
@@ -128,7 +134,7 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
   `data/spacers/fabric/biome_modifier/`, `onLoad`/`onChunkUnloaded` über `ServerBlockEntityEvents`.
 - Trefferzonen zuerst: größtes Risiko. Scheitert es, hier neu planen, bevor F5 beginnt.
 - GameTests auf Fabric anmelden (Weg klären: `DynamicRegistrySetupCallback` oder Vanilla-`test_instance`-JSON).
-- **Fertig:** Server startet bis „Done“ ohne Mixin- und Datenfehler; dieselben 57 GameTests grün auf Fabric.
+- **Fertig:** Server startet bis „Done“ ohne Mixin- und Datenfehler; dieselben 58 GameTests grün auf Fabric.
 
 ### F5 – Client auf Fabric (Opus, hoch)
 - Anmeldungen, Level-Rendern, Nebel-Mixin, HUD, Partikel, Flüssigkeitsmodelle, `SoundEngineMixin` auf `play` umstellen,

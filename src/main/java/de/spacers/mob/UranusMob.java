@@ -549,7 +549,7 @@ public final class UranusMob {
         static @Nullable Double surface(Level level, Vec3 at) {
             BlockPos.MutableBlockPos p = BlockPos.containing(at.x, at.y + 0.1, at.z).mutable();
             for (int i = 0; i < 4; i++, p.move(Direction.DOWN)) {
-                if (level.getBlockState(p).is(Content.BLACK_ICE)) return p.getY() + 1.0;
+                if (level.getBlockState(p).is(Content.BLACK_ICE.get())) return p.getY() + 1.0;
                 if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) return null;
             }
             return null;
@@ -557,7 +557,7 @@ public final class UranusMob {
 
         /** Whether the ice it lies in is still there at x/z. */
         private boolean iced(double x, double z) {
-            return this.level().getBlockState(BlockPos.containing(x, this.getY() - 0.5, z)).is(Content.BLACK_ICE);
+            return this.level().getBlockState(BlockPos.containing(x, this.getY() - 0.5, z)).is(Content.BLACK_ICE.get());
         }
 
         /** Where the reflection of the host is: under its feet, turned as it is. */
@@ -695,7 +695,7 @@ public final class UranusMob {
         private @Nullable Vec3 nearestIce() {
             BlockPos at = this.blockPosition();
             for (BlockPos p : BlockPos.withinManhattan(at, 6))
-                if (this.level().getBlockState(p).is(Content.BLACK_ICE) && this.level().getBlockState(p.above()).getCollisionShape(this.level(), p.above()).isEmpty()) return Vec3.atBottomCenterOf(p.above());
+                if (this.level().getBlockState(p).is(Content.BLACK_ICE.get()) && this.level().getBlockState(p.above()).getCollisionShape(this.level(), p.above()).isEmpty()) return Vec3.atBottomCenterOf(p.above());
             return null;
         }
 

@@ -1,9 +1,13 @@
 package de.spacers.fabric;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.BiConsumer;
 
+import de.spacers.Content;
 import de.spacers.platform.Hooks;
 import de.spacers.platform.Platform;
+import de.spacers.platform.Registrar;
 import de.spacers.platform.Stores;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.CockpitBlock;
@@ -25,19 +29,54 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Starts the mod on Fabric. Content follows in docs/FABRIC.md F2b, what needs mixins in F4. */
+/** Starts the mod on Fabric. What needs mixins follows in docs/FABRIC.md F4. */
 public final class SpaceRSFabric implements ModInitializer {
+    /** The order of creation: no event sorts it for us, later entries use earlier ones. The tab comes last. */
+    private static final List<ResourceKey<? extends Registry<?>>> ORDER = List.of(Registries.DATA_COMPONENT_TYPE, Registries.SOUND_EVENT, Registries.PARTICLE_TYPE,
+            Registries.FLUID, Registries.BLOCK, Registries.ENTITY_TYPE, Registries.ITEM, Registries.BLOCK_ENTITY_TYPE, Registries.MENU);
+
+    private static void registerContent() {
+        Content.init();
+        Registrar.ALL.stream().sorted(Comparator.comparingInt((Registrar<?> r) -> {
+            int i = ORDER.indexOf(r.key());
+            return i >= 0 ? i : r.key().equals(Registries.CREATIVE_MODE_TAB) ? ORDER.size() + 1 : ORDER.size();
+        })).forEach(SpaceRSFabric::register);
+        Content.attributes(FabricDefaultAttributeRegistry::register);
+        Content.spawns(new Content.Spawns() {
+            @Override
+            public <T extends Mob> void add(EntityType<T> type, SpawnPlacementType placement, Heightmap.Types heightmap, SpawnPlacements.SpawnPredicate<T> predicate) {
+                SpawnPlacements.register(type, placement, heightmap, predicate);
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <R> void register(Registrar<R> registrar) {
+        Registry<R> registry = (Registry<R>) BuiltInRegistries.REGISTRY.getValue(registrar.key().identifier());
+        registrar.create((id, value) -> Registry.register(registry, id, value));
+    }
+
     @Override
     public void onInitialize() {
         Platform.set(new FabricPlatform());
         Stores.set(new FabricStores());
-        // F2b: registers Content here
+        registerContent();
         FabricStores.register();
         DynamicRegistries.registerSynced(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC);
         Hooks.payloads(new Hooks.Payloads() {

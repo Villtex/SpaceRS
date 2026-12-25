@@ -49,7 +49,7 @@ final class RefineryItems extends SnapshotJournal<Integer> implements ResourceHa
 
     @Override
     public boolean isValid(int index, ItemResource resource) {
-        return Objects.checkIndex(index, 2) == SAND && resource.is(Content.OIL_SAND.asItem());
+        return Objects.checkIndex(index, 2) == SAND && resource.is(Content.OIL_SAND.get().asItem());
     }
 
     @Override

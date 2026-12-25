@@ -5,7 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.material.FlowingFluid;
 
 /**
  * What the common code needs from the mod loader and vanilla cannot do (docs/FABRIC.md). Each loader sets its own
@@ -43,4 +46,14 @@ public interface Platform {
 
     /** A player nobody sits at, for the GameTests. */
     ServerPlayer fakePlayer(ServerLevel level);
+
+    /** A creative mode tab of the loader's own: vanilla's builder wants a place in its two rows. */
+    CreativeModeTab.Builder tab();
+
+    FlowingFluid source(FluidSpec spec);
+
+    FlowingFluid flowing(FluidSpec spec);
+
+    /** Whether the entity is in liquid methane ({@code spacers:methane}). */
+    boolean inMethane(Entity entity);
 }

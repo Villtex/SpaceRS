@@ -130,7 +130,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     static boolean seals(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS) || state.is(GLASS_PANES)
-                || state.is(Content.PRESSURE_DOOR) && !state.getValue(DoorBlock.OPEN);
+                || state.is(Content.PRESSURE_DOOR.get()) && !state.getValue(DoorBlock.OPEN);
     }
 
     /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */

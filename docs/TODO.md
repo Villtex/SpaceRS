@@ -68,7 +68,7 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 
 ## Fehler
 
-- Im **Rohöl** stehen Lebewesen starr (24.12.2026 mit einem Zombie am Server geprüft: kein Sinken, keine Bewegung): 26.3 bewegt in Flüssigkeiten nur, wenn `isWaterLike` gesetzt ist oder `FluidType.move` etwas tut. Lösung wie beim Methan (`Titan.Methane.move`), zäher eingestellt.
+- Im **Rohöl** stehen Lebewesen starr (24.12.2026 mit einem Zombie am Server geprüft: kein Sinken, keine Bewegung): 26.3 bewegt in Flüssigkeiten nur, wenn `isWaterLike` gesetzt ist oder `FluidType.move` etwas tut. Lösung wie beim Methan (`NeoFluids.Methane.move`), zäher eingestellt.
 
 - Regnet es in der Overworld, wird es auch auf Mond, Merkur, Phobos, Deimos, Kallisto, Ganymed, Europa und Io dunkler und bläulich, Solarpanele liefern weniger (ein Wetter für den ganzen Server, 26.3). Lösung wie in den Ringen: `LevelMixin` (`canHaveWeather`) auf alle Körper ohne Luft ausweiten.
 

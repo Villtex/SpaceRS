@@ -43,7 +43,7 @@ Vanilla-Vorlagen: `unzip -q -o /root/.gradle/caches/neoformruntime/artifacts/min
   (`sampleValue(ctx, x, y, z)`, `sampleVolume(ctx, DensityBuffer, DensityVolume)`; Reihenfolge z, x, y innen; 2D:
   `buffer.setRange(index, volume.sizeY(), wert)`), `rewriteChildren` → `this`, `range()` = `Interval.of(min, max)`,
   `domainAxes()` = `AXIS_X | AXIS_Z` für 2D, `codec()` = `MapCodec.unit(...)`. Registrieren:
-  `DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, MODID)`. Seed: `context.createRandom(id).nextLong()`.
+  über den `Registrar` für `Registries.DENSITY_FUNCTION_TYPE` in `Content`. Seed: `context.createRandom(id).nextLong()`.
   Die Mathematik in eine Klasse ohne Minecraft-Importe legen (JUnit, sonst `NoClassDefFoundError`).
 
 ## Gelände als Höhenfeld in Java (Mars, Teil 13a)
@@ -159,7 +159,7 @@ Bedingungen: `minecraft:stone_depth`, `minecraft:biome` (`biome_is`: Liste oder 
 - **Flüssigkeit über die Materialregel statt `sea_level`:** Säule bis zum Spiegel fest rechnen (`top()`), die Regel setzt oben Flüssigkeit
   (`TitanDensity.Rule`). So steht jeder See auf eigener Höhe, und tiefe Gruben bleiben trocken. JUnit: kein Nachbar tiefer als der Spiegel.
 - **Eigene Flüssigkeit, die nicht trägt:** 26.3 bewegt Lebewesen in fremden Flüssigkeiten nur, wenn `isWaterLike` gesetzt ist oder `FluidType.move`
-  `true` liefert; sonst stehen sie starr (so im Rohöl). Sprungtaste gibt dort je Tick +0,04 (`jumpInFluid`), in `move` abziehen. Vorlage `Titan.Methane`.
+  `true` liefert; sonst stehen sie starr (so im Rohöl). Sprungtaste gibt dort je Tick +0,04 (`jumpInFluid`), in `move` abziehen. Vorlage `neoforge/NeoFluids.Methane`.
 - Wer nicht schwimmen kann oder ohne Schaden fällt, braucht einen Weg hinaus: Breitensuche mit Stufen ≤ 2 aus jedem See und jeder Grube (JUnit).
 - **Fallgeschwindigkeit begrenzen** ohne Tick-Code: Attribut `air_drag_modifier` (`LowGravity.titanDrag`); gilt am Client mit.
 - **Himmel je Höhe:** Farben, Sterne, Licht als Ebenen im `EnvironmentAttributeSystemMixin`, Sicht in `RenderFog`; Sonne über `SkyRendererMixin`,

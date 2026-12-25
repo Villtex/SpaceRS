@@ -73,7 +73,7 @@ public final class RingHazards {
                     BlockState state = level.getBlockState(p);
                     if (state.getCollisionShape(level, p).isEmpty()) continue;
                     met = true;
-                    if (state.is(Content.RING_ICE) || state.is(Content.DIRTY_RING_ICE) || state.is(Content.RING_DUST)) ice.add(p.immutable());
+                    if (state.is(Content.RING_ICE.get()) || state.is(Content.DIRTY_RING_ICE.get()) || state.is(Content.RING_DUST.get())) ice.add(p.immutable());
                 }
                 if (!met || level.getRandom().nextDouble() >= loss(Math.abs(speed))) continue;
                 Vec3 c = body.boxes().get(i).getCenter(); // from the anchor block's centre

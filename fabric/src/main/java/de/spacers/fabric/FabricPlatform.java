@@ -6,12 +6,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.life.TankSlots;
+import de.spacers.platform.FluidSpec;
 import de.spacers.platform.Platform;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
@@ -22,8 +25,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.material.FlowingFluid;
 
 /** {@link Platform} with Fabric API's attachments, a ticket type of our own and a properties file as config. */
 public final class FabricPlatform implements Platform {
@@ -114,5 +120,25 @@ public final class FabricPlatform implements Platform {
     @Override
     public ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayer.get(level);
+    }
+
+    @Override
+    public CreativeModeTab.Builder tab() {
+        return FabricCreativeModeTab.builder();
+    }
+
+    @Override
+    public FlowingFluid source(FluidSpec spec) {
+        return new SpaceRSFluid.Source(spec);
+    }
+
+    @Override
+    public FlowingFluid flowing(FluidSpec spec) {
+        return new SpaceRSFluid.Flowing(spec);
+    }
+
+    @Override
+    public boolean inMethane(Entity entity) {
+        return entity.getFluidHeight(Content.METHANE_TAG) > 0; // F4: measured once methane has a fluid behaviour
     }
 }

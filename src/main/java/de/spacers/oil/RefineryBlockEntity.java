@@ -137,7 +137,7 @@ public class RefineryBlockEntity extends RigBlockEntity {
     /** Oil sand: pressed out into the oil tank, as much of the stack as fits. */
     @Override
     boolean insert(ItemStack stack, Player player) {
-        if (!stack.is(Content.OIL_SAND.asItem())) return false;
+        if (!stack.is(Content.OIL_SAND.get().asItem())) return false;
         int n = Math.min(stack.getCount(), sandRoom());
         if (n <= 0) return false;
         oil.insert(Content.CRUDE_OIL.get(), n * SAND_OIL);

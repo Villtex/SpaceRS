@@ -56,7 +56,7 @@ public final class Heat {
             BlockPos at = BlockPos.containing(pos);
             if (level.dimension() == Europa.DIMENSION && level.getFluidState(at).is(FluidTags.WATER)) return OCEAN;
             // at the bottom of a lake of methane it is as cold as on its shore (docs/planeten/titan.md)
-            if (level.canSeeSky(at) || level.getFluidState(at).getFluidType() == Content.METHANE_TYPE.get()) return body.temperature().map(t -> t.surface(daylight(level), pos.z)).orElse(null);
+            if (level.canSeeSky(at) || level.getFluidState(at).is(Content.METHANE_TAG)) return body.temperature().map(t -> t.surface(daylight(level), pos.z)).orElse(null);
             int depth = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) - at.getY();
             return body.temperature().map(t -> t.underground(depth)).orElse(null);
         }

@@ -80,6 +80,17 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
   markiert. `removeAttached`, dann `setAttached` (`FabricPlatform.syncTanks`).
 - `initializer` und Codec kennen den Besitzer nicht, `copyOnDeath` behält das Objekt: Besitzer beim Holen setzen.
 
+## Anmeldung (F2b, erledigt)
+
+- Neues kommt in `Content` über `platform/Registrar` (Blöcke `Registrar.Blocks`, Items `Registrar.Items`), Attribute in
+  `Content.attributes`, Spawn-Regeln in `Content.spawns`, Test-Funktionen über einen `Registrar` in der Testklasse. Nie
+  `DeferredRegister` im gemeinsamen Code. `Reg<T>` ist kein `Holder`: `state.is(X.get())`.
+- Fabric ordnet nichts selbst: neue Registry-Art in `SpaceRSFabric.ORDER` eintragen, wenn ein anderer Eintrag sie beim
+  Erzeugen braucht.
+- Blockzustände, Flüssigkeitszustände und `Item.BY_BLOCK` trägt Fabric API nach (`registry-sync`, `BootstrapMixin`).
+- Flüssigkeiten: `FluidSpec` in `Content`, Werte nur dort; `FluidType` nur in `neoforge/NeoFluids`, im gemeinsamen Code
+  nach Tag fragen.
+
 ## Energie, Flüssigkeiten, Items (F3, erledigt)
 
 - Gemeinsam: `platform/EnergyStore`, `FluidStore` (mB, Speicherformat wie NeoForge), `Stores` (Naht: anbieten, entnehmen, Eimer),
@@ -135,7 +146,7 @@ stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataSto
 - `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
 - Stand messen (rund 80 s, NeoForge und Fabric in einem Lauf):
   `CI=true ./gradlew -Pfabric :build :fabric:compileJava --continue --console=plain > build.log 2>&1; grep -E '^ *[0-9,]+ errors' build.log`.
-  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67, nach F2a und F3: 804 in 49.
+  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67, nach F2a und F3: 804 in 49, nach F2b: 300 in 42.
 - `-Pfabric build` (ohne Doppelpunkt) baut auch Fabric und scheitert bis F5.
 - Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
   `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.

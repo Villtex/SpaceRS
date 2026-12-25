@@ -4,13 +4,17 @@ import java.util.function.Supplier;
 
 import de.spacers.SpaceRS;
 import de.spacers.life.TankSlots;
+import de.spacers.platform.FluidSpec;
 import de.spacers.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +24,7 @@ import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -89,5 +94,25 @@ public final class NeoPlatform implements Platform {
     @Override
     public ServerPlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.getMinecraft(level);
+    }
+
+    @Override
+    public CreativeModeTab.Builder tab() {
+        return CreativeModeTab.builder();
+    }
+
+    @Override
+    public FlowingFluid source(FluidSpec spec) {
+        return new BaseFlowingFluid.Source(NeoFluids.properties(spec));
+    }
+
+    @Override
+    public FlowingFluid flowing(FluidSpec spec) {
+        return new BaseFlowingFluid.Flowing(NeoFluids.properties(spec));
+    }
+
+    @Override
+    public boolean inMethane(Entity entity) {
+        return entity.getFluidHeight(NeoFluids.METHANE.get()) > 0;
     }
 }

@@ -83,7 +83,7 @@ public class RigBlock extends Block implements EntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
         // the client's copy does not know the tanks: it only answers, the server inserts
-        if (state.getValue(ElectrolyzerBlock.FORMED) && level.isClientSide() && stack.is(Content.OIL_SAND.asItem()))
+        if (state.getValue(ElectrolyzerBlock.FORMED) && level.isClientSide() && stack.is(Content.OIL_SAND.get().asItem()))
             return InteractionResult.SUCCESS;
         return state.getValue(ElectrolyzerBlock.FORMED) && level.getBlockEntity(pos) instanceof RigBlockEntity be && be.insert(stack, player)
                 ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;

@@ -72,3 +72,17 @@ Wie in `docs/auftraege/fabric-f2a-naht.md`, Abschnitt „Branch“ (ohne die Spe
 
 ## Commit
 `Fabric F2b: gemeinsame Registrierung für beide Loader`; pushen und zusammenführen wie in F2a.
+
+## Ergebnis (25.12.2026)
+**Gebaut:** `platform/Registrar`, `Reg`, `FluidSpec`; `Platform.tab()`, `source()`, `flowing()`, `inMethane()`;
+`neoforge/NeoFluids` (FluidTypes und `Methane`); `fabric/SpaceRSFluid` und die Anmeldung in `SpaceRSFabric`; Tag
+`spacers:methane`; `Content`, `ServerTests`, `MothTests` umgestellt.
+
+**Geprüft:** `build` grün (237 JUnit), 58 GameTests (seit F3 sind es 58). Vergleich vorher/nachher, erweitert um Block-,
+Item-, Kreatur- und Flüssigkeitswerte, Attribute, Spawn-Regeln und Tab-Reihenfolge: kein Unterschied. Welt vom alten Stand
+lädt ohne Fehlermeldung. Testclient: Tab, Namen, Öl, Methan, Kerosin. Fabric: 300 Fehler in 42 Dateien.
+
+**Anders als im Auftrag:** `registerSimpleItem` nimmt `Supplier<Item.Properties>` (so rufen die vorhandenen Stellen);
+`Reg` ohne `getKey()`/`holder()` (ruft niemand); es waren fünf `FluidType` und 17 `BlockEntityType`, nicht sechs und 18.
+
+**Offen:** Die Fabric-Seite ist nur kompiliert, nicht gelaufen (F4).

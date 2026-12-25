@@ -70,7 +70,7 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
    `swingForAttack(InteractionHand.MAIN_HAND)` vor `doHurtTarget`. Technik: Skill `geckolib-entities-263`.
 4. **Partikel:** clientseitig in `tick()` (`level().isClientSide()`), z. B. `spawnSprintParticle()` beim Laufen;
    was vom Serverzustand abhängt, mit `sendParticles` am Server.
-5. **Spawnen:** Biom-Attribut `minecraft:gameplay/natural_mob_spawns`, Platzierung über `RegisterSpawnPlacementsEvent`
+5. **Spawnen:** Biom-Attribut `minecraft:gameplay/natural_mob_spawns`, Platzierung in `Content.spawns`
    mit `MarsMob.caveSpawn` (kein Himmel, fester Boden, für Monster dunkel). Luft und Kälte: Tag
    `can_breathe_under_water` (Skill `life-support`).
 6. **Prüfen am Testclient** (Skill `headless-client`): Bühne mit `NoAI`-Mobs bei Nacht, Screenshot von vorn und von
@@ -88,8 +88,8 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
   Entity, dann `new LivelyRenderer<>(ctx, TYPE, "head", "body", false, mob -> mob.isSpent() ? "_dim" : "")` – das Suffix
   wählt `<id><suffix>.png`, die Leuchtmaske `<id><suffix>_glowmask.png` findet `AutoGlowingGeoLayer` selbst. Dim-Texturen
   erzeugt `tools/textures.py` aus der Leuchtmaske (`glow_moth`, `glow_burrower`), Koloss-Phasen `_cool`/`_hot` ebenso.
-- Spawnen an der Oberfläche: eigene Regel (fester Block darunter, Licht egal) in `PhobosMob.mothSpawn`, `ON_GROUND` über
-  `RegisterSpawnPlacementsEvent`; Kategorie `creature` im Biom. Natürliches Spawnen gibt es **nur mit Spieler in der Nähe**
+- Spawnen an der Oberfläche: eigene Regel (fester Block darunter, Licht egal) in `PhobosMob.mothSpawn`, `ON_GROUND` in
+  `Content.spawns`; Kategorie `creature` im Biom. Natürliches Spawnen gibt es **nur mit Spieler in der Nähe**
   (Skill `server-tests-263`).
 - Flügel als flache Würfel mit Box-UV: abgerundete Form per transparenten Pixeln auf Ober- und Unterseite (z-symmetrisch,
   sonst passt die Unterseite nicht), Adern fächerförmig als Leuchtpixel.
