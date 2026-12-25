@@ -1,6 +1,9 @@
 package de.spacers.neoforge;
 
+import java.util.UUID;
 import java.util.function.Supplier;
+
+import com.mojang.authlib.GameProfile;
 
 import de.spacers.SpaceRS;
 import de.spacers.life.TankSlots;
@@ -93,7 +96,7 @@ public final class NeoPlatform implements Platform {
 
     @Override
     public ServerPlayer fakePlayer(ServerLevel level) {
-        return FakePlayerFactory.getMinecraft(level);
+        return FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "spacers"));
     }
 
     @Override

@@ -15,6 +15,7 @@ import com.mojang.serialization.Codec;
 
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.platform.BodyPart;
 import de.spacers.platform.Platform;
 import de.spacers.Content;
 import de.spacers.world.Titan;
@@ -63,7 +64,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * The life of Titan (docs/planeten/titan-kreaturen.md), where the air carries and the sea does not: the dune skiff (a living sailing boat to ride), the
@@ -1267,7 +1267,7 @@ public final class TitanMob {
         }
 
         @Override
-        public PartEntity<?>[] getParts() {
+        public BodyPart<?>[] getParts() {
             return this.parts;
         }
 

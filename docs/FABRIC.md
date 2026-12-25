@@ -81,7 +81,7 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
 ## 5. Teile
 
 Aufruf in einer neuen Session: „Branch `claude/fabric-modloader-port-plan-8akaeg`: Starte Fabric Teil F1“.
-Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand F3: 58 und 237).
+Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand F4: 60 und 237).
 
 ### F1 – Gerüst: erledigt (25.12.2026)
 - Nicht-Ziel „Fabric/Forge. Nur NeoForge.“ in `docs/ENTWURF.md` 3 ersetzen, Entscheidung in 10 eintragen.
@@ -126,17 +126,23 @@ Auftrag F2a). Gepusht wird dabei nur, was auf NeoForge baut und alle GameTests b
 - **Ergebnis:** `EnergyStore`, `FluidStore`, `Stores`, `Ports`, `Droplets` in `de.spacers.platform`, dazu `neoforge/NeoStores` und
   `fabric/FabricStores`. NeoForge grün: 237 JUnit, 58 GameTests (neu `store_transactions`: Abbruch lässt Akku, Tank und Raffinerie,
   wie sie waren). Welt vom alten Stand: alle 14 Maschinen mit ihren Ständen geladen. Fabric: 925 Fehler in 82 Dateien.
-- **Offen bis F4:** Die Fabric-Sichten sind nur kompiliert, nicht gelaufen; `StoreTests` braucht dort ein Gegenstück (Abbruch, Reste
-  unter 1 mB). F2b ruft in `SpaceRSFabric` die Anmeldung von `Content` **vor** `FabricStores.register()` auf.
+- F2b ruft in `SpaceRSFabric` die Anmeldung von `Content` **vor** `FabricStores.register()` auf.
 
-### F4 – Server auf Fabric (Opus, hoch)
-- Client-Paket vorerst ausgeschlossen. Mixins für Atmen/Ertrinken und Trefferzonen, `FluidBehavior`, Biom-Modifier unter
-  `data/spacers/fabric/biome_modifier/`, `onLoad`/`onChunkUnloaded` über `ServerBlockEntityEvents`.
-- Trefferzonen zuerst: größtes Risiko. Scheitert es, hier neu planen, bevor F5 beginnt.
-- GameTests auf Fabric anmelden (Weg klären: `DynamicRegistrySetupCallback` oder Vanilla-`test_instance`-JSON).
-- **Fertig:** Server startet bis „Done“ ohne Mixin- und Datenfehler; dieselben 58 GameTests grün auf Fabric.
+### F4 – Server auf Fabric: erledigt (25.12.2026)
+- Trefferzonen: `platform/BodyPart` ist die einzige Klasse, von der jeder Loader seine eigene Fassung hat (NeoForge erbt von `PartEntity`), die
+  Kreaturen tragen `platform/Multipart`. Auf Fabric hält `PartLevel` die Teile je Welt, gefüllt aus `ServerEntityEvents`; Mixins in
+  `de.spacers.fabric.mixin`: `Level` (Suche), `ServerLevel` (Ids), `Player` (Waffe), `ServerPlayer` (Zuschauer).
+- Atmen und Ertrinken: `LivingEntityMixin` in `baseTick`. Flüssigkeiten: `FabricFluids` (`FluidBehavior`) und `ItemEntityMixin`; die Methan-Rechnung
+  steht jetzt für beide in `world/Methane`. Biom-Modifier erzeugt `processResources` aus den NeoForge-Dateien.
+- Client-Paket, `compat` und Client-Mixins sind in `fabric/build.gradle` bis F5 ausgeschlossen.
+- **Ergebnis:** Fabric kompiliert ohne Fehler (vorher 300), der Server startet ohne Mixin- und Datenfehler. GameTests: 60 auf NeoForge, dieselben 60 und
+  `suit_drops` auf Fabric; 237 JUnit. Zwei Server mit gleichem Weltseed nebeneinander: in zehn Dimensionen je 25 Chunks mit gleicher Anzahl jedes Blocks;
+  Vakuum, Anzug, Tauchen auf Europa, Methan und Ertrinken auf den Tick gleich, gleiche Todesmeldungen; Schiff, Werft-Tickets und dichter Raum überstehen
+  Neustart und Entladen. Nicht geprüft: alles mit einem echten Spieler (F5, F6).
 
 ### F5 – Client auf Fabric (Opus, hoch)
+- In `fabric/build.gradle` die Ausschlüsse von F4 streichen; `PartLevel.load`/`unload` an `ClientEntityEvents` hängen, Trefferzonen am Client nachsehen.
+- `shouldRiderSit` (Winde, Krustenfloß, Lichtdrache) und `canRiderInteract` (Krustenfloß) ruft auf Fabric niemand auf.
 - Anmeldungen, Level-Rendern, Nebel-Mixin, HUD, Partikel, Flüssigkeitsmodelle, `SoundEngineMixin` auf `play` umstellen,
   Anzug-Ebene, Umriss von Schiffsblöcken; Sichtbarkeit großer Maschinen ohne `getRenderBoundingBox`.
 - **Fertig:** Testclient; dieselben Orte auf beiden Loadern fotografiert und verglichen: Schiff, Werft, Anzug, Himmel und

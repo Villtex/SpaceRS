@@ -521,8 +521,6 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 ## Fabric F2a (25.12.2026)
 
 - GameTests wackeln selten auch ohne den Umbau: `helmling` („its chunks tick“) und `catcher_console` („power for the air“). Mit F2a einmal `helmling` „full“, nicht wieder aufgetreten (11 Einzelläufe, 5 volle).
-- Noch NeoForge, voll ausgeschrieben statt importiert: `ship/RamTest` (FakePlayer mit eigenem Profil).
-- Für F4 an Fabric prüfen: Anhänge und Sync, gespeicherte Tickets, `config/spacers.properties`; ob Werft-Chunks dort wie mit NeoForges tickendem Ticket Zufallsticks und Spawns bekommen.
 - Für F5: `CockpitBlock.onChunkLoad` läuft auf Fabric nur am Server, der Client braucht `ClientChunkEvents`.
 
 ## Fabric-Port
@@ -530,6 +528,8 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - F3 (25.12.2026): Der GameTest `helmling` fiel in einem von fünf vollen Läufen aus („its chunks tick“): Er wartet auf Chunks, die im
   Hintergrund laden, während der Testserver schneller als Echtzeit tickt. Allein und in den vier folgenden Läufen grün, am alten Stand 3 von 3.
 - F2b (25.12.2026): `Reg` hat nur `get()` und `getId()`; `getKey()` und `holder()` aus dem Auftrag ruft niemand. `StoreTests` und
-  `NeoStores` melden weiter über `DeferredRegister` an (liegen in `neoforge/`). Das Methan bleibt als `FluidType` nur auf NeoForge;
-  auf Fabric liefert `Entity.getFluidHeight(spacers:methane)` erst etwas, wenn F4 das `FluidBehavior` anmeldet.
-- Für F4: `DataComponentGetter.has` gibt es in Vanilla nicht (`RigBlockEntity`, `RefineryBlockEntity`).
+  `NeoStores` melden weiter über `DeferredRegister` an (liegen in `neoforge/`). Das Methan bleibt als `FluidType` nur auf NeoForge.
+- F4 (25.12.2026): `helmling` hat jetzt 6.000 statt 1.500 Ticks: Der Test wartet fast nur auf das Laden der Chunks; danach auf beiden Loadern in allen Läufen grün.
+- F4: Boote schwimmen auf Fabric auf Wasserstoff, Sauerstoff und Kerosin (`FluidBehavior.WATER_LIKE`), auf NeoForge nicht.
+- F4: Werft-Chunks bekommen auf Fabric Zufallsticks (Eis schmilzt); ob dort auch Mobs spawnen, ist nicht geprüft. Der Sync der Flaschen zum Client auch nicht.
+- F4: In der Overworld unterscheiden sich die Loader bei gleichem Seed in Vanillas Dekoration (Moos, Tropfstein, Laub), nicht in unseren Blöcken.

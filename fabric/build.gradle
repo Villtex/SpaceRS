@@ -20,6 +20,11 @@ sourceSets.main {
     java {
         srcDir rootProject.file('src/main/java')
         exclude 'de/spacers/neoforge/**'
+        // the one class both loaders have a version of their own of
+        exclude { it.file == rootProject.file('src/main/java/de/spacers/platform/BodyPart.java') }
+        // the server only, until docs/FABRIC.md F5
+        exclude 'de/spacers/client/**', 'de/spacers/compat/**'
+        new groovy.json.JsonSlurper().parse(rootProject.file("src/main/resources/${mod_id}.mixins.json")).client.each { exclude "de/spacers/mixin/${it}.java" }
     }
     resources {
         srcDir rootProject.file('src/main/resources')
@@ -29,6 +34,19 @@ sourceSets.main {
 
 loom {
     accessWidenerPath = file("src/main/resources/${mod_id}.classtweaker")
+    runs {
+        server {
+            runDir 'run/server'
+        }
+        // :fabric:runGametest, -Ptests=spacers:<name> selects tests (wildcards allowed) as on NeoForge
+        gametest {
+            inherit server
+            runDir 'run/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${file('run/gametest/report.xml')}"
+            if (rootProject.hasProperty('tests')) vmArg "-Dfabric-api.gametest.filter=${rootProject.property('tests')}"
+        }
+    }
 }
 
 repositories {
@@ -73,6 +91,11 @@ def metadata = [
 tasks.named('processResources', ProcessResources) {
     inputs.properties(metadata)
     filesMatching('fabric.mod.json') { expand(metadata) }
+    // the biome modifiers are the same on both loaders but for their folder and the name of their type
+    from(rootProject.file('src/main/resources/data/spacers/neoforge/biome_modifier')) {
+        into 'data/spacers/fabric/biome_modifier'
+        filter { it.replace('neoforge:add_features', 'fabric:add_features') }
+    }
 }
 
 tasks.named('jar', Jar) {

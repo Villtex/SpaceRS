@@ -159,7 +159,7 @@ public class WinchCage extends Entity implements GeoEntity {
         return new Vec3(i == 1 ? out : -out, FLOOR + passenger.getVehicleAttachmentPoint(this).y, i == 2 ? out : -out);
     }
 
-    @Override
+    /** Only NeoForge has this, so no {@code @Override}; on Fabric docs/FABRIC.md F5. */
     public boolean shouldRiderSit() {
         return false;
     }

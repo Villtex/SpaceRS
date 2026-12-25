@@ -16,6 +16,8 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.BodyPart;
+import de.spacers.platform.Multipart;
 import de.spacers.world.IoTerrain;
 import de.spacers.world.IoVolcanoes;
 import de.spacers.world.JovianDensity;
@@ -67,7 +69,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * The life of Io (docs/planeten/io-kreaturen.md): the ground itself is alive, each kind looks like a piece of it first. The crust raft
@@ -341,13 +342,12 @@ public final class IoMob {
             return new Vec3(0, size.height() + passenger.getVehicleAttachmentPoint(this).y, 0);
         }
 
-        @Override
+        /** Only NeoForge has this and the next, so no {@code @Override}; on Fabric docs/FABRIC.md F5. */
         public boolean shouldRiderSit() {
             return false;
         }
 
         /** So that a rider can feed it. */
-        @Override
         public boolean canRiderInteract() {
             return true;
         }
@@ -432,7 +432,7 @@ public final class IoMob {
      * is lifted and driven into the ground where its prey stands. Only the core takes full damage, and it hangs out of reach: hack off a needle
      * ({@link #NEEDLE_HEALTH}) and the walker topples to that side, its core on the ground for {@link #DOWN} ticks.
      */
-    public static class NeedleWalker extends DungeonMob {
+    public static class NeedleWalker extends DungeonMob implements Multipart {
         static final double WAKES = 2.4, REACH = 3.4, LOSES = 32;
         static final int NEEDLE_HEALTH = 12, PAUSE = 14, CALM = 100;
         /** What a needle passes on of its wounds. */
@@ -465,7 +465,7 @@ public final class IoMob {
         private int clock, pause, calm;
 
         /** A place it can be hit: a needle, or its core. */
-        public static final class Part extends PartEntity<NeedleWalker> {
+        public static final class Part extends BodyPart<NeedleWalker> {
             final int needle;
             private final EntityDimensions size;
 
@@ -629,7 +629,7 @@ public final class IoMob {
         }
 
         @Override
-        public PartEntity<?>[] getParts() {
+        public BodyPart<?>[] getParts() {
             return parts;
         }
 

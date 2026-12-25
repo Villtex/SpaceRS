@@ -44,7 +44,7 @@ public interface Platform {
     /** The configured factor on what re-entry burns, 0 to 10. */
     double reentryDamage();
 
-    /** A player nobody sits at, for the GameTests. */
+    /** A new player nobody sits at, for the GameTests. */
     ServerPlayer fakePlayer(ServerLevel level);
 
     /** A creative mode tab of the loader's own: vanilla's builder wants a place in its two rows. */

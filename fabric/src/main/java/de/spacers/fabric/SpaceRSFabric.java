@@ -5,6 +5,10 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 import de.spacers.Content;
+import de.spacers.MothTests;
+import de.spacers.ServerTests;
+import de.spacers.life.OxygenGeneratorBlockEntity;
+import de.spacers.life.TankSlots;
 import de.spacers.platform.Hooks;
 import de.spacers.platform.Platform;
 import de.spacers.platform.Registrar;
@@ -19,7 +23,9 @@ import de.spacers.world.Mars;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -38,6 +44,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementType;
@@ -45,7 +52,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Starts the mod on Fabric. What needs mixins follows in docs/FABRIC.md F4. */
+/** Starts the mod on Fabric; what has no event there is in {@code de.spacers.fabric.mixin}. */
 public final class SpaceRSFabric implements ModInitializer {
     /** The order of creation: no event sorts it for us, later entries use earlier ones. The tab comes last. */
     private static final List<ResourceKey<? extends Registry<?>>> ORDER = List.of(Registries.DATA_COMPONENT_TYPE, Registries.SOUND_EVENT, Registries.PARTICLE_TYPE,
@@ -53,6 +60,9 @@ public final class SpaceRSFabric implements ModInitializer {
 
     private static void registerContent() {
         Content.init();
+        MothTests.init();
+        ServerTests.init();
+        FabricTests.init();
         Registrar.ALL.stream().sorted(Comparator.comparingInt((Registrar<?> r) -> {
             int i = ORDER.indexOf(r.key());
             return i >= 0 ? i : r.key().equals(Registries.CREATIVE_MODE_TAB) ? ORDER.size() + 1 : ORDER.size();
@@ -78,6 +88,8 @@ public final class SpaceRSFabric implements ModInitializer {
         Stores.set(new FabricStores());
         registerContent();
         FabricStores.register();
+        FabricFluids.register();
+        FabricTests.register();
         DynamicRegistries.registerSynced(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC);
         Hooks.payloads(new Hooks.Payloads() {
             @Override
@@ -106,11 +118,20 @@ public final class SpaceRSFabric implements ModInitializer {
             if (!isNew) CockpitBlock.onChunkLoad(chunk); // server only: the client's side comes with F5
         });
         ServerEntityEvents.ENTITY_LOAD.register(LowGravity::onJoin);
+        ServerEntityEvents.ENTITY_LOAD.register(PartLevel::load);
+        ServerEntityEvents.ENTITY_UNLOAD.register(PartLevel::unload);
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (level instanceof ServerLevel server) Hooks.breakBlock(server, pos, state, player);
         });
         UseItemCallback.EVENT.register(Mars::pourWater);
-        // F4: breathing and drowning (Hooks.breathe, Air.onDrown) have no Fabric event, mixins in LivingEntity.baseTick
-        // F4: the bottles and the suit drop on death (TankSlots.takeDrops)
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof ServerPlayer p && !p.isSpectator()) TankSlots.takeDrops(p).forEach(p.level()::addFreshEntity);
+        });
+        ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
+            if (be instanceof OxygenGeneratorBlockEntity generator) generator.onLoad();
+        });
+        ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> {
+            if (be instanceof OxygenGeneratorBlockEntity generator) generator.onChunkUnloaded();
+        });
     }
 }

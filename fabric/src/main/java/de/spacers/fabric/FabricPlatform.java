@@ -5,6 +5,9 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
@@ -119,7 +122,7 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public ServerPlayer fakePlayer(ServerLevel level) {
-        return FakePlayer.get(level);
+        return FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "spacers"));
     }
 
     @Override
@@ -139,6 +142,6 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public boolean inMethane(Entity entity) {
-        return entity.getFluidHeight(Content.METHANE_TAG) > 0; // F4: measured once methane has a fluid behaviour
+        return entity.getFluidHeight(Content.METHANE_TAG) > 0;
     }
 }

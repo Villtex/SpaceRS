@@ -15,6 +15,8 @@ import com.geckolib.util.GeckoLibUtil;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.BodyPart;
+import de.spacers.platform.Multipart;
 import de.spacers.world.GanymedeTerrain;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.LowGravity;
@@ -61,7 +63,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * The life of Ganymede (docs/planeten/ganymed-kreaturen.md): two live off its magnetic field, two off its broken ground. The rift spanner (a hammock
@@ -164,7 +165,7 @@ public final class GanymedeMob {
     }
 
     /** A creature with places of its own that can be stood on or hit. */
-    interface Parted {
+    interface Parted extends Multipart {
         boolean pickable(Part part);
 
         boolean solid(Part part);
@@ -173,7 +174,7 @@ public final class GanymedeMob {
     }
 
     /** One such place: a box that its creature sets on both sides each tick. */
-    public static final class Part extends PartEntity<Mob> {
+    public static final class Part extends BodyPart<Mob> {
         final int index;
         private EntityDimensions size = EntityDimensions.scalable(1, 1);
 
@@ -350,7 +351,7 @@ public final class GanymedeMob {
             double w = width();
             if (w == 0) return all;
             Vec3 axis = axis();
-            for (Entity e : level().getEntities(this, this.getBoundingBox().inflate(w / 2, high + 2, w / 2), e -> !(e instanceof PartEntity) && !e.isSpectator() && !e.isPassenger())) {
+            for (Entity e : level().getEntities(this, this.getBoundingBox().inflate(w / 2, high + 2, w / 2), e -> !(e instanceof BodyPart) && !e.isSpectator() && !e.isPassenger())) {
                 Vec3 d = e.position().subtract(this.position());
                 double along = d.x * axis.x + d.z * axis.z, across = Math.abs(d.z * axis.x - d.x * axis.z);
                 if (Math.abs(along) > w / 2 || across > BREADTH + 0.4) continue;
@@ -509,7 +510,7 @@ public final class GanymedeMob {
         }
 
         @Override
-        public PartEntity<?>[] getParts() {
+        public BodyPart<?>[] getParts() {
             return parts;
         }
 
@@ -1085,7 +1086,7 @@ public final class GanymedeMob {
         }
 
         @Override
-        public PartEntity<?>[] getParts() {
+        public BodyPart<?>[] getParts() {
             return parts;
         }
 
@@ -1282,7 +1283,7 @@ public final class GanymedeMob {
             return new Vec3(0, REEL + passenger.getVehicleAttachmentPoint(this).y, 0.3);
         }
 
-        @Override
+        /** Only NeoForge has this, so no {@code @Override}; on Fabric docs/FABRIC.md F5. */
         public boolean shouldRiderSit() {
             return false;
         }

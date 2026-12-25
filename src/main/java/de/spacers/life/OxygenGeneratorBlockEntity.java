@@ -52,7 +52,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
         super(Content.OXYGEN_GENERATOR_BE.get(), pos, state);
     }
 
-    @Override
+    /** NeoForge calls this and {@link #onChunkUnloaded} itself, Fabric's events do there: no {@code @Override}. */
     public void onLoad() {
         if (level instanceof ServerLevel) LOADED.add(this);
     }
@@ -63,7 +63,6 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
         super.setRemoved();
     }
 
-    @Override
     public void onChunkUnloaded() {
         LOADED.remove(this);
     }

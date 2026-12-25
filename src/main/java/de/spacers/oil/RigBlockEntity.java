@@ -161,7 +161,7 @@ public abstract class RigBlockEntity extends BlockEntity implements GeoBlockEnti
         super.applyImplicitComponents(in);
         energy.set(in.getOrDefault(Content.STORED_ENERGY.get(), 0));
         oil.set(Content.CRUDE_OIL.get(), in.getOrDefault(Content.STORED_OIL.get(), 0));
-        if (in.has(Content.STORED_METHANE.get())) oil.set(Content.METHANE.get(), in.get(Content.STORED_METHANE.get()));
+        if (in.get(Content.STORED_METHANE.get()) != null) oil.set(Content.METHANE.get(), in.get(Content.STORED_METHANE.get()));
     }
 
     /** Ports of the machines: energy in (or out, geothermal generator), oil or methane in (refinery) or oil out (pumpjack), kerosene or hydrogen out (refinery). */

@@ -185,7 +185,7 @@ turns shaders off so the black sky with stars and planets shows; they come back 
 ## Bauen und Starten
 
 Java 25 lädt Gradle selbst (Foojay). Minecraft 26.3, NeoForge 26.3.0.119. Die Befehle gelten für NeoForge; der Port auf
-Fabric läuft (`docs/FABRIC.md`), sein Modul `fabric/` kommt nur mit `-Pfabric` dazu und kompiliert noch nicht.
+Fabric läuft (`docs/FABRIC.md`), sein Modul `fabric/` kommt nur mit `-Pfabric` dazu: Der Server läuft, der Client folgt.
 
 ```bash
 CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
@@ -215,7 +215,7 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
   `worldgen/`), Himmelskörper (`spacers/celestial_body/`)
 - `src/main/templates/META-INF/neoforge.mods.toml` – Vorlage, Werte aus `gradle.properties`
 - `fabric/` – Modul für das Fabric-Jar: nimmt `src/main` ohne `de/spacers/neoforge/`, dazu eigener Start
-  (`SpaceRSFabric`), `fabric.mod.json` und Class Tweaker
+  (`SpaceRSFabric`), Mixins nur für Fabric, `fabric.mod.json` und Class Tweaker
 - `tools/rcon.py` – Befehle an einen laufenden Testserver senden
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
 - `tools/model_preview.py` – zeichnet ein GeckoLib- oder OBJ-Modell aus vier Richtungen als Bild (Vorschau ohne Client)

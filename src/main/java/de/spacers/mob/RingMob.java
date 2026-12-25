@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.Content;
 import de.spacers.life.JetpackItem;
 import de.spacers.life.Weightless;
+import de.spacers.platform.BodyPart;
 import de.spacers.ship.Shipyard;
 import de.spacers.world.DriftRock;
 import de.spacers.world.RingTerrain;
@@ -64,7 +65,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * The life of Saturn's rings (docs/planeten/saturn-kreaturen.md): nothing here walks. The shepherd moon (a Saturn in little that brings back who
@@ -685,7 +685,7 @@ public final class RingMob {
         }
 
         @Override
-        public PartEntity<?>[] getParts() {
+        public BodyPart<?>[] getParts() {
             return this.parts;
         }
 

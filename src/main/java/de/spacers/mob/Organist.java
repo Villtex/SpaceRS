@@ -12,6 +12,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
 import de.spacers.Content;
+import de.spacers.platform.BodyPart;
 import de.spacers.world.OrganPipeBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -222,7 +222,7 @@ public class Organist extends Monster implements GeoEntity, GanymedeMob.Parted {
     }
 
     @Override
-    public PartEntity<?>[] getParts() {
+    public BodyPart<?>[] getParts() {
         return this.parts;
     }
 

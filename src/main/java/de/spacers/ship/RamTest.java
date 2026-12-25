@@ -92,7 +92,7 @@ public final class RamTest {
         }
         int plot = ship.plot();
         ShipyardData data = ShipyardData.get(level);
-        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "plating"));
+        var player = de.spacers.platform.Platform.get().fakePlayer(level);
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getInventory().add(new net.minecraft.world.item.ItemStack(Content.TITANIUM_INGOT.get(), 10));
         GantryBlockEntity be = (GantryBlockEntity) level.getBlockEntity(gantry);

@@ -12,6 +12,8 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
 import de.spacers.Content;
+import de.spacers.platform.BodyPart;
+import de.spacers.platform.Multipart;
 import de.spacers.world.EuropaTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -47,7 +49,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -64,7 +65,7 @@ import org.jspecify.annotations.Nullable;
  * The arms are posed from the points their tools are at ({@link KrakenArm}), which the server moves and the clients draw. Only hits from inside
  * the arena count, at most {@link #MAX_HIT} a hit; it heals with nobody near and sinks back after a minute alone.
  */
-public class VentKraken extends Monster implements GeoEntity {
+public class VentKraken extends Monster implements GeoEntity, Multipart {
     static final float HEALTH = 360, MAX_HIT = 20, INK_AT = 0.66f, BREAK_AT = 0.33f, ARM_HEALTH = 22, ARM_COST = 8;
     /** Arena round home (the middle of its field, on the floor): this wide, from the floor up over the ice. */
     public static final double ARENA_R = 48, ARENA_UP = 135;
@@ -122,7 +123,7 @@ public class VentKraken extends Monster implements GeoEntity {
     }
 
     /** A place it can be hit: three on each arm, its eye, its armoured mantle. */
-    public static final class Part extends PartEntity<VentKraken> {
+    public static final class Part extends BodyPart<VentKraken> {
         final int arm, piece;
         private final EntityDimensions size;
 
@@ -285,8 +286,8 @@ public class VentKraken extends Monster implements GeoEntity {
     }
 
     @Override
-    public PartEntity<?>[] getParts() {
-        return this.parts.toArray(PartEntity[]::new);
+    public BodyPart<?>[] getParts() {
+        return this.parts.toArray(BodyPart[]::new);
     }
 
     @Override

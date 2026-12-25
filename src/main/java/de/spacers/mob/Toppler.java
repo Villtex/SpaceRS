@@ -15,6 +15,7 @@ import com.geckolib.util.GeckoLibUtil;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.BodyPart;
 import de.spacers.world.UranusTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,7 +52,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * The toppler (docs/planeten/uranus-boss.md, Teil 13zz4): a ram hammered together from the iron of the planet that struck here and knocked Uranus over, called at
@@ -541,7 +541,7 @@ public class Toppler extends Monster implements GeoEntity, GanymedeMob.Parted {
     }
 
     @Override
-    public PartEntity<?>[] getParts() {
+    public BodyPart<?>[] getParts() {
         return this.parts;
     }
 

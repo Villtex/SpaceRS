@@ -28,10 +28,16 @@ public class SuitSlot extends Slot {
      * creative inventory would put them over the hotbar). The server never asks {@link #isActive}.
      */
     public static boolean shown;
+    private final Identifier icon;
 
     public SuitSlot(Player player, int row) {
         super(live(player), row < ORDER.length ? TankSlots.suitIndex(ORDER[row]) : TankSlots.BACK, X, Y + row * 18);
-        setBackground(ICONS[row]);
+        icon = ICONS[row];
+    }
+
+    @Override
+    public Identifier getNoItemIcon() {
+        return icon;
     }
 
     /** What the player wears in the suit slot for {@code slot}; empty if nothing. */

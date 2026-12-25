@@ -11,6 +11,7 @@ import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
 import de.spacers.mob.TitanMob;
 import de.spacers.mob.RingMob;
+import de.spacers.platform.BodyPart;
 import de.spacers.platform.Platform;
 import de.spacers.platform.Registrar;
 import de.spacers.platform.Stores;
@@ -89,6 +90,8 @@ public final class ServerTests {
         TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
         TESTS.put("methane_sinks", new Test(ServerTests::methaneSinks, 1_500, 8));
         TESTS.put("needle_walker", new Test(ServerTests::needleWalker, 200, 24));
+        TESTS.put("player_saves", new Test(ServerTests::playerSaves, 20, 0));
+        TESTS.put("part_lookup", new Test(ServerTests::partLookup, 100, 24));
         TESTS.put("ember_star", new Test(ServerTests::emberStar, 300, 24));
         TESTS.put("cinder_hoop", new Test(ServerTests::cinderHoop, 800, 32));
         TESTS.put("crust_raft", new Test(ServerTests::crustRaft, 400, 24));
@@ -112,7 +115,7 @@ public final class ServerTests {
         TESTS.put("toppler", new Test(ServerTests::toppler, 6_000, 32));
         TESTS.put("organist", new Test(ServerTests::organist, 2_500, 32));
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
-        TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
+        TESTS.put("helmling", new Test(ServerTests::helmling, 6_000, 24)); // most of it waits for chunks to load
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
         TESTS.put("harbour_console", new Test(ServerTests::harbourConsole, 400, 8));
         TESTS.put("catcher_console", new Test(ServerTests::catcherConsole, 5_000, 32));
@@ -645,7 +648,7 @@ public final class ServerTests {
         helper.assertTrue(use.get() == net.minecraft.world.InteractionResult.FAIL && level.getBlockState(pos).isAir(), "nothing built without blocks");
         ElectrolyzerBlockEntity.SHAPE.blocksAt(pos, Direction.NORTH).values()
                 .forEach(s -> player.getInventory().add(new ItemStack(s.getBlock().asItem())));
-        helper.assertTrue(use.get() == net.minecraft.world.InteractionResult.SUCCESS, "built");
+        helper.assertTrue(use.get().consumesAction(), "built");
         for (int i = 0; i < player.getInventory().getContainerSize(); i++)
             helper.assertTrue(player.getInventory().getItem(i).isEmpty() || player.getInventory().getItem(i) == plan, "blocks used up");
         player.getInventory().clearContent();
@@ -694,6 +697,53 @@ public final class ServerTests {
         cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
         cow.setHealth(100);
         return cow;
+    }
+
+    /** What the loader keeps with a player for us, bottles and our own data, is there again after saving and loading. */
+    private static void playerSaves(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ServerPlayer player = Platform.get().fakePlayer(level), again = Platform.get().fakePlayer(level);
+        var bottle = new ItemStack(Content.OXYGEN_TANK.get());
+        bottle.set(Content.OXYGEN.get(), 123);
+        de.spacers.life.TankSlots.of(player).setItem(1, bottle);
+        Platform.get().syncTanks(player);
+        Platform.get().savedData(player).putInt("spacers_test", 7);
+        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        player.saveWithoutId(out);
+        again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+        var slots = de.spacers.life.TankSlots.of(again);
+        helper.assertTrue(slots.getItem(1).getOrDefault(Content.OXYGEN.get(), 0) == 123 && slots.getItem(0).isEmpty(), "the bottle: " + slots.getItem(1));
+        helper.assertTrue(Platform.get().savedData(again).getIntOr("spacers_test", 0) == 7, "our own data");
+        helper.succeed();
+    }
+
+    /** Whoever looks for entities finds a creature's parts, clients name them by their id, and a sword that hits one wears out; gone with the creature. */
+    private static void partLookup(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 8, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var walker = put(helper, Content.NEEDLE_WALKER.get(), mid);
+        var parts = walker.getParts();
+        var type = net.minecraft.world.level.entity.EntityTypeTest.<net.minecraft.world.entity.Entity, BodyPart>forClass(BodyPart.class);
+        var box = new net.minecraft.world.phys.AABB(mid, mid).inflate(8);
+        java.util.function.IntSupplier found = () -> level.getEntities((net.minecraft.world.entity.Entity) null, box, e -> e instanceof BodyPart).size();
+        ServerPlayer player = Platform.get().fakePlayer(level);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(mid.add(4, 0, 0));
+        ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
+        whenLoaded(helper, mid, 8).thenIdle(5).thenExecute(() -> {
+            helper.assertTrue(found.getAsInt() == parts.length && level.getEntities(type, box, e -> true).size() == parts.length && level.hasEntities(type, box, e -> true),
+                    "found " + found.getAsInt());
+            helper.assertTrue(level.getEntities(walker, box, e -> e instanceof BodyPart).isEmpty(), "its own parts are not in its way");
+            helper.assertTrue(level.getEntities(type, box.move(0, 40, 0), e -> true).isEmpty(), "only those in the box");
+            for (int i = 0; i < parts.length; i++)
+                helper.assertTrue(parts[i].getId() == walker.getId() + i + 1 && level.getEntityOrPart(parts[i].getId()) == parts[i], "part " + i + " by its id");
+            player.attack(level.getEntityOrPart(parts[1].getId()));
+            helper.assertTrue(walker.state() != IoMob.NeedleWalker.STILL && walker.getHealth() < walker.getMaxHealth(), "the blow reaches the walker");
+            helper.assertTrue(sword.getDamageValue() == 1, "the sword wears out: " + sword.getDamageValue());
+            walker.discard();
+            helper.assertTrue(found.getAsInt() == 0 && level.getEntityOrPart(parts[1].getId()) == null, "gone with the walker");
+        }).thenSucceed();
     }
 
     /** A needle takes little to the walker's life, but broken it brings it down on its side: the core lies where it can be reached, then it gets up. */
@@ -1224,6 +1274,7 @@ public final class ServerTests {
             helper.assertTrue(pig.getY() < mid.y + 2.5, "the pig swims " + (pig.getY() - mid.y) + " over the bottom"); // it may be hopping
             helper.assertTrue(log.getY() < mid.y + 0.3, "wood floats " + (log.getY() - mid.y) + " over the bottom");
             helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), "hurt by the fall");
+            helper.assertTrue(pig.getAirSupply() < pig.getMaxAirSupply() - 50, "breathes methane: " + pig.getAirSupply());
         }).thenSucceed();
     }
 

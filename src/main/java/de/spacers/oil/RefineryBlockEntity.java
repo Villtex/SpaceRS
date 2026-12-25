@@ -178,7 +178,7 @@ public class RefineryBlockEntity extends RigBlockEntity {
     protected void applyImplicitComponents(DataComponentGetter in) {
         super.applyImplicitComponents(in);
         fuel.set(Content.FUEL.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0));
-        if (in.has(Content.STORED_HYDROGEN.get())) fuel.set(Content.HYDROGEN.get(), in.get(Content.STORED_HYDROGEN.get()));
+        if (in.get(Content.STORED_HYDROGEN.get()) != null) fuel.set(Content.HYDROGEN.get(), in.get(Content.STORED_HYDROGEN.get()));
     }
 
     @Override

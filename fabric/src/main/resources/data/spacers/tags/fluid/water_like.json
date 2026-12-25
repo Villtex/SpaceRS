@@ -1,0 +1,10 @@
+{
+  "values": [
+    "spacers:hydrogen",
+    "spacers:flowing_hydrogen",
+    "spacers:oxygen",
+    "spacers:flowing_oxygen",
+    "spacers:fuel",
+    "spacers:flowing_fuel"
+  ]
+}

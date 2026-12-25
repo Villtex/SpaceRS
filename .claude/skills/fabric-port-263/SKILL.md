@@ -104,18 +104,23 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
 - Name einer Flüssigkeit ohne `FluidType`: `fluid.defaultFluidState().createLegacyBlock().getBlock().getName()`.
 - JEI zählt in der Einheit des Loaders: `getPlatformFluidHelper().bucketVolume()`.
 
+## Trefferzonen, Atmen, Flüssigkeiten (F4, erledigt)
+
+- **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),
+  Änderungen in beiden. Vanillas `dragonParts()` nimmt nur `EnderDragonPart` (ClassCastException), darum `PartLevel`. Die Suche läuft über drei Methoden in
+  `Level`: `getEntities` mit `Entity`, `getEntities` mit `EntityTypeTest`, `hasEntities`. Speere (`KineticWeapon`) und `ChunkMap` brauchen nichts, wie auf NeoForge.
+- **Atmen:** `LivingEntityMixin` rechnet vor `isEyeInFluid` in `baseTick` und lenkt nur bei Widerspruch um. Fabric API hängt mit `@ModifyExpressionValue` an
+  derselben Stelle (eigene Flüssigkeiten); auf die Reihenfolge der beiden nicht verlassen, sondern dahinter ansetzen.
+- **Flüssigkeiten:** Bewegung und Ertrinken je Tag in `FabricFluids`, neue Flüssigkeit dort und in `fabric/src/main/resources/data/spacers/tags/fluid/` eintragen.
+  `getFluidHeight(tag)` geht auch ohne `FluidBehavior`. Items: `ItemEntityMixin`.
+- **Biom-Modifier** nur unter `data/spacers/neoforge/biome_modifier` pflegen, `fabric/build.gradle` macht daraus die für Fabric.
+- `Slot.setBackground`, `DataComponentGetter.has`, `onLoad`/`onChunkUnloaded` gibt es nur auf NeoForge: `getNoItemIcon` überschreiben, `get(…) != null`,
+  `ServerBlockEntityEvents` (setzt auch beim Entfernen des Blocks `UNLOAD` ab). Tod des Spielers: `ServerLivingEntityEvents.AFTER_DEATH`.
+- `ItemStack.useOn` gibt in Vanilla ein neues `Success` zurück: `consumesAction()` fragen, nie `== SUCCESS`.
+
 ## Lücken: kein Gegenstück in Fabric API
 
-- **Trefferzonen (`PartEntity`)**: Vanilla kennt nur `EnderDragonPart` mit festem Drachen als Besitzer. Stellen, die Teile
-  behandeln: `Level.getEntities` (läuft über `dragonParts()`), `ServerLevel.getEntityOrPart`,
-  `ServerLevel$EntityCallbacks`, `ClientLevel`, `ClientLevel$EntityCallbacks`, `Player` (Angriff), `KineticWeapon`,
-  `ChunkMap`. Unsere Nutzer: Titan-, Ring-, Io-, GanymedeMob, VentKraken, Toppler, Organist.
-- **Atmen**: `LivingEntity.baseTick` ruft `canBreatheUnderwater`, `decreaseAirSupply`, `shouldTakeDrowningDamage`,
-  `increaseAirSupply`. `Air`, `Heat`, `Jupiter`, `Uranus`, `Titan` hängen in dieser Reihenfolge am NeoForge-Ereignis.
 - **Nebel**: `FogRenderer.setupFog(…)` gibt `FogData` zurück, `computeFogColor(…, Vector4f)` schreibt in den Vektor.
-- **Flüssigkeiten**: `EntityFluidInteractionRegistry.register(tag, FluidBehavior)` deckt Bewegung, Schwimmen, Ertrinken,
-  Boote ab. Items in Flüssigkeit (`setItemMovement`) nicht: Mixin in `ItemEntity`. `BaseFlowingFluid` gibt es nicht,
-  eigene Unterklasse von `FlowingFluid`.
 - **Sichtbox von Block-Entities** (`getRenderBoundingBox`): Vanilla hat nur `shouldRender`, `shouldRenderOffScreen`,
   `getViewDistance`.
 - **`shouldRiderSit`, `canRiderInteract`**: ohne Wirkung auf Fabric; Mixin oder Verzicht je Stelle entscheiden.
@@ -146,11 +151,14 @@ stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataSto
 - `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
 - Stand messen (rund 80 s, NeoForge und Fabric in einem Lauf):
   `CI=true ./gradlew -Pfabric :build :fabric:compileJava --continue --console=plain > build.log 2>&1; grep -E '^ *[0-9,]+ errors' build.log`.
-  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67, nach F2a und F3: 804 in 49, nach F2b: 300 in 42.
-- `-Pfabric build` (ohne Doppelpunkt) baut auch Fabric und scheitert bis F5.
+  `:build` muss grün sein, die Fehlerzahl von `:fabric` sinken. Nach F1: 1210 Fehler in 99 Dateien, nach F2a: 1089 in 67, nach F2a und F3: 804 in 49, nach F2b: 300 in 42, nach F4: 0 (ohne Client).
+- `-Pfabric build` baut beide Jars; das Fabric-Jar taugt bis F5 nur für den Server.
 - Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
   `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.
   Ausgangswert 25.12.2026: 123.
 - Server: nach „Done“ im Log auf `FAILED during APPLY|was not applied|Couldn't parse` suchen.
-- GameTests: Modul `fabric-gametest-api-v1`, `fabricApi { configureTests { … } }`. Unsere Tests hängen an
-  `RegisterGameTestsEvent`; Ersatz noch offen (`DynamicRegistrySetupCallback` oder `data/spacers/test_instance/`).
+- Mixins des Moduls: `python3 tools/mixin_check.py <vanilla.jar> fabric/src/main/java/de/spacers/fabric/mixin` (Jar unter `~/.gradle/caches/fabric-loom/minecraftMaven`).
+- GameTests beider Loader zugleich (rund 45 s): `CI=true ./gradlew -Pfabric :runGameTestServer :fabric:runGametest --parallel --continue`, Auswahl `-Ptests=spacers:<name>`.
+  Fabric meldet sie in `FabricTests` über `DynamicRegistrySetupCallback` an, dort auch Tests nur für Fabric.
+- **Loader vergleichen:** beide Server zugleich (`:runServer :fabric:runServer --parallel`), Ordner `run/server` und `fabric/run/server`, gleicher `level-seed`, verschiedene
+  `server-port`/`rcon.port`; dieselben Befehle an beide, mit `tick freeze` und `tick step <n>` lassen sich Werte auf den Tick vergleichen.
