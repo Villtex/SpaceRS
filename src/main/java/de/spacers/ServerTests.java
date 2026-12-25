@@ -9,6 +9,7 @@ import de.spacers.mob.IoMob;
 import de.spacers.mob.MercuryMob;
 import de.spacers.mob.TitanMob;
 import de.spacers.mob.RingMob;
+import de.spacers.platform.Stores;
 import de.spacers.power.BatteryBlock;
 import de.spacers.power.CasingBlock;
 import de.spacers.power.ElectrolyzerBlock;
@@ -57,13 +58,10 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** GameTests of machines, sealed rooms and mobs that had only been checked by hand (Teil 17d, 17e). */
 public final class ServerTests {
@@ -189,30 +187,29 @@ public final class ServerTests {
                         // the cable was laid before the machine was complete: it reaches for the port now
                         helper.assertTrue(level.getBlockState(Multiblock.cell(controllers[i], f, -1, 0, 0)).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(f.getCounterClockWise())),
                                 "cable arm to the energy port facing " + f);
-                        var battery = level.getCapability(Capabilities.Energy.BLOCK, Multiblock.cell(controllers[i], f, -3, 0, 0), Direction.UP);
-                        var water = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], f, 1, 2, 1), null);
-                        helper.assertTrue(battery != null && water != null, "battery and water port facing " + f);
+                        BlockPos battery = Multiblock.cell(controllers[i], f, -3, 0, 0), water = Multiblock.cell(controllers[i], f, 1, 2, 1);
                         if (i == 0 && level.getBlockEntity(controllers[i]) instanceof ElectrolyzerBlockEntity e) {
                             ItemStack empty = new ItemStack(Content.OXYGEN_TANK.get());
                             empty.set(Content.OXYGEN.get(), 0);
                             e.bottle.setItem(0, empty);
                         }
-                        try (var tx = Transaction.openRoot()) {
-                            for (int k = 0; k < 50; k++) battery.insert(200, tx);
-                            helper.assertTrue(water.insert(FluidResource.of(Fluids.WATER), 1000, tx) == 1000, "water in facing " + f);
-                            tx.commit();
-                        }
+                        for (int k = 0; k < 50; k++) helper.assertTrue(Stores.get().insertEnergy(level, battery, Direction.UP, 200) == 200, "power in facing " + f);
+                        helper.assertTrue(Stores.get().insertFluid(level, water, null, Fluids.WATER, 1000) == 1000, "water in facing " + f);
                     }
                 })
                 .thenWaitUntil(() -> {
                     for (int i = 0; i < 4; i++) {
-                        var fuel = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], facings[i], 2, 0, 0), null);
-                        helper.assertTrue(fuel != null && fuel.getAmountAsLong(0) >= 20, "hydrogen facing " + facings[i]);
-                        var oxygen = level.getCapability(Capabilities.Fluid.BLOCK, Multiblock.cell(controllers[i], facings[i], 1, 0, 2), null);
-                        helper.assertTrue(oxygen != null && (i == 0 || oxygen.getAmountAsLong(0) >= 10), "oxygen facing " + facings[i]);
+                        helper.assertTrue(level.getBlockEntity(controllers[i]) instanceof ElectrolyzerBlockEntity m && m.hydrogen.amount() >= 20 && (i == 0 || m.oxygen.amount() >= 10),
+                                "hydrogen and oxygen facing " + facings[i]);
                     }
                     helper.assertTrue(level.getBlockEntity(controllers[0]) instanceof ElectrolyzerBlockEntity e
                             && e.bottle.getItem(0).getOrDefault(Content.OXYGEN.get(), 0) >= 10, "bottle filled");
+                })
+                .thenExecute(() -> {
+                    for (int i = 0; i < 4; i++) {
+                        helper.assertTrue(Stores.get().extractFluid(level, Multiblock.cell(controllers[i], facings[i], 2, 0, 0), null, Content.HYDROGEN.get(), 20) == 20, "hydrogen out facing " + facings[i]);
+                        helper.assertTrue(i == 0 || Stores.get().extractFluid(level, Multiblock.cell(controllers[i], facings[i], 1, 0, 2), null, Content.LIQUID_OXYGEN.get(), 10) == 10, "oxygen out facing " + facings[i]);
+                    }
                 })
                 .thenSucceed();
     }
@@ -265,22 +262,12 @@ public final class ServerTests {
         var fuel = find(level, pos, Content.FUEL_PORT.get());
         var energy = find(level, pos, Content.ENERGY_PORT.get());
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(level.getCapability(Capabilities.Fluid.BLOCK, oil, null) != null, "formed"))
-                .thenExecute(() -> {
-                    try (var tx = Transaction.openRoot()) {
-                        var in = level.getCapability(Capabilities.Fluid.BLOCK, oil, null);
-                        helper.assertTrue(in.insert(FluidResource.of(Content.METHANE.get()), 1_000, tx) == 1_000, "takes methane");
-                        helper.assertTrue(in.insert(FluidResource.of(Content.CRUDE_OIL.get()), 1_000, tx) == 0, "mixes no oil in");
-                        tx.commit();
-                    }
-                })
+                .thenWaitUntil(() -> helper.assertTrue(Stores.get().insertFluid(level, oil, null, Content.METHANE.get(), 1_000) == 1_000, "takes methane once formed"))
+                .thenExecute(() -> helper.assertTrue(Stores.get().insertFluid(level, oil, null, Content.CRUDE_OIL.get(), 1_000) == 0, "mixes no oil in"))
                 .thenWaitUntil(() -> {
-                    try (var tx = Transaction.openRoot()) { // as a cable would
-                        level.getCapability(Capabilities.Energy.BLOCK, energy, null).insert(200, tx);
-                        tx.commit();
-                    }
-                    var out = level.getCapability(Capabilities.Fluid.BLOCK, fuel, null);
-                    helper.assertTrue(out.getResource(0).getFluid() == Content.HYDROGEN.get() && out.getAmountAsLong(0) == 1_500, "hydrogen " + out.getAmountAsLong(0));
+                    Stores.get().insertEnergy(level, energy, null, 200); // as a cable would
+                    var out = ((de.spacers.oil.RefineryBlockEntity) level.getBlockEntity(pos)).fuel;
+                    helper.assertTrue(out.holds(Content.HYDROGEN.get()) && out.amount() == 1_500, "hydrogen " + out.amount());
                     helper.assertTrue(level.getBlockEntity(pos.below()) instanceof HopperBlockEntity h && h.getItem(0).is(Content.GRAPHITE.get()) && h.getItem(0).getCount() == 1, "graphite in the hopper");
                 })
                 .thenSucceed();
@@ -298,12 +285,12 @@ public final class ServerTests {
         helper.setBlock(console, Content.HARBOUR_CONSOLE.get());
         helper.setBlock(console.east(), Content.GENERATOR.get());
         var generator = helper.getBlockEntity(console.east(), de.spacers.oil.GeneratorBlockEntity.class);
-        generator.oil.set(0, FluidResource.of(Content.METHANE.get()), 200);
+        generator.oil.set(Content.METHANE.get(), 200);
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertBlockProperty(console, de.spacers.world.StationConsoleBlock.LIT, true))
                 .thenIdle(250)
-                .thenExecute(() -> helper.assertTrue(generator.oil.getAmountAsLong(0) > 200 && helper.getBlockState(console).getValue(de.spacers.world.StationConsoleBlock.LIT),
-                        "runs by itself with " + generator.oil.getAmountAsLong(0) + " mB"))
+                .thenExecute(() -> helper.assertTrue(generator.oil.amount() > 200 && helper.getBlockState(console).getValue(de.spacers.world.StationConsoleBlock.LIT),
+                        "runs by itself with " + generator.oil.amount() + " mB"))
                 .thenSucceed();
     }
 
@@ -332,7 +319,7 @@ public final class ServerTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(lit.getAsBoolean() && ((net.minecraft.world.Container) level.getBlockEntity(chest)).countItem(Content.DIAMOND_SPLINTER.get()) >= 12, "more splinters in the chest than its loot"))
                 .thenExecute(() -> {
-                    helper.assertTrue(((de.spacers.life.OxygenGeneratorBlockEntity) level.getBlockEntity(air)).energy.getAmountAsLong() > 500, "power for the air");
+                    helper.assertTrue(((de.spacers.life.OxygenGeneratorBlockEntity) level.getBlockEntity(air)).energy.amount() > 500, "power for the air");
                     level.setBlockAndUpdate(foot, Blocks.STONE.defaultBlockState());
                 })
                 .thenWaitUntil(() -> helper.assertFalse(lit.getAsBoolean(), "no ice, no power"))
@@ -370,10 +357,10 @@ public final class ServerTests {
         BlockPos at = new BlockPos(1, 2, 1);
         helper.setBlock(at, Content.GENERATOR.get());
         var be = helper.getBlockEntity(at, de.spacers.oil.GeneratorBlockEntity.class);
-        be.oil.set(0, FluidResource.of(Content.METHANE.get()), 50);
+        be.oil.set(Content.METHANE.get(), 50);
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(be.oil.getAmountAsLong(0) == 0, "burnt"))
-                .thenExecute(() -> helper.assertTrue(be.energy.getAmountAsLong() == 50 * de.spacers.oil.GeneratorBlockEntity.RATE, "FE " + be.energy.getAmountAsLong()))
+                .thenWaitUntil(() -> helper.assertTrue(be.oil.amount() == 0, "burnt"))
+                .thenExecute(() -> helper.assertTrue(be.energy.amount() == 50 * de.spacers.oil.GeneratorBlockEntity.RATE, "FE " + be.energy.amount()))
                 .thenSucceed();
     }
 
@@ -454,7 +441,7 @@ public final class ServerTests {
         de.spacers.oil.GeothermalBlockEntity.SHAPE.place(level, pos, Direction.NORTH);
         BlockPos battery = Multiblock.cell(pos, Direction.NORTH, 0, 0, 0).east();
         level.setBlockAndUpdate(battery, Content.BATTERY.get().defaultBlockState());
-        java.util.function.LongSupplier charge = () -> level.getCapability(Capabilities.Energy.BLOCK, battery, Direction.WEST).getAmountAsLong();
+        java.util.function.LongSupplier charge = () -> ((de.spacers.power.BatteryBlockEntity) level.getBlockEntity(battery)).stored();
         long[] before = new long[1];
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(charge.getAsLong() > 0, "charges the battery"))
@@ -557,12 +544,7 @@ public final class ServerTests {
             level.setBlockAndUpdate(p, shell ? Blocks.GLASS.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
         level.setBlockAndUpdate(gen, Content.OXYGEN_GENERATOR.get().defaultBlockState());
-        var energy = level.getCapability(Capabilities.Energy.BLOCK, gen, null);
-        if (energy == null) throw new IllegalStateException("generator takes no power");
-        try (var tx = Transaction.openRoot()) {
-            for (int k = 0; k < 10; k++) energy.insert(200, tx);
-            tx.commit();
-        }
+        for (int k = 0; k < 10; k++) if (Stores.get().insertEnergy(level, gen, null, 200) == 0) throw new IllegalStateException("generator takes no power");
         return gen;
     }
 
@@ -1247,15 +1229,15 @@ public final class ServerTests {
         var tank = helper.getBlockEntity(at, de.spacers.ship.FuelTankBlockEntity.class).tank;
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
-        Runnable click = () -> net.neoforged.neoforge.transfer.fluid.FluidUtil.interactWithFluidHandler(player, hand, helper.getLevel(), helper.absolutePos(at), null, null);
+        Runnable click = () -> Stores.get().useContainer(player, hand, helper.getLevel(), helper.absolutePos(at), null);
         java.util.function.IntSupplier filled = () -> de.spacers.life.JetpackItem.hydrogen(player.getItemInHand(hand));
         player.setItemInHand(hand, new ItemStack(Content.JETPACK.get()));
-        tank.set(0, FluidResource.of(Content.FUEL.get()), 5_000);
+        tank.set(Content.FUEL.get(), 5_000);
         click.run();
-        helper.assertTrue(filled.getAsInt() == 0 && tank.getAmountAsLong(0) == 5_000, "takes no kerosene");
-        tank.set(0, FluidResource.of(Content.HYDROGEN.get()), 5_000);
+        helper.assertTrue(filled.getAsInt() == 0 && tank.amount() == 5_000, "takes no kerosene");
+        tank.set(Content.HYDROGEN.get(), 5_000);
         click.run();
-        helper.assertTrue(filled.getAsInt() == de.spacers.life.JetpackItem.CAPACITY && tank.getAmountAsLong(0) == 3_000, "full of hydrogen: " + filled.getAsInt());
+        helper.assertTrue(filled.getAsInt() == de.spacers.life.JetpackItem.CAPACITY && tank.amount() == 3_000, "full of hydrogen: " + filled.getAsInt());
         var slots = de.spacers.life.TankSlots.of(player);
         for (int i = 0; i < slots.getContainerSize(); i++)
             helper.assertTrue(slots.canPlaceItem(i, player.getItemInHand(hand)) == (i == de.spacers.life.TankSlots.BACK), "slot " + i);

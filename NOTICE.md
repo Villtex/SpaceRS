@@ -10,6 +10,10 @@ Code taken from other projects is marked with a source comment at the place of u
 |---|---|---|
 | – | – | none yet |
 
+## Bundled libraries
+
+- [Team Reborn Energy](https://github.com/TechReborn/Energy) (MIT, Team Reborn and modmuss50), only in the Fabric jar
+
 ## Libraries (not bundled)
 
 - [NeoForge](https://neoforged.net) (LGPL-2.1)

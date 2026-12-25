@@ -1,7 +1,15 @@
 package de.spacers.oil;
 
+import com.mojang.serialization.Codec;
+
 import de.spacers.Content;
+import de.spacers.platform.FluidStore;
 import de.spacers.power.Multiblock;
+
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
@@ -17,13 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.CombinedResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * The refinery: distils crude oil into kerosene (the rocket fuel, {@code spacers:fuel}). {@link #OIL} mB of oil and
@@ -55,67 +56,22 @@ public class RefineryBlockEntity extends RigBlockEntity {
             {"000", "000", "080"},
     });
 
-    final FluidStacksResourceHandler fuel = tank(Content.FUEL.get(), Content.HYDROGEN.get());
+    public final FluidStore fuel = tank(Content.FUEL.get(), Content.HYDROGEN.get());
+    /** Saved as NeoForge's own item handler did, a list of one stack: worlds from before the Fabric port load. */
+    private static final Codec<List<ItemStack>> GRAPHITE = ItemStack.OPTIONAL_CODEC.listOf();
     /** Split off the methane, up to a stack; full, it stops the refinery. */
-    private final ItemStacksResourceHandler graphite = new ItemStacksResourceHandler(1) {
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return false; // only comes out
-        }
-
-        @Override
-        protected void onContentsChanged(int index, ItemStack previous) {
-            setChanged();
-        }
-    };
+    private int graphite;
+    /** The loader's view of its items, made once (see {@link FluidStore#view}). */
+    public @Nullable Object items;
     /** Methane split since the last graphite, mB. */
     private int split;
-    /** Oil sand from a hopper or pipe into the controller, pressed out at once (the oil tank keeps the transaction). */
-    private final ResourceHandler<ItemResource> sand = new ResourceHandler<>() {
-        @Override
-        public int size() {
-            return 1;
-        }
-
-        @Override
-        public ItemResource getResource(int index) {
-            return ItemResource.EMPTY;
-        }
-
-        @Override
-        public long getAmountAsLong(int index) {
-            return 0;
-        }
-
-        @Override
-        public long getCapacityAsLong(int index, ItemResource resource) {
-            return 64; // asked with the empty resource too (hoppers: "is it full?")
-        }
-
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return resource.is(Content.OIL_SAND.asItem());
-        }
-
-        @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
-            int n = isValid(index, resource) ? Math.min(amount, (CAPACITY - amount(oil)) / SAND_OIL) : 0;
-            return n <= 0 ? 0 : oil.insert(FluidResource.of(Content.CRUDE_OIL.get()), n * SAND_OIL, tx) / SAND_OIL;
-        }
-
-        @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
-            return 0;
-        }
-    };
-    final ResourceHandler<ItemResource> items = new CombinedResourceHandler<>(sand, graphite);
 
     public RefineryBlockEntity(BlockPos pos, BlockState state) {
         super(Content.REFINERY_BE.get(), pos, state);
     }
 
     @Override
-    protected FluidStacksResourceHandler input() {
+    protected FluidStore input() {
         return tank(Content.CRUDE_OIL.get(), Content.METHANE.get());
     }
 
@@ -131,48 +87,60 @@ public class RefineryBlockEntity extends RigBlockEntity {
 
     @Override
     protected boolean work(ServerLevel level) {
-        boolean methane = holds(oil, Content.METHANE.get());
-        int o = amount(oil) - (methane ? METHANE : OIL), f = amount(fuel) + (methane ? HYDROGEN : 1);
-        if (o < 0 || f > CAPACITY || blocked() || methane && graphite() >= Content.GRAPHITE.get().getDefaultMaxStackSize() || !use(COST)) return false;
-        set(fuel, made(), f); // before the oil tank runs empty and forgets what it held
-        set(oil, oil.getResource(0).getFluid(), o);
+        boolean methane = oil.holds(Content.METHANE.get());
+        int o = oil.amount() - (methane ? METHANE : OIL), f = fuel.amount() + (methane ? HYDROGEN : 1);
+        if (o < 0 || f > CAPACITY || blocked() || methane && graphite >= Content.GRAPHITE.get().getDefaultMaxStackSize() || !use(COST)) return false;
+        fuel.set(made(), f); // before the oil tank runs empty and forgets what it held
+        oil.set(oil.fluid(), o);
         if (methane && (split += METHANE) >= METHANE_PER_GRAPHITE) {
             split -= METHANE_PER_GRAPHITE;
-            graphite.set(0, ItemResource.of(Content.GRAPHITE.get()), graphite() + 1);
+            graphite++;
+            setChanged();
         }
         return true;
     }
 
     /** What it makes of what its oil tank holds. */
     private Fluid made() {
-        return holds(oil, Content.METHANE.get()) ? Content.HYDROGEN.get() : Content.FUEL.get();
+        return oil.holds(Content.METHANE.get()) ? Content.HYDROGEN.get() : Content.FUEL.get();
     }
 
     /** Whether the fuel tank still holds the other fuel. */
     private boolean blocked() {
-        return amount(oil) > 0 && amount(fuel) > 0 && !holds(fuel, made());
+        return oil.amount() > 0 && fuel.amount() > 0 && !fuel.holds(made());
     }
 
-    private int graphite() {
-        return (int) graphite.getAmountAsLong(0);
+    /** Graphite waiting in it, for the loader's item view (hoppers, pipes), which takes it out with {@link #graphite(int)} and calls {@link #setChanged}. */
+    public int graphite() {
+        return graphite;
+    }
+
+    public void graphite(int count) {
+        graphite = count;
+    }
+
+    /** How many oil sand it could press out now. */
+    public int sandRoom() {
+        return oil.takes(Content.CRUDE_OIL.get(), CAPACITY) / SAND_OIL;
     }
 
     /** An empty hand takes the graphite out. */
     @Override
     protected void open(ServerPlayer player) {
         super.open(player);
-        if (graphite() == 0) return;
-        player.getInventory().placeItemBackInInventory(new ItemStack(Content.GRAPHITE.get(), graphite()), Prediction.SERVER_ONLY);
-        graphite.set(0, ItemResource.EMPTY, 0);
+        if (graphite == 0) return;
+        player.getInventory().placeItemBackInInventory(new ItemStack(Content.GRAPHITE.get(), graphite), Prediction.SERVER_ONLY);
+        graphite = 0;
+        setChanged();
     }
 
     /** Oil sand: pressed out into the oil tank, as much of the stack as fits. */
     @Override
     boolean insert(ItemStack stack, Player player) {
         if (!stack.is(Content.OIL_SAND.asItem())) return false;
-        int n = Math.min(stack.getCount(), (CAPACITY - amount(oil)) / SAND_OIL);
-        if (n <= 0 || holds(oil, Content.METHANE.get())) return false;
-        set(oil, Content.CRUDE_OIL.get(), amount(oil) + n * SAND_OIL);
+        int n = Math.min(stack.getCount(), sandRoom());
+        if (n <= 0) return false;
+        oil.insert(Content.CRUDE_OIL.get(), n * SAND_OIL);
         stack.consume(n, player);
         return true;
     }
@@ -180,42 +148,42 @@ public class RefineryBlockEntity extends RigBlockEntity {
     @Override
     Component status() {
         Component in = name(oil, Content.CRUDE_OIL.get()), out = name(fuel, made());
-        return blocked() ? Component.translatable("block.spacers.refinery.blocked", in, out, amount(fuel))
-                : Component.translatable("block.spacers.refinery.status", in, amount(oil), out, amount(fuel), graphite(), energy.getAmountAsLong());
+        return blocked() ? Component.translatable("block.spacers.refinery.blocked", in, out, fuel.amount())
+                : Component.translatable("block.spacers.refinery.status", in, oil.amount(), out, fuel.amount(), graphite, energy.amount());
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        fuel.deserialize(in.childOrEmpty("fuel"));
-        graphite.deserialize(in.childOrEmpty("graphite"));
+        fuel.load(in.childOrEmpty("fuel"));
+        in.childOrEmpty("graphite").read("stacks", GRAPHITE).ifPresent(l -> graphite = l.isEmpty() ? 0 : l.getFirst().getCount());
         split = in.getIntOr("split", 0);
     }
 
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        fuel.serialize(out.child("fuel"));
-        graphite.serialize(out.child("graphite"));
+        fuel.save(out.child("fuel"));
+        out.child("graphite").store("stacks", GRAPHITE, List.of(new ItemStack(Content.GRAPHITE.get(), graphite)));
         out.putInt("split", split);
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder b) {
         super.collectImplicitComponents(b);
-        if (amount(fuel) > 0) b.set(holds(fuel, Content.HYDROGEN.get()) ? Content.STORED_HYDROGEN.get() : Content.STORED_FUEL.get(), amount(fuel));
+        if (fuel.amount() > 0) b.set(fuel.holds(Content.HYDROGEN.get()) ? Content.STORED_HYDROGEN.get() : Content.STORED_FUEL.get(), fuel.amount());
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter in) {
         super.applyImplicitComponents(in);
-        set(fuel, Content.FUEL.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0));
-        if (in.has(Content.STORED_HYDROGEN.get())) set(fuel, Content.HYDROGEN.get(), in.get(Content.STORED_HYDROGEN.get()));
+        fuel.set(Content.FUEL.get(), in.getOrDefault(Content.STORED_FUEL.get(), 0));
+        if (in.has(Content.STORED_HYDROGEN.get())) fuel.set(Content.HYDROGEN.get(), in.get(Content.STORED_HYDROGEN.get()));
     }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null) Containers.dropContents(level, pos, graphite.copyToList());
+        if (level != null) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Content.GRAPHITE.get(), graphite));
     }
 }

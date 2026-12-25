@@ -199,6 +199,8 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 - `src/main/java/de/spacers/SpaceRS.java` – Mod-ID `spacers` und Log; Start auf NeoForge und alle Anmeldungen dort:
   `neoforge/SpaceRSNeoForge.java`; `Content.java` – Blöcke, Items,
   Treibstoff, Block-Entities, Entities, Kreativ-Tab; `src/test/java` – JUnit für reine Rechnungen
+- `src/main/java/de/spacers/platform/` – was je Loader anders ist, hinter eigenen Klassen: Strom- und Flüssigkeitsspeicher
+  (`EnergyStore`, `FluidStore`), Anschlüsse (`Ports`), Nachbarn (`Stores`)
 - `src/main/java/de/spacers/ship/` – Schiffe: Lage (`Pose`), Schiffsdaten je Dimension (`Ship`, `ShipyardData`),
   Werft (`Shipyard`), Befehle `/spacers ship …` (`ShipCommands`), Übertragung an Clients (`ShipSync`, `ShipsPayload`),
   Physik (`RigidBody`, `ShipPhysics`, `Thrust`), Steuerung (`CockpitBlock`, `Seat`, `EngineBlock`, `FuelTankBlock`,

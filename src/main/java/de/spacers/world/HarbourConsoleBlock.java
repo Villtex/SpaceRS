@@ -3,6 +3,7 @@ package de.spacers.world;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.Stores;
 import de.spacers.oil.GeneratorBlockEntity;
 import de.spacers.ship.FusionReactorBlock;
 import net.minecraft.core.BlockPos;
@@ -13,10 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Console of the harbour on Titan (docs/planeten/titan-hafen.md): a few buckets of methane in the generator beside it start it. With power it lights the
@@ -54,7 +51,7 @@ public class HarbourConsoleBlock extends StationConsoleBlock {
         BlockPos winch = at(level, pos, HarbourLayout.SHAFT_X + HarbourLayout.WINCH_X, 0, HarbourLayout.WINCH_Z);
         if (winch != null && level.getBlockEntity(winch) instanceof StationMachineBlockEntity w && w.stored() < WINCH && be.use(500)) w.energy.set(w.stored() + 500);
         if (!be.use(PUMP)) return;
-        if (level.getBlockEntity(pos.offset(HarbourLayout.GENERATOR_X - HarbourLayout.CONSOLE_X, 0, 0)) instanceof GeneratorBlockEntity g) insert(g.oil, GENERATOR);
+        if (level.getBlockEntity(pos.offset(HarbourLayout.GENERATOR_X - HarbourLayout.CONSOLE_X, 0, 0)) instanceof GeneratorBlockEntity g) g.oil.insert(Content.METHANE.get(), GENERATOR);
         refine(level, pos, be);
     }
 
@@ -63,30 +60,13 @@ public class HarbourConsoleBlock extends StationConsoleBlock {
         int x = HarbourLayout.REFINERY_X, y = HarbourLayout.REFINERY_Y, z = HarbourLayout.REFINERY_Z;
         BlockPos oil = at(level, pos, x, y, z + 2), energy = at(level, pos, x + 1, y, z), fuel = at(level, pos, x - 1, y, z);
         if (oil == null || energy == null || fuel == null) return;
-        insert(level.getCapability(Capabilities.Fluid.BLOCK, oil, null), SPLIT); // no capabilities until it stands complete
-        var power = level.getCapability(Capabilities.Energy.BLOCK, energy, null);
-        if (power != null) try (var tx = Transaction.openRoot()) {
-            int given = 0;
-            for (int i = 0; i < 4 && given < REFINERY; i++) given += power.insert(Math.min(REFINERY - given, Math.max(0, be.stored() - RESERVE - given)), tx); // it takes little at a time
-            if (given > 0) be.use(given);
-            tx.commit();
-        }
-        var made = level.getCapability(Capabilities.Fluid.BLOCK, fuel, null);
-        if (made == null || made.getResource(0).getFluid() != Content.HYDROGEN.get()) return;
-        try (var tx = Transaction.openRoot()) {
-            if (made.extract(0, made.getResource(0), HYDROGEN, tx) == 0) return;
-            tx.commit();
-        }
+        Stores.get().insertFluid(level, oil, null, Content.METHANE.get(), SPLIT); // its ports take nothing until it stands complete
+        int given = 0;
+        for (int i = 0; i < 4 && given < REFINERY; i++) given += Stores.get().insertEnergy(level, energy, null, Math.min(REFINERY - given, Math.max(0, be.stored() - RESERVE - given))); // it takes little at a time
+        be.use(given);
+        if (Stores.get().extractFluid(level, fuel, null, Content.HYDROGEN.get(), HYDROGEN) == 0) return;
         BlockPos pad = pos.offset(HarbourLayout.PAD_X - HarbourLayout.CONSOLE_X, 0, HarbourLayout.PAD_Z - HarbourLayout.INSTRUMENTS_Z);
         FusionReactorBlock.refuel(level, pad, PAD);
-    }
-
-    private static void insert(@Nullable ResourceHandler<FluidResource> tank, int methane) {
-        if (tank == null) return;
-        try (var tx = Transaction.openRoot()) {
-            tank.insert(0, FluidResource.of(Content.METHANE.get()), methane, tx);
-            tx.commit();
-        }
     }
 
     @Override

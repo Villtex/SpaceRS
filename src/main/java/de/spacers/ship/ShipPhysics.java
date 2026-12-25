@@ -39,8 +39,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Free ships: gravity, air drag and collision with the world's blocks, one tick at a time. The ship turns freely about
@@ -194,7 +192,7 @@ public final class ShipPhysics {
     static int jumpEnergy(ServerLevel level, Body body) {
         if (body.drives().isEmpty()) return -1;
         int sum = 0;
-        for (BlockPos p : body.drives()) if (level.getBlockEntity(p) instanceof JumpDriveBlockEntity d) sum += (int) d.energy.getAmountAsLong();
+        for (BlockPos p : body.drives()) if (level.getBlockEntity(p) instanceof JumpDriveBlockEntity d) sum += d.energy.amount();
         return sum;
     }
 
@@ -204,7 +202,7 @@ public final class ShipPhysics {
         for (Engine e : body.engines()) burnt.add(e.block().fuel.get());
         int sum = 0;
         for (BlockPos p : body.tanks())
-            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && (burnt.isEmpty() || burnt.contains(t.tank.getResource(0).getFluid())))
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && (burnt.isEmpty() || burnt.contains(t.tank.fluid())))
                 sum += t.fuel();
         return sum;
     }
@@ -219,13 +217,9 @@ public final class ShipPhysics {
     /** Burns up to {@code amount} mB of {@code fluid} from the tanks; returns what it got. */
     private static int burn(ServerLevel level, Body body, int amount, Fluid fluid) {
         int got = 0;
-        try (Transaction tx = Transaction.openRoot()) {
-            FluidResource fuel = FluidResource.of(fluid);
-            for (BlockPos p : body.tanks()) {
-                if (got >= amount) break;
-                if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) got += t.tank.extract(0, fuel, amount - got, tx);
-            }
-            tx.commit();
+        for (BlockPos p : body.tanks()) {
+            if (got >= amount) break;
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) got += t.tank.extract(fluid, amount - got);
         }
         return got;
     }
@@ -233,13 +227,9 @@ public final class ShipPhysics {
     /** Puts up to {@code amount} mB of {@code fluid} into the tanks (not into one holding another fuel); returns what went in. */
     static int fill(ServerLevel level, Body body, int amount, Fluid fluid) {
         int put = 0;
-        try (Transaction tx = Transaction.openRoot()) {
-            FluidResource f = FluidResource.of(fluid);
-            for (BlockPos p : body.tanks()) {
-                if (put >= amount) break;
-                if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) put += t.tank.insert(0, f, amount - put, tx);
-            }
-            tx.commit();
+        for (BlockPos p : body.tanks()) {
+            if (put >= amount) break;
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t) put += t.tank.insert(fluid, amount - put);
         }
         return put;
     }

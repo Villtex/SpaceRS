@@ -1,6 +1,8 @@
 package de.spacers.oil;
 
 import de.spacers.Content;
+import de.spacers.platform.EnergyStore;
+import de.spacers.platform.FluidStore;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,13 +25,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * The combustion generator: burns what a furnace burns (nine slots, the dispenser's screen; hoppers fill it) or, when
@@ -40,23 +35,8 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     public static final int RATE = 60, CAPACITY = 20_000, OUT = 200, OIL_CAPACITY = 4_000;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
-    public final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 0, OUT) {
-        @Override
-        protected void onEnergyChanged(int previous) {
-            setChanged();
-        }
-    };
-    public final FluidStacksResourceHandler oil = new FluidStacksResourceHandler(1, OIL_CAPACITY) {
-        @Override
-        public boolean isValid(int index, FluidResource resource) {
-            return resource.getFluid() == Content.CRUDE_OIL.get() || resource.getFluid() == Content.METHANE.get();
-        }
-
-        @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
-            setChanged();
-        }
-    };
+    public final EnergyStore energy = new EnergyStore(CAPACITY, 0, OUT, this::setChanged);
+    public final FluidStore oil = new FluidStore(OIL_CAPACITY, this::setChanged, Content.CRUDE_OIL.get(), Content.METHANE.get());
     /** Ticks the current item still burns. */
     int burn;
 
@@ -65,18 +45,14 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, GeneratorBlockEntity be) {
-        int e = (int) be.energy.getAmountAsLong();
+        int e = be.energy.amount();
         boolean on = false;
         if (e + RATE <= CAPACITY) {
             if (be.burn <= 0) be.refuel((ServerLevel) level);
             if (be.burn > 0) {
                 be.burn--;
                 on = true;
-            } else if (be.oil.getAmountAsLong(0) > 0) {
-                long o = be.oil.getAmountAsLong(0) - 1;
-                be.oil.set(0, o == 0 ? FluidResource.EMPTY : be.oil.getResource(0), (int) o);
-                on = true;
-            }
+            } else if (be.oil.extract(be.oil.fluid(), 1) > 0) on = true;
             if (on) be.energy.set(e + RATE);
         }
         push(level, pos, be.energy);
@@ -89,7 +65,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     private void refuel(ServerLevel level) {
         for (int i = 0; i < items.size(); i++) {
             ItemStack stack = items.get(i);
-            int time = stack.isEmpty() ? 0 : ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level, stack), 0);
+            int time = stack.isEmpty() ? 0 : ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level), 0);
             if (time <= 0) continue;
             burn = time;
             ItemStackTemplate remainder = stack.getCraftingRemainder();
@@ -102,21 +78,15 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     }
 
     /** Gives {@code energy} to the neighbours of {@code pos}, up to {@link #OUT} FE a tick. */
-    static void push(Level level, BlockPos pos, SimpleEnergyHandler energy) {
+    static void push(Level level, BlockPos pos, EnergyStore energy) {
         for (Direction d : Direction.values()) {
-            int left = (int) Math.min(OUT, energy.getAmountAsLong());
-            if (left <= 0) return;
-            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite());
-            if (target == null) continue;
-            try (var tx = Transaction.openRoot()) {
-                energy.extract(target.insert(left, tx), tx);
-                tx.commit();
-            }
+            if (energy.amount() == 0) return;
+            energy.push(level, pos.relative(d), d.getOpposite());
         }
     }
 
     Component status() {
-        return Component.translatable("block.spacers.generator.status", energy.getAmountAsLong(), RigBlockEntity.name(oil, Content.CRUDE_OIL.get()), oil.getAmountAsLong(0), burn / 20);
+        return Component.translatable("block.spacers.generator.status", energy.amount(), RigBlockEntity.name(oil, Content.CRUDE_OIL.get()), oil.amount(), burn / 20);
     }
 
     @Override
@@ -154,8 +124,8 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
         super.loadAdditional(in);
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(in, items);
-        energy.deserialize(in.childOrEmpty("energy"));
-        oil.deserialize(in.childOrEmpty("oil"));
+        energy.load(in.childOrEmpty("energy"));
+        oil.load(in.childOrEmpty("oil"));
         burn = in.getIntOr("burn", 0);
     }
 
@@ -163,8 +133,8 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity {
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         ContainerHelper.saveAllItems(out, items);
-        energy.serialize(out.child("energy"));
-        oil.serialize(out.child("oil"));
+        energy.save(out.child("energy"));
+        oil.save(out.child("oil"));
         out.putInt("burn", burn);
     }
 }

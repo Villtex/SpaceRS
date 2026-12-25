@@ -45,7 +45,6 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 /**
  * Structure {@code spacers:ice_mine}: the abandoned ice mines round the rim of Saturn's B ring (docs/planeten/saturn-eismine.md), at the
@@ -134,7 +133,7 @@ public final class IceMine extends Structure {
                             case SPAWNER -> EuropaStation.Piece.fill(level, at, Content.HELMLING.get(), own);
                             case COLLECTOR -> level.scheduleTick(at.immutable(), Content.LIGHTNING_COLLECTOR.get(), 20);
                             case VALVE -> {
-                                if (level.getBlockEntity(at) instanceof FuelTankBlockEntity t) t.tank.set(0, FluidResource.of(Content.HYDROGEN.get()), LEFT + own.nextInt(MORE));
+                                if (level.getBlockEntity(at) instanceof FuelTankBlockEntity t) t.tank.set(Content.HYDROGEN.get(), LEFT + own.nextInt(MORE));
                             }
                             case CHEST_LOG -> RandomizableContainer.setBlockEntityLootTable(level, own, at.immutable(), LOG);
                             case CHEST_STORES -> RandomizableContainer.setBlockEntityLootTable(level, own, at.immutable(), STORES);

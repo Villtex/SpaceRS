@@ -132,8 +132,6 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -1327,21 +1325,6 @@ public final class Content {
             e.register(CREVICE_LURKER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(FROST_EATER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::spawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(LAVA_SLINGER.get(), SpawnPlacementTypes.IN_LAVA, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenusMob::lavaSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        });
-        modBus.addListener((RegisterCapabilitiesEvent e) -> {
-            e.registerBlockEntity(Capabilities.Fluid.BLOCK, FUEL_TANK_BE.get(), (be, side) -> be.tank);
-            e.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new de.spacers.life.JetpackItem.Tank(access), JETPACK.get());
-            e.registerBlockEntity(Capabilities.Energy.BLOCK, OXYGEN_GENERATOR_BE.get(), (be, side) -> be.energy);
-            e.registerBlockEntity(Capabilities.Energy.BLOCK, STATION_MACHINE_BE.get(), (be, side) -> be.energy);
-            e.registerBlockEntity(Capabilities.Energy.BLOCK, JUMP_DRIVE_BE.get(), (be, side) -> be.energy);
-            e.registerBlockEntity(Capabilities.Energy.BLOCK, GANTRY_BE.get(), (be, side) -> be.energy());
-            ElectrolyzerBlockEntity.registerPorts(e);
-            RigBlockEntity.registerPorts(e);
-            e.registerBlockEntity(Capabilities.Energy.BLOCK, GENERATOR_BE.get(), (be, side) -> be.energy);
-            e.registerBlockEntity(Capabilities.Fluid.BLOCK, GENERATOR_BE.get(), (be, side) -> be.oil);
-            HeatShieldBlockEntity.registerPort(e);
-            e.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BE.get(), BatteryBlockEntity::handler);
-            e.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> CableBlock.net(level, pos), CABLE.get());
         });
     }
 }

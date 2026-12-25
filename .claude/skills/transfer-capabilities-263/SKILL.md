@@ -5,6 +5,9 @@ description: "Energie, Flüssigkeiten, Items mit der NeoForge-26.3-Transfer-API 
 
 # Transfer-API und Capabilities (NeoForge 26.3)
 
+**In SpaceRS** kennt der gemeinsame Code diese API nicht (Fabric-Port F3): Maschinen nutzen `platform/EnergyStore`, `FluidStore`,
+`Stores` und `Ports` (Skill `spacers-machines`), nur `neoforge/NeoStores` und `RefineryItems` die Typen unten.
+
 ## 26.3-API
 
 Paket `net.neoforged.neoforge.transfer` (`energy`, `fluid`, `item`, `transaction`, `access`). Die Forge/1.21.1-Typen

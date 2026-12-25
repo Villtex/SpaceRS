@@ -67,8 +67,8 @@ public class PumpjackBlockEntity extends RigBlockEntity {
 
     @Override
     protected boolean work(ServerLevel level) {
-        int o = amount(oil);
-        if (o + RATE > CAPACITY || energy.getAmountAsLong() < COST) return false;
+        int o = oil.amount();
+        if (o + RATE > CAPACITY || energy.amount() < COST) return false;
         if (reserve < RATE) {
             BlockPos source = find(level);
             if (source == null) return false;
@@ -77,7 +77,7 @@ public class PumpjackBlockEntity extends RigBlockEntity {
         }
         use(COST);
         reserve -= RATE;
-        set(oil, Content.CRUDE_OIL.get(), o + RATE);
+        oil.set(Content.CRUDE_OIL.get(), o + RATE);
         return true;
     }
 
@@ -102,7 +102,7 @@ public class PumpjackBlockEntity extends RigBlockEntity {
     @Override
     Component status() {
         return dry ? Component.translatable("block.spacers.pumpjack.dry", REACH)
-                : Component.translatable("block.spacers.pumpjack.status", amount(oil), energy.getAmountAsLong());
+                : Component.translatable("block.spacers.pumpjack.status", oil.amount(), energy.amount());
     }
 
     @Override

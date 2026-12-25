@@ -6,6 +6,7 @@ import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.platform.Stores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -115,7 +116,7 @@ public record Multiblock(String[][] layout, Function<Character, @Nullable Block>
         for (int y = 0; y < layout.length; y++) for (int z = 0; z < layout[y].length; z++) for (int x = 0; x < 3; x++)
             if (ports.indexOf(layout[y][z].charAt(x)) >= 0) {
                 BlockPos c = cell(pos, facing, x, y, z);
-                level.invalidateCapabilities(c);
+                Stores.get().invalidate(level, c);
                 level.getBlockState(c).updateNeighbourShapes(level, c, Block.UPDATE_ALL); // cables reach for the port (or let go)
             }
         return state;

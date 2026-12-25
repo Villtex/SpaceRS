@@ -20,6 +20,7 @@ import com.geckolib.util.GeckoLibUtil;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import de.spacers.Content;
+import de.spacers.platform.EnergyStore;
 import de.spacers.power.ElectrolyzerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,7 +58,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
  * Shipyard gantry (docs/ENTWURF.md 12, 07.12.2026): two parallel rows of rails behind the controller; the ship built
@@ -88,12 +88,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     static final int IDLE = 0, RAISE = 1, WELD = 2, RETURN = 3;
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
 
-    final SimpleEnergyHandler energy = new SimpleEnergyHandler(100_000, 2_000, 0) {
-        @Override
-        protected void onEnergyChanged(int previous) {
-            setChanged();
-        }
-    };
+    final EnergyStore energy = new EnergyStore(100_000, 2_000, 0, this::setChanged);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     /** Second rail row: this many blocks to the controller's right (counter-clockwise of its facing), negative = left; 0 = no rails. */
@@ -203,7 +198,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         if (phase != IDLE) {
             int done = 100 * (cutting ? lastSlice - slice : slice - firstSlice) / Math.max(1, lastSlice - firstSlice + 1);
             String key = !powered ? "no_power" : cutting ? "cutting" : plating ? "plating" : "working";
-            player.sendOverlayMessage(Component.translatable("message.spacers.gantry." + key, done, energy.getAmountAsLong()));
+            player.sendOverlayMessage(Component.translatable("message.spacers.gantry." + key, done, energy.amount()));
             return;
         }
         detect();
@@ -218,7 +213,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
                 (area().isInside(m[1]) ? in : out).add(m[1]);
             }
             PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, in, List.of(), out, (float) mass, 0, 0, 0,
-                    (int) energy.getAmountAsLong(), false, true, bare(docked)));
+                    energy.amount(), false, true, bare(docked)));
             checkedBy = player.getUUID();
             return;
         }
@@ -410,9 +405,9 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
             }
         }
         for (BlockPos p : blocks)
-            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.getResource(0).getFluid())) fuel += t.fuel();
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity t && burnt.contains(t.tank.fluid())) fuel += t.fuel();
         PacketDistributor.sendToPlayer(player, new GantryPreviewPayload(worldPosition, List.copyOf(blocks), List.copyOf(ground), List.copyOf(cut),
-                (float) mass, (float) lift, (float) (mass * ShipPhysics.gravity(level)), fuel, (int) energy.getAmountAsLong(), !burnt.isEmpty(), false, 0));
+                (float) mass, (float) lift, (float) (mass * ShipPhysics.gravity(level)), fuel, energy.amount(), !burnt.isEmpty(), false, 0));
     }
 
     private void enter(int s) {
@@ -460,7 +455,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
 
     private void weld(ServerLevel level) {
         int cost = Mth.positiveCeilDiv(sliceBlocks * (cutting ? CUT_COST : COST), sliceTicks);
-        int stored = (int) energy.getAmountAsLong();
+        int stored = energy.amount();
         boolean on = stored >= cost;
         if (on) energy.set(stored - cost);
         if (on != powered) {
@@ -626,7 +621,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
         return Integer.signum(span) * (1 + (Math.abs(span) - 2) * pingPong);
     }
 
-    public SimpleEnergyHandler energy() {
+    public EnergyStore energy() {
         return energy;
     }
 
@@ -673,7 +668,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        energy.deserialize(in.childOrEmpty("energy"));
+        energy.load(in.childOrEmpty("energy"));
         span = in.getIntOr("span", 0);
         length = in.getIntOr("length", 0);
         height = in.getIntOr("height", IDLE_HEIGHT);
@@ -698,7 +693,7 @@ public class GantryBlockEntity extends BlockEntity implements GeoBlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        energy.serialize(out.child("energy"));
+        energy.save(out.child("energy"));
         out.putInt("span", span);
         out.putInt("length", length);
         out.putInt("height", height);

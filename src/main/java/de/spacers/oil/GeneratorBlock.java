@@ -3,6 +3,7 @@ package de.spacers.oil;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.Stores;
 import de.spacers.power.ElectrolyzerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 /** The combustion generator ({@link GeneratorBlockEntity}): opens its fuel slots; buckets of crude oil or methane pour in. */
 public class GeneratorBlock extends Block implements EntityBlock {
@@ -57,7 +57,7 @@ public class GeneratorBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        return FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null)
+        return Stores.get().useContainer(player, hand, level, pos, hit.getDirection())
                 ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 

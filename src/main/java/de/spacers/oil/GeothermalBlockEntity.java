@@ -1,6 +1,7 @@
 package de.spacers.oil;
 
 import de.spacers.Content;
+import de.spacers.platform.EnergyStore;
 import de.spacers.power.ElectrolyzerBlock;
 import de.spacers.power.Multiblock;
 import de.spacers.world.IoVolcanoes;
@@ -13,7 +14,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
  * The geothermal generator (docs/planeten/io-vulkanwarte.md): a probe hangs into the lava below, the heat drives a turbine. Counts the
@@ -49,7 +49,7 @@ public class GeothermalBlockEntity extends RigBlockEntity {
     }
 
     @Override
-    protected SimpleEnergyHandler store() {
+    protected EnergyStore store() {
         return store(0, OUT);
     }
 
@@ -71,8 +71,8 @@ public class GeothermalBlockEntity extends RigBlockEntity {
     @Override
     protected boolean work(ServerLevel level) {
         if (level.getGameTime() % 20 == 0) lava = sources(level, depth(level));
-        int e = (int) energy.getAmountAsLong(), made = rate(level, lava);
-        boolean on = made > 0 && e + made <= energy.getCapacityAsLong();
+        int e = energy.amount(), made = rate(level, lava);
+        boolean on = made > 0 && e + made <= energy.capacity;
         if (on) energy.set(e + made);
         GeneratorBlockEntity.push(level, Multiblock.cell(worldPosition, getBlockState().getValue(ElectrolyzerBlock.FACING), 0, 0, 0), energy);
         return on;
@@ -109,6 +109,6 @@ public class GeothermalBlockEntity extends RigBlockEntity {
 
     @Override
     Component status() {
-        return Component.translatable("block.spacers.geothermal_generator.status", lava, rate(level, lava), energy.getAmountAsLong());
+        return Component.translatable("block.spacers.geothermal_generator.status", lava, rate(level, lava), energy.amount());
     }
 }

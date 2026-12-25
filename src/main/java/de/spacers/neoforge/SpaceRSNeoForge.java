@@ -6,6 +6,7 @@ import de.spacers.ServerTests;
 import de.spacers.SpaceRS;
 import de.spacers.life.Air;
 import de.spacers.life.Heat;
+import de.spacers.platform.Stores;
 import de.spacers.ship.AssistPayload;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.SteerPayload;
@@ -39,12 +40,15 @@ import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 @Mod(SpaceRS.MODID)
 public class SpaceRSNeoForge {
     public SpaceRSNeoForge(IEventBus modEventBus, ModContainer modContainer) {
+        Stores.set(new NeoStores());
         modEventBus.addListener((RegisterTicketControllersEvent e) -> e.register(Shipyard.TICKETS));
         // server only for now; the client needs the bodies to draw them (Teil 9)
         modEventBus.addListener((NewDatapackRegistryEvent e) -> e.worldRegistry(CelestialBody.REGISTRY, CelestialBody.CODEC, CelestialBody.CODEC));
         Content.register(modEventBus);
+        modEventBus.addListener(NeoStores::register);
         MothTests.register(modEventBus);
         ServerTests.register(modEventBus);
+        StoreTests.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.STARTUP, Reentry.SPEC);
         modEventBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1")
                 .playToClient(ShipsPayload.TYPE, ShipsPayload.CODEC)

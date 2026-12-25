@@ -44,8 +44,8 @@ final class Jump {
 
         for (BlockPos p : body.drives()) {
             if (fe == 0 || !(level.getBlockEntity(p) instanceof JumpDriveBlockEntity drive)) continue;
-            int take = Math.min(fe, (int) drive.energy.getAmountAsLong());
-            drive.energy.set((int) drive.energy.getAmountAsLong() - take);
+            int take = Math.min(fe, drive.energy.amount());
+            drive.energy.set(drive.energy.amount() - take);
             fe -= take;
         }
         if (pays) pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Content.JUMP_CRYSTAL.get()), false, n, pilot.inventoryMenu.getCraftSlots());

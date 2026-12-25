@@ -29,52 +29,51 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
   `registerPorts`); Pumpe, Raffinerie, Seismik, Elektrolyseur. Fenster mit Slot = Menü mit `ContainerData`
   (nur Shorts, Werte ≤ 32767), Beispiel `ElectrolyzerMenu`; ohne Slot reicht `MachinePayload`. Aufstellen:
   `Multiblock.blocksAt/place` (Tests, `BlueprintItem` je Maschine in `Content.blueprint(...)`).
-- **Ein Anschlussblock für mehrere Maschinen** (`energy_port`): je Maschine ein eigenes `registerBlock` für denselben
-  Block; NeoForge fragt die Provider der Reihe nach und nimmt den ersten Nicht-null-Wert (`BlockCapability.getCapability`).
-- **Anschlüsse ohne Block-Entity:** `RegisterCapabilitiesEvent.registerBlock(cap, (level, pos, state, be, side) -> …, block)`.
-  Der Provider rechnet für jede der 4 Richtungen die Steuerung zurück (Zelle des Anschlussbuchstabens:
+- **Anschlüsse anmelden (beide Loader):** `platform/Ports.register`; je Maschine `p.energyPort(block, (level, pos) -> …)`,
+  `p.fluidPort(…)`, für Block-Entities `p.energy(TYPE, (be, side) -> …)`, `p.fluid(TYPE, be -> …)`. Mehrere Maschinen am
+  selben Anschlussblock (`energy_port`) werden der Reihe nach gefragt, der erste Nicht-null-Wert gilt.
+- **Anschlüsse ohne Block-Entity:** Die Funktion rechnet für jede der 4 Richtungen die Steuerung zurück (Zelle des Anschlussbuchstabens:
   `cell(pos, facing, 2 - x, -y, -z)`), prüft Block, `FACING`, `FORMED` und gibt deren Speicher – sonst `null`.
-- Bei Wechsel von `FORMED`: `level.invalidateCapabilities(anschluss)` für jeden Anschluss, sonst halten Nachbarn
+- Bei Wechsel von `FORMED`: `Stores.get().invalidate(level, anschluss)` für jeden Anschluss, sonst halten Nachbarn
   (Rohre, Panels mit Cache) den alten Handler; dazu `state.updateNeighbourShapes(level, anschluss, UPDATE_ALL)`, damit
   Kabel ihren Arm neu ausrichten (`Multiblock.update` macht beides). Eine zweite Steuerung derselben Form auf schon
   belegten Zellen wird nicht fertig (`Multiblock.taken`).
 - Klick mit leerer Hand auf die Steuerung: Anzeige-Fenster ohne Menü über `power/MachinePayload` (Balken + Zustand
   als Übersetzungsschlüssel mit einer Zahl), Bildschirm `client/MachineScreen`; die Block-Entity schickt jede Sekunde
   `payload(false).send(level)` an Spieler im Umkreis von 8 Blöcken (Vorbild Seismik/`SurveyPayload`).
-- Items von Trichtern annehmen: `Capabilities.Item.BLOCK` mit eigenem `ResourceHandler<ItemResource>`; NeoForges
+- Items von Trichtern annehmen (nur je Loader, `RefineryItems` in `neoforge/` und `fabric/`): `Capabilities.Item.BLOCK` mit eigenem `ResourceHandler<ItemResource>`; NeoForges
   Trichter fragt zuerst `ResourceHandlerUtil.isFull` mit **leerer** Ressource – `getCapacityAsLong` muss dafür > 0
-  liefern, sonst gilt der Handler als voll und es kommt nie etwas an (`RefineryBlockEntity.sand`, presst in den Tank
+  liefern, sonst gilt der Handler als voll und es kommt nie etwas an (presst in den Tank
   innerhalb derselben Transaktion).
-- Eimer am Anschluss: `FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null)` in
-  `useItemOn` (`net.neoforged.neoforge.transfer.fluid.FluidUtil`) – nutzt die Capability, füllt/leert passend.
+- Eimer am Anschluss: `Stores.get().useContainer(player, hand, level, pos, hit.getDirection())` in `useItemOn`.
 
 ## Speicher in der Block-Entity
 
-- Energie: `SimpleEnergyHandler(capacity, maxInsert, maxExtract)` mit `onEnergyChanged → setChanged()`; intern
-  `set(n)`. Tank: `FluidStacksResourceHandler(1, cap)` mit `isValid` (z. B. `resource.is(Fluids.WATER.getFluidType())`),
-  intern `set(0, FluidResource.of(fluid), amount)` (leer: `FluidResource.EMPTY`).
-- Mehrere Speicher speichern: `x.serialize(out.child("name"))`, `x.deserialize(in.childOrEmpty("name"))`.
+- Energie: `platform/EnergyStore(capacity, maxIn, maxOut, this::setChanged)`, intern `set(n)`, `amount()`. Tank:
+  `platform/FluidStore(capacity, this::setChanged, fluids…)`, intern `set(fluid, mb)`, `insert`, `extract`; immer mB. Transaktionen
+  kennen nur die Sichten der Loader (`NeoStores`, `FabricStores`), je Speicher genau eine (`view`).
+- Mehrere Speicher speichern: `x.save(out.child("name"))`, `x.load(in.childOrEmpty("name"))`.
   NBT dann z. B. `{water:{stacks:[{id:"minecraft:water",amount:8000}]}, energy:{energy:0}}` – ein Speicher direkt
   auf `out` landet als Feld `energy`.
 
 ## Strom abgeben (Solarpanel)
 
-- Erzeuger ohne Speicher: je Tick `level.getCapability(Capabilities.Energy.BLOCK, pos.relative(d), d.getOpposite())`
-  für alle 6 Seiten, `insert` in einer Root-`Transaction` mit `commit`.
+- Erzeuger ohne Speicher: je Tick `Stores.get().insertEnergy(level, pos.relative(d), d.getOpposite(), fe)` für alle 6
+  Seiten; mit Speicher `energy.push(level, pos.relative(d), d.getOpposite())`.
 - Tageslicht wie der Tageslichtsensor: `level.getEffectiveSkyBrightness(pos.above())` (15 bei Tag, 4 nachts).
 - Block-Entity nur zum Ticken: `new BlockEntity(TYPE, pos, state) {}`; Ticker als Methodenreferenz auf
   `(Level, BlockPos, BlockState, BlockEntity)`.
 
 ## Akku und Kabel (Teil 12c, `power/BatteryBlock*`, `power/CableBlock`)
 
-- Akku: `SimpleEnergyHandler(200_000, 200, 200)`, Capability `(be, side) -> side == FACING ? null : energy` (vorn nur
-  Ausgang); Tick schiebt vorn hinaus (`insert` beim Nachbarn, dann `extract` beim Akku, eine Transaction).
+- Akku: `EnergyStore(200_000, 200, 200)`, Anschluss `store(side)` = null an `FACING` (vorn nur Ausgang); Tick schiebt vorn
+  hinaus (`energy.push`).
   **Schleife:** führt ein Kabel vom Ausgang zurück an einen Eingang, nimmt der Akku seinen eigenen Strom wieder auf und
-  Verbraucher hungern – deshalb `insert` gibt 0 zurück, solange `pushing` gesetzt ist.
+  Verbraucher hungern – deshalb gibt `takes` 0 zurück, solange `pushing` gesetzt ist.
 - Kabel = `PipeBlock` (6 Bool-Eigenschaften, Form gratis; in 26.3 kein `codec()` überschreiben), ohne Block-Entity.
-  Capability per `registerBlock` liefert eine Netz-Sicht `Net(level, pos)`: `insert` sucht per Breitensuche die Kabel
+  Die Sicht der Loader (`Cable`) ruft `CableBlock.spread` in ihrer Transaktion auf: sucht per Breitensuche die Kabel
   (≤ 512) und bietet allen angrenzenden Nicht-Kabel-Energieblöcken der Reihe nach an; statisches `busy` gegen fremde
-  Kabel, die zurückspeisen. Arme nur optisch (`updateShape`: Kabel, Solarpanel oder Energie-Capability).
+  Kabel, die zurückspeisen. Arme nur optisch (`updateShape`: Kabel, Solarpanel oder `Stores.hasEnergy`).
 - Blockmodell: Multipart `cable_core` + `cable_arm` (Norden, gedreht per `x`/`y`).
 - RCON-Test: Kette Panel → Kabel → Akku → Kabel → Verbraucher, `data get block … energy`; Akku füllt erst, wenn der
   Verbraucher voll ist (`data merge … {energy:100000}`), Nacht → Akku entlädt sich.

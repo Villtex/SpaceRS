@@ -38,8 +38,7 @@ Wie in `docs/auftraege/fabric-f2a-naht.md`, Abschnitt „Branch“ (ohne die Spe
    - Attribute: `static void attributes(BiConsumer<EntityType<? extends LivingEntity>, AttributeSupplier> out)`.
      Spawn-Regeln: `static void spawns(Spawns out)`, Interface mit einer generischen Methode
      `<T extends Mob> void add(EntityType<T>, SpawnPlacementType, Heightmap.Types, SpawnPlacements.SpawnPredicate<T>)`.
-   - Den Block mit `RegisterCapabilitiesEvent` unverändert nach `neoforge/NeoPorts` verschieben, falls F3 das nicht
-     schon getan hat. `Content.register(IEventBus)` entfällt.
+   - Die Anschlüsse hat F3 schon aus `Content` geholt (`platform/Ports`, `neoforge/NeoStores`). `Content.register(IEventBus)` entfällt.
 4. **Flüssigkeiten**: `record FluidSpec(String name, Supplier<FlowingFluid> source, flowing, Supplier<LiquidBlock> block,
    Supplier<Item> bucket, int tickRate, int slope, int dropOff)`; `Platform.source(spec)` und `flowing(spec)`.
    - NeoForge: `BaseFlowingFluid` wie bisher; Standardwerte 5, 4, 1 (geprüft), Rohöl 30, 2, 2.
