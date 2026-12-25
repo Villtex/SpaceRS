@@ -1,6 +1,6 @@
 # Entwurf: Diamantfänger und zerdrücktes Tauchschiff (Uranus, Teil 13zz2)
 
-Status: **Entwurf zur Auswahl** (25.12.2026). Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 4A (verlassener **Diamantfänger**
+Status: **gebaut 25.12.2026** (freigegeben vom Nutzer am selben Tag; Auswahl unten). Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 4A (verlassener **Diamantfänger**
 am Kern und ein **zerdrücktes Tauchschiff**). Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 
 **Geschichte:** Für die Forschung flog niemand so tief hinab. Der Diamantfänger hat die ganze Expedition **bezahlt**: Was auf dem Merkur, der
@@ -39,8 +39,8 @@ aus. So erklärt das Wrack ohne ein Wort, warum man die ganze Hülle verstärken
 **Beute** (nur vorhandene Items): Titan, Kohlefaser, Helium-3, Diamantsplitter, Sauerstoffflaschen; im Heck selten ein **Druckschutz**. Dazu das
 Bordbuch: „1.312 von 1.313 Platten.“
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 25.12.2026)
 
-1. **Gestalt des Diamantfängers:** A Kelche (empfohlen), B Schirm, C Treppe.
-2. **Wieder anwerfen:** a, b, c, d (empfohlen: alle vier).
-3. **Bewohner:** Spawner mit Faltkranichen im umgeknickten Kelch ([uranus-kreaturen.md](uranus-kreaturen.md)): ja (empfohlen) oder nein.
+1. **Gestalt des Diamantfängers:** A, die Kelche.
+2. **Wieder anwerfen:** alle vier (a Eisstrom, b Fangen, c Druckkammer, d kleines Werftportal).
+3. **Bewohner:** nein, kein Spawner; der Fänger ist leer.

@@ -749,5 +749,21 @@
   "entity.spacers.organist_hand": "Hand des Organisten",
   "block.spacers.organist_trophy": "Organisten-Trophäe",
   "advancements.spacers.organist.title": "Nicht antworten",
-  "advancements.spacers.organist.description": "Besiege den Organisten im Auge des Sechsecks auf dem Saturn"
+  "advancements.spacers.organist.description": "Besiege den Organisten im Auge des Sechsecks auf dem Saturn",
+  "block.spacers.catcher_console": "Fängerpult",
+  "block.spacers.catcher_console.dead": "Kein Strom: Der Schalter daneben ist aus",
+  "block.spacers.catcher_console.no_ice": "Kein Strom: Unter den Elektroden fehlt das Schwarzeis",
+  "block.spacers.catcher_console.opening": "Strom %s / %s FE: Die Kelche öffnen sich",
+  "block.spacers.catcher_console.running": "Strom %s / %s FE: Die Kelche fangen, die Druckkammer hat Luft, das Werftportal lädt",
+  "book.spacers.catcher_log.1": "Jahr 1, Tag 12. Der fünfte Kelch steht. Sie neigen sich alle ein wenig zur selben Seite, wie der Planet. Geplant war das nicht.",
+  "book.spacers.catcher_log.2": "Jahr 1, Tag 30. Der Strom kommt aus dem Eis. Zwei Stäbe hinein, Schalter um, und es gibt. Niemand hier kann erklären, warum es nicht weniger wird.",
+  "book.spacers.catcher_log.3": "Jahr 2, Tag 4. Zweimal im Jahr holt das Tauchschiff die Fässer. Merkur, Venus, die Stationen am Jupiter: alles hier heruntergerieselt. Zu Besuch war von denen noch keiner.",
+  "book.spacers.catcher_log.4": "Jahr 3, Tag 8. In der Nacht ist ein Stiel geknickt. Nacht sagt man so. Der Kelch lag offen in den Dünen und war am Morgen voll. Wir haben ihn liegen lassen. Er sah zufrieden aus.",
+  "book.spacers.catcher_log.5": "Jahr 3, Tag 80. Das Eis draußen spiegelt so gut, dass man sich darin zuwinkt. Ich habe damit aufgehört. Ich war mir nicht mehr sicher, wer angefangen hat.",
+  "book.spacers.catcher_log.6": "Jahr 3, Tag 171. Funkspruch vom Schiff: Hülle verstärkt, ein Fenster fehlt noch, wird schon gehen. Ich habe die Fässer nach vorn gerollt und Wasser aufgesetzt. Zwei Becher.",
+  "book.spacers.catcher_log.7": "Tauchschiff, vierte Fahrt.\n\nErwartet: 14:20 Uhr\n\nEingetroffen:",
+  "book.spacers.diver_log.1": "Vierte Fahrt. Die Werft meldet: Hülle verstärkt, 1.312 von 1.313 Platten. Es fehlt ein Fenster, steuerbord. Das Titan ist alle, und ein Fenster ist ja keine Wand.",
+  "book.spacers.diver_log.2": "Höhe 620. Erst grün, dann gelb. Es riecht durch die Dichtung, nach Eiern. Alle lachen.",
+  "book.spacers.diver_log.3": "Höhe 440. Ab hier drückt es. Man hört jede Platte einmal knacken, der Reihe nach, als würde draußen jemand durchzählen.",
+  "book.spacers.diver_log.4": "Höhe 190. Unten sieht man schon die Kelche. Er ist jetzt bei 1.312."
 }

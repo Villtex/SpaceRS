@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 55120391,
+    "separation": 60,
+    "spacing": 110
+  },
+  "structures": [
+    {
+      "structure": "spacers:uranus_catcher",
+      "weight": 1
+    }
+  ]
+}

@@ -115,6 +115,7 @@ public final class ServerTests {
         TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
         TESTS.put("harbour_console", new Test(ServerTests::harbourConsole, 400, 8));
+        TESTS.put("catcher_console", new Test(ServerTests::catcherConsole, 5_000, 32));
         TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
         TESTS.put("solid_state_battery", new Test(ServerTests::solidStateBattery, 60, 0));
         TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
@@ -299,6 +300,37 @@ public final class ServerTests {
                 .thenIdle(250)
                 .thenExecute(() -> helper.assertTrue(generator.oil.getAmountAsLong(0) > 200 && helper.getBlockState(console).getValue(de.spacers.world.StationConsoleBlock.LIT),
                         "runs by itself with " + generator.oil.getAmountAsLong(0) + " mB"))
+                .thenSucceed();
+    }
+
+    /** The black ice under both electrodes gives the diamond catcher power once its lever is on: it catches, gives the sphere air and charges the gantry; not without ice. */
+    private static void catcherConsole(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 20, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos console = BlockPos.containing(mid);
+        java.util.function.Function<int[], BlockPos> at = cell -> de.spacers.world.CatcherConsoleBlock.at(console, 0, cell);
+        int[] e = de.spacers.world.CatcherLayout.ELECTRODE;
+        BlockPos chest = at.apply(de.spacers.world.CatcherLayout.YIELD), air = at.apply(de.spacers.world.CatcherLayout.GENERATOR), foot = at.apply(new int[] {e[0], e[1], e[2]});
+        level.setBlockAndUpdate(foot, Content.BLACK_ICE.get().defaultBlockState());
+        level.setBlockAndUpdate(at.apply(new int[] {e[0], e[1], -e[2]}), Content.BLACK_ICE.get().defaultBlockState());
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(air, Content.OXYGEN_GENERATOR.get().defaultBlockState());
+        level.setBlockAndUpdate(console, Content.CATCHER_CONSOLE.get().defaultBlockState());
+        var be = (de.spacers.world.StationMachineBlockEntity) level.getBlockEntity(console);
+        be.stage = de.spacers.world.CatcherLayout.STAGES; // no cups here to open
+        java.util.function.BooleanSupplier lit = () -> level.getBlockState(console).getValue(de.spacers.world.StationConsoleBlock.LIT);
+        whenLoaded(helper, mid, 20)
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    helper.assertFalse(lit.getAsBoolean(), "dead with the switch off");
+                    level.setBlockAndUpdate(console.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(lit.getAsBoolean() && ((net.minecraft.world.Container) level.getBlockEntity(chest)).countItem(Content.DIAMOND_SPLINTER.get()) >= 2, "splinters in the chest"))
+                .thenExecute(() -> {
+                    helper.assertTrue(((de.spacers.life.OxygenGeneratorBlockEntity) level.getBlockEntity(air)).energy.getAmountAsLong() > 500, "power for the air");
+                    level.setBlockAndUpdate(foot, Blocks.STONE.defaultBlockState());
+                })
+                .thenWaitUntil(() -> helper.assertFalse(lit.getAsBoolean(), "no ice, no power"))
                 .thenSucceed();
     }
 

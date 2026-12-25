@@ -563,6 +563,9 @@ public final class Content {
     public static final DeferredBlock<net.minecraft.world.level.block.CopperBulbBlock> HARBOUR_LIGHT = BLOCKS.registerBlock("harbour_light", net.minecraft.world.level.block.CopperBulbBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().noOcclusion().lightLevel(s -> s.getValue(net.minecraft.world.level.block.CopperBulbBlock.LIT) ? 15 : 5));
     public static final DeferredBlock<de.spacers.world.WinchBlock.Hoist> BELL_WINCH = BLOCKS.registerBlock("bell_winch", de.spacers.world.WinchBlock.Hoist::bell, () -> metal().strength(-1, 3_600_000).noLootTable());
+    // the diamond catcher on Uranus' core (docs/planeten/uranus-bauwerke.md, Teil 13zz2)
+    public static final DeferredBlock<de.spacers.world.CatcherConsoleBlock> CATCHER_CONSOLE = BLOCKS.registerBlock("catcher_console", de.spacers.world.CatcherConsoleBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
     // the ice mines in Saturn's rings (docs/planeten/saturn-eismine.md, Teil 13zo)
     public static final DeferredBlock<de.spacers.world.SawConsoleBlock> SAW_CONSOLE = BLOCKS.registerBlock("saw_console", de.spacers.world.SawConsoleBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
@@ -808,7 +811,7 @@ public final class Content {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
             () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SAW_CONSOLE.get(), SEISMOGRAPH.get(),
-                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get()));
+                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get(), CATCHER_CONSOLE.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get()));

@@ -1,6 +1,6 @@
 # Entwurf: Boss in der Einschlagsnarbe (Uranus, Teil 13zz4)
 
-Status: **Entwurf zur Auswahl** (25.12.2026). Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 3A (ein **Boss in der
+Status: **freigegeben** (Nutzer, 25.12.2026): A, der Umwerfer. Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 3A (ein **Boss in der
 Einschlagsnarbe**). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen
 Items, dazu Trophäe und Erfolg.
 
@@ -30,6 +30,6 @@ Items, dazu Trophäe und Erfolg.
 ist. **Rufen:** ein Altar aus Eisentrümmern in der Mitte, mit einem Diamantblock, beliebig oft. **Beute:** Trophäe, 24–32 Diamantsplitter,
 Eisenblöcke, Schwarzeis, Helium-3.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 25.12.2026)
 
-1. **Gestalt:** A Umwerfer (empfohlen), B Chor, C leerer Anzug.
+1. **Gestalt:** A, der Umwerfer.

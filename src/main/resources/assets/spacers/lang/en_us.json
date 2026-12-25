@@ -749,5 +749,21 @@
   "entity.spacers.organist_hand": "Organist's Hand",
   "block.spacers.organist_trophy": "Organist Trophy",
   "advancements.spacers.organist.title": "Do Not Answer",
-  "advancements.spacers.organist.description": "Defeat the Organist in the eye of the hexagon on Saturn"
+  "advancements.spacers.organist.description": "Defeat the Organist in the eye of the hexagon on Saturn",
+  "block.spacers.catcher_console": "Catcher Console",
+  "block.spacers.catcher_console.dead": "No power: the switch beside it is off",
+  "block.spacers.catcher_console.no_ice": "No power: there is no black ice under the electrodes",
+  "block.spacers.catcher_console.opening": "Power %s / %s FE: the cups are opening",
+  "block.spacers.catcher_console.running": "Power %s / %s FE: the cups are catching, the pressure chamber has air, the gantry is charging",
+  "book.spacers.catcher_log.1": "Year 1, day 12. The fifth cup is up. They all lean a little to the same side, like the planet. That was not the plan.",
+  "book.spacers.catcher_log.2": "Year 1, day 30. The power comes out of the ice. Two rods in, throw the switch, and it gives. Nobody here can explain why it never gets less.",
+  "book.spacers.catcher_log.3": "Year 2, day 4. Twice a year the diving ship fetches the barrels. Mercury, Venus, the stations at Jupiter: all of it trickled down here. None of them has ever come to visit.",
+  "book.spacers.catcher_log.4": "Year 3, day 8. A stem gave way in the night. We call it night. The cup lay open in the dunes and was full by morning. We left it there. It looked content.",
+  "book.spacers.catcher_log.5": "Year 3, day 80. The ice out there is such a good mirror that you wave to yourself in it. I have stopped doing that. I was no longer sure who had started.",
+  "book.spacers.catcher_log.6": "Year 3, day 171. Message from the ship: hull strengthened, one window still missing, it will be fine. I have rolled the barrels to the front and put water on. Two cups.",
+  "book.spacers.catcher_log.7": "Diving ship, fourth trip.\n\nExpected: 14:20\n\nArrived:",
+  "book.spacers.diver_log.1": "Fourth trip. The yard reports: hull strengthened, 1,312 of 1,313 plates. One window is missing, starboard. They are out of titanium, and a window is not a wall after all.",
+  "book.spacers.diver_log.2": "Height 620. Green first, then yellow. It smells through the seal, of eggs. Everybody laughs.",
+  "book.spacers.diver_log.3": "Height 440. From here on it presses. You hear every plate crack once, one after the other, as if someone outside were counting.",
+  "book.spacers.diver_log.4": "Height 190. We can see the cups down there already. He is at 1,312 now."
 }

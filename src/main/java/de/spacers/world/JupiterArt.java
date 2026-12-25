@@ -1,8 +1,8 @@
 package de.spacers.world;
 
 /**
- * Cells of the floating Jupiter builds (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure: probe, lightning station,
- * observatory, refinery and tanker wreck share one palette ({@link JupiterBuild} turns a cell into a block). The observatory's living module comes
+ * Cells of the builds on the gas planets (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure: probe, lightning station,
+ * observatory, refinery, tanker wreck and those on Saturn and Uranus share one palette ({@link JupiterBuild} turns a cell into a block). The observatory's living module comes
  * from {@link IceStationLayout#module}, so its kinds keep the same names.
  */
 public enum JupiterArt {
@@ -25,7 +25,12 @@ public enum JupiterArt {
     // pale threads and their ends, the mouths of the organ's pipes
     BONE_U, BONE_Y, BONE_W, OLD_BONE, SOCKET, SKIN, STRAND, STRAND_TIP, PIPE,
     // the buoy for Cassini: gold foil, the boom, the plaque, a standing lantern
-    FOIL, BOOM, PLAQUE, LANTERN_UP;
+    FOIL, BOOM, PLAQUE, LANTERN_UP,
+    // the diamond catcher on Uranus' core (Teil 13zz2): dark rock and posts that reach down to the ground, grit, black ice, lava, skin and ribs of the
+    // cups that open and close; bulbs without power, stairs up +u, the edge runners in their trough with a little ground grit, hopper and chest of the yield, console and switch, the little gantry, its titanium
+    ROCK, LEG, GRIT, BLACK_ICE, LAVA, PETAL, PETAL_RIB, LAMP, STAIR_U, MILLSTONE, MILL_RIM, TROUGH, GRIT_LAYER, HOPPER, CHEST_YIELD, CONSOLE, SWITCH, PAD, GANTRY, RAIL, BARREL_TITANIUM,
+    // the crushed diving ship: a crease in its hull, half blocks of its sloping floor and low ceiling
+    CREASE, DECK_LOW, DECK_HIGH;
 
     /** A build in its own frame: u forward, y up from its anchor, w to the side. */
     public interface Plan {

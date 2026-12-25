@@ -512,4 +512,6 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Das Druckwarnen läuft über die Meldung über der Schnellleiste an alle in der Nähe des Schiffs, nicht im Piloten-HUD.
 - Druckprüfung an einem Schiff mit ≈ 17.600 Blöcken (40 × 24 × 40): Spitze 29 ms je Tick (einmal je Sekunde), im Schnitt 6 ms.
 - Solarpanele auf Schiffen rechneten mit der Werftposition: in den Saturnringen falscher Schatten, auf dem Uranus ewige Nacht. Behoben (`SolarPanelBlock.output` fragt `Shipyard.toWorld`); wer etwas nach Ort rechnet, muss das bei Blöcken auf Schiffen auch tun.
+- Diamantfänger und Tauchschiff (13zz2) finden: `execute in spacers:uranus run locate structure spacers:uranus_catcher` (oder `uranus_diver`), im Mittel alle 3.000 bis 4.000 und alle 1.500 Blöcke; sie entstehen nur in neuen Chunks. `/place structure` in fertigen Chunks lässt den Diamantsplitt fallen (nur beim Befehl).
+- Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.

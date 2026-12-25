@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf dem Uranus (Teil 13zz3)
 
-Status: **Entwurf zur Auswahl** (25.12.2026). Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 3A (vier Arten: Wolken, Diamantregen,
+Status: **freigegeben** (Nutzer, 25.12.2026): Nietling, Faltkranich und Gegenbild; der Zirkler entfällt. Grundlage: Steckbrief [uranus.md](uranus.md), Entscheidung 3A (vier Arten: Wolken, Diamantregen,
 Schwarzeis, Glutrisse; der Boss hat einen eigenen Entwurf, [uranus-boss.md](uranus-boss.md)). Gebaut wird nach Skill `spacers-creatures`:
 GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen Items.
 
@@ -20,7 +20,7 @@ schon gibt.
 **Spawnen:** eigener Spawner um die Spieler wie auf Titan, der `UranusAir` nach der Schicht und `UranusTerrain` nach Eis, Dünen oder Riss fragt.
 Nichts spawnt in der Mitte der Einschlagsnarbe. Druck, Kälte und Hitze machen keiner Art etwas aus.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 25.12.2026)
 
-1. **Arten:** alle vier (empfohlen) oder eine Auswahl.
-2. **Nietling als Hüllenschutz:** ja, acht Außenblöcke je Tier (empfohlen), oder nur Zierde, damit die Werft der einzige Weg bleibt.
+1. **Arten:** Nietling, Faltkranich, Gegenbild. Den **Zirkler nicht** bauen; an den Glutrissen lebt nichts.
+2. **Nietling als Hüllenschutz:** ja, acht Außenblöcke je Tier.

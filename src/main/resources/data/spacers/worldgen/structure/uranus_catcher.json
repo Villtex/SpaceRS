@@ -1,0 +1,7 @@
+{
+  "type": "spacers:jupiter_build",
+  "biomes": "#spacers:has_structure/uranus_catcher",
+  "kind": "catcher",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

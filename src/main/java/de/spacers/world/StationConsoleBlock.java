@@ -64,6 +64,7 @@ public class StationConsoleBlock extends Block implements EntityBlock {
     private static void tick(Level world, BlockPos pos, BlockState state, StationMachineBlockEntity be) {
         long time = world.getGameTime();
         if (!(world instanceof ServerLevel level) || time % 20 != 0) return;
+        ((StationConsoleBlock) state.getBlock()).feed(level, pos, state, be);
         boolean lit = be.use(LIGHTS);
         if (lit != state.getValue(LIT)) {
             level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
@@ -72,6 +73,9 @@ public class StationConsoleBlock extends Block implements EntityBlock {
         }
         if (lit) ((StationConsoleBlock) state.getBlock()).work(level, pos, be, time / 20);
     }
+
+    /** Once a second, with or without power: a console that makes its own. */
+    void feed(ServerLevel level, BlockPos pos, BlockState state, StationMachineBlockEntity be) {}
 
     /** Switches the station's bulbs as the power comes and goes. */
     void lights(ServerLevel level, BlockPos pos, boolean lit) {
