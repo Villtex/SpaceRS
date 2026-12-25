@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/OxygenGeneratorBlockEntity.java": {
-    "mtime": 1798231717.706908,
-    "seen": 1798232734.4488387,
-    "ast_hash": "cce483025ad735f9c96e9c445e9d0900",
+    "mtime": 1798234263.2376802,
+    "seen": 1798234491.599168,
+    "ast_hash": "27f0c737478176606b71b13a84d65ccf",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/SpaceSuitItem.java": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ServerTests.java": {
-    "mtime": 1798232515.185859,
-    "seen": 1798232734.4487476,
-    "ast_hash": "e6aff188ef4a56d9b6bfb89b1b2f3bb1",
+    "mtime": 1798234263.241456,
+    "seen": 1798234491.599093,
+    "ast_hash": "abe227a622f72f03c6653285b24cddf5",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/MachineScreen.java": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "fabric/src/main/java/de/spacers/fabric/SpaceRSFabric.java": {
-    "mtime": 1798231829.901232,
-    "seen": 1798232734.4487257,
-    "ast_hash": "805bf8e295ffd69c9832240a4caeea82",
+    "mtime": 1798234263.2379088,
+    "seen": 1798234491.5990741,
+    "ast_hash": "c68d91f5c8b445c3b12b23bc2c3e0481",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/neoforge/SpaceRSNeoForge.java": {
@@ -2376,9 +2376,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/neoforge/NeoFluids.java": {
-    "mtime": 1798231793.7140906,
-    "seen": 1798232734.4489372,
-    "ast_hash": "aef05e56e475ea1eccd0d00c3671bb69",
+    "mtime": 1798234263.2389479,
+    "seen": 1798234491.5992556,
+    "ast_hash": "32213dc1fdb16b4833a6fabce4e893db",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/platform/FluidSpec.java": {
@@ -2400,9 +2400,9 @@
     "semantic_hash": ""
   },
   "fabric/src/main/java/de/spacers/fabric/FabricFluids.java": {
-    "mtime": 1798231829.9009137,
-    "seen": 1798232734.4487123,
-    "ast_hash": "b3f96c611436c65508c15c3d4dfde6b5",
+    "mtime": 1798234263.2391489,
+    "seen": 1798234491.5990598,
+    "ast_hash": "f84eab3ced26ad8f8bdaf58eaf4a8a8f",
     "semantic_hash": ""
   },
   "fabric/src/main/java/de/spacers/fabric/FabricTests.java": {
@@ -2475,6 +2475,12 @@
     "mtime": 1798231793.7010443,
     "seen": 1798232734.4491527,
     "ast_hash": "12fdf72134ebc4515d95949642fa4b0c",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/world/CrudeOil.java": {
+    "mtime": 1798234263.238246,
+    "seen": 1798234491.5994349,
+    "ast_hash": "16337300bed650cd5e79371e9496a118",
     "semantic_hash": ""
   }
 }

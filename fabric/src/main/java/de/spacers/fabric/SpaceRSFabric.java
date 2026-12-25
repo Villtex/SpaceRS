@@ -7,7 +7,6 @@ import java.util.function.BiConsumer;
 import de.spacers.Content;
 import de.spacers.MothTests;
 import de.spacers.ServerTests;
-import de.spacers.life.OxygenGeneratorBlockEntity;
 import de.spacers.life.TankSlots;
 import de.spacers.platform.Hooks;
 import de.spacers.platform.Platform;
@@ -25,7 +24,6 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -126,12 +124,6 @@ public final class SpaceRSFabric implements ModInitializer {
         UseItemCallback.EVENT.register(Mars::pourWater);
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p && !p.isSpectator()) TankSlots.takeDrops(p).forEach(p.level()::addFreshEntity);
-        });
-        ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
-            if (be instanceof OxygenGeneratorBlockEntity generator) generator.onLoad();
-        });
-        ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> {
-            if (be instanceof OxygenGeneratorBlockEntity generator) generator.onChunkUnloaded();
         });
     }
 }

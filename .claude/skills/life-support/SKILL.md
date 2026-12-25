@@ -60,8 +60,8 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 - `OxygenGeneratorBlockEntity.room(level, start)`: Breitensuche von den sechs Seiten durch alles, was nicht
   `seals` (volle Kollision, `BlockTags.STAIRS`, `Tags.BlockItems.GLASS_PANES.block()`) ist; > 2.000 Blöcke oder ungeladener Chunk (auch außerhalb der Bauhöhe) = undicht (leer).
   Neu jede Sekunde, sofort bei neuer BE (zusammengesetztes/umgezogenes Schiff). Blockzustand `sealed` = LED.
-- Abfrage `inSealedRoom(level, worldPos)`: alle geladenen Erzeuger (statische Menge, `onLoad`/`setRemoved`/
-  `onChunkUnloaded`); liegt der Erzeuger in der Werft (`Shipyard.shipAt`), wird die Weltposition mit
+- Abfrage `inSealedRoom(level, worldPos)`: alle geladenen Erzeuger (statische Menge, `setLevel`/`setRemoved`);
+  ein gerade geladener füllt seinen Raum bei der ersten Abfrage, weil Lebewesen vor den Block-Entities ticken; liegt der Erzeuger in der Werft (`Shipyard.shipAt`), wird die Weltposition mit
   `ship.toYard(ship.pose(), pos)` umgerechnet. Damit gilt derselbe Code für Bodenstationen und Schiffe.
 
 ## Prüfen (RCON, Skill `server-tests-263`)

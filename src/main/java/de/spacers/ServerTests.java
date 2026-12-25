@@ -88,6 +88,7 @@ public final class ServerTests {
         TESTS.put("europa_senses", new Test(ServerTests::europaSenses, 20, 8));
         TESTS.put("geothermal", new Test(ServerTests::geothermal, 120, 8));
         TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
+        TESTS.put("oil_sinks", new Test(ServerTests::oilSinks, 1_500, 8));
         TESTS.put("methane_sinks", new Test(ServerTests::methaneSinks, 1_500, 8));
         TESTS.put("needle_walker", new Test(ServerTests::needleWalker, 200, 24));
         TESTS.put("player_saves", new Test(ServerTests::playerSaves, 20, 0));
@@ -560,7 +561,9 @@ public final class ServerTests {
     private static void glassBox(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos lo = helper.absolutePos(new BlockPos(1, 1, 1)), gen = glassBox(level, lo), pane = lo.offset(2, 4, 2);
+        boolean rightAway = de.spacers.life.OxygenGeneratorBlockEntity.inSealedRoom(level, Vec3.atCenterOf(gen.above()));
         helper.startSequence()
+                .thenExecute(() -> helper.assertTrue(rightAway, "air from the start, before the generator has ticked"))
                 .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "sealed"))
                 .thenExecute(() -> level.setBlockAndUpdate(pane, Blocks.AIR.defaultBlockState()))
                 .thenWaitUntil(() -> helper.assertTrue(!level.getBlockState(gen).getValue(OxygenGeneratorBlock.SEALED), "leaks without the pane"))
@@ -1260,13 +1263,37 @@ public final class ServerTests {
                 .thenSucceed();
     }
 
-    /** Methane carries nobody: a pig and a log lie on the bottom of a pool five blocks deep after five seconds, unhurt. */
-    private static void methaneSinks(GameTestHelper helper) {
+    /** A glass basin of 3 by 3 blocks, five deep, full of {@code liquid}. Returns the middle of its bottom. */
+    private static Vec3 pool(GameTestHelper helper, Block liquid) {
         Vec3 mid = arena(helper, 2, Blocks.GLASS.defaultBlockState());
-        var level = helper.getLevel();
         BlockPos at = BlockPos.containing(mid);
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, -2), at.offset(2, 4, 2)))
-            level.setBlockAndUpdate(p, (Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) == 2 ? Blocks.GLASS : Content.METHANE_BLOCK.get()).defaultBlockState());
+            helper.getLevel().setBlockAndUpdate(p, (Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) == 2 ? Blocks.GLASS : liquid).defaultBlockState());
+        return mid;
+    }
+
+    /** In crude oil a pig sinks slowly to the bottom and, jumping, comes up again. */
+    private static void oilSinks(GameTestHelper helper) {
+        Vec3 mid = pool(helper, Content.CRUDE_OIL_BLOCK.get());
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(0, 3.5, 0));
+        boolean[] up = {false};
+        helper.onEachTick(() -> {
+            if (up[0]) pig.getJumpControl().jump();
+        });
+        java.util.function.DoubleSupplier over = () -> pig.getY() - mid.y;
+        whenLoaded(helper, mid, 2).thenIdle(40).thenExecute(() -> helper.assertTrue(over.getAsDouble() < 3 && over.getAsDouble() > 1, "sinks slowly: " + over.getAsDouble()))
+                .thenIdle(120).thenExecute(() -> {
+                    helper.assertTrue(over.getAsDouble() < 0.1, "lies on the bottom: " + over.getAsDouble());
+                    up[0] = true;
+                })
+                .thenIdle(80).thenExecute(() -> helper.assertTrue(over.getAsDouble() > 2.5, "comes up: " + over.getAsDouble()))
+                .thenSucceed();
+    }
+
+    /** Methane carries nobody: a pig and a log lie on the bottom of a pool five blocks deep after five seconds, unhurt. */
+    private static void methaneSinks(GameTestHelper helper) {
+        Vec3 mid = pool(helper, Content.METHANE_BLOCK.get());
+        var level = helper.getLevel();
         var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(0, 4, 0));
         var log = new net.minecraft.world.entity.item.ItemEntity(level, mid.x + 1, mid.y + 4, mid.z + 1, new ItemStack(net.minecraft.world.item.Items.OAK_LOG));
         level.addFreshEntity(log);

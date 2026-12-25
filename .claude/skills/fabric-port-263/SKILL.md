@@ -115,7 +115,7 @@ Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.
   `getFluidHeight(tag)` geht auch ohne `FluidBehavior`. Items: `ItemEntityMixin`.
 - **Biom-Modifier** nur unter `data/spacers/neoforge/biome_modifier` pflegen, `fabric/build.gradle` macht daraus die für Fabric.
 - `Slot.setBackground`, `DataComponentGetter.has`, `onLoad`/`onChunkUnloaded` gibt es nur auf NeoForge: `getNoItemIcon` überschreiben, `get(…) != null`,
-  `ServerBlockEntityEvents` (setzt auch beim Entfernen des Blocks `UNLOAD` ab). Tod des Spielers: `ServerLivingEntityEvents.AFTER_DEATH`.
+  `setLevel` und `setRemoved` (kommt auch beim Entladen; NeoForges `onLoad` läuft erst nach dem Tick der Lebewesen). Tod des Spielers: `ServerLivingEntityEvents.AFTER_DEATH`.
 - `ItemStack.useOn` gibt in Vanilla ein neues `Success` zurück: `consumesAction()` fragen, nie `== SUCCESS`.
 
 ## Lücken: kein Gegenstück in Fabric API

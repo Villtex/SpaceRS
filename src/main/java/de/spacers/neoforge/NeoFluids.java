@@ -2,6 +2,7 @@ package de.spacers.neoforge;
 
 import de.spacers.SpaceRS;
 import de.spacers.platform.FluidSpec;
+import de.spacers.world.CrudeOil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -18,7 +19,13 @@ final class NeoFluids {
     private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, SpaceRS.MODID);
 
     static {
-        TYPES.register("crude_oil", () -> new FluidType(FluidType.Properties.create().density(900).viscosity(6000).canSwim(false).supportsBoating(false)));
+        TYPES.register("crude_oil", () -> new FluidType(FluidType.Properties.create().density(900).viscosity(6000).canSwim(false).supportsBoating(false)) {
+            @Override
+            public boolean move(LivingEntity e, Vec3 keys, double gravity) {
+                CrudeOil.travel(e, keys, gravity);
+                return true;
+            }
+        });
         TYPES.register("hydrogen", () -> new FluidType(FluidType.Properties.create().density(70).viscosity(100).temperature(20).isWaterLike(true)));
     }
 

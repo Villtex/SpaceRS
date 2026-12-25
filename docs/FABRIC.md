@@ -81,7 +81,7 @@ fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, 
 ## 5. Teile
 
 Aufruf in einer neuen Session: „Branch `claude/fabric-modloader-port-plan-8akaeg`: Starte Fabric Teil F1“.
-Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand F4: 60 und 237).
+Maßstab für NeoForge ist immer: alle GameTests und JUnit-Tests laufen wie vorher (Stand nach F4: 61 und 237).
 
 ### F1 – Gerüst: erledigt (25.12.2026)
 - Nicht-Ziel „Fabric/Forge. Nur NeoForge.“ in `docs/ENTWURF.md` 3 ersetzen, Entscheidung in 10 eintragen.

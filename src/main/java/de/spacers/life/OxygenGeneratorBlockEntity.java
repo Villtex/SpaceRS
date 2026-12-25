@@ -20,6 +20,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -52,19 +53,18 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
         super(Content.OXYGEN_GENERATOR_BE.get(), pos, state);
     }
 
-    /** NeoForge calls this and {@link #onChunkUnloaded} itself, Fabric's events do there: no {@code @Override}. */
-    public void onLoad() {
+    /** Not in NeoForge's {@code onLoad}: that comes only after the entities have ticked. */
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
         if (level instanceof ServerLevel) LOADED.add(this);
     }
 
+    /** Also when its chunk is unloaded. */
     @Override
     public void setRemoved() {
         LOADED.remove(this);
         super.setRemoved();
-    }
-
-    public void onChunkUnloaded() {
-        LOADED.remove(this);
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity be) {
@@ -135,7 +135,11 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */
     public static boolean inSealedRoom(ServerLevel level, Vec3 pos) {
         for (OxygenGeneratorBlockEntity be : LOADED) {
-            if (be.level != level || be.room.isEmpty()) continue;
+            if (be.level != level) continue;
+            // entities tick before it does: just loaded, it has no room yet (its neighbour chunks are there once it may tick)
+            if (be.fresh && be.room.isEmpty() && be.energy.amount() >= USE && level.isPositionTickingWithEntitiesLoaded(ChunkPos.pack(be.worldPosition)))
+                be.room = room(level, be.worldPosition);
+            if (be.room.isEmpty()) continue;
             Ship ship = Shipyard.shipAt(level, be.worldPosition.getX() + 0.5, be.worldPosition.getZ() + 0.5);
             Vec3 p = ship == null ? pos : ship.toYard(ship.pose(), pos);
             if (be.room.contains(BlockPos.containing(p).asLong())) return true;

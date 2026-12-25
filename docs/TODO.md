@@ -68,10 +68,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 
 ## Fehler
 
-- Im **Rohöl** stehen Lebewesen starr (24.12.2026 mit einem Zombie am Server geprüft: kein Sinken, keine Bewegung): 26.3 bewegt in Flüssigkeiten nur, wenn `isWaterLike` gesetzt ist oder `FluidType.move` etwas tut. Lösung wie beim Methan (`NeoFluids.Methane.move`), zäher eingestellt. Auf Fabric sinken sie schon zäh (`FabricFluids`, Werte wie Lava); dort dann dieselbe Rechnung nehmen.
-
-- Wer in einem **dichten Raum** steht, brennt beim Laden des Chunks kurz (Mond am Tag: 2 Schaden je Laden, 25.12.2026 auf beiden Loadern gemessen): vermutlich ticken Lebewesen vor dem Sauerstofferzeuger, der Raum ist dann noch leer. Lösung: `OxygenGeneratorBlockEntity.inSealedRoom` füllt einen frischen Raum selbst.
-
 - Regnet es in der Overworld, wird es auch auf Mond, Merkur, Phobos, Deimos, Kallisto, Ganymed, Europa und Io dunkler und bläulich, Solarpanele liefern weniger (ein Wetter für den ganzen Server, 26.3). Lösung wie in den Ringen: `LevelMixin` (`canHaveWeather`) auf alle Körper ohne Luft ausweiten.
 
 - Die Mobs der anderen Himmelskörper sehen durch Schiffswände (Vanillas `hasLineOfSight` kennt die Blöcke in der Werft nicht), Fernangriffe treffen den Piloten womöglich durch die Hülle. Lösung wie bei den Ringarten: `RingMob.sees`.
