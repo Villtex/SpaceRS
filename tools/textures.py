@@ -5151,6 +5151,164 @@ def _paint_titan(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return True
 
 
+# ---- the organist in the eye of Saturn's hexagon (docs/planeten/saturn-boss.md, Teil 13zw), drawn 3 times its model size: a hooded, tattered robe
+# with nothing under its hem and no face but one pale eye; six arms far too long, posed by the renderer (mob/OrganistArm, client/OrganistRenderer): a{i}
+# its fixed direction, aim{i} turns it to where its hand is, u{i} and f{i} the two bones, h{i} the hand. Lost arms are only scaled away. ----
+SATURN_MOBS = ("organist", "organist_hand")
+_ORB, _ORA, _ORH = ("1a1820", "34313e", "0b0a0e"), ("45424c", "6d6974", "25232a"), ("918d94", "c9c5c9", "56535b")
+_ORV, _ORE = ("050407", "050407", "050407"), ("dcebe6", "ffffff", "9fb8b4")
+_ORN = 14
+
+
+def _org_hand(i, z, y=34.0, fingers=((-40, 11), (-19, 14), (0, 15), (19, 14), (62, 10)), up=14, down=-46):
+    """A hand at the end of an arm at z, level, the palm down: five fingers of two bones each."""
+    out = {}
+    for n, (turn, long_) in enumerate(fingers):
+        x = (n - 1.5) * 1.15 if n < 4 else 2.0
+        z0 = z - 4.2 if n < 4 else z - 1.5
+        a, b = long_ * 0.47, long_ * 0.53
+        out[f"g{i}_{n}"] = ([x, y, z0], f"h{i}", [([x - 0.5, y - 0.5, z0 - a - 0.2], [1, 1, a + 0.4], _ORH, "arm_finger")], [-up, turn, 0])
+        out[f"t{i}_{n}"] = ([x, y, z0 - a], f"g{i}_{n}", [([x - 0.4, y - 0.4, z0 - long_ * 0.86], [0.8, 0.8, long_ * 0.86 - a + 0.2], _ORH, "arm_finger"),
+                                                           ([x - 0.25, y - 0.25, z0 - long_], [0.5, 0.5, b * 0.4], ("2c2a30", "57545c", "121114"), "arm_nail")], [-down, 0, 0])
+    return out
+
+
+MOBS["organist"] = {
+    "body": ([0, 30, 0], None, [([-4.5, 26, -2.6], [9, 10, 5.6], _ORB, "robe"), ([-3, 17, -1.8], [6, 9, 4], _ORB, "robe"), ([-1.6, 9, -1], [3.2, 8, 2.4], _ORB, "tatter")]),
+    "cape": ([0, 36, 0], "body", [([-7.5, 33.5, -5], [15, 3.6, 10], _ORB, "tatter"), ([-6, 36, -4.2], [12, 2.6, 8.4], _ORB, "robe"), ([-8.6, 31, -3.5], [2.6, 5, 7], _ORB, "tatter", [0, 0, 14]), ([6, 31, -3.5], [2.6, 5, 7], _ORB, "tatter", [0, 0, -14])]),
+    "hollow": ([0, 25, -3], "body", [([-3.6, 14, -3.4], [7.2, 20, 0.8], _ORV, "void")]),
+    **{f"e{n}": ([x, y, -3.6], "hollow", [([x - w / 2, y - w / 2, -4.4], [w, w, 1], _ORE, "pale_eye")]) for n, (x, y, w) in enumerate(((-1.8, 30.4, 2), (1.6, 28, 3), (-1.4, 24.6, 3), (1.9, 22.4, 2), (-0.5, 19, 2)))},
+    **{f"r{i}": ([0, 35, 0], "body", [], [0, 360 * (i + 0.5) / _ORN, 0]) for i in range(_ORN)},
+    **{f"s{i}_0": ([0, 35, -4.8], f"r{i}", [([-1.75, 23, -5.2], [3.5, 12.6, 0.8], _ORB, "robe")], [-5, 0, 0]) for i in range(_ORN)},
+    **{f"s{i}_1": ([0, 23.2, -4.8], f"s{i}_0", [([-1.6, 12, -5.15], [3.2, 11.6, 0.7], _ORB, "robe")], [-2, 0, 0]) for i in range(_ORN)},
+    **{f"s{i}_2": ([0, 12.2, -4.8], f"s{i}_1", [([-1.4, 5.5 - 2.5 * (i * 5 % 4) / 3, -5.1], [2.8, 7 + 2.5 * (i * 5 % 4) / 3, 0.6], _ORB, "tatter")], [3, 0, 0]) for i in range(_ORN)},
+    "neck": ([0, 37, -0.5], "body", [([-1.3, 36, -2.2], [2.6, 8, 2.6], _ORA, "arm_bone")], [16, 0, 0]),
+    "head": ([0, 43, -1], "neck", [
+        ([-4, 41.5, -1.5], [8, 9.5, 5.5], _ORB, "robe"), ([-3, 50, 0.5], [6, 2.6, 4.5], _ORB, "robe", [-14, 0, 0]), ([-1.8, 51.5, 3], [3.6, 2, 4], _ORB, "robe", [-26, 0, 0]),
+        ([-4.5, 39.5, -5.6], [1.2, 11.5, 5], _ORB, "tatter"), ([3.3, 39.5, -5.6], [1.2, 11.5, 5], _ORB, "tatter"), ([-4.5, 50.3, -6], [9, 1.3, 5.5], _ORB, "robe", [8, 0, 0]),
+        ([-3.4, 40.5, -2.6], [6.8, 10, 1.2], _ORV, "void")], [-16, 0, 0]),
+    "eye": ([0, 46, -2.8], "head", [([-2, 44, -3.4], [4, 4, 1], _ORE, "pale_eye")]),
+    **{f"a{i}": ([0, 34, 0], "body", [], [0, 60 * i, 0]) for i in range(6)},
+    **{f"aim{i}": ([0, 34, -5], f"a{i}", []) for i in range(6)},
+    **{f"u{i}": ([0, 34, -5], f"aim{i}", [([-1.1, 32.9, -45.3], [2.2, 2.2, 40.8], _ORA, "arm_bone"), ([-2, 32, -23], [4, 4, 20], _ORB, "arm_sleeve"), ([-1.6, 32.4, -30], [3.2, 3.2, 8], _ORB, "arm_sleeve"),
+                                          ([-1.6, 32.4, -46.4], [3.2, 3.2, 3.2], _ORA, "arm_bone")]) for i in range(6)},
+    **{f"f{i}": ([0, 34, -45], f"u{i}", [([-0.95, 33.05, -77.4], [1.9, 1.9, 32.4], _ORA, "arm_bone"), ([-0.8, 33.2, -109.4], [1.6, 1.6, 32.4], _ORH, "arm_bone")]) for i in range(6)},
+    **{f"h{i}": ([0, 34, -109], f"f{i}", [([-2.3, 33.1, -113.4], [4.6, 1.8, 5], _ORH, "arm_palm")]) for i in range(6)},
+    **{k: v for i in range(6) for k, v in _org_hand(i, -109).items()},
+}
+# torn off, a hand crawls back by itself: up on its fingers, a stump of the arm trailing, an eye open on its back to find the way
+MOBS["organist_hand"] = {
+    "body": ([0, 8, 0], None, []),
+    "h0": ([0, 8, 0], "body", [([-2.3, 7.1, -4.4], [4.6, 1.8, 5], _ORH, "arm_palm"), ([-1.5, 8.2, -3.6], [3, 1, 3], _ORE, "pale_eye_up")]),
+    "stump": ([0, 8, 0.5], "h0", [([-0.8, 7.2, 0.3], [1.6, 1.6, 9], _ORH, "arm_bone"), ([-0.6, 7.4, 9], [1.2, 1.2, 3], _ORA, "tatter")], [-30, 0, 0]),
+    **_org_hand(0, 0, 8.0, up=38, down=-92),
+}
+MOB_BOUNDS.update({"organist": (24, 4), "organist_hand": (4, 1)})
+
+
+def _org_robe(length, swing, wind=0.0):
+    """The strips of the robe swaying one after the other, more towards the hem; wind blows them out."""
+    out = {}
+    for i in range(_ORN):
+        for j, a in enumerate((2, 5, 9)):
+            out[f"s{i}_{j}"] = {"rotation": lambda t, i=i, j=j, a=a: [-(a * swing * _s(t, length / 2, -0.11 * j + 0.17 * i) + wind * (1 + j)), 0, 0.6 * a * swing * _s(t, length / 3, 0.23 * i - 0.1 * j)]}
+    return out
+
+
+def _org_fingers(length, hands, tap):
+    return {f"t{i}_{n}": {"rotation": lambda t, i=i, n=n: [tap * _b(t, length / 4, -0.12 * n - 0.21 * i), 0, 0]} for i in range(hands) for n in range(5)}
+
+
+def _org_part(wide):
+    """The front of the robe drawn aside, {wide} degrees, so one sees into it."""
+    return {f"r{i}": {"rotation": lambda t, side=side, k=k: [0, side * wide * k, 0]} for i, side, k in ((0, 1, 1), (_ORN - 1, -1, 1), (1, 1, 0.55), (_ORN - 2, -1, 0.55))}
+
+
+_ORG_SHUT = {f"e{n}": {"scale": lambda t: [0.001] * 3} for n in range(5)}
+MOB_ANIMS["organist"] = {
+    # hangs in the air: the robe stirs, the fingers feel their way, now and then the hood tips to one side and the eye shuts
+    "misc.idle": _anim(8.0, {**_org_robe(8.0, 1), **_org_fingers(8.0, 6, 12), **_ORG_SHUT, "head": {"rotation": lambda t: [3 * _s(t, 8), 0, 26 * _bump(t, 5.2, 1.1)]},
+                             "eye": {"scale": lambda t: [1, 1 - 0.95 * _bump(t, 2.6, 0.18), 1]}, "cape": {"scale": lambda t: [1 + 0.03 * _b(t, 4), 1, 1 + 0.05 * _b(t, 4)]}}, n=48),
+    # the last act: the robe stands open, five more eyes look out, each blinking on its own
+    "open": _anim(6.0, {**_org_robe(6.0, 1.3, 3), **_org_part(58), "head": {"rotation": lambda t: [-14 + 4 * _s(t, 3), 0, 8 * _s(t, 6)]},
+                        **{f"e{n}": {"scale": lambda t, n=n: [1, 1 - 0.95 * _bump(t, 0.7 + 1.1 * n, 0.16), 1]} for n in range(5)}}, n=48),
+    # it draws everything in: the strips stream inwards, the eyes grow
+    "inhale": _anim(2.0, {**_org_robe(2.0, 0.8, -7), **_org_part(74), "head": {"rotation": lambda t: [18 + 2 * _s(t, 0.25), 0, 0]},
+                          **{f"e{n}": {"scale": lambda t, n=n: [1.35 + 0.15 * _s(t, 0.5, 0.2 * n)] * 3} for n in range(5)}}, n=24),
+    "scream": _anim(1.0, {**_org_robe(1.0, 1.5, 22), **_org_part(86), "head": {"rotation": lambda t: [-34 + 3 * _s(t, 0.125), 0, 5 * _s(t, 0.2)]},
+                          **{f"e{n}": {"scale": lambda t: [1.7] * 3} for n in range(5)}}, n=24),
+}
+
+
+def _org_crawl(length, reach, lift):
+    out = {}
+    for n in range(5):
+        p = (0, 0.5, 0.2, 0.7, 0.35)[n]
+        out[f"g0_{n}"] = {"rotation": lambda t, p=p: [-lift * max(0, _s(t, length, p)), reach * _s(t, length, p + 0.25) * 0.4, 0]}
+        out[f"t0_{n}"] = {"rotation": lambda t, p=p: [reach * _s(t, length, p + 0.25), 0, 0]}
+    return out
+
+
+MOB_ANIMS["organist_hand"] = {
+    "misc.idle": _anim(3.0, {**_org_crawl(1.5, 6, 6), "h0": {"rotation": lambda t: [3 * _s(t, 1.5), 0, 4 * _s(t, 3)]}}, n=24),
+    "move.walk": _anim(0.6, {**_org_crawl(0.6, 24, 22), "h0": {"rotation": lambda t: [0, 5 * _s(t, 0.6), 4 * _s(t, 0.6, 0.25)]}, "stump": {"rotation": lambda t: [0, 14 * _s(t, 0.6, 0.4), 0]}}, n=12),
+}
+
+
+def _paint_saturn(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Cloth in long folds, frayed where it ends; skin over sinews; a blind, pale eye that shines."""
+    if detail in ("robe", "tatter", "arm_sleeve"):
+        for x0, y0, x1, y1 in sides + [f["top"]]:
+            phase = rnd.random() * 6
+            for x in range(x0, x1 + 1):
+                fold = math.sin(x * 1.1 + phase) + 0.6 * math.sin(x * 0.47 + phase * 2)
+                for y in range(y0, y1 + 1):
+                    c = _mix(base, hi, min(1, max(0, 0.42 * fold))) if fold > 0 else _mix(base, lo, min(1, -0.7 * fold))
+                    c = _mix(c, lo, 0.55 * (y - y0) / max(1, y1 - y0))
+                    t.px(x, y, _mix(c, hi, 0.3) if rnd.random() < 0.05 else c)
+        if detail == "tatter":
+            for x0, y0, x1, y1 in sides:
+                depth = max(2, (y1 - y0) // 2)
+                for x in range(x0, x1 + 1):
+                    cut = int(depth * (0.25 + 0.75 * abs(math.sin(x * 0.9 + x0))) * rnd.uniform(0.3, 1))
+                    for y in range(y1 - cut, y1 + 1):
+                        t.im.putpixel((x, y), (0, 0, 0, 0))
+            x0, y0, x1, y1 = f["bottom"]
+            for x in range(x0, x1 + 1):
+                for y in range(y0, y1 + 1):
+                    t.im.putpixel((x, y), (0, 0, 0, 0))
+        return True
+    if detail == "void":
+        for x0, y0, x1, y1 in f.values():
+            t.rect(x0, y0, x1, y1, "050407")
+        return True
+    if detail in ("pale_eye", "pale_eye_up"):
+        for x0, y0, x1, y1 in f.values():
+            t.rect(x0, y0, x1, y1, "050407")
+        x0, y0, x1, y1 = f["front" if detail == "pale_eye" else "top"]
+        cx, cy, rad = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0 + 1) / 2
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                d = math.hypot(x - cx, y - cy) / rad
+                if d < 1.1:
+                    glow(x, y, "ffffff" if d < 0.35 else base if d < 0.75 else lo)
+        return True
+    if detail in ("arm_bone", "arm_finger", "arm_palm", "arm_nail"):
+        for n, (x0, y0, x1, y1) in f.items():
+            along_x = n in ("right", "left")  # the long way of a piece that lies along z
+            for x in range(x0, x1 + 1):
+                for y in range(y0, y1 + 1):
+                    q, l = (y - y0, x - x0) if along_x else (x - x0, y - y0)
+                    c = _mix(hi, base, 0.25 + 0.25 * q) if n != "bottom" else lo
+                    if math.sin(l * 0.33 + 2.1 * math.sin(l * 0.071) + q) > 0.82:
+                        c = _mix(c, lo, 0.6)
+                    if (l // 2) % 17 == 0:
+                        c = _mix(c, lo, 0.5)
+                    t.px(x, y, _mix(c, lo, 0.3) if rnd.random() < 0.12 else c)
+        return True
+    return False
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -5159,8 +5317,8 @@ def mobs():
     k = 2
     for name, bones in MOBS.items():
         cubes_all = [(bone, cube) for bone, (_, _, cubes, *_) in bones.items() for cube in cubes]
-        # the core's plates all share one UV rectangle; every other cube gets its own
-        same = lambda c: (c[3], tuple(c[1]), c[2]) if c[3] and c[3].startswith("core_") else id(c)
+        # the core's plates share one UV rectangle each, so do the organist's six arms; every other cube gets its own
+        same = lambda c: (c[3], tuple(c[1]), c[2]) if c[3] and c[3].startswith(("core_", "arm_")) else id(c)
         widest = max(2 * (math.ceil(c[1][0]) + math.ceil(c[1][2])) for _, c in cubes_all)
         grid = 128 if len(cubes_all) > 12 or widest > 64 else 64
         while widest > grid:  # big machine parts (oil rigs)
@@ -5231,7 +5389,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS or name in TITAN_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS or name in TITAN_MOBS or name in SATURN_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -5281,6 +5439,8 @@ def mobs():
             if name in RING_MOBS and _paint_ring(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in TITAN_MOBS and _paint_titan(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in SATURN_MOBS and _paint_saturn(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in GANYMEDE_MOBS and _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
@@ -6823,6 +6983,40 @@ def saturn():
         for x in (3, 4):
             d.im.putpixel((x, y), (*rgb("ffffff" if y > 5 else "e6dcff" if x == 3 else "b9a8e8")[:3], 40 + 27 * y))
     d.save("particle/helium_drop")
+    for n in range(1, 7):  # the organ in the skeleton: a hollow bone's mouth over one to six notches
+        t, rnd = Tex(fill="ddd8c0"), random.Random(400)
+        for x in range(S):
+            for y in range(S):
+                v = 0.92 + 0.10 * math.sin(x * 0.9 + 0.5 * math.sin(y / 5)) + rnd.uniform(-0.03, 0.03) - 0.10 * (x in (0, 31))
+                t.im.putpixel((x, y), (*[int(min(255, c * v)) for c in rgb("ddd8c0")[:3]], 255))
+        for y in range(5, 16):
+            w = int(8.5 * math.sqrt(max(0, 1 - ((y - 10) / 5.6) ** 2)))
+            t.rect(16 - w, y, 15 + w, y, "0c0a0c").px(15 - w, y, "8e866c").px(16 + w, y, "f2eedb")
+        t.rect(9, 16, 22, 16, "f2eedb")
+        for k in range(n):
+            y = 20 + 2 * k
+            t.rect(10, y, 21, y, "3a3022").rect(11, y + 1, 20, y + 1, "f2eedb")
+        t.save(f"block/organ_pipe_{n}")
+    # trophy sheet: cloth, pale skin, eye, stone, one band each; the bust in his hood, two of his arms reaching round it
+    import json
+    t, rnd = Tex(fill=None), random.Random(1323)
+    for y in range(S):
+        for x in range(S):
+            c = _mix(_ORB[1], _ORB[0], 0.5 + 0.5 * math.sin(x * 1.3)) if y < 12 else _ORH[0] if y < 18 else "050407" if y < 24 else "c9bfa4"
+            t.px(x, y, _mix(c, "101014", 0.35) if rnd.random() < 0.15 and not 18 <= y < 24 else c)
+    for x in range(1, 5):
+        for y in range(19, 23):
+            t.px(x, y, "ffffff" if x in (2, 3) and y in (20, 21) else "dcebe6")
+    t.save("block/organist_trophy")
+    box = lambda f, to, uv, **rot: {"from": f, "to": to, "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}, **rot}
+    cloth, skin, dark, bone = [0, 0, 8, 6], [0, 6, 8, 9], [8, 9, 12, 12], [0, 12, 8, 16]
+    turn = lambda angle, axis, origin: {"rotation": {"angle": angle, "axis": axis, "origin": origin}}
+    (OUT.parent / "models/block/organist_trophy.json").write_text(json.dumps({"parent": "minecraft:block/block", "textures": {"t": "spacers:block/organist_trophy",
+        "particle": "spacers:block/organist_trophy"}, "elements": [
+        box([2, 0, 2], [14, 2, 14], bone), box([4, 2, 5.5], [12, 6, 11], cloth), box([5, 6, 6], [11, 8, 11], cloth),
+        box([5.5, 8, 6.5], [10.5, 14, 11], cloth), box([5.5, 8, 5], [6.3, 14, 6.5], cloth), box([9.7, 8, 5], [10.5, 14, 6.5], cloth), box([5.5, 13.2, 4.7], [10.5, 14, 6.6], cloth), box([6.3, 14, 8], [9.7, 15.2, 11], cloth),
+        box([6.3, 8, 6.3], [9.7, 13.2, 6.6], dark), box([7.2, 10.4, 6], [8.8, 12, 6.35], [0.5, 9.5, 2.5, 11.5]),
+        *[e for sx, x in ((1, 11.5), (-1, 3.5)) for e in (box([x, 5, 7.5], [x + 1, 11, 8.5], skin, **turn(-22.5 * sx, "z", [x + 0.5, 5, 8])), box([x + 0.1, 2, 2.5], [x + 0.9, 2.8, 8], skin), box([x - 0.4, 2, 1.4], [x + 0.1, 2.6, 3], skin), box([x + 0.9, 2, 1.4], [x + 1.4, 2.6, 3], skin))]]}, indent=2) + "\n")
     d = Tex(32, 32, None)  # a shred of cloud in the wind: a soft streak
     for y in range(32):
         for x in range(32):

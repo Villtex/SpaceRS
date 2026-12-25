@@ -327,3 +327,14 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Kette wechselnder Länge** (`IslandRenderer`): Perlen und Zwischenstücke als eigene Bones, Länge synchronisiert; das Tier nie drehen, dann stimmen Ort am Server und im Bild ohne Rechnung.
 - **Begehbares, das sich bewegt:** Mitfahrer in `tick()` um die eigene Bewegung verschieben, nur wo `canSimulateMovement()` gilt (Spieler am eigenen Client): kein Rutschen, keine Fahrgäste nötig.
 - **Bauteile je Mob schnell bauen:** `T.MOBS = {…}; T.mobs()` und mehrere Posen parallel mit `model_preview.py --anim` in ein Bild (`convert -append`): 3 s je Runde. Flügel-/Beinwinkel um z: Vorzeichen in der Vorschau prüfen (x ist gespiegelt).
+
+## Saturn (Teil 13zw): dunkle Gestalt, Arme als Uhrzeiger
+
+- Nutzerwunsch: „unheimliche dunkle Gestalt, nicht Schneeflocken“. Fast schwarz auf schwarz trägt nur mit hellen Händen und einem leuchtenden Auge; der Umhang besteht aus 14 Streifen zu drei Gliedern, unten durchsichtig ausgefranst (`tatter` in `tools/textures.py`).
+- **Zwei-Knochen-Arm aus dem Ort der Hand** (`OrganistArm`): Kosinussatz, dazu eine Rolle um die Linie Schulter–Hand (0 Ellbogen oben, π unten). Hand waagrecht halten: Gegen-Quaternion mit `getEulerAnglesZYX` in die Bone-Drehung.
+- **Trefferzonen entlang eines Glieds lückenlos** (Abstand ≤ Breite), sonst gehen zwei Drittel der Schläge ins Leere. Am Testclient mit echten Klicks prüfen: `attribute Dev minecraft:attack_speed base set 40`, `attack_damage base set 60`.
+- **Ausweichen messen:** Winkel aus `Rotation` lesen, Sprung mit `xdotool keydown space`, 0,12 s, `keyup` (ein kurzes `key space` kommt nicht an).
+- Jeder Mob mit `LivelyRenderer` braucht leuchtende Pixel, sonst fehlt die `_glowmask.png` und er wird lila.
+- GameTest: Tote bleiben 20 Ticks in der Welt, beim Zählen `LivingEntity::isAlive` filtern; ohne Spieler heilt ein Boss.
+- `MobEffects.DARKNESS` kennt eigene Himmel nicht: `SystemRenderer.sight()`.
+

@@ -65,6 +65,8 @@ final class SaturnSkyFx {
 
     /** This frame: 0 by noon … as vanilla turns the sun, radians; and the time in ticks. */
     private static double sunAngle, time;
+    /** Down to 0 in blindness and darkness. */
+    private static float sight = 1;
 
     private SaturnSkyFx() {}
 
@@ -155,6 +157,7 @@ final class SaturnSkyFx {
         float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         sunAngle = Math.toRadians(e.getCamera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
         time = e.getLevel().getGameTime() + partial;
+        sight = SystemRenderer.sight();
     }
 
     /**
@@ -164,7 +167,7 @@ final class SaturnSkyFx {
     private record Brush(VertexConsumer vc, PoseStack.Pose pose, double far, float alpha, double @Nullable [] tile) {
         void corner(double x, double y, double z, double u, double v, int color) {
             double s = far / Math.max(1e-3, Math.sqrt(x * x + y * y + z * z));
-            vc.addVertex(pose, (float) (x * s), (float) (y * s), (float) (z * s)).setUv((float) u, (float) v).setColor(color);
+            vc.addVertex(pose, (float) (x * s), (float) (y * s), (float) (z * s)).setUv((float) u, (float) v).setColor(ARGB.scaleRGB(color, sight));
         }
 
         /** A plain white pixel or the ring from the sky's atlas. */

@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "organist": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:organist"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:organist_trophy"
+    },
+    "title": {
+      "translate": "advancements.spacers.organist.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.organist.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "organist"
+    ]
+  ],
+  "parent": "spacers:main/kraken"
+}

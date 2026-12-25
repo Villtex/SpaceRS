@@ -161,6 +161,8 @@ public class SpaceRSClient {
             e.registerEntityRenderer(Content.FROST_TICK.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_TICK.get(), "head", "body", false));
             e.registerEntityRenderer(Content.CRATER_LEAPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CRATER_LEAPER.get(), "head", "body", false));
             e.registerEntityRenderer(Content.VENT_KRAKEN.get(), KrakenRenderer::new);
+            e.registerEntityRenderer(Content.ORGANIST.get(), OrganistRenderer::new);
+            e.registerEntityRenderer(Content.ORGANIST_HAND.get(), ctx -> new LivelyRenderer<>(ctx, Content.ORGANIST_HAND.get(), null, "h0", false).withScale(3f));
             // Europa (13zi): the jelly goes dark in the kraken's ink, hunter and eel tip over along their way
             e.registerEntityRenderer(Content.LANTERN_JELLY.get(), ctx -> new LivelyRenderer<>(ctx, Content.LANTERN_JELLY.get(), null, "spin", true,
                     j -> j.isDark() ? "_dim" : ""));

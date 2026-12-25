@@ -1,6 +1,6 @@
 # Entwurf: Das Gerippe im Auge des Sechsecks und die Cassini-Boje (Saturn, Teil 13zv)
 
-Status: **freigegeben** (Nutzer, 25.12.2026: „was Creepies“, daraus **Gerippe**; von den Vorschlägen zum Anwerfen **nur die Windorgel**; Cassini-Boje
+Status: **gebaut 25.12.2026** (Umsetzung: `docs/ENTWURF.md` Abschnitt 12), freigegeben (Nutzer, 25.12.2026: „was Creepies“, daraus **Gerippe**; von den Vorschlägen zum Anwerfen **nur die Windorgel**; Cassini-Boje
 ja). Grundlage: Steckbrief [saturn.md](saturn.md), Entscheidung 5A. Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 
 **Der Ort:** Das Auge ist ein runder, stiller Schacht von 700 Blöcken Durchmesser mitten im Sechseck. Es gibt keinen Boden, kein Licht und

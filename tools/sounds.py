@@ -253,6 +253,18 @@ def jetpack():
     write("jetpack", norm(squash(gas, 0.25) * env(t, 0.03, 0.2, 0.45), 0.6))
 
 
+def organ_pipe():
+    """A hollow bone blown by the wind (Teil 13zv, 3.6 s): a breath that finds its note, a little off with itself, and lets it go."""
+    rng = np.random.default_rng(18)
+    n = int(3.6 * RATE)
+    t = np.arange(n) / RATE
+    wobble = 1 + 0.004 * np.sin(2 * np.pi * 4.3 * t) * np.clip(t - 0.6, 0, 1)
+    pitch = 196 * wobble * (1 - 0.05 * np.exp(-t / 0.12))
+    note = tone(t, pitch, (1, 2, 3)) + 0.7 * tone(t, pitch * 1.006, (1, 3)) + 0.35 * tone(t, pitch / 2)
+    breath = bandpass(rng.standard_normal(n), np.full(n, 392.0), 5) * 0.35 + bandpass(rng.standard_normal(n), np.full(n, 1500.0), 0.8) * 0.05
+    write("organ_pipe", norm((lowpass(note, 900) * env(t, 0.45, 1.8, 3.6) ** 1.5 + breath * env(t, 0.1, 1.2, 3.6)), 0.7))
+
+
 def moon_loop():
     """Moon ambience (loops, 20 s): no air, so only what the suit hears: a low hum that slowly beats, a faint hiss."""
     rng = np.random.default_rng(12)
@@ -308,7 +320,7 @@ def write(name, samples):
 
 
 ALL = [dust_storm, engine, cockpit_on, cockpit_beep, jump, pumpjack, refinery, seismic_station, generator, electrolyzer,
-       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack]
+       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack, organ_pipe]
 
 if __name__ == "__main__":
     for f in ALL:

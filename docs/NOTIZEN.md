@@ -491,7 +491,16 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Der gezeichnete Himmel kostet am Testclient ≈ 2 ms je Bild (Rechnen und Ecken schreiben, ohne Grafikkarte).
 - Aus dem Systemraum liegt der Pol immer an der Tag-Nacht-Grenze (die Sonne steht in der Bahnebene): Vom Sechseck ist die sonnennahe Hälfte hell.
 - In der Karte gibt es nördlich von z −26.250 abseits des Sechsecks noch Himmel; wer dort hinausfliegt und wieder eintaucht, landet im Sechseck.
-- `/locate` hilft hier nicht, solange das Bauwerk (13zv) fehlt: Das Sechseck ist Wetter, keine Struktur.
+- `/locate structure spacers:saturn_skeleton` führt ins Sechseck, `spacers:saturn_cassini` zur Boje (beide von überall auf dem Saturn).
+
+## Das Gerippe und der Organist (Teile 13zv, 13zw)
+
+- Orte: Mitte der Haut 0/440/−31.500, offene Hand 0/440/−31.447, Orgel bei x −17 bis −20, Kabinentür 19/440/−31.500, Schädel bei x −45. Cassini-Boje −19.832/885/−3.512.
+- Lied: Kerben 3, 6, 1, 5, 2, 4 (`SkeletonLayout.SONG`). Direkt rufen: `summon spacers:organist 0.5 440 -31499.5`, letzter Akt mit `{lost:63,Health:120f}`.
+- Gemessen am Testclient: ein Arm kommt alle 2,1 s vorbei (Phase 1), Sprung 1,3 Blöcke hoch und 13 Ticks lang; im vollen Anzug kostet ein Treffer 3,2 Leben.
+- Sauerstoff gibt es dort nicht: Ein voller Anzug reicht für Weg und Kampf, Flaschen liegen in der Kabine.
+- Er lässt sich nur aus dem Brustkorb heraus verletzen (Umkreis 34); Kreative greift er nicht an.
+- **Alte Welten:** Beide Bauwerke entstehen nur in neuen Chunks.
 
 ## Uranus (Teil 13zx, 13zy)
 

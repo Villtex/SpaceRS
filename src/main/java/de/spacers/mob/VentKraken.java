@@ -608,9 +608,9 @@ public class VentKraken extends Monster implements GeoEntity {
         Vec3 at = this.position().add(arm.tip);
         level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y, at.z, 60, 2, 1, 2, 0.1);
         level.playSound(null, this.blockPosition(), SoundEvents.WARDEN_HURT, SoundSource.HOSTILE, 6, 0.4f);
-        this.setInvulnerableTime(0);
+        this.damageCooldownTime = 0;
         super.hurtServer(level, source, ARM_COST);
-        this.setInvulnerableTime(0);
+        this.damageCooldownTime = 0;
     }
 
     /** Straight at the entity: commands and the void, never a player's hit (those meet its parts). */

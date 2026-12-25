@@ -1,0 +1,7 @@
+{
+  "type": "spacers:jupiter_build",
+  "biomes": "#spacers:has_structure/saturn_cassini",
+  "kind": "cassini",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

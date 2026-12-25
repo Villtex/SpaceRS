@@ -300,3 +300,12 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Weithin sichtbares** (Leuchtfeuer): Zustand als `SavedData`, ein Bit per Payload an alle in der Dimension; Bild maßstäblich an die Kamera holen (`p × k`), eigene additive Pipeline **ohne** Nebel (`SystemRenderer.GLOW`, `ShieldFx` nebelt) und
   `getSubmitNodeCollector().order(1)`, sonst wechselt die Reihenfolge zwischen Render-Typen von Start zu Start.
 - Testwelt: Tankinhalt per `data merge` nie mit `stacks:[]` leeren (Absturz), sondern `stacks:[{}]`. `tp … facing` und F5: vorher sicherstellen, dass die Ich-Ansicht an ist, sonst schaut man rückwärts.
+
+## Gewachsenes statt Gebautes (Gerippe, Teil 13zv)
+
+- Nutzerwunsch dazu (25.12.2026): „Was creepies“. Unheimlich wirkt, was einen ansieht (Schädel genau in der Blickachse des Raums, Pfeifen links und rechts davon), was zu groß ist, und was fehlt (kein Licht, keine Antwort).
+- **Knochen als Kurven mit Radius** (`SkeletonLayout.bone`: Punkte u, y, w, r; Catmull-Rom, Kapsel je Stück) einmal in ein statisches Feld rechnen; Faserrichtung des Knochenblocks = Hauptrichtung des Stücks. Statische Tabellen **vor** dem `static`-Block anlegen.
+- **Vorschau in 3 s:** Gitter als Bytes ausgeben, mit numpy ein DDA-Strahl je Pixel (außen schräg, innen mit Perspektive aus Augenhöhe). So wurde der Blick auf den Schädel eingestellt, bevor ein Client lief.
+- Boden zum Kämpfen: Rand zwei Blöcke hoch ziehen, JUnit läuft alle erreichbaren Felder ab und prüft, dass keins an einen Absturz grenzt.
+- Vanillas `pale_hanging_moss` (`TIP` am Ende) macht aus jedem Gerüst etwas Altes.
+

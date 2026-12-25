@@ -20,7 +20,12 @@ public enum JupiterArt {
     // the ladder up the riser, gas scoops on the booms, fuel tank blocks as the pump at the dock
     ORANGE, SEAM, GRATE, BURNER, CAMPFIRE, LADDER, SCOOP, PUMP,
     // the storm altar on the refinery deck (Teil 13z4)
-    ALTAR;
+    ALTAR,
+    // the skeleton in the eye of Saturn's hexagon (Teil 13zv): bone by the way it runs, weathered bone, the dark in its sockets, dry skin,
+    // pale threads and their ends, the mouths of the organ's pipes
+    BONE_U, BONE_Y, BONE_W, OLD_BONE, SOCKET, SKIN, STRAND, STRAND_TIP, PIPE,
+    // the buoy for Cassini: gold foil, the boom, the plaque, a standing lantern
+    FOIL, BOOM, PLAQUE, LANTERN_UP;
 
     /** A build in its own frame: u forward, y up from its anchor, w to the side. */
     public interface Plan {

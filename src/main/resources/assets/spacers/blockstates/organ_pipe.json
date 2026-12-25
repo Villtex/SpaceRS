@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,notches=1": {
+      "model": "spacers:block/organ_pipe_1"
+    },
+    "facing=north,notches=2": {
+      "model": "spacers:block/organ_pipe_2"
+    },
+    "facing=north,notches=3": {
+      "model": "spacers:block/organ_pipe_3"
+    },
+    "facing=north,notches=4": {
+      "model": "spacers:block/organ_pipe_4"
+    },
+    "facing=north,notches=5": {
+      "model": "spacers:block/organ_pipe_5"
+    },
+    "facing=north,notches=6": {
+      "model": "spacers:block/organ_pipe_6"
+    },
+    "facing=east,notches=1": {
+      "model": "spacers:block/organ_pipe_1",
+      "y": 90
+    },
+    "facing=east,notches=2": {
+      "model": "spacers:block/organ_pipe_2",
+      "y": 90
+    },
+    "facing=east,notches=3": {
+      "model": "spacers:block/organ_pipe_3",
+      "y": 90
+    },
+    "facing=east,notches=4": {
+      "model": "spacers:block/organ_pipe_4",
+      "y": 90
+    },
+    "facing=east,notches=5": {
+      "model": "spacers:block/organ_pipe_5",
+      "y": 90
+    },
+    "facing=east,notches=6": {
+      "model": "spacers:block/organ_pipe_6",
+      "y": 90
+    },
+    "facing=south,notches=1": {
+      "model": "spacers:block/organ_pipe_1",
+      "y": 180
+    },
+    "facing=south,notches=2": {
+      "model": "spacers:block/organ_pipe_2",
+      "y": 180
+    },
+    "facing=south,notches=3": {
+      "model": "spacers:block/organ_pipe_3",
+      "y": 180
+    },
+    "facing=south,notches=4": {
+      "model": "spacers:block/organ_pipe_4",
+      "y": 180
+    },
+    "facing=south,notches=5": {
+      "model": "spacers:block/organ_pipe_5",
+      "y": 180
+    },
+    "facing=south,notches=6": {
+      "model": "spacers:block/organ_pipe_6",
+      "y": 180
+    },
+    "facing=west,notches=1": {
+      "model": "spacers:block/organ_pipe_1",
+      "y": 270
+    },
+    "facing=west,notches=2": {
+      "model": "spacers:block/organ_pipe_2",
+      "y": 270
+    },
+    "facing=west,notches=3": {
+      "model": "spacers:block/organ_pipe_3",
+      "y": 270
+    },
+    "facing=west,notches=4": {
+      "model": "spacers:block/organ_pipe_4",
+      "y": 270
+    },
+    "facing=west,notches=5": {
+      "model": "spacers:block/organ_pipe_5",
+      "y": 270
+    },
+    "facing=west,notches=6": {
+      "model": "spacers:block/organ_pipe_6",
+      "y": 270
+    }
+  }
+}

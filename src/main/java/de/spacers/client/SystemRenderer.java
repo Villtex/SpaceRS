@@ -34,6 +34,8 @@ import de.spacers.world.Uranus;
 import de.spacers.world.UranusAir;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -232,8 +234,19 @@ public final class SystemRenderer {
 
     /** How much of sun, stars and planets gets through the air at the camera: nothing under Titan's haze or Uranus' cloud tops, all of it elsewhere. */
     public static float clear(Level level) {
+        return sight() * air(level);
+    }
+
+    private static float air(Level level) {
         double y = Minecraft.getInstance().gameRenderer.mainCamera().position().y;
         return level.dimension() == Titan.DIMENSION ? 1 - (float) TitanAir.cover(y) : level.dimension() == Uranus.DIMENSION ? 1 - (float) UranusAir.clouds(y) : 1;
+    }
+
+    /** 1, down to 0 for whoever is struck with blindness or darkness: our sky knows nothing of the fog that closes in on them. */
+    static float sight() {
+        if (!(Minecraft.getInstance().getCameraEntity() instanceof LivingEntity seer)) return 1;
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        return seer.hasEffect(MobEffects.BLINDNESS) ? 0 : 1 - Math.clamp(seer.getEffectBlendFactor(MobEffects.DARKNESS, partial), 0, 1);
     }
 
     /** Whether vanilla's sun shows on {@code level}; not over Uranus, whose sun circles near its pole and is drawn by {@link #overUranus}. */

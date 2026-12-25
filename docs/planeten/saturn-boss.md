@@ -1,6 +1,6 @@
 # Entwurf: Der Organist (Boss im Auge des Sechsecks, Saturn, Teil 13zw)
 
-Status: **freigegeben** (Nutzer, 25.12.2026: Kampf wie beim vorgeschlagenen Sechsstern, „aber unheimliche dunkle Gestalt, nicht Schneeflocken“, daraus
+Status: **gebaut 25.12.2026** (Umsetzung: `docs/ENTWURF.md` Abschnitt 12), freigegeben (Nutzer, 25.12.2026: Kampf wie beim vorgeschlagenen Sechsstern, „aber unheimliche dunkle Gestalt, nicht Schneeflocken“, daraus
 **Der Organist**). Grundlage: Steckbrief [saturn.md](saturn.md), Entscheidung 4A. Gebaut wird nach Skill `spacers-creatures`.
 
 **Gestalt:** neun Blöcke hoch, hager, schwarz. Ein Umhang aus Fetzen, der nicht bis zum Boden reicht; darunter ist nichts. Kein Gesicht, nur
@@ -16,7 +16,7 @@ Status: **freigegeben** (Nutzer, 25.12.2026: Kampf wie beim vorgeschlagenen Sech
 2. **Abgeschlagene Arme** (je eigene Lebenspunkte) fallen zu Boden, und **die Hand kriecht allein weiter**, zurück zu ihm. Erreicht sie ihn, wächst der
    Arm wieder an. Wer sie vorher erwischt, ist den Arm für immer los, und das kostet ihn Leben. Mit jedem fehlenden Arm dreht er unruhiger.
 3. **Ohne Arme** öffnet sich der Umhang, und **es wird dunkel**. Darin sind noch fünf Augen. Man hört die Orgel, sieht nur die Augen, und sie
-   stehen jedes Mal woanders. Er saugt einen heran und schreit.
+   stehen jedes Mal woanders. Er saugt einen heran und schreit. Hat man ihn einmal für 30 Leben getroffen, holt ihn das Dunkel wieder.
 
 ## Werte
 

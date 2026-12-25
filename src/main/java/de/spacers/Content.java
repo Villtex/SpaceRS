@@ -374,6 +374,11 @@ public final class Content {
     public static final DeferredBlock<BustBlock> GUARDIAN_TROPHY = BLOCKS.registerBlock("guardian_trophy", BustBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.METAL).sound(SoundType.CHAIN).strength(1.5f).lightLevel(s -> 7).noOcclusion());
     public static final DeferredItem<Item> TELLURIUM = ITEMS.registerSimpleItem("tellurium");
+    // the wind organ in the skeleton on Saturn (docs/planeten/saturn-sechseck.md, Teil 13zv)
+    public static final DeferredBlock<de.spacers.world.OrganPipeBlock> ORGAN_PIPE = BLOCKS.registerBlock("organ_pipe", de.spacers.world.OrganPipeBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(-1, 3_600_000).noLootTable());
+    public static final DeferredBlock<BustBlock> ORGANIST_TROPHY = BLOCKS.registerBlock("organist_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_BLACK).strength(1.5f).lightLevel(s -> 3).noOcclusion());
     // storm leviathan in the Great Red Spot (docs/planeten/jupiter-kreaturen.md, Teil 13z4)
     public static final DeferredBlock<de.spacers.world.StormAltarBlock> STORM_ALTAR = BLOCKS.registerBlock("storm_altar", de.spacers.world.StormAltarBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
@@ -433,6 +438,7 @@ public final class Content {
     public static final DeferredHolder<SoundEvent, SoundEvent> OXYGEN_GENERATOR_SOUND = sound("oxygen_generator");
     public static final DeferredHolder<SoundEvent, SoundEvent> GANTRY_MOTOR_SOUND = sound("gantry_motor");
     public static final DeferredHolder<SoundEvent, SoundEvent> WELD_SOUND = sound("weld");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORGAN_PIPE_SOUND = sound("organ_pipe");
     static {
         for (String name : new String[] {"music.moon", "music.mars", "music.space", "ambient.moon.loop", "ambient.moon.additions",
                 "ambient.mars.loop", "ambient.mars.additions"}) sound(name);
@@ -756,6 +762,8 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(ACID_VENT);
         ITEMS.registerSimpleBlockItem(CLEOPATRA_ALTAR);
         ITEMS.registerSimpleBlockItem(GUARDIAN_TROPHY, p -> p.rarity(Rarity.EPIC));
+        ITEMS.registerSimpleBlockItem(ORGAN_PIPE);
+        ITEMS.registerSimpleBlockItem(ORGANIST_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(STORM_ALTAR);
         ITEMS.registerSimpleBlockItem(LEVIATHAN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(KRAKEN_ALTAR);
@@ -927,6 +935,11 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.VentKraken>> VENT_KRAKEN = ENTITIES.register("vent_kraken",
             id -> EntityType.Builder.of(de.spacers.mob.VentKraken::new, MobCategory.MONSTER).sized(6.5f, 11f).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // the eye of Saturn's hexagon (Teil 13zw)
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.Organist>> ORGANIST = ENTITIES.register("organist",
+            id -> EntityType.Builder.of(de.spacers.mob.Organist::new, MobCategory.MONSTER).sized(2.4f, 9.5f).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<de.spacers.mob.Organist.Hand>> ORGANIST_HAND = mob("organist_hand", de.spacers.mob.Organist.Hand::new, 1.7f, 1.1f);
     // Io (Teil 13zl): nothing there burns
     public static final DeferredHolder<EntityType<?>, EntityType<IoMob.CrustRaft>> CRUST_RAFT = ENTITIES.register("crust_raft",
             id -> EntityType.Builder.of(IoMob.CrustRaft::new, MobCategory.CREATURE).sized(2.6f, 0.36f).fireImmune().clientTrackingRange(8).updateInterval(1)
@@ -1236,6 +1249,8 @@ public final class Content {
             e.put(FROST_TICK.get(), CallistoMob.FrostTick.attributes().build());
             e.put(CRATER_LEAPER.get(), CallistoMob.CraterLeaper.attributes().build());
             e.put(VENT_KRAKEN.get(), de.spacers.mob.VentKraken.attributes().build());
+            e.put(ORGANIST.get(), de.spacers.mob.Organist.attributes().build());
+            e.put(ORGANIST_HAND.get(), de.spacers.mob.Organist.Hand.attributes().build());
             e.put(LANTERN_JELLY.get(), EuropaMob.LanternJelly.attributes().build());
             e.put(VENT_CRAB.get(), EuropaMob.VentCrab.attributes().build());
             e.put(ECHO_HUNTER.get(), EuropaMob.EchoHunter.attributes().build());

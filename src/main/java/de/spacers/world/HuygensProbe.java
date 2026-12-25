@@ -3,6 +3,7 @@ package de.spacers.world;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 import com.mojang.serialization.MapCodec;
 
@@ -87,7 +88,7 @@ public final class HuygensProbe extends Structure {
                 if (state == null) continue;
                 level.setBlock(at, state, Block.UPDATE_CLIENTS);
                 if (state.is(Blocks.CHEST)) Harbour.loot(level, at, "huygens_probe");
-                if (level.getBlockEntity(at) instanceof LecternBlockEntity lectern) lectern.setBook(plaque());
+                if (level.getBlockEntity(at) instanceof LecternBlockEntity lectern) lectern.setBook(plaque("Huygens", "huygens", 3));
             }
         }
 
@@ -111,11 +112,13 @@ public final class HuygensProbe extends Structure {
             return null;
         }
 
-        private static ItemStack plaque() {
-            ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-            List<Filterable<Component>> pages = List.of(Filterable.passThrough(Component.translatable("book.spacers.huygens.1")), Filterable.passThrough(Component.translatable("book.spacers.huygens.2")));
-            book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Huygens"), "Expedition", 0, pages, true));
-            return book;
-        }
+    }
+
+    /** The expedition's plaque beside a probe: the pages {@code book.spacers.<key>.1} and on. */
+    static ItemStack plaque(String title, String key, int count) {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        List<Filterable<Component>> pages = IntStream.rangeClosed(1, count).mapToObj(i -> Filterable.passThrough((Component) Component.translatable("book.spacers." + key + "." + i))).toList();
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), "Expedition", 0, pages, true));
+        return book;
     }
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/organ_pipe_6",
+    "side": "minecraft:block/bone_block_side",
+    "top": "minecraft:block/bone_block_top"
+  }
+}

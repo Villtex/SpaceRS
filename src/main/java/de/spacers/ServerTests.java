@@ -110,6 +110,7 @@ public final class ServerTests {
         TESTS.put("magic_island", new Test(ServerTests::magicIsland, 2_500, 32));
         TESTS.put("canyon_piper", new Test(ServerTests::canyonPiper, 1_500, 32));
         TESTS.put("spark_train", new Test(ServerTests::sparkTrain, 2_500, 32));
+        TESTS.put("organist", new Test(ServerTests::organist, 2_500, 32));
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 1_500, 24));
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
@@ -1040,6 +1041,45 @@ public final class ServerTests {
                     train.heal(20); // more life than its last arch has
                     train.getParts()[0].hurtServer(level, level.damageSources().mobAttack(cow), 20);
                     helper.assertFalse(train.isAlive(), "gone with its last arch");
+                })
+                .thenSucceed();
+    }
+
+    /** The organist's arms: hacked off, a hand crawls back and the arm is whole again, or it is killed and the arm is lost; its body can only be hurt without any. */
+    private static void organist(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 18, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        var level = helper.getLevel();
+        var organist = put(helper, Content.ORGANIST.get(), mid);
+        var blow = level.damageSources().mobAttack(prey(helper, mid.add(0, 0, 3)));
+        java.util.function.Supplier<java.util.List<de.spacers.mob.Organist.Hand>> hands = () -> level.getEntitiesOfClass(de.spacers.mob.Organist.Hand.class, new net.minecraft.world.phys.AABB(BlockPos.containing(mid)).inflate(20), net.minecraft.world.entity.LivingEntity::isAlive);
+        java.util.function.IntConsumer tear = arm -> organist.getParts()[6 * arm + 1].hurtServer(level, blow, 20);
+        whenLoaded(helper, mid, 18).thenIdle(5)
+                .thenExecute(() -> {
+                    organist.getParts()[36].hurtServer(level, blow, 20);
+                    helper.assertTrue(organist.getHealth() == 300, "only cloth");
+                    organist.getParts()[0].hurtServer(level, blow, 12);
+                    helper.assertFalse(organist.isOff(0), "the arm holds");
+                    tear.accept(0);
+                    helper.assertTrue(organist.isOff(0) && hands.get().size() == 1, "arm off, its hand is on the ground");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!organist.isOff(0) && hands.get().isEmpty(), "the hand is back, the arm whole"))
+                .thenExecute(() -> {
+                    helper.assertTrue(organist.getHealth() == 300, "it cost nothing");
+                    tear.accept(0);
+                    hands.get().getFirst().hurtServer(level, blow, 20);
+                    helper.assertTrue(organist.isOff(0) && organist.getHealth() == 270 && !organist.isOpen(), "arm lost, a tenth of its life: " + organist.getHealth());
+                    for (int arm = 1; arm < 6; arm++) tear.accept(arm);
+                    helper.assertTrue(hands.get().size() == 5, "five hands");
+                    hands.get().forEach(h -> h.hurtServer(level, blow, 20));
+                    helper.assertTrue(organist.isOpen() && organist.getHealth() == 120, "no arms left: " + organist.getHealth());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(organist.isInvisible(), "gone in the dark"))
+                .thenWaitUntil(() -> helper.assertFalse(organist.isInvisible(), "there again"))
+                .thenExecute(() -> {
+                    float before = organist.getHealth();
+                    organist.getParts()[36].hurtServer(level, blow, 50);
+                    helper.assertTrue(organist.getHealth() == before - 20, "hurt at last, 20 at most");
+                    organist.discard();
                 })
                 .thenSucceed();
     }

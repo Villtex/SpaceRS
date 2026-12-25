@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 80452932,
+    "separation": 19,
+    "spacing": 20
+  },
+  "structures": [
+    {
+      "structure": "spacers:saturn_cassini",
+      "weight": 1
+    }
+  ]
+}
