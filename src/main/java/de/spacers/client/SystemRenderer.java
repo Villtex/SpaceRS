@@ -263,7 +263,9 @@ public final class SystemRenderer {
         for (CelestialBody b : bodies) {
             if (!b.parent().equals(id) || b.isRing()) continue;
             Vector3d c = sky.transform(b.centre(bodies, time).sub(here)).add(down);
-            BODIES.add(body(bodies, b, c, b.radius(), Math.atan2(-c.z, -c.x)).lit(new Vector3d(sun).normalize()));
+            Body seen = body(bodies, b, c, b.radius(), Math.atan2(-c.z, -c.x));
+            // by day only the lit side stands out against the bright sky, as with our own moon
+            BODIES.add(new Body(c, seen.radius, seen.row, seen.tint, 0, false, seen.spin, 0, 0, new Vector3d(sun).normalize(), UranusAir.day(cam.z) > 0.5));
         }
         neighbours(bodies, self, 0, time, 100_000, 1, sky);
         BODIES.replaceAll(b -> b.faded(clear));

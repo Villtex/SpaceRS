@@ -1,5 +1,6 @@
 package de.spacers.ship;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -15,7 +16,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -92,23 +92,31 @@ public final class Reentry {
     /** The frontmost non-air block towards {@code d} of every column of the ship, keyed by column. */
     static Map<Long, BlockPos> frontBlocks(ServerLevel level, Ship ship, Direction d) {
         Map<Long, BlockPos> front = new HashMap<>();
-        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) {
-            BlockState state = level.getBlockState(p);
-            if (state.isAir()) continue;
-            long column = switch (d.getAxis()) {
-                case X -> BlockPos.asLong(0, p.getY(), p.getZ());
-                case Y -> BlockPos.asLong(p.getX(), 0, p.getZ());
-                case Z -> BlockPos.asLong(p.getX(), p.getY(), 0);
-            };
-            front.merge(column, p.immutable(), (a, b) -> along(a, d) >= along(b, d) ? a : b);
-        }
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) if (!level.getBlockState(p).isAir()) front(front, p.immutable(), d);
         return front;
+    }
+
+    /** Puts {@code p} into its column of {@code front} if it lies further towards {@code d} than what is there. */
+    private static void front(Map<Long, BlockPos> front, BlockPos p, Direction d) {
+        long column = switch (d.getAxis()) {
+            case X -> BlockPos.asLong(0, p.getY(), p.getZ());
+            case Y -> BlockPos.asLong(p.getX(), 0, p.getZ());
+            case Z -> BlockPos.asLong(p.getX(), p.getY(), 0);
+        };
+        front.merge(column, p, (a, b) -> along(a, d) >= along(b, d) ? a : b);
     }
 
     /** The ship's outer blocks: the frontmost ones of every side. */
     static Set<BlockPos> hull(ServerLevel level, Ship ship) {
+        Map<Direction, Map<Long, BlockPos>> fronts = new EnumMap<>(Direction.class);
+        for (Direction d : Direction.values()) fronts.put(d, new HashMap<>());
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) {
+            if (level.getBlockState(p).isAir()) continue;
+            BlockPos at = p.immutable();
+            fronts.forEach((d, front) -> front(front, at, d));
+        }
         Set<BlockPos> hull = new HashSet<>();
-        for (Direction d : Direction.values()) hull.addAll(frontBlocks(level, ship, d).values());
+        for (Map<Long, BlockPos> front : fronts.values()) hull.addAll(front.values());
         return hull;
     }
 

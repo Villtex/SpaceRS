@@ -530,7 +530,8 @@ public final class Content {
     public static final DeferredBlock<PortBlock> WATER_PORT = BLOCKS.registerBlock("water_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> FUEL_PORT = BLOCKS.registerBlock("fuel_port", PortBlock::new, Content::metal);
     public static final DeferredBlock<PortBlock> OXYGEN_PORT = BLOCKS.registerBlock("oxygen_port", PortBlock::new, Content::metal);
-    public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", BatteryBlock::new, Content::metal);
+    public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock("battery", p -> new BatteryBlock(p, BatteryBlockEntity.CAPACITY), Content::metal);
+    public static final DeferredBlock<BatteryBlock> SOLID_STATE_BATTERY = BLOCKS.registerBlock("solid_state_battery", p -> new BatteryBlock(p, BatteryBlockEntity.SOLID_STATE), Content::metal);
     public static final DeferredBlock<de.spacers.ship.RefineryBurnerBlock> REFINERY_BURNER = BLOCKS.registerBlock("refinery_burner", de.spacers.ship.RefineryBurnerBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.ship.RefineryBurnerBlock.LIT) ? 15 : 6));
     public static final DeferredBlock<de.spacers.ship.FusionReactorBlock> FUSION_REACTOR = BLOCKS.registerBlock("fusion_reactor", de.spacers.ship.FusionReactorBlock::new,
@@ -685,6 +686,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(HELIUM3_REGOLITH);
         ITEMS.registerSimpleBlockItem(MOON_ICE);
         ITEMS.registerSimpleBlockItem(BATTERY);
+        ITEMS.registerSimpleBlockItem(SOLID_STATE_BATTERY);
         ITEMS.registerSimpleBlockItem(LIGHTNING_COLLECTOR);
         ITEMS.registerSimpleBlockItem(SONAR);
         ITEMS.registerSimpleBlockItem(SEISMOGRAPH);
@@ -791,7 +793,7 @@ public final class Content {
             () -> new BlockEntityType<>(de.spacers.ship.GantryBlockEntity::new, GANTRY.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_BE = BLOCK_ENTITIES.register("battery",
-            () -> new BlockEntityType<>(BatteryBlockEntity::new, BATTERY.get()));
+            () -> new BlockEntityType<>(BatteryBlockEntity::new, BATTERY.get(), SOLID_STATE_BATTERY.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR_BE = BLOCK_ENTITIES.register("oxygen_generator",
             () -> new BlockEntityType<>(OxygenGeneratorBlockEntity::new, OXYGEN_GENERATOR.get()));

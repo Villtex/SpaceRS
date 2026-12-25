@@ -174,6 +174,7 @@
   "block.spacers.titanium_fuel_tank": "Titanium Fuel Tank",
   "block.spacers.heat_shield": "Heat Shield Tile",
   "block.spacers.battery": "Battery",
+  "block.spacers.solid_state_battery": "Solid State Battery",
   "block.spacers.battery.status": "Battery %s / %s FE",
   "block.spacers.cable": "Power Cable",
   "advancements.spacers.titanium.title": "Lighter, Stronger",

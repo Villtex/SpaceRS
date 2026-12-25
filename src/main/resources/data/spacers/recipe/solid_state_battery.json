@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_ingot",
+    "E": "spacers:black_ice",
+    "A": "spacers:battery"
+  },
+  "pattern": [
+    "TET",
+    "EAE",
+    "TET"
+  ],
+  "result": {
+    "id": "spacers:solid_state_battery"
+  }
+}

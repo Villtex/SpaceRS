@@ -501,4 +501,6 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - `plated` zählt nur: Wer verstärkte Blöcke abbaut und andere anbaut, behält den Schutz.
 - Im Kreativmodus kostet das Verstärken nichts, ein Abbruch wirft trotzdem Titan aus.
 - Das Druckwarnen läuft über die Meldung über der Schnellleiste an alle in der Nähe des Schiffs, nicht im Piloten-HUD.
+- Druckprüfung an einem Schiff mit ≈ 17.600 Blöcken (40 × 24 × 40): Spitze 29 ms je Tick (einmal je Sekunde), im Schnitt 6 ms.
+- Solarpanele auf Schiffen rechneten mit der Werftposition: in den Saturnringen falscher Schatten, auf dem Uranus ewige Nacht. Behoben (`SolarPanelBlock.output` fragt `Shipyard.toWorld`); wer etwas nach Ort rechnet, muss das bei Blöcken auf Schiffen auch tun.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.

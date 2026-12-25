@@ -115,6 +115,7 @@ public final class ServerTests {
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
         TESTS.put("harbour_console", new Test(ServerTests::harbourConsole, 400, 8));
         TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
+        TESTS.put("solid_state_battery", new Test(ServerTests::solidStateBattery, 60, 0));
         TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
         TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
         TESTS.put("methane_split", new Test(ServerTests::methaneSplit, 1_500, 8));
@@ -460,6 +461,21 @@ public final class ServerTests {
                 .thenWaitUntil(() -> helper.assertTrue(data.get(id).pose().y() < y0 - 0.5, "falls once the pad is gone"))
                 .thenExecute(() -> data.remove(id))
                 .thenSucceed();
+    }
+
+    /** Four times a battery's charge fits into one of black ice, and comes out of its front into the next. */
+    private static void solidStateBattery(GameTestHelper helper) {
+        BlockPos solid = new BlockPos(1, 1, 2), plain = solid.north();
+        helper.setBlock(solid, Content.SOLID_STATE_BATTERY.get().defaultBlockState());
+        var be = helper.getBlockEntity(solid, de.spacers.power.BatteryBlockEntity.class);
+        int in = be.charge(1_000_000), plainIn;
+        helper.setBlock(plain, Content.BATTERY.get().defaultBlockState());
+        plainIn = helper.getBlockEntity(plain, de.spacers.power.BatteryBlockEntity.class).stored();
+        helper.assertTrue(in == 800_000 && plainIn == 0, "took " + in);
+        helper.startSequence().thenIdle(20).thenExecute(() -> {
+            int next = helper.getBlockEntity(plain, de.spacers.power.BatteryBlockEntity.class).stored();
+            helper.assertTrue(next > 0 && next + be.stored() == 800_000, "next has " + next + ", left " + be.stored());
+        }).thenSucceed();
     }
 
     /** The look fields of a body stay flat in its file (Teil 17j): Phobos' locked width, Saturn's ring and colour. */

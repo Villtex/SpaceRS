@@ -18,14 +18,18 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/** Stores {@link #CAPACITY} FE (two nights of an oxygen generator) and pushes up to {@link #RATE} FE a tick out of its front. */
+/**
+ * Stores {@link #CAPACITY} FE (two nights of an oxygen generator), the solid state battery of black ice from Uranus {@link #SOLID_STATE}
+ * (docs/planeten/uranus.md, Teil 13zz1), and pushes up to {@link #RATE} FE a tick out of its front.
+ */
 public class BatteryBlockEntity extends BlockEntity {
-    static final int CAPACITY = 200_000, RATE = 200;
+    public static final int CAPACITY = 200_000, SOLID_STATE = 4 * CAPACITY;
+    static final int RATE = 200;
 
     /** While it pushes out, a cable loop back to one of its inputs must not hand the power straight back. */
     private boolean pushing;
 
-    final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, RATE, RATE) {
+    final SimpleEnergyHandler energy = new SimpleEnergyHandler(capacity(), RATE, RATE) {
         @Override
         public int insert(int amount, TransactionContext tx) {
             return pushing ? 0 : super.insert(amount, tx);
@@ -37,9 +41,13 @@ public class BatteryBlockEntity extends BlockEntity {
         }
     };
 
+    private int capacity() {
+        return getBlockState().getBlock() instanceof BatteryBlock b ? b.capacity : CAPACITY;
+    }
+
     /** Adds up to {@code fe} past the transfer rate (lightning collector, generated stations); returns what went in. */
     public int charge(int fe) {
-        int in = (int) Math.min(fe, CAPACITY - energy.getAmountAsLong());
+        int in = (int) Math.min(fe, capacity() - energy.getAmountAsLong());
         energy.set((int) energy.getAmountAsLong() + in);
         return in;
     }

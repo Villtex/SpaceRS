@@ -21,12 +21,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** A battery: takes power on every side but its front (toward the player who placed it) and gives it out there. */
+/** A battery: takes power on every side but its front (toward the player who placed it) and gives it out there. It holds {@code capacity} FE. */
 public class BatteryBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    public BatteryBlock(Properties p) {
+    final int capacity;
+
+    public BatteryBlock(Properties p, int capacity) {
         super(p);
+        this.capacity = capacity;
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
@@ -56,7 +59,7 @@ public class BatteryBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BatteryBlockEntity be)
             player.sendOverlayMessage(Component.translatable("block.spacers.battery.status",
-                    be.energy.getAmountAsLong(), BatteryBlockEntity.CAPACITY));
+                    be.energy.getAmountAsLong(), capacity));
         return InteractionResult.SUCCESS;
     }
 }

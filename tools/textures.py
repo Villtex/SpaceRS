@@ -6937,6 +6937,21 @@ def uranus():
             for k in range(-2 + i, 3 - i):
                 h.px(x + dx * i + (k if dy else 0), y + dy * i + (k if dx else 0), "e8a33d")
     h.save("item/pressure_protection")
+    # Teil 13zz1, the solid state battery: one thick slab of black ice behind glass in a titanium frame, sparks running through it
+    b, rnd = Tex().panel(), random.Random(277)
+    b.rect(5, 5, 26, 26, EDGE)
+    b.im.paste(Image.open(OUT / "block/black_ice.png").convert("RGBA").crop((0, 0, 20, 20)), (6, 6))
+    for x0, up in ((9, 1), (15, -1), (21, 1)):
+        x = x0
+        for y in (range(7, 25) if up > 0 else range(24, 6, -1)):
+            x = max(x0 - 2, min(x0 + 2, x + rnd.choice((-1, 0, 0, 1))))
+            b.px(x, y, "b9a8ff" if rnd.random() < 0.65 else "ffffff").px(x + 1, y, "5b49c4")
+    b.rect(6, 15, 25, 16, GUN[1]).rect(6, 15, 25, 15, HI)
+    b.save("block/solid_state_battery_side")
+    f = Tex().panel()  # its front: the battery's socket, violet
+    f.rect(8, 8, 23, 23, EDGE).rect(9, 9, 22, 22, "7a63f0").rect(11, 11, 20, 20, DEEP).rect(13, 13, 18, 18, "d6ccff").rect(15, 15, 16, 16, DEEP)
+    f.rect(24, 4, 26, 6, EDGE).px(25, 5, "b9a8ff")
+    f.save("block/solid_state_battery_front")
 
 
 def saturn_rings():
