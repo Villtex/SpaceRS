@@ -1,0 +1,115 @@
+---
+name: fabric-port-263
+description: "SpaceRS von NeoForge auf Fabric 26.3 portieren: Zuordnung NeoForge→Fabric API, Lücken, Class Tweaker, Loom-Modul, Mixins prüfen."
+---
+
+# Fabric-Port 26.3
+
+Plan, Teile, Branch: `docs/FABRIC.md`. Signaturen hier am 25.12.2026 mit `javap` gegen Fabric API 0.170.0+26.3 und
+Vanilla 26.3 geprüft, außer wo „ungeprüft“ steht. Neues nur geprüft eintragen.
+
+## Versionen
+
+Loom-Plugin `net.fabricmc.fabric-loom` 1.17.21 (nicht `fabric-loom`, nicht `…-remap`), Loader 0.20.1, Fabric API
+0.170.0+26.3, GeckoLib `maven.modrinth:geckolib:kSxHvs99`, JEI `maven.modrinth:jei:E9rh5OqA`, Iris
+`maven.modrinth:iris:fvZhQOqk`, Energie `teamreborn:energy:5.0.0` (`maven.fabricmc.net`; **nicht** Modrinth `energy`).
+Mojang-Namen, kein `mappings`, kein `remapJar`, `implementation` statt `modImplementation`.
+
+## Reihenfolge beim Ersetzen
+
+1. Geht es mit Vanilla auf beiden Loadern? Dann so, ohne Naht.
+2. Greift ein gemeinsames Mixin auf beiden? Dann eines in `de.spacers.mixin`.
+3. Sonst `Platform` (Interface im gemeinsamen Code, je Loader eine Klasse über `ServiceLoader`).
+
+Nichts aus NeoForge kopieren (LGPL), auch keine nachgebauten Klassen unter `net.neoforged.*`.
+
+## Zuordnung
+
+`F.` = `net.fabricmc.fabric.api.`
+
+| NeoForge | Fabric |
+|---|---|
+| `@Mod`, Mod-Bus | `ModInitializer`, `ClientModInitializer` in `fabric.mod.json` |
+| `DeferredRegister` | `Registry.register(BuiltInRegistries.X, id, obj)`; Id vorher in `Properties.setId` |
+| `NewDatapackRegistryEvent` | `F.event.registry.DynamicRegistries.registerSynced(key, codec)` |
+| `RegisterPayloadHandlersEvent` | `F.networking.v1.PayloadTypeRegistry.clientboundPlay()/serverboundPlay().register(type, codec)`, große Pakete `registerLarge` |
+| Handler mit `IPayloadContext` | `ServerPlayNetworking`/`ClientPlayNetworking.registerGlobalReceiver(type, handler)` |
+| `PacketDistributor` | `ServerPlayNetworking.send(player, payload)`, Client `ClientPlayNetworking.send(payload)` |
+| `RegisterCommandsEvent` | `F.command.v2.CommandRegistrationCallback.EVENT` |
+| `LevelTickEvent.Post` | `F.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK` (nur Server) |
+| `PlayerTickEvent.Post` | keins; gemeinsames Mixin am Ende von `Player.tick` (läuft auf beiden Seiten) |
+| `LevelEvent.Load`, `ChunkEvent.Load` | `ServerLevelEvents.LOAD`, `ServerChunkEvents.CHUNK_LOAD` |
+| `EntityJoinLevelEvent` | `ServerEntityEvents.ENTITY_LOAD`; abbrechen: `ALLOW_LOAD` |
+| Login, Logout, Respawn | `F.entity.event.v1.ServerPlayerEvents.JOIN`, `LEAVE`, `AFTER_RESPAWN` |
+| `PlayerChangedDimensionEvent` | `ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL` |
+| `BreakBlockEvent` | `F.event.player.PlayerBlockBreakEvents.BEFORE`/`AFTER` |
+| `PlayerInteractEvent.RightClickItem` | `F.event.player.UseItemCallback.EVENT` |
+| `BlockEntity.onLoad`/`onChunkUnloaded` | `ServerBlockEntityEvents.BLOCK_ENTITY_LOAD`/`BLOCK_ENTITY_UNLOAD` |
+| `AttachmentType` | `F.attachment.v1.AttachmentRegistry.create(id, b -> b.persistent(codec).initializer(…).syncWith(streamCodec, …))`; `getAttachedOrCreate`, `setAttached` |
+| `Capabilities.*.BLOCK`, `level.getCapability` | `FluidStorage.SIDED`, `ItemStorage.SIDED`, `EnergyStorage.SIDED`, jeweils `.find(level, pos, side)` |
+| `RegisterCapabilitiesEvent` | `LOOKUP.registerForBlockEntity((be, side) -> …, TYPE)` |
+| `Transaction.openRoot()` | `Transaction.openOuter()`; `commit()`, sonst Abbruch beim Schließen |
+| `FluidStacksResourceHandler`, `SimpleEnergyHandler` | `SingleVariantStorage<FluidVariant>`, `team.reborn.energy.api.base.SimpleEnergyStorage` |
+| `FakePlayerFactory` | `F.entity.FakePlayer.get(level, profile)` |
+| `CreativeModeTab.builder()` | `F.creativetab.v1.FabricCreativeModeTab.builder()` |
+| `RegisterSpawnPlacementsEvent` | `SpawnPlacements.register(…)`, von Fabric API freigegeben |
+| `RegisterMenuScreensEvent` | `MenuScreens.register(…)`, von Fabric API freigegeben |
+| `ExtractLevelRenderStateEvent` | `F.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION` |
+| `SubmitCustomGeometryEvent` | `LevelRenderEvents.COLLECT_SUBMITS` (`submitNodeCollector()`, `poseStack()`) |
+| `ExtractBlockOutlineRenderStateEvent` | `LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION`, `LevelRenderEvents.BEFORE_BLOCK_OUTLINE` |
+| `setRenderData`/`getRenderData` (`ContextKey`) | `setData`/`getData` mit `RenderStateDataKey.create()` |
+| `EntityRenderersEvent.RegisterRenderers`, `AddLayers` | `EntityRendererRegistry`, `BlockEntityRendererRegistry`, `LivingEntityRenderLayerRegistrationCallback` |
+| `RegisterGuiLayersEvent` | `F.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(VanillaHudElements.X, id, e)` |
+| `RegisterKeyMappingsEvent` | `F.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(k)` |
+| `RegisterParticleProvidersEvent` | `F.client.particle.v1.ParticleProviderRegistry.getInstance().register(…)` |
+| `RegisterFluidModelsEvent` | `F.client.render.fluid.v1.FluidRenderingRegistry.register(still, flowing, model)` |
+| `ScreenEvent.Init.Post`, `ItemTooltipEvent` | `ScreenEvents.AFTER_INIT`, `ItemTooltipCallback.EVENT` |
+| `data/spacers/neoforge/biome_modifier/`, `neoforge:add_features` | `data/spacers/fabric/biome_modifier/`, `fabric:add_features`; Felder `biomes`, `features`, `step` gleich |
+
+## Lücken: kein Gegenstück in Fabric API
+
+- **Trefferzonen (`PartEntity`)**: Vanilla kennt nur `EnderDragonPart` mit festem Drachen als Besitzer. Stellen, die Teile
+  behandeln: `Level.getEntities` (läuft über `dragonParts()`), `ServerLevel.getEntityOrPart`,
+  `ServerLevel$EntityCallbacks`, `ClientLevel`, `ClientLevel$EntityCallbacks`, `Player` (Angriff), `KineticWeapon`,
+  `ChunkMap`. Unsere Nutzer: Titan-, Ring-, Io-, GanymedeMob, VentKraken, Toppler, Organist.
+- **Atmen**: `LivingEntity.baseTick` ruft `canBreatheUnderwater`, `decreaseAirSupply`, `shouldTakeDrowningDamage`,
+  `increaseAirSupply`. `Air`, `Heat`, `Jupiter`, `Uranus`, `Titan` hängen in dieser Reihenfolge am NeoForge-Ereignis.
+- **Nebel**: `FogRenderer.setupFog(…)` gibt `FogData` zurück, `computeFogColor(…, Vector4f)` schreibt in den Vektor.
+- **Flüssigkeiten**: `EntityFluidInteractionRegistry.register(tag, FluidBehavior)` deckt Bewegung, Schwimmen, Ertrinken,
+  Boote ab. Items in Flüssigkeit (`setItemMovement`) nicht: Mixin in `ItemEntity`. `BaseFlowingFluid` gibt es nicht,
+  eigene Unterklasse von `FlowingFluid`.
+- **Sichtbox von Block-Entities** (`getRenderBoundingBox`): Vanilla hat nur `shouldRender`, `shouldRenderOffScreen`,
+  `getViewDistance`.
+- **`shouldRiderSit`, `canRiderInteract`**: ohne Wirkung auf Fabric; Mixin oder Verzicht je Stelle entscheiden.
+
+## Zugriffsrechte (Class Tweaker)
+
+NeoForge macht vieles selbst öffentlich, Fabric nicht. Datei `fabric/src/main/resources/spacers.classtweaker`, erste Zeile
+`classTweaker v1 official`, dann z. B. `accessible method <klasse> <init> (Z)V`. Eintragen in `loom.accessWidenerPath` und
+`fabric.mod.json` → `"accessWidener"`. Bekannt nötig: `SimpleParticleType.<init>`, `BlockSetType.register`,
+`LivingEntityRenderer.addLayer`, `Item.getPlayerPOVHitResult`. Die Fehler zu `SpriteParticleRegistration` verschwinden mit
+`ParticleProviderRegistry`.
+
+## Vanilla-Form, die auf beiden Loadern geht
+
+`new BlockEntityType<>(factory, Set.of(block))` statt Varargs; `fluidState.is(TAG)` statt `getFluidType()`;
+`state.getSoundType()` ohne Argumente. `SavedDataType` hat in Vanilla einen vierten Parameter `DataFixTypes`: Vanilla
+stürzt beim Laden mit `null` ab, Fabric API hat dafür ein Mixin (`SavedDataStorageMixin`; Laden beim ersten Start prüfen).
+
+## Fallen
+
+- Fluid-Mengen: NeoForge mB (1000 je Eimer), Fabric Droplets (81000 je Eimer). 1 mB = 81 Droplets; Mengen sind `long`.
+- `SoundEngineMixin` zielt auf `playWithoutEvent`, das fügt NeoForge ein. Auf Fabric heißt die Stelle `play`.
+- Methoden aus NeoForge-Erweiterungen ohne `@Override` kompilieren auf Fabric und werden nie aufgerufen.
+- Erst Client-Code ausschließen und den Server starten; Client-Mixins prüft der Serverstart nicht.
+
+## Prüfen
+
+- `python3 tools/mixin_check.py` nach jeder Mixin-Änderung (Vanilla-Jar kommt aus dem Loom-Cache).
+- Alle Compilerfehler sehen: `options.compilerArgs += ['-Xmaxerrs', '20000', '-XDshould-stop.ifError=FLOW']`.
+- Nur versteckte Abhängigkeiten sehen: NeoForge-Klassen ohne Patches als `compileOnly` mit `transitive = false` dazulegen:
+  `net.neoforged:neoforge:26.3.0.119:universal`, `net.neoforged.fancymodloader:loader:12.0.17`, `net.neoforged:bus:8.0.5`.
+  Ausgangswert 25.12.2026: 123.
+- Server: nach „Done“ im Log auf `FAILED during APPLY|was not applied|Couldn't parse` suchen.
+- GameTests: Modul `fabric-gametest-api-v1`, `fabricApi { configureTests { … } }`. Unsere Tests hängen an
+  `RegisterGameTestsEvent`; Ersatz noch offen (`DynamicRegistrySetupCallback` oder `data/spacers/test_instance/`).

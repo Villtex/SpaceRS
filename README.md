@@ -214,6 +214,7 @@ CI=true ./gradlew build        # Jar nach build/libs, JUnit-Tests (src/test)
 - `tools/textures.py` – zeichnet die Texturen im „Modern“-Stil von SQ-Nuclear (`python3 tools/textures.py`)
 - `tools/model_preview.py` – zeichnet ein GeckoLib- oder OBJ-Modell aus vier Richtungen als Bild (Vorschau ohne Client)
 - `tools/plan_preview.py` – zeichnet den Plan eines Bauwerks von außen oder innen als Bild (Vorschau ohne Client)
+- `tools/mixin_check.py` – prüft, ob unsere Mixins auch im ungepatchten Vanilla greifen (für Fabric)
 - `.mcp.json` – MCP-Server `minecraft-dev` (Minecraft-Quellcode dekompilieren und durchsuchen)
 - `.claude/agents/log-reader.md` – Subagent (Haiku), der große Logs filtert
 
@@ -243,4 +244,5 @@ Projekt-Skills (`.claude/skills/`):
 | `spacers-style` | Texturen und GUI/HUD im „Modern“-Stil von SQ-Nuclear: Palette, `tools/textures.py`, HUD-Farben; Maschinenstil für große GeckoLib-Maschinen, Vorschau `tools/model_preview.py` |
 | `spacers-sounds` | Sounds erzeugen (`tools/sounds.py`), `sounds.json`, Musik und Umgebung je Dimension, Maschinengeräusche, Triebwerks-Schleife |
 | `spacers-creatures` | Kreaturen: Wünsche des Nutzers (lebendig wie Minecraft Dungeons, gemalte Texturen, Leuchten, Partikel, Bosse an echten Orten), Modell/Animation in `tools/textures.py`, `LivelyRenderer`, Spawns, Prüfen |
+| `fabric-port-263` | Port auf Fabric (`docs/FABRIC.md`): Zuordnung NeoForge→Fabric API, Lücken, Class Tweaker, Prüfen |
 | `sonnet-auftrag` | Aufträge für Sonnet-Sessions schreiben und abarbeiten (Opus plant, Sonnet baut): wann es passt, Vorlage `docs/auftraege/` |

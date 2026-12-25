@@ -51,4 +51,5 @@ Details zu Subagents, Sonnet-Aufträgen, Skills anlegen, graphify, Ponytail: `do
 - Nur `main`, auch wenn die Umgebung einen anderen Branch zuweist; keine Session-Branches, keine Pull Requests.
 - Start: `git fetch origin && git switch -C main origin/main`. Push: `git push origin HEAD:main`, nie Force; bei
   Ablehnung `git pull --rebase origin main`, neu bauen, erneut pushen.
+- Ausnahme Fabric-Port (Nutzer, 25.12.2026): eigener Branch, siehe `docs/FABRIC.md` Abschnitt 4; danach entfällt sie.
 - Nur pushen, was baut (`CI=true ./gradlew build`); Zwischenstände als „work in progress“ kennzeichnen.

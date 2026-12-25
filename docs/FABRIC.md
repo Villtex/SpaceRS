@@ -1,0 +1,143 @@
+# Plan: SpaceRS auf Fabric
+
+Stand 25.12.2026, Entwurf auf Wunsch des Nutzers. **Noch nicht freigegeben** (offene Fragen: Abschnitt 6).
+API-Zuordnung und Fallen: Skill `fabric-port-263`. Regeln für jeden Teil: `docs/PLAN.md`, „Regeln für jeden Teil“.
+
+## 1. Kurzfassung
+
+- **Machbar und überschaubar.** Fabric und NeoForge nutzen auf 26.3 dieselben Mojang-Namen. Es ist kein Versionssprung,
+  nur die Loader-Schicht wird getauscht. Terrain, Bauwerke, Schiffsphysik, Kreaturen, Texturen und Daten bleiben gleich.
+- **Ein Code, zwei Jars**, keine Fabric-Kopie: Eine Kopie müsste jeden neuen Teil doppelt bekommen.
+- **Eigener Branch ja, aber nur für den Umbau.** Nach jedem Teil zurück nach `main`, am Ende löschen (Abschnitt 4).
+- Vier echte Brocken: Boss-Trefferzonen, Atmen/Ertrinken, Nebel, Energie/Flüssigkeiten. Der Rest ist Fleißarbeit.
+
+## 2. Was gemessen wurde
+
+Der ganze Quellcode wurde probeweise gegen Vanilla 26.3 + Fabric API 0.170.0 + GeckoLib-Fabric 5.5.7 kompiliert.
+
+| Messung | Ergebnis |
+|---|---|
+| Java-Dateien gesamt / mit NeoForge-Import | 370 / 89 |
+| Versteckte Abhängigkeiten (NeoForge-API daneben gelegt, nur Vanilla ungepatcht) | 123 Fehler in 41 Dateien |
+| davon Zugriffsrechte und Konstruktoren in `Content`/`SpaceRSClient` | 43, je eine Zeile |
+| Mixin-Einsprungpunkte in Vanilla (`tools/mixin_check.py`) | 51 geprüft, 1 fehlt (`SoundEngineMixin`) |
+| Gemeinsamer Code, der Client-Klassen von SpaceRS nennt | keiner; der Server lässt sich zuerst portieren |
+| Daten mit Loader-Bezug | 17 Biom-Modifier (nur Ordner und Typname ändern), sonst nichts |
+| ModDevGradle 2.0.148 und Loom 1.17.21 in einem Gradle-Build (9.9.0) | wird konfiguriert, Trockenlauf grün |
+
+**Nicht** geprüft: Start im Spiel, Verhalten, Darstellung. „Kompiliert“ sagt darüber nichts.
+
+### Aufwand je Thema
+
+| Thema | Umfang heute | Auf Fabric |
+|---|---|---|
+| Registrierung | 369 Zeilen, fast alle in `Content` | kleine eigene Hülle mit gleichen Methodennamen, Aufrufe bleiben |
+| Energie, Flüssigkeiten, Items | 144 Zeilen, 24 Dateien | Fabric Transfer API (gleiches Transaktionsprinzip) + Team Reborn Energy |
+| Netzwerk | 36 Zeilen | direkte Entsprechung |
+| Ticks, Login, Chunks, Befehle | rund 30 Zeilen | direkte Entsprechung |
+| Rendern im Level | 23 Zeilen, 11 Dateien | `LevelExtractionEvents.END_EXTRACTION`, `LevelRenderEvents.COLLECT_SUBMITS` |
+| **Nebel** (`ViewportEvent`) | 15 Zeilen, 8 Dateien | **kein Ereignis**, Mixin in `FogRenderer` |
+| **Atmen, Ertrinken** | 5 Dateien | **kein Ereignis**, Mixin in `LivingEntity.baseTick` |
+| **Trefferzonen** (`PartEntity`) | 8 Kreaturen in 7 Dateien | **gibt es nicht**, Vanilla kennt nur Drachenteile; mehrere Mixins |
+| Methan und Öl (`FluidType`) | 6 Flüssigkeiten | `FluidBehavior` je Tag; Items in Methan per Mixin |
+
+## 3. Was den Port erleichtert
+
+| Fund | Nutzen | Entscheidung |
+|---|---|---|
+| GeckoLib 5.5.7, JEI, Jade, Iris, Sodium, CC:Tweaked, Distant Horizons für Fabric 26.3 | keine Abhängigkeit fehlt | gleiche Rollen wie bisher |
+| Fabric API 0.170.0+26.3 (Apache-2.0) | deckt fast alle genutzten Ereignisse ab, auch Biom-Modifier als JSON | **Pflicht-Abhängigkeit** (Frage 2) |
+| Team Reborn Energy 5.0.0 (MIT, `maven.fabricmc.net`) | Energie-Standard auf Fabric | einbetten (`include`), Eintrag in `NOTICE.md`. Achtung: Modrinth-Projekt `energy` ist ein Essens-Mod |
+| MultiLoader-Template (CC0) | zeigt Loom + ModDevGradle in einem Repo | nur als Vorlage für den Build; steht schon auf 26.4.1 |
+| Fabric Client-GameTests (`takeScreenshot`) | Bildschirmfotos ohne xdotool | in F5 ausprobieren |
+| `tools/mixin_check.py` (neu) | findet Mixins, die nur mit NeoForge greifen, in 10 s | vor jedem Fabric-Start |
+| Plugin-Skill `minecraft-modding` | Porting-Tabelle, Prüfreihenfolge | ergänzend zu `fabric-port-263` |
+| Forge Config API Port 26.3.1 (MPL-2.0) | `ModConfigSpec` auf Fabric | nein, wir haben genau **einen** Konfigurationswert |
+| Architectury API | gemeinsame Ereignisse | nein, weitere Pflicht-Abhängigkeit |
+| Porting Lib | NeoForge-API auf Fabric | nein, kein Build für 26.3 |
+| Kilt, Sinytra Connector | Mods ohne Port laden | nein: Kilt endet bei 1.21.1, Connector geht nur in die andere Richtung |
+
+## 4. Aufbau und Branch
+
+```
+build.gradle, src/main/…             bleibt: gemeinsamer Code und NeoForge-Build
+src/main/java/de/spacers/neoforge/   neu: alles mit net.neoforged-Import
+fabric/build.gradle                  neu: Loom; nimmt src/main ohne neoforge/ und NeoForge-Metadaten dazu
+fabric/src/main/…                    neu: net.fabricmc-Code, fabric.mod.json, Class Tweaker, Mixins nur für Fabric
+```
+
+- **Keine Datei wandert nach `common/`.** Pfade in Skills, Doku und Wissensgraph bleiben gültig, offene Arbeit an `main`
+  lässt sich zusammenführen. Der Fabric-Compiler überwacht, dass gemeinsamer Code NeoForge nicht nennt.
+- Reihenfolge beim Ersetzen: **erst Vanilla** für beide, dann ein gemeinsames Mixin, erst zuletzt die Naht
+  `de.spacers.platform.Platform` (ein Interface, `ServiceLoader`, je Loader eine Klasse).
+- **Branch:** `claude/fabric-modloader-port-plan-8akaeg`, Ausnahme von „nur `main`“ (Nutzer, 25.12.2026). Grund: Ein halb
+  umgebauter Teil darf `main` nicht blockieren, dort entstehen fast täglich Planeten-Teile.
+  - Beginn jedes Teils: `git fetch origin && git merge origin/main`.
+  - Ende jedes Teils: NeoForge-Build und alle GameTests grün → nach `main` zusammenführen. `Content.java` ändert sich
+    ständig, ein langer Branch wäre bald nicht mehr zusammenzuführen.
+  - Bis F5 fertig ist, wird das Modul nur mit `-Pfabric` eingebunden. So bleibt `./gradlew build` auf `main` grün.
+- **Erst portieren, dann Version heben.** 26.4.1 ist erschienen; beides zugleich macht Fehler unauffindbar.
+
+## 5. Teile
+
+Aufruf in einer neuen Session: „Branch `claude/fabric-modloader-port-plan-8akaeg`: Starte Fabric Teil F1“.
+Maßstab für NeoForge ist immer: 56 GameTests und 234 JUnit-Tests laufen wie vorher.
+
+### F1 – Gerüst (Opus, mittel)
+- Nicht-Ziel „Fabric/Forge. Nur NeoForge.“ in `docs/ENTWURF.md` 3 ersetzen, Entscheidung in 10 eintragen.
+- `fabric/` mit Loom, `fabric.mod.json`, Class Tweaker; Schalter `-Pfabric`; Einstiegsklassen nach `de.spacers.neoforge`.
+- **Fertig:** NeoForge unverändert grün; `:fabric:compileJava -Pfabric` läuft durch bis zu den erwarteten Fehlern, Zahl
+  notiert.
+
+### F2 – Einfacher Kleber (Sonnet, hoch, mit Auftrag nach `sonnet-auftrag`)
+- Vanilla statt NeoForge, wo beides geht: `BlockEntityType` mit `Set.of`, Fluid-Tags statt `getFluidType()`,
+  Schiffsdaten am Spieler als Anhang statt `getPersistentData()`, Tickets über `TicketType`.
+- Hülle für die Registrierung; Netzwerk, Ticks, Login, Befehle, Datapack-Registry, Anhang `TankSlots`, Konfigurationswert.
+- Ereignis-Methoden bekommen einfache Parameter statt `…Event`, z. B. `Air.onBreathe(LivingEntity, …)`.
+- **Fertig:** im gemeinsamen Code kein NeoForge-Import außer Transfer, Trefferzonen und Client.
+
+### F3 – Energie, Flüssigkeiten, Items (Opus, hoch)
+- Eigene kleine Speicher für Energie und Flüssigkeit im gemeinsamen Code, je Loader ein Adapter nach außen.
+- Intern bleibt mB. An der Fabric-Grenze umrechnen: 1 mB = 81 Droplets, Reste nie stillschweigend verlieren.
+- Alte Spielstände auf NeoForge müssen laden: Speicherformat der Tanks und Akkus nicht ändern.
+- **Fertig:** Maschinen-GameTests grün; JUnit für die Umrechnung; ein Spielstand von vorher behält Tank- und Akkustände.
+
+### F4 – Server auf Fabric (Opus, hoch)
+- Client-Paket vorerst ausgeschlossen. Mixins für Atmen/Ertrinken und Trefferzonen, `FluidBehavior`, Biom-Modifier unter
+  `data/spacers/fabric/biome_modifier/`, `onLoad`/`onChunkUnloaded` über `ServerBlockEntityEvents`.
+- Trefferzonen zuerst: größtes Risiko. Scheitert es, hier neu planen, bevor F5 beginnt.
+- GameTests auf Fabric anmelden (Weg klären: `DynamicRegistrySetupCallback` oder Vanilla-`test_instance`-JSON).
+- **Fertig:** Server startet bis „Done“ ohne Mixin- und Datenfehler; dieselben 56 GameTests grün auf Fabric.
+
+### F5 – Client auf Fabric (Opus, hoch)
+- Anmeldungen, Level-Rendern, Nebel-Mixin, HUD, Partikel, Flüssigkeitsmodelle, `SoundEngineMixin` auf `play` umstellen,
+  Anzug-Ebene, Umriss von Schiffsblöcken; Sichtbarkeit großer Maschinen ohne `getRenderBoundingBox`.
+- **Fertig:** Testclient; dieselben Orte auf beiden Loadern fotografiert und verglichen: Schiff, Werft, Anzug, Himmel und
+  Nebel von Venus, Jupiter, Saturn, Titan, Uranus, ein Boss, ein Maschinenfenster. Schalter `-Pfabric` entfällt.
+
+### F6 – Zusammenspiel und Abschluss (Sonnet, mittel)
+- Echter Server mit Client: fliegen, mitfahren, Dimensionswechsel, neu einloggen. JEI, Jade, Sodium, Iris, DH.
+- Beide Jars aus einem `./gradlew build`; README; Regel für neue Teile in `CLAUDE.md`: kein NeoForge-Import im
+  gemeinsamen Code, beide Loader prüfen. Letzte Zusammenführung, Branch löschen.
+- **Fertig:** beide Release-Jars starten in frischer Installation.
+
+### Skills
+`fabric-port-263` ist angelegt und wird am Ende jedes Teils mit Geprüftem ergänzt. Nach F6 aufteilen: Dauerhaftes in
+`transfer-capabilities-263`, `client-render-263`, `server-tests-263`, `headless-client`; der Rest wird gelöscht. Weitere
+Skills nur, wenn ein Teil etwas hervorbringt, das wieder gebraucht wird (Kandidat: Trefferzonen ohne NeoForge).
+
+## 6. Offene Fragen an den Nutzer
+
+1. **Beide Loader behalten?** Der Plan geht davon aus. Soll Fabric NeoForge ersetzen, entfallen Naht und `neoforge/`.
+2. **Fabric API als zweite Pflicht-Abhängigkeit?** Bisher gilt „nur GeckoLib“. Ohne sie wären dutzende eigene Mixins nötig.
+3. **Wann?** Empfehlung: zwischen zwei Planeten. Ab F2 kostet jeder neue Teil auf `main` sonst Nacharbeit.
+
+## 7. Risiken
+
+| Risiko | Gegenmittel |
+|---|---|
+| Trefferzonen verhalten sich anders (Treffer, Pfeile, Ids am Client) | früh in F4, GameTests der Bosse, am Client nachsehen |
+| Mixins greifen, wirken aber anders, weil NeoForge die Stelle gepatcht hatte | GameTests auf beiden Loadern, Bildvergleich |
+| Umrechnung mB/Droplets verliert oder verdoppelt Treibstoff | JUnit, abgelehnte Restmengen testen |
+| Doppelter Prüfaufwand für jeden späteren Teil | GameTests auf beiden Loadern; Bildschirmfotos nur bei Client-Änderungen |
+| Andere Fabric-Mods ändern dieselben Stellen | Mixins mit `@Inject`/`@WrapOperation`, kein `@Overwrite` |
