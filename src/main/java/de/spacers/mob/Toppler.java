@@ -43,14 +43,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -422,7 +420,7 @@ public class Toppler extends Monster implements GeoEntity, GanymedeMob.Parted {
             Vec3 d = e.position().subtract(this.position());
             double along = d.dot(this.way), beside = d.dot(side);
             past &= along < -6;
-            if (Math.abs(along) > 2.9 || Math.abs(beside) > 2.1 || Math.abs(d.y) > 5 || this.struck.contains(e) || !this.reaches(level, e)) continue;
+            if (Math.abs(along) > 2.9 || Math.abs(beside) > 2.1 || Math.abs(d.y) > 5 || this.struck.contains(e) || !this.reaches(e)) continue;
             this.struck.add(e);
             this.hit(level, e, this.way.add(side.scale(Math.signum(beside))), 0.8);
         }
@@ -431,9 +429,8 @@ public class Toppler extends Monster implements GeoEntity, GanymedeMob.Parted {
         this.set(Act.FALLEN);
     }
 
-    private boolean reaches(ServerLevel level, LivingEntity e) {
-        Vec3 from = this.position().subtract(this.way.scale(2)).add(0, 1, 0);
-        return level.clip(new ClipContext(from, EuropaMob.middle(e), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+    private boolean reaches(LivingEntity e) {
+        return RingMob.open(this, this.position().subtract(this.way.scale(2)).add(0, 1, 0), EuropaMob.middle(e));
     }
 
     /** Gathers itself and leaps out of sight; a shadow of embers shows where it will come down, drawing in. */

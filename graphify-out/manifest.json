@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ServerTests.java": {
-    "mtime": 1798234263.241456,
-    "seen": 1798234491.599093,
-    "ast_hash": "abe227a622f72f03c6653285b24cddf5",
+    "mtime": 1798234627.8447545,
+    "seen": 1798234848.2771273,
+    "ast_hash": "fb59237c309f16a6606bce7512565d83",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/client/MachineScreen.java": {
@@ -1782,9 +1782,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/LevelMixin.java": {
-    "mtime": 1798200413.3257093,
-    "seen": 1798225047.9971924,
-    "ast_hash": "1612ff08aaf35c08cedffef2f16a71c2",
+    "mtime": 1798234627.8420358,
+    "seen": 1798234848.2772403,
+    "ast_hash": "ee9166b0e75c38854067b94092df0ad7",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/RingMap.java": {
@@ -1902,9 +1902,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/RingMob.java": {
-    "mtime": 1798231717.7045286,
-    "seen": 1798232734.4489255,
-    "ast_hash": "38216ef0fd843a794dd8960fb20a0d73",
+    "mtime": 1798234627.8425958,
+    "seen": 1798234848.2772884,
+    "ast_hash": "444090bdbdc9d6fe6f292b1cf950ef09",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/IceMine.java": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mob/Toppler.java": {
-    "mtime": 1798231717.704821,
-    "seen": 1798232734.448931,
-    "ast_hash": "21fce3b80306c4637878843c2f6a4e42",
+    "mtime": 1798234627.8435872,
+    "seen": 1798234848.2772942,
+    "ast_hash": "67db4a1c8ee8b7e9b1fa89eb1c4f93a2",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/world/TopplerAltarBlock.java": {
@@ -2481,6 +2481,12 @@
     "mtime": 1798234263.238246,
     "seen": 1798234491.5994349,
     "ast_hash": "16337300bed650cd5e79371e9496a118",
+    "semantic_hash": ""
+  },
+  "src/main/java/de/spacers/mixin/LivingEntityMixin.java": {
+    "mtime": 1798234627.8421257,
+    "seen": 1798234848.2772422,
+    "ast_hash": "6528ee813dbf7e46f2eca50989467aa2",
     "semantic_hash": ""
   }
 }

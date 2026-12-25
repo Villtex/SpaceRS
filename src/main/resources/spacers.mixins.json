@@ -16,6 +16,7 @@
     "InventoryMenuMixin",
     "ItemMixin",
     "LevelMixin",
+    "LivingEntityMixin",
     "NoiseBasedChunkGeneratorMixin",
     "PlayerChunkSenderMixin",
     "PlayerListMixin",

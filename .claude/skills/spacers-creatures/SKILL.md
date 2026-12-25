@@ -301,7 +301,7 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 ## Saturnringe (Teil 13zp): schwerelos, Schiffswände, Spieler ziehen
 
 - Muster `mob/RingMob`: Basis `Drifter` (Zustand als Byte, Uhr auf beiden Seiten, `steer` mit begrenzter Kraft, `Pilot` um Brocken herum). **Kein Vanilla-Rückstoß** in der Schwerelosigkeit (`strike`), sonst treibt der Spieler endlos ab.
-- **`hasLineOfSight` sieht durch Schiffe:** `RingMob.sees`/`first` (`Shipyard.clip`) nehmen, sonst trifft ein Mob den Piloten durch die Wand (GameTest `hull_hides`).
+- **Sicht durch Schiffe:** `hasLineOfSight` und `RingMob.sees` (Mitte zu Mitte) kennen Schiffswände, ein eigenes `level.clip` nicht: dann `RingMob.open` nehmen (GameTest `hull_hides`).
 - Glieder, die sich in der Mitte treffen: zwei Ketten mit gespiegelter Welle statt einer (`_wave`), dann kann die Sehne auch reißen. Runde Fläche: Ecken in der Textur durchsichtig malen (`moon_eye`).
 - Drehung vom Server im Renderer: `BolasRenderer` (Weltwinkel → `setRotY`). Drehrichtung mit den Trefferzonen im Client vergleichen.
 - **GameTests:** erst `whenLoaded` (Ecken der `arena` ticken), dann starten, und reichlich Ticks geben: Die Chunks laden im Hintergrund, während der Server über 100 Ticks weiterläuft. Einzeltests nach Änderungen 5–8 Mal laufen lassen.

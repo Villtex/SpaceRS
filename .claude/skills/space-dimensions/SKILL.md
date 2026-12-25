@@ -100,8 +100,9 @@ Server ohne Registry: nichts zeichnen).
 - Spieler schweben über `life/Weightless` (13zn, Skill `life-support`); `Weightless.is(entity)` fragt nach dem Ort, `in(level)` nach der Dimension.
 - Schwerelos: `Entity.getGravity` (final, gilt für alles), Fallschaden-Attribut 0, `checkBelowWorld` und die Bodensperre in
   `ShipPhysics.step` ausnehmen. Vanilla wirft Schwebende bei Schwerkraft 0 nicht raus.
-- **Wetter:** `Level.canHaveWeather` ist in jeder Dimension mit Himmelslicht wahr; Regen in der Overworld färbt dort das Licht lila
-  und dunkler. Fällt nur zufällig auf (zwei Bilder verglichen). Abschalten: `LevelMixin`.
+- **Wetter:** `Level.canHaveWeather` ist in Vanilla in jeder Dimension mit Himmelslicht wahr, Regen in der Overworld dunkelte überall ab. `LevelMixin` lässt es nur auf
+  Erde (`breathable`) und Mars zu; ein neuer Körper hat also keins, bis er dort steht. Prüfen: `weather thunder`, dann
+  `execute in <dim> if predicate {type:"minecraft:weather_check",raining:true}`.
 - Nachtbilder: Ort gegenüber der Sonne ausrechnen (Bahnwinkel des Planeten aus `time query gametime`, minus Drehung des Rings).
 
 ## 26.3-API (javap-geprüft)

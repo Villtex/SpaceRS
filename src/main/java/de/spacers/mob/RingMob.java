@@ -128,13 +128,13 @@ public final class RingMob {
         return true;
     }
 
-    /** The first solid thing between two points, a ship's hull too (Vanilla's line of sight looks through it: its blocks are in the shipyard). */
+    /** The first solid thing between two points, a ship's hull too. */
     private static BlockHitResult first(Entity e, Vec3 from, Vec3 to) {
         ClipContext ctx = new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e);
         return Shipyard.clip(e.level(), ctx, e.level().clip(ctx), CollisionContext.of(e));
     }
 
-    private static boolean open(Entity e, Vec3 from, Vec3 to) {
+    static boolean open(Entity e, Vec3 from, Vec3 to) {
         return first(e, from, to).getType() == HitResult.Type.MISS;
     }
 

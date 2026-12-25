@@ -66,12 +66,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.
 
-## Fehler
-
-- Regnet es in der Overworld, wird es auch auf Mond, Merkur, Phobos, Deimos, Kallisto, Ganymed, Europa und Io dunkler und bläulich, Solarpanele liefern weniger (ein Wetter für den ganzen Server, 26.3). Lösung wie in den Ringen: `LevelMixin` (`canHaveWeather`) auf alle Körper ohne Luft ausweiten.
-
-- Die Mobs der anderen Himmelskörper sehen durch Schiffswände (Vanillas `hasLineOfSight` kennt die Blöcke in der Werft nicht), Fernangriffe treffen den Piloten womöglich durch die Hülle. Lösung wie bei den Ringarten: `RingMob.sees`.
-
 ## Später (vom Nutzer zurückgestellt)
 
 - Rezept für Sprungantrieb und Sprungkristall; der Antrieb braucht dann einen Mondkern (Nutzer 17a, erneut 11.12.2026).

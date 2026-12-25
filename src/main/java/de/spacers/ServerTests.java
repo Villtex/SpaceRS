@@ -1446,12 +1446,13 @@ public final class ServerTests {
                 .thenSucceed();
     }
 
-    /** The hunters of the rings do not see, nor strike, through the hull of a ship, though its blocks are not in this place of the world. */
+    /** No mob, neither the hunters of the rings nor those with vanilla's eyes, sees through the hull of a ship, though its blocks are not in this place of the world. */
     private static void hullHides(GameTestHelper helper) {
         Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
         var level = helper.getLevel();
         var fan = put(helper, Content.SPOKE_FAN.get(), mid.add(-4, 0, 0));
         var cow = prey(helper, mid.add(4, 0, 0));
+        helper.assertTrue(RingMob.sees(fan, cow) && fan.hasLineOfSight(cow), "in the open");
         BlockPos at = BlockPos.containing(mid);
         for (BlockPos p : BlockPos.betweenClosed(at.offset(0, 0, -3), at.offset(0, 5, 3))) level.setBlockAndUpdate(p, Blocks.OAK_PLANKS.defaultBlockState());
         helper.assertTrue(!RingMob.sees(fan, cow), "not through blocks");
@@ -1460,7 +1461,7 @@ public final class ServerTests {
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new IllegalStateException(e);
         }
-        helper.assertTrue(level.getBlockState(at).isAir() && !RingMob.sees(fan, cow), "nor through the ship they became");
+        helper.assertTrue(level.getBlockState(at).isAir() && !RingMob.sees(fan, cow) && !fan.hasLineOfSight(cow), "nor through the ship they became");
         helper.assertTrue(RingMob.sees(fan, fan), "itself");
         helper.succeed();
     }

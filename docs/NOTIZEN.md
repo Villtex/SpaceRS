@@ -533,3 +533,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - F4: Boote schwimmen auf Fabric auf Wasserstoff, Sauerstoff und Kerosin (`FluidBehavior.WATER_LIKE`), auf NeoForge nicht.
 - F4: Werft-Chunks bekommen auf Fabric Zufallsticks (Eis schmilzt); ob dort auch Mobs spawnen, ist nicht geprüft. Der Sync der Flaschen zum Client auch nicht.
 - F4: In der Overworld unterscheiden sich die Loader bei gleichem Seed in Vanillas Dekoration (Moos, Tropfstein, Laub), nicht in unseren Blöcken.
+
+## Sicht durch Wände (25.12.2026)
+
+- Flächenangriffe (Säurewolke der Aschespucker, Platzen des Gassaugers, Blitz des Aals) prüfen keine Wand, weder an Land noch am Schiff; nur Zielen, Bisse und Schüsse tun das.
