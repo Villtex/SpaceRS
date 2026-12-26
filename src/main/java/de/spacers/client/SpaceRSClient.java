@@ -355,6 +355,7 @@ public final class SpaceRSClient {
         TitanSkyFx.tick();
         SaturnSkyFx.tick();
         UranusSkyFx.tick();
+        NeptuneSkyFx.tick();
         ShieldFx.tick();
         GantryHologram.tick();
     }
@@ -373,6 +374,8 @@ public final class SpaceRSClient {
         SaturnSkyFx.fogColor(e);
         UranusSkyFx.fog(e);
         UranusSkyFx.fogColor(e);
+        NeptuneSkyFx.fog(e);
+        NeptuneSkyFx.fogColor(e);
         RingSky.fog(e);
         SpokeFx.fog(e);
         SpokeFx.fogColor(e);
@@ -383,6 +386,7 @@ public final class SpaceRSClient {
         SystemRenderer.extract(e);
         JupiterSkyFx.extract(e);
         SaturnSkyFx.extract(e);
+        NeptuneSkyFx.extract(e);
         ShieldFx.extract(e);
     }
 
@@ -392,6 +396,7 @@ public final class SpaceRSClient {
         UranusSkyFx.submit(e);
         JupiterSkyFx.submit(e);
         SaturnSkyFx.submit(e);
+        NeptuneSkyFx.submit(e);
         SpokeFx.submit(e);
         ShipRenderer.submit(e);
         ShieldFx.submit(e);

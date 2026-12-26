@@ -125,7 +125,7 @@ final class DustParticles {
         }
     }
 
-    /** A shred of cloud torn along by the wind on Saturn ({@link SaturnSkyFx}): keeps its speed, ends at the hull of a ship. */
+    /** A shred of cloud torn along by the wind on Saturn ({@link SaturnSkyFx}) or Neptune: keeps its speed, ends at the hull of a ship. */
     static final class Shred extends Grain {
         private final float strength;
 
@@ -133,7 +133,7 @@ final class DustParticles {
             super(level, x, y, z, xd, yd, zd, sprite);
             quadSize = 0.5f + 1.6f * random.nextFloat();
             strength = 0.25f + 0.35f * random.nextFloat();
-            float[] c = SaturnSkyFx.color(new Vec3(x, y, z));
+            float[] c = NeptuneSkyFx.here() ? NeptuneSkyFx.color(new Vec3(x, y, z)) : SaturnSkyFx.color(new Vec3(x, y, z));
             float light = 0.85f + 0.5f * random.nextFloat();
             setColor(Math.min(1, c[0] * light), Math.min(1, c[1] * light), Math.min(1, c[2] * light));
         }

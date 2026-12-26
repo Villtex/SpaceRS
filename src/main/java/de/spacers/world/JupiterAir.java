@@ -108,7 +108,7 @@ public final class JupiterAir {
      * ring (from 0.6 of the size out), rising from the calm eye; {@code out} pushes across the ring (below 0 pulls in);
      * {@code lift} blows up in the eye, fading out to the ring. Outside, it blends into {@code w} over a third of its size.
      */
-    private static void whirl(Vector3d w, double dx, double dz, double a, double b, double turn, double strength, double out, double lift) {
+    static void whirl(Vector3d w, double dx, double dz, double a, double b, double turn, double strength, double out, double lift) {
         double u = dx / a, v = dz / b, r = Math.hypot(u, v), blend = Math.clamp((4 / 3.0 - r) * 3, 0.0, 1.0);
         if (blend <= 0) return;
         Vector3d whirl = new Vector3d(a * v * turn, 0, -b * u * turn);

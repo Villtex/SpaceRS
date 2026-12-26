@@ -382,7 +382,7 @@ public class NavScreen extends AbstractContainerScreen<NavMenu> {
                 {"gui.spacers.gravity", b.gravity() > 0 ? String.format("%.2f m/s²", b.gravity()) : "–"},
                 {"gui.spacers.orbit", b.parent().isPresent() ? ShipHud.metres(b.distance()) : "–"},
                 {"gui.spacers.atmosphere", air(b)},
-                {"gui.spacers.period", b.period() > 0 ? Component.translatable("gui.spacers.days", String.format("%.1f", b.period() / 24000)).getString() : "–"},
+                {"gui.spacers.period", b.period() != 0 ? Component.translatable("gui.spacers.days", String.format("%.1f", Math.abs(b.period()) / 24000)).getString() : "–"},
                 {"gui.spacers.temperature", b.temperature().map(t -> String.format("%+.0f / %+.0f °C", t.day(), t.night())).orElse("–")},
                 {"gui.spacers.moons", moons > 0 ? String.valueOf(moons) : "–"},
                 {"gui.spacers.radius", ShipHud.metres(b.radius())},

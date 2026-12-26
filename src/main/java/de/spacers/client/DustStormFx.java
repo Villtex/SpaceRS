@@ -182,7 +182,7 @@ final class DustStormFx {
         g.blit(RenderPipelines.GUI_TEXTURED, STREAKS, o, 0, 0, 0, w, h, w, h, color);
     }
 
-    /** The storm's howl: loud with the storm and its gusts, muffled under a roof, gone with the storm. Also the wind's on Saturn ({@link SaturnSkyFx}). */
+    /** The storm's howl: loud with the storm and its gusts, muffled under a roof, gone with the storm. Also the wind's on Saturn ({@link SaturnSkyFx}) and Neptune. */
     static final class Howl extends AbstractTickableSoundInstance {
         private final Supplier<Float> strength;
 

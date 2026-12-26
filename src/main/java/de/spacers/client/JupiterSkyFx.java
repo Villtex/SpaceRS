@@ -3,6 +3,10 @@ package de.spacers.client;
 import de.spacers.world.Jupiter;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.JupiterAir;
+import de.spacers.world.GasGiant;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import de.spacers.world.Uranus;
 import de.spacers.world.UranusAir;
 import net.minecraft.client.Minecraft;
@@ -20,7 +24,7 @@ import org.joml.Vector3d;
  * (docs/planeten/jupiter-fleck.md) the upper clouds are brick red, lighter towards the middle, their tops higher, and
  * the eye is clear. The polar regions (docs/planeten/jupiter-zyklone.md) are blue-grey, darker in the cyclones, clear in
  * their eyes, and under an aurora seen from above the clouds. Ganymede (docs/planeten/ganymed.md) and Uranus
- * (docs/planeten/uranus.md) have auroras of their own.
+ * (docs/planeten/uranus.md) have auroras of their own, and Neptune.
  */
 final class JupiterSkyFx {
     /** Keyframes from the top down: y, how much fog (0 = the clear sky), sight in blocks; colour by {@link #color}. */
@@ -36,7 +40,7 @@ final class JupiterSkyFx {
     /** Ganymede's auroral ovals lie at 50° (|z|); from the equator both are a faint glow on the horizon. */
     private static final double GANYMEDE_OVAL = 5_200;
     private static final int[] JUPITER_COLORS = {0xFF78BE, 0x8264FF, 0x506EFF}, GANYMEDE_COLORS = {0xFF5A46, 0xE0508C, 0x6E5AFF}, // red: its thin oxygen
-            URANUS_COLORS = {0x78FFDC, 0x5AA0FF, 0xB478FF};
+            URANUS_COLORS = {0x78FFDC, 0x5AA0FF, 0xB478FF}, NEPTUNE_COLORS = {0x5AF0FF, 0x4A7DFF, 0xA05CFF};
     /** This frame's curtains towards the north (0) and the south (1): strength (0 = none), elevation of the lowest, step to the next, height, all in degrees; then the direction they stand in (x, z). */
     private static final double[][] AURORA = new double[2][6];
     private static int[] auroraColors = JUPITER_COLORS;
@@ -123,12 +127,15 @@ final class JupiterSkyFx {
         Vec3 cam = e.camera().position();
         auroraTime = e.level().getGameTime() + e.deltaTracker().getGameTimeDeltaPartialTick(false);
         if (e.level().dimension() == Uranus.DIMENSION) { // ovals round the magnetic poles, far from the others: towards the oval, and inside it all round
-            double[] to = UranusAir.toMagneticPole(cam.x, cam.z);
-            double far = Math.max(1, Math.hypot(to[0], to[1])), out = Mth.clamp((far - UranusAir.OVAL) / 7_000, 0, 1), in = Mth.clamp((UranusAir.OVAL + 1_000 - far) / 2_000, 0, 1);
-            double seen = (1 - UranusAir.clouds(cam.y)) * (1 - 0.85 * UranusAir.day(cam.z));
-            AURORA[0] = new double[] {seen * (1 - out), 8 + 34 * (1 - out), 8, 18, to[0] / far, to[1] / far};
-            AURORA[1] = new double[] {seen * in, 30, 8, 18, -to[0] / far, -to[1] / far};
+            oval(UranusAir.toMagneticPole(cam.x, cam.z), UranusAir.OVAL, (1 - UranusAir.clouds(cam.y)) * (1 - 0.85 * UranusAir.day(cam.z)));
             auroraColors = URANUS_COLORS;
+            return;
+        }
+        if (e.level().dimension() == Neptune.DIMENSION) { // by night, at middle latitudes, as its magnetic field is tipped too (docs/planeten/neptun.md)
+            double night = 1 - Mth.clamp((Math.cos(Math.toRadians(e.camera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, 1))) + 0.2) / 0.5, 0, 1);
+            oval(UranusAir.toMagneticPole(cam.x, cam.z, NeptuneAir.MAGNETIC_X, NeptuneAir.MAGNETIC_Z, NeptuneAir.AROUND), NeptuneAir.OVAL,
+                    (1 - GasGiant.NEPTUNE.clouds(cam.x, cam.z, cam.y, auroraTime)) * night);
+            auroraColors = NEPTUNE_COLORS;
             return;
         }
         for (int i = 0; i < 2; i++) {
@@ -137,6 +144,13 @@ final class JupiterSkyFx {
                     : new double[] {jupiter ? Mth.clamp((z - AURORA_FROM) / 2000, 0, 1) * (1 - JupiterAir.clouds(cam.x, cam.z, cam.y)) : 0, 10, 8, 18, 0, i * 2 - 1};
         }
         auroraColors = ganymede ? GANYMEDE_COLORS : JUPITER_COLORS;
+    }
+
+    /** Curtains along an oval {@code size} blocks round a magnetic pole that lies {@code to} blocks east and south: towards it, and inside it all round; {@code seen} 0 to 1. */
+    private static void oval(double[] to, double size, double seen) {
+        double far = Math.max(1, Math.hypot(to[0], to[1])), out = Mth.clamp((far - size) / 7_000, 0, 1), in = Mth.clamp((size + 1_000 - far) / 2_000, 0, 1);
+        AURORA[0] = new double[] {seen * (1 - out), 8 + 34 * (1 - out), 8, 18, to[0] / far, to[1] / far};
+        AURORA[1] = new double[] {seen * in, 30, 8, 18, -to[0] / far, -to[1] / far};
     }
 
     /**

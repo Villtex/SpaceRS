@@ -8,6 +8,8 @@ import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.Shipyard;
 import de.spacers.world.Mars;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import de.spacers.world.Titan;
 import de.spacers.world.Uranus;
 import de.spacers.world.UranusAir;
@@ -86,6 +88,8 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         if (at == null) at = Vec3.atLowerCornerOf(pos);
         // eternal day in the north, eternal night in the south, nothing deep in the clouds (docs/planeten/uranus.md)
         if (level.dimension() == Uranus.DIMENSION) return (int) Math.round(PEAK * UranusAir.SOLAR * UranusAir.light(at.y, at.z));
+        // above the clouds a thirty-second, under them nothing but in the eye of the dark spot (docs/planeten/neptun.md)
+        if (level.dimension() == Neptune.DIMENSION) return (int) Math.round(sky * PEAK / 11.0 * NeptuneAir.SOLAR * NeptuneAir.light(at.x, at.z, at.y, NeptuneAir.spot(level.getGameTime())));
         // closer in than Earth there is more sunlight (Mercury 6.25×, docs/planeten/merkur.md)
         double scale = CelestialBody.sunScale(level), sun = scale * scale * de.spacers.world.SaturnRings.sunlight(level, at.x, at.z);
         return (int) Math.round(sky * PEAK / 11.0 * sun * (1 - (1 - STORM) * Mars.storm(level)));

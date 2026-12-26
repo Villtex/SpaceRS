@@ -274,6 +274,7 @@
   "hud.spacers.climb": "CLIMB",
   "hud.spacers.eta": "ETA",
   "hud.spacers.arrived": "ARRIVED",
+  "hud.spacers.dark_spot": "DARK SPOT",
   "body.spacers.sun": "Sun",
   "body.spacers.mercury": "Mercury",
   "body.spacers.venus": "Venus",

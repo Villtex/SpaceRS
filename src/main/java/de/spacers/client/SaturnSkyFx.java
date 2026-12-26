@@ -55,15 +55,13 @@ final class SaturnSkyFx {
     /** The clouds drift this fast, in the walls of the hexagon that fast, blocks per tick. */
     private static final double DRIFT = 0.5, JET = 1.4;
     /** Wisps on the sheets of clouds: a tiling picture in two sizes, blocks a tile; each fades out where the view gets flatter than the first slope, down to the second. */
-    private static final RenderType WISPS = SystemRenderer.type("spacers_saturn_wisps", SystemRenderer.PIPELINE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "textures/celestial/wisps.png"), true);
-    private static final double[][] TILES = {{260, 0.25, 0.07}, {1_700, 0.09, 0.018}};
+    static final RenderType WISPS = SystemRenderer.type("spacers_saturn_wisps", SystemRenderer.PIPELINE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "textures/celestial/wisps.png"), true);
+    static final double[][] TILES = {{260, 0.25, 0.07}, {1_700, 0.09, 0.018}};
     private static final int DROPS = 40;
     private static final double REACH = 16;
 
     /** This frame: 0 by noon … as vanilla turns the sun, radians; and the time in ticks. */
     private static double sunAngle, time;
-    /** Down to 0 in blindness and darkness. */
-    private static float sight = 1;
 
     private SaturnSkyFx() {}
 
@@ -104,21 +102,21 @@ final class SaturnSkyFx {
         return scale(c, Mth.lerp(glow, light(p.z, p.y), 1));
     }
 
-    private static float[] mix(float[] from, float[] to, float t) {
+    static float[] mix(float[] from, float[] to, float t) {
         return new float[] {Mth.lerp(t, from[0], to[0]), Mth.lerp(t, from[1], to[1]), Mth.lerp(t, from[2], to[2])};
     }
 
-    private static float[] scale(float[] c, float f) {
+    static float[] scale(float[] c, float f) {
         return new float[] {c[0] * f, c[1] * f, c[2] * f};
     }
 
     /** Smooth noise, −1 to 1. */
-    private static double swirl(double x, double z) {
+    static double swirl(double x, double z) {
         return MarsTerrain.noise(x, z, 0x636C6F7564L);
     }
 
     /** The same round a circle without a seam: about {@code size} spots round it at {@code angle}, {@code across} the other way. */
-    private static double swirls(double angle, double size, double across) {
+    static double swirls(double angle, double size, double across) {
         double x = size / 2 * Math.cos(angle), z = size / 2 * Math.sin(angle);
         return 0.5 * (swirl(x + 100, z + across) + swirl(x - across, z - 100));
     }
@@ -154,14 +152,17 @@ final class SaturnSkyFx {
         float partial = e.deltaTracker().getGameTimeDeltaPartialTick(false);
         sunAngle = Math.toRadians(e.camera().attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
         time = e.level().getGameTime() + partial;
-        sight = SystemRenderer.sight();
     }
 
     /**
      * The painter: corners given from the camera, all pushed out to the far plane, so ships and buildings stay in front; what comes last covers
-     * what came before. {@code tile}: paints the wisps of that size over the sheets instead of the sheets themselves.
+     * what came before. {@code sight}: down to 0 in blindness and darkness. {@code tile}: paints the wisps of that size over the sheets instead of the sheets themselves.
      */
-    private record Brush(VertexConsumer vc, PoseStack.Pose pose, double far, float alpha, double @Nullable [] tile) {
+    record Brush(VertexConsumer vc, PoseStack.Pose pose, double far, float alpha, float sight, double @Nullable [] tile) {
+        Brush(VertexConsumer vc, PoseStack.Pose pose, double far, float alpha, double @Nullable [] tile) {
+            this(vc, pose, far, alpha, SystemRenderer.sight(), tile);
+        }
+
         void corner(double x, double y, double z, double u, double v, int color) {
             double s = far / Math.max(1e-3, Math.sqrt(x * x + y * y + z * z));
             vc.addVertex(pose, (float) (x * s), (float) (y * s), (float) (z * s)).setUv((float) u, (float) v).setColor(ARGB.scaleRGB(color, sight));
@@ -208,7 +209,7 @@ final class SaturnSkyFx {
         e.collector().order(-4).submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> {
             Brush brush = new Brush(vc, pose, far, clear, null);
             ring(brush, p.z);
-            limb(brush, p);
+            limb(brush, scale(HORIZON, light(p.z, p.y)));
             pit.forEach(brush::sheet);
         });
         wisps(e, -3, pit, far, clear);
@@ -216,7 +217,7 @@ final class SaturnSkyFx {
         wisps(e, -1, tops, far, clear);
     }
 
-    private static void wisps(SpaceRSClient.Submission e, int order, List<double[][][]> sheets, double far, float clear) {
+    static void wisps(SpaceRSClient.Submission e, int order, List<double[][][]> sheets, double far, float clear) {
         e.collector().order(order).submitCustomGeometry(e.poseStack(), WISPS, (pose, vc) -> {
             for (double[] tile : TILES) sheets.forEach(new Brush(vc, pose, far, clear, tile)::sheet);
         });
@@ -251,10 +252,9 @@ final class SaturnSkyFx {
         return Mth.lerp(across, SaturnAir.RING_IN, SaturnAir.RING_OUT);
     }
 
-    /** The glow of the air over the horizon. */
-    private static void limb(Brush brush, Vec3 p) {
+    /** The glow of the air over the horizon, in colour {@code c}. */
+    static void limb(Brush brush, float[] c) {
         double[] up = {-3, 0, 2.5, 7, 16}, strength = {0.75, 0.75, 0.35, 0.12, 0};
-        float[] c = scale(HORIZON, light(p.z, p.y));
         for (int i = 0; i < 48; i++)
             for (int k = 0; k < up.length - 1; k++)
                 for (int[] q : new int[][] {{i, k}, {i, k + 1}, {i + 1, k + 1}, {i + 1, k}}) {
@@ -312,7 +312,7 @@ final class SaturnSkyFx {
     }
 
     /** A place along the wisps, whole tiles taken off, so floats stay fine enough. */
-    private static double from(double blocks) {
+    static double from(double blocks) {
         return blocks % (TILES[0][0] * TILES[1][0]);
     }
 
@@ -399,14 +399,21 @@ final class SaturnSkyFx {
         }
         double hard = Mth.clamp((SaturnAir.WATER + 10 - p.y) / 30, 0, 1) * Mth.clamp((p.y - SaturnAir.FLOOR + 10) / 20, 0, 1);
         RandomSource random = mc.level.getRandom();
-        Vector3d wind = SaturnAir.wind(p.x, p.z, p.y).mul(FLOW * Wind.gust(time));
-        for (int i = (int) (SHREDS * Math.min(1, 1.5 * gale) * SaturnAir.clouds(p.x, p.z, p.y) + random.nextFloat()); i > 0; i--) { // mostly upwind, so they stream past
-            double x = p.x + (random.nextDouble() - 0.5) * 36 - wind.x * 12, y = p.y + (random.nextDouble() - 0.5) * 22, z = p.z + (random.nextDouble() - 0.5) * 36 - wind.z * 12;
-            if (!TitanSkyFx.ship(mc.level, x, y, z, 8)) mc.level.addParticle(Content.CLOUD_SHRED.get(), x, y, z, wind.x * (0.8 + 0.4 * random.nextDouble()), 0, wind.z * (0.8 + 0.4 * random.nextDouble()));
-        }
+        shreds(mc.level, p, SaturnAir.wind(p.x, p.z, p.y), SaturnAir.clouds(p.x, p.z, p.y));
         for (int i = (int) (DROPS * hard); i > 0; i--) {
             double x = p.x + (random.nextDouble() * 2 - 1) * REACH, y = p.y - 6 + 22 * random.nextDouble(), z = p.z + (random.nextDouble() * 2 - 1) * REACH;
             if (!TitanSkyFx.ship(mc.level, x, y, z, 12)) mc.level.addParticle(Content.HELIUM_DROP.get(), x, y, z, 0, 0, 0);
+        }
+    }
+
+    /** Shreds of cloud streaming past {@code p} in {@code wind} (a share of the equator's); fewer the thinner the {@code clouds}. */
+    static void shreds(ClientLevel level, Vec3 p, Vector3d wind, double clouds) {
+        RandomSource random = level.getRandom();
+        int count = (int) (SHREDS * Math.min(1, 1.5 * wind.length()) * clouds + random.nextFloat());
+        wind.mul(FLOW * Wind.gust(level.getGameTime()));
+        for (int i = count; i > 0; i--) { // mostly upwind, so they stream past
+            double x = p.x + (random.nextDouble() - 0.5) * 36 - wind.x * 12, y = p.y + (random.nextDouble() - 0.5) * 22, z = p.z + (random.nextDouble() - 0.5) * 36 - wind.z * 12;
+            if (!TitanSkyFx.ship(level, x, y, z, 8)) level.addParticle(Content.CLOUD_SHRED.get(), x, y, z, wind.x * (0.8 + 0.4 * random.nextDouble()), 0, wind.z * (0.8 + 0.4 * random.nextDouble()));
         }
     }
 

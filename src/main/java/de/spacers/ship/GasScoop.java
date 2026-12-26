@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
  * Gas scoop (docs/planeten/jupiter.md, Teil 13v): while a ship flies through the air of Jupiter or Saturn each scoop fills its tanks with
  * hydrogen, more the thicker the air (deeper) and the faster the ship; on the way it catches helium-3 (mostly
  * deep down, {@link GasGiant#helium3}) and ammonia (ammonia clouds, Jupiter's hail), which it puts into a container next to it. In a lake
- * on Titan it pumps methane into them, standing still too (docs/planeten/titan.md, Teil 13zr). Uranus' methane clouds give
- * hydrogen only.
+ * on Titan it pumps methane into them, standing still too (docs/planeten/titan.md, Teil 13zr). Uranus' methane clouds and
+ * Neptune's clouds give hydrogen only.
  */
 final class GasScoop {
     /** Checked every this many ticks. */
@@ -44,7 +44,7 @@ final class GasScoop {
         RandomSource r = level.getRandom();
         for (Ship ship : data.all()) {
             double y = ship.pose().y(), speed = ship.drift().length();
-            if ((giant == null ? UranusAir.layer(y) != UranusAir.Layer.METHANE : y < giant.floor) || speed < JupiterAir.SCOOP_SPEED) continue;
+            if ((giant == null ? UranusAir.layer(y) != UranusAir.Layer.METHANE : !giant.gas(y)) || speed < JupiterAir.SCOOP_SPEED) continue;
             ShipPhysics.Body b = data.body(level, ship);
             if (b.scoops().isEmpty()) continue;
             ShipPhysics.fill(level, b, b.scoops().size() * (int) Math.round(JupiterAir.scooped(body.airDensity() * body.thickness(level, y), speed) * EVERY), Content.HYDROGEN.get());

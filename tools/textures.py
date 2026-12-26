@@ -7988,6 +7988,19 @@ def uranus_ring_row():
     return row
 
 
+def neptune_ring_row():
+    """Neptune's rings (Teil 13zz5) from 1.25 planet radii (2,625 blocks) to 5,400 blocks, RGBA: the wide faint Galle ring, the narrow Le Verrier ring with the
+    veil of Lassell outside it, and the Adams ring, whose five arcs SystemRenderer adds; dark and reddish, drawn wider than they are."""
+    import numpy as np
+    r = 2_625 + 2_775 * (np.arange(MAP_W) + 0.5) / MAP_W
+    line = lambda at, wide, strength: np.clip((wide / 2 - np.abs(r - at)) / 6 + 0.5, 0, 1) * strength
+    dens = np.maximum.reduce([0.05 * np.clip((r - 3_300) / 200, 0, 1), line(3_560, 170, 0.2), line(4_510, 22, 0.6), line(4_680, 340, 0.13), line(5_340, 24, 0.7)])
+    row = np.zeros((MAP_H, MAP_W, 4))
+    row[..., :3] = np.array([150, 128, 118])
+    row[..., 3] = dens * np.clip((5_400 - r) / 10, 0, 1) * 255
+    return row
+
+
 def ganymede_globe(field, lon, lat, hexc, mix):
     """The broken crust exactly where GanymedeTerrain has it (LAYOUT, same hash and noise): dark pieces, bright ones, bands and smooth
     ice, the ray craters, Memphis Facula, Gilgamesh and the frost of the poles. Ridges are drawn wider, so that they show from space."""
@@ -8119,7 +8132,7 @@ def io_globe(col, field, lon, lat, hexc, mix):
 
 CELESTIAL_ATLAS = ["sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter", "io", "europa", "ganymede",
                    "callisto", "saturn", "titan", "uranus", "miranda", "ariel", "umbriel", "titania", "oberon", "neptune", "triton",
-                   "plain", "ring", "uranus_ring"]  # at most 32 rows of MAP_H: 16,384 pixels is what most graphics cards take
+                   "plain", "ring", "uranus_ring", "neptune_ring"]  # at most 32 rows of MAP_H: 16,384 pixels is what most graphics cards take
 
 
 def polar_cyclones(col, lat, lon, hexc, mix):
@@ -8146,7 +8159,7 @@ def planets():
     """Map icons of the bodies for the navigation computer (64x64, lit from the upper left), drawn from noise on the sphere;
     from the same noise the surface atlas for the sky (Teil 17j): one MAP_W x MAP_H row per body, longitude along x (0 at the
     left, eastward), north pole at the top, unlit; then a plain white row (stars, glows, bodies without a map) and
-    the rings of Saturn and Uranus (x = inner to outer edge, alpha = density)."""
+    the rings of Saturn, Uranus and Neptune (x = inner to outer edge, alpha = density)."""
     import numpy as np
     rows = {}
     for view in ("icon", "map"):
@@ -8316,11 +8329,19 @@ def planets():
         for k, (lon0, lat0, rad) in enumerate(((40, -40, 9), (200, 15, 8), (300, -20, 10), (120, 35, 7))):
             oberon = spot(spot(oberon, lon0, lat0, rad * 1.5, "bfb0a4", 0.6), lon0, lat0, rad, "3c322c")
         save("oberon", oberon)
-        save("neptune", gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482")))
+        # Teil 13zz5: on the map no dark spot, SystemRenderer draws it where it is just now; white streaks of high cloud along the bands
+        neptune = gas(["2f56c0", "3d6ad6", "2a4cae", "4774e0", "2f56c0"], 160, 0.2, (-0.25, -0.2, "1c3482") if view == "icon" else None)
+        cx, cz = np.cos(lon), np.sin(lon)
+
+        def torn(along, across, seed):
+            """Noise stretched along the bands, without a seam at longitude 0."""
+            return 0.5 * (np_noise(cx * along + 100, cz * along + lat * across, seed) + np_noise(cx * along - lat * across, cz * along - 100, seed + 1))
+        streaks = np.clip(2.2 * (torn(2.2, 26, 164) + 0.5 * torn(7, 75, 166)) - 0.95, 0, 1) * np.clip(1.6 - 1.5 * np.abs(np.abs(lat) - 0.55), 0, 1)
+        save("neptune", mix(neptune, hexc("eaf3ff"), 0.85 * streaks))
         save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
     plain = np.full((MAP_H, MAP_W, 3), 255.0)
-    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-3]]
-    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring_row(), uranus_ring_row()]
+    atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-4]]
+    atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring_row(), uranus_ring_row(), neptune_ring_row()]
     out = OUT / "celestial" / "bodies.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.vstack(atlas).astype(np.uint8), "RGBA").save(out)

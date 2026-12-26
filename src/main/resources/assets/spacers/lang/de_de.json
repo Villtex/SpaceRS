@@ -274,6 +274,7 @@
   "hud.spacers.climb": "AUFSTIEG",
   "hud.spacers.eta": "ANKUNFT",
   "hud.spacers.arrived": "ANGEKOMMEN",
+  "hud.spacers.dark_spot": "DUNKLER FLECK",
   "body.spacers.sun": "Sonne",
   "body.spacers.mercury": "Merkur",
   "body.spacers.venus": "Venus",

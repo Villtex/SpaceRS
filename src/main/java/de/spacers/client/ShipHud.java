@@ -25,6 +25,8 @@ import de.spacers.ship.PilotPayload;
 import de.spacers.ship.Reentry;
 import de.spacers.ship.Seat;
 import de.spacers.ship.TransitionPayload;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import net.minecraft.util.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -222,6 +224,7 @@ public final class ShipHud {
             CelestialBody here = CelestialBody.of(mc.level);
             if (here == target || here != null && here.isRing() && here.parent().equals(java.util.Optional.of(id))) {
                 row(g, font, x, ry + ROW, "hud.spacers.distance", Component.translatable("hud.spacers.arrived").getString(), GREEN);
+                if (mc.level.dimension() == Neptune.DIMENSION) darkSpot(g, font, x, ry + 2 * ROW, pos, mc);
                 return;
             }
             if (here == null || here.spaceBoundary().isEmpty()) return;
@@ -232,6 +235,14 @@ public final class ShipHud {
         row(g, font, x, ry + ROW, label, metres(distance), TEXT);
         double eta = Nav.eta(distance, closing);
         row(g, font, x, ry + 2 * ROW, "hud.spacers.eta", clock(eta), Double.isNaN(eta) ? MUTED : TEXT);
+    }
+
+    /** On Neptune: how far off the dark spot is and which way from where we look (docs/planeten/neptun.md). */
+    private static void darkSpot(GuiGraphicsExtractor g, Font font, int x, int y, Vector3d pos, Minecraft mc) {
+        NeptuneAir.Spot spot = NeptuneAir.spot(mc.level.getGameTime());
+        double[] to = spot.from(pos.x, pos.z);
+        double right = Math.toDegrees(Math.atan2(-to[0], to[1])) - mc.gameRenderer.mainCamera().yRot();
+        row(g, font, x, y, "hud.spacers.dark_spot", metres(Math.hypot(to[0], to[1])) + " " + "↑↗→↘↓↙←↖".charAt(Math.floorMod(Math.round(right / 45), 8)), TEXT);
     }
 
     /**

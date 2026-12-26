@@ -74,8 +74,13 @@ public final class UranusAir {
 
     /** From x/z to the nearer magnetic pole {dx, dz}, blocks, the short way round the planet. */
     public static double[] toMagneticPole(double x, double z) {
+        return toMagneticPole(x, z, MAGNETIC_X, MAGNETIC_Z, 4 * POLE);
+    }
+
+    /** The same on any planet {@code around} blocks round with a magnetic pole at {@code poleX}, {@code poleZ} and the other right opposite. */
+    public static double[] toMagneticPole(double x, double z, double poleX, double poleZ, double around) {
         boolean south = z > 0;
-        double dx = (south ? MAGNETIC_X : -MAGNETIC_X) - x, around = 4 * POLE;
-        return new double[] {dx - around * Math.rint(dx / around), (south ? MAGNETIC_Z : -MAGNETIC_Z) - z};
+        double dx = (south ? poleX : poleX - around / 2) - x;
+        return new double[] {dx - around * Math.rint(dx / around), (south ? poleZ : -poleZ) - z};
     }
 }

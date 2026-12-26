@@ -28,7 +28,7 @@ public final class SphereMap {
 
     /** Offset from the parent's centre in the x/z plane: from +x towards -z (north), counter-clockwise seen from above. */
     static Vector3d orbit(double distance, double period, double phase, double time) {
-        double a = Math.toRadians(phase) + (period > 0 ? 2 * Math.PI * (time % period) / period : 0);
+        double a = Math.toRadians(phase) + (period != 0 ? 2 * Math.PI * (time % period) / period : 0);
         return new Vector3d(distance * Math.cos(a), 0, -distance * Math.sin(a));
     }
 

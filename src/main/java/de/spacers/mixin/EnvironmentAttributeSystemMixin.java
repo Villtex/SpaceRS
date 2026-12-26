@@ -8,6 +8,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import de.spacers.ship.CelestialBody;
 import de.spacers.world.GasGiant;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import de.spacers.world.SaturnAir;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Titan;
@@ -41,8 +43,8 @@ abstract class EnvironmentAttributeSystemMixin {
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     Mth.lerp((float) SaturnRings.sunlight(level, pos.x, pos.z), NIGHT, factor));
         if (!system && (body == null || body.spaceBoundary().isEmpty())) return;
-        boolean uranus = level.dimension() == Uranus.DIMENSION; // its sky turns black only over the haze
-        int top = system ? Integer.MIN_VALUE / 2 : uranus ? HAZE_TOP : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
+        boolean uranus = level.dimension() == Uranus.DIMENSION, neptune = level.dimension() == Neptune.DIMENSION; // their sky turns black only over the haze
+        int top = system ? Integer.MIN_VALUE / 2 : uranus || neptune ? HAZE_TOP : CelestialBody.airTop(level), boundary = system ? top + 1 : body.spaceBoundary().get();
         if (titan) {
             EnvironmentAttributeLayer.Positional<org.joml.Vector3fc> veil = (color, pos, biomes) -> // orange haze below, a blue-violet veil over it; red measures the day
                     new Vector3f(color).lerp(new Vector3f(0.55f, 0.53f, 0.95f).mul(color.x()), 1 - (float) TitanAir.cover(pos.y));
@@ -72,13 +74,16 @@ abstract class EnvironmentAttributeSystemMixin {
         GasGiant giant = GasGiant.of(level);
         if (giant != null) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
             builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
-                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - giant.clouds(pos.x, pos.z, pos.y)));
+                    (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - giant.clouds(pos.x, pos.z, pos.y, level.getGameTime())));
+        if (neptune) // dark under the clouds, but for the shaft of light under the dark spot
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
+                    Mth.lerp((float) NeptuneAir.light(pos.x, pos.z, pos.y, NeptuneAir.spot(level.getGameTime())), DEPTHS, factor));
         if (giant == GasGiant.SATURN) // its ring lights the night, deep down it is always dark
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     Math.max(factor, NIGHT + RING_LIGHT * (float) SaturnAir.ringLight(pos.z)) * (float) SaturnAir.light(pos.y));
     }
 
-    /** Where Uranus' sky starts to turn black, y, and what the eye still makes out in the eternal dark below its clouds. */
+    /** Where the sky of Uranus and Neptune starts to turn black, y, and what the eye still makes out in the eternal dark below its clouds. */
     private static final int HAZE_TOP = 850;
     private static final float DEPTHS = 0.22f;
 

@@ -524,6 +524,11 @@ public final class ServerTests {
         // SaturnAir reckons with the numbers of saturn.json and saturn_rings.json
         helper.assertTrue(saturn.dimension().equals(java.util.Optional.of(de.spacers.world.Saturn.DIMENSION)) && saturn.circumference() == 4 * de.spacers.world.SaturnAir.POLE
                 && saturn.ring() / saturn.radius() == de.spacers.world.SaturnAir.RING_OUT, "Saturn: circumference and ring as in SaturnAir");
+        var neptune = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "neptune"));
+        helper.assertTrue(neptune != null && neptune.dimension().equals(java.util.Optional.of(de.spacers.world.Neptune.DIMENSION)) && neptune.circumference() == de.spacers.world.NeptuneAir.AROUND,
+                "Neptune: circumference as in NeptuneAir");
+        var triton = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "triton"));
+        helper.assertTrue(triton != null && triton.orbit(1_000).z > 0 && triton.distance() - triton.radius() > neptune.ring(), "Triton goes round the other way, outside the rings");
         var uranus = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "uranus"));
         var ariel = bodies.getValue(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "ariel"));
         helper.assertTrue(uranus != null && ariel != null && uranus.look().tilt() == 98 && uranus.axis(bodies, 0).equals(ariel.axis(bodies, 0)), "Uranus tilted by 98, its moons with it");

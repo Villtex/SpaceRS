@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13zy, Mond, Mars, Phobos/Deimos, Merkur, Venus, Jupiter, Kallisto, Europa, Io, Titan, Saturn, Uranus)
+# Landbaren Himmelskörper bauen (Stand Teil 13zz5, Mond, Mars, Phobos/Deimos, Merkur, Venus, Jupiter, Kallisto, Europa, Io, Titan, Saturn, Uranus, Neptun)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -268,6 +268,16 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - Nur Eckfarben sehen nach Sanddünen aus: zweite Lage mit kachelnder Schleier-Textur (`celestial/wisps.png`, zwei Größen, bei flachem Blick ausgeblendet) macht Wolken daraus.
 - Einfarbiger Nebel zeigt keinen Wind: ziehende Fetzen (`DustParticles.Shred`) in der Farbe des Nebels.
 - Etwas am Pol, das man als Form erleben soll, gehört neben den Pol der Karte; Ein- und Austritt darauf abbilden (`SaturnAir.arrival/departure`, `Space`).
+
+## Wandernder Sturm, Fronten, glatte Trichter (Neptun, Teil 13zz5)
+
+- Was wandert, allein aus `getGameTime()` rechnen (`NeptuneAir.spot`, `front`): Server, Himmel, Kugel und HUD stimmen ohne Paket überein. `GasGiant.wind/clouds` bekommen dafür die Zeit mit.
+- **Bewegliches auf der Kugel** nicht in den Atlas, sondern als Netz in `SystemRenderer.darkSpot`: auch im Tiefen-Durchgang zeichnen (Radius × 1,001), sonst überdeckt die zweite Kugel es aus der Nähe.
+- Glatte Löcher in der Wolkendecke brauchen keine Wände wie das Sechseck: Strahlen mit geometrisch wachsenden Schritten (8 bis 60.000 Blöcke), Höhe je Ecke aus `top(x, z)`, von fern nach nah gemalt.
+- Rauschen feiner als die Maschen flimmert in der Ferne: feine Oktave mit dem Abstand ausblenden, Fasern über die Textur `wisps.png` statt über Ecken.
+- Etwas, das durch den Nebel leuchten soll (Front): eigenes Netz im Himmels-Durchgang (`order(-1)`), kennt keinen Nebel und liegt hinter Schiffen.
+- Schneller als 30 Blöcke/s muss sein, was ein treibendes Schiff überholen soll (`ShipPhysics.MAX_SPEED`). Kräfte, die drehen sollen, brauchen eine Pause des Reaktionsrads, sonst hält es kleine Schiffe fest.
+- Nur einen Körper im Atlas prüfen: `planets()` in ein Skript schneiden (Kopf bis `sun = …`, dann der eine Block) dauert 1 s statt über einer Minute.
 
 ## Schwebende Brocken statt Boden (Saturnringe, Teil 13zm)
 

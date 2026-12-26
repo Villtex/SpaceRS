@@ -518,6 +518,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.
 
+## Neptun (Teil 13zz5)
+
+- **Fleck in einer Testwelt:** In einer neuen Welt ist er erst nach zwei Stunden Serverzeit ausgewachsen. Schneller: Server aus, in `run/server/world/level.dat` (gzip-NBT) das Long `Time` auf 1.728.000 setzen; dann steht er bei x ≈ −29.800, z ≈ 6.400. `NeptuneAir.spot(gametime)` rechnet die Lage auch ohne Server.
+- Gemessen (Server, RCON): Eisenfloß mit Steuerstand quer zur Front in knapp 2 s um 76° herumgeworfen, mit dem Bug zur Front 0°. Holzfloß in 5 s: y 520 nichts, y 380 7 von 55 Blöcken, unter der Druckgrenze fast alles. Gasschöpfer bei y 700 67 mB Wasserstoff in 2 s, bei y 200 nichts. Anflug über dem Fleck im All endet auf den Block genau in seiner Mitte, zurück 0,01° daneben.
+- Vier Stunden vor und zwei nach dem Wechsel zum nächsten Fleck ist er klein und schwach; genau beim Wechsel springt sein stiller Kern von einem Ort zum anderen.
+- Töne (Wind, Knall der Front) sind nicht angehört, der Container hat kein Audiogerät. Mit Sodium, Iris und Distant Horizons nicht geprüft.
+
 ## Fabric F2a (25.12.2026)
 
 - GameTests wackeln selten auch ohne den Umbau: `helmling` („its chunks tick“) und `catcher_console` („power for the air“). Mit F2a einmal `helmling` „full“, nicht wieder aufgetreten (11 Einzelläufe, 5 volle).

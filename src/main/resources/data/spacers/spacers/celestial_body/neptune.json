@@ -1,8 +1,22 @@
 {
+  "dimension": "spacers:neptune",
   "parent": "spacers:sun",
   "distance": 200000,
   "radius": 2100,
+  "atmosphere": 2400,
+  "gravity": 11.0,
+  "air_density": 1.5,
+  "scale_height": 300,
+  "space_boundary": 1000,
+  "circumference": 105000,
+  "jump_height": 1.15,
+  "temperature": {
+    "day": -218,
+    "night": -218
+  },
   "period": 6912000,
   "phase": 330,
-  "color": "#3F62C8"
+  "color": "#3F62C8",
+  "ring": 5400,
+  "tilt": 28
 }

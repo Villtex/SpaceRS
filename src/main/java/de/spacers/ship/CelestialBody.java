@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 /**
  * A sun, planet or moon (docs/ENTWURF.md 6.7), one datapack file each: {@code data/<ns>/spacers/celestial_body/<id>.json}.
  * In system space it circles its {@code parent} at {@code distance} blocks, once every {@code period} ticks (0 = stands
- * still) starting at angle {@code phase}, counter-clockwise seen from above; drawn {@code radius} blocks big in
+ * still, below 0 = the other way round) starting at angle {@code phase}, counter-clockwise seen from above; drawn {@code radius} blocks big in
  * {@code color}, with a flat {@code ring} out to that radius (0 = none), with an atmosphere sphere of radius {@code atmosphere}. A body with a
  * {@code dimension} is landable: ships fly into that dimension through the atmosphere sphere and back out above
  * {@code space_boundary}; its surface x/z maps onto the sphere with {@code circumference} ({@link SphereMap}).

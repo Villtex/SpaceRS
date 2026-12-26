@@ -24,8 +24,11 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 
 import de.spacers.SpaceRS;
 import de.spacers.ship.CelestialBody;
+import de.spacers.ship.SphereMap;
 import de.spacers.world.GasGiant;
 import de.spacers.world.Mars;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import de.spacers.world.RingTerrain;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Titan;
@@ -79,11 +82,11 @@ public final class SystemRenderer {
     /** Rows of {@link #TEXTURE}, top to bottom (same list as {@code CELESTIAL_ATLAS} in tools/textures.py). */
     private static final List<String> ATLAS = List.of("sun", "mercury", "venus", "earth", "moon", "mars", "phobos", "deimos", "jupiter",
             "io", "europa", "ganymede", "callisto", "saturn", "titan", "uranus", "miranda", "ariel", "umbriel", "titania", "oberon", "neptune", "triton",
-            "plain", "ring", "uranus_ring");
+            "plain", "ring", "uranus_ring", "neptune_ring");
     static final int ROWS = ATLAS.size();
-    /** White row (stars, glows, bodies of other datapacks in their colour), the ring's row, Uranus and its rings' own row. */
+    /** White row (stars, glows, bodies of other datapacks in their colour), the ring's row, Uranus and Neptune and the own rows of their rings. */
     static final int PLAIN = ATLAS.indexOf("plain"), RING = ATLAS.indexOf("ring");
-    private static final int URANUS = ATLAS.indexOf("uranus"), URANUS_RING = ATLAS.indexOf("uranus_ring");
+    private static final int URANUS = ATLAS.indexOf("uranus"), URANUS_RING = ATLAS.indexOf("uranus_ring"), NEPTUNE = ATLAS.indexOf("neptune"), NEPTUNE_RING = ATLAS.indexOf("neptune_ring");
     /** Half a pixel of a 512 pixel row (tools/textures.py MAP_H): linear filtering never reaches the next row. */
     private static final double ROW_EDGE = 0.5 / 512;
     /** Brightness of a neighbouring planet: sqrt(this · radius² / (sun distance² · distance²)), Venus seen from Earth at its closest = 1. */
@@ -156,6 +159,8 @@ public final class SystemRenderer {
     private static Vector3d sun = new Vector3d();
     /** Our own stars only in system space and in Saturn's rings; on a moon vanilla draws them. */
     private static boolean stars;
+    /** Game time of this frame, partial ticks and all: where Neptune's dark spot is. */
+    private static double now;
     /** How far the stars have turned about +y, radians (in the rings, with the ring); 0 in system space. */
     private static double starSpin;
 
@@ -164,6 +169,7 @@ public final class SystemRenderer {
     static void extract(SpaceRSClient.Extraction e) {
         BODIES.clear();
         starSpin = 0;
+        now = e.level().getGameTime() + e.deltaTracker().getGameTimeDeltaPartialTick(false);
         RingSky.clear();
         ringsAbove = null;
         stars = e.level().dimension() == CelestialBody.SYSTEM;
@@ -230,13 +236,15 @@ public final class SystemRenderer {
                 && mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER;
     }
 
-    /** How much of sun, stars and planets gets through the air at the camera: nothing under Titan's haze or Uranus' cloud tops, all of it elsewhere. */
+    /** How much of sun, stars and planets gets through the air at the camera: nothing under Titan's haze or the cloud tops of Uranus and Neptune, all of it elsewhere. */
     public static float clear(Level level) {
         return sight() * air(level);
     }
 
     private static float air(Level level) {
-        double y = Minecraft.getInstance().gameRenderer.mainCamera().position().y;
+        var at = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        double y = at.y;
+        if (level.dimension() == Neptune.DIMENSION) return 1 - (float) GasGiant.NEPTUNE.clouds(at.x, at.z, y, level.getGameTime());
         return level.dimension() == Titan.DIMENSION ? 1 - (float) TitanAir.cover(y) : level.dimension() == Uranus.DIMENSION ? 1 - (float) UranusAir.clouds(y) : 1;
     }
 
@@ -252,7 +260,7 @@ public final class SystemRenderer {
         return level.dimension() != Uranus.DIMENSION;
     }
 
-    /** The rings over Uranus: where the planet's middle is from the camera, its pole; {@code null} elsewhere. */
+    /** The rings over Uranus and Neptune: where the planet's middle is from the camera, its pole; {@code null} elsewhere. */
     private static @Nullable Body ringsAbove;
 
     /**
@@ -341,7 +349,12 @@ public final class SystemRenderer {
         if (!overworld && Mars.storm(e.level()) > 0.3f) return; // a dust storm hides the sky
         GasGiant giant = GasGiant.of(e.level());
         var at = e.camera().position();
-        if (giant != null && giant.clouds(at.x, at.z, at.y) > 0.5) return; // so do the clouds of Jupiter and Saturn
+        if (giant != null && giant.clouds(at.x, at.z, at.y, time) > 0.5) return; // so do the clouds of Jupiter and Saturn
+        if (giant == GasGiant.NEPTUNE) { // its thin rings over the equator, by latitude: the pole stands as high in the north as we are from the equator
+            double lat = -Math.PI / 2 * Math.clamp(at.z / NeptuneAir.POLE, -1.0, 1.0);
+            ringsAbove = new Body(new Vector3d(0, -body.radius(), 0), body.radius(), NEPTUNE, ARGB.white(clear), body.ring(), false, body.spin(bodies, time), 0, 0, null, false)
+                    .turned(new Quaterniond().rotationTo(new Vector3d(0, 1, 0), new Vector3d(0, Math.sin(lat), -Math.cos(lat))));
+        }
         int i = 0;
         var self = bodies.getResourceKey(body).map(ResourceKey::identifier);
         var around = moon ? body.parent() : self;
@@ -454,6 +467,7 @@ public final class SystemRenderer {
                 }
             }
         }
+        if (b.row == NEPTUNE) darkSpot(vc, pose, b, c, depthOnly ? r * 1.001 : r, toSun);
         if (depthOnly) return;
         if (b.ring > 0) ring(vc, pose, b, c, s, toSun, false);
         if (b.glow) { // a bright corona fading out to four times the sun's width
@@ -514,15 +528,65 @@ public final class SystemRenderer {
                     double along = p.dot(toSun), off = Math.sqrt(new Vector3d(toSun).mul(along).sub(p).lengthSquared()) / b.radius;
                     double lit = along >= 0 ? 1 : Math.clamp((off - 0.9) / 0.2, 0, 1);
                     float light = (float) (AMBIENT + (1 - AMBIENT) * 0.75 * lit);
-                    vertex(vc, pose, c.x + p.x * s, c.y + p.y * s, c.z + p.z * s, q[1] / bands, (b.row == URANUS ? URANUS_RING : RING) + 0.5, ARGB.scaleRGB(ARGB.color(ARGB.alpha(b.tint), 0xFFFFFF), light));
+                    vertex(vc, pose, c.x + p.x * s, c.y + p.y * s, c.z + p.z * s, q[1] / bands, ringRow(b) + 0.5, ARGB.scaleRGB(ARGB.color(ARGB.alpha(b.tint), 0xFFFFFF), light));
                 }
+            }
+        }
+        if (b.row == NEPTUNE) for (Vector3d[] quad : arcs(b)) {
+            if (new Vector3d(quad[0]).mul(s).add(c).lengthSquared() > c.lengthSquared() != back) continue;
+            for (Vector3d p : quad) vertex(vc, pose, c.x + p.x * s, c.y + p.y * s, c.z + p.z * s, 0.5, PLAIN + 0.5, ARC);
+        }
+    }
+
+    private static double ringRow(Body b) {
+        return b.row == URANUS ? URANUS_RING : b.row == NEPTUNE ? NEPTUNE_RING : RING;
+    }
+
+    /** The five arcs in Neptune's outer ring, from and to, degrees: Fraternité, Égalité 1 and 2, Liberté, Courage; half their width as a share of the planet's radius, their colour. */
+    private static final double[][] ARCS = {{247, 257}, {261, 264}, {265, 266}, {276, 280}, {284.5, 285.5}};
+    private static final double ARC_AT = 2.543, ARC_HALF = 0.012;
+    private static final int ARC = 0xE6D8C8BC;
+
+    /** The arcs as quads from the planet's centre; they go round one and a half times while the planet turns once. */
+    private static List<Vector3d[]> arcs(Body b) {
+        List<Vector3d[]> quads = new ArrayList<>();
+        for (double[] arc : ARCS)
+            for (double from = arc[0]; from < arc[1]; from += 2) {
+                double a = Math.toRadians(from) - 1.5 * b.spin, e = Math.toRadians(Math.min(from + 2, arc[1])) - 1.5 * b.spin, in = (ARC_AT - ARC_HALF) * b.radius, out = (ARC_AT + ARC_HALF) * b.radius;
+                quads.add(new Vector3d[] {ringPoint(b, a, in), ringPoint(b, a, out), ringPoint(b, e, out), ringPoint(b, e, in)});
+            }
+        return quads;
+    }
+
+    /** Neptune's dark spot on the ball where it is just now ({@link NeptuneAir#spot}), soft at the edge, with the white clouds along its side towards the pole. */
+    private static void darkSpot(VertexConsumer vc, PoseStack.Pose pose, Body b, Vector3d c, double r, Vector3d toSun) {
+        NeptuneAir.Spot spot = NeptuneAir.spot(now);
+        double[] out = {0, 0.4, 0.8, 1.05, 1.05, 1.2, 1.45}, dark = {0.95, 0.9, 0.75, 0}, bright = {0, 0.85, 0};
+        int around = 40;
+        for (int k = 0; k < out.length - 1; k++) {
+            if (k == 3) continue; // between the spot and its clouds
+            for (int i = 0; i < around; i++) {
+                double[][] q = {{k, i}, {k + 1, i}, {k + 1, i + 1}, {k, i + 1}};
+                Vector3d[] n = new Vector3d[4];
+                int[] color = new int[4];
+                boolean seen = false;
+                for (int j = 0; j < 4; j++) {
+                    int ring = (int) q[j][0];
+                    double a = 2 * Math.PI * q[j][1] / around, u = out[ring] * Math.cos(a), v = out[ring] * Math.sin(a);
+                    n[j] = SphereMap.toSphere(spot.x() + u * NeptuneAir.SPOT_A * spot.size(), spot.z() + v * NeptuneAir.SPOT_B * spot.size(), NeptuneAir.AROUND).rotateY(-b.spin);
+                    if (b.axis != null) b.axis.transform(n[j]);
+                    seen |= c.dot(n[j]) + r < 0;
+                    double alpha = ring < 4 ? dark[ring] : bright[ring - 4] * Math.max(0, Math.sin(a) * spot.side() - 0.3) / 0.7;
+                    color[j] = ARGB.multiplyAlpha(ARGB.scaleRGB(ring < 4 ? 0xFF16286C : 0xFFF2F8FF, (float) (AMBIENT + (1 - AMBIENT) * Math.max(0, n[j].dot(toSun)))), (float) (alpha * spot.power()));
+                }
+                if (seen) for (int j = 0; j < 4; j++) vertex(vc, pose, c.x + n[j].x * r, c.y + n[j].y * r, c.z + n[j].z * r, 0.5, PLAIN + 0.5, color[j]);
             }
         }
     }
 
     /** The rings of the planet under our feet as they span the sky at {@code d}, fading out towards the horizon that hides the rest. */
     private static void ringsAbove(VertexConsumer vc, PoseStack.Pose pose, Body b, double d) {
-        double inner = b.radius * 1.55, first = (inner / b.radius - 1.25) / 0.75;
+        double inner = b.radius * 1.55, first = (inner - 1.25 * b.radius) / (b.ring - 1.25 * b.radius);
         int steps = 256;
         for (int i = 0; i < steps; i++) {
             Vector3d[] p = new Vector3d[4];
@@ -530,8 +594,12 @@ public final class SystemRenderer {
             if (p[0].y <= 0 && p[1].y <= 0 && p[2].y <= 0 && p[3].y <= 0) continue;
             for (int k = 0; k < 4; k++) {
                 float share = (float) Math.clamp(p[k].y / 0.1, 0, 1);
-                vertex(vc, pose, p[k].x * d, p[k].y * d, p[k].z * d, k == 1 || k == 2 ? 1 : first, URANUS_RING + 0.5, ARGB.multiplyAlpha(b.tint, share));
+                vertex(vc, pose, p[k].x * d, p[k].y * d, p[k].z * d, k == 1 || k == 2 ? 1 : first, ringRow(b) + 0.5, ARGB.multiplyAlpha(b.tint, share));
             }
+        }
+        if (b.row == NEPTUNE) for (Vector3d[] quad : arcs(b)) for (Vector3d q : quad) {
+            q.add(b.centre).normalize();
+            vertex(vc, pose, q.x * d, q.y * d, q.z * d, 0.5, PLAIN + 0.5, ARGB.multiplyAlpha(ARC, (float) Math.clamp(q.y / 0.1, 0, 1) * ARGB.alphaFloat(b.tint)));
         }
     }
 

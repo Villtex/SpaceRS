@@ -13,19 +13,22 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
-/** Rules of the Uranus dimension (docs/planeten/uranus.md); the maths of its air is in {@link UranusAir}. */
+/** Rules of the Uranus dimension (docs/planeten/uranus.md) and the pressure, which Neptune has too; the maths of its air is in {@link UranusAir}. */
 public final class Uranus {
     public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "uranus"));
-    /** Below this, y, the pressure crushes hulls without titanium and whoever wears no {@link Content#PRESSURE_PROTECTED} suit. */
-    public static final double PRESSURE = UranusAir.SULFIDE;
     /** Damage each second under pressure: a full player has about five seconds. */
     private static final float CRUSH = 4;
 
     private Uranus() {}
 
+    /** Below this, y, the pressure crushes hulls without titanium and whoever wears no {@link Content#PRESSURE_PROTECTED} suit: on Uranus and Neptune; none elsewhere. */
+    public static double pressure(Level level) {
+        return level.dimension() == DIMENSION ? UranusAir.SULFIDE : level.dimension() == Neptune.DIMENSION ? NeptuneAir.SULFIDE : Double.NEGATIVE_INFINITY;
+    }
+
     /** The pressure on living beings; a sealed room keeps it out as it does the cold and the heat, and what lives without air is used to it. */
     public static void onBreathe(LivingEntity living) {
-        if (living.tickCount % 20 != 0 || !(living.level() instanceof ServerLevel level) || level.dimension() != DIMENSION || living.getY() >= PRESSURE
+        if (living.tickCount % 20 != 0 || !(living.level() instanceof ServerLevel level) || living.getY() >= pressure(level)
                 || living.canBreatheUnderwater() || withstands(living) || OxygenGeneratorBlockEntity.inSealedRoom(level, living.getEyePosition())) return;
         living.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(Jupiter.CRUSHED)), CRUSH);
     }

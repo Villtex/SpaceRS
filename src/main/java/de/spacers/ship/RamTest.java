@@ -141,8 +141,8 @@ public final class RamTest {
                     Ship done = data.get(plot);
                     helper.assertTrue(!done.held() && be.energy.amount() < 49_500, "free again, power used");
                     java.util.Set<BlockPos> hull = Reentry.hull(level, done);
-                    double safe = UranusHazards.crush(200, UranusHazards.bare(done, hull.size(), 0)), bare = UranusHazards.crush(200, UranusHazards.bare(done.withPlated(0), hull.size(), 0));
-                    helper.assertTrue(hull.size() == 26 && safe == 0 && bare == UranusHazards.CRUSH && UranusHazards.crush(500, 1) == 0, "safe " + safe + ", bare " + bare);
+                    double safe = UranusHazards.crush(240, UranusHazards.bare(done, hull.size(), 0)), bare = UranusHazards.crush(240, UranusHazards.bare(done.withPlated(0), hull.size(), 0));
+                    helper.assertTrue(hull.size() == 26 && safe == 0 && bare == UranusHazards.CRUSH && UranusHazards.crush(-60, 1) == 0, "safe " + safe + ", bare " + bare);
                     for (int i = 0; i < 100; i++) UranusHazards.press(level, done, hull, safe);
                     helper.assertTrue(count(level, done.min(), done.max()) == 27, "nothing crushed");
                     data.put(done.withPlated(0));

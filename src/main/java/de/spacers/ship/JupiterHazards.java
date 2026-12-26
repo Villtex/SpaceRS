@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The dangers of Jupiter (docs/planeten/jupiter.md, Teil 13u) and Saturn to ships: below the pressure floor the hull is crushed from
+ * The dangers of Jupiter (docs/planeten/jupiter.md, Teil 13u), Saturn and Neptune to ships: below the pressure floor the hull is crushed from
  * every side; in the water clouds lightning strikes now and then, on Jupiter hail breaks soft blocks on top.
  */
 final class JupiterHazards {

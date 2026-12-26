@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.platform.Net;
 import de.spacers.world.GasGiant;
 import de.spacers.world.Mars;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import de.spacers.world.SaturnRings;
 import de.spacers.world.Uranus;
 import de.spacers.world.UranusAir;
@@ -313,7 +315,7 @@ public final class ShipPhysics {
         // Reaction wheels, per ship axis: steer the turn rate to the pilot's keys or, with flight assist, back to level
         // (pitch, roll) and to no yaw, cancelling the engines' torque of this tick as far as the wheels can.
         // Axes (right hand): pitch about the side axis (nose up +), yaw about down (right +), roll about forward (right +).
-        if (body.cockpits() == 0) return;
+        if (body.cockpits() == 0 || shock(level, ship) > 0) return;
         Vector3d spin = rot.transformInverse(new Vector3d(ship.spin().x, ship.spin().y, ship.spin().z)); // ship-local, degrees/tick
         Vector3d engineTorque = rot.transformInverse(new Vector3d(rigid.torque()));
         // turn that brings the ship's up back to world up, ship-local degrees/tick
@@ -373,7 +375,8 @@ public final class ShipPhysics {
         GasGiant giant = GasGiant.of(level);
         if (giant != null) { // the bands' wind by latitude, or a storm's; nothing to rest on
             double t = level.getGameTime();
-            rigid.applyForce(giant.wind(ship.pose().x(), ship.pose().z(), ship.pose().y()).mul(rigid.mass() * Wind.gust(t)), new Vector3d());
+            rigid.applyForce(giant.wind(ship.pose().x(), ship.pose().z(), ship.pose().y(), t).mul(rigid.mass() * Wind.gust(t)), new Vector3d());
+            if (giant == GasGiant.NEPTUNE) shock(level, ship, body, rigid);
             // the storm leviathan's whirl in its second phase (Teil 13z4)
             if (giant == GasGiant.JUPITER) rigid.applyForce(de.spacers.mob.StormLeviathan.gale(level, ship.pose().x(), ship.pose().y(), ship.pose().z()).mul(rigid.mass()), new Vector3d());
             return;
@@ -386,6 +389,29 @@ public final class ShipPhysics {
         if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0), hulls, null).y > -0.05) return;
         double t = level.getGameTime(), f = WIND * storm * rigid.mass();
         rigid.applyForce(new Vector3d(Wind.x(t) * f, 0, Wind.z(t) * f), new Vector3d());
+    }
+
+    /** Share of a shock front's push on a ship that turns its bow (or stern) to it, and how hard the front throws round one it hits broadside, rad/s² at full push. */
+    private static final double HEAD_ON = 0.35, THROW = 2;
+
+    private static double shock(ServerLevel level, Ship ship) {
+        return level.dimension() != Neptune.DIMENSION ? 0 : NeptuneAir.shock(ship.pose().x(), ship.pose().z(), ship.pose().y(), level.getGameTime());
+    }
+
+    /**
+     * A shock front in Neptune's wind (docs/planeten/neptun.md): a jolt to the west for a ship with its bow or stern to it; one lying across it is pushed
+     * harder, rolls over and swings round, and its reaction wheels do not hold it until the front is past ({@link #thrust}).
+     */
+    private static void shock(ServerLevel level, Ship ship, Body body, RigidBody rigid) {
+        double push = shock(level, ship);
+        if (push <= 0) return;
+        Quaterniondc rot = ship.pose().rot();
+        Vector3d bow = rot.transform(vec(body.facing() != null ? body.facing() : Direction.NORTH)), west = new Vector3d(-1, 0, 0);
+        double across = Math.hypot(bow.y, bow.z);
+        rigid.applyForce(new Vector3d(west).mul(push * rigid.mass() * (HEAD_ON + (1 - HEAD_ON) * across)), new Vector3d());
+        // its top is pushed over to the west and its bow round with the wind
+        Vector3d turn = new Vector3d(0, 1, 0).cross(west).mul(across).add(bow.cross(west)).mul(THROW * push / NeptuneAir.FRONT_PUSH);
+        rigid.applyTorque(rot.transform(rigid.inertia().transform(rot.transformInverse(turn))));
     }
 
     /** The world boxes of another ship of the level, an obstacle like the ground ({@link #step}). */
