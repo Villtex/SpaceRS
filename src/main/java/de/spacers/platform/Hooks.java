@@ -21,6 +21,7 @@ import de.spacers.ship.AssistPayload;
 import de.spacers.ship.EnginePayload;
 import de.spacers.ship.GantryPreviewPayload;
 import de.spacers.ship.GantryStartPayload;
+import de.spacers.ship.GhostShip;
 import de.spacers.ship.HeatShieldPayload;
 import de.spacers.ship.PilotPayload;
 import de.spacers.ship.RidePayload;
@@ -105,6 +106,7 @@ public final class Hooks {
         sink.toClient(GantryPreviewPayload.TYPE, GantryPreviewPayload.CODEC);
         sink.toClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC);
         sink.toClient(HarbourLight.Payload.TYPE, HarbourLight.Payload.CODEC);
+        sink.toClient(GhostShip.Light.TYPE, GhostShip.Light.CODEC);
         sink.toClient(EnginePayload.TYPE, EnginePayload.CODEC);
         sink.toClient(SurveyPayload.TYPE, SurveyPayload.CODEC);
         sink.toClient(MachinePayload.TYPE, MachinePayload.CODEC);

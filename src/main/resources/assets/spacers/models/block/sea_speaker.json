@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/sea_speaker_front",
+    "side": "spacers:block/hydrophone_side",
+    "top": "spacers:block/station_console_side"
+  }
+}

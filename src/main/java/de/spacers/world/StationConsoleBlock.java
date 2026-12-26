@@ -3,6 +3,7 @@ package de.spacers.world;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
+import de.spacers.platform.Stores;
 import de.spacers.ship.FusionReactorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,6 +87,12 @@ public class StationConsoleBlock extends Block implements EntityBlock {
     void work(ServerLevel level, BlockPos pos, StationMachineBlockEntity be, long second) {
         BlockPos ice = second % MELT_SECONDS == 0 ? plug(level, pos) : null;
         if (ice != null && be.use(MELT)) melt(level, ice);
+    }
+
+    /** Hands power on to the machine at {@code to}, as much as it takes at once. */
+    static void give(ServerLevel level, BlockPos to, StationMachineBlockEntity be, int most) {
+        if (!level.isLoaded(to)) return;
+        be.use(Stores.get().insertEnergy(level, to, null, Math.min(most, be.stored())));
     }
 
     private static BlockPos shaft(BlockPos pos) {

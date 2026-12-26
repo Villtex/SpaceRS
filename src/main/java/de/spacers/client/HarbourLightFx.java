@@ -67,7 +67,7 @@ final class HarbourLightFx {
     }
 
     /** A round glow facing the eye, {@code size} blocks across to where it is gone. */
-    private static void star(VertexConsumer vc, PoseStack.Pose pose, Vec3 at, double k, double d, double size, double alpha) {
+    static void star(VertexConsumer vc, PoseStack.Pose pose, Vec3 at, double k, double d, double size, double alpha) {
         Vec3 to = at.scale(1 / d), a = Math.abs(to.y) > 0.99 ? new Vec3(1, 0, 0) : to.cross(new Vec3(0, 1, 0)).normalize(), b = to.cross(a);
         int n = 16;
         for (int i = 0; i < n; i++) {

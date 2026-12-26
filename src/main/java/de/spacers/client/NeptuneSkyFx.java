@@ -12,16 +12,20 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import de.spacers.client.SaturnSkyFx.Brush;
+import de.spacers.ship.GhostShip;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
+import de.spacers.world.DriftStationLayout;
 import de.spacers.world.Neptune;
 import de.spacers.world.NeptuneAir;
+import de.spacers.world.NeptuneIce;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -30,6 +34,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -152,6 +157,8 @@ final class NeptuneSkyFx {
                 paint(brush, streaks, 1_000, 250, white);
             });
         }
+        lantern(e, p, clear);
+        if (NeptuneIce.atStation(p.x, p.z)) spheres(e, p);
         double front = NeptuneAir.front(p.x, p.z, time);
         if (front <= -GONE || front >= COMING || p.y < NeptuneAir.WATER - 40) return; // the sea hides them
         double[][][] wall = wall(p);
@@ -161,6 +168,43 @@ final class NeptuneSkyFx {
             Brush brush = new Brush(vc, pose, far, 1, null);
             paint(brush, wall, 400, 400, white);
             paint(brush, wall, 125, 125, white);
+        });
+    }
+
+    /** Where the lantern of the ghost ship burns, or null; seen from this far, blocks, by whoever is out of the clouds. */
+    private static @Nullable Vec3 lantern;
+    private static final double LANTERN_FAR = 2_400;
+
+    static void receive(GhostShip.Light light) {
+        lantern = light.at().orElse(null);
+    }
+
+    /** The lit spheres of the station shine through the sea, one under the other, further than one sees anything else there. */
+    private static void spheres(SpaceRSClient.Submission e, Vec3 p) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (DriftStationLayout.dry(p.x, p.y, p.z)) return;
+        for (int i = 0; i < DriftStationLayout.SPHERES; i++) {
+            int[] l = DriftStationLayout.LAMPS.get(i + 1).getFirst();
+            BlockPos lamp = new BlockPos(NeptuneIce.STATION_X + l[0], DriftStationLayout.LEVEL + l[1], NeptuneIce.STATION_Z + l[2]);
+            if (!level.getBlockState(lamp).getOptionalValue(BlockStateProperties.LIT).orElse(false)) continue;
+            Vec3 off = new Vec3(NeptuneIce.STATION_X + 0.5, DriftStationLayout.LEVEL + DriftStationLayout.sphere(i), NeptuneIce.STATION_Z + 0.5).subtract(p);
+            double d = off.length();
+            e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
+                HarbourLightFx.star(vc, pose, off, 1, d, 15, 0.42);
+                HarbourLightFx.star(vc, pose, off, 1, d, 34, 0.12);
+            });
+        }
+    }
+
+    /** One warm point in the whole eye, which flickers a little. */
+    private static void lantern(SpaceRSClient.Submission e, Vec3 p, float clear) {
+        Vec3 off = lantern == null ? null : lantern.subtract(p);
+        double d = off == null ? 0 : off.length();
+        if (d < 6 || d > LANTERN_FAR || clear <= 0) return;
+        double k = Math.min(1, 0.85 * e.levelState().cameraRenderState.depthFar / d), fade = clear * Math.min(1, 2 * (1 - d / LANTERN_FAR)) * (0.85 + 0.1 * Math.sin(time * 0.31) + 0.05 * Math.sin(time * 1.13));
+        e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
+            HarbourLightFx.star(vc, pose, off, k, d, 0.5 + 0.008 * d, 0.9 * fade);
+            HarbourLightFx.star(vc, pose, off, k, d, 3 + 0.03 * d, 0.3 * fade);
         });
     }
 
@@ -317,7 +361,7 @@ final class NeptuneSkyFx {
 
     /** One speck, {@code bright} times as big and clear as a being's. */
     private static void speck(ClientLevel level, double x, double y, double z, double bright) {
-        if (y < NeptuneAir.WATER) level.addParticle(Content.SEA_GLIMMER.get(), x, y, z, bright, 0, 0);
+        if (y < NeptuneAir.WATER && !DriftStationLayout.dry(x, y, z)) level.addParticle(Content.SEA_GLIMMER.get(), x, y, z, bright, 0, 0);
     }
 
     /** A speck of the sea's light: flares up, wanders off slowly and goes out. */

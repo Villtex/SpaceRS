@@ -15,7 +15,10 @@ from PIL import Image
 
 EMPTY, GROUND = ("NONE", "AIR"), (70, 84, 96)
 COLOURS = dict(TITANIUM="b0b6be", HULL="969aa0", FRAME="3e3e46", BAND="b07054", GLASS="bedceb", LENS="6ebee1", PETAL="6ebee1", PETAL_RIB="c8cdd4", GRIT="bee6ee", ROCK="2c282e", LAVA="ff7814", MELT="be5014", BLACK_ICE="141622",
-               LAMP="f0c878", LIGHT="f0c878", ACCENT="f0c828", CHEST="c8963c", CONSOLE="3cdc8c", DECK="868a88", GRATE="789678", PAD="828688", CONDUCTOR="c87850", CREASE="60626c", BONE_Y="d8d2b8", SKIN="4a3a34")
+               LAMP="f0c878", LIGHT="f0c878", ACCENT="f0c828", CHEST="c8963c", CONSOLE="3cdc8c", DECK="868a88", GRATE="789678", PAD="828688", CONDUCTOR="c87850", CREASE="60626c", BONE_Y="d8d2b8", SKIN="4a3a34",
+               ICE="7fb6d8", PANE="a8dcf0", SHELL="eceae4", COLLAR="b0663a", PLANK="8a6a42", PAD_MARK="d8b030", DOOR_LOWER="c8ccd2", DOOR_UPPER="c8ccd2", CALL="d88a30", FURNACE="50e8e0", WATER="3050c0",
+               DOME="f0f0ee", CHUTE_BLUE="2f5fc0", CHUTE_WHITE="f0f0f0", FOIL="e0a83a", SOCKET="1c1c20", BOOM="8a8f98", BOOM_W="8a8f98", CHAIN="60656e", PLAQUE="a07040",
+               KEEL="2e2218", WALE="6b4a30", MAST="cfc4b8", YARD="b8ab9c", SAIL="c4c8c8", SEAM="5a94a0", ROPE="54402c", RAIL="3a2a1c", POST="54402c", CASE="3e3e46", HELM="50e080", TIMBER="4a3322")
 
 
 def colour(name):

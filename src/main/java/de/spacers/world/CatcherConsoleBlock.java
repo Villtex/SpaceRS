@@ -1,7 +1,6 @@
 package de.spacers.world;
 
 import de.spacers.Content;
-import de.spacers.platform.Stores;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -93,12 +92,6 @@ public class CatcherConsoleBlock extends StationConsoleBlock {
         if (second % SPLINTER != 0 || !(level.getBlockEntity(at(pos, be.seed, CatcherLayout.YIELD)) instanceof Container chest)) return;
         if (HopperBlockEntity.addItem(null, chest, new ItemStack(Content.DIAMOND_SPLINTER.get()), null).isEmpty())
             level.playSound(null, at(pos, be.seed, CatcherLayout.YIELD), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1, 1.6f);
-    }
-
-    /** Hands power on to the machine at {@code to}, as much as it takes at once. */
-    private static void give(ServerLevel level, BlockPos to, StationMachineBlockEntity be, int most) {
-        if (!level.isLoaded(to)) return;
-        be.use(Stores.get().insertEnergy(level, to, null, Math.min(most, be.stored())));
     }
 
     @Override

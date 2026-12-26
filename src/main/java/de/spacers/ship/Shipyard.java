@@ -59,7 +59,7 @@ public final class Shipyard {
     static final int MAX_REACH = 120;
     static final int MAX_BLOCKS = 20_000;
     /** No neighbour/shape updates, no drops, no block entity side effects (chest contents stay), no onPlace. */
-    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
 
     /** First shipyard chunk x; the yard spans chunk z = YARD/16 +- 8 (plots are 256 wide). */
     private static final int YARD_CHUNK_X = (YARD - PLOT_SPACING) >> 4;
@@ -334,6 +334,13 @@ public final class Shipyard {
         return moved;
     }
 
+    /** Takes the ship out of the world with all that is in it, nothing drops. */
+    static void scrap(ServerLevel level, Ship ship) {
+        for (BlockPos p : BlockPos.betweenClosed(ship.min(), ship.max())) if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        forceChunks(level, ship, false);
+        ShipyardData.get(level).remove(ship.plot());
+    }
+
     /** Copies a block (turned by {@code turn}) with its block entity and scheduled ticks; the ticks' remaining delay is lost. */
     private static void copy(ServerLevel fromLevel, BlockPos from, ServerLevel toLevel, BlockPos to, UnaryOperator<BlockState> turn) {
         BlockState original = fromLevel.getBlockState(from), state = turn.apply(original);
@@ -393,7 +400,7 @@ public final class Shipyard {
         return property.getPossibleValues().contains(value) ? state.setValue(property, property.getValueClass().cast(value)) : state;
     }
 
-    private static void forceChunks(ServerLevel level, Ship ship, boolean add) {
+    static void forceChunks(ServerLevel level, Ship ship, boolean add) {
         for (int cx = ship.minChunk().x(); cx <= ship.maxChunk().x(); cx++)
             for (int cz = ship.minChunk().z(); cz <= ship.maxChunk().z(); cz++)
                 Platform.get().forceChunk(level, ship.anchor(), cx, cz, add);

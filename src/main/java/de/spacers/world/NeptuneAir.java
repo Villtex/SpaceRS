@@ -60,6 +60,16 @@ public final class NeptuneAir {
         }
     }
 
+    /** Which spot since the beginning there is at {@code time}. */
+    public static long storm(double time) {
+        return (long) Math.floor(time / LIFE);
+    }
+
+    /** How its middle moves, blocks a tick to the east and to the south. */
+    public static double[] spotDrift(double time) {
+        return new double[] {-SPOT_DRIFT, spot(time).side() * POLE / 90 * (GONE - BORN) / LIFE};
+    }
+
     /** The one spot there is at {@code time}, in the south and in the north by turns, each somewhere else round the planet. */
     public static Spot spot(double time) {
         double n = Math.floor(time / LIFE), age = time / LIFE - n, grown = Math.min(smooth(0, 0.04, age), smooth(1, 0.92, age));

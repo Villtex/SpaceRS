@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 80452942,
+    "separation": 39,
+    "spacing": 40
+  },
+  "structures": [
+    {
+      "structure": "spacers:neptune_voyager",
+      "weight": 1
+    }
+  ]
+}

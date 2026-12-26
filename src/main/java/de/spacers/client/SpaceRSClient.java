@@ -101,6 +101,7 @@ public final class SpaceRSClient {
         r.add(TransitionPayload.TYPE, ShipHud::receiveTransition);
         r.add(HeatShieldPayload.TYPE, ShieldFx::receive);
         r.add(de.spacers.world.HarbourLight.Payload.TYPE, HarbourLightFx::receive);
+        r.add(de.spacers.ship.GhostShip.Light.TYPE, NeptuneSkyFx::receive);
         r.add(de.spacers.ship.EnginePayload.TYPE, EngineSound::receive);
         r.add(de.spacers.ship.GantryPreviewPayload.TYPE, GantryHologram::receive);
         r.add(de.spacers.oil.SurveyPayload.TYPE, SurveyScreen::receive);

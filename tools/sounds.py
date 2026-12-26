@@ -265,6 +265,21 @@ def organ_pipe():
     write("organ_pipe", norm((lowpass(note, 900) * env(t, 0.45, 1.8, 3.6) ** 1.5 + breath * env(t, 0.1, 1.2, 3.6)), 0.7))
 
 
+def sea_breath():
+    """What they recorded under Neptune's drift ice (Teil 13zz8, 7 s): something enormous breathes in, holds it, and lets it go with a groan."""
+    rng = np.random.default_rng(1989)
+    n = int(7.0 * RATE)
+    t = np.arange(n) / RATE
+    draw = np.clip(np.sin(np.pi * np.clip(t / 2.6, 0, 1)), 0, 1) ** 1.5
+    leave = np.clip((t - 3.0) / 0.5, 0, 1) * np.exp(-np.clip(t - 3.5, 0, None) / 1.5)
+    air = bandpass(rng.standard_normal(n), 170 + 130 * np.clip(t / 2.6, 0, 1) - 190 * np.clip((t - 3) / 3, 0, 1), 1.6)
+    pitch = 52 - 16 * np.clip((t - 3) / 3.5, 0, 1) + 1.2 * np.sin(2 * np.pi * 2.1 * t)
+    groan = tone(t, pitch, (1, 2, 3, 4, 5)) + 0.6 * tone(t, pitch * 1.5 + 0.7, (1, 2))
+    rumble = lowpass(brown(n, rng), 90)
+    x = norm(air, 1) * (0.55 * draw + 0.8 * leave) + norm(lowpass(groan, 420), 1) * (0.12 * draw + 0.9 * leave) + norm(rumble, 1) * 0.5 * (0.4 * draw + leave)
+    write("sea_breath", norm(squash(x, 0.3) * env(t, 0.1, 0.8, 7.0), 0.9))
+
+
 def moon_loop():
     """Moon ambience (loops, 20 s): no air, so only what the suit hears: a low hum that slowly beats, a faint hiss."""
     rng = np.random.default_rng(12)
@@ -320,7 +335,7 @@ def write(name, samples):
 
 
 ALL = [dust_storm, engine, cockpit_on, cockpit_beep, jump, pumpjack, refinery, seismic_station, generator, electrolyzer,
-       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack, organ_pipe]
+       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack, organ_pipe, sea_breath]
 
 if __name__ == "__main__":
     for f in ALL:

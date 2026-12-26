@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "spacers:block/ice_furnace_front_lit",
+    "side": "spacers:block/ice_furnace_side",
+    "top": "spacers:block/ice_furnace_top"
+  }
+}

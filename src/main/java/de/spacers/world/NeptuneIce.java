@@ -25,23 +25,44 @@ public final class NeptuneIce {
     /** From this radius on a berg has a cave. */
     private static final double HOLLOW = 20;
 
+    /**
+     * The berg the station is cut into (docs/planeten/neptun-bauwerke.md, Teil 13zz8), the same in every world: middle of a chunk, the middle of the berg, its radius. No cave in it,
+     * no other berg close by, and a dense field round it.
+     */
+    public static final int STATION_X = 4_808, STATION_Y = 226, STATION_Z = 2_408;
+    static final double STATION_R = 40;
+    private static final double STATION_FIELD = 700, STATION_CLEAR = 24;
+    private static final Berg STATION = Berg.of(STATION_X + 0.5, STATION_Y, STATION_Z + 0.5, STATION_R, 1688).solid();
+
     private NeptuneIce() {}
+
+    /** Blocks between x/z and the middle of the station. */
+    private static double station(double x, double z) {
+        return Math.hypot(x - STATION_X, z - STATION_Z);
+    }
+
+    /** Whether the berg of the station, or what hangs under it, may be here. */
+    public static boolean atStation(double x, double z) {
+        return station(x, z) < REACH * STATION_R;
+    }
 
     /** Share of the cells round x/z with a berg in it, 0 in the open sea. */
     static double field(double x, double z, long salt) {
-        return 0.85 * smooth(-0.02, 0.25, fbm(x / 900, z / 900, 2, salt));
+        return 0.85 * Math.max(smooth(-0.02, 0.25, fbm(x / 900, z / 900, 2, salt)), smooth(STATION_FIELD, STATION_FIELD / 2, station(x, z)));
     }
 
     /** Every berg that may reach into the columns {@code x0…x1}, {@code z0…z1}. */
     public static List<RingTerrain.Body> bergs(int x0, int z0, int x1, int z1, long salt) {
         List<RingTerrain.Body> all = new ArrayList<>();
         double reach = BIG * REACH;
+        if (STATION_X >= x0 - reach && STATION_X <= x1 + reach && STATION_Z >= z0 - reach && STATION_Z <= z1 + reach) all.add(STATION);
         for (long i = (long) Math.floor((x0 - reach) / CELL); i * CELL <= x1 + reach; i++)
             for (long k = (long) Math.floor((z0 - reach) / CELL); k * CELL <= z1 + reach; k++) {
                 long h = hash(salt, i, k);
                 double x = (i + unit(h = mix(h))) * CELL, z = (k + unit(h = mix(h))) * CELL;
                 if (unit(h = mix(h)) >= field(x, z, salt)) continue;
                 double big = unit(h = mix(h)), r = SMALL + (BIG - SMALL) * big * big;
+                if (station(x, z) < STATION_R + STATION_CLEAR + r) continue;
                 double y = LEVEL + (unit(h = mix(h)) + unit(h = mix(h)) - 1) * SPREAD * (1 - 0.6 * r / BIG);
                 all.add(Berg.of(x, y, z, r, h));
             }
@@ -83,6 +104,10 @@ public final class NeptuneIce {
                 tunnels[i] = new double[] {flat * Math.cos(a), up, flat * Math.sin(a)};
             }
             return new Berg(x, y, z, r, r * (0.3 + 0.2 * unit(h = mix(h))), cuts, spires, tunnels, h);
+        }
+
+        Berg solid() {
+            return new Berg(x, y, z, r, roof, cuts, spires, new double[0][], seed);
         }
 
         @Override

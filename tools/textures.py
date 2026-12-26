@@ -7623,6 +7623,72 @@ def harbour():
     f.save("block/harbour_light_frame")
 
 
+def drift_station():
+    """Teil 13zz8: the furnace that burns ice (a round window, blue fire behind it once it is lit), the hydrophone (a dial with its needle, one top for each way
+    it points and one at rest) and the speaker of the station in Neptune's drift ice."""
+    c = (S - 1) / 2
+    for lit in (False, True):
+        suffix = "_lit" if lit else ""
+        f = Tex().panel(rivets=True)
+        for y in range(S):
+            for x in range(S):
+                d = math.hypot(x - c, y - c)
+                if d < 12.6:
+                    f.px(x, y, COPPER[1] if d > 11.4 else COPPER[0] if d > 9.8 else DEEP)
+                if d < 9:
+                    v = math.sin(x * 0.9 + 1.4 * math.sin(y * 0.5)) + math.sin(y * 0.7 + x * 0.3)
+                    cold = _mix("16242c", "2f4a58", 0.5 + 0.25 * v)
+                    f.px(x, y, _mix(_mix("38d8f0", "f4ffff", max(0, 1 - d / 7)), "1c86c8", max(0, 0.35 * v)) if lit else cold)
+        for a in range(0, 360, 45):
+            f.px(round(c + 10.7 * math.cos(math.radians(a))), round(c + 10.7 * math.sin(math.radians(a))), COPPER[2])
+        for x in (12, 19):  # bars before the glass
+            f.rect(x, 8, x, 23, "2a2e34")
+        f.save("block/ice_furnace_front" + suffix)
+    side = Tex().panel(rivets=True)
+    for x in (9, 15, 21):
+        side.rect(x, 5, x + 2, 26, COPPER[0]).rect(x, 5, x, 26, COPPER[1]).rect(x + 2, 5, x + 2, 26, COPPER[2])
+    side.rect(6, 9, 25, 10, DEEP).rect(6, 21, 25, 22, DEEP)
+    side.save("block/ice_furnace_side")
+    top = Tex().panel(rivets=True)
+    top.rect(8, 8, 23, 23, DEEP).rect(9, 9, 22, 22, "16242c").rect(10, 10, 21, 21, "8fd4ea").rect(10, 10, 21, 11, "d8f6ff").rect(10, 20, 21, 21, "4a93b4")
+    top.save("block/ice_furnace_top")
+    for way in range(9):
+        t = Tex().panel(rivets=True)
+        for y in range(S):
+            for x in range(S):
+                d, a = math.hypot(x - c, y - c), math.degrees(math.atan2(y - c, x - c)) % 45
+                if d < 13.4:
+                    t.px(x, y, COPPER[1] if d > 12.4 else "0b1a24" if d < 11.6 else COPPER[2])
+                if 9.4 < d < 11 and min(a, 45 - a) < 3.4:
+                    t.px(x, y, "7bd4ff")  # the eight ways
+                elif 5.4 < d < 6.2 or 2.6 < d < 3.2:
+                    t.px(x, y, "15384a")
+        if way < 8:
+            dx, dy = math.cos(math.radians(45 * way)), math.sin(math.radians(45 * way))
+            for k in range(-12, 34):
+                x, y = c + dx * k / 3.4, c + dy * k / 3.4
+                t.px(round(x), round(y), "fff2b0" if k > 24 else AMBER if k > 0 else "8a94a0")
+                if k < 22:
+                    t.px(round(x - dy * 0.8), round(y + dx * 0.8), AMBER if k > 0 else "8a94a0")
+        t.rect(15, 15, 16, 16, "dfe3e6")
+        t.save(f"block/hydrophone_top_{way}")
+    s = Tex().panel(rivets=True)  # its side: a grille over the coil
+    s.rect(6, 7, 25, 24, DEEP)
+    for y in range(8, 24, 3):
+        s.rect(7, y, 24, y + 1, COPPER[0]).rect(7, y, 24, y, COPPER[1])
+    s.save("block/hydrophone_side")
+    f = Tex().panel(rivets=True)  # the speaker: one wide cone
+    for y in range(S):
+        for x in range(S):
+            d = math.hypot(x - c, y - c)
+            if d < 13:
+                f.px(x, y, "2a2e34" if d > 11.8 else "14171b" if d > 4.6 and int(d) % 3 == 0 else "1f2328" if d > 4.6 else _mix("4a5059", "8a94a0", max(0, 1 - math.hypot(x - 13, y - 13) / 5)))
+    f.save("block/sea_speaker_front")
+    tea = Tex(16, 16, fill="7a3f1c")  # in the mugs on the ghost ship
+    tea.rect(3, 4, 7, 5, "a8642e").rect(9, 9, 12, 10, "8f5224").rect(5, 12, 6, 12, "a8642e")
+    tea.save("block/tea")
+
+
 def ice_mine():
     """Teil 13zo: the ice mines' saw blade, three blocks wide (docs/planeten/saturn-eismine.md): rusty with six slots at rest; running, its
     slots blur to rings and the teeth run on, a quarter of a tooth a frame."""
@@ -9249,6 +9315,7 @@ if __name__ == "__main__":
     neptune()
     harbour()
     ice_mine()
+    drift_station()
     venus()
     lava_blob()
     ash_puff()

@@ -172,5 +172,14 @@
         "type": "event"
       }
     ]
+  },
+  "sea_breath": {
+    "subtitle": "subtitles.spacers.sea_breath",
+    "sounds": [
+      {
+        "name": "spacers:sea_breath",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

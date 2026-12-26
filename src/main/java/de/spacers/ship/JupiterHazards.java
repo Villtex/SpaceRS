@@ -49,7 +49,7 @@ final class JupiterHazards {
                 if (side.isEmpty()) crushed.add(ship.plot()); // nothing left: gone, instead of sinking for ever
                 for (BlockPos p : side)
                     if (r.nextDouble() < CRUSH) breakBlock(level, ship, p);
-            } else if (giant.stormy(y) && level.getGameTime() % EVERY == 0) {
+            } else if (giant.stormy(y) && level.getGameTime() % EVERY == 0 && !(giant == GasGiant.NEPTUNE && giant.clouds(ship.pose().x(), ship.pose().z(), y, level.getGameTime()) == 0)) { // the eye of the dark spot is clear
                 List<BlockPos> top = new ArrayList<>(Reentry.frontBlocks(level, ship, up(ship)).values());
                 if (top.isEmpty()) continue;
                 if (giant.hails(y)) for (BlockPos p : top)

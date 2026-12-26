@@ -62,8 +62,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * The floating builds of Jupiter (docs/planeten/jupiter-bauwerke.md, Teile 13y1, 13y2) and Saturn (docs/planeten/saturn-sechseck.md, Teil 13zv) and those on
- * Uranus' core (docs/planeten/uranus-bauwerke.md, Teil 13zz2): one structure type for probe, lightning station, observatory, refinery, tanker wreck, the
- * skeleton, Cassini's buoy, the diamond catcher and the crushed diving ship, told apart by {@code kind} in the structure JSON. Each has a fixed height
+ * Uranus' core (docs/planeten/uranus-bauwerke.md, Teil 13zz2) and over Neptune (docs/planeten/neptun-bauwerke.md, Teil 13zz8): one structure type for probe, lightning station, observatory, refinery, tanker wreck, the
+ * skeleton, Cassini's and Voyager's buoys, the diamond catcher and the crushed diving ship, told apart by {@code kind} in the structure JSON. Each has a fixed height
  * band, on Uranus it stands on level ground ({@link #site}); the piece
  * stores kind, anchor, turn and seed, its plan ({@link JupiterArt.Plan}) gives every cell, each chunk writes its own.
  */
@@ -77,7 +77,8 @@ public final class JupiterBuild extends Structure {
         SKELETON(SkeletonLayout.REACH, SkeletonLayout.DOWN, SkeletonLayout.UP, SkeletonLayout.LEVEL, 1, seed -> SkeletonLayout::block),
         CASSINI(CassiniLayout.REACH, CassiniLayout.DOWN, CassiniLayout.UP, 885, 1, seed -> CassiniLayout::block),
         CATCHER(CatcherLayout.REACH, CatcherLayout.DOWN, CatcherLayout.UP, 0, 1, CatcherLayout::of),
-        DIVER(DiverLayout.REACH, DiverLayout.DOWN, DiverLayout.UP, 0, 1, seed -> DiverLayout::block);
+        DIVER(DiverLayout.REACH, DiverLayout.DOWN, DiverLayout.UP, 0, 1, seed -> DiverLayout::block),
+        VOYAGER(VoyagerLayout.REACH, VoyagerLayout.DOWN, VoyagerLayout.UP, VoyagerLayout.LEVEL, 1, seed -> VoyagerLayout::block);
 
         static final Codec<Kind> CODEC = Codec.STRING.xmap(s -> valueOf(s.toUpperCase(Locale.ROOT)), k -> k.name().toLowerCase(Locale.ROOT));
         final int reach, down, up, low, spread;
@@ -91,7 +92,7 @@ public final class JupiterBuild extends Structure {
             this.low = low;
             this.spread = spread;
             this.plan = plan;
-            this.loot = loot((this.onSaturn() ? "saturn_" : this.onUranus() ? "uranus_" : "jupiter_") + name().toLowerCase(Locale.ROOT));
+            this.loot = loot((this.onSaturn() ? "saturn_" : this.onUranus() ? "uranus_" : this.onNeptune() ? "neptune_" : "jupiter_") + name().toLowerCase(Locale.ROOT));
         }
 
         static ResourceKey<LootTable> loot(String name) {
@@ -100,6 +101,15 @@ public final class JupiterBuild extends Structure {
 
         boolean onSaturn() {
             return this == SKELETON || this == CASSINI;
+        }
+
+        /** Its place is the same in every world, and it does not turn. */
+        boolean fixed() {
+            return this.onSaturn() || this.onNeptune();
+        }
+
+        boolean onNeptune() {
+            return this == VOYAGER;
         }
 
         boolean onUranus() {
@@ -114,8 +124,8 @@ public final class JupiterBuild extends Structure {
     /** The observatory only over the polar clouds, under the aurora (70°). */
     static final int POLAR_Z = 29_000;
     /**
-     * Refinery, wrecks and the builds on Saturn stand at fixed places (Teil 13y2): their structure sets spread with no random offset, so the
-     * candidates form a grid of this many chunks for the wrecks (575 for the refinery, 1,969 for the skeleton, 20 for the buoy: their chunks are on it); a wreck goes
+     * Refinery, wrecks and the builds on Saturn and Neptune stand at fixed places (Teil 13y2): their structure sets spread with no random offset, so the
+     * candidates form a grid of this many chunks for the wrecks (575 for the refinery, 1,969 for the skeleton, 20 for Cassini's buoy, 40 for Voyager's: their chunks are on it); a wreck goes
      * to the grid chunk nearest its cyclone's eye, within ±4 chunks, which keeps it inside the eye and in Vanilla's reach.
      */
     static final int WRECK_GRID = 8;
@@ -138,11 +148,12 @@ public final class JupiterBuild extends Structure {
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
         if (this.kind == Kind.OBSERVATORY && Math.abs(z) < POLAR_Z) return Optional.empty();
         if (this.kind.onUranus()) return this.site(ctx, x, z);
-        if (this.kind == Kind.REFINERY || this.kind == Kind.WRECK || this.kind.onSaturn()) {
+        if (this.kind == Kind.REFINERY || this.kind == Kind.WRECK || this.kind.fixed()) {
             double[] spot = switch (this.kind) {
                 case REFINERY -> new double[] { JupiterAir.SPOT_X, JupiterAir.SPOT_Z };
                 case SKELETON -> new double[] { SaturnAir.HEX_X, SaturnAir.HEX_Z };
                 case CASSINI -> new double[] { CassiniLayout.X, CassiniLayout.Z };
+                case VOYAGER -> new double[] { VoyagerLayout.X, VoyagerLayout.Z };
                 default -> JupiterAir.ringEye(x, z);
             };
             if (spot == null || !JupiterArt.fixedChunk(chunk.x(), chunk.z(), (int) Math.floor(spot[0]), (int) Math.floor(spot[1]), this.kind == Kind.WRECK ? WRECK_GRID : 1)) return Optional.empty();
@@ -215,7 +226,7 @@ public final class JupiterBuild extends Structure {
         return (seed >>> 5 & 1) == 0 ? forward(seed).getCounterClockWise() : forward(seed).getClockWise();
     }
 
-    /** The one piece; +u along {@code fwd}, +w along {@code side} (the probe turns itself, the builds on Saturn never turn: u = x, w = z). */
+    /** The one piece; +u along {@code fwd}, +w along {@code side} (the probe turns itself, the builds on Saturn and Neptune never turn: u = x, w = z). */
     public static final class Piece extends StructurePiece {
         private final Kind kind;
         private final int x, y, z;
@@ -230,7 +241,7 @@ public final class JupiterBuild extends Structure {
             this.y = y;
             this.z = z;
             this.seed = seed;
-            boolean turns = kind != Kind.PROBE && !kind.onSaturn();
+            boolean turns = kind != Kind.PROBE && !kind.fixed();
             this.fwd = turns ? forward(seed) : Direction.EAST;
             this.side = turns ? sideways(seed) : Direction.SOUTH;
             this.plan = kind.plan.apply(seed);
@@ -281,6 +292,7 @@ public final class JupiterBuild extends Structure {
                         if (a == JupiterArt.PLAQUE && level.getBlockEntity(at) instanceof LecternBlockEntity lectern) lectern.setBook(switch (this.kind) {
                             case CATCHER -> HuygensProbe.plaque("Log", "catcher_log", 7);
                             case DIVER -> HuygensProbe.plaque("Log", "diver_log", 4);
+                            case VOYAGER -> HuygensProbe.plaque("Voyager 2", "voyager", 3);
                             default -> HuygensProbe.plaque("Cassini", "cassini", 3);
                         });
                         if (a == JupiterArt.BARREL_TITANIUM) Harbour.loot(level, at, "uranus_catcher_titanium");
@@ -389,6 +401,9 @@ public final class JupiterBuild extends Structure {
                 // Cassini's buoy
                 case FOIL -> Blocks.HONEYCOMB_BLOCK.defaultBlockState();
                 case BOOM -> Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, this.fwd.getAxis());
+                case BOOM_W -> Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, this.side.getAxis());
+                case POST_U -> Blocks.LIGHTNING_ROD.waxed().exposed().defaultBlockState().setValue(BlockStateProperties.FACING, this.fwd);
+                case CHUTE_BLUE -> Blocks.WOOL.blue().defaultBlockState();
                 case PLAQUE -> Blocks.LECTERN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, this.fwd).setValue(LecternBlock.HAS_BOOK, true);
                 case LANTERN_UP -> Blocks.SOUL_LANTERN.defaultBlockState();
                 // the diamond catcher

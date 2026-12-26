@@ -441,6 +441,8 @@ public final class Content {
     public static final Reg<SoundEvent> COCKPIT_ON_SOUND = sound("cockpit_on");
     public static final Reg<SoundEvent> COCKPIT_BEEP_SOUND = sound("cockpit_beep");
     public static final Reg<SoundEvent> JUMP_SOUND = sound("jump");
+    /** What they recorded under the drift ice of Neptune: something enormous breathes (Teil 13zz8). */
+    public static final Reg<SoundEvent> SEA_BREATH_SOUND = sound("sea_breath");
     public static final Reg<SoundEvent> JETPACK_SOUND = sound("jetpack");
     public static final Reg<SoundEvent> PUMPJACK_SOUND = sound("pumpjack");
     public static final Reg<SoundEvent> REFINERY_SOUND = sound("refinery");
@@ -576,6 +578,14 @@ public final class Content {
     // the diamond catcher on Uranus' core (docs/planeten/uranus-bauwerke.md, Teil 13zz2)
     public static final Reg<de.spacers.world.CatcherConsoleBlock> CATCHER_CONSOLE = BLOCKS.registerBlock("catcher_console", de.spacers.world.CatcherConsoleBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
+    // the station in Neptune's drift ice (docs/planeten/neptun-bauwerke.md, Teil 13zz8)
+    public static final Reg<de.spacers.world.IceFurnaceBlock> ICE_FURNACE = BLOCKS.registerBlock("ice_furnace", de.spacers.world.IceFurnaceBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 14 : 0));
+    public static final Reg<de.spacers.world.HydrophoneBlock> HYDROPHONE = BLOCKS.registerBlock("hydrophone", de.spacers.world.HydrophoneBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> 6));
+    public static final Reg<de.spacers.world.SeaSpeakerBlock> SEA_SPEAKER = BLOCKS.registerBlock("sea_speaker", de.spacers.world.SeaSpeakerBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable());
+    /** On the table of the ghost ship: half full, and still steaming. */
+    public static final Reg<de.spacers.world.MugBlock> MUG = BLOCKS.registerBlock("mug", de.spacers.world.MugBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().sound(SoundType.COPPER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
     // the ice mines in Saturn's rings (docs/planeten/saturn-eismine.md, Teil 13zo)
     public static final Reg<de.spacers.world.SawConsoleBlock> SAW_CONSOLE = BLOCKS.registerBlock("saw_console", de.spacers.world.SawConsoleBlock::new,
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
@@ -710,6 +720,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(SOLID_STATE_BATTERY);
         ITEMS.registerSimpleBlockItem(LIGHTNING_COLLECTOR);
         ITEMS.registerSimpleBlockItem(SONAR);
+        ITEMS.registerSimpleBlockItem(MUG);
         ITEMS.registerSimpleBlockItem(SEISMOGRAPH);
         ITEMS.registerSimpleBlockItem(CABLE);
         ITEMS.registerSimpleBlockItem(SELENITE);
@@ -825,7 +836,7 @@ public final class Content {
 
     public static final Reg<BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
             () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, Set.of(STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SAW_CONSOLE.get(), SEISMOGRAPH.get(),
-                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get(), CATCHER_CONSOLE.get())));
+                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get(), CATCHER_CONSOLE.get(), ICE_FURNACE.get(), HYDROPHONE.get(), SEA_SPEAKER.get())));
 
     public static final Reg<BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, Set.of(SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get())));
@@ -1184,6 +1195,8 @@ public final class Content {
         de.spacers.world.Harbour.PIECE = STRUCTURE_PIECES.register("harbour", () -> (StructurePieceType.ContextlessType) de.spacers.world.Harbour.Piece::new);
         de.spacers.world.HuygensProbe.TYPE = STRUCTURE_TYPES.register("huygens_probe", () -> () -> de.spacers.world.HuygensProbe.CODEC);
         de.spacers.world.HuygensProbe.PIECE = STRUCTURE_PIECES.register("huygens_probe", () -> (StructurePieceType.ContextlessType) de.spacers.world.HuygensProbe.Piece::new);
+        de.spacers.world.DriftStation.TYPE = STRUCTURE_TYPES.register("drift_station", () -> () -> de.spacers.world.DriftStation.CODEC);
+        de.spacers.world.DriftStation.PIECE = STRUCTURE_PIECES.register("drift_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.DriftStation.Piece::new);
         de.spacers.world.ListeningPost.TYPE = STRUCTURE_TYPES.register("listening_post", () -> () -> de.spacers.world.ListeningPost.CODEC);
         de.spacers.world.ListeningPost.PIECE = STRUCTURE_PIECES.register("listening_post", () -> (StructurePieceType.ContextlessType) de.spacers.world.ListeningPost.Piece::new);
         de.spacers.world.IceMine.TYPE = STRUCTURE_TYPES.register("ice_mine", () -> () -> de.spacers.world.IceMine.CODEC);

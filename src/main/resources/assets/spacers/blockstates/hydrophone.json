@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "needle=0": {
+      "model": "spacers:block/hydrophone_0"
+    },
+    "needle=1": {
+      "model": "spacers:block/hydrophone_1"
+    },
+    "needle=2": {
+      "model": "spacers:block/hydrophone_2"
+    },
+    "needle=3": {
+      "model": "spacers:block/hydrophone_3"
+    },
+    "needle=4": {
+      "model": "spacers:block/hydrophone_4"
+    },
+    "needle=5": {
+      "model": "spacers:block/hydrophone_5"
+    },
+    "needle=6": {
+      "model": "spacers:block/hydrophone_6"
+    },
+    "needle=7": {
+      "model": "spacers:block/hydrophone_7"
+    },
+    "needle=8": {
+      "model": "spacers:block/hydrophone_8"
+    }
+  }
+}

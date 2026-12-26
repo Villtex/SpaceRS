@@ -83,15 +83,20 @@ public class WinchCage extends Entity implements GeoEntity, Ride {
     }
 
     int[] stops() {
-        return ListeningPostLayout.STOPS;
+        return onNeptune() ? DriftStationLayout.STOPS : ListeningPostLayout.STOPS;
     }
 
     int bottom() {
-        return ListeningPostLayout.BOTTOM;
+        return onNeptune() ? DriftStationLayout.STOPS[0] : ListeningPostLayout.BOTTOM;
     }
 
     public double beam() {
-        return ListeningPostLayout.BEAM;
+        return onNeptune() ? DriftStationLayout.BEAM : ListeningPostLayout.BEAM;
+    }
+
+    /** It is the lift of the station in the drift ice too ({@link DriftStationLayout}), its winch at the same place beside the shaft. */
+    private boolean onNeptune() {
+        return level().dimension() == Neptune.DIMENSION;
     }
 
     void call(double y) {

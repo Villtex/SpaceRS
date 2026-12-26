@@ -1,0 +1,6 @@
+{
+  "type": "spacers:drift_station",
+  "biomes": "#spacers:has_structure/drift_station",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

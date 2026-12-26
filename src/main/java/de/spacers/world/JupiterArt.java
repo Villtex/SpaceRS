@@ -2,7 +2,7 @@ package de.spacers.world;
 
 /**
  * Cells of the builds on the gas planets (docs/planeten/jupiter-bauwerke.md, Teil 13y1), pure: probe, lightning station,
- * observatory, refinery, tanker wreck and those on Saturn and Uranus share one palette ({@link JupiterBuild} turns a cell into a block). The observatory's living module comes
+ * observatory, refinery, tanker wreck and those on Saturn, Uranus and Neptune share one palette ({@link JupiterBuild} turns a cell into a block). The observatory's living module comes
  * from {@link IceStationLayout#module}, so its kinds keep the same names.
  */
 public enum JupiterArt {
@@ -30,7 +30,9 @@ public enum JupiterArt {
     // cups that open and close; bulbs without power, stairs up +u, the edge runners in their trough with a little ground grit, hopper and chest of the yield, console and switch, the little gantry, its titanium
     ROCK, LEG, GRIT, BLACK_ICE, LAVA, PETAL, PETAL_RIB, LAMP, STAIR_U, MILLSTONE, MILL_RIM, TROUGH, GRIT_LAYER, HOPPER, CHEST_YIELD, CONSOLE, SWITCH, PAD, GANTRY, RAIL, BARREL_TITANIUM,
     // the crushed diving ship: a crease in its hull, half blocks of its sloping floor and low ceiling
-    CREASE, DECK_LOW, DECK_HIGH;
+    CREASE, DECK_LOW, DECK_HIGH,
+    // the buoy for Voyager 2 on Neptune (Teil 13zz8): a boom to the side, a rod along u, the balloon's blue gores
+    BOOM_W, POST_U, CHUTE_BLUE;
 
     /** A build in its own frame: u forward, y up from its anchor, w to the side. */
     public interface Plan {

@@ -14,10 +14,10 @@ public class StationMachineBlockEntity extends BlockEntity {
 
     public final EnergyStore energy = new EnergyStore(CAPACITY, 500, 0, this::setChanged);
 
-    /** Only the {@link CraneConsoleBlock}: the probe is on its way up; seconds until it moves again. */
+    /** Of the {@link CraneConsoleBlock}: the probe is on its way up; seconds until it moves again. Of the {@link IceFurnaceBlock}: it burns; seconds its ice lasts. */
     boolean up;
     int wait;
-    /** Only the {@link CatcherConsoleBlock}: the seed of its plan (0: it stands alone), and how far the cups are open. */
+    /** Of the {@link CatcherConsoleBlock}: the seed of its plan (0: it stands alone), and how far the cups are open. Of the {@link IceFurnaceBlock}: how much of the station has light. */
     long seed;
     public int stage;
 

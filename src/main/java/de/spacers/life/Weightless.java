@@ -7,6 +7,7 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import de.spacers.ship.Space;
+import de.spacers.world.DriftStationLayout;
 import de.spacers.world.Neptune;
 import de.spacers.world.NeptuneAir;
 import de.spacers.world.SaturnRings;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * things fall as on the ground). Nothing slows them down: with a block in reach they pull themselves along it and hold on, with a
  * {@link JetpackItem} they push where they like, with neither they drift on. Their client moves them ({@link #travel}), the server
  * works out from the same keys what the pack burns ({@link #tick}). In Neptune's sea (docs/planeten/neptun.md, Teil 13zz6) nothing sinks
- * either outside the ships, but there they swim, and the water slows them down.
+ * either outside the ships and the rooms of the station, but there they swim, and the water slows them down.
  */
 public final class Weightless {
     /** Pulling oneself along a block: speed, blocks/tick, how hard, blocks/tick², and how far the hands reach, blocks. */
@@ -54,7 +55,7 @@ public final class Weightless {
     }
 
     private static boolean sea(Entity e) {
-        return e.level().dimension() == Neptune.DIMENSION && e.getY() < NeptuneAir.WATER;
+        return e.level().dimension() == Neptune.DIMENSION && e.getY() < NeptuneAir.WATER && !DriftStationLayout.dry(e.getX(), e.getY(), e.getZ());
     }
 
     /** Vanilla moves them: riding, creative flight, swimming, gliding. */
