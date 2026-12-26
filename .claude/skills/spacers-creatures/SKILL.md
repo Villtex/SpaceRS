@@ -350,6 +350,16 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Flache Dreiecke** (Origami): dünner Würfel, Detail `fold:`/`fin:` mit Eckpunkten in `tools/textures.py`; der Rest ist durchsichtig, die Kante leuchtet.
 - GameTests mit Schiffen oder weit fliegenden Wesen: Chunks selbst mit `setChunkForced` halten und auf `isPositionEntityTicking` warten; allein lief der Test, im ganzen Lauf nicht.
 
+## Neptun (Teil 13zz9): Bug, Umwickeln, Bohren, Reiten unter Wasser
+
+- **Auf Schiffen sitzen:** von `mob/HullSitter` erben (Nietling, Wellenreiter), nicht neu bauen. Beim Wechsel der Dimension bekommt das Schiff einen neuen Werftplatz, `Space.move` setzt den Sitz um; wer Werftblöcke anders merkt, muss das selbst tun.
+- **An einem Opfer hängen:** `NeptuneMob.Clinger` (Wirt synchronisiert, Griff als Attribut, `taken`: höchstens einer je Opfer). Ohne `taken` halten zwei Tiere denselben Spieler doppelt.
+- **Mobs an oder in Schiffsblöcken:** `noPhysics = true`, solange sie hängen, sonst schiebt `Ship.pushOut` sie oben auf das Schiff.
+- **Echte Löcher ins Gelände:** nur wo die Geländerechnung selbst Eis setzt (`NeptuneIce` nach Ort fragen, nicht nur den Block), sonst fressen sie Gebautes an.
+- **Lauern statt jagen:** ein stilles Tier mit dunkler Textur, solange es hängt (`_dim` als Variante), ist viel unheimlicher als eines mit leuchtenden Augen.
+- **Tuch und Haar:** Streifen aus drei bis vier Gliedern mit versetzter Phase je Streifen, Rand durchsichtig ausgefranst; ein einzelnes Brett sieht immer nach Brett aus.
+- GameTests mit Haltegriff: Abstände der Schläge zählen ab dem Griff, `thenIdle` etwas länger als ein Schlag, kürzer als zwei.
+
 ## Trefferzonen auf beiden Loadern
 
 - **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),

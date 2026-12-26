@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf dem Neptun (Teil 13zz9)
 
-Status: **freigegeben 26.12.2026**: fünf Arten (Auswahl unten). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 5A (vier Arten; der Boss hat einen eigenen
+Status: **gebaut 26.12.2026**: fünf Arten (Auswahl unten; Einzelheiten `docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 5A (vier Arten; der Boss hat einen eigenen
 Entwurf, [neptun-boss.md](neptun-boss.md)). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus
 vorhandenen Items.
 

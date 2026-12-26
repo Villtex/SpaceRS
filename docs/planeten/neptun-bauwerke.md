@@ -1,6 +1,6 @@
 # Entwurf: Geisterschiff, Station im Treibeis und Voyager-Boje (Neptun, Teil 13zz8)
 
-Status: **freigegeben 26.12.2026** (Auswahl unten). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 4 (A und B zusammen).
+Status: **gebaut 26.12.2026** (Auswahl unten; Einzelheiten `docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 4 (A und B zusammen).
 Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 
 **Geschichte:** Drei Leute gingen als Letzte der Expedition hinunter ins Eis, um zu lauschen. Etwas dort unten machte ein Geräusch, tief und

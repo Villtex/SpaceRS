@@ -363,7 +363,7 @@ public final class DriftStationLayout {
         set(0, bottom - 2, 0, Kind.HULL);
         for (int stop : STOPS) {
             door(2, stop, 0, E);
-            set(2, stop + 1, 1, Kind.CALL, E);
+            set(2, stop, 1, Kind.CALL, E); // level with the cage: that is how the post knows it is here
         }
     }
 
@@ -446,8 +446,9 @@ public final class DriftStationLayout {
     /** Down here they listened. */
     private static void listening(int y) {
         set(HYDROPHONE[0], y, HYDROPHONE[2], Kind.HYDROPHONE, N);
-        set(SPEAKER[0], y, SPEAKER[2], Kind.SPEAKER, N);
+        set(SPEAKER[0], y, SPEAKER[2], Kind.SPEAKER, S);
         set(0, y, 4, Kind.BENCH, N);
+        for (int[] at : new int[][] {{3, 3}, {3, -3}, {-3, 3}, {-3, -3}}) set(at[0], y - 1, at[1], Kind.LAMP); // underfoot, so that one still sees out
         set(4, y, 3, Kind.LOG, W);
         set(-4, y, 3, Kind.CARPET);
         set(-4, y, 2, Kind.CARPET);

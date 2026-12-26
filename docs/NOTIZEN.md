@@ -518,7 +518,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.
 
-## Neptun (Teile 13zz5 bis 13zz7)
+## Neptun (Teile 13zz5 bis 13zz9)
 
 - **Fleck in einer Testwelt:** In einer neuen Welt ist er erst nach zwei Stunden Serverzeit ausgewachsen. Schneller: Server aus, in `run/server/world/level.dat` (gzip-NBT) das Long `Time` auf 1.728.000 setzen; dann steht er bei x ≈ −29.800, z ≈ 6.400. `NeptuneAir.spot(gametime)` rechnet die Lage auch ohne Server.
 - Gemessen (Server, RCON): Eisenfloß mit Steuerstand quer zur Front in knapp 2 s um 76° herumgeworfen, mit dem Bug zur Front 0°. Holzfloß in 5 s: y 520 nichts, y 380 7 von 55 Blöcken, unter der Druckgrenze fast alles. Gasschöpfer bei y 700 67 mB Wasserstoff in 2 s, bei y 200 nichts. Anflug über dem Fleck im All endet auf den Block genau in seiner Mitte, zurück 0,01° daneben.
@@ -530,6 +530,12 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - An Bord durch y 300 (Fabric-Client): Der Spieler bleibt auf dem Deck, hinunter und hinauf. Vor der Korrektur warf es ihn beim Eintauchen 2,2 Blöcke hoch, weil er dort als „gerade an Bord gekommen“ galt; ein GameTest geht nicht, der Testserver hat keine eigenen Dimensionen.
 - **Ungeklärt:** Springt ein Schiff per `drift` aus dem Stand auf 28 m/s nach oben, fiel der Spieler auf Neptun in 2 von 10 Läufen durchs Deck (einmal gleich beim Start, einmal am höchsten Punkt über dem Meer), auf dem Saturn in 0 von 6. Mit normalem Schub nicht aufgetreten; der Software-Renderer im Container ist langsam. Im echten Spiel darauf achten.
 - Auf Fabric angesehen: Wolkendecke, Fleck, Nebel und Treibeis gleich wie auf NeoForge.
+- **Orte:** Station x 4.808, z 2.408 (Landeplatz etwa y 240, `/locate structure spacers:drift_station`), Voyager-Boje x 3.208, y 880, z −24.952. Geisterschiff: zu `NeptuneAir.spot` teleportieren, y 310, **nicht als Zuschauer** (die zählen nicht); es entsteht in der nächsten Sekunde.
+- Station gemessen: alle elf Räume dicht, sieben Lichtstufen in 16 s, Aufzug 154 Blöcke in 31 s (5 m/s).
+- Geisterschiff gemessen: hängt 100 Ticks frei ohne Neigung, steigt in rund 1.000 Ticks von y 302 auf 970 und verbraucht dabei etwa 35 % von 384.000 mB Wasserstoff, wechselt normal ins All.
+- **Grenzen:** Was ein Spieler auf dem Geisterschiff ablegt, verschwindet mit dem Sturm, wenn niemand das Steuer genommen hat. Heißes Eis, das man genau dort setzt, wo vorher natürliches war, hält der Bohrling für natürlich. Schon erzeugte Chunks um x 4.808, z 2.408 bekommen weder Berg noch Station.
+- Kreaturen gemessen: Hippokamp 7,7 m/s im Mittel samt Anlauf, höchstens 9; Wellenreiter (acht) etwa 10 s vor der Front da, mit ihr weg. Bohrling, Hippokamp und Sirene erscheinen von selbst (Tick-Sprint).
+- Nicht geprüft in 13zz8/9: Töne, zwei echte Spieler, Laken vor einem Piloten, Wellenreiter auf einem echten Schiff am Client (nur GameTest), Sodium/Iris/Distant Horizons.
 - Töne (Wind, Knall der Front) sind nicht angehört, der Container hat kein Audiogerät. Mit Sodium, Iris und Distant Horizons nicht geprüft.
 
 ## Fabric F2a (25.12.2026)

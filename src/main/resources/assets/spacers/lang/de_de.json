@@ -824,5 +824,17 @@
   "book.spacers.ghost_log.1": "Sturm 1. Hier im Auge ist es still wie in einer Kirche. Die anderen sind mit dem Beiboot hinunter ins Eis. Ich halte das Schiff und zähle die Tage.",
   "book.spacers.ghost_log.2": "Sturm 2. Der alte ist vergangen, wie alle hier. Ich dachte, wir gehen mit ihm. Dann war es kurz sehr dunkel, und dann war da ein neuer. Der Tee war noch heiß.",
   "book.spacers.ghost_log.3": "Sturm 38. Ich setze jeden Tag die Segel. Es bringt nichts, die Sonne ist nur ein Stern. Aber jemand könnte uns sehen.",
-  "book.spacers.ghost_log.4": "%2$s.\n\nSturm %1$s. Heute kommt Besuch. Ich habe den dritten Becher hingestellt."
+  "book.spacers.ghost_log.4": "%2$s.\n\nSturm %1$s. Heute kommt Besuch. Ich habe den dritten Becher hingestellt.",
+  "entity.spacers.front_rider": "Wellenreiter",
+  "item.spacers.front_rider_spawn_egg": "Wellenreiter-Spawn-Ei",
+  "entity.spacers.shroud": "Laken",
+  "item.spacers.shroud_spawn_egg": "Laken-Spawn-Ei",
+  "entity.spacers.ice_borer": "Bohrling",
+  "item.spacers.ice_borer_spawn_egg": "Bohrling-Spawn-Ei",
+  "entity.spacers.hippocamp": "Hippokamp",
+  "item.spacers.hippocamp_spawn_egg": "Hippokamp-Spawn-Ei",
+  "entity.spacers.siren": "Sirene",
+  "item.spacers.siren_spawn_egg": "Sirene-Spawn-Ei",
+  "entity.spacers.shroud.wraps": "Ein Laken! Dreh dich schnell im Kreis, dann lässt es los.",
+  "entity.spacers.shroud.covers": "Ein Laken liegt vor deinem Fenster. Dreh dich schnell hin und her, dann lässt es los."
 }

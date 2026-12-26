@@ -21,7 +21,8 @@ public final class NeptuneIce {
     /** Bergs float round this y, at most so far over or under it. */
     static final double LEVEL = 200, SPREAD = 45;
     /** One berg at most in each cell of this many blocks; their radius from, to; they reach so far out of it, spires and all. */
-    private static final double CELL = 88, SMALL = 9, BIG = 40, REACH = 1.6;
+    private static final double CELL = 88, SMALL = 9, BIG = 40;
+    public static final double REACH = 1.6;
     /** From this radius on a berg has a cave. */
     private static final double HOLLOW = 20;
 

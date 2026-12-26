@@ -219,6 +219,90 @@ public final class RamTest {
                 .thenSucceed();
     }
 
+    /** Fed with helium-3 the front rider sits down on the bow before the helm, keeps looking east as the ship turns, stays when it moves to another dimension, and goes when it is struck. */
+    public static void frontRider(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos low = helper.absolutePos(new BlockPos(2, 3, 2));
+        for (BlockPos p : BlockPos.betweenClosed(low, low.offset(6, 0, 2))) level.setBlock(p, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(low.offset(1, 1, 1), Content.COCKPIT.get().defaultBlockState().setValue(CockpitBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
+        ShipyardData data = ShipyardData.get(level);
+        int plot;
+        try {
+            Ship ship = Shipyard.assemble(level, low);
+            plot = ship.plot();
+            data.put(ship.withHeld(true));
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        Ship built = data.get(plot);
+        BlockPos bow = built.anchor().offset(3, 0, 0).atY(built.min().getY());
+        helper.assertTrue(bow.equals(Rivets.bow(level, built)), "the bow is ahead of the helm: " + Rivets.bow(level, built) + ", not " + bow);
+        for (int x = low.getX() - 16 >> 4; x <= low.getX() + 16 >> 4; x++) for (int z = low.getZ() - 16 >> 4; z <= low.getZ() + 16 >> 4; z++) level.setChunkForced(x, z, true);
+        var rider = Content.FRONT_RIDER.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (int i = 0; i < 4; i++) helper.assertTrue(level.isPositionEntityTicking(low.offset(i % 2 * 24 - 12, 0, i / 2 * 24 - 12)), "its chunks tick");
+                })
+                .thenExecute(() -> {
+                    rider.snapTo(low.getX(), low.getY() + 4, low.getZ());
+                    level.addFreshEntity(rider);
+                    player.setPos(rider.position());
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Content.HELIUM3.get()));
+                    rider.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+                    helper.assertTrue(player.getMainHandItem().isEmpty() && rider.plot() == plot, "makes for the ship");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(rider.sits() && rider.seat().equals(bow), "sits on the bow"))
+                .thenExecute(() -> {
+                    Ship ship = data.get(plot);
+                    data.put(ship.withPose(Pose.of(ship.pose().x(), ship.pose().y() + 1, ship.pose().z(), 70, 0, 0)));
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    Ship ship = data.get(plot);
+                    helper.assertTrue(rider.position().distanceTo(Rivets.place(ship, ship.pose(), bow, Direction.UP)) < 0.01 && rider.getYRot() == -90, "rides along, looks east: " + rider.getYRot());
+                    Space.move(level, ship, level, Pose.of(ship.pose().x(), ship.pose().y() + 2, ship.pose().z(), 70, 0, 0)); // as over the space boundary: a new place in the shipyard
+                    helper.assertTrue(rider.sits() && rider.plot() != plot && rider.seat().equals(Rivets.bow(level, data.get(rider.plot()))), "still on the bow: " + rider.plot() + " " + rider.seat());
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    int now = rider.plot();
+                    helper.assertTrue(rider.sits(), "stays there");
+                    rider.hurtServer(level, level.damageSources().generic(), 1);
+                    helper.assertTrue(!rider.sits() && rider.plot() < 0, "gone");
+                    rider.discard();
+                    data.remove(now);
+                })
+                .thenSucceed();
+    }
+
+    /** The ghost ship hangs level on its own engines once it is let go, needs no plates against the pressure, and leaves nothing behind when it goes with its storm. */
+    public static void ghostShip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(0, 40, 0));
+        ShipyardData data = ShipyardData.get(level);
+        Ship built = GhostShip.build(level, data, new Pose(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 0f), 0);
+        int plot = built.plot();
+        helper.assertTrue(UranusHazards.bare(built, Reentry.hull(level, built).size(), 0) == 0, "strengthened");
+        helper.assertTrue(ShipPhysics.fuel(level, data.body(level, built)) == ShipPhysics.capacity(level, data.body(level, built)), "tanks full");
+        for (int x = at.getX() - 48 >> 4; x <= at.getX() + 48 >> 4; x++) for (int z = at.getZ() - 32 >> 4; z <= at.getZ() + 32 >> 4; z++) level.setChunkForced(x, z, true);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (int i = 0; i < 4; i++) helper.assertTrue(level.isPositionEntityTicking(at.offset(i % 2 * 80 - 40, 0, i / 2 * 40 - 20)), "its chunks tick");
+                })
+                .thenExecute(() -> data.put(data.get(plot).withHeld(false)))
+                .thenIdle(100)
+                .thenExecute(() -> {
+                    Ship ship = data.get(plot);
+                    double tilt = Pose.angle(built.pose().rot(), ship.pose().rot());
+                    helper.assertTrue(tilt < 0.5 && Math.abs(ship.pose().y() - built.pose().y()) < 0.5 && Math.hypot(ship.pose().x() - built.pose().x(), ship.pose().z() - built.pose().z()) < 0.5,
+                            "hangs level: tilt " + tilt + ", at " + ship.pose());
+                    Shipyard.scrap(level, ship);
+                    helper.assertTrue(data.get(plot) == null && count(level, ship.min(), ship.max()) == 0, "gone without a trace");
+                })
+                .thenSucceed();
+    }
+
     private static int count(ServerLevel level, BlockPos from, BlockPos to) {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(from, to)) if (!level.getBlockState(p).isAir()) n++;

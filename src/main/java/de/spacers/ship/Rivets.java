@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import de.spacers.mob.UranusMob.Rivetling;
 import de.spacers.world.Uranus;
 import de.spacers.world.UranusAir;
@@ -97,6 +99,18 @@ public final class Rivets {
                     .sorted(Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getX)).forEach(p -> out.add(new Seat(p, face)));
         }
         return out;
+    }
+
+    /** The foremost place on top of the ship, straight ahead of its helm if there is one: where a front rider sits ({@code NeptuneMob}). Null if there is none. */
+    public static @Nullable BlockPos bow(ServerLevel level, Ship ship) {
+        ShipPhysics.Body body = ShipyardData.get(level).body(level, ship);
+        Direction ahead = body.facing() != null ? body.facing() : Direction.NORTH, side = ahead.getClockWise();
+        Vec3 com = new Vec3(body.rigid().centreOfMass().x(), 0, body.rigid().centreOfMass().z());
+        return Reentry.frontBlocks(level, ship, Direction.UP).values().stream().filter(p -> level.getBlockState(p).isFaceSturdy(level, p, Direction.UP))
+                .max(Comparator.comparingDouble(p -> {
+                    Vec3 d = Vec3.atLowerCornerOf(p.subtract(ship.anchor())).subtract(com);
+                    return d.dot(ahead.getUnitVec3()) - 0.6 * Math.abs(d.dot(side.getUnitVec3()));
+                })).orElse(null);
     }
 
     /** Where the middle of that face is in the world at {@code pose}. */

@@ -824,5 +824,17 @@
   "book.spacers.ghost_log.1": "Storm 1. Here in the eye it is as still as in a church. The others have gone down to the ice in the boat. I keep the ship and count the days.",
   "book.spacers.ghost_log.2": "Storm 2. The old one has passed, as they all do here. I thought we would go with it. Then it was very dark for a moment, and then there was a new one. The tea was still hot.",
   "book.spacers.ghost_log.3": "Storm 38. I set the sails every day. It is no use, the sun is only a star. But someone might see us.",
-  "book.spacers.ghost_log.4": "%2$s.\n\nStorm %1$s. Today we have a visitor. I have put out the third mug."
+  "book.spacers.ghost_log.4": "%2$s.\n\nStorm %1$s. Today we have a visitor. I have put out the third mug.",
+  "entity.spacers.front_rider": "Front Rider",
+  "item.spacers.front_rider_spawn_egg": "Front Rider Spawn Egg",
+  "entity.spacers.shroud": "Shroud",
+  "item.spacers.shroud_spawn_egg": "Shroud Spawn Egg",
+  "entity.spacers.ice_borer": "Ice Borer",
+  "item.spacers.ice_borer_spawn_egg": "Ice Borer Spawn Egg",
+  "entity.spacers.hippocamp": "Hippocamp",
+  "item.spacers.hippocamp_spawn_egg": "Hippocamp Spawn Egg",
+  "entity.spacers.siren": "Siren",
+  "item.spacers.siren_spawn_egg": "Siren Spawn Egg",
+  "entity.spacers.shroud.wraps": "A shroud! Spin round quickly and it lets go.",
+  "entity.spacers.shroud.covers": "A shroud lies across your window. Look about quickly and it lets go."
 }

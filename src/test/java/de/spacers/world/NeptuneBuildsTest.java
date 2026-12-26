@@ -100,7 +100,7 @@ class NeptuneBuildsTest {
                 assertEquals(x == -1 && z == 0 ? Kind.LADDER : Kind.AIR, DriftStationLayout.kind(x, y, z), "at " + x + " " + y + " " + z);
         for (int stop : DriftStationLayout.STOPS) {
             assertEquals(Kind.DOOR_LOWER, DriftStationLayout.kind(2, stop, 0));
-            assertEquals(Kind.CALL, DriftStationLayout.kind(2, stop + 1, 1));
+            assertEquals(Kind.CALL, DriftStationLayout.kind(2, stop, 1));
             assertTrue(SEALS.contains(DriftStationLayout.kind(3, stop - 1, 0)) && DriftStationLayout.kind(3, stop, 0) == Kind.AIR, "a floor before the door at " + stop);
         }
     }

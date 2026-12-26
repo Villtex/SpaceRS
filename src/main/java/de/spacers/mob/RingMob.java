@@ -149,7 +149,7 @@ public final class RingMob {
     }
 
     /** Finds a way round the rocks: straight on, or for a moment to whichever side is free. */
-    private static final class Pilot {
+    static final class Pilot {
         private Vec3 round = Vec3.ZERO;
         private int left;
 

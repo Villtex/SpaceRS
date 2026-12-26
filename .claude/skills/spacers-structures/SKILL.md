@@ -316,3 +316,12 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Bewegliche Großteile** (Kelche): Form als Funktion der Stufe, Pult tauscht je Sekunde nur die Zellen, die sich ändern (`CatcherLayout.turn`); JUnit prüft, dass Schritt für Schritt und auf einmal dasselbe ergeben.
 - Lampen: 15 an der Decke ergeben 5 Blöcke tiefer nur 7–10, das wirkt im Stockdunkeln trüb. Auf Augenhöhe in Wände und Möbel setzen.
 - Pult ohne Generator: `StationConsoleBlock.feed` (je Sekunde, auch ohne Strom).
+
+## Station im Eisberg, Schiff als Bauwerk (Neptun, Teil 13zz8)
+
+- **Fester Platz in zufälligem Gelände:** nicht das Gelände zurechtschneiden, sondern den Körper mit vielen Seeds durchrechnen (kleines Java-Programm) und den passenden fest eintragen (`NeptuneIce.STATION`, Seed 1688: flaches Dach, keine Spitze im Landeplatz); Nachbarn im Umkreis weglassen.
+- **Trockener Raum in einer Umgebung mit eigenen Regeln** (Meer ohne Gewicht): eine Funktion `dry(x, y, z)` im Plan; Schwerelosigkeit, Spawner, Partikel und Ziele der Mobs fragen alle sie.
+- **Räume dicht:** alles, was in Eis geschnitten ist, bekommt einen Mantel aus Eis (der Berg ist nicht überall dick genug). Im Spiel an jedem Sauerstofferzeuger `sealed` lesen.
+- **Schiff als Bauwerk** (`ship/GhostShip`, `GhostShipLayout`): Plan direkt in einen Werftplatz schreiben, `Shipyard.scrap` räumt ihn weg. Ballast (`trim`) aus dem Plan rechnen, bis Schwerpunkt und Schubmitte übereinander liegen; JUnit prüft das, der GameTest lässt es 100 Ticks frei hängen. Schub/Gewicht mindestens 1,5, sonst steigt es kaum. Solange niemand das Steuer nimmt: `held` und `drift`.
+- **JUnit-Klassen in Sekunden statt über Gradle:** Pläne brauchen kein Minecraft. Mit dem JDK und eigenen Attrappen für `@Test` und `Assertions` übersetzen (`javac -sourcepath src/main/java:stub`) und die Methoden per Reflection aufrufen. Am Ende trotzdem `./gradlew :test`.
+- Zuschauer zählen bei „jemand ist in der Nähe“ meist nicht: am Testserver mit Kreativmodus hinfliegen.

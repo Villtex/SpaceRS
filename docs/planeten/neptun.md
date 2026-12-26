@@ -116,8 +116,8 @@ eigenem Steckbrief als letztes Ziel (6A).
 ## Teile
 
 **13zz5** (erledigt 26.12.2026) Dimension, Schichten, Wind und Stoßfronten, Himmel, Ringe, Dunkler Fleck. **13zz6** (erledigt 26.12.2026) Meer: Auftrieb, Schwimmen,
-Leuchten, Treibeis. **13zz7** (erledigt 26.12.2026) Rohstoff. **13zz8** Bauwerke ([Entwurf](neptun-bauwerke.md),
-freigegeben). **13zz9** Kreaturen ([Entwurf](neptun-kreaturen.md), freigegeben). **13zz10** Boss ([Entwurf](neptun-boss.md), freigegeben). Danach der Steckbrief für Triton.
+Leuchten, Treibeis. **13zz7** (erledigt 26.12.2026) Rohstoff. **13zz8** (erledigt 26.12.2026) Bauwerke ([Entwurf](neptun-bauwerke.md)).
+**13zz9** (erledigt 26.12.2026) Kreaturen ([Entwurf](neptun-kreaturen.md)). **13zz10** Boss ([Entwurf](neptun-boss.md), freigegeben). Danach der Steckbrief für Triton.
 
 ## Quellen
 

@@ -11,6 +11,7 @@ import de.spacers.mob.GanymedeMob;
 import de.spacers.mob.IoMob;
 import de.spacers.mob.JupiterMob;
 import de.spacers.mob.MercuryMob;
+import de.spacers.mob.NeptuneMob;
 import de.spacers.mob.RingMob;
 import de.spacers.mob.TitanMob;
 import de.spacers.mob.UranusMob;
@@ -60,6 +61,7 @@ public final class Hooks {
         IoMob.tick(level);
         TitanMob.tick(level);
         UranusMob.tick(level);
+        NeptuneMob.tick(level);
         HarbourLight.tick(level);
         GanymedeMob.tick(level);
         RingMob.tick(level);

@@ -203,6 +203,18 @@ public final class SpaceRSClient {
         e.registerEntityRenderer(Content.FROST_TICK.get(), ctx -> new LivelyRenderer<>(ctx, Content.FROST_TICK.get(), "head", "body", false));
         e.registerEntityRenderer(Content.CRATER_LEAPER.get(), ctx -> new LivelyRenderer<>(ctx, Content.CRATER_LEAPER.get(), "head", "body", false));
         e.registerEntityRenderer(Content.VENT_KRAKEN.get(), KrakenRenderer::new);
+        // Neptune (13zz9): sheet and hair reach far past their boxes
+        e.registerEntityRenderer(Content.FRONT_RIDER.get(), ctx -> new LivelyRenderer<>(ctx, Content.FRONT_RIDER.get(), null, "deck", false).pitching("body"));
+        e.registerEntityRenderer(Content.SHROUD.get(), ctx -> new LivelyRenderer<de.spacers.mob.NeptuneMob.Shroud>(ctx, Content.SHROUD.get(), null, "body", false,
+                s -> s.state() == de.spacers.mob.NeptuneMob.Shroud.HANGS ? "_dim" : "") { // among the sails its eyes are only holes
+            @Override
+            protected AABB getBoundingBoxForCulling(de.spacers.mob.NeptuneMob.Shroud s, float partialTick) {
+                return super.getBoundingBoxForCulling(s, partialTick).inflate(1.5);
+            }
+        });
+        e.registerEntityRenderer(Content.ICE_BORER.get(), ctx -> tall(ctx, Content.ICE_BORER.get(), null, "face", false, 1.5, 0.5).pitching("body").withScale(1.5f));
+        e.registerEntityRenderer(Content.HIPPOCAMP.get(), ctx -> tall(ctx, Content.HIPPOCAMP.get(), "neck2", "chest", false, 2, 1).pitching("body"));
+        e.registerEntityRenderer(Content.SIREN.get(), ctx -> tall(ctx, Content.SIREN.get(), null, "body", false, 2.5, 1));
         e.registerEntityRenderer(Content.RIVETLING.get(), ctx -> new LivelyRenderer<>(ctx, Content.RIVETLING.get(), null, "head", false).pitching("body"));
         e.registerEntityRenderer(Content.FOLD_CRANE.get(), ctx -> tall(ctx, Content.FOLD_CRANE.get(), null, "keel", false, 2, 1).pitching("body").withScale(1.15f));
         e.registerEntityRenderer(Content.MIRROR_IMAGE.get(), ctx -> tall(ctx, Content.MIRROR_IMAGE.get(), null, "chest", false, 2.5, 0.5));

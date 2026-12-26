@@ -34,6 +34,8 @@ public final class GhostShipLayout {
     public static final List<int[]> BALLAST = new ArrayList<>();
     /** What can go into them, kg, and one that stays empty. */
     public static final double[] WEIGHTS = {0, 100, 600, 2_900, 7_800};
+    /** Where a shroud hangs among the sails: its lower edge, before the lowest sail of each mast. */
+    public static final int[][] SHROUDS = {{15, 5, 5}, {4, 6, -6}, {-9, 7, 3}};
     /** The lantern over the stern: its middle. */
     public static final int[] LANTERN = {-24, 9, 0}, HELM = {-16, POOP + 1, 0}, LOG = {-19, 1, 3};
 

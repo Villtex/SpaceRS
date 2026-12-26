@@ -121,11 +121,18 @@ public final class ServerTests {
         TESTS.put("ring_ram", new Test(de.spacers.ship.RamTest::run, 20, 8));
         TESTS.put("harbour_console", new Test(ServerTests::harbourConsole, 400, 8));
         TESTS.put("catcher_console", new Test(ServerTests::catcherConsole, 5_000, 32));
+        TESTS.put("ice_furnace", new Test(ServerTests::iceFurnace, 2_500, 24));
         TESTS.put("diving_bell", new Test(ServerTests::divingBell, 400, 16));
         TESTS.put("solid_state_battery", new Test(ServerTests::solidStateBattery, 60, 0));
         TESTS.put("rivetlings", new Test(de.spacers.ship.RamTest::rivetlings, 4_000, 16));
         TESTS.put("fold_crane", new Test(ServerTests::foldCrane, 2_500, 16));
         TESTS.put("mirror_image", new Test(ServerTests::mirrorImage, 3_000, 16));
+        TESTS.put("shroud", new Test(ServerTests::shroud, 2_500, 16));
+        TESTS.put("siren", new Test(ServerTests::siren, 2_500, 16));
+        TESTS.put("ice_borer", new Test(ServerTests::iceBorer, 2_500, 16));
+        TESTS.put("hippocamp", new Test(ServerTests::hippocamp, 1_500, 16));
+        TESTS.put("front_rider", new Test(de.spacers.ship.RamTest::frontRider, 3_000, 16));
+        TESTS.put("ghost_ship", new Test(de.spacers.ship.RamTest::ghostShip, 3_000, 40));
         TESTS.put("hull_plating", new Test(de.spacers.ship.RamTest::plating, 600, 8));
         TESTS.put("methane_scoop", new Test(de.spacers.ship.RamTest::scoop, 20, 8));
         TESTS.put("pilot_returns", new Test(de.spacers.ship.RamTest::pilotReturns, 20, 8));
@@ -364,6 +371,41 @@ public final class ServerTests {
                     level.setBlockAndUpdate(foot, Blocks.STONE.defaultBlockState());
                 })
                 .thenWaitUntil(() -> helper.assertFalse(lit.getAsBoolean(), "no ice, no power"))
+                .thenSucceed();
+    }
+
+    /** Three pieces of heavy ice start the furnace of the drift ice station, two do not, and then there is power; with power the hydrophone points at who is near. */
+    private static void iceFurnace(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 20, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos furnace = BlockPos.containing(mid), phone = furnace.offset(0, 0, 8);
+        int[] f = de.spacers.world.DriftStationLayout.FURNACE, g = de.spacers.world.DriftStationLayout.GENERATORS.stream().max(java.util.Comparator.comparingInt(c -> c[1])).orElseThrow();
+        BlockPos air = furnace.offset(g[0] - f[0], g[1] - f[1], g[2] - f[2]);
+        level.setBlockAndUpdate(air, Content.OXYGEN_GENERATOR.get().defaultBlockState());
+        level.setBlockAndUpdate(furnace, Content.ICE_FURNACE.get().defaultBlockState());
+        level.setBlockAndUpdate(phone, Content.HYDROPHONE.get().defaultBlockState());
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var ice = new net.minecraft.world.item.ItemStack(Content.HEAVY_ICE.get(), 3);
+        Runnable feed = () -> level.getBlockState(furnace).useItemOn(ice, level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(mid, net.minecraft.core.Direction.UP, furnace, false));
+        java.util.function.BooleanSupplier lit = () -> level.getBlockState(furnace).getValue(de.spacers.world.StationConsoleBlock.LIT);
+        java.util.function.IntSupplier needle = () -> level.getBlockState(phone).getValue(de.spacers.world.HydrophoneBlock.NEEDLE);
+        var cow = prey(helper, Vec3.atBottomCenterOf(phone.south(3)));
+        whenLoaded(helper, mid, 20)
+                .thenExecute(feed).thenExecute(feed)
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    helper.assertTrue(!lit.getAsBoolean() && ice.getCount() == 1 && needle.getAsInt() == 8, "two pieces are not enough, no power, no needle");
+                    feed.run();
+                    ((de.spacers.world.StationMachineBlockEntity) level.getBlockEntity(phone)).energy.set(10_000);
+                })
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    helper.assertTrue(lit.getAsBoolean() && ice.isEmpty(), "burns");
+                    helper.assertTrue(((de.spacers.life.OxygenGeneratorBlockEntity) level.getBlockEntity(air)).energy.amount() > 0, "power for the air");
+                    helper.assertTrue(needle.getAsInt() == 2, "the needle points south: " + needle.getAsInt());
+                    cow.discard();
+                })
                 .thenSucceed();
     }
 
@@ -1099,6 +1141,112 @@ public final class ServerTests {
                 .thenExecute(() -> island.hurtServer(level, level.damageSources().mobAttack(pig), 1))
                 .thenWaitUntil(() -> helper.assertTrue(pig.onGround() && pig.getY() > island.getY() + 0.8 && island.state() == TitanMob.MagicIsland.FLOAT, "sits on its back: " + pig.position().subtract(island.position()) + " " + pig.getHealth() + " " + island.state()))
                 .thenSucceed();
+    }
+
+    /** The shroud hangs still until it is struck, wraps itself round its prey and squeezes; turning round fast shakes it off, and so does a blow. */
+    private static void shroud(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 9, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var cow = prey(helper, mid.add(3, 0, 0));
+        var shroud = put(helper, Content.SHROUD.get(), mid.add(-4, 1, 0));
+        shroud.hang(-90);
+        var blow = level.damageSources().mobAttack(cow);
+        boolean[] turns = {false};
+        helper.onEachTick(() -> {
+            if (turns[0]) cow.setYRot(cow.getYRot() + 50);
+        });
+        whenLoaded(helper, mid, 9).thenIdle(30).thenExecute(() -> {
+                    helper.assertTrue(shroud.state() == de.spacers.mob.NeptuneMob.Shroud.HANGS && shroud.position().distanceTo(mid.add(-4, 1, 0)) < 0.01, "hangs still");
+                    shroud.hurtServer(level, blow, 1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(shroud.state() == de.spacers.mob.NeptuneMob.Shroud.WRAPS && shroud.host() == cow, "wrapped round her"))
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() <= 94 && cow.getHealth() > 80, "squeezed: " + cow.getHealth());
+                    turns[0] = true;
+                })
+                .thenWaitUntil(() -> helper.assertTrue(shroud.host() == null, "shaken off"))
+                .thenExecute(() -> turns[0] = false)
+                .thenWaitUntil(() -> helper.assertTrue(shroud.host() == cow, "comes back"))
+                .thenExecute(() -> shroud.hurtServer(level, blow, 6))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertTrue(shroud.host() == null && cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) == null
+                            || cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH).getModifiers().isEmpty(), "struck down");
+                    shroud.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** The siren only takes who comes close, draws them down and lets go when struck. */
+    private static void siren(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 12, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var siren = put(helper, Content.SIREN.get(), mid.add(-6, 2, 0));
+        var cow = prey(helper, mid.add(4, 3, 0));
+        cow.setNoGravity(true);
+        var blow = level.damageSources().mobAttack(cow);
+        whenLoaded(helper, mid, 12).thenIdle(5).thenExecute(() -> siren.setTarget(cow)).thenIdle(60)
+                .thenExecute(() -> {
+                    helper.assertTrue(siren.state() == de.spacers.mob.NeptuneMob.Siren.LURES && siren.lit(), "only waits");
+                    cow.setPos(siren.position().add(3, 0, 0));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(siren.state() == de.spacers.mob.NeptuneMob.Siren.GRABS && siren.host() == cow && !siren.lit(), "has her"))
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() == 95 && cow.getDeltaMovement().y < -0.1, "hurt and drawn down: " + cow.getHealth() + " " + cow.getDeltaMovement());
+                    siren.hurtServer(level, blow, 10);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    helper.assertTrue(siren.host() == null && siren.state() == de.spacers.mob.NeptuneMob.Siren.LURES, "lets go");
+                    siren.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** The borer minds nobody until it is struck; then it comes, bores into whoever did it and throws them up; it bores nothing where no ice has grown. */
+    private static void iceBorer(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 12, Content.HOT_ICE.get().defaultBlockState());
+        var level = helper.getLevel();
+        var borer = put(helper, Content.ICE_BORER.get(), mid.add(-7, 1, 0));
+        var cow = prey(helper, mid.add(5, 0, 0));
+        whenLoaded(helper, mid, 12).thenIdle(60).thenExecute(() -> {
+                    helper.assertTrue(borer.state() == de.spacers.mob.NeptuneMob.IceBorer.CALM && cow.getHealth() == 100, "calm");
+                    borer.hurtServer(level, level.damageSources().mobAttack(cow), 1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() <= 92, "bored into: " + cow.getHealth()))
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getDeltaMovement().y > 0.2, "thrown up: " + cow.getDeltaMovement());
+                    for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(mid).offset(-12, -1, -12), BlockPos.containing(mid).offset(12, -1, 12))) helper.assertTrue(level.getBlockState(p).is(Content.HOT_ICE.get()), "the ice somebody laid stays");
+                    borer.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** Glow ink tames the hippocamp sooner or later, then it carries a rider and stays. */
+    private static void hippocamp(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 6, Blocks.STONE.defaultBlockState());
+        var level = helper.getLevel();
+        var horse = put(helper, Content.HIPPOCAMP.get(), mid);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(mid.add(2, 0, 0));
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        helper.assertFalse(horse.interact(player, hand, Vec3.ZERO).consumesAction() && player.isPassenger(), "wild it carries nobody");
+        player.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.GLOW_INK_SAC, 64));
+        for (int i = 0; i < 60 && !horse.isTame(); i++) horse.interact(player, hand, Vec3.ZERO);
+        helper.assertTrue(horse.isTame() && player.getItemInHand(hand).getCount() < 64, "tame");
+        player.setItemInHand(hand, ItemStack.EMPTY);
+        horse.interact(player, hand, Vec3.ZERO);
+        helper.assertTrue(player.getVehicle() == horse && horse.getControllingPassenger() == player, "carries them");
+        player.stopRiding();
+        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        horse.saveWithoutId(out);
+        var copy = Content.HIPPOCAMP.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        copy.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+        helper.assertTrue(copy.isTame() && copy.requiresCustomPersistence(), "still tame after loading");
+        horse.discard();
+        helper.succeed();
     }
 
     /** Folded nothing gets at the crane; over its prey it hangs still, unfolds, cuts, climbs and folds up again. */

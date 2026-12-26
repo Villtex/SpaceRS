@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class HydrophoneBlock extends Block implements EntityBlock {
     /** Which way the needle points, in eighths of a turn from the east over the south; 8 lies still. */
-    static final IntegerProperty NEEDLE = IntegerProperty.create("needle", 0, 8);
+    public static final IntegerProperty NEEDLE = IntegerProperty.create("needle", 0, 8);
     static final int STILL = 8;
     /** Blocks it hears; FE a second; how many it tells apart. */
     static final double HEARS = 200;

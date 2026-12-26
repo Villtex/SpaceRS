@@ -2,12 +2,9 @@ package de.spacers.mob;
 
 import java.util.List;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
-import com.geckolib.util.GeckoLibUtil;
 import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
@@ -43,8 +40,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -55,8 +50,6 @@ import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -135,15 +128,10 @@ public final class UranusMob {
     // --- rivetling ---
 
     /** Rivetling: swims in schools through the clouds and settles on bare hulls ({@link Rivets}). It never defends itself. */
-    public static class Rivetling extends PathfinderMob implements GeoEntity {
+    public static class Rivetling extends HullSitter {
         /** Stays off hulls for so long once hurt or let go, ticks. */
         static final int SHY = 200;
-        private static final EntityDataAccessor<Integer> PLOT = SynchedEntityData.defineId(Rivetling.class, EntityDataSerializers.INT);
-        private static final EntityDataAccessor<BlockPos> SEAT = SynchedEntityData.defineId(Rivetling.class, EntityDataSerializers.BLOCK_POS);
-        private static final EntityDataAccessor<Direction> FACE = SynchedEntityData.defineId(Rivetling.class, EntityDataSerializers.DIRECTION);
-        private static final EntityDataAccessor<Boolean> SITS = SynchedEntityData.defineId(Rivetling.class, EntityDataSerializers.BOOLEAN);
         private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), SIT = RawAnimation.begin().thenLoop("sit");
-        private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
         private Vec3 way = Vec3.ZERO;
         private int shy;
 
@@ -155,77 +143,25 @@ public final class UranusMob {
             return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6);
         }
 
-        @Override
-        protected void defineSynchedData(SynchedEntityData.Builder builder) {
-            super.defineSynchedData(builder);
-            builder.define(PLOT, -1).define(SEAT, BlockPos.ZERO).define(FACE, Direction.UP).define(SITS, false);
-        }
-
-        /** The ship it sits on or makes for, -1 without. */
-        public int plot() {
-            return this.entityData.get(PLOT);
-        }
-
-        public BlockPos seat() {
-            return this.entityData.get(SEAT);
-        }
-
-        public Direction face() {
-            return this.entityData.get(FACE);
-        }
-
-        public boolean sits() {
-            return this.entityData.get(SITS);
-        }
-
         public boolean isFree() {
             return this.isAlive() && this.plot() < 0 && this.shy == 0;
         }
 
-        /** Makes for that place on the ship. */
-        public void seek(Ship ship, BlockPos block, Direction face) {
-            this.entityData.set(SEAT, block);
-            this.entityData.set(FACE, face);
-            this.entityData.set(PLOT, ship.plot());
-        }
-
+        @Override
         public void letGo(@Nullable Ship ship) {
-            if (this.sits()) {
-                this.setDeltaMovement(this.getLookAngle().scale(0.4).add(ship == null ? Vec3.ZERO : ship.drift()));
-                this.playSound(SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, 1, 1.2f);
-            }
+            if (this.sits()) this.playSound(SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, 1, 1.2f);
             this.shy = SHY;
-            this.entityData.set(SITS, false);
-            this.entityData.set(PLOT, -1);
+            super.letGo(ship);
         }
 
-        /** Sits still on the ship at {@code pose} (on both sides, whenever the ship moves: {@link Ship#carry}); whether it sits on this one. */
-        public boolean ride(Ship ship, Pose pose) {
-            if (!this.sits() || this.plot() != ship.plot()) return false;
-            Vec3 at = Rivets.place(ship, pose, this.seat(), this.face());
+        /** Its head in the hull, the split ends straight out. */
+        @Override
+        void sitAt(Vec3 at, Pose pose) {
             Direction f = this.face();
             Vector3d out = pose.rot().transform(new Vector3d(f.getStepX(), f.getStepY(), f.getStepZ()));
             this.setPos(at.x, at.y - this.getBbHeight() / 2, at.z);
             if (Math.abs(out.y) < 0.999) this.setYRot((float) (Mth.atan2(out.z, out.x) * Mth.RAD_TO_DEG) - 90);
-            this.yBodyRot = this.yHeadRot = this.getYRot();
             this.setXRot((float) -(Math.asin(Mth.clamp(out.y, -1, 1)) * Mth.RAD_TO_DEG));
-            this.setDeltaMovement(Vec3.ZERO);
-            return true;
-        }
-
-        private @Nullable Ship ship() {
-            for (Ship ship : Shipyard.ships(this.level())) if (ship.plot() == this.plot()) return ship;
-            return null;
-        }
-
-        @Override
-        public void tick() {
-            this.noPhysics = this.sits();
-            super.tick();
-            if (!this.sits()) return;
-            Ship ship = this.ship();
-            if (ship != null) this.ride(ship, ship.pose());
-            else if (!this.level().isClientSide()) this.letGo(null);
         }
 
         @Override
@@ -248,8 +184,7 @@ public final class UranusMob {
                 return;
             }
             if (far < 0.7) {
-                this.entityData.set(SITS, true);
-                this.ride(ship, ship.pose());
+                this.settle(ship);
                 this.playSound(SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON, 1.5f, 0.7f + 0.2f * this.random.nextFloat());
                 return;
             }
@@ -277,68 +212,8 @@ public final class UranusMob {
         }
 
         @Override
-        public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-            if (!super.hurtServer(level, source, amount)) return false;
-            this.letGo(this.ship());
-            return true;
-        }
-
-        @Override
-        public void travel(Vec3 input) {
-            if (!this.sits()) this.move(MoverType.SELF, this.getDeltaMovement());
-        }
-
-        @Override
-        public boolean isNoGravity() {
-            return true;
-        }
-
-        @Override
-        public boolean isPushable() {
-            return !this.sits() && super.isPushable();
-        }
-
-        @Override
-        protected void pushEntities() {
-            if (!this.sits()) super.pushEntities();
-        }
-
-        @Override
-        public boolean requiresCustomPersistence() {
-            return super.requiresCustomPersistence() || this.sits();
-        }
-
-        @Override
-        public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
-            return false;
-        }
-
-        @Override
-        protected void addAdditionalSaveData(ValueOutput out) {
-            super.addAdditionalSaveData(out);
-            out.putInt("plot", this.plot());
-            out.store("seat", BlockPos.CODEC, this.seat());
-            out.store("face", Direction.CODEC, this.face());
-            out.putBoolean("sits", this.sits());
-        }
-
-        @Override
-        protected void readAdditionalSaveData(ValueInput in) {
-            super.readAdditionalSaveData(in);
-            this.entityData.set(PLOT, in.getIntOr("plot", -1));
-            this.entityData.set(SEAT, in.read("seat", BlockPos.CODEC).orElse(BlockPos.ZERO));
-            this.entityData.set(FACE, in.read("face", Direction.CODEC).orElse(Direction.UP));
-            this.entityData.set(SITS, in.getBooleanOr("sits", false));
-        }
-
-        @Override
         public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
             controllers.add(new AnimationController<Rivetling>("main", 4, test -> test.setAndContinue(test.animatable().sits() ? SIT : IDLE)));
-        }
-
-        @Override
-        public AnimatableInstanceCache getAnimatableInstanceCache() {
-            return this.cache;
         }
 
         @Override

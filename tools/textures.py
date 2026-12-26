@@ -5688,6 +5688,372 @@ def _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
 
 
 
+# ---- life on Neptune (docs/planeten/neptun-kreaturen.md, Teil 13zz9): the front rider, a living surfboard; the shroud, a torn sail with two holes for eyes and
+# nothing under it; the ice borer, a screw with its face at the thick end; the hippocamp of the sagas; the siren, a fan of hair round a borrowed light. ----
+NEPTUNE_MOBS = ("front_rider", "shroud", "ice_borer", "hippocamp", "siren")
+_NBD, _NBE = ("1f6f8c", "4fb3c8", "123f58"), ("ffb43c", "fff0b8", "b8661a")
+_NCL = ("a3a9ac", "ced3d4", "63696e")
+_NSC, _NSR, _NSF = ("d9cbbd", "fff6ea", "9a8478"), ("b0703c", "e8a868", "6a3c1c"), ("c2a894", "ecd8c6", "80685a")
+_NHI, _NHB, _NHG, _NHM = ("1d5a66", "4c9aa0", "0e3038"), ("b8d8cc", "e8f8f0", "7aa49a"), ("c89a3c", "f4d482", "855f1c"), ("9ff4ff", "ffffff", "4cc4dc")
+_NHR, _NLP = ("16202c", "34506a", "080c12"), ("ffc46a", "fff4d0", "c87a24")
+
+MOBS["front_rider"] = {
+    # swims nose first: a flat, pointed board, thinner to its rails, one swept fin, two tail tips, an eye on either rail close to the nose
+    "body": ([0, 3.5, 0], None, []),
+    "deck": ([0, 3.5, 0], "body", [([-6.5, 2, -7], [13, 3, 14], _NBD, "board"), ([-7.5, 2.7, -5], [15, 1.6, 10], _NBD, "rail")]),
+    "nose": ([0, 3.5, -7], "deck", [([-5.5, 2, -12], [11, 3, 5], _NBD, "board"), ([-4, 2.1, -16.5], [8, 2.8, 4.5], _NBD, "board"), ([-2.4, 2.3, -20.5], [4.8, 2.3, 4], _NBD, "board"), ([-1, 2.6, -23.5], [2, 1.6, 3], _NBD, "board")], [-9, 0, 0]),
+    **{f"eye_{n}": ([s * 5, 3.6, -10.5], "nose", [([s * 5.6 - 1.3, 2.4, -12.4], [2.6, 2.8, 3.4], _NBE, "bead_eye")]) for n, s in (("l", 1), ("r", -1))},
+    "stern": ([0, 3.5, 7], "deck", [([-5.4, 2, 7], [10.8, 3, 5], _NBD, "board")]),
+    **{f"tip_{n}": ([s * 2.8, 3.5, 12], "stern", [([s * 3 - 2.1, 2.3, 11.6], [4.2, 2.2, 6], _NBD, "board"), ([s * 3.4 - 1.1, 2.6, 17.4], [2.2, 1.6, 3.4], _NBD, "rail")], [0, s * 14, 0]) for n, s in (("l", 1), ("r", -1))},
+    "fin": ([0, 5, 7], "stern", [([-0.7, 4.8, 3.5], [1.4, 4.2, 8], _NBD, "crest"), ([-0.6, 9, 4.6], [1.2, 3.4, 6], _NBD, "crest"), ([-0.5, 12.4, 6.2], [1, 2.8, 3.8], _NBD, "crest")], [-24, 0, 0]),
+}
+
+_NSW, _NSH = 8, 16  # width and height of one patch of the sheet
+MOBS["shroud"] = {
+    # a sheet three blocks wide and four high, sewn of six by four patches; columns hang on one another from the middle outwards, so it can close to a tube
+    "body": ([0, 32, 0], None, []),
+    **{f"c{i}_{j}": ([(i - 3) * _NSW if i >= 3 else (i - 2) * _NSW, 64 - _NSH * j, 0], "body" if j == 0 and i in (2, 3) else f"c{i + 1 if i < 2 else i - 1}_0" if j == 0 else f"c{i}_{j - 1}",
+                     [([(i - 3) * _NSW, 48 - _NSH * j, -0.5], [_NSW, _NSH, 1], _NCL, f"sheet:{i},{j}")]) for i in range(6) for j in range(4)},
+}
+
+_NSEG = ((13, 7, 8.6), (6.5, 6.5, 7.6), (0.5, 6, 6.5), (-5, 5.5, 5.3), (-10, 5, 4.1), (-14.5, 4.5, 2.9), (-18.5, 4, 1.8), (-22.5, 4, 0.9))  # start, length, radius from the thick end on
+
+
+def _thread():
+    """The ridge that winds round it, two and a half turns, from the thick end to the tip."""
+    out = []
+    for k in range(40):
+        z = 17 - k * 0.98
+        r = next((sr for st, ln, sr in _NSEG if st <= z), 0.9)
+        a = math.radians(k * 22.5)
+        r += 0.5
+        out.append(([r * math.cos(a) - 1.7, 9 + r * math.sin(a) - 1.3, z - 0.9], [3.4, 2.6, 1.9], _NSR, "ridge", [0, 0, math.degrees(a) + 90]))
+    return out
+
+
+MOBS["ice_borer"] = {
+    # the tip goes ahead (-z) and turns, the face sits on the flat thick end behind and does not
+    "body": ([0, 9, 0], None, []),
+    "screw": ([0, 9, 0], "body", [*[c for st, ln, r in _NSEG for c in _round("z", (0, 9), 2 * r, st, ln, _NSC, "nacre")], *_thread()]),
+    "face": ([0, 9, 19], "body", [*_round("z", (0, 9), 15.4, 19.4, 2.4, _NSF, "hide"), ([-4.6, 3.6, 21.2], [9.2, 2.6, 1.4], ("2a1418", "4a2a2c", "120608"), "gape")]),
+    **{f"eye_{n}": ([s * 4, 11, 21.4], "face", [([s * 4 - 2, 9.4, 21], [4, 4, 2], ("fff2d0", "ffffff", "e0b070"), "wide_eye")]) for n, s in (("l", 1), ("r", -1))},
+    **{f"lid_{n}": ([s * 4, 13.4, 21.6], f"eye_{n}", [([s * 4 - 2.3, 12.4, 20.9], [4.6, 1.8, 2.5], _NSF, "hide", [0, 0, s * -9])]) for n, s in (("l", 1), ("r", -1))},
+    **{f"feeler_{n}": ([s * 3, 16, 20], "face", [([s * 3 - 0.6, 16, 19.6], [1.2, 5, 1.2], _NSF, "hide"), ([s * 3 - 1, 20.6, 19.2], [2, 2, 2], _NHM, "lit")], [16, 0, s * -20]) for n, s in (("l", 1), ("r", -1))},
+}
+
+_NTAIL = 9  # links of the hippocamp's tail
+_nw = lambda i: 9.6 - 0.95 * i  # how thick each is
+_NTZ = [9.0]
+for _i in range(_NTAIL):
+    _NTZ.append(_NTZ[-1] + 6.2 - 0.3 * _i)
+MOBS["hippocamp"] = {
+    "body": ([0, 20, 0], None, []),
+    "chest": ([0, 20, -2], "body", [([-5.2, 14.4, -9], [10.4, 12, 11], _NHI, "scales"), ([-4.4, 13.4, -10], [8.8, 10.6, 5], _NHB, "belly"), ([-4.8, 15, 1], [9.6, 10.8, 9], _NHI, "scales"), ([-3.8, 14.2, 0], [7.6, 3, 9.6], _NHB, "belly")]),
+    "neck": ([0, 23.5, -6.5], "chest", [([-3.2, 20.5, -11], [6.4, 11, 7], _NHI, "scales"), ([-2.4, 20.5, -12], [4.8, 10.4, 3], _NHB, "belly")], [24, 0, 0]),
+    "neck2": ([0, 30.6, -8], "neck", [([-2.7, 29.6, -10.6], [5.4, 8.6, 6], _NHI, "scales")], [14, 0, 0]),
+    "head": ([0, 37, -8], "neck2", [([-2.9, 34.4, -12], [5.8, 6, 6.6], _NHI, "scales"), ([-2, 34, -18.6], [4, 4, 7], _NHI, "scales"), ([-1.6, 33.6, -20.6], [3.2, 3.6, 2.4], _NHB, "belly"), *[([s * 2.6 - 0.6, 37, -11.6], [1.2, 2, 2.2], _NBE, "bead_eye") for s in (1, -1)]], [-22, 0, 0]),
+    "jaw": ([0, 34.4, -12], "head", [([-1.5, 32.6, -18.4], [3, 1.6, 6.8], _NHB, "belly")]),
+    **{f"ear_{n}": ([s * 2.2, 40, -8], "head", [([s * 2.4 - 0.5, 39.4, -9.2], [1, 5, 3.4], _NHG, "ray")], [10, 0, s * -24]) for n, s in (("l", 1), ("r", -1))},
+    # the mane: a comb of light down its neck
+    **{f"m{i}": ([0, (40.4, 37.4, 33.6, 29.4, 25.8)[i], (-6, -4.6, -4.2, -4, -3)[i]], ("head", "neck2", "neck2", "neck", "neck")[i],
+                 [([-0.5, (38.6, 35.2, 31.2, 26.8, 22.6)[i], (-6.4, -5.2, -4.8, -4.8, -4.4)[i]], [1, (6, 6, 6.4, 6.4, 6)[i], (6, 7.4, 8, 7.6, 6)[i]], _NHM, "ray_lit")], [(-30, -16, -8, -6, 4)[i], 0, 0]) for i in range(5)},
+    # forelegs that end in fans
+    **{f"leg_{n}": ([s * 4, 17, -6], "chest", [([s * 4 - 1.9, 9, -8], [3.8, 9, 4.4], _NHI, "scales")], [-18, 0, 0]) for n, s in (("l", 1), ("r", -1))},
+    **{f"shin_{n}": ([s * 4, 9.6, -5.6], f"leg_{n}", [([s * 4 - 1.4, 2.4, -7], [2.8, 7.6, 3], _NHI, "scales")], [46, 0, 0]) for n, s in (("l", 1), ("r", -1))},
+    **{f"fan_{n}": ([s * 4, 3, -5.6], f"shin_{n}", [([s * 4 - 3, -2.6, -6.2], [6, 6, 1], _NHG, "ray")], [28, 0, 0]) for n, s in (("l", 1), ("r", -1))},
+    # the tail of a fish, link by link, with a fin along its back and a fluke
+    **{f"t{i}": ([0, 20.2, _NTZ[i]], "body" if i == 0 else f"t{i - 1}", [([-_nw(i) / 2, 20.2 - _nw(i) * 0.56, _NTZ[i] - 0.8], [_nw(i), _nw(i) * 1.12, _NTZ[i + 1] - _NTZ[i] + 1.6], _NHI, "scales"),
+                 *([([-0.5, 20.2 + _nw(i) * 0.5, _NTZ[i]], [1, 4.4 - 0.5 * i, _NTZ[i + 1] - _NTZ[i]], _NHG, "ray")] if i < 6 else [])]) for i in range(_NTAIL)},
+    "fluke": ([0, 20.2, _NTZ[-1]], f"t{_NTAIL - 1}", [([-0.5, 20, _NTZ[-1] - 0.4], [1, 8.5, 7], _NHG, "ray", [-24, 0, 0]), ([-0.5, 12, _NTZ[-1] - 0.4], [1, 8.5, 7], _NHG, "ray", [24, 0, 0])]),
+}
+
+_NRIB = 13  # ribbons of the siren's hair, five links each
+_nra = lambda i: (i - (_NRIB - 1) / 2) * 12.5  # how far each leans out, degrees
+_nrl = lambda i: 12.6 - 0.34 * abs(i - (_NRIB - 1) / 2)
+MOBS["siren"] = {
+    # no body and no face: hair that falls to all sides from a parting, wide as a fan, and in the middle of it a lamp like those of the station
+    "body": ([0, 58, 0], None, [([-4, 56.6, -2], [8, 3.6, 4.4], _NHR, "hair"), ([-2.6, 59.8, -1.4], [5.2, 1.4, 3.2], _NHR, "hair")]),
+    **{f"h{i}_{j}": ([0.62 * (i - (_NRIB - 1) / 2), 58 - j * _nrl(i), 0.9 * (i % 3) - 0.6], "body" if j == 0 else f"h{i}_{j - 1}",
+                     [([0.62 * (i - (_NRIB - 1) / 2) - (3.4 + 0.35 * j), 58 - (j + 1) * _nrl(i) - 0.5, 0.9 * (i % 3) - 1.1], [6.8 + 0.7 * j, _nrl(i) + 1, 1], _NHR, "strand_end" if j == 4 else "strand")],
+                     *([[13 * (i % 3 - 1) if abs(i - 6) > 2 else 14, 0, -_nra(i)]] if j == 0 else [])) for i in range(_NRIB) for j in range(5)},
+    "thread": ([0, 57, -4], "body", [([-0.5, 37, -4.5], [1, 20, 1], _NHR, "hair")], [6, 0, 0]),
+    "lamp": ([0, 37, -4], "thread", [([-3.4, 30.4, -7.4], [6.8, 6.8, 6.8], ("b0663a", "e09a68", "6e3a1c"), "cage"), ([-1.4, 36.8, -5.4], [2.8, 1.4, 2.8], ("b0663a", "e09a68", "6e3a1c"), None)]),
+}
+
+
+def _sheet(length, lean, wave, curl=0.0, squeeze=0.0):
+    """The sheet: each row leans and waves a little after the one over it, {curl} degrees between the columns close it to a tube."""
+    out = {}
+    for i in range(6):
+        side = -1 if i < 3 else 1
+        for j in range(4):
+            fold = lambda t, i=i, j=j: lean * (0.5 + 0.35 * j) + wave * (0.35 + 0.4 * j) * _s(t, length, -0.13 * j + 0.09 * abs(i - 2.5))
+            turn = (lambda t, side=side, i=i: [fold0(t, i), side * (-curl * (0.5 if i in (2, 3) else 1) + squeeze * _s(t, length / 2) + (0 if curl else 9 * _s(t, length, 0.12 * i))), 0]) if j == 0 else None
+            fold0 = lambda t, i=i: 0 if i not in (2, 3) else lean * 0.5 + wave * 0.35 * _s(t, length, 0.05)
+            out[f"c{i}_{j}"] = {"rotation": turn if j == 0 else (lambda t, f=fold: [f(t), 0, 0])}
+    return out
+
+
+MOB_ANIMS["front_rider"] = {
+    # rides: it banks from rail to rail, its nose feels the wave
+    "misc.idle": _anim(1.6, {"body": {"rotation": lambda t: [4 * _s(t, 0.8), 6 * _s(t, 1.6, 0.25), 20 * _s(t, 1.6)], "position": lambda t: [1.2 * _s(t, 1.6, 0.1), 0.8 * _s(t, 0.8, 0.2), 0]}, "nose": {"rotation": lambda t: [5 * _s(t, 0.8, -0.1), 0, 0]}, "stern": {"rotation": lambda t: [-7 * _s(t, 0.8, 0.1), 0, 0]},
+                             "tip_l": {"rotation": lambda t: [12 * _s(t, 0.8, 0.2), 0, 0]}, "tip_r": {"rotation": lambda t: [12 * _s(t, 0.8, 0.35), 0, 0]}, "fin": {"rotation": lambda t: [0, 0, -14 * _s(t, 1.6, 0.06)]}}, n=24),
+    # on the bow of a ship: lies flat, its fin turns like a vane, now and then it looks about
+    "sit": _anim(5.0, {"body": {"position": lambda t: [0, 0.3 * _b(t, 2.5), 0], "rotation": lambda t: [0, 8 * _bump(t, 3.4, 0.6), 0]}, "nose": {"rotation": lambda t: [-8 + 3 * _s(t, 2.5), 0, 0]}, "stern": {"rotation": lambda t: [-6 - 3 * _s(t, 2.5, 0.2), 0, 0]},
+                       "fin": {"rotation": lambda t: [0, 0, 5 * _s(t, 1.25)]}, "eye_l": {"scale": lambda t: [1, 1 - 0.9 * _bump(t, 1.2, 0.12), 1]}, "eye_r": {"scale": lambda t: [1, 1 - 0.9 * _bump(t, 1.2, 0.12), 1]}}, n=40),
+    # a front is close: nose up, fin on end and trembling
+    "alert": _anim(0.5, {"nose": {"rotation": lambda t: [-22 + 2 * _s(t, 0.25), 0, 0]}, "stern": {"rotation": lambda t: [-14, 0, 0]}, "fin": {"rotation": lambda t: [-16, 0, 9 * _s(t, 0.125)], "scale": lambda t: [1, 1.25, 1]},
+                         "tip_l": {"rotation": lambda t: [22 * _s(t, 0.25), 0, 0]}, "tip_r": {"rotation": lambda t: [-22 * _s(t, 0.25), 0, 0]}}, n=16),
+}
+MOB_ANIMS["shroud"] = {
+    # among the sails: a sail
+    "hang": _anim(6.0, _sheet(6.0, 0, 2.2), n=24),
+    # comes with the wind, its hem trailing behind
+    "misc.idle": _anim(2.4, {**_sheet(2.4, 7, 11), "body": {"rotation": lambda t: [6, 0, 6 * _s(t, 2.4)]}}, n=24),
+    # drawn shut round someone, tighter with every breath
+    "wrap": _anim(1.0, _sheet(1.0, 0, 2.5, curl=60, squeeze=3.5), n=16),
+}
+_nblink = lambda f: {f"lid_{n}": {"position": lambda t: [0, -2.6 * f(t), 0]} for n in "lr"}
+MOB_ANIMS["ice_borer"] = {
+    "misc.idle": _anim(6.0, {"screw": {"rotation": lambda t: [0, 0, -60 * t]}, "face": {"rotation": lambda t: [0, 0, 5 * _s(t, 6)]}, **_nblink(lambda t: max(_bump(t, 1.4, 0.16), _bump(t, 4.4, 0.16))),
+                             **{f"feeler_{n}": {"rotation": lambda t, ph=ph: [10 * _s(t, 3, ph), 0, 8 * _s(t, 2, ph)]} for n, ph in (("l", 0), ("r", 0.3))}}, n=48),
+    # angry: it whirls, the eyes wide
+    "bore": _anim(0.5, {"screw": {"rotation": lambda t: [0, 0, -720 * t]}, "body": {"position": lambda t: [0.3 * _s(t, 0.125), 0.3 * _s(t, 0.1), 0]}, "eye_l": {"scale": lambda t: [1.25] * 3}, "eye_r": {"scale": lambda t: [1.25] * 3}, "lid_l": {"position": lambda t: [0, 1, 0], "rotation": lambda t: [0, 0, -16]},
+                        "lid_r": {"position": lambda t: [0, 1, 0], "rotation": lambda t: [0, 0, 16]}, "feeler_l": {"rotation": lambda t: [50, 0, 0]}, "feeler_r": {"rotation": lambda t: [50, 0, 0]}}, n=16),
+}
+
+
+def _ntail(length, curl, swing, side=0.0):
+    return {f"t{i}": {"rotation": lambda t, i=i: [curl * (0.35 + 0.16 * i) + swing * (0.4 + 0.12 * i) * _s(t, length, -0.09 * i), side * _s(t, length, -0.1 * i), 0]} for i in range(_NTAIL)}
+
+
+_nmane = lambda length, a: {f"m{i}": {"rotation": lambda t, i=i: [0, a * _s(t, length, -0.1 * i), 0]} for i in range(5)}
+MOB_ANIMS["hippocamp"] = {
+    # stands in the water, its tail rolled up under it like a sea horse's
+    "misc.idle": _anim(5.0, {**_ntail(5.0, -34, 2.5), **_nmane(2.5, 9), "body": {"position": lambda t: [0, 1.2 * _s(t, 5), 0]}, "neck": {"rotation": lambda t: [3 * _s(t, 5, 0.1), 0, 0]}, "head": {"rotation": lambda t: [4 * _s(t, 5, 0.3) - 16 * _bump(t, 3.3, 0.4), 0, 6 * _bump(t, 1.4, 0.5)]},
+                             "jaw": {"rotation": lambda t: [-12 * _bump(t, 3.3, 0.3), 0, 0]}, "ear_l": {"rotation": lambda t: [-26 * _bump(t, 2.2, 0.15), 0, 0]}, "ear_r": {"rotation": lambda t: [-26 * _bump(t, 4.1, 0.15), 0, 0]},
+                             "leg_l": {"rotation": lambda t: [9 * _s(t, 2.5), 0, 0]}, "leg_r": {"rotation": lambda t: [9 * _s(t, 2.5, 0.5), 0, 0]}, "shin_l": {"rotation": lambda t: [10 * _s(t, 2.5, -0.15), 0, 0]}, "shin_r": {"rotation": lambda t: [10 * _s(t, 2.5, 0.35), 0, 0]}}, n=40),
+    # gallops: the forelegs reach out in turn, the tail beats up and down
+    "move.walk": _anim(0.9, {**_ntail(0.9, 2, 17), **_nmane(0.45, 16), "body": {"rotation": lambda t: [5 * _s(t, 0.9, 0.2), 0, 0], "position": lambda t: [0, 1.4 * _s(t, 0.9), 0]}, "neck": {"rotation": lambda t: [16 - 6 * _s(t, 0.9, 0.15), 0, 0]}, "head": {"rotation": lambda t: [-10 + 5 * _s(t, 0.9, 0.05), 0, 0]},
+                             **{f"leg_{n}": {"rotation": lambda t, ph=ph: [-34 + 46 * _s(t, 0.9, ph), 0, 0]} for n, ph in (("l", 0), ("r", 0.22))}, **{f"shin_{n}": {"rotation": lambda t, ph=ph: [14 + 40 * _b(t, 0.9, ph + 0.35), 0, 0]} for n, ph in (("l", 0), ("r", 0.22))},
+                             **{f"fan_{n}": {"rotation": lambda t, ph=ph: [34 * _s(t, 0.9, ph + 0.2), 0, 0]} for n, ph in (("l", 0), ("r", 0.22))}}, n=24),
+}
+
+
+def _nhair(length, sway, curl, fan=1.0, tremble=0.0):
+    """The ribbons sway one after the other; {curl} bends them forward link by link, {fan} below 1 draws them together."""
+    out = {}
+    for i in range(_NRIB):
+        lean = _nra(i)
+        for j in range(5):
+            out[f"h{i}_{j}"] = {"rotation": lambda t, i=i, j=j, lean=lean: [curl * (0.3 if j == 0 else 1) + tremble * _s(t, length / 4, 0.2 * j + 0.3 * i), 0,
+                                                                         (lean * (1 - fan) if j == 0 else 0) + sway * (0.4 + 0.3 * j) * _s(t, length, -0.12 * j + 0.07 * i) + (0 if j == 0 else 0.16 * lean * fan)]}
+    return out
+
+
+MOB_ANIMS["siren"] = {
+    # hangs in the dark, spread wide, its lamp sways
+    "misc.idle": _anim(8.0, {**_nhair(8.0, 5, 0.6), "thread": {"rotation": lambda t: [3 * _s(t, 4), 0, 5 * _s(t, 8, 0.2)]}, "lamp": {"rotation": lambda t: [0, 14 * _s(t, 8), 0]}}, n=32),
+    # swims after someone: all of it streams behind
+    "hunt": _anim(1.6, {**_nhair(1.6, 6, -13, fan=0.45), "body": {"rotation": lambda t: [-18, 0, 0]}, "thread": {"rotation": lambda t: [-20, 0, 0]}}, n=20),
+    # has someone: every ribbon closes in, the lamp goes dark behind them
+    "grab": _anim(1.2, {**_nhair(1.2, 2.5, 27, fan=0.95, tremble=3), "thread": {"scale": lambda t: [0.001] * 3}}, n=16),
+}
+MOB_BOUNDS.update({"front_rider": (3, 0.5), "shroud": (6, 2), "ice_borer": (4, 0.8), "hippocamp": (7, 1.4), "siren": (8, 2)})
+
+
+def _paint_neptune(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """A waxed board with stripes; sailcloth, torn; mother-of-pearl; scales; wet hair and a lamp of copper."""
+    every = [*sides, f["top"], f["bottom"]]
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    if not detail:
+        return False
+    if detail in ("board", "rail"):
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            mid = (x0 + x1) / 2
+            for x, y in cells(r):
+                c = _mix(base, hi, 0.35) if fn == "top" else "e8efe6" if fn == "bottom" else base
+                if fn in ("top", "bottom"):
+                    d = abs(x - mid)
+                    if d < 1.6:
+                        c = "fff6e0"
+                    elif d < 4.2:
+                        c = "f0643c" if fn == "top" else "f4a27a"
+                    elif d < 5.2:
+                        c = "fff6e0"
+                    elif min(x - x0, x1 - x) < 2:
+                        c = _mix(c, lo, 0.5)
+                    if fn == "top" and d >= 5.2 and rnd.random() < 0.08:
+                        c = _mix(hi, "ffffff", 0.4)
+                elif y - y0 <= 1:
+                    glow(x, y, "7ff0ff" if (x + y) % 5 else "d8ffff")  # a thin line of light along its rails
+                    continue
+                t.px(x, y, c)
+        return True
+    if detail == "crest":
+        for r in every:
+            for x, y in cells(r):
+                k = (y - r[1]) / max(1, r[3] - r[1])
+                t.px(x, y, _mix(_mix(hi, "ffffff", 0.2), base, k) if (x + y // 2) % 4 else _mix(lo, base, 0.4))
+            for x in range(r[0], r[2] + 1):
+                glow(x, r[1], "7ff0ff")
+        return True
+    if detail == "bead_eye":
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy)
+                if d < 1.4:
+                    t.px(x, y, "120c08")
+                else:
+                    glow(x, y, hi if x + y < cx + cy - 1.4 else base)
+        return True
+    if detail.startswith("sheet:"):
+        i, j = (int(v) for v in detail[6:].split(","))
+        for r in every:
+            t.rect(*r, lo)
+        for fn in ("front", "back"):
+            x0, y0, x1, y1 = f[fn]
+            for x, y in cells(f[fn]):
+                # place on the whole sheet, px along x (which GeckoLib mirrors) and from its top
+                u = (x - x0 if fn == "front" else x1 - x) + i * (x1 - x0 + 1)
+                v = y - y0 + j * (y1 - y0 + 1)
+                w, h = 6 * (x1 - x0 + 1), 4 * (y1 - y0 + 1)
+                fold = math.sin(u * 0.23 + 0.6 * math.sin(v * 0.05)) + 0.5 * math.sin(u * 0.51 + 1)
+                c = _mix(base, hi, min(1, 0.55 * fold)) if fold > 0 else _mix(base, lo, min(1, -0.5 * fold))
+                c = _mix(c, "3c4146", 0.5 * (v / h) ** 2)
+                if u % 32 in (14, 15, 16, 17):
+                    c = _mix("4b5157", c, 0.25)  # the seams of the sails
+                rag = h * (0.86 + 0.13 * math.sin(u * 0.33) * math.sin(u * 0.11 + 2)) - 7 * abs(math.sin(u * 1.7 + 0.4 * u % 3))
+                gone = v > rag or min(u, w - 1 - u) < 3 * abs(math.sin(v * 0.21)) * abs(math.sin(v * 0.07 + (u > w / 2)))
+                for hu, hv, hr in ((20, 86, 5.5), (70, 70, 4.5), (58, 104, 6)):  # torn
+                    gone |= math.hypot((u - hu) / 1.0, (v - hv) / 1.5) < hr + math.sin(math.atan2(v - hv, u - hu) * 5)
+                for side in (-1, 1):  # the two holes it looks out of, drawn down at their outer ends
+                    eu, ev = w / 2 + side * 11, 24 + 0.0 * side
+                    e = math.hypot((u - eu) / 5.4, (v - ev - 0.32 * abs(u - eu)) / 8.6)
+                    if e < 1:
+                        gone = True
+                    elif e < 1.24:
+                        glow(x, y, "9fe4f0" if rnd.random() < 0.75 else "e8ffff")
+                        c = None
+                    elif e < 1.7 and c:
+                        c = _mix(c, "2a3036", 0.55)
+                if gone:
+                    t.im.putpixel((x, y), (0, 0, 0, 0))
+                    g.im.putpixel((x, y), (0, 0, 0, 0))
+                elif c:
+                    t.px(x, y, _mix(c, hi, 0.3) if rnd.random() < 0.04 else c)
+        for r in [f["top"], f["bottom"], f["right"], f["left"]]:
+            if j > 0 or r is not f["top"]:
+                for x, y in cells(r):
+                    t.im.putpixel((x, y), (0, 0, 0, 0))
+        return True
+    if detail in ("nacre", "hide"):
+        for r in every:
+            for x, y in cells(r):
+                v = math.sin(x * 0.21 + 1.8 * math.sin(y * 0.17)) + math.sin(y * 0.29 + x * 0.08)
+                tint = "e6b8cc" if v > 0.7 else "b8d8e0" if v < -0.7 else base
+                c = _mix(base, tint, 0.55 if detail == "nacre" else 0.12)
+                c = _mix(c, hi, 0.5) if y - r[1] < 2 else _mix(c, lo, 0.5) if r[3] - y < 2 else c
+                t.px(x, y, _mix(c, "ffffff", 0.35) if detail == "nacre" and rnd.random() < 0.03 else c)
+        return True
+    if detail == "ridge":
+        for r in every:
+            for x, y in cells(r):
+                if y - r[1] < 1 and r in sides:
+                    glow(x, y, "8ff0ff" if (x % 3) else "e8ffff")  # where it grinds, the ice glows
+                else:
+                    t.px(x, y, _mix(base, hi, 0.5) if (x + y) % 5 == 0 else base if y < r[3] else lo)
+        return True
+    if detail == "gape":
+        for r in every:
+            t.rect(*r, lo)
+            for x in range(r[0] + 1, r[2], 3):
+                t.rect(x, r[1], x + 1, r[1] + 1, "f0e4cc")
+                t.rect(x, r[3] - 1, x + 1, r[3], "d8c8a8")
+        return True
+    if detail == "wide_eye":
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = math.hypot(x - cx, y - cy)
+                if d < 1.9:
+                    t.px(x, y, "1a1014" if d > 0.8 or x > cx else "ffffff")
+                else:
+                    glow(x, y, "7fd8ea" if d < 3 else hi)
+        return True
+    if detail in ("lit", "ray_lit", "ray"):
+        for fn, r in f.items():
+            for x, y in cells(r):
+                k = (y - r[1]) / max(1, r[3] - r[1])
+                spine = (x - r[0] if r[2] - r[0] > 3 else y) % 4 == 0
+                if detail == "ray":
+                    t.px(x, y, _mix(hi, "ffffff", 0.1) if spine else _mix(base, lo, 0.5 * k))
+                else:
+                    glow(x, y, "ffffff" if spine else _mix(base, lo, 0.8 * k))
+            if detail == "ray" and r[2] - r[0] > 6 and fn in ("left", "right", "front", "back"):  # its edge is notched between the rays
+                for x in range(r[0], r[2] + 1):
+                    if (x - r[0]) % 4 == 2:
+                        for y in (r[1], r[1] + 1):
+                            t.im.putpixel((x, y), (0, 0, 0, 0))
+        return True
+    if detail in ("scales", "belly"):
+        for fn, r in f.items():
+            for x, y in cells(r):
+                row, off = (y - r[1]) // 4, 3 * (((y - r[1]) // 4) % 2)
+                sx, sy = (x - r[0] + off) % 6 - 2.5, (y - r[1]) % 4
+                edge = abs(math.hypot(sx, sy - 0.5) - 3) < 0.75
+                k = (y - r[1]) / max(1, r[3] - r[1]) if r in sides else 0.0 if fn == "top" else 1.0
+                c = _mix(_mix(base, hi, 0.45 * (1 - k)), lo, 0.45 * k)
+                if detail == "scales":
+                    c = _mix(c, hi, 0.55) if edge else _mix(c, lo, 0.25) if sy == 0 else c
+                elif (y - r[1]) % 5 == 4:
+                    c = _mix(c, lo, 0.55)
+                t.px(x, y, c)
+            if detail == "scales" and r in sides:
+                for _ in range((r[2] - r[0]) * (r[3] - r[1]) // 70):
+                    glow(rnd.randint(r[0], r[2]), rnd.randint(r[1], r[3]), "7fe8f4")
+        return True
+    if detail in ("hair", "strand", "strand_end"):
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            tone = [rnd.random() for _ in range(x0, x1 + 1)]
+            light = {x for x in range(x0, x1 + 1) if rnd.random() < 0.09}
+            for x, y in cells(r):
+                v = tone[x - x0]
+                c = _mix(lo, base, min(1, 2 * v)) if v < 0.5 else _mix(base, hi, 2 * v - 1)
+                if detail != "hair" and x in light and fn in ("front", "back") and (y + 3 * x) % 23 < 9:
+                    glow(x, y, "3f8f9c")
+                else:
+                    t.px(x, y, _mix(c, hi, 0.25) if (y + 5 * x) % 19 == 0 else c)
+            if detail == "strand_end" and fn in ("front", "back"):
+                for x in range(x0, x1 + 1):
+                    for y in range(y1 - int((y1 - y0) * (0.15 + 0.8 * rnd.random())), y1 + 1):
+                        t.im.putpixel((x, y), (0, 0, 0, 0))
+                        g.im.putpixel((x, y), (0, 0, 0, 0))
+            if detail != "hair" and fn not in ("front", "back"):
+                for x, y in cells(r):
+                    t.im.putpixel((x, y), (0, 0, 0, 0))
+            elif detail != "hair":  # the edge of each ribbon is loose hairs
+                for x in (x0, x1):
+                    for y in range(y0, y1 + 1):
+                        if rnd.random() < 0.45:
+                            t.im.putpixel((x, y), (0, 0, 0, 0))
+        return True
+    if detail == "cage":
+        for r in every:
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            for x, y in cells(r):
+                d = max(abs(x - cx), abs(y - cy))
+                if d > 5.4 or abs(abs(x - cx) - 1.8) < 0.6 and d > 2 or abs(abs(y - cy) - 1.8) < 0.6 and d > 2:
+                    t.px(x, y, hi if x + y < cx + cy - 4 else base)
+                else:
+                    glow(x, y, _mix("fffbe8", _NLP[0], min(1, math.hypot(x - cx, y - cy) / 6)))
+        return True
+    return False
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -5768,7 +6134,7 @@ def mobs():
                  "left": r(cu + d + w, cv + d, cu + 2 * d + w, cv + d + h),
                  "back": r(cu + 2 * d + w, cv + d, cu + 2 * d + 2 * w, cv + d + h)}
             for fn, (x0, y0, x1, y1) in f.items():
-                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS or name in TITAN_MOBS or name in SATURN_MOBS or name in URANUS_MOBS:
+                if name in MARS_MOBS or name in PHOBOS_MOBS or name in MERCURY_MOBS or name in VENUS_MOBS or name in MOON_MOBS or name in JUPITER_MOBS or name in CALLISTO_MOBS or name in EUROPA_MOBS or name in IO_MOBS or name in GANYMEDE_MOBS or name in RING_MOBS or name in TITAN_MOBS or name in SATURN_MOBS or name in URANUS_MOBS or name in NEPTUNE_MOBS:
                     # painted: light from above, a gradient down each side, a dark contour and contact shadow
                     for y in range(y0, y1 + 1):
                         tt = (y - y0) / max(1, y1 - y0)
@@ -5822,6 +6188,8 @@ def mobs():
             if name in SATURN_MOBS and _paint_saturn(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in URANUS_MOBS and _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in NEPTUNE_MOBS and _paint_neptune(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in GANYMEDE_MOBS and _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
@@ -6871,7 +7239,7 @@ def mobs():
                     r_, g_, b_, a_ = t.im.getpixel((x, y))
                     if a_ and not g.im.getpixel((x, y))[3]:
                         t.im.putpixel((x, y), (r_, g_, b_, 160))
-        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star", "filing_swarm", "tipping_slab", "spoke_fan"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
+        if name in ("glow_moth", "glow_burrower", "lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "needle_walker", "ember_star", "filing_swarm", "tipping_slab", "spoke_fan", "shroud"):  # spent moth, burrower cooled in the night: the glow only smoulders, one pixel in four
             td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
             td.im = t.im.copy()
             if name == "ember_star":  # cooled through: grey stone inside and out
@@ -6879,7 +7247,7 @@ def mobs():
             for y in range(t.im.height):
                 for x in range(t.im.width):
                     if g.im.getpixel((x, y))[3]:
-                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly") else "2e2a28" if name == "ember_star" else "3a1a10", 0.75 if name != "ember_star" else 0.95)
+                        c = _mix("%02x%02x%02x" % t.im.getpixel((x, y))[:3], WING if name == "glow_moth" else "18202e" if name in ("lightning_eel", "storm_leviathan", "knob_lurker", "lantern_jelly", "shroud") else "2e2a28" if name == "ember_star" else "3a1a10", 0.75 if name != "ember_star" else 0.95)
                         td.px(x, y, c)
                         if (x + y) % 4 == 0:
                             gd.px(x, y, c)
@@ -6940,7 +7308,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "rift_spanner": (*_GSK, _GHEART[0]), "filing_swarm": (*_GFE, "ff5a3a"), "tipping_slab": (*_GICE, _GFL[0]), "light_kite": (*_GRK, "ff3a6a"),
         "shepherd_moon": (*_RIC, _RGO[0]), "bolas": (*_RSI, _RIC[1]), "spoke_fan": (*_RFR, "b8a0ff"), "helmling": (*_RHS, _RHO[0]),
         "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK),
-        "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS), "toppler": (*_URF, _UHE[0])}
+        "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS), "toppler": (*_URF, _UHE[0]),
+        "front_rider": (*_NBD, "f0643c"), "shroud": (*_NCL, "9fe4f0"), "ice_borer": (*_NSC, _NSR[1]), "hippocamp": (*_NHI, _NHM[0]), "siren": (*_NHR, _NLP[0])}
 
 
 def eggs():

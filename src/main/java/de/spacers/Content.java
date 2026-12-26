@@ -976,6 +976,22 @@ public final class Content {
     public static final Reg<EntityType<de.spacers.mob.Toppler>> TOPPLER = ENTITIES.register("toppler",
             id -> EntityType.Builder.of(de.spacers.mob.Toppler::new, MobCategory.MONSTER).sized(2.2f, 2.2f).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // life on Neptune (Teil 13zz9)
+    public static final Reg<EntityType<de.spacers.mob.NeptuneMob.FrontRider>> FRONT_RIDER = ENTITIES.register("front_rider",
+            id -> EntityType.Builder.of(de.spacers.mob.NeptuneMob.FrontRider::new, MobCategory.AMBIENT).sized(0.9f, 0.45f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final Reg<EntityType<de.spacers.mob.NeptuneMob.Shroud>> SHROUD = ENTITIES.register("shroud",
+            id -> EntityType.Builder.of(de.spacers.mob.NeptuneMob.Shroud::new, MobCategory.MONSTER).notInPeaceful().sized(1.2f, 3.4f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final Reg<EntityType<de.spacers.mob.NeptuneMob.IceBorer>> ICE_BORER = ENTITIES.register("ice_borer",
+            id -> EntityType.Builder.of(de.spacers.mob.NeptuneMob.IceBorer::new, MobCategory.CREATURE).sized(1.8f, 1.8f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final Reg<EntityType<de.spacers.mob.NeptuneMob.Hippocamp>> HIPPOCAMP = ENTITIES.register("hippocamp",
+            id -> EntityType.Builder.of(de.spacers.mob.NeptuneMob.Hippocamp::new, MobCategory.CREATURE).sized(1.4f, 2.2f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final Reg<EntityType<de.spacers.mob.NeptuneMob.Siren>> SIREN = ENTITIES.register("siren",
+            id -> EntityType.Builder.of(de.spacers.mob.NeptuneMob.Siren::new, MobCategory.MONSTER).notInPeaceful().sized(1.6f, 3.2f).fireImmune().clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     // the eye of Saturn's hexagon (Teil 13zw)
     public static final Reg<EntityType<de.spacers.mob.Organist>> ORGANIST = ENTITIES.register("organist",
             id -> EntityType.Builder.of(de.spacers.mob.Organist::new, MobCategory.MONSTER).sized(2.4f, 9.5f).fireImmune().clientTrackingRange(12).updateInterval(1)
@@ -1113,6 +1129,11 @@ public final class Content {
         egg("canyon_piper", CANYON_PIPER);
         egg("spark_train", SPARK_TRAIN);
         egg("rivetling", RIVETLING);
+        egg("front_rider", FRONT_RIDER);
+        egg("shroud", SHROUD);
+        egg("ice_borer", ICE_BORER);
+        egg("hippocamp", HIPPOCAMP);
+        egg("siren", SIREN);
         egg("fold_crane", FOLD_CRANE);
         egg("mirror_image", MIRROR_IMAGE);
         egg("toppler", TOPPLER);
@@ -1286,6 +1307,11 @@ public final class Content {
         out.accept(CRATER_LEAPER.get(), CallistoMob.CraterLeaper.attributes().build());
         out.accept(VENT_KRAKEN.get(), de.spacers.mob.VentKraken.attributes().build());
         out.accept(RIVETLING.get(), de.spacers.mob.UranusMob.Rivetling.attributes().build());
+        out.accept(FRONT_RIDER.get(), de.spacers.mob.NeptuneMob.FrontRider.attributes().build());
+        out.accept(SHROUD.get(), de.spacers.mob.NeptuneMob.Shroud.attributes().build());
+        out.accept(ICE_BORER.get(), de.spacers.mob.NeptuneMob.IceBorer.attributes().build());
+        out.accept(HIPPOCAMP.get(), de.spacers.mob.NeptuneMob.Hippocamp.attributes().build());
+        out.accept(SIREN.get(), de.spacers.mob.NeptuneMob.Siren.attributes().build());
         out.accept(FOLD_CRANE.get(), de.spacers.mob.UranusMob.FoldCrane.attributes().build());
         out.accept(MIRROR_IMAGE.get(), de.spacers.mob.UranusMob.MirrorImage.attributes().build());
         out.accept(TOPPLER.get(), de.spacers.mob.Toppler.attributes().build());

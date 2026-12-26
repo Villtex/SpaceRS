@@ -7,6 +7,7 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
 import de.spacers.SpaceRS;
+import de.spacers.mob.HullSitter;
 import de.spacers.platform.Net;
 import de.spacers.world.GasGiant;
 import de.spacers.world.RingTerrain;
@@ -150,16 +151,18 @@ public final class Space {
         Ship moved = Shipyard.transfer(from, ship, to, pose);
         if (reentry) ShipyardData.get(to).reentry.put(moved.plot(), Reentry.TICKS);
         ShipyardData.get(to).lastPoses.put(moved.plot(), pose); // riders are carried from the first tick there
-        Vec3 offset = Vec3.atLowerCornerOf(moved.anchor().subtract(ship.anchor()));
+        BlockPos shift = moved.anchor().subtract(ship.anchor());
+        Vec3 offset = Vec3.atLowerCornerOf(shift);
         for (Entity e : riders) {
             if (e instanceof ServerPlayer player) Net.send(player, fade);
             Vec3 at = moved.toWorld(pose, ship.toYard(ship.pose(), e.position()).add(offset));
-            e.teleport(new TeleportTransition(to, at, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
+            Entity there = e.teleport(new TeleportTransition(to, at, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
+            if (there instanceof HullSitter sitter && sitter.plot() == ship.plot()) sitter.seek(moved, sitter.seat().offset(shift), sitter.face());
         }
         for (Seat seat : seats) {
             BlockPos cockpit = seat.cockpit();
             if (cockpit == null || !(seat.getFirstPassenger() instanceof ServerPlayer pilot)) continue;
-            BlockPos now = cockpit.offset(moved.anchor().subtract(ship.anchor()));
+            BlockPos now = cockpit.offset(shift);
             Net.send(pilot, fade);
             pilot.stopRiding();
             Vec3 at = moved.toWorld(pose, Vec3.atCenterOf(now));

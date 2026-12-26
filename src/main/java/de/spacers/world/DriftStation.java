@@ -134,7 +134,7 @@ public final class DriftStation extends Structure {
                 case DRUM -> Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
                 case PIPE -> Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState();
                 case TABLE -> Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState();
-                case CUP -> Blocks.FLOWER_POT.defaultBlockState();
+                case CUP -> Content.MUG.get().defaultBlockState();
                 case BENCH -> Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
                 case CARPET -> Blocks.CARPET.cyan().defaultBlockState();
                 case BED_FOOT, BED_HEAD -> Blocks.BED.lightBlue().defaultBlockState().setValue(BedBlock.FACING, facing).setValue(BedBlock.PART, k == Kind.BED_FOOT ? BedPart.FOOT : BedPart.HEAD);

@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import de.spacers.Content;
 import de.spacers.client.SaturnSkyFx.Brush;
+import de.spacers.mob.NeptuneMob;
 import de.spacers.ship.GhostShip;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
@@ -159,6 +160,7 @@ final class NeptuneSkyFx {
         }
         lantern(e, p, clear);
         if (NeptuneIce.atStation(p.x, p.z)) spheres(e, p);
+        if (p.y < NeptuneAir.WATER) sirens(e, p);
         double front = NeptuneAir.front(p.x, p.z, time);
         if (front <= -GONE || front >= COMING || p.y < NeptuneAir.WATER - 40) return; // the sea hides them
         double[][][] wall = wall(p);
@@ -192,6 +194,20 @@ final class NeptuneSkyFx {
             e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
                 HarbourLightFx.star(vc, pose, off, 1, d, 15, 0.42);
                 HarbourLightFx.star(vc, pose, off, 1, d, 34, 0.12);
+            });
+        }
+    }
+
+    /** The lamps of sirens shine as far: from out there one cannot tell them from the station's. */
+    private static void sirens(SpaceRSClient.Submission e, Vec3 p) {
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        for (Entity at : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (!(at instanceof NeptuneMob.Siren siren) || !siren.lit()) continue;
+            Vec3 off = siren.getPosition(partial).add(0, 2.1, 0).subtract(p);
+            double d = off.length(), fade = Mth.clamp((d - 3) / 6, 0, 1);
+            if (fade > 0) e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
+                HarbourLightFx.star(vc, pose, off, 1, d, 2.4, 0.6 * fade);
+                HarbourLightFx.star(vc, pose, off, 1, d, 8, 0.16 * fade);
             });
         }
     }

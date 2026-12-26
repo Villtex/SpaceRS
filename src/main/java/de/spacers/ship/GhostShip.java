@@ -14,6 +14,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import de.spacers.Content;
 import de.spacers.SpaceRS;
+import de.spacers.mob.NeptuneMob;
 import de.spacers.platform.Net;
 import de.spacers.world.GhostShipLayout;
 import de.spacers.world.GhostShipLayout.Kind;
@@ -34,10 +35,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -54,8 +58,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -73,8 +79,8 @@ public final class GhostShip extends SavedData {
     /** The storm it was last built for, by number, and its plot as long as nobody has taken it, else -1. */
     private long storm;
     private int plot;
-    /** Someone is near it; not saved. */
-    private boolean seen;
+    /** Someone is near the eye; its shrouds hang; not saved. */
+    private boolean seen, hung;
 
     private GhostShip(long storm, int plot) {
         this.storm = storm;
@@ -122,10 +128,30 @@ public final class GhostShip extends SavedData {
             if (!ship.drift().equals(drift)) data.put(ship.withDrift(drift));
         }
         this.seen = near;
+        boolean aboard = ship != null && anyone(level, at(ship), 80);
+        if (aboard && !this.hung && level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS)) this.hung = shrouds(level, ship);
+        if (!aboard) this.hung = false;
         if (time % 40 == 0) {
             Vec3 light = ship != null ? lantern(ship) : this.storm != now && spot.power() > WEAKEST ? place.add(GhostShipLayout.LANTERN[0], GhostShipLayout.LANTERN[1], 0) : null;
             Net.sendAll(level, new Light(Optional.ofNullable(light)));
         }
+    }
+
+    /** Among the torn sails hang some that are none ({@link NeptuneMob.Shroud}); whether all of them do. */
+    private static boolean shrouds(ServerLevel level, Ship ship) {
+        AABB box = ship.rideArea(ship.pose());
+        if (!level.hasChunksAt(BlockPos.containing(box.getMinPosition()), BlockPos.containing(box.getMaxPosition())) || !level.areEntitiesLoaded(ChunkPos.pack(BlockPos.containing(at(ship))))) return false;
+        int there = level.getEntitiesOfClass(NeptuneMob.Shroud.class, box).size();
+        for (int i = there; i < GhostShipLayout.SHROUDS.length; i++) {
+            NeptuneMob.Shroud shroud = Content.SHROUD.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (shroud == null) return true;
+            int[] s = GhostShipLayout.SHROUDS[i];
+            Vec3 at = ship.toWorld(ship.pose(), Vec3.atBottomCenterOf(ship.anchor().offset(s[0], s[1], s[2])));
+            shroud.snapTo(at.x, at.y, at.z, -90, 0);
+            shroud.hang(-90);
+            level.addFreshEntity(shroud);
+        }
+        return true;
     }
 
     private static Vec3 at(Ship ship) {
