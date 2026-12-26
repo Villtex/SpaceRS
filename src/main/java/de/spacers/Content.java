@@ -188,6 +188,9 @@ public final class Content {
     // carbon tier (Teil 13i, docs/planeten/merkur.md): 2× the titanium thrust for the same fuel
     public static final Reg<EngineBlock> CARBON_ENGINE = BLOCKS.registerBlock("carbon_engine",
             p -> new EngineBlock(p, 1_000_000, 4, () -> Content.HYDROGEN.get()), () -> metal().noOcclusion());
+    // fusion tier (Teil 13zz7, docs/planeten/neptun.md): 3× the carbon thrust, burns deuterium and helium-3, a sixteenth as much
+    public static final Reg<EngineBlock> FUSION_ENGINE = BLOCKS.registerBlock("fusion_engine",
+            p -> new EngineBlock(p, 3_000_000, 0.25, () -> Content.FUSION_FUEL.get()), () -> metal().noOcclusion());
     // titanium building blocks (Teil 17p): ingot storage, a light hull plate (iron's strength, a quarter of its mass), an airtight door
     public static final Reg<Block> TITANIUM_BLOCK = BLOCKS.registerSimpleBlock("titanium_block",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY));
@@ -489,6 +492,8 @@ public final class Content {
     public static final Reg<Item> DIAMOND_SPLINTER = ITEMS.registerSimpleItem("diamond_splinter");
     public static final Reg<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final Reg<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
+    /** Out of heavy ice from Neptune's sea in the electrolyzer; with helium-3 it makes {@link #FUSION_FUEL} (Teil 13zz7). */
+    public static final Reg<Item> DEUTERIUM = ITEMS.registerSimpleItem("deuterium");
     /** Ammonia ice from Jupiter's clouds (gas scoop); fertilizes like bone meal. */
     public static final Reg<net.minecraft.world.item.BoneMealItem> AMMONIA = ITEMS.registerItem("ammonia", net.minecraft.world.item.BoneMealItem::new);
 
@@ -616,6 +621,13 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.ICE));
     public static final Reg<BucketItem> HYDROGEN_BUCKET = ITEMS.registerItem("hydrogen_bucket",
             p -> new BucketItem(HYDROGEN.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+    /** Deuterium and helium-3, what the fusion engine burns (Teil 13zz7). */
+    public static final Reg<FlowingFluid> FUSION_FUEL = FLUIDS.register("fusion_fuel", () -> Platform.get().source(fusionFuelSpec()));
+    public static final Reg<FlowingFluid> FLOWING_FUSION_FUEL = FLUIDS.register("flowing_fusion_fuel", () -> Platform.get().flowing(fusionFuelSpec()));
+    public static final Reg<LiquidBlock> FUSION_FUEL_BLOCK = BLOCKS.registerBlock("fusion_fuel", p -> new LiquidBlock(FUSION_FUEL.get(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_PURPLE));
+    public static final Reg<BucketItem> FUSION_FUEL_BUCKET = ITEMS.registerItem("fusion_fuel_bucket",
+            p -> new BucketItem(FUSION_FUEL.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
     /** Titan's lakes and rain (Teil 13zq); carries nobody. */
     public static final Reg<FlowingFluid> METHANE = FLUIDS.register("methane", () -> Platform.get().source(methaneSpec()));
     public static final Reg<FlowingFluid> FLOWING_METHANE = FLUIDS.register("flowing_methane", () -> Platform.get().flowing(methaneSpec()));
@@ -637,6 +649,8 @@ public final class Content {
     public static final Reg<DataComponentType<Integer>> STORED_OIL = COMPONENTS.registerComponentType("stored_oil",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Reg<DataComponentType<Integer>> STORED_METHANE = COMPONENTS.registerComponentType("stored_methane",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final Reg<DataComponentType<Integer>> STORED_FUSION_FUEL = COMPONENTS.registerComponentType("stored_fusion_fuel",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Reg<DataComponentType<Integer>> STORED_HYDROGEN = COMPONENTS.registerComponentType("stored_hydrogen",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -684,6 +698,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(GAS_SCOOP);
         ITEMS.registerItem("pressure_door", p -> new net.minecraft.world.item.DoubleHighBlockItem(PRESSURE_DOOR.get(), p), p -> p.useBlockDescriptionPrefix());
         ITEMS.registerSimpleBlockItem(CARBON_ENGINE);
+        ITEMS.registerSimpleBlockItem(FUSION_ENGINE);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD_CONTROLLER);
         ITEMS.registerSimpleBlockItem(HEAT_SHIELD_EMITTER);
@@ -1200,6 +1215,10 @@ public final class Content {
 
     private static FluidSpec oxygenSpec() {
         return new FluidSpec("oxygen", () -> LIQUID_OXYGEN.get(), () -> FLOWING_OXYGEN.get(), () -> OXYGEN_BLOCK.get(), () -> OXYGEN_BUCKET.get(), 5, 4, 1);
+    }
+
+    private static FluidSpec fusionFuelSpec() {
+        return new FluidSpec("fusion_fuel", () -> FUSION_FUEL.get(), () -> FLOWING_FUSION_FUEL.get(), () -> FUSION_FUEL_BLOCK.get(), () -> FUSION_FUEL_BUCKET.get(), 5, 4, 1);
     }
 
     private static FluidSpec hydrogenSpec() {

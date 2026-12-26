@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bucket",
+    "spacers:deuterium",
+    "spacers:deuterium",
+    "spacers:deuterium",
+    "spacers:deuterium",
+    "spacers:helium3",
+    "spacers:helium3",
+    "spacers:helium3",
+    "spacers:helium3"
+  ],
+  "result": {
+    "id": "spacers:fusion_fuel_bucket"
+  }
+}

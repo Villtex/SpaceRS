@@ -137,3 +137,10 @@ mit Legende und Schichten, Bausätze in `kit/`, GeckoLib-Modell für die geformt
 - Prüfen: `data merge block …` füllen, `loot spawn x y z mine x y z minecraft:diamond_pickaxe`, `data get entity
   @e[type=item,…] Item`. **`setblock … {components:{…}}` wendet die Komponenten nicht an** – Setzen geht nur über
   das Item (`BlockItem.place` → `applyComponentsFromItemStack`).
+
+## Neue Flüssigkeit oder neuer Treibstoff: alle Stellen (Teil 13zz7)
+
+`Content` (Quelle, fließend, Block, Eimer, `FluidSpec`, Komponente `stored_…`), `neoforge/NeoFluids` (Typ), Fabric-Tag `water_like.json`, `SpaceRSClient.fluids` und
+`tooltip`, `FuelTankBlockEntity` (Liste, Gewicht, beide Komponenten-Methoden), `include` in den Beutetabellen beider Tanks, Blockzustand, Modelle, Item, `lang`
+(`block.`, `fluid_type.`, Eimer, `tooltip.`), Farbzeile in `tools/textures.py` (`oil()`). HUD und Verbrauch zählen von selbst nach den Triebwerken.
+Slots nur für die Hand: eigener `SimpleContainer` je Zweck (`ElectrolyzerBlockEntity.ice`).

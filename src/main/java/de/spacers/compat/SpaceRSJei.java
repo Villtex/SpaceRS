@@ -31,10 +31,10 @@ import java.util.List;
  */
 @JeiPlugin
 public class SpaceRSJei implements IModPlugin {
-    /** One process: items and fluids in, fluids out, energy used (or made, if negative) per second; now and then a graphite. */
-    record Step(List<ItemStack> items, List<Flow> in, List<Flow> out, int fe, boolean graphite) {
+    /** One process: items and fluids in, fluids out, energy used (or made, if negative) per second; {@code made}: items out. */
+    record Step(List<ItemStack> items, List<Flow> in, List<Flow> out, int fe, List<ItemStack> made) {
         Step(List<ItemStack> items, List<Flow> in, List<Flow> out, int fe) {
-            this(items, in, out, fe, false);
+            this(items, in, out, fe, List.of());
         }
     }
 
@@ -60,12 +60,13 @@ public class SpaceRSJei implements IModPlugin {
                         List.of(fluid(Fluids.WATER, ElectrolyzerBlockEntity.RATE * S)),
                         List.of(fluid(Content.HYDROGEN.get(), ElectrolyzerBlockEntity.RATE * S),
                                 fluid(Content.LIQUID_OXYGEN.get(), ElectrolyzerBlockEntity.RATE * S / 2)),
-                        ElectrolyzerBlockEntity.COST * S))),
+                        ElectrolyzerBlockEntity.COST * S),
+                        new Step(List.of(new ItemStack(Content.HEAVY_ICE.get())), List.of(), List.of(), ElectrolyzerBlockEntity.COST * S, List.of(new ItemStack(Content.DEUTERIUM.get()))))),
                 new Machine(type("refinery"), Content.REFINERY.get(), List.of(
                         new Step(List.of(), List.of(fluid(Content.CRUDE_OIL.get(), RefineryBlockEntity.OIL * S)),
                                 List.of(fluid(Content.FUEL.get(), S)), RefineryBlockEntity.COST * S),
                         new Step(List.of(), List.of(fluid(Content.METHANE.get(), RefineryBlockEntity.METHANE * S)),
-                                List.of(fluid(Content.HYDROGEN.get(), RefineryBlockEntity.HYDROGEN * S)), RefineryBlockEntity.COST * S, true),
+                                List.of(fluid(Content.HYDROGEN.get(), RefineryBlockEntity.HYDROGEN * S)), RefineryBlockEntity.COST * S, List.of(new ItemStack(Content.GRAPHITE.get()))),
                         new Step(List.of(new ItemStack(Content.OIL_SAND.get())), List.of(),
                                 List.of(fluid(Content.CRUDE_OIL.get(), RefineryBlockEntity.SAND_OIL)), 0))),
                 new Machine(type("pumpjack"), Content.PUMPJACK.get(), List.of(new Step(List.of(), List.of(),
@@ -94,8 +95,10 @@ public class SpaceRSJei implements IModPlugin {
                     for (Flow f : s.in) b.addInputSlot(x++ * 18, 0).setStandardSlotBackground().setFluidRenderer(f.mb * unit, false, 16, 16).add(f.fluid, f.mb * unit);
                     x = 0;
                     for (Flow f : s.out) b.addOutputSlot(66 + x++ * 26, 0).setOutputSlotBackground().setFluidRenderer(f.mb * unit, false, 16, 16).add(f.fluid, f.mb * unit);
-                    if (s.graphite) b.addOutputSlot(66 + x * 26, 0).setOutputSlotBackground().add(new ItemStack(Content.GRAPHITE.get()))
-                            .addRichTooltipCallback((slot, tip) -> tip.add(Component.translatable("jei.spacers.per_methane", RefineryBlockEntity.METHANE_PER_GRAPHITE)));
+                    for (ItemStack i : s.made) {
+                        var out = b.addOutputSlot(66 + x++ * 26, 0).setOutputSlotBackground().add(i);
+                        if (i.is(Content.GRAPHITE.get())) out.addRichTooltipCallback((slot, tip) -> tip.add(Component.translatable("jei.spacers.per_methane", RefineryBlockEntity.METHANE_PER_GRAPHITE)));
+                    }
                 }
 
                 @Override

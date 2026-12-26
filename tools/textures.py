@@ -461,10 +461,11 @@ def moon_resources():
     i.rect(6, 12, 25, 21, "b9c2cc").rect(8, 10, 27, 12, "dfe6ee").rect(25, 12, 27, 19, "8e99a6")
     i.rect(6, 21, 25, 22, "6f7a87").rect(6, 12, 6, 21, "dfe6ee").rect(9, 15, 20, 15, "dfe6ee")
     i.save("item/titanium_ingot")
-    h = Tex(fill=None)  # helium-3 sample: glass vial with a violet glow, metal caps
-    h.rect(11, 4, 20, 7, FACE).rect(11, 4, 20, 4, HI).rect(11, 24, 20, 27, FACE).rect(11, 27, 20, 27, EDGE)
-    h.rect(12, 8, 19, 23, "3b3352").rect(13, 9, 18, 22, "9f8ce6").rect(14, 10, 15, 21, "c7b8ff").px(16, 14, "ffffff")
-    h.save("item/helium3")
+    for sample, dark, glow, light in (("helium3", "3b3352", "9f8ce6", "c7b8ff"), ("deuterium", "123f4d", "57dbe8", "b8fbff")):
+        h = Tex(fill=None)  # sample: glass vial with a violet (turquoise) glow, metal caps
+        h.rect(11, 4, 20, 7, FACE).rect(11, 4, 20, 4, HI).rect(11, 24, 20, 27, FACE).rect(11, 27, 20, 27, EDGE)
+        h.rect(12, 8, 19, 23, dark).rect(13, 9, 18, 22, glow).rect(14, 10, 15, 21, light).px(16, 14, "ffffff")
+        h.save(f"item/{sample}")
     for machine, mark in (("electrolyzer", "8fb8ff"), ("pumpjack", "d9a23a"), ("refinery", "e05a5a"), ("seismic_station", "46c46a"), ("geothermal_generator", "f97316")):
         b = Tex(fill=None)  # blueprint: rolled blue sheet, white grid, a machine outline, a coloured tab per machine
         b.rect(4, 5, 27, 26, "2f5fa8").rect(4, 5, 27, 5, "4a7cc6").rect(4, 26, 27, 26, "1f4277")
@@ -2316,7 +2317,8 @@ def oil():
     t.rect(11, 11, 20, 20, EDGE).rect(12, 12, 19, 19, DEEP).rect(13, 13, 18, 18, "141518")
     t.save("block/generator_top")
     for name, base, hi, lo in (("crude_oil", "1c1712", "3a2e22", "0e0b09"), ("hydrogen", "bfe9f5", "e6f8fd", "9fd3e6"),
-                               ("oxygen", "8fb8ff", "c7dcff", "6f98e6")):  # liquid oxygen is pale blue
+                               ("oxygen", "8fb8ff", "c7dcff", "6f98e6"),  # liquid oxygen is pale blue
+                               ("fusion_fuel", "d9c8ff", "f1eaff", "b79cf0")):
         for kind, w, h in (("still", S, S), ("flow", 2 * S, 2 * S)):
             t = Tex(w, h, base)
             for y in range(h):
@@ -2331,7 +2333,7 @@ def oil():
         b.rect(5, 4, 26, 5, SEAM).rect(4, 5, 5, 9, SEAM).rect(26, 5, 27, 9, SEAM)
         b.rect(6, 8, 25, 9, EDGE).rect(8, 10, 23, 11, hi).rect(8, 12, 23, 13, base)
         b.rect(6, 10, 7, 25, HI).rect(24, 10, 25, 25, EDGE).rect(8, 14, 23, 25, FACE2).rect(8, 26, 23, 27, EDGE)
-        b.rect(10, 17, 21, 18, {"crude_oil": "4a3524", "oxygen": "e4e7ec"}.get(name, BLUE))
+        b.rect(10, 17, 21, 18, {"crude_oil": "4a3524", "oxygen": "e4e7ec", "fusion_fuel": "b478ff"}.get(name, BLUE))
         b.save(f"item/{name}_bucket")
 
 
@@ -7715,6 +7717,22 @@ def mercury():
                         r, g, b = r + 14, g + 14, b + 16
                 im.putpixel((x, y), (r, g, b, a))
         im.save(OUT / f"block/carbon_engine_{part}.png")
+    # fusion engine (Teil 13zz7): the same parts in white ceramic; rings, lamps and the glow in the throat violet
+    for part in ("housing", "back", "bell", "nozzle"):
+        im = Image.open(OUT / f"block/titanium_engine_{part}.png").convert("RGBA")
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = im.getpixel((x, y))
+                light, throat = (r + g + b) / 765, math.hypot(x - 15.5, y - 15.5)
+                if part == "nozzle" and throat < 6.5:  # the glow in the throat
+                    k = 1 - throat / 8
+                    r, g, b = int(60 + 190 * k), int(20 + 215 * k ** 2.5), int(110 + 145 * min(1, 1.6 * k))
+                elif max(r, g, b) > 110 and (max(r, g, b) - min(r, g, b)) / max(r, g, b) > 0.42:  # rings, stripes, lamps
+                    r, g, b = int(90 + 130 * light), int(45 + 130 * light), int(170 + 85 * light)
+                else:
+                    r, g, b = (int(255 * min(1, 1.25 * light ** 0.6) * v) for v in (0.99, 0.97, 1.0))
+                im.putpixel((x, y), (r, g, b, a))
+        im.save(OUT / f"block/fusion_engine_{part}.png")
 
 
 def dust():

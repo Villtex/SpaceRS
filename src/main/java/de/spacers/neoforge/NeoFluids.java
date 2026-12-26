@@ -27,6 +27,7 @@ final class NeoFluids {
             }
         });
         TYPES.register("hydrogen", () -> new FluidType(FluidType.Properties.create().density(70).viscosity(100).temperature(20).isWaterLike(true)));
+        TYPES.register("fusion_fuel", () -> new FluidType(FluidType.Properties.create().density(200).viscosity(200).temperature(20).isWaterLike(true)));
     }
 
     /** Titan's lakes and rain (Teil 13zq); carries nobody. */

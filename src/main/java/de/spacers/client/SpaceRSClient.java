@@ -342,6 +342,7 @@ public final class SpaceRSClient {
         r.add(fluid("fuel"), Content.FUEL, Content.FLOWING_FUEL);
         r.add(fluid("crude_oil"), Content.CRUDE_OIL, Content.FLOWING_CRUDE_OIL);
         r.add(fluid("hydrogen"), Content.HYDROGEN, Content.FLOWING_HYDROGEN);
+        r.add(fluid("fusion_fuel"), Content.FUSION_FUEL, Content.FLOWING_FUSION_FUEL);
         r.add(fluid("methane"), Content.METHANE, Content.FLOWING_METHANE);
         r.add(fluid("oxygen"), Content.LIQUID_OXYGEN, Content.FLOWING_OXYGEN);
     }
@@ -485,7 +486,7 @@ public final class SpaceRSClient {
 
     /** What a broken tank, battery or machine still holds (its stored_* components), so full and empty items differ visibly; the gas scoop's hint. */
     public static void tooltip(ItemStack stack, List<Component> lines) {
-        for (var c : List.of(Content.STORED_ENERGY, Content.STORED_WATER, Content.STORED_FUEL, Content.STORED_HYDROGEN, Content.STORED_OXYGEN, Content.STORED_OIL, Content.STORED_METHANE)) {
+        for (var c : List.of(Content.STORED_ENERGY, Content.STORED_WATER, Content.STORED_FUEL, Content.STORED_HYDROGEN, Content.STORED_FUSION_FUEL, Content.STORED_OXYGEN, Content.STORED_OIL, Content.STORED_METHANE)) {
             Integer v = stack.get(c.get());
             if (v != null) lines.add(Component.translatable("tooltip.spacers." + c.getId().getPath(), String.format("%,d", v))
                     .withStyle(ChatFormatting.GRAY));

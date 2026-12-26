@@ -85,6 +85,7 @@
     "spacers:core_rock",
     "spacers:raw_diamond_crystal",
     "spacers:hot_ice",
-    "spacers:heavy_ice"
+    "spacers:heavy_ice",
+    "spacers:fusion_engine"
   ]
 }

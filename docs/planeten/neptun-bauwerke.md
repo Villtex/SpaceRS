@@ -36,7 +36,7 @@ Gestalt zur Wahl:
 - **(a) Eisofen:** ein kleiner Reaktor im Berg, der **Schweres Eis** verbrennt. Drei Stück hinein, und die Kugeln gehen **nacheinander von oben nach unten** an.
 - **(b) Aufzug:** ein Korb fährt an der Kette durch alle Kugeln (wie auf Ganymed), immer im Trockenen.
 - **(c) Horchgerät:** Das Mikrofon unten fängt wieder Geräusche ein. Man hört, was in 200 Blöcken Umkreis schwimmt, und die Nadel zeigt hin.
-- **(d) Lautsprecher:** spielt das Geräusch ab, das sie aufgenommen haben. Es antwortet jemand: So ruft man den [Boss](neptun-boss.md).
+- **(d) Lautsprecher:** spielt das Geräusch ab, das sie aufgenommen haben. Es antwortet jemand: So weckt man den [Boss](neptun-boss.md) in seiner Halle.
 
 ## Die Voyager-Boje (eine, über den Wolken)
 

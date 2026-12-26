@@ -2,6 +2,8 @@
   "values": [
     "spacers:hydrogen",
     "spacers:flowing_hydrogen",
+    "spacers:fusion_fuel",
+    "spacers:flowing_fusion_fuel",
     "spacers:oxygen",
     "spacers:flowing_oxygen",
     "spacers:fuel",

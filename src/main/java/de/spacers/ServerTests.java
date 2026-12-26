@@ -81,6 +81,7 @@ public final class ServerTests {
             "old_cockpit", new Test(ServerTests::oldCockpit, 20, 8),
             "blueprint", new Test(ServerTests::blueprint, 100, 8)));
     static {
+        TESTS.put("deuterium", new Test(ServerTests::deuterium, 1_000, 40));
         TESTS.put("phobos_crowd", new Test(ServerTests::phobosCrowd, 20, 8));
         TESTS.put("pressure_door", new Test(ServerTests::pressureDoor, 200, 8));
         TESTS.put("titanium_mass", new Test(ServerTests::titaniumMass, 20, 8));
@@ -220,6 +221,36 @@ public final class ServerTests {
                         helper.assertTrue(Stores.get().extractFluid(level, Multiblock.cell(controllers[i], facings[i], 2, 0, 0), null, Content.HYDROGEN.get(), 20) == 20, "hydrogen out facing " + facings[i]);
                         helper.assertTrue(i == 0 || Stores.get().extractFluid(level, Multiblock.cell(controllers[i], facings[i], 1, 0, 2), null, Content.LIQUID_OXYGEN.get(), 10) == 10, "oxygen out facing " + facings[i]);
                     }
+                })
+                .thenSucceed();
+    }
+
+    /** Without a drop of water the electrolyzer makes a deuterium of each heavy ice, in 400 ticks; and a tank keeps its fusion fuel as an item. */
+    private static void deuterium(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 1, 3)), tank = helper.absolutePos(new BlockPos(9, 1, 3));
+        ElectrolyzerBlockEntity.SHAPE.place(level, pos, Direction.NORTH);
+        level.setBlockAndUpdate(tank, Content.FUEL_TANK.get().defaultBlockState());
+        var full = (de.spacers.ship.FuelTankBlockEntity) level.getBlockEntity(tank);
+        full.tank.set(Content.FUSION_FUEL.get(), 1_000);
+        ItemStack item = new ItemStack(Content.FUEL_TANK.get());
+        item.applyComponents(full.collectComponents());
+        helper.assertTrue(item.getOrDefault(Content.STORED_FUSION_FUEL.get(), 0) == 1_000, "the tank keeps its fusion fuel");
+        ElectrolyzerBlockEntity e = (ElectrolyzerBlockEntity) level.getBlockEntity(pos);
+        long[] start = new long[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(pos).getValue(ElectrolyzerBlock.FORMED), "formed"))
+                .thenExecute(() -> {
+                    e.ice.setItem(0, new ItemStack(Content.HEAVY_ICE.get(), 2));
+                    start[0] = level.getGameTime();
+                })
+                .thenWaitUntil(() -> {
+                    Stores.get().insertEnergy(level, Multiblock.cell(pos, Direction.NORTH, 0, 0, 0), Direction.WEST, 400);
+                    helper.assertTrue(e.ice.getItem(1).is(Content.DEUTERIUM.get()) && e.ice.getItem(1).getCount() == 2, "two deuterium");
+                })
+                .thenExecute(() -> {
+                    long took = level.getGameTime() - start[0];
+                    helper.assertTrue(took >= 795 && took <= 810 && e.ice.getItem(0).isEmpty() && e.hydrogen.amount() == 0 && e.oxygen.amount() == 0, "took " + took);
                 })
                 .thenSucceed();
     }

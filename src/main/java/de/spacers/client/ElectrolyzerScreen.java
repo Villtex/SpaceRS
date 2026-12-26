@@ -17,10 +17,10 @@ import static de.spacers.client.ModernGui.*;
 
 /**
  * The electrolyzer's screen in the Modern style: four tank gauges (power, water, hydrogen, oxygen) with the flow from
- * water into both gases, the bottle slot fed from the oxygen tank, the machine's state, the player's inventory below.
+ * water into both gases, the bottle slot fed from the oxygen tank, the machine's state, heavy ice turning into deuterium, the player's inventory below.
  */
 public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu> {
-    private static final int ENERGY = 0xFFE05A5A, WATER = 0xFF3A78C9, HYDROGEN = 0xFF7BD4FF, OXYGEN = 0xFFE4E7EC;
+    private static final int ENERGY = 0xFFE05A5A, WATER = 0xFF3A78C9, HYDROGEN = 0xFF7BD4FF, OXYGEN = 0xFFE4E7EC, DEUTERIUM = 0xFF57DBE8;
     private static final int GAUGE_Y = 24, GAUGE_H = 58, GAUGE_W = 18;
     /** The gauges left to right: x, translation key, capacity, colour. */
     private static final int[] GX = {10, 38, 86, 112};
@@ -44,7 +44,7 @@ public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
         super.extractBackground(g, mx, my, partial);
         int x = leftPos, y = topPos, state = menu.state();
-        boolean running = state == 0;
+        boolean ice = state == 5, running = state == 0 || ice, water = state == 0;
         panel(g, font, x, y, imageWidth, imageHeight, Component.translatable("gui.spacers.electrolyzer.title"),
                 Component.translatable(running ? "gui.spacers.electrolyzer.on" : "gui.spacers.electrolyzer.off"), running ? GOOD : WARN);
 
@@ -53,7 +53,7 @@ public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu
             int gx = x + GX[i], gy = y + GAUGE_Y;
             float f = value(i) / (float) CAP[i];
             gauge(g, gx, gy, GAUGE_W, GAUGE_H, f, COLOR[i]);
-            if (running && i > 0) // gas and water bubble while it runs
+            if (water && i > 0) // gas and water bubble while it runs
                 for (int b = 0; b < 3; b++) {
                     int top = gy + GAUGE_H - 2 - Math.round((GAUGE_H - 3) * f);
                     int by = gy + GAUGE_H - 3 - (int) ((t / (40 + 13 * b) + b * 17) % Math.max(1, gy + GAUGE_H - 3 - top));
@@ -69,8 +69,8 @@ public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu
         }
         // the flow: water splits into hydrogen and oxygen
         int sx = x + GX[1] + GAUGE_W + 2, sy = y + GAUGE_Y + GAUGE_H / 2;
-        arrow(g, sx, sy, GX[2] - GX[1] - GAUGE_W - 4, running ? WATER : EDGE, running, t);
-        g.text(font, "⚡", sx + 9, sy - 13, running ? WARN : MUTED, false);
+        arrow(g, sx, sy, GX[2] - GX[1] - GAUGE_W - 4, water ? WATER : EDGE, water, t);
+        g.text(font, "⚡", sx + 9, sy - 13, water ? WARN : MUTED, false);
 
         // the bottle: oxygen flows from the tank into it
         int bx = x + ElectrolyzerMenu.BOTTLE_X, by = y + ElectrolyzerMenu.BOTTLE_Y;
@@ -91,6 +91,12 @@ public class ElectrolyzerScreen extends AbstractContainerScreen<ElectrolyzerMenu
         g.fill(x + 8, ly + 2, x + 12, ly + 6, running ? GOOD : WARN);
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(Component.translatable("gui.spacers.electrolyzer.state." + state), imageWidth - 24);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), x + 16, ly + i * 10, TEXT, false);
+
+        // heavy ice into deuterium
+        int ix = x + ElectrolyzerMenu.ICE_X, dx = x + ElectrolyzerMenu.DEUTERIUM_X, iy = y + ElectrolyzerMenu.ICE_Y;
+        arrow(g, ix + 20, iy + 5, dx - ix - 24, ice ? DEUTERIUM : EDGE, ice, t);
+        bar(g, ix + 20, iy + 12, dx - ix - 24, 3, menu.ice(), DEUTERIUM);
+        g.text(font, "D", dx + 22, iy + 5, ice ? DEUTERIUM : MUTED, false);
 
         for (Slot s : menu.slots) if (s.index > 0) well(g, x + s.x - 1, y + s.y - 1, 18, 18);
         g.text(font, playerInventoryTitle, x + 8, y + ElectrolyzerMenu.INVENTORY_Y - 10, MUTED, false);

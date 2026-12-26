@@ -15,7 +15,7 @@ public class EngineBlock extends DirectionalBlock {
     final double thrust;
     /** Fuel burnt per tick at full thrust, mB. */
     final double fuelPerTick;
-    /** What it burns: kerosene ({@code spacers:fuel}) or, titanium tier, hydrogen. */
+    /** What it burns: kerosene ({@code spacers:fuel}), hydrogen (titanium and carbon tier) or fusion fuel. */
     final Supplier<Fluid> fuel;
 
     public EngineBlock(Properties p, double thrust, double fuelPerTick, Supplier<Fluid> fuel) {

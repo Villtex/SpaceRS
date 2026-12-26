@@ -84,8 +84,8 @@ sieht und hört sie kommen. Wer ihr den Bug zudreht, kommt mit einem Ruck davon;
 |---|---|
 | Rohstoffe | **Schweres Eis** → Deuterium → **Fusionstriebwerk** (mit Helium-3), Wasserstoff aus den Wolken |
 | Gefahren | Wind, Stoßfronten, Kälte oben, Blitze, Druck |
-| Kreaturen | vier Arten und ein **Boss im Meer** (eigener Entwurf zur Auswahl) |
-| Bauwerke | **Geisterschiff** im Auge des Flecks, **Station auf dem Treibeis**, Gedenkboje für **Voyager 2** (eigener Entwurf zur Auswahl) |
+| Kreaturen | fünf Arten ([Entwurf](neptun-kreaturen.md)) und als Boss der **Gott Neptun** ([Entwurf](neptun-boss.md)) |
+| Bauwerke | **Geisterschiff** im Auge des Flecks, **Station auf dem Treibeis**, Gedenkboje für **Voyager 2** ([Entwurf](neptun-bauwerke.md)) |
 | Rolle im Fortschritt | **fünfzehntes Ziel**, nach dem Uranus: der letzte Planet. Voraussetzung: verstärkte Hülle und Druckschutz |
 
 Keine Strahlung (Nutzer 18.12.2026). Betten wie auf dem Mond.
@@ -116,7 +116,8 @@ eigenem Steckbrief als letztes Ziel (6A).
 ## Teile
 
 **13zz5** (erledigt 26.12.2026) Dimension, Schichten, Wind und Stoßfronten, Himmel, Ringe, Dunkler Fleck. **13zz6** (erledigt 26.12.2026) Meer: Auftrieb, Schwimmen,
-Leuchten, Treibeis. **13zz7** Rohstoff. **13zz8** Bauwerke. **13zz9** Kreaturen. **13zz10** Boss. Danach der Steckbrief für Triton.
+Leuchten, Treibeis. **13zz7** (erledigt 26.12.2026) Rohstoff. **13zz8** Bauwerke ([Entwurf](neptun-bauwerke.md),
+freigegeben). **13zz9** Kreaturen ([Entwurf](neptun-kreaturen.md), freigegeben). **13zz10** Boss ([Entwurf](neptun-boss.md), freigegeben). Danach der Steckbrief für Triton.
 
 ## Quellen
 

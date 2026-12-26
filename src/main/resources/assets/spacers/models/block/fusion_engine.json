@@ -1,0 +1,10 @@
+{
+  "parent": "spacers:block/titanium_engine",
+  "textures": {
+    "particle": "spacers:block/fusion_engine_housing",
+    "housing": "spacers:block/fusion_engine_housing",
+    "back": "spacers:block/fusion_engine_back",
+    "bell": "spacers:block/fusion_engine_bell",
+    "nozzle": "spacers:block/fusion_engine_nozzle"
+  }
+}

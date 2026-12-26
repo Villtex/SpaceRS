@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "spacers:heavy_ice",
+    "H": "spacers:helium3",
+    "T": "spacers:titanium_block",
+    "E": "spacers:carbon_engine"
+  },
+  "pattern": [
+    "DTD",
+    "HEH",
+    "T T"
+  ],
+  "result": {
+    "id": "spacers:fusion_engine"
+  }
+}

@@ -38,12 +38,13 @@ import net.minecraft.world.level.storage.ValueOutput;
  * into hydrogen (fuel of the titanium engines) and oxygen with power: each tick {@link #RATE} mB water and {@link #COST}
  * FE give as much hydrogen and half as much liquid oxygen. Oxygen leaves at its own port or fills the bottle or suit
  * in its screen's slot ({@link ElectrolyzerMenu}), {@link #FILL} seconds a tick (1 mB = 1 s of air). Two solar panels
- * in full sun run it; a full ship tank (16 buckets of hydrogen) takes ≈ 13 minutes.
+ * in full sun run it; a full ship tank (16 buckets of hydrogen) takes ≈ 13 minutes. Heavy ice from Neptune's sea goes first: in {@link #ICE_TICKS}
+ * ticks each gives a deuterium, without any water (docs/planeten/neptun.md, Teil 13zz7).
  */
 public class ElectrolyzerBlockEntity extends RigBlockEntity {
-    public static final int RATE = 1, COST = 40, OXYGEN_CAPACITY = 4_000, FILL = 5;
+    public static final int RATE = 1, COST = 40, OXYGEN_CAPACITY = 4_000, FILL = 5, ICE_TICKS = 400;
     /** Why it stands still, as {@link ElectrolyzerMenu} shows it. */
-    static final int RUNNING = 0, NO_WATER = 1, NO_POWER = 2, HYDROGEN_FULL = 3, OXYGEN_FULL = 4;
+    static final int RUNNING = 0, NO_WATER = 1, NO_POWER = 2, HYDROGEN_FULL = 3, OXYGEN_FULL = 4, DEUTERIUM = 5;
 
     /** @ controller, C casing, G glass, E energy port, W water port, F fuel port (hydrogen out), X oxygen port. */
     public static final Multiblock SHAPE = new Multiblock(new String[][]{
@@ -80,12 +81,25 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
             ElectrolyzerBlockEntity.this.setChanged();
         }
     };
+    /** Heavy ice going in (0) and the deuterium out of it (1), and how many ticks the piece at work has had. */
+    public final SimpleContainer ice = new SimpleContainer(2) {
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return slot == 0 && stack.is(Content.HEAVY_ICE.get().asItem());
+        }
+
+        @Override
+        public void setChanged() {
+            ElectrolyzerBlockEntity.this.setChanged();
+        }
+    };
+    private int iceTicks;
     /** Half a mB of oxygen not yet in the tank. */
     private boolean half;
     /** Water level as the client last saw it (16ths of the tank), for the water in the glass. */
     private int shownWater = -1;
 
-    /** What the screen shows: energy, water, hydrogen, oxygen, state. */
+    /** What the screen shows: energy, water, hydrogen, oxygen, state, ticks of the ice at work. */
     final ContainerData data = new ContainerData() {
         @Override
         public int get(int i) {
@@ -94,7 +108,8 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
                 case 1 -> water.amount();
                 case 2 -> hydrogen.amount();
                 case 3 -> oxygen.amount();
-                default -> state();
+                case 4 -> state();
+                default -> iceTicks;
             };
         }
 
@@ -125,8 +140,15 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
         p.fluidPort(Content.OXYGEN_PORT.get(), (level, pos) -> at(level, pos, 'X') instanceof ElectrolyzerBlockEntity m ? m.oxygen : null);
     }
 
-    /** {@link #RUNNING} or why the machine stands still. */
+    /** Whether there is heavy ice to work on and room for what comes out of it. */
+    private boolean hasIce() {
+        ItemStack out = ice.getItem(1);
+        return !ice.getItem(0).isEmpty() && (out.isEmpty() || out.getCount() < out.getMaxStackSize());
+    }
+
+    /** {@link #RUNNING}, {@link #DEUTERIUM} or why the machine stands still. */
     int state() {
+        if (hasIce()) return energy.amount() < COST ? NO_POWER : DEUTERIUM;
         if (water.amount() < RATE) return NO_WATER;
         if (hydrogen.amount() + RATE > CAPACITY) return HYDROGEN_FULL;
         if (oxygen.amount() + RATE > OXYGEN_CAPACITY) return OXYGEN_FULL;
@@ -142,6 +164,16 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
             shownWater = w * 16 / CAPACITY;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+        if (hasIce()) {
+            if (!use(COST)) return false;
+            if (++iceTicks >= ICE_TICKS) {
+                iceTicks = 0;
+                ice.removeItem(0, 1);
+                ice.setItem(1, new ItemStack(Content.DEUTERIUM.get(), ice.getItem(1).getCount() + 1));
+            }
+            return true;
+        }
+        iceTicks = 0;
         if (state() != RUNNING || !use(RATE * COST)) return false;
         water.set(Fluids.WATER, w - RATE);
         hydrogen.set(Content.HYDROGEN.get(), hydrogen.amount() + RATE);
@@ -172,7 +204,7 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
 
     @Override
     protected void open(ServerPlayer player) {
-        player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ElectrolyzerMenu(id, inv, bottle, data,
+        player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ElectrolyzerMenu(id, inv, bottle, ice, data,
                 ContainerLevelAccess.create(level, worldPosition)), Component.translatable("block.spacers.electrolyzer")));
     }
 
@@ -194,7 +226,9 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null) Containers.dropContents(level, pos, bottle);
+        if (level == null) return;
+        Containers.dropContents(level, pos, bottle);
+        Containers.dropContents(level, pos, ice);
     }
 
     @Override
@@ -205,6 +239,9 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
         in.child("hydrogen").or(() -> in.child("fuel")).ifPresent(hydrogen::load);
         oxygen.load(in.childOrEmpty("oxygen"));
         bottle.setItem(0, in.read("bottle", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        ice.setItem(0, in.read("heavy_ice", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        ice.setItem(1, in.read("deuterium", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        iceTicks = in.getIntOr("ice_ticks", 0);
     }
 
     @Override
@@ -214,6 +251,9 @@ public class ElectrolyzerBlockEntity extends RigBlockEntity {
         hydrogen.save(out.child("hydrogen"));
         oxygen.save(out.child("oxygen"));
         out.store("bottle", ItemStack.OPTIONAL_CODEC, bottle.getItem(0));
+        out.store("heavy_ice", ItemStack.OPTIONAL_CODEC, ice.getItem(0));
+        out.store("deuterium", ItemStack.OPTIONAL_CODEC, ice.getItem(1));
+        out.putInt("ice_ticks", iceTicks);
     }
 
     /** Broken, the controller keeps power, water, hydrogen and oxygen in the dropped item (loot copy_components). */

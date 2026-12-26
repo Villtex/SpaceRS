@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf dem Neptun (Teil 13zz9)
 
-Status: **drei Arten freigegeben 26.12.2026**, die vierte ist offen. Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 5A (vier Arten; der Boss hat einen eigenen
+Status: **freigegeben 26.12.2026**: fünf Arten (Auswahl unten). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 5A (vier Arten; der Boss hat einen eigenen
 Entwurf, [neptun-boss.md](neptun-boss.md)). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus
 vorhandenen Items.
 
@@ -15,19 +15,17 @@ wieder. Keine Art hat einen Körperbau, den es im Mod schon gibt.
 
 **Spawnen:** eigener Spawner um die Spieler wie auf dem Uranus (`UranusMob.tick`), der nach Schicht, Fleck und Eis fragt. Druck und Kälte machen keiner Art etwas aus.
 
-## Die vierte Art (Frage)
+## Neptuns Gefolge
 
-Der Nutzer wollte statt der Reuse „noch was“ (26.12.2026). Weil der Boss der Gott Neptun ist, kommen die Vorschläge aus seinem Gefolge:
+Statt der Reuse kommen zwei Wesen aus der Sage dazu (Nutzer, 26.12.2026):
 
-- **Hippokamp** (empfohlen; friedlich, nützlich): das **Seepferd der Sagen**, vorn Pferd, hinten ein langer, eingerollter Fischschwanz, die Mähne ein Kamm aus Licht. Lebt in kleinen
+- **Hippokamp** (friedlich, nützlich): das **Seepferd der Sagen**, vorn Pferd, hinten ein langer, eingerollter Fischschwanz, die Mähne ein Kamm aus Licht. Lebt in kleinen
   Herden im freien Meer. Mit Leuchttinte gezähmt, **reitet** man darauf dreimal so schnell, wie man schwimmt, und er zieht eine leuchtende Spur. Im Kampf gegen Neptun hört er auf
   seinen alten Herrn. 30 Leben; Beute Leder, Prismarinsplitter.
 - **Sirene** (Gegner): kein Gesicht, nur **ein langer Schleier aus Haar**, der im Dunkeln treibt. Sie ahmt nach, was sie gehört hat: Schritte, eine Tür, ein Triebwerk. Dazu ein Licht wie das
   der Station. Wer hinschwimmt, den wickelt das Haar ein und zieht ihn hinab. 35 Leben, 5 Schaden; Beute Faden, Echoscherbe.
-- **Hornbläser** (Gegner): ein **Schneckenhaus wie eine Trompete**, drei Blöcke lang, mit vier Stummelflossen. Er bläst Druckringe, die einen wegschleudern, am liebsten gegen einen
-  Eisberg. Von hinten kann man ihn verstopfen. 40 Leben, 6 Schaden; Beute Nautilusgehäuse.
 
 ## Entscheidungen (Nutzer, 26.12.2026)
 
-1. **Arten:** Wellenreiter, Laken, Bohrling und eine vierte (offen). Die Reuse nicht.
+1. **Arten:** Wellenreiter, Laken, Bohrling, **Hippokamp** und **Sirene**. Reuse (ein lebender Fischkorb) und Hornbläser nicht.
 2. **Der Bohrling** bohrt echte Gänge, aber nur in natürlichem Heißem Eis (steht so in der Auswahl).

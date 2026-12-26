@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "fusion": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:fusion_engine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:fusion_engine"
+    },
+    "title": {
+      "translate": "advancements.spacers.fusion.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.fusion.description"
+    }
+  },
+  "requirements": [
+    [
+      "fusion"
+    ]
+  ],
+  "parent": "spacers:main/space"
+}
