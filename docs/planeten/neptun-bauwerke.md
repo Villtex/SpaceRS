@@ -1,10 +1,10 @@
 # Entwurf: Geisterschiff, Station im Treibeis und Voyager-Boje (Neptun, Teil 13zz8)
 
-Status: **Vorschlag vom 26.12.2026, wartet auf Auswahl** (Nutzer). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 4 (A und B zusammen).
+Status: **freigegeben 26.12.2026** (Auswahl unten). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 4 (A und B zusammen).
 Gebaut wird nach „Schön bauen“ (Skill `spacers-structures`).
 
 **Geschichte:** Drei Leute gingen als Letzte der Expedition hinunter ins Eis, um zu lauschen. Etwas dort unten machte ein Geräusch, tief und
-regelmäßig, alle vierzig Minuten. Ihr Schiff wartete oben im Auge des Sturms, denn nur dort ist es still. Abgeholt hat es niemand. Der Sturm
+regelmäßig, alle vierzig Minuten. Sie hielten es für ein Tier; es ist der Atem eines [Gottes](neptun-boss.md). Ihr Schiff wartete oben im Auge des Sturms, denn nur dort ist es still. Abgeholt hat es niemand. Der Sturm
 verging, wie alle hier, und mit ihm das Schiff. Im nächsten Sturm war es wieder da.
 
 ## Das Geisterschiff (eines, im Auge des Dunklen Flecks)
@@ -46,10 +46,8 @@ Nordpol hinweg und hat hier als Einzige je Bilder gemacht. Darum schwebt die Boj
 
 **Beute** (nur vorhandene Items): Logbücher, Titan, Kohlefaser, Helium-3, Schweres Eis, Sauerstoffflaschen, Festkörperakku; auf dem Schiff ein voller Tank.
 
-## Fragen
+## Entscheidungen (Nutzer, 26.12.2026)
 
-1. Gestalt des Geisterschiffs (A empfohlen).
-2. Gestalt der Station (A empfohlen).
-3. Wieder anwerfen (alle vier empfohlen).
-4. **Wie oft gibt es das Geisterschiff?** (A, empfohlen) **einmal je Welt**: Wer es mitnimmt, hat es, und der nächste Sturm ist leer. (B) in jedem neuen Fleck wieder
-   eines, also alle 48 Stunden.
+1. **Geisterschiff:** A, der Dreimaster, **in jedem Fleck neu** (alle 48 Stunden Serverzeit eines).
+2. **Station:** **A und B zusammen**: Die Wohnräume sind in den Eisberg geschnitten, mit Fenstern aus klarem Eis, und darunter hängt die Perlenkette in die Tiefe.
+3. **Wieder anwerfen:** alle vier (a Eisofen, b Aufzug, c Horchgerät, d Lautsprecher).
