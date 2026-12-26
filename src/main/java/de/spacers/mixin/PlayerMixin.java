@@ -42,11 +42,12 @@ abstract class PlayerMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void spacers$float(Vec3 input, CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        Ship was = spacers$aboard, now = Weightless.in(self) ? Shipyard.aboard(self.level(), self.position()) : null;
+        Ship was = spacers$aboard, now = Weightless.in(self.level()) ? Shipyard.aboard(self.level(), self.position()) : null;
+        boolean floats = Weightless.in(self); // on Neptune only down in the sea; whoever sinks into it aboard has been aboard all along
         boolean other = was != null && (now == null || now.plot() != was.plot());
-        if (other) self.setDeltaMovement(self.getDeltaMovement().add(was.drift()));
+        if (other && floats) self.setDeltaMovement(self.getDeltaMovement().add(was.drift()));
         // not for one who has only just arrived in this dimension aboard it
-        if (now != null && (other || spacers$outside > 10)) self.setDeltaMovement(self.getDeltaMovement().subtract(now.drift()));
+        if (now != null && floats && (other || spacers$outside > 10)) self.setDeltaMovement(self.getDeltaMovement().subtract(now.drift()));
         spacers$aboard = now;
         spacers$outside = now == null ? spacers$outside + 1 : 0;
         if (Weightless.travel(self, input)) ci.cancel();

@@ -39,6 +39,11 @@ public final class Weightless {
     /** Swimming in Neptune's sea: speed and the faster one, blocks/tick, how hard, blocks/tick², and what the water leaves of a speed each tick. */
     private static final double SWIM = 0.15, SPRINT = 0.26, SWIM_FORCE = 0.04, WATER_DRAG = 0.9;
 
+    /** Whether this level has places without weight. */
+    public static boolean in(Level level) {
+        return level.dimension() == CelestialBody.SYSTEM || SaturnRings.weightless(level) || level.dimension() == Neptune.DIMENSION;
+    }
+
     /** Whether there is no weight round {@code e}, but on board a ship. */
     public static boolean in(Entity e) {
         return e.level().dimension() == CelestialBody.SYSTEM || SaturnRings.weightless(e.level()) || sea(e);

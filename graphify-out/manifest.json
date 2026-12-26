@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/PlayerMixin.java": {
-    "mtime": 1798244325.311182,
-    "seen": 1798244753.112501,
-    "ast_hash": "a9a274a9953bc153be3c88fdaa716532",
+    "mtime": 1798245770.4388905,
+    "seen": 1798246188.3767047,
+    "ast_hash": "2291377806c01d8ad35dbb416ec4d3b6",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/mixin/ServerLevelMixin.java": {
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/life/Weightless.java": {
-    "mtime": 1798244325.3106563,
-    "seen": 1798244753.1124706,
-    "ast_hash": "c92cd2fd595bccb9d5a45a9d951192dd",
+    "mtime": 1798245770.4428563,
+    "seen": 1798246188.3766744,
+    "ast_hash": "4d827b75b6c2a609c8f4fd055caab6d3",
     "semantic_hash": ""
   },
   "src/main/java/de/spacers/ship/RamTest.java": {

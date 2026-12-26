@@ -527,6 +527,9 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Treibeis: etwa 6 % des Meers liegen unter Eis; ein Berg mit 80 Blöcken Durchmesser hat rund 350.000 Blöcke, davon 5.000 Schweres Eis. 256 Chunks entstehen in 5 s. Ein Feld liegt in der Testwelt (Seed 4711) gleich am Nullpunkt, höchstes Dach y 229.
 - In Chunks, die vor 13zz6 erzeugt wurden (nur Teststände vom selben Tag), fehlt das Eis: `dimensions/spacers/neptune` in der Welt löschen.
 - Fusionstriebwerk gemessen: Ein Schiff mit 200 t schwebt auf einem Triebwerk mit 0,164 mB je Tick (gerechnet 0,164); ein Eimer hält es gut fünf Minuten oben.
+- An Bord durch y 300 (Fabric-Client): Der Spieler bleibt auf dem Deck, hinunter und hinauf. Vor der Korrektur warf es ihn beim Eintauchen 2,2 Blöcke hoch, weil er dort als „gerade an Bord gekommen“ galt; ein GameTest geht nicht, der Testserver hat keine eigenen Dimensionen.
+- **Ungeklärt:** Springt ein Schiff per `drift` aus dem Stand auf 28 m/s nach oben, fiel der Spieler auf Neptun in 2 von 10 Läufen durchs Deck (einmal gleich beim Start, einmal am höchsten Punkt über dem Meer), auf dem Saturn in 0 von 6. Mit normalem Schub nicht aufgetreten; der Software-Renderer im Container ist langsam. Im echten Spiel darauf achten.
+- Auf Fabric angesehen: Wolkendecke, Fleck, Nebel und Treibeis gleich wie auf NeoForge.
 - Töne (Wind, Knall der Front) sind nicht angehört, der Container hat kein Audiogerät. Mit Sodium, Iris und Distant Horizons nicht geprüft.
 
 ## Fabric F2a (25.12.2026)

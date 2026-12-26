@@ -47,7 +47,7 @@ Festlegungen: `docs/ENTWURF.md` 12 („Sauerstoff“), Plan `docs/superpowers/pl
 
 - `PlayerMixin.travel` (HEAD) → `life/Weightless.travel`: ersetzt im Schwerelosen Vanillas Bewegung, `life/Push.step` ist die ganze Rechnung
   (JUnit). Läuft nur beim eigenen Spieler (Client); der Server rechnet in `Weightless.tick` (Ende von `Player.tick`, `PlayerMixin`) aus
-- **Schwimmen ohne Wasser** (Neptuns Meer, 13zz6): `Weightless.in(entity)` fragt jetzt nach dem Ort (Höhe zählt mit); im Meer ersetzt `swim` Hände und Rucksack. Schaden ohne Richtung stößt zufällig weg: neue Umgebungsschäden ins Tag `no_knockback`.
+- **Schwimmen ohne Wasser** (Neptuns Meer, 13zz6): `Weightless.in(entity)` fragt jetzt nach dem Ort (Höhe zählt mit); im Meer ersetzt `swim` Hände und Rucksack. `in(level)` für die ganze Dimension: Wer nur in einer Höhe schwerelos ist, muss auch darüber als an Bord gemerkt werden, sonst wirft ihn die Grenze vom Deck (`PlayerMixin`). Schaden ohne Richtung stößt zufällig weg: neue Umgebungsschäden ins Tag `no_knockback`.
   `getLastClientInput()` und `getKnownMovement()` dieselbe Kraft nach und bucht den Wasserstoff ab, ohne eigenes Paket.
 - Geschwindigkeit zählt an Bord relativ zum Schiff: beim Verlassen `drift` addieren, beim Betreten abziehen, **nicht** gleich nach einem
   Dimensionswechsel (neuer `LocalPlayer`). Neben Planeten `Space.bodyMotion` mitbewegen.
