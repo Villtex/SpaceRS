@@ -20,16 +20,24 @@ import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
 
 /**
  * Density functions of the {@link RingTerrain}, exact to the block: {@code spacers:rings_solid} (1 in ice, -1 in space) and
- * {@code spacers:rings_block} (its block code, for {@link Rule}).
+ * {@code spacers:rings_block} (its block code, for {@link Rule}). The same two of the {@link NeptuneIce}, {@code spacers:drift_ice_*} ({@link IceRule}).
  */
 public enum RingDensity implements DensityFunction {
-    RINGS_SOLID, RINGS_BLOCK;
+    RINGS_SOLID, RINGS_BLOCK, DRIFT_ICE_SOLID, DRIFT_ICE_BLOCK;
 
     private final MapCodec<RingDensity> codec = MapCodec.unit(this);
 
     @Override
     public DensitySampler compileSampler(CompileContext context) {
-        return new Sampler(this, context.createRandom(Identifier.fromNamespaceAndPath(SpaceRS.MODID, "saturn_rings")).nextLong());
+        return new Sampler(this, context.createRandom(Identifier.fromNamespaceAndPath(SpaceRS.MODID, neptune() ? "neptune" : "saturn_rings")).nextLong());
+    }
+
+    private boolean neptune() {
+        return this == DRIFT_ICE_SOLID || this == DRIFT_ICE_BLOCK;
+    }
+
+    private boolean solid() {
+        return this == RINGS_SOLID || this == DRIFT_ICE_SOLID;
     }
 
     @Override
@@ -39,7 +47,7 @@ public enum RingDensity implements DensityFunction {
 
     @Override
     public Interval range() {
-        return this == RINGS_SOLID ? Interval.of(-1, 1) : Interval.of(0, RingTerrain.DUST);
+        return solid() ? Interval.of(-1, 1) : Interval.of(0, RingTerrain.DUST);
     }
 
     @Override
@@ -57,16 +65,22 @@ public enum RingDensity implements DensityFunction {
         return JovianDensity.compiled(random, RINGS_SOLID) instanceof Sampler s ? s.salt : 0;
     }
 
+    /** The same of Neptune's drift ice. */
+    public static long iceSalt(RandomState random) {
+        return JovianDensity.compiled(random, DRIFT_ICE_SOLID) instanceof Sampler s ? s.salt : 0;
+    }
+
     private record Sampler(RingDensity kind, long salt) implements DensitySampler {
         private float value(byte block) {
-            return kind == RINGS_BLOCK ? block : block == RingTerrain.NONE ? -1 : 1;
+            return !kind.solid() ? block : block == RingTerrain.NONE ? -1 : 1;
         }
 
         @Override
         public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume v) {
             float empty = value(RingTerrain.NONE);
             out.setRange(0, v.size(), empty);
-            for (RingTerrain.Body b : RingTerrain.bodies(v.minBlockX(), v.minBlockZ(), v.maxBlockX(), v.maxBlockZ(), salt)) {
+            for (RingTerrain.Body b : kind.neptune() ? NeptuneIce.bergs(v.minBlockX(), v.minBlockZ(), v.maxBlockX(), v.maxBlockZ(), salt)
+                    : RingTerrain.bodies(v.minBlockX(), v.minBlockZ(), v.maxBlockX(), v.maxBlockZ(), salt)) {
                 int x1 = index(b.x() + b.wide(), v.minBlockX(), v.stepBlockX(), v.sizeX()), z1 = index(b.z() + b.wide(), v.minBlockZ(), v.stepBlockZ(), v.sizeZ());
                 int y1 = index(b.y() + b.high(), v.minBlockY(), v.stepBlockY(), v.sizeY());
                 for (int z = index(b.z() - b.wide() - 1, v.minBlockZ(), v.stepBlockZ(), v.sizeZ()); z <= z1 && z < v.sizeZ(); z++)
@@ -87,7 +101,7 @@ public enum RingDensity implements DensityFunction {
 
         @Override
         public float sampleValue(SamplerContext context, int x, int y, int z) {
-            return value(RingTerrain.block(x, y, z, salt));
+            return value(kind.neptune() ? NeptuneIce.block(x, y, z, salt) : RingTerrain.block(x, y, z, salt));
         }
     }
 
@@ -108,6 +122,22 @@ public enum RingDensity implements DensityFunction {
                 case RingTerrain.DUST -> Content.RING_DUST;
                 default -> Content.RING_ICE;
             }).get().defaultBlockState();
+        }
+    }
+
+    /** Material rule {@code spacers:neptune}: hot ice and heavy ice as {@link NeptuneIce} has them. */
+    public record IceRule() implements MaterialRule {
+        public static final MapCodec<IceRule> CODEC = MapCodec.unit(new IceRule());
+
+        @Override
+        public MapCodec<IceRule> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public RuleEvaluator compile(MaterialRuleContext context) {
+            MaterialRules.DensityGetter block = context.getDensitiesInChunk(DRIFT_ICE_BLOCK, false);
+            return (x, y, z) -> ((int) block.get() == NeptuneIce.HEAVY ? Content.HEAVY_ICE : Content.HOT_ICE).get().defaultBlockState();
         }
     }
 }

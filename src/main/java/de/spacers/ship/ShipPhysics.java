@@ -107,6 +107,11 @@ public final class ShipPhysics {
         return body == null ? 0 : body.gravity();
     }
 
+    /** The same less what the thick sea of Neptune carries at height y; below 0 it pushes the ship up. */
+    static double gravity(Level level, double y) {
+        return level.dimension() == Neptune.DIMENSION ? gravity(level) * (1 - NeptuneAir.lift(y)) : gravity(level);
+    }
+
     /** Speed kept per tick at height y: the body's air, thinning from build height to nothing at its space boundary. */
     static double drag(Level level, double y) {
         CelestialBody body = CelestialBody.of(level);
@@ -266,7 +271,7 @@ public final class ShipPhysics {
         int lift = (in.jump() ? 1 : 0) - (in.sprint() ? 1 : 0);
         boolean grounded = !auto && lift == 0 && ship.assist() && ship.drift().y == 0
                 && collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0), hulls, null).y > -0.05;
-        double weight = grounded ? 0 : gravity(level) * mass;
+        double weight = grounded ? 0 : gravity(level, ship.pose().y()) * mass;
         double[] force = new double[6];
         // each ship axis holds its share of the weight (all of it on the up axis while level)
         double along = Thrust.axis((in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), assist, dot(rel, fwd),
@@ -440,7 +445,7 @@ public final class ShipPhysics {
         RigidBody rigid = wet(level, ship, body);
         Vector3dc com = rigid.centreOfMass();
         rigid.clearForces();
-        rigid.applyForce(new Vector3d(0, -gravity(level) * rigid.mass(), 0), new Vector3d());
+        rigid.applyForce(new Vector3d(0, -gravity(level, ship.pose().y()) * rigid.mass(), 0), new Vector3d());
         wind(level, ship, body, rigid, hulls);
         double drag = drag(level, ship.pose().y());
         if (!body.engines().isEmpty() || body.cockpits() > 0) thrust(level, ship, body, rigid, control, hulls);

@@ -146,8 +146,8 @@ public final class RingTerrain {
 
     // ---------------------------------------------------------------- the rocks
 
-    /** A body of ice: its block at a place, inside its box of half widths {@code rx, ry, rz} around the middle. */
-    public sealed interface Body {
+    /** A body of ice: its block at a place, inside its box of half widths {@code wide} and {@code high} around the middle. */
+    public interface Body {
         double x();
         double y();
         double z();

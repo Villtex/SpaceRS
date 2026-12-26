@@ -2,7 +2,7 @@
   "type": "spacers:neptune",
   "generator": {
     "type": "minecraft:noise",
-    "settings": "spacers:jupiter",
+    "settings": "spacers:neptune",
     "biome_source": {
       "type": "minecraft:multi_noise",
       "biomes": [

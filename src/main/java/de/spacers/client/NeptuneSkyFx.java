@@ -10,23 +10,35 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.Content;
 import de.spacers.client.SaturnSkyFx.Brush;
+import de.spacers.ship.Ship;
+import de.spacers.ship.Shipyard;
 import de.spacers.world.Neptune;
 import de.spacers.world.NeptuneAir;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * What one sees and hears on Neptune ({@link NeptuneAir}, docs/planeten/neptun.md, Teil 13zz5). Over the clouds: their azure tops out to
  * the horizon with the dark spot as a wide funnel in them, and white streaks high over them that cast shadows on them. In the clouds:
- * fog in the colour of the layer, and the shock fronts, white walls that shine through it long before they are here. The colours of
+ * fog in the colour of the layer, and the shock fronts, white walls that shine through it long before they are here. In the sea (Teil 13zz6)
+ * everything that moves leaves a glimmer behind, and nothing else shows that it does. The colours of
  * the open haze by day and night are in {@code dimension_type/neptune.json}.
  */
 final class NeptuneSkyFx {
@@ -265,6 +277,92 @@ final class NeptuneSkyFx {
         if (front <= 0 && lastFront > 0 && lastFront < 50 && strength > 0.1) // the bang as it goes through
             mc.level.playLocalSound(p.x, p.y, p.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, (float) (2 * strength), 0.5f, false);
         lastFront = front;
+        if (p.y < NeptuneAir.WATER + SEEN) glimmer(mc.level, p);
         SaturnSkyFx.shreds(mc.level, p, NeptuneAir.wind(p.x, p.z, p.y, time), NeptuneAir.clouds(p.x, p.z, p.y, spot));
+    }
+
+    // ---------------------------------------------------------------- the sea glimmers where something moves
+
+    /** Glimmer is made this near to the camera, blocks; slower than so many blocks a tick nothing stirs it up. */
+    private static final double SEEN = 64, STILL = 0.04;
+    /** Specks for each block a being or a ship moves in a tick, at most so many a tick; and faint ones adrift round the camera, so that one sees oneself move. */
+    private static final double WAKE = 9, SHIP_WAKE = 60;
+    private static final int MOST = 40, ADRIFT = 3;
+
+    private static void glimmer(ClientLevel level, Vec3 p) {
+        RandomSource random = level.getRandom();
+        for (Entity e : level.getEntities((Entity) null, AABB.ofSize(p, 2 * SEEN, 2 * SEEN, 2 * SEEN), e -> !e.isPassenger() && !e.isSpectator())) {
+            double moved = e.position().distanceTo(new Vec3(e.xo, e.yo, e.zo));
+            if (moved < STILL || moved > 4 || Shipyard.aboard(level, e.position()) != null) continue;
+            AABB box = e.getBoundingBox();
+            for (int i = (int) Math.min(MOST, moved * WAKE * Math.max(1, box.getSize()) + random.nextFloat()); i > 0; i--)
+                speck(level, box.minX + random.nextDouble() * box.getXsize(), box.minY + random.nextDouble() * box.getYsize(), box.minZ + random.nextDouble() * box.getZsize(), 1);
+        }
+        for (Ship ship : Shipyard.ships(level)) { // along its hull, wherever the water runs past
+            double moved = ship.drift().length() + Math.toRadians(ship.spin().length()) * 4;
+            AABB hull = ship.yardBox();
+            if (moved < STILL || new Vec3(ship.pose().x(), ship.pose().y(), ship.pose().z()).distanceTo(p) > SEEN + hull.getSize()) continue;
+            for (int i = (int) Math.min(MOST, moved * SHIP_WAKE); i > 0; i--) {
+                double[] at = {random.nextDouble(), random.nextDouble(), random.nextDouble()};
+                at[random.nextInt(3)] = random.nextBoolean() ? 0 : 1;
+                Vec3 w = ship.toWorld(ship.pose(), new Vec3(Mth.lerp(at[0], hull.minX - 0.3, hull.maxX + 0.3), Mth.lerp(at[1], hull.minY - 0.3, hull.maxY + 0.3), Mth.lerp(at[2], hull.minZ - 0.3, hull.maxZ + 0.3)));
+                speck(level, w.x, w.y, w.z, 1.6);
+            }
+        }
+        for (int i = 0; i < ADRIFT; i++) {
+            double x = p.x + (random.nextDouble() * 2 - 1) * 18, y = p.y + (random.nextDouble() * 2 - 1) * 12, z = p.z + (random.nextDouble() * 2 - 1) * 18;
+            if (Shipyard.aboard(level, new Vec3(x, y, z)) == null) speck(level, x, y, z, 0.4);
+        }
+    }
+
+    /** One speck, {@code bright} times as big and clear as a being's. */
+    private static void speck(ClientLevel level, double x, double y, double z, double bright) {
+        if (y < NeptuneAir.WATER) level.addParticle(Content.SEA_GLIMMER.get(), x, y, z, bright, 0, 0);
+    }
+
+    /** A speck of the sea's light: flares up, wanders off slowly and goes out. */
+    static final class Glimmer extends SingleQuadParticle {
+        private final float bright, phase;
+
+        Glimmer(ClientLevel level, double x, double y, double z, float bright, TextureAtlasSprite sprite) {
+            super(level, x, y, z, sprite);
+            hasPhysics = false;
+            this.bright = bright;
+            lifetime = 40 + random.nextInt(50);
+            quadSize = (0.05f + 0.07f * random.nextFloat()) * (0.6f + 0.4f * bright);
+            phase = random.nextFloat() * Mth.TWO_PI;
+            xd = 0.012 * random.nextGaussian();
+            yd = 0.012 * random.nextGaussian();
+            zd = 0.012 * random.nextGaussian();
+            setColor(0.25f + 0.35f * random.nextFloat(), 0.80f + 0.2f * random.nextFloat(), 1);
+            alpha = 0;
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            move(xd, yd, zd);
+            alpha = Math.min(1, bright) * Math.min(1, age / 3f) * (1 - (float) age / lifetime) * (0.8f + 0.2f * Mth.sin(age * 0.4f + phase));
+        }
+
+        @Override
+        protected int getLightCoords(float partial) {
+            return 0xF000F0;
+        }
+
+        @Override
+        protected Layer getLayer() {
+            return Layer.TRANSLUCENT;
+        }
+    }
+
+    static ParticleProvider<SimpleParticleType> glimmer(SpriteSet sprites) {
+        return (type, level, x, y, z, xd, yd, zd, random) -> new Glimmer(level, x, y, z, (float) xd, sprites.get(random));
     }
 }

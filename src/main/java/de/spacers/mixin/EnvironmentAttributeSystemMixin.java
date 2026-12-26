@@ -75,6 +75,9 @@ abstract class EnvironmentAttributeSystemMixin {
         if (giant != null) // the cloud layers hide the stars (after the space layer, which brightens them above the build height)
             builder.addPositionalLayer(EnvironmentAttributes.STAR_BRIGHTNESS,
                     (EnvironmentAttributeLayer.Positional<Float>) (stars, pos, biomes) -> stars * (float) (1 - giant.clouds(pos.x, pos.z, pos.y, level.getGameTime())));
+        if (neptune) // blue light in the sea
+            builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_COLOR, (EnvironmentAttributeLayer.Positional<org.joml.Vector3fc>) (color, pos, biomes) ->
+                    new Vector3f(color).lerp(new Vector3f(0.42f, 0.68f, 1), (float) Mth.clamp((NeptuneAir.WATER - pos.y) / 40, 0, 1)));
         if (neptune) // dark under the clouds, but for the shaft of light under the dark spot
             builder.addPositionalLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (EnvironmentAttributeLayer.Positional<Float>) (factor, pos, biomes) ->
                     Mth.lerp((float) NeptuneAir.light(pos.x, pos.z, pos.y, NeptuneAir.spot(level.getGameTime())), DEPTHS, factor));

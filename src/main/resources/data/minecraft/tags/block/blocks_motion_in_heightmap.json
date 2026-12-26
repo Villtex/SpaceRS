@@ -106,6 +106,8 @@
     "spacers:black_ice",
     "spacers:core_rock",
     "spacers:diamond_grit",
-    "spacers:raw_diamond_crystal"
+    "spacers:raw_diamond_crystal",
+    "spacers:hot_ice",
+    "spacers:heavy_ice"
   ]
 }

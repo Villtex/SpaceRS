@@ -7971,6 +7971,41 @@ def ring_row():
     return row
 
 
+def neptune():
+    """Neptune's drift ice (docs/planeten/neptun.md, Teil 13zz6): clouded, blue-green pressed ice with fine white cracks; heavy ice, deep teal with
+    glimmering crystals; and a speck of the sea's light."""
+    for name, seed, lo, hi, cracks, glint in (("hot_ice", 291, "86b4c8", "c9e6ee", "eefaff", None), ("heavy_ice", 292, "0f4a63", "1f86a0", "49c4d8", "b8fbff")):
+        t, rnd = Tex(), random.Random(seed)
+        a, b = rgb(lo)[:3], rgb(hi)[:3]
+        waves = [(rnd.randint(-2, 2), rnd.randint(-2, 2) or 1, rnd.random() * 6.28) for _ in range(5)]
+        for y in range(S):
+            for x in range(S):  # soft clouds, whole waves both ways so that it tiles
+                k = 0.5 + sum(math.sin(2 * math.pi * (i * x + j * y) / S + p) for i, j, p in waves) / 9 + rnd.uniform(-0.05, 0.05)
+                k = min(1, max(0, k))
+                t.im.putpixel((x, y), tuple(int(u + (v - u) * k) for u, v in zip(a, b)) + (255,))
+        for _ in range(4 if glint is None else 3):  # cracks
+            x, y, turn = rnd.randrange(S), rnd.randrange(S), rnd.random() * 6.28
+            for i in range(rnd.randint(8, 18)):
+                t.px(int(x) % S, int(y) % S, cracks)
+                turn += rnd.uniform(-0.35, 0.35)
+                x, y = x + math.cos(turn), y + math.sin(turn)
+        if glint:
+            for _ in range(7):  # six-sided glimmering crystals
+                x, y, r = rnd.randrange(S), rnd.randrange(S), rnd.choice((1, 2, 2, 3))
+                for dy in range(-r, r + 1):
+                    for dx in range(-r, r + 1):
+                        if abs(dx) + abs(dy) / 2 <= r * 0.9:
+                            t.px((x + dx) % S, (y + dy) % S, glint if abs(dx) + abs(dy) < r else "57dbe8")
+        t.save(f"block/{name}")
+    d = Tex(8, 8, None)
+    for y in range(8):
+        for x in range(8):
+            r = math.hypot(x - 3.5, y - 3.5)
+            if r < 4:
+                d.im.putpixel((x, y), (255, 255, 255, int(255 * min(1, (1 - r / 4) * 1.6))))
+    d.save("particle/sea_glimmer")
+
+
 def uranus_ring_row():
     """Uranus' rings (Teil 13zx) from 1.25 to 2 planet radii, RGBA: narrow dark ringlets at their real distances (6, 5, 4, alpha, beta, eta,
     gamma, delta, and the wide bright epsilon), drawn wider than they are, in a veil of dust, so that they show from far away."""
@@ -9193,6 +9228,7 @@ if __name__ == "__main__":
     saturn()
     titan()
     uranus()
+    neptune()
     harbour()
     ice_mine()
     venus()

@@ -7,6 +7,8 @@ import de.spacers.ship.CelestialBody;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import de.spacers.ship.Space;
+import de.spacers.world.Neptune;
+import de.spacers.world.NeptuneAir;
 import de.spacers.world.SaturnRings;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -23,7 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * Players without weight (docs/planeten/saturn.md, Teil 13zn): in Saturn's rings, and in system space outside the ships (on board
  * things fall as on the ground). Nothing slows them down: with a block in reach they pull themselves along it and hold on, with a
  * {@link JetpackItem} they push where they like, with neither they drift on. Their client moves them ({@link #travel}), the server
- * works out from the same keys what the pack burns ({@link #tick}).
+ * works out from the same keys what the pack burns ({@link #tick}). In Neptune's sea (docs/planeten/neptun.md, Teil 13zz6) nothing sinks
+ * either outside the ships, but there they swim, and the water slows them down.
  */
 public final class Weightless {
     /** Pulling oneself along a block: speed, blocks/tick, how hard, blocks/tick², and how far the hands reach, blocks. */
@@ -33,13 +36,20 @@ public final class Weightless {
 
     private Weightless() {}
 
-    /** Whether this level has places without weight. */
-    public static boolean in(Level level) {
-        return level.dimension() == CelestialBody.SYSTEM || SaturnRings.weightless(level);
+    /** Swimming in Neptune's sea: speed and the faster one, blocks/tick, how hard, blocks/tick², and what the water leaves of a speed each tick. */
+    private static final double SWIM = 0.15, SPRINT = 0.26, SWIM_FORCE = 0.04, WATER_DRAG = 0.9;
+
+    /** Whether there is no weight round {@code e}, but on board a ship. */
+    public static boolean in(Entity e) {
+        return e.level().dimension() == CelestialBody.SYSTEM || SaturnRings.weightless(e.level()) || sea(e);
     }
 
     public static boolean is(Entity e) {
-        return SaturnRings.weightless(e.level()) || e.level().dimension() == CelestialBody.SYSTEM && Shipyard.aboard(e.level(), e.position()) == null;
+        return SaturnRings.weightless(e.level()) || in(e) && Shipyard.aboard(e.level(), e.position()) == null;
+    }
+
+    private static boolean sea(Entity e) {
+        return e.level().dimension() == Neptune.DIMENSION && e.getY() < NeptuneAir.WATER;
     }
 
     /** Vanilla moves them: riding, creative flight, swimming, gliding. */
@@ -61,12 +71,21 @@ public final class Weightless {
         Ship aboard = Shipyard.aboard(level, p.position()), hull = aboard != null ? null : Shipyard.hit(level, p.getBoundingBox().inflate(REACH));
         Vec3 around = hull == null ? Vec3.ZERO : hull.drift(); // holding on to a ship from outside means keeping up with it
         boolean hands = hands(p);
-        v = v.add(push(p, v.subtract(around), want, pack, hands));
+        v = sea(p) ? swim(p, v, keys, want) : v.add(push(p, v.subtract(around), want, pack, hands));
         if (hands && want.y == 0 && Math.abs(v.y - around.y) <= STAND_SPEED && touches(p, p.getBoundingBox().move(0, -STAND, 0)))
             v = new Vec3(v.x, around.y - STAND_SPEED, v.z);
         p.setDeltaMovement(v);
         p.move(MoverType.SELF, v.add(orbit(p, aboard)));
         return true;
+    }
+
+    /** The velocity {@code v} after a stroke in the sea: where one looks, unless one walks on the ice. */
+    private static Vec3 swim(Player p, Vec3 v, Vec3 keys, Vector3d want) {
+        Vec3 look = p.getLookAngle();
+        if (keys.z != 0 && !p.onGround()) want = new Vector3d(want).setComponent(1, want.y + Math.signum(keys.z) * look.y / Math.max(0.2, Math.hypot(look.x, look.z))).normalize();
+        Vector3d d = new Vector3d(v.x, v.y, v.z).mul(WATER_DRAG);
+        d.add(Push.step(d, want, p.isSprinting() ? SPRINT : SWIM, p.hasEffect(MobEffects.SLOWNESS) ? SWIM_FORCE / 2 : SWIM_FORCE, true));
+        return new Vec3(d.x, d.y, d.z);
     }
 
     /** Whether nothing holds this player and they have nothing to push with: they drift on for ever. */
@@ -106,7 +125,7 @@ public final class Weightless {
         boolean floating = is(p);
         if (floating) p.resetFallDistance();
         ItemStack pack = JetpackItem.ready(p);
-        if (pack.isEmpty() || vanilla(p)) return;
+        if (pack.isEmpty() || vanilla(p) || floating && sea(p)) return;
         Input in = p.getLastClientInput();
         Vector3d want = Push.want(p.getYRot(), (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0), (in.left() ? 1 : 0) - (in.right() ? 1 : 0),
                 (in.jump() ? 1 : 0) - (in.shift() ? 1 : 0));

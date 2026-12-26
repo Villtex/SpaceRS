@@ -428,7 +428,8 @@ public final class ServerTests {
             same(helper, "Uranus", random.sampleBlockValueUncached(UranusDensity.URANUS_HEIGHT, x, 0, z), UranusTerrain.at(x, z, uranus).top());
             same(helper, "Titan", random.sampleBlockValueUncached(TitanDensity.TITAN_HEIGHT, x, 0, z), TitanTerrain.at(x, z, titan).top());
         }
-        long rings = RingDensity.salt(random);
+        long rings = RingDensity.salt(random), ice = RingDensity.iceSalt(random);
+        for (int x = 0; x < 4_000; x += 25) same(helper, "Neptune", random.sampleBlockValueUncached(RingDensity.DRIFT_ICE_BLOCK, x, 200, 0), de.spacers.world.NeptuneIce.block(x, 200, 0, ice));
         // ships cross where the rocks are: the ring's datapack file and RingTerrain name the same edges
         var bodies = de.spacers.ship.CelestialBody.all(helper.getLevel());
         var ring = bodies.stream().filter(de.spacers.ship.CelestialBody::isRing).findFirst().orElseThrow();

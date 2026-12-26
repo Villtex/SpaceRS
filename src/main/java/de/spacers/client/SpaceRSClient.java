@@ -327,6 +327,7 @@ public final class SpaceRSClient {
         e.registerSpriteSet(Content.HELIUM_DROP.get(), SaturnSkyFx::drop);
         e.registerSpriteSet(Content.CLOUD_SHRED.get(), DustParticles::shred);
         e.registerSpriteSet(Content.DIAMOND_DROP.get(), UranusSkyFx::gem);
+        e.registerSpriteSet(Content.SEA_GLIMMER.get(), NeptuneSkyFx::glimmer);
         e.registerSpriteSet(Content.LAVA_BLOB.get(), LavaParticles::blob);
         e.registerSpecial(Content.LAVA_FOUNTAIN.get(), LavaParticles.FOUNTAIN);
         e.registerSpriteSet(Content.ASH_PLUME.get(), LavaParticles::plume);

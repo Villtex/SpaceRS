@@ -118,6 +118,11 @@ public final class NeptuneAir {
         return w.mul(height(y));
     }
 
+    /** Share of a ship's weight the sea carries at height y: more the deeper, all of it at y 200, where it floats by itself; further down it pushes up. */
+    public static double lift(double y) {
+        return Math.clamp((WATER - y) / (WATER - NeptuneIce.LEVEL), 0.0, (WATER - FLOOR) / (WATER - NeptuneIce.LEVEL));
+    }
+
     // ---------------------------------------------------------------- shock fronts
 
     /** So many fronts round the planet, racing west this many blocks per tick (a ship adrift in the wind makes at most 1.5): one comes by about every three minutes. */

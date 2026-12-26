@@ -52,7 +52,7 @@ abstract class EntityMixin {
     @Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
     private void spacers$deepSpaceBottom(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
-        if (!Weightless.in(self.level())) return;
+        if (!Weightless.in(self)) return;
         ci.cancel();
         if (self.getY() < SPACE_BOTTOM) onBelowWorld();
     }

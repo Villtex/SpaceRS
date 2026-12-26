@@ -518,11 +518,14 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.
 
-## Neptun (Teil 13zz5)
+## Neptun (Teile 13zz5, 13zz6)
 
 - **Fleck in einer Testwelt:** In einer neuen Welt ist er erst nach zwei Stunden Serverzeit ausgewachsen. Schneller: Server aus, in `run/server/world/level.dat` (gzip-NBT) das Long `Time` auf 1.728.000 setzen; dann steht er bei x ≈ −29.800, z ≈ 6.400. `NeptuneAir.spot(gametime)` rechnet die Lage auch ohne Server.
 - Gemessen (Server, RCON): Eisenfloß mit Steuerstand quer zur Front in knapp 2 s um 76° herumgeworfen, mit dem Bug zur Front 0°. Holzfloß in 5 s: y 520 nichts, y 380 7 von 55 Blöcken, unter der Druckgrenze fast alles. Gasschöpfer bei y 700 67 mB Wasserstoff in 2 s, bei y 200 nichts. Anflug über dem Fleck im All endet auf den Block genau in seiner Mitte, zurück 0,01° daneben.
 - Vier Stunden vor und zwei nach dem Wechsel zum nächsten Fleck ist er klein und schwach; genau beim Wechsel springt sein stiller Kern von einem Ort zum anderen.
+- Meer gemessen (Testclient): Holzfloß fällt von y 300 hinein, nach 5 s bei y 251, nach 13 s bei y 213, später 203. Schwimmen geradeaus 2,4 m/s, hoch 2,6 m/s. Aus y 420 gefallen, bei y 279 stehen geblieben, volle Leben.
+- Treibeis: etwa 6 % des Meers liegen unter Eis; ein Berg mit 80 Blöcken Durchmesser hat rund 350.000 Blöcke, davon 5.000 Schweres Eis. 256 Chunks entstehen in 5 s. Ein Feld liegt in der Testwelt (Seed 4711) gleich am Nullpunkt, höchstes Dach y 229.
+- In Chunks, die vor 13zz6 erzeugt wurden (nur Teststände vom selben Tag), fehlt das Eis: `dimensions/spacers/neptune` in der Welt löschen.
 - Töne (Wind, Knall der Front) sind nicht angehört, der Container hat kein Audiogerät. Mit Sodium, Iris und Distant Horizons nicht geprüft.
 
 ## Fabric F2a (25.12.2026)

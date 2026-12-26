@@ -277,6 +277,8 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - Rauschen feiner als die Maschen flimmert in der Ferne: feine Oktave mit dem Abstand ausblenden, Fasern über die Textur `wisps.png` statt über Ecken.
 - Etwas, das durch den Nebel leuchten soll (Front): eigenes Netz im Himmels-Durchgang (`order(-1)`), kennt keinen Nebel und liegt hinter Schiffen.
 - Schneller als 30 Blöcke/s muss sein, was ein treibendes Schiff überholen soll (`ShipPhysics.MAX_SPEED`). Kräfte, die drehen sollen, brauchen eine Pause des Reaktionsrads, sonst hält es kleine Schiffe fest.
+- **Meer ohne Wasserblöcke:** dichter Nebel + `NeptuneAir.lift` (Schiffe) + `Weightless.is` (Lebewesen, Gegenstände). So bleiben Schiffe innen trocken; echtes Wasser liefe durch jedes Schiff.
+- Schwebende Körper: `RingTerrain.Body` umsetzen und `RingDensity` stempeln lassen (0,15 ms je Chunk). Körper aus Ebenen immer zusätzlich auf eine Kugel begrenzen, sonst laufen sie spitz aus dem Kasten und werden an Chunkgrenzen abgeschnitten (JUnit fand es).
 - Nur einen Körper im Atlas prüfen: `planets()` in ein Skript schneiden (Kopf bis `sun = …`, dann der eine Block) dauert 1 s statt über einer Minute.
 
 ## Schwebende Brocken statt Boden (Saturnringe, Teil 13zm)

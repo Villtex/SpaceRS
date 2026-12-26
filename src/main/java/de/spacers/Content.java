@@ -326,6 +326,11 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.DIAMOND));
     public static final Reg<Block> RAW_DIAMOND_CRYSTAL = BLOCKS.registerSimpleBlock("raw_diamond_crystal",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(4).requiresCorrectToolForDrops().sound(SoundType.AMETHYST));
+    // the drift ice in Neptune's sea (docs/planeten/neptun.md, Teil 13zz6); heavy ice glimmers
+    public static final Reg<Block> HOT_ICE = BLOCKS.registerSimpleBlock("hot_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.2f).sound(SoundType.GLASS));
+    public static final Reg<Block> HEAVY_ICE = BLOCKS.registerSimpleBlock("heavy_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(2.5f).requiresCorrectToolForDrops().sound(SoundType.GLASS).lightLevel(s -> 7).emissiveRendering(s -> true));
     // io surface (docs/planeten/io.md, Teil 13zj): sulphur does not fall like sand, it would run into the lava lakes
     public static final Reg<Block> YELLOW_SULFUR = BLOCKS.registerSimpleBlock("yellow_sulfur",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.SAND));
@@ -413,6 +418,8 @@ public final class Content {
     public static final Reg<SimpleParticleType> METHANE_DROP = PARTICLES.register("methane_drop", () -> new SimpleParticleType(false));
     /** A drop of the helium rain deep in Saturn (client/SaturnSkyFx, Teil 13zu). */
     public static final Reg<SimpleParticleType> HELIUM_DROP = PARTICLES.register("helium_drop", () -> new SimpleParticleType(false));
+    /** What moves in Neptune's sea leaves a glimmer behind (client/NeptuneSkyFx, Teil 13zz6). */
+    public static final Reg<SimpleParticleType> SEA_GLIMMER = PARTICLES.register("sea_glimmer", () -> new SimpleParticleType(false));
     /** A shred of cloud in the wind of Saturn. */
     public static final Reg<SimpleParticleType> CLOUD_SHRED = PARTICLES.register("cloud_shred", () -> new SimpleParticleType(false));
     /** The dark dust of a spoke over Saturn's B ring (client/SpokeFx, Teil 13zn). */
@@ -733,7 +740,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TITAN_ICE_ROCK);
         ITEMS.registerSimpleBlockItem(TITAN_PEBBLES);
         ITEMS.registerSimpleBlockItem(ORGANIC_SAND);
-        for (Reg<? extends Block> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL)) ITEMS.registerSimpleBlockItem(b);
+        for (Reg<? extends Block> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL, HOT_ICE, HEAVY_ICE)) ITEMS.registerSimpleBlockItem(b);
         ITEMS.registerSimpleBlockItem(ORGANIC_SOIL);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
@@ -1122,6 +1129,7 @@ public final class Content {
         for (de.spacers.world.UranusDensity f : de.spacers.world.UranusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         MATERIAL_RULES.register("uranus", () -> de.spacers.world.UranusDensity.Rule.CODEC);
         MATERIAL_RULES.register("titan", () -> de.spacers.world.TitanDensity.Rule.CODEC);
+        MATERIAL_RULES.register("neptune", () -> de.spacers.world.RingDensity.IceRule.CODEC);
         MATERIAL_RULES.register("saturn_rings", () -> de.spacers.world.RingDensity.Rule.CODEC);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);
         MATERIAL_RULES.register("ganymede", () -> de.spacers.world.JovianDensity.GanymedeRule.CODEC);

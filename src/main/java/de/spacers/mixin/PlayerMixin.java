@@ -42,7 +42,7 @@ abstract class PlayerMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void spacers$float(Vec3 input, CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        Ship was = spacers$aboard, now = Weightless.in(self.level()) ? Shipyard.aboard(self.level(), self.position()) : null;
+        Ship was = spacers$aboard, now = Weightless.in(self) ? Shipyard.aboard(self.level(), self.position()) : null;
         boolean other = was != null && (now == null || now.plot() != was.plot());
         if (other) self.setDeltaMovement(self.getDeltaMovement().add(was.drift()));
         // not for one who has only just arrived in this dimension aboard it

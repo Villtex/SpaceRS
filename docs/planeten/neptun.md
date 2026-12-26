@@ -115,7 +115,7 @@ eigenem Steckbrief als letztes Ziel (6A).
 
 ## Teile
 
-**13zz5** (erledigt 26.12.2026) Dimension, Schichten, Wind und Stoßfronten, Himmel, Ringe, Dunkler Fleck. **13zz6** Meer: Auftrieb, Schwimmen,
+**13zz5** (erledigt 26.12.2026) Dimension, Schichten, Wind und Stoßfronten, Himmel, Ringe, Dunkler Fleck. **13zz6** (erledigt 26.12.2026) Meer: Auftrieb, Schwimmen,
 Leuchten, Treibeis. **13zz7** Rohstoff. **13zz8** Bauwerke. **13zz9** Kreaturen. **13zz10** Boss. Danach der Steckbrief für Triton.
 
 ## Quellen
