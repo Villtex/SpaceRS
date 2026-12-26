@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 80452942,
+    "separation": 19,
+    "spacing": 20
+  },
+  "structures": [
+    {
+      "structure": "spacers:throne_hall",
+      "weight": 1
+    }
+  ]
+}

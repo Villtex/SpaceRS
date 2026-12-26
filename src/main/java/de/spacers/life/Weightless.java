@@ -3,6 +3,7 @@ package de.spacers.life;
 import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 
+import de.spacers.mob.SeaGod;
 import de.spacers.ship.CelestialBody;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
@@ -81,7 +82,7 @@ public final class Weightless {
         if (hands && want.y == 0 && Math.abs(v.y - around.y) <= STAND_SPEED && touches(p, p.getBoundingBox().move(0, -STAND, 0)))
             v = new Vec3(v.x, around.y - STAND_SPEED, v.z);
         p.setDeltaMovement(v);
-        p.move(MoverType.SELF, v.add(orbit(p, aboard)));
+        p.move(MoverType.SELF, v.add(sea(p) ? SeaGod.current(p) : orbit(p, aboard)));
         return true;
     }
 

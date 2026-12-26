@@ -1,6 +1,7 @@
 package de.spacers.world;
 
 import de.spacers.Content;
+import de.spacers.mob.SeaGod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -18,10 +19,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The speaker in the lowest sphere of the station in Neptune's drift ice (docs/planeten/neptun-bauwerke.md): plays into the sea what they recorded there. After a
- * while something answers. Teil 13zz10 wakes the god of the sea with it (docs/planeten/neptun-boss.md).
+ * while something answers, out of the hall of the god of the sea: from then on he wakes for whoever comes there ({@link SeaGod}).
  */
 public class SeaSpeakerBlock extends HorizontalDirectionalBlock implements EntityBlock {
     /** FE for playing it, ticks until the answer. */
@@ -58,7 +60,9 @@ public class SeaSpeakerBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        level.playSound(null, pos.below(60), Content.SEA_BREATH_SOUND.get(), SoundSource.HOSTILE, 10, 0.6f);
-        for (Player p : level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(30))) p.sendOverlayMessage(Component.translatable("block.spacers.sea_speaker.answer"));
+        Vec3 to = SeaGod.call(level, pos);
+        level.playSound(null, BlockPos.containing(Vec3.atCenterOf(pos).add(to.normalize().scale(40))), Content.SEA_BREATH_SOUND.get(), SoundSource.HOSTILE, 10, 0.6f);
+        for (Player p : level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(30)))
+            p.sendOverlayMessage(Component.translatable("block.spacers.sea_speaker.answer", (int) to.length(), Component.translatable("direction.spacers." + SonarBlock.octant(to.x, to.z))));
     }
 }

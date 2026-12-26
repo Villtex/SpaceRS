@@ -87,6 +87,7 @@ public final class NeptuneMob {
         if (level.dimension() != Neptune.DIMENSION) return;
         long time = level.getGameTime();
         if (time % BREATH == 0) for (ServerPlayer p : level.players()) if (p.getY() < NeptuneAir.WATER) level.playSound(null, p.getX(), p.getY() - 30, p.getZ(), Content.SEA_BREATH_SOUND.get(), SoundSource.AMBIENT, 6, 0.8f);
+        if (time % 40 == 0) SeaGod.sits(level);
         if (time % 20 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         boolean monsters = level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS);
         NeptuneAir.Spot spot = NeptuneAir.spot(time);
@@ -129,7 +130,7 @@ public final class NeptuneMob {
         long salt = RingDensity.iceSalt(level.getChunkSource().randomState());
         for (RingTerrain.Body b : NeptuneIce.bergs(p.getBlockX() - 32, p.getBlockZ() - 32, p.getBlockX() + 32, p.getBlockZ() + 32, salt)) {
             double wide = b.wide() / NeptuneIce.REACH;
-            if (wide < 22 || NeptuneIce.atStation(b.x(), b.z()) || level.getEntitiesOfClass(IceBorer.class, new net.minecraft.world.phys.AABB(BlockPos.containing(b.x(), b.y(), b.z())).inflate(wide * 1.4)).size() >= (wide > 32 ? 2 : 1)) continue;
+            if (wide < 22 || NeptuneIce.built(b.x(), b.z()) || level.getEntitiesOfClass(IceBorer.class, new net.minecraft.world.phys.AABB(BlockPos.containing(b.x(), b.y(), b.z())).inflate(wide * 1.4)).size() >= (wide > 32 ? 2 : 1)) continue;
             for (int i = 0; i < 12; i++) {
                 Vec3 in = new Vec3(b.x(), b.y(), b.z()).add(new Vec3(r.nextGaussian(), 0.6 * r.nextGaussian(), r.nextGaussian()).scale(0.3 * wide));
                 if (!IceBorer.deep(in, salt) || !level.getChunkSource().hasChunk(Mth.floor(in.x) >> 4, Mth.floor(in.z) >> 4)) continue;
@@ -574,7 +575,7 @@ public final class NeptuneMob {
         protected void registerGoals() {}
 
         private static boolean ice(double x, double y, double z, long salt) {
-            return !NeptuneIce.atStation(x, z) && NeptuneIce.block(Mth.floor(x), Mth.floor(y), Mth.floor(z), salt) != NeptuneIce.NONE;
+            return !NeptuneIce.built(x, z) && NeptuneIce.block(Mth.floor(x), Mth.floor(y), Mth.floor(z), salt) != NeptuneIce.NONE;
         }
 
         /** Whether there is ice for some blocks to all sides, as it grew. */
@@ -801,7 +802,7 @@ public final class NeptuneMob {
                 return InteractionResult.SUCCESS_SERVER;
             }
             if (!this.isTame() || this.isVehicle() || hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive()) return super.mobInteract(player, hand);
-            if (!this.level().isClientSide()) player.startRiding(this);
+            if (!this.level().isClientSide() && SeaGod.master(this) == null) player.startRiding(this);
             return InteractionResult.SUCCESS;
         }
 
@@ -814,6 +815,10 @@ public final class NeptuneMob {
         protected void customServerAiStep(ServerLevel level) {
             super.customServerAiStep(level);
             if (this.isVehicle() || !this.afloat()) return;
+            if (this.tickCount % 20 == 0 && SeaGod.master(this) instanceof SeaGod god) { // to its old master
+                this.way = god.position().add(0, 6, 0).subtract(this.position());
+                this.flees = this.way.length() > 12 ? 20 : 0;
+            }
             Player to = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), TEMPT, p -> p instanceof Player q && (isFood(q.getMainHandItem()) || isFood(q.getOffhandItem())));
             if (to == null && this.friend != null && level.getPlayerByUUID(this.friend) instanceof Player f && f.distanceToSqr(this) < FRIEND * FRIEND && f.distanceToSqr(this) > 36 && sea(f)) to = f;
             if (this.flees > 0) {
@@ -829,6 +834,16 @@ public final class NeptuneMob {
                 RingMob.steer(this, this.way, 0.006);
             }
             if (this.getDeltaMovement().lengthSqr() > 4e-4) EuropaMob.face(this, this.getDeltaMovement(), true, 4);
+        }
+
+        /** Its old master wakes: it throws its rider off (in {@code tick}, for {@code customServerAiStep} does not run while a player rides). */
+        @Override
+        public void tick() {
+            super.tick();
+            if (this.tickCount % 10 == 0 && this.isVehicle() && !this.level().isClientSide() && SeaGod.master(this) != null) {
+                this.ejectPassengers();
+                this.playSound(SoundEvents.HORSE_ANGRY, 2, 0.8f);
+            }
         }
 
         /** Along with the herd, not too close, out of the way of the ice, and never up out of the sea or down to where it crushes. */

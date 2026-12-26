@@ -10,9 +10,14 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import de.spacers.Content;
 import de.spacers.client.SaturnSkyFx.Brush;
 import de.spacers.mob.NeptuneMob;
+import de.spacers.mob.SeaGod;
+import de.spacers.mob.SeaRings;
 import de.spacers.ship.GhostShip;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
@@ -160,7 +165,10 @@ final class NeptuneSkyFx {
         }
         lantern(e, p, clear);
         if (NeptuneIce.atStation(p.x, p.z)) spheres(e, p);
-        if (p.y < NeptuneAir.WATER) sirens(e, p);
+        if (p.y < NeptuneAir.WATER) {
+            sirens(e, p);
+            rings(e, p);
+        }
         double front = NeptuneAir.front(p.x, p.z, time);
         if (front <= -GONE || front >= COMING || p.y < NeptuneAir.WATER - 40) return; // the sea hides them
         double[][][] wall = wall(p);
@@ -210,6 +218,42 @@ final class NeptuneSkyFx {
                 HarbourLightFx.star(vc, pose, off, 1, d, 8, 0.16 * fade);
             });
         }
+    }
+
+    /** Bands and pieces a ring of pressure is drawn in. */
+    private static final int BANDS = 16, PIECES = 72;
+
+    /** The rings of pressure the god of the sea strikes out of the floor of his hall ({@link SeaRings}): discs of light on both sides of him, each with a dark gap. */
+    private static void rings(SpaceRSClient.Submission e, Vec3 p) {
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        for (Entity at : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (!(at instanceof SeaGod god) || god.rung(partial) > SeaRings.lasts()) continue;
+            double age = god.rung(partial);
+            for (int i = 0; i < SeaRings.COUNT; i++)
+                for (int side = -1; side <= 1; side += 2) {
+                    double out = SeaRings.at(i, age);
+                    if (out <= 0 || out > SeaRings.FAR || side < 0 && out > 35 + god.getZ() - NeptuneIce.HALL_Z) continue; // not on behind the throne
+                    Vec3 mid = god.getPosition(partial).add(0, SeaRings.MIDDLE_Y, side * out).subtract(p);
+                    double[] gap = SeaRings.gap(god.rings(), i);
+                    double seen = Math.exp(-Math.pow(mid.z / 48, 2)) * Mth.clamp(out / 4, 0, 1) * Mth.clamp((SeaRings.FAR - out) / 8, 0, 1);
+                    e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
+                        for (int b = 0; b < BANDS; b++)
+                            for (int k = 0; k < PIECES; k++) {
+                                ringPoint(vc, pose, mid, gap, b, k, age, seen);
+                                ringPoint(vc, pose, mid, gap, b + 1, k, age, seen);
+                                ringPoint(vc, pose, mid, gap, b + 1, k + 1, age, seen);
+                                ringPoint(vc, pose, mid, gap, b, k + 1, age, seen);
+                            }
+                    });
+                }
+        }
+    }
+
+    private static void ringPoint(VertexConsumer vc, PoseStack.Pose pose, Vec3 mid, double[] gap, int band, int piece, double age, double seen) {
+        double r = SeaRings.RADIUS * band / BANDS, a = 2 * Math.PI * piece / PIECES, x = r * Math.cos(a), y = r * Math.sin(a);
+        double off = Math.hypot(x - gap[0], y + SeaRings.MIDDLE_Y - gap[1]) - SeaRings.GAP, wave = 0.5 + 0.5 * Math.sin(r * 1.7 - age * 0.35);
+        double bright = off < 0 ? 0 : (0.16 + 0.5 * wave * wave + 0.35 * Math.exp(-off * off)) * Mth.clamp(off / 0.8, 0, 1);
+        SystemRenderer.vertex(vc, pose, mid.x + x, mid.y + y, mid.z, 0.5, SystemRenderer.PLAIN + 0.5, ARGB.colorFromFloat((float) Mth.clamp(bright * seen, 0, 1), 0.35f, 0.92f, 1));
     }
 
     /** One warm point in the whole eye, which flickers a little. */

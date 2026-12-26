@@ -389,6 +389,9 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
     public static final Reg<BustBlock> TOPPLER_TROPHY = BLOCKS.registerBlock("toppler_trophy", BustBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK).strength(1.5f).lightLevel(s -> 9).noOcclusion());
+    /** The crown of the god of the sea (docs/planeten/neptun-boss.md, Teil 13zz10). */
+    public static final Reg<BustBlock> SEA_GOD_TROPHY = BLOCKS.registerBlock("sea_god_trophy", BustBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).sound(SoundType.GLASS).strength(1.5f).lightLevel(s -> 11).noOcclusion());
     // storm leviathan in the Great Red Spot (docs/planeten/jupiter-kreaturen.md, Teil 13z4)
     public static final Reg<de.spacers.world.StormAltarBlock> STORM_ALTAR = BLOCKS.registerBlock("storm_altar", de.spacers.world.StormAltarBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
@@ -795,6 +798,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(KRAKEN_ALTAR);
         ITEMS.registerSimpleBlockItem(TOPPLER_ALTAR);
         ITEMS.registerSimpleBlockItem(TOPPLER_TROPHY, p -> p.rarity(Rarity.EPIC));
+        ITEMS.registerSimpleBlockItem(SEA_GOD_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(KRAKEN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
@@ -992,6 +996,16 @@ public final class Content {
     public static final Reg<EntityType<de.spacers.mob.NeptuneMob.Siren>> SIREN = ENTITIES.register("siren",
             id -> EntityType.Builder.of(de.spacers.mob.NeptuneMob.Siren::new, MobCategory.MONSTER).notInPeaceful().sized(1.6f, 3.2f).fireImmune().clientTrackingRange(8).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // the god of the sea, his trident and his team (Teil 13zz10)
+    public static final Reg<EntityType<de.spacers.mob.SeaGod>> SEA_GOD = ENTITIES.register("sea_god",
+            id -> EntityType.Builder.of(de.spacers.mob.SeaGod::new, MobCategory.MONSTER).sized(6, 20).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final Reg<EntityType<de.spacers.mob.SeaTrident>> SEA_TRIDENT = ENTITIES.register("sea_trident",
+            id -> EntityType.Builder.<de.spacers.mob.SeaTrident>of(de.spacers.mob.SeaTrident::new, MobCategory.MISC).sized(3.4f, 3.4f).fireImmune().noSummon().noSave().noLootTable().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final Reg<EntityType<de.spacers.mob.SeaSteed>> SEA_STEED = ENTITIES.register("sea_steed",
+            id -> EntityType.Builder.<de.spacers.mob.SeaSteed>of(de.spacers.mob.SeaSteed::new, MobCategory.MISC).sized(1.9f, 2.6f).fireImmune().noSummon().noSave().noLootTable().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     // the eye of Saturn's hexagon (Teil 13zw)
     public static final Reg<EntityType<de.spacers.mob.Organist>> ORGANIST = ENTITIES.register("organist",
             id -> EntityType.Builder.of(de.spacers.mob.Organist::new, MobCategory.MONSTER).sized(2.4f, 9.5f).fireImmune().clientTrackingRange(12).updateInterval(1)
@@ -1137,6 +1151,7 @@ public final class Content {
         egg("fold_crane", FOLD_CRANE);
         egg("mirror_image", MIRROR_IMAGE);
         egg("toppler", TOPPLER);
+        egg("sea_god", SEA_GOD);
         egg("helmling", HELMLING);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
@@ -1218,6 +1233,8 @@ public final class Content {
         de.spacers.world.HuygensProbe.PIECE = STRUCTURE_PIECES.register("huygens_probe", () -> (StructurePieceType.ContextlessType) de.spacers.world.HuygensProbe.Piece::new);
         de.spacers.world.DriftStation.TYPE = STRUCTURE_TYPES.register("drift_station", () -> () -> de.spacers.world.DriftStation.CODEC);
         de.spacers.world.DriftStation.PIECE = STRUCTURE_PIECES.register("drift_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.DriftStation.Piece::new);
+        de.spacers.world.ThroneHall.TYPE = STRUCTURE_TYPES.register("throne_hall", () -> () -> de.spacers.world.ThroneHall.CODEC);
+        de.spacers.world.ThroneHall.PIECE = STRUCTURE_PIECES.register("throne_hall", () -> (StructurePieceType.ContextlessType) de.spacers.world.ThroneHall.Piece::new);
         de.spacers.world.ListeningPost.TYPE = STRUCTURE_TYPES.register("listening_post", () -> () -> de.spacers.world.ListeningPost.CODEC);
         de.spacers.world.ListeningPost.PIECE = STRUCTURE_PIECES.register("listening_post", () -> (StructurePieceType.ContextlessType) de.spacers.world.ListeningPost.Piece::new);
         de.spacers.world.IceMine.TYPE = STRUCTURE_TYPES.register("ice_mine", () -> () -> de.spacers.world.IceMine.CODEC);
@@ -1315,6 +1332,7 @@ public final class Content {
         out.accept(FOLD_CRANE.get(), de.spacers.mob.UranusMob.FoldCrane.attributes().build());
         out.accept(MIRROR_IMAGE.get(), de.spacers.mob.UranusMob.MirrorImage.attributes().build());
         out.accept(TOPPLER.get(), de.spacers.mob.Toppler.attributes().build());
+        out.accept(SEA_GOD.get(), de.spacers.mob.SeaGod.attributes().build());
         out.accept(ORGANIST.get(), de.spacers.mob.Organist.attributes().build());
         out.accept(ORGANIST_HAND.get(), de.spacers.mob.Organist.Hand.attributes().build());
         out.accept(LANTERN_JELLY.get(), EuropaMob.LanternJelly.attributes().build());

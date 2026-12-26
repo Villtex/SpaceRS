@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "sea_god": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:sea_god"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:sea_god_trophy"
+    },
+    "title": {
+      "translate": "advancements.spacers.sea_god.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.sea_god.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "sea_god"
+    ]
+  ],
+  "parent": "spacers:main/toppler"
+}

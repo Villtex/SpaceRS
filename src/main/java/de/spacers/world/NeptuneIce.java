@@ -34,6 +34,10 @@ public final class NeptuneIce {
     static final double STATION_R = 40;
     private static final double STATION_FIELD = 700, STATION_CLEAR = 24;
     private static final Berg STATION = Berg.of(STATION_X + 0.5, STATION_Y, STATION_Z + 0.5, STATION_R, 1688).solid();
+    /** The largest berg of all, deep down north of the station, the same in every world too: in it is the hall of the god of the sea ({@link ThroneHallLayout}, Teil 13zz10). */
+    public static final int HALL_X = 4_808, HALL_Y = 153, HALL_Z = 2_255;
+    static final double HALL_R = 64;
+    static final Berg HALL = Berg.of(HALL_X + 0.5, HALL_Y, HALL_Z + 0.5, HALL_R, 10590).solid();
 
     private NeptuneIce() {}
 
@@ -47,6 +51,11 @@ public final class NeptuneIce {
         return station(x, z) < REACH * STATION_R;
     }
 
+    /** Whether one of the two bergs with something built in them may be here. */
+    public static boolean built(double x, double z) {
+        return atStation(x, z) || Math.hypot(x - HALL_X, z - HALL_Z) < REACH * HALL_R;
+    }
+
     /** Share of the cells round x/z with a berg in it, 0 in the open sea. */
     static double field(double x, double z, long salt) {
         return 0.85 * Math.max(smooth(-0.02, 0.25, fbm(x / 900, z / 900, 2, salt)), smooth(STATION_FIELD, STATION_FIELD / 2, station(x, z)));
@@ -56,14 +65,14 @@ public final class NeptuneIce {
     public static List<RingTerrain.Body> bergs(int x0, int z0, int x1, int z1, long salt) {
         List<RingTerrain.Body> all = new ArrayList<>();
         double reach = BIG * REACH;
-        if (STATION_X >= x0 - reach && STATION_X <= x1 + reach && STATION_Z >= z0 - reach && STATION_Z <= z1 + reach) all.add(STATION);
+        for (Berg b : new Berg[] {STATION, HALL}) if (b.x >= x0 - b.wide() && b.x <= x1 + b.wide() && b.z >= z0 - b.wide() && b.z <= z1 + b.wide()) all.add(b);
         for (long i = (long) Math.floor((x0 - reach) / CELL); i * CELL <= x1 + reach; i++)
             for (long k = (long) Math.floor((z0 - reach) / CELL); k * CELL <= z1 + reach; k++) {
                 long h = hash(salt, i, k);
                 double x = (i + unit(h = mix(h))) * CELL, z = (k + unit(h = mix(h))) * CELL;
                 if (unit(h = mix(h)) >= field(x, z, salt)) continue;
                 double big = unit(h = mix(h)), r = SMALL + (BIG - SMALL) * big * big;
-                if (station(x, z) < STATION_R + STATION_CLEAR + r) continue;
+                if (station(x, z) < STATION_R + STATION_CLEAR + r || Math.hypot(x - HALL_X, z - HALL_Z) < HALL_R + STATION_CLEAR + r) continue;
                 double y = LEVEL + (unit(h = mix(h)) + unit(h = mix(h)) - 1) * SPREAD * (1 - 0.6 * r / BIG);
                 all.add(Berg.of(x, y, z, r, h));
             }

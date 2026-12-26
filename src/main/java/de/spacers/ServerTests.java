@@ -30,6 +30,7 @@ import de.spacers.world.IoTerrain;
 import de.spacers.world.JovianDensity;
 import de.spacers.world.RingDensity;
 import de.spacers.world.RingTerrain;
+import de.spacers.world.ThroneHallLayout;
 import de.spacers.world.TitanDensity;
 import de.spacers.world.TitanTerrain;
 import de.spacers.world.UranusDensity;
@@ -115,6 +116,7 @@ public final class ServerTests {
         TESTS.put("canyon_piper", new Test(ServerTests::canyonPiper, 1_500, 32));
         TESTS.put("spark_train", new Test(ServerTests::sparkTrain, 2_500, 32));
         TESTS.put("toppler", new Test(ServerTests::toppler, 6_000, 32));
+        TESTS.put("sea_god", new Test(ServerTests::seaGod, 6_000, 32));
         TESTS.put("organist", new Test(ServerTests::organist, 2_500, 32));
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 6_000, 24)); // most of it waits for chunks to load
@@ -1406,6 +1408,78 @@ public final class ServerTests {
                     boss.setHealth(5);
                     boss.getParts()[0].hurtServer(level, blow, 10);
                     helper.assertTrue(boss.isDeadOrDying(), "beaten");
+                })
+                .thenSucceed();
+    }
+
+    /** The god of the sea: asleep nothing touches him; awake he throws, and his trident pulled out and thrown back is what hurts; he stands up and strikes rings; beaten he leaves his crown and sleeps again. */
+    private static void seaGod(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 24, Content.HOT_ICE.get().defaultBlockState());
+        var level = helper.getLevel();
+        var cow = prey(helper, mid.add(2, 0, 12));
+        var god = put(helper, Content.SEA_GOD.get(), mid);
+        var blow = level.damageSources().mobAttack(cow);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos hall = BlockPos.containing(mid).offset(0, -ThroneHallLayout.FEET_Y, -ThroneHallLayout.FEET_Z), foot = hall.offset(13, ThroneHallLayout.FEET_Y, ThroneHallLayout.FIRST);
+        java.util.function.IntSupplier pillar = () -> (int) BlockPos.betweenClosedStream(foot.offset(-6, 0, -6), foot.offset(6, 6, 6)).filter(p -> !level.getBlockState(p).isAir()).count();
+        java.util.function.Supplier<de.spacers.mob.SeaTrident> trident = () -> level.getEntitiesOfClass(de.spacers.mob.SeaTrident.class, god.getBoundingBox().inflate(90)).stream().findFirst().orElse(null);
+        java.util.function.Consumer<de.spacers.mob.SeaGod.Act> now = act -> helper.assertTrue(god.act() == act, "waiting for " + act + ", it is " + god.act());
+        int[] whole = {0};
+        net.minecraft.world.entity.Mob[] pig = {null};
+        whenLoaded(helper, mid, 24).thenIdle(5)
+                .thenExecute(() -> {
+                    for (BlockPos p : BlockPos.betweenClosed(foot.offset(-6, 0, -6), foot.offset(6, 6, 6))) {
+                        var k = ThroneHallLayout.pillar(p.getX() - hall.getX(), p.getY() - hall.getY(), p.getZ() - hall.getZ());
+                        if (k != ThroneHallLayout.Kind.NONE) level.setBlockAndUpdate(p, de.spacers.world.ThroneHall.state(k));
+                    }
+                    whole[0] = pillar.getAsInt();
+                    god.getParts()[1].hurtServer(level, blow, 50);
+                    helper.assertTrue(god.getHealth() == 300 && god.act() == de.spacers.mob.SeaGod.Act.SLEEP, "he does not even wake");
+                    god.setTarget(cow);
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaGod.Act.AIM))
+                .thenWaitUntil(() -> helper.assertTrue(trident.get() != null && trident.get().state() == de.spacers.mob.SeaTrident.State.STICKS, "his trident sticks"))
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() < 96, "it went through the cow: " + cow.getHealth());
+                    helper.assertFalse(god.isArmed(), "his hand is empty");
+                    god.getParts()[1].hurtServer(level, blow, 50);
+                    helper.assertTrue(god.getHealth() == 299, "a scratch: " + god.getHealth());
+                    player.snapTo(mid.x, mid.y + 6, mid.z + 14, 180, 0);
+                    level.addFreshEntity(player);
+                    trident.get().interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+                    helper.assertTrue(trident.get().holder() == player, "pulled out");
+                })
+                .thenIdle(5)
+                .thenExecute(() -> trident.get().interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaGod.Act.STRUCK))
+                .thenExecute(() -> {
+                    helper.assertTrue(god.getHealth() == 259, "his own trident: " + god.getHealth());
+                    player.discard();
+                    god.shatter(level, foot.above(2));
+                    helper.assertTrue(pillar.getAsInt() < whole[0], "the pillar breaks: " + pillar.getAsInt() + " of " + whole[0]);
+                    god.setHealth(190);
+                    pig[0] = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(-6, 1, 14));
+                    helper.assertTrue(pig[0].startRiding(put(helper, Content.HIPPOCAMP.get(), mid.add(-6, 1, 14))), "up on a hippocamp");
+                })
+                .thenWaitUntil(() -> helper.assertFalse(pig[0].isPassenger(), "it knows its old master and throws its rider off"))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaGod.Act.QUAKE))
+                .thenExecute(() -> {
+                    helper.assertTrue(god.stands(), "on his feet");
+                    cow.setHealth(100);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 96, "a ring"))
+                .thenExecute(() -> {
+                    god.setHealth(1);
+                    god.getParts()[1].hurtServer(level, blow, 50);
+                    helper.assertTrue(god.isAlive() && god.act() == de.spacers.mob.SeaGod.Act.YIELD, "he gives in: " + god.act());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!god.isCrowned() && level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, god.getBoundingBox().inflate(12),
+                        i -> i.getItem().is(Content.SEA_GOD_TROPHY.get().asItem())).size() == 1, "his crown is left"))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaGod.Act.SLEEP))
+                .thenExecute(() -> {
+                    helper.assertTrue(god.getHealth() == 300 && !god.stands(), "sits and breathes");
+                    helper.assertTrue(pillar.getAsInt() == whole[0], "the pillar is whole again: " + pillar.getAsInt() + " of " + whole[0]);
+                    god.discard();
                 })
                 .thenSucceed();
     }

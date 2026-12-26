@@ -21,7 +21,7 @@ class NeptuneIceTest {
                 var near = NeptuneIce.bergs(x, z, x + 199, z + 199, 5);
                 if (near.size() >= 4) fields++;
                 if (near.isEmpty()) open++;
-                for (RingTerrain.Body b : near) assertTrue(b.y() + b.high() < NeptuneAir.WATER && b.y() - b.high() > NeptuneAir.FLOOR + 20, "in the sea: " + b);
+                for (RingTerrain.Body b : near) assertTrue(b == NeptuneIce.HALL || b.y() + b.high() < NeptuneAir.WATER && b.y() - b.high() > NeptuneAir.FLOOR + 20, "in the sea: " + b);
             }
         assertTrue(fields > 150 && open > 150, fields + " fields, " + open + " open of 900");
     }

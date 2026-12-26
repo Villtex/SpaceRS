@@ -6054,6 +6054,283 @@ def _paint_neptune(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     return False
 
 
+# The god of the sea (docs/planeten/neptun-boss.md, Teil 13zz10), drawn four times its model size, 22 blocks tall without his crown: skin like stone of the deep with veins that
+# light up along a limb when he moves it, beard and hair of foam, a crown of ice, a trident of heavy ice. The model stands; that he sits is an animation of its legs.
+GOD_MOBS = ("sea_god", "sea_trident")
+_DSK, _DBD, _DCR = ("5c8f98", "b6dcd4", "28505e"), ("c4dcd6", "ffffff", "6f979c"), ("b4e6fb", "ffffff", "4f9fd0")
+_DCL, _DGO, _DTR = ("2a3170", "5a68c0", "121638"), ("d4a83e", "ffeaa4", "7e5a1c"), ("8ff0ff", "f0ffff", "3aa6d8")
+_DSI = (("l", 1), ("r", -1))
+
+
+def _god_trident(x, y, z, k=1.0):
+    """A trident standing at x/z, its butt at y: 62 pixels of shaft, 22 of prongs."""
+    out = [([x - 1.3, y, z - 1.3], [2.6, 62, 2.6], _DTR, "shaft"), ([x - 1.3, y, z - 1.3], [2.6, 62, 2.6], _DTR, "shaft", [0, 45, 0]),
+           ([x - 2.2, y - 2, z - 2.2], [4.4, 5, 4.4], _DGO, "gold"), *[([x - 1.9, y + h, z - 1.9], [3.8, 1.8, 3.8], _DGO, "gold") for h in (26, 31, 36, 41)],
+           ([x - 2.8, y + 58, z - 2.8], [5.6, 5, 5.6], _DGO, "gold"), ([x - 2.2, y + 62.6, z - 2.2], [4.4, 3.4, 4.4], _DGO, "gold", [0, 45, 0]),
+           ([x - 1.6, y + 64, z - 1.6], [3.2, 17, 3.2], _DTR, "prong"), ([x - 1, y + 79, z - 1], [2, 6, 2], _DTR, "prong")]
+    for s in (1, -1):
+        out += [_strut((x + s * 1.5, y + 63), (x + s * 8.4, y + 65.6), 3, z, _DTR, "prong"), _strut((x + s * 7.8, y + 64.6), (x + s * 9.6, y + 72), 2.9, z, _DTR, "prong"),
+                _strut((x + s * 9.5, y + 71), (x + s * 8.2, y + 78.6), 2.5, z, _DTR, "prong"), _strut((x + s * 8.3, y + 77.6), (x + s * 6.9, y + 82.6), 1.6, z, _DTR, "prong"),
+                _strut((x + s * 8.2, y + 77), (x + s * 11.4, y + 73.4), 1.4, z, _DTR, "prong"), _strut((x + s * 1, y + 80), (x + s * 3.8, y + 76), 1.4, z, _DTR, "prong")]
+    return out
+
+
+_DSTR = ((-4.9, 24, 3.0), (-3.4, 31, 3.4), (-1.7, 36, 3.6), (0, 40, 3.8), (1.7, 37, 3.6), (3.4, 30, 3.4), (4.9, 25, 3.0))  # the beard's strands: x, length, width
+_DHAIR = ((-6.4, -2.5, 30), (-6.2, 2.4, 36), (-3.8, 5.6, 40), (0, 6.4, 42), (3.8, 5.6, 40), (6.2, 2.4, 36), (6.4, -2.5, 30))  # the hair's: x, z, length
+_DLINK = 4
+
+
+def _god_strand(name, parent, x, y, z, length, width, thick, shift):
+    """A strand of _DLINK links hanging from x/y/z, thinner towards its end."""
+    out, n = {}, length / _DLINK
+    for j in range(_DLINK):
+        w = width * (1 - 0.17 * j)
+        out[f"{name}_{j}"] = ([x, y - j * n, z], parent if j == 0 else f"{name}_{j - 1}", [([x - w / 2, y - (j + 1) * n - 0.7, z - thick / 2], [w, n + 1.4, thick * (1 - 0.12 * j)], _DBD, f"foam:{(j + shift) / (_DLINK + 1):.2f}" + (":end" if j == _DLINK - 1 else ""))])
+    return out
+
+
+_DSPK = [(a, (19, 13, 15, 11, 12)[min(4, abs(i))]) for i, a in ((i, 40 * i) for i in range(-4, 5))]  # the crown's nine spikes: degrees from the front, height
+
+
+def _god_spike(a, start, length, w, r=7.2, lean=19):
+    """A piece of a spike of his crown, {start} pixels from its foot, leaning outwards; {a} degrees round from the front."""
+    out, up = math.sin(math.radians(lean)), math.cos(math.radians(lean))
+    d, y = r + (start + length / 2) * out, 87.4 + (start + length / 2) * up
+    return ([d * math.sin(math.radians(a)) - w / 2, y - length / 2, -d * math.cos(math.radians(a)) - w * 0.35], [w, length, w * 0.7], _DCR, "spike", [lean, -a, 0])
+
+
+MOBS["sea_god"] = {
+    "body": ([0, 42, 0], None, [([-9, 37.5, -6], [18, 9, 12], _DCL, "cloth"), ([-9.6, 44.4, -6.6], [19.2, 3.2, 13.2], _DGO, "gold"), ([-3, 43, -7.8], [6, 6, 2], _DGO, "gold", [0, 0, 45])]),
+    "skirt0": ([0, 44, -6], "body", [([-5, 30, -7.4], [10, 14.6, 1.6], _DCL, "cloth")]),
+    "skirt1": ([0, 30, -6.4], "skirt0", [([-4.6, 14, -7.4], [9.2, 16.6, 1.6], _DCL, "hem")]),
+    **{f"thigh_{n}": ([s * 5.6, 42, 0], "body", [([s * 5.6 - 4.6, 21, -4.8], [9.2, 20, 9.6], _DSK, "skin:0.45,0.65"), ([s * 5.6 - 5.4, 27, -5.6], [10.8, 16, 11.2], _DCL, "hem")]) for n, s in _DSI},
+    **{f"shin_{n}": ([s * 5.6, 22, 0], f"thigh_{n}", [([s * 5.6 - 4, 3, -3.6], [8, 19, 7.6], _DSK, "skin:0.65,0.9"), ([s * 5.6 - 3.4, 10, 2], [6.8, 9.6, 3.4], _DSK, "skin:0.7,0.8"), ([s * 5.6 - 3.8, 18.6, -5.2], [7.6, 6, 4], _DSK, "skin:0.65,0.7"),
+                                                      ([s * 5.6 - 4.5, 6, -4.2], [9, 2, 8.6], _DGO, "gold"), ([s * 5.6 - 4.5, 13, -4.2], [9, 2, 8.6], _DGO, "gold")]) for n, s in _DSI},
+    **{f"foot_{n}": ([s * 5.6, 4, 0], f"shin_{n}", [([s * 5.6 - 4, 0, -7], [8, 4.4, 11.4], _DSK, "skin:0.9,1"), *[([s * 5.6 - 4 + 2.7 * i, 0, -10.4 + 0.5 * abs(i - (0 if s < 0 else 2))], [2.5, 2.8, 4.4], _DSK, "skin:0.95,1") for i in range(3)], ([s * 5.6 - 4.4, 1.4, -4], [8.8, 3.4, 2.4], _DGO, "gold")]) for n, s in _DSI},
+    "spine": ([0, 46, 0], "body", [([-7.6, 46, -5], [15.2, 11, 10], _DSK, "skin:0.35,0.45"), *[([s * 3.7 - 3.2, 47 + 3.6 * i, -6.2], [6.4, 3.1, 2.4], _DSK, "skin:0.3,0.4") for s in (1, -1) for i in range(3)], *[([s * 7.4 - 1.4, 47, -3.6], [2.8, 9.6, 7.4], _DSK, "skin:0.35,0.45", [0, 0, s * -9]) for s in (1, -1)]]),
+    "chest": ([0, 56, 0], "spine", [([-11.6, 56, -6], [23.2, 15.6, 12.4], _DSK, "skin:0.1,0.3"), ([-10, 54.4, -5.4], [20, 3, 11], _DSK, "skin:0.25,0.35"), *[([s * 5.6 - 5.1, 60, -8.2], [10.2, 8.8, 4], _DSK, "skin:0.05,0.2", [6, 0, s * 4]) for s in (1, -1)],
+                                    ([-9, 70, -4.4], [18, 4, 9.4], _DSK, "skin:0.05,0.15"), *[([s * 8 - 5, 70.4, -3.8], [10, 3.6, 8], _DSK, "skin:0.1,0.2", [0, 0, s * 20]) for s in (1, -1)],
+                                    # the cloth over his left shoulder, held by a shell of gold
+                                    ([-3.4, 47.4, -9.4], [6.8, 30, 2.4], _DCL, "cloth", [0, 0, -36]), ([5.6, 62, -7.6], [9, 12, 15.4], _DCL, "cloth", [0, 0, -14]), *[_strut((10, 65.6), (10 + 6 * math.sin(math.radians(q)), 65.6 + 6 * math.cos(math.radians(q))), 2.2, -9.4 - 0.1 * abs(q) / 32, _DGO, "gold") for q in (-64, -32, 0, 32, 64)], ([8.4, 64, -10.8], [3.2, 2.6, 2.8], _DGO, "gold")]),
+    **{f"cape{i}_{j}": ([-8.4 + 5.6 * i, 71 - 13 * j, 7.4], "chest" if j == 0 else f"cape{i}_{j - 1}", [([-11.4 + 5.6 * i, 57.4 - 13 * j, 6.8], [6, 14.2, 1.4], _DCL, "cloth" if j < 2 else "hem")]) for i in range(4) for j in range(3)},
+    "neck": ([0, 73, 0], "chest", [([-4.2, 71, -3.8], [8.4, 7, 8], _DSK, "skin:0,0.05")]),
+    "head": ([0, 77, -0.5], "neck", [
+        ([-5.6, 76, -6.4], [11.2, 12.4, 12.4], _DSK, "face"), *[([s * 3 - 3.2, 82.9, -8], [6.4, 2, 2.6], _DBD, "foam:0.1", [0, 0, s * 13]) for s in (1, -1)], ([-1.4, 79.2, -8.8], [2.8, 5, 3], _DSK, "skin:0,0", [-8, 0, 0]), ([-1.9, 78.8, -8.4], [3.8, 1.8, 2.4], _DSK, "skin:0,0"),
+        *[([s * 3.1 - 1.6, 80.8, -6.9], [3.2, 1.4, 0.8], ("7ff6ff", "ffffff", "2aa8d8"), "god_eye") for s in (1, -1)], *[([s * 4.6 - 1.4, 78, -7], [2.8, 2.4, 2], _DSK, "skin:0,0") for s in (1, -1)],
+        ([-6.4, 85, -5.6], [12.8, 4.4, 12.4], _DBD, "foam:0.05"), ([-6.2, 78, 3], [12.4, 8, 4], _DBD, "foam:0.1"), *[([s * 5.9 - 0.8, 76, -4], [1.6, 10, 8], _DBD, "foam:0.1") for s in (1, -1)]]),
+    "hair": ([0, 84, 2], "head", []),
+    "beard": ([0, 77.6, -5], "head", [([-6, 72.4, -8.6], [12, 5.4, 7], _DBD, "foam:0.15"), ([-5, 70, -8.8], [10, 4, 5.4], _DBD, "foam:0.2"), *[([s * 2.9 - 3.2, 75.9, -9.4], [6.4, 2.6, 2.6], _DBD, "foam:0.12", [0, 0, s * -17]) for s in (1, -1)]]),
+    **{k: v for i, (x, n, w) in enumerate(_DSTR) for k, v in _god_strand(f"b{i}", "beard", x, 73.5, -8.2 + 0.22 * abs(x) - 0.5 * (i % 2), n, w, 2.6, 1).items()},
+    **{k: v for i, (x, z, n) in enumerate(_DHAIR) for k, v in _god_strand(f"h{i}", "hair", x, 84, z, n, 4.6, 2.2, 0).items()},
+    "crown": ([0, 87, 0], "head", [
+        *_round("y", (0, 0), 15.4, 86, 3, _DGO, "gold"), ([-1.8, 86, -8.8], [3.6, 3.6, 1.8], ("7ff6ff", "ffffff", "2aa8d8"), "god_eye", [0, 0, 45]),
+        *[c for a, h in _DSPK for c in (_god_spike(a, 0, h * 0.6, 3.6), _god_spike(a, h * 0.5, h * 0.55, 2.1))]]),
+    **{f"arm_{n}": ([s * 13.4, 69, 0], "chest", [*[([s * 14.4 - 4.7, 63.2, -4.7], [9.4, 9.4, 9.4], _DSK, "skin:0.2,0.3", r) for r in ([0, 0, s * 20], [45, 0, s * 20], [0, 0, s * 65], [0, 45, s * 20])], ([s * 15 - 3.9, 51.4, -3.9], [7.8, 15, 7.8], _DSK, "skin:0.3,0.5"), ([s * 15 - 3.5, 55, -5.2], [7, 8.4, 4], _DSK, "skin:0.35,0.45")]) for n, s in _DSI},
+    **{f"fore_{n}": ([s * 15, 52, 0], f"arm_{n}", [([s * 15 - 3.8, 44, -3.9], [7.6, 9.4, 7.8], _DSK, "skin:0.5,0.65"), ([s * 15 - 3.1, 36, -3.1], [6.2, 9, 6.2], _DSK, "skin:0.65,0.8"), ([s * 15 - 3.9, 36.6, -3.9], [7.8, 5, 7.8], _DGO, "gold")]) for n, s in _DSI},
+    **{f"hand_{n}": ([s * 15, 36, 0], f"fore_{n}", [([s * 15 - 2.6, 30.4, -3.2], [5.2, 6, 6.4], _DSK, "skin:0.8,0.9"), *[([s * 15 - 2.9 + (0 if s > 0 else 0.9), 27.2, -3.2 + 1.65 * i], [4.9, 3.6, 1.45], _DSK, "skin:0.9,1") for i in range(4)],
+                                                    ([s * 15 - (3.8 if s > 0 else -1.6), 29.4, -4.2], [2.2, 4.6, 2.4], _DSK, "skin:0.9,1", [24, 0, 0])]) for n, s in _DSI},
+    "trident": ([-15, 29.4, 0], "hand_r", _god_trident(-15, -8.6, 0)),
+}
+MOBS["sea_trident"] = {"shaft": ([0, 0, 0], None, _god_trident(0, 0, 0))}  # its butt at the origin, its prongs up
+MOB_ANIMS["sea_trident"] = {}
+
+
+def _god_mat(r):
+    """The matrix of a keyframe's rotation in the game's space (x mirrored)."""
+    a = [_axis_rot(ax, d) for ax, d in (((1, 0, 0), -r[0]), ((0, 1, 0), -r[1]), ((0, 0, 1), r[2]))]
+    mul = lambda p, q: [[sum(p[i][k] * q[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mul(a[2], mul(a[1], a[0]))
+
+
+_god_at = lambda v, t: v(t) if callable(v) else v
+
+
+def _god_hold(pose, up, bones=("spine", "chest", "arm_r", "fore_r", "hand_r")):
+    """Turns the trident in his hand so that it points along {up} (model axes) whatever the arm does: its rotation for each moment."""
+    def at(t):
+        m = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        for b in bones:
+            r = _god_mat(_god_at(pose.get(b, [0, 0, 0]), t))
+            m = [[sum(m[i][k] * r[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        x, y, z = _god_at(up, t)
+        n = math.sqrt(x * x + y * y + z * z)
+        d = [sum(m[k][i] * v for k, v in enumerate((-x / n, y / n, z / n))) for i in range(3)]  # into the hand's frame, x mirrored
+        ax = (d[2], 0, -d[0])  # y × d
+        s = math.hypot(ax[0], ax[2])
+        q = _axis_rot((ax[0] / s, 0, ax[2] / s), math.degrees(math.atan2(s, d[1]))) if s > 1e-6 else [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        return [-math.degrees(math.atan2(q[2][1], q[2][2])), math.degrees(math.asin(max(-1, min(1, q[2][0])))), math.degrees(math.atan2(q[1][0], q[0][0]))]
+    return at
+
+
+def _god_pose(length, n=24, up=(0, 1, 0), **pose):
+    """An animation of his upper body; the beard always hangs down, and the trident points along {up}."""
+    pose.setdefault("neck", [0, 0, 0])
+    down = lambda t: [-0.86 * sum(_god_at(pose.get(b, [0, 0, 0]), t)[0] for b in ("spine", "chest", "neck", "head")), 0, 0]
+    turn = {b: {"rotation": (lambda t, v=v: _god_at(v, t))} for b, v in pose.items()}
+    turn["head"]["scale"] = lambda t: [1.18] * 3  # the face is what one looks at
+    return _anim(length, {**turn, "beard": {"rotation": down}, "hair": {"rotation": lambda t: [0.6 * v for v in down(t)]}, "trident": {"rotation": _god_hold(pose, up)}}, n)
+
+
+def _god_legs(length, hip, knee, foot, drop, back, skirt, n=16):
+    """His legs by hip, knee and foot (degrees forwards for left and right), the body {drop} pixels down and {back}."""
+    out = {"body": {"position": lambda t: [0, -drop(t), back(t)]}, "skirt0": {"rotation": lambda t: [skirt(t), 0, 0]}, "skirt1": {"rotation": lambda t: [-0.96 * min(0, skirt(t) + 6), 0, 0]}}
+    for i, (s, _) in enumerate(_DSI):
+        out[f"thigh_{s}"] = {"rotation": lambda t, i=i: [-hip(t, i), 0, 0]}
+        out[f"shin_{s}"] = {"rotation": lambda t, i=i: [-knee(t, i), 0, 0]}
+        out[f"foot_{s}"] = {"rotation": lambda t, i=i: [-foot(t, i), 0, 0]}
+    return _anim(length, out, n)
+
+
+_DR = _URAMP
+_DARM = {"arm_l": [-26, 0, -27], "fore_l": [-58, 0, 6], "hand_l": [4, 0, 0]}  # the left arm along the arm of the throne
+_DREST = {"arm_r": [-34, 0, 24], "fore_r": [-50, 0, -10], "hand_r": [0, 0, 0]}  # the right holds the trident upright
+MOB_ANIMS["sea_god"] = {
+    # the legs, whatever the rest of him does
+    "sit": _god_legs(4.0, lambda t, i: 90 if i else 87, lambda t, i: -88 if i else -92, lambda t, i: -2 if i else 5, lambda t: 19.4, lambda t: 20, lambda t: -84),
+    "stand": _god_legs(4.0, lambda t, i: 7 if i else -5, lambda t, i: -4 if i else -6, lambda t, i: -3 if i else 11, lambda t: 0.4 + 0.3 * _b(t, 4), lambda t: 0, lambda t: 3 * _s(t, 4)),
+    "walk": _god_legs(2.4, lambda t, i: 4 + 24 * _s(t, 2.4, 0.5 * i), lambda t, i: -6 - 34 * max(0, _s(t, 2.4, 0.5 * i + 0.22)), lambda t, i: 4 + 12 * _s(t, 2.4, 0.5 * i + 0.3), lambda t: 0.8 + 0.8 * _s(t, 1.2, 0.3), lambda t: 0, lambda t: -14 + 9 * _s(t, 1.2), 24),
+    # beard, hair and cape in the current; always
+    "flow": _anim(6.0, {**{f"b{i}_{j}": {"rotation": lambda t, i=i, j=j: [(1.4 + 1.6 * j) * _s(t, 6, 0.09 * i - 0.13 * j) - 1.5 * j, 0, 0.4 * (3 - i) + (1.2 + 1.8 * j) * _s(t, 3, 0.16 * i - 0.14 * j)]} for i in range(7) for j in range(_DLINK)},
+                        **{f"h{i}_{j}": {"rotation": lambda t, i=i, j=j: [(9 if j == 0 else 4) + (2 + 2.2 * j) * _s(t, 6, 0.11 * i - 0.12 * j), 0, (i - 3) * (-3.4 if j == 0 else -1.6) + (1.6 + 1.6 * j) * _s(t, 3, 0.19 * i - 0.13 * j)]} for i in range(7) for j in range(_DLINK)},
+                        **{f"cape{i}_{j}": {"rotation": lambda t, i=i, j=j: [(7 if j == 0 else 3) + (1.6 + 1.6 * j) * _s(t, 6, 0.12 * i - 0.12 * j), 0, 1.5 * _s(t, 6, 0.2 * i)]} for i in range(4) for j in range(3)}}, n=24),
+    # asleep, his chin on his chest: nothing moves but his breath, once in a while
+    "sleep": _god_pose(10.0, n=24, spine=lambda t: [5 - 3 * _b(t, 10), 0, 0], chest=lambda t: [6 - 4 * _b(t, 10), 0, 0], neck=[13, 0, 0], head=lambda t: [15 + 2 * _b(t, 10), 0, 5], arm_l=[-32, 0, -27], fore_l=[-56, 0, 6], hand_l=[0, 0, 0], **{**_DREST, "arm_r": [-44, 0, 22]}),
+    # awake: sits or stands there and looks at one
+    "misc.idle": _god_pose(5.0, n=24, spine=lambda t: [-1.5 * _b(t, 5), 0, 0], chest=lambda t: [-2 * _b(t, 5), 0, 0], head=lambda t: [2 + 1.5 * _s(t, 5), 0, 3 * _bump(t, 3.4, 0.7)], **_DARM, **_DREST),
+    # wakes (SeaGod.WAKES): raises his head slowly, then sits up
+    "wake": _god_pose(4.0, n=40, spine=lambda t: [5 * (1 - _DR(t, 1.6, 3)) - 5 * _bump(t, 3.2, 0.6), 0, 0], chest=lambda t: [6 * (1 - _DR(t, 1.6, 3)) - 7 * _bump(t, 3.2, 0.6), 0, 0], neck=lambda t: [13 * (1 - _DR(t, 0.4, 2.2)), 0, 0], head=lambda t: [15 * (1 - _DR(t, 0.4, 2.4)) - 9 * _bump(t, 3.1, 0.8), 0, 5 * (1 - _DR(t, 0.4, 1.4))],
+                      arm_l=lambda t: [-32 + 6 * _DR(t, 2, 3), 0, -27], fore_l=lambda t: [-56 - 2 * _DR(t, 2, 3), 0, 6], hand_l=[0, 0, 0], **{**_DREST, "arm_r": lambda t: [-44 + 10 * _DR(t, 2, 3), 0, 24 - 2 * (1 - _DR(t, 2, 3))]}),
+    # aims: the arm far back, the trident level over his shoulder (SeaGod.AIMS)
+    "aim": _god_pose(2.2, n=32, up=lambda t: [-0.35 + 0.35 * _DR(t, 0, 0.7), 1 - 0.86 * _DR(t, 0.1, 0.9), -1.2 * _DR(t, 0.1, 0.9)], spine=lambda t: [-6 * _DR(t, 0.2, 1), 14 * _DR(t, 0.2, 1), 0], chest=lambda t: [-8 * _DR(t, 0.2, 1), 22 * _DR(t, 0.2, 1), 0], head=lambda t: [10 * _DR(t, 0.2, 1), -34 * _DR(t, 0.2, 1), 0],
+                     arm_r=lambda t: [-34 + 12 * _DR(t, 0, 1), 0, 24 + 74 * _DR(t, 0, 1)], fore_r=lambda t: [-50 - 52 * _DR(t, 0, 1), 0, -10 + 10 * _DR(t, 0, 1)], hand_r=[0, 0, 0], arm_l=lambda t: [-26 - 48 * _DR(t, 0.3, 1.1), 0, -27 + 10 * _DR(t, 0.3, 1.1)], fore_l=lambda t: [-58 + 44 * _DR(t, 0.3, 1.1), 0, 6], hand_l=[4, 0, 0]),
+    # lets go: the whole body snaps forward and stays there a moment
+    "throw": _god_pose(1.2, n=30, up=[0, 0.1, -1], spine=lambda t: [-6 + 20 * _DR(t, 0, 0.18) - 12 * _DR(t, 0.6, 1.2), 14 - 32 * _DR(t, 0, 0.18) + 18 * _DR(t, 0.6, 1.2), 0], chest=lambda t: [-8 + 20 * _DR(t, 0, 0.16) - 12 * _DR(t, 0.6, 1.2), 22 - 50 * _DR(t, 0, 0.16) + 28 * _DR(t, 0.6, 1.2), 0], head=lambda t: [10 - 24 * _DR(t, 0, 0.16) + 14 * _DR(t, 0.6, 1.2), -34 + 60 * _DR(t, 0, 0.16) - 26 * _DR(t, 0.6, 1.2), 0],
+                       arm_r=lambda t: [-22 - 78 * _DR(t, 0, 0.16) + 66 * _DR(t, 0.6, 1.2), 0, 98 - 84 * _DR(t, 0, 0.16) + 10 * _DR(t, 0.6, 1.2)], fore_r=lambda t: [-102 + 88 * _DR(t, 0.02, 0.18) - 36 * _DR(t, 0.6, 1.2), 0, -10 * _DR(t, 0.6, 1.2)], hand_r=[0, 0, 0],
+                       arm_l=lambda t: [-74 + 74 * _DR(t, 0, 0.2) - 26 * _DR(t, 0.6, 1.2), 0, -17 - 14 * _DR(t, 0, 0.2) + 4 * _DR(t, 0.6, 1.2)], fore_l=lambda t: [-14 - 44 * _DR(t, 0.5, 1.2), 0, 6], hand_l=[4, 0, 0]),
+    # both hands lift the trident and ram its butt into the floor (SeaGod.STRIKES)
+    "quake": _god_pose(3.0, n=48, up=[0, 1, 0], spine=lambda t: [-9 * _DR(t, 0.2, 1.2) + 24 * _DR(t, 1.35, 1.5) - 15 * _DR(t, 2.3, 3), 0, 0], chest=lambda t: [-11 * _DR(t, 0.2, 1.2) + 22 * _DR(t, 1.35, 1.5) - 11 * _DR(t, 2.3, 3), 10 * _DR(t, 0.2, 1) - 10 * _DR(t, 2.3, 3), 0], head=lambda t: [-12 * _DR(t, 0.2, 1.2) + 2 * _DR(t, 1.35, 1.5) + 10 * _DR(t, 2.3, 3), 0, 0],
+                       arm_r=lambda t: [-34 - 74 * _DR(t, 0.1, 1.1) + 62 * _DR(t, 1.35, 1.5) + 12 * _DR(t, 2.3, 3), 0, 24 - 14 * _DR(t, 0.1, 1.1) + 14 * _DR(t, 2.3, 3)], fore_r=lambda t: [-50 - 14 * _DR(t, 0.1, 1.1) + 30 * _DR(t, 1.35, 1.5) - 16 * _DR(t, 2.3, 3), 0, -10], hand_r=[0, 0, 0],
+                       arm_l=lambda t: [-26 - 70 * _DR(t, 0.2, 1.1) + 46 * _DR(t, 1.35, 1.5) + 24 * _DR(t, 2.3, 3), 0, -27 + 54 * _DR(t, 0.2, 1.1) - 54 * _DR(t, 2.3, 3)], fore_l=lambda t: [-58 - 6 * _DR(t, 0.2, 1.1) + 24 * _DR(t, 1.35, 1.5) - 18 * _DR(t, 2.3, 3), 0, 6], hand_l=[4, 0, 0]),
+    # calls his team: the left hand raised, open
+    "call": _god_pose(3.0, n=36, spine=lambda t: [-5 * _bump(t, 1.4, 1.4), 0, 0], chest=lambda t: [-8 * _bump(t, 1.4, 1.4), 0, 0], head=lambda t: [-14 * _bump(t, 1.4, 1.4), 0, 0], arm_l=lambda t: [-26 - 40 * _bump(t, 1.4, 1.4), 0, -27 - 96 * _bump(t, 1.4, 1.4)], fore_l=lambda t: [-58 + 34 * _bump(t, 1.4, 1.4), 0, 6], hand_l=[4, 0, 0], **_DREST),
+    # sweeps whoever is too close away with his left hand (SeaGod.SWEEPS)
+    "swat": _god_pose(1.4, n=28, spine=lambda t: [6 * _bump(t, 0.6, 0.6), -20 * _DR(t, 0, 0.4) + 52 * _DR(t, 0.45, 0.7) - 32 * _DR(t, 0.9, 1.4), 0], chest=lambda t: [8 * _bump(t, 0.6, 0.6), -18 * _DR(t, 0, 0.4) + 44 * _DR(t, 0.45, 0.7) - 26 * _DR(t, 0.9, 1.4), 0], head=lambda t: [8 * _bump(t, 0.6, 0.6), 30 * _DR(t, 0, 0.4) - 60 * _DR(t, 0.45, 0.7) + 30 * _DR(t, 0.9, 1.4), 0],
+                      arm_l=lambda t: [-26 - 18 * _DR(t, 0, 0.4) + 18 * _DR(t, 0.9, 1.4), 0, -27 - 50 * _DR(t, 0, 0.4) + 66 * _DR(t, 0.45, 0.7) - 16 * _DR(t, 0.9, 1.4)], fore_l=lambda t: [-58 + 44 * _DR(t, 0, 0.4) - 44 * _DR(t, 0.9, 1.4), 0, 6], hand_l=[4, 0, 0], **_DREST),
+    # struck by his own trident: thrown back, a hand on the wound
+    "struck": _god_pose(2.4, n=32, spine=lambda t: [-24 * _bump(t, 0.25, 0.5) + 12 * _bump(t, 1.2, 1), 0, 6 * _bump(t, 0.4, 0.7)], chest=lambda t: [-20 * _bump(t, 0.25, 0.5) + 14 * _bump(t, 1.2, 1), 10 * _bump(t, 0.4, 0.7), 0], head=lambda t: [-22 * _bump(t, 0.3, 0.5) + 18 * _bump(t, 1.2, 1), 0, 8 * _bump(t, 0.6, 1)],
+                        arm_l=lambda t: [-26 - 30 * _bump(t, 1, 1.2), 0, -27 + 34 * _bump(t, 1, 1.2)], fore_l=lambda t: [-58 - 50 * _bump(t, 1, 1.2), 0, 6 + 20 * _bump(t, 1, 1.2)], hand_l=[4, 0, 0], arm_r=lambda t: [-34 + 20 * _bump(t, 0.3, 0.6), 0, 24 + 34 * _bump(t, 0.3, 0.6)], fore_r=[-50, 0, -10], hand_r=[0, 0, 0]),
+    # it is over: he reaches for his crown, holds it out, and looks at one (SeaGod.YIELDS)
+    "yield": _god_pose(6.0, n=48, spine=lambda t: [10 * _bump(t, 3.6, 2.2), 0, 0], chest=lambda t: [10 * _bump(t, 3.6, 2.2), 0, 0], head=lambda t: [12 * _bump(t, 1, 1) + 10 * _bump(t, 3.8, 2), 0, 6 * _bump(t, 4.4, 1.2)],
+                       arm_l=lambda t: [-26 - 122 * _bump(t, 1.2, 1.2) - 40 * _bump(t, 3.4, 1.6), 0, -27 + 20 * _bump(t, 1.2, 1.2)], fore_l=lambda t: [-58 - 34 * _bump(t, 1.2, 1.2) + 34 * _bump(t, 3.4, 1.6), 0, 6 + 10 * _bump(t, 1.2, 1.2)], hand_l=[4, 0, 0], **_DREST),
+}
+MOB_BOUNDS.update({"sea_god": (40, 14), "sea_trident": (30, 10)})
+
+
+def _paint_god(detail, f, sides, t, g, glow, rnd, base, hi, lo, veins):
+    """Stone of the deep with veins, foam, ice, gold, cloth with a hem of foam. {veins} collects the pixels that light up when he moves: how far out along his limbs each is, 0..1."""
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    kind, _, rest = (detail or "").partition(":")
+    if kind in ("skin", "face"):
+        a, b = (float(v) for v in rest.split(",")) if rest else (0, 0)
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            for x, y in cells(r):
+                u, v = (x - x0) / max(1, x1 - x0), (y - y0) / max(1, y1 - y0)
+                k = 0.75 if fn == "top" else 0.05 if fn == "bottom" else 0.62 - 0.5 * v
+                k += 0.16 * math.sin(math.pi * u) - 0.1 + 0.07 * math.sin(x * 0.31 + 2 * math.sin(y * 0.13)) + 0.05 * (rnd.random() - 0.5)  # round, and like worn stone
+                t.px(x, y, _mix(lo, base, 2 * k) if k < 0.5 else _mix(base, hi, 2 * k - 1))
+            if fn in ("top", "bottom") or x1 - x0 < 5 or a == b:
+                continue
+            if y1 - y0 > 14:
+                t.rect(x0, y0, x1, y0, _mix(hi, base, 0.35))
+            for _ in range(max(1, (x1 - x0) // 9)):  # veins run down each side
+                x = rnd.randint(x0 + 1, x1 - 1)
+                for y in range(y0, y1 + 1):
+                    if rnd.random() < 0.36:
+                        x = min(x1, max(x0, x + rnd.choice((-1, 1))))
+                    t.px(x, y, _mix(base, "1c5a74", 0.6))
+                    veins[(x, y)] = a + (b - a) * (y - y0) / max(1, y1 - y0)
+        if kind == "face":
+            x0, y0, x1, y1 = f["front"]
+            for s in (0.22, 0.78):  # deep sockets
+                cx = x0 + s * (x1 - x0)
+                for x, y in cells(f["front"]):
+                    d = math.hypot((x - cx) / 4.4, (y - y0 - 12) / 3.6)
+                    if d < 1.25:
+                        t.px(x, y, _mix("0c1c26", lo, max(0, d - 0.4)))
+        return True
+    if kind == "foam":
+        phase, end = float(rest.split(":")[0]), rest.endswith("end")
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            tone = [rnd.random() for _ in range(x0, x1 + 1)]
+            for x, y in cells(r):
+                v, w = tone[x - x0], (y - y0) / max(1, y1 - y0)
+                c = _mix(lo, base, 2 * v) if v < 0.5 else _mix(base, hi, 2 * v - 1)
+                c = _mix(c, hi, 0.25) if (x * 3 + y) % 11 == 0 else c
+                t.px(x, y, _mix(c, lo, 0.55 if fn == "bottom" else 0.18 * w))
+                if v > 0.86 and fn in ("front", "back"):
+                    veins[(x, y)] = phase + 0.18 * w
+                    if end and w > 0.55:
+                        glow(x, y, "a6f4f4")
+            if end and fn not in ("top", "bottom"):
+                for x in range(x0, x1 + 1):
+                    for y in range(y1 - int((y1 - y0) * 0.55 * rnd.random()), y1 + 1):
+                        t.im.putpixel((x, y), (0, 0, 0, 0))
+                        g.im.putpixel((x, y), (0, 0, 0, 0))
+                        veins.pop((x, y), None)
+        return True
+    if kind in ("cloth", "hem"):
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            for x, y in cells(r):
+                fold = math.sin(x * 0.55 + 0.7 * math.sin(y * 0.09)) + 0.5 * math.sin(x * 1.3 + y * 0.03)
+                c = _mix(base, hi, 0.5 * fold) if fold > 0 else _mix(base, lo, -0.7 * fold)
+                left = y1 - y
+                if kind == "hem" and fn not in ("top", "bottom") and left < 7:  # waves of foam and a line of gold
+                    crest = 2.5 + 1.6 * math.sin(x * 0.8)
+                    c = "e8fbf8" if abs(left - crest) < 0.9 else _mix("6fd0dc", base, 0.4) if left < crest else _DGO[0] if left == 6 else c
+                t.px(x, y, c)
+        return True
+    if kind in ("gold", "shell"):
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            for x, y in cells(r):
+                c = _mix(hi, base, (y - y0) / max(1, y1 - y0) * 1.4) if fn != "bottom" else lo
+                if kind == "shell" and abs(((math.atan2(x - (x0 + x1) / 2, y1 + 2 - y) * 6) % 1.6) - 0.8) < 0.2:
+                    c = lo
+                t.px(x, y, _mix(lo, "000000", 0.2) if x in (x0, x1) and fn in ("front", "back") or y == y1 else hi if y == y0 else _mix(c, lo, 0.35) if (x + 2 * y) % 7 == 0 else c)
+        return True
+    if kind == "god_eye":
+        for r in f.values():
+            for x, y in cells(r):
+                glow(x, y, hi if abs(x - (r[0] + r[2]) / 2) < 1 else base)
+        return True
+    if kind == "spike":
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            for x, y in cells(r):
+                v = (y - y0) / max(1, y1 - y0)
+                c = _mix(hi, base, 1.2 * v) if x - x0 < (x1 - x0) * 0.55 else _mix(base, lo, 0.4 + 0.6 * v)
+                if x in (x0, x1) or y - y0 < 3:
+                    glow(x, y, "d8ffff" if (x + y) % 3 else "8ff0ff")  # its edges catch the light
+                else:
+                    t.px(x, y, c)
+        return True
+    if kind in ("shaft", "prong"):
+        for fn, r in f.items():
+            x0, y0, x1, y1 = r
+            for x, y in cells(r):
+                v = 0.5 + 0.5 * math.sin((x - x0) * 1.1 + (y - y0) * 0.42)
+                c = _mix(base, hi, v) if kind == "prong" else _mix(lo, hi, v * v)
+                if kind == "prong" or v > 0.6:
+                    glow(x, y, c)
+                else:
+                    t.px(x, y, _mix(lo, "0c3050", 0.4))
+        return True
+    return False
+
+
 def mobs():
     """GeckoLib models, textures and animations of the dungeon mobs: geckolib/models/entity/<id>.geo.json,
     textures/entity/<id>.png (+ <id>_glowmask.png for glowing pixels), geckolib/animations/entity/<id>.animation.json."""
@@ -6123,7 +6400,7 @@ def mobs():
             g.px(x, y, c)
 
         rnd = random.Random(name)
-        painted = set()
+        painted, veins = set(), {}
         for bone, (origin, size, (base, hi, lo), detail, *_), (cu, cv), (w, h, d) in placed:
             if (cu, cv) in painted:
                 continue
@@ -6190,6 +6467,8 @@ def mobs():
             if name in URANUS_MOBS and _paint_uranus(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in NEPTUNE_MOBS and _paint_neptune(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+                continue
+            if name in GOD_MOBS and _paint_god(detail, f, sides, t, g, glow, rnd, base, hi, lo, veins):
                 continue
             if name in GANYMEDE_MOBS and _paint_ganymede(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
@@ -7276,6 +7555,39 @@ def mobs():
                             gp.px(*lip, MAGMA_LO)
                 tp.save(f"{folder}/{name}{suffix}")
                 gp.save(f"{folder}/{name}{suffix}_glowmask")
+        if name == "hippocamp":  # the team of the god of the sea: the same of light and foam
+            tl, gl = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
+            for y in range(t.im.height):
+                for x in range(t.im.width):
+                    r_, g_, b_, a_ = t.im.getpixel((x, y))
+                    if a_:
+                        c = _mix("1f7fb0", "f2ffff", (r_ * 3 + g_ * 5 + b_ * 2) / 2550 * 1.25 - 0.1)
+                        tl.px(x, y, c + "d0")
+                        gl.px(x, y, c + "b0")
+            tl.save(f"{folder}/sea_steed")
+            gl.save(f"{folder}/sea_steed_glowmask")
+        if name == "sea_god":  # asleep (_dim) nothing on him glows; when he moves, light runs out along his veins (_run0 to _run3)
+            hexc = lambda px: "%02x%02x%02x" % px[:3]
+            td, gd = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
+            td.im = t.im.copy()
+            for y in range(t.im.height):
+                for x in range(t.im.width):
+                    if g.im.getpixel((x, y))[3]:
+                        td.px(x, y, _mix(hexc(t.im.getpixel((x, y))), "0e2a3c", 0.66))
+            gd.px(0, 0, "0e2a3c")  # GeckoLib wants a mask for every texture
+            td.save(f"{folder}/{name}_dim")
+            gd.save(f"{folder}/{name}_dim_glowmask")
+            for i in range(4):
+                tr, gr = Tex(grid * k, height * k, fill=None), Tex(grid * k, height * k, fill=None)
+                tr.im, gr.im = t.im.copy(), g.im.copy()
+                for (x, y), at in veins.items():
+                    near = 1 - min(abs(at - i / 4), abs(at - 1 - i / 4), abs(at + 1 - i / 4)) / 0.2
+                    if near > 0 and t.im.getpixel((x, y))[3]:
+                        c = _mix("2f9cb8", "d8ffff", near)
+                        tr.px(x, y, c)
+                        gr.px(x, y, c)
+                tr.save(f"{folder}/{name}_run{i}")
+                gr.save(f"{folder}/{name}_run{i}_glowmask")
         if name in TRANSLUCENT_MOBS:  # see-through except where it glows
             for y in range(t.im.height):
                 for x in range(t.im.width):
@@ -7309,7 +7621,7 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "shepherd_moon": (*_RIC, _RGO[0]), "bolas": (*_RSI, _RIC[1]), "spoke_fan": (*_RFR, "b8a0ff"), "helmling": (*_RHS, _RHO[0]),
         "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK),
         "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS), "toppler": (*_URF, _UHE[0]),
-        "front_rider": (*_NBD, "f0643c"), "shroud": (*_NCL, "9fe4f0"), "ice_borer": (*_NSC, _NSR[1]), "hippocamp": (*_NHI, _NHM[0]), "siren": (*_NHR, _NLP[0])}
+        "front_rider": (*_NBD, "f0643c"), "shroud": (*_NCL, "9fe4f0"), "ice_borer": (*_NSC, _NSR[1]), "hippocamp": (*_NHI, _NHM[0]), "siren": (*_NHR, _NLP[0]), "sea_god": (*_DSK, _DGO[0])}
 
 
 def eggs():
@@ -8056,6 +8368,32 @@ def drift_station():
     tea = Tex(16, 16, fill="7a3f1c")  # in the mugs on the ghost ship
     tea.rect(3, 4, 7, 5, "a8642e").rect(9, 9, 12, 10, "8f5224").rect(5, 12, 6, 12, "a8642e")
     tea.save("block/tea")
+
+
+def sea_god_trophy():
+    """The crown of the god of the sea on a cushion of cloth (docs/planeten/neptun-boss.md, Teil 13zz10)."""
+    import json
+    t = Tex(fill=None)  # one sheet: gold, ice, cloth, the stone in front
+    for y in range(S):
+        for x in range(S):
+            t.px(x, y, (_mix(_DGO[1], _DGO[2], (y + (x % 5 == 0) * 3) / 12) if y < 10 else _mix("f4ffff", _DCR[2], (y - 10) / 13 + (0.2 if x % 4 == 3 else 0)) if y < 22 else _mix(_DCL[2], _DCL[1], 0.45 + 0.35 * math.sin(x * 0.5) - 0.03 * (y - 22))) if x < 26 else "9ff8ff")
+    t.save("block/sea_god_trophy")
+    a = OUT.parent
+    dump = lambda p, o: (a / p).write_text(json.dumps(o, indent=2) + "\n")
+    box = lambda f, to, uv: {"from": [round(v, 2) for v in f], "to": [round(v, 2) for v in to], "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}}
+    gold, ice, cloth, gem = [0, 0, 6, 5], [0, 5, 3, 11], [0, 11, 12, 16], [13, 0, 16, 3]
+    parts = [box([2.4, 0, 2.4], [13.6, 2.6, 13.6], cloth), box([3.4, 2.6, 3.4], [12.6, 3.4, 12.6], cloth), box([1.8, 0.8, 1.8], [14.2, 1.8, 14.2], gold)]
+    for i in range(16):  # the ring
+        x, z = 8 + 4 * math.sin(math.radians(22.5 * i)), 8 - 4 * math.cos(math.radians(22.5 * i))
+        parts.append(box([x - 0.9, 3.4, z - 0.9], [x + 0.9, 5.4 + 0.01 * (i % 2), z + 0.9], gold))
+    for i, (deg, h) in enumerate(_DSPK):  # its nine spikes, stepping outwards
+        n = h * 0.42
+        for j in range(4):
+            r, w = 4 + 0.5 * j, 0.72 - 0.13 * j
+            x, z = 8 + r * math.sin(math.radians(deg)), 8 - r * math.cos(math.radians(deg))
+            parts.append(box([x - w, 5.2 + n * j / 4, z - w], [x + w, 5.4 + n * (j + 1) / 4, z + w], ice))
+    parts.append(box([7, 3.5, 2.6], [9, 5.5, 3.4], gem))
+    dump("models/block/sea_god_trophy.json", {"parent": "minecraft:block/block", "textures": {"t": "spacers:block/sea_god_trophy", "particle": "spacers:block/sea_god_trophy"}, "elements": parts})
 
 
 def ice_mine():
@@ -9685,6 +10023,7 @@ if __name__ == "__main__":
     harbour()
     ice_mine()
     drift_station()
+    sea_god_trophy()
     venus()
     lava_blob()
     ash_puff()
