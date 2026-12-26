@@ -45,8 +45,8 @@ import net.minecraft.world.phys.Vec3;
 public class SeaTrident extends Entity implements GeoEntity {
     /** From its butt to its points, and from its place to them, blocks. */
     public static final double LONG = 21, TIP = 4;
-    static final double SPEED = 2.2, WIDE = 3.4, REACHES = 100, HITS = 1.1, HOMING = 1.6, DIPS = 0.2;
-    private static final float SMALL = 0.28f;
+    static final double SPEED = 2.2, WIDE = 3, GRIP = 8, REACHES = 100, HITS = 1.1, HOMING = 1.6, DIPS = 0.2;
+    private static final float SMALL = 0.28f, GROWS = 9;
     /** Ticks it sticks, the first of two throws and one of a player's that missed; whoever pulls it out has at least so long. */
     static final int STICKS = 160, SHORT = 16, HOLDS = 80;
 
@@ -109,7 +109,12 @@ public class SeaTrident extends Entity implements GeoEntity {
 
     /** How large it is, 1 as large as in his hand: small in a player's, and it grows again in flight. */
     public float size(float part) {
-        return this.state() == State.HELD ? SMALL : this.state() == State.THROWN ? Math.min(1, SMALL + (this.thrown + part) / 9) : 1;
+        return this.state() == State.HELD ? SMALL : this.state() == State.THROWN ? Math.min(1, SMALL + (this.thrown + part) / GROWS) : 1;
+    }
+
+    /** How far before its place it is drawn, blocks: just thrown, its shaft would run through its thrower's eyes. */
+    public double ahead(float part) {
+        return this.state() == State.THROWN ? (LONG - TIP) * this.size(part) * Math.max(0, 1 - (this.thrown + part) / GROWS) : 0;
     }
 
     @Override
@@ -219,10 +224,16 @@ public class SeaTrident extends Entity implements GeoEntity {
         return this.state() == State.STICKS || this.holder() instanceof Player p && (!this.level().isClientSide() || p.isLocalPlayer());
     }
 
-    /** Round its place, not over it. */
+    /** Round its place and the shaft behind it: one pulls it out wherever one gets hold of it. */
     @Override
     protected AABB makeBoundingBox(Vec3 at) {
-        return AABB.ofSize(at, WIDE, WIDE, WIDE);
+        return new AABB(at, at.subtract(new Vec3(this.entityData.get(WAY)).scale(GRIP))).inflate(WIDE / 2);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (WAY.equals(key)) this.setPos(this.position()); // the box turns with it
     }
 
     @Override

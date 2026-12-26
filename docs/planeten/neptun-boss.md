@@ -1,6 +1,6 @@
 # Entwurf: Der Gott Neptun (Boss im Meer, Teil 13zz10)
 
-Status: **freigegeben 26.12.2026** (Nutzer: kein Tier, sondern **der Gott Neptun, wie in der griechischen und römischen Mythologie**; Gestalt C, **auf dem Thron**). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 5A. Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur,
+Status: **gebaut 26.12.2026** (Einzelheiten `docs/ENTWURF.md` Abschnitt 12), freigegeben am selben Tag (Nutzer: kein Tier, sondern **der Gott Neptun, wie in der griechischen und römischen Mythologie**; Gestalt C, **auf dem Thron**). Grundlage: Steckbrief [neptun.md](neptun.md), Entscheidung 5A. Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur,
 Leuchten, Partikel. Beute nur aus vorhandenen Items, dazu Trophäe und Erfolg.
 
 **Leitidee:** Alle vierzig Minuten kommt ein tiefes Geräusch aus dem Meer. Die drei in der [Station](neptun-bauwerke.md) hielten es für ein Tier. Es ist **sein Atem**. Sie

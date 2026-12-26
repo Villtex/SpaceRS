@@ -27,6 +27,7 @@ Server im Hintergrund starten (`run_in_background`), dann warten bis `Done (` �
 - Aufbauten per `setblock`/`fill`, Schiffe und mehrteilige Aufbauten am besten aus einer Struktur-Datei (`place template spacers:<id> x y z`,
   Dateien unter `data/spacers/structure`).
 - Zustand lesen: `data get block x y z` (Energie, Treibstofftank, Fortschritt), `data get entity @e[type=…,limit=1]`.
+- **Geplante Ticks überleben den Neustart:** Wird ein Chunk gespeichert, während `scheduleTick` läuft, und danach nicht mehr geändert, feuert der Tick bei jedem Serverstart wieder. Im `tick` des Blocks `level.blockEntityChanged(pos)` aufrufen (`SeaSpeakerBlock`).
 - Zeit vorspulen: `tick sprint <ticks>` (läuft so schnell wie möglich), `tick freeze`/`tick step <n>` für genaue Schritte.
   `tick sprint` kehrt sofort zurück: Befehle in derselben RCON-Sitzung danach sehen noch den alten Stand – erst in
   einem zweiten `rcon.py`-Aufruf lesen (oder `tick step`).

@@ -60,6 +60,7 @@ public class SeaSpeakerBlock extends HorizontalDirectionalBlock implements Entit
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        level.blockEntityChanged(pos); // else a chunk saved while the tape ran keeps this tick, and he answers again after every restart
         Vec3 to = SeaGod.call(level, pos);
         level.playSound(null, BlockPos.containing(Vec3.atCenterOf(pos).add(to.normalize().scale(40))), Content.SEA_BREATH_SOUND.get(), SoundSource.HOSTILE, 10, 0.6f);
         for (Player p : level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(30)))

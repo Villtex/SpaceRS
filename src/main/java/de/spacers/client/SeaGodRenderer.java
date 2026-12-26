@@ -88,9 +88,14 @@ public class SeaGodRenderer extends LivelyRenderer<SeaGod> {
             withRenderLayer((GeoRenderLayer) new AutoGlowingGeoLayer(this));
         }
 
+        @Override
+        protected int getBlockLightLevel(T entity, BlockPos pos) {
+            return 15;
+        }
+
         abstract Vec3 way(T entity);
 
-        abstract void pose(PoseStack ps, Vec3 way, float size);
+        abstract void pose(PoseStack ps, Vec3 way, GeoRenderState state);
 
         @Override
         protected AABB getBoundingBoxForCulling(T entity, float partialTick) {
@@ -105,7 +110,8 @@ public class SeaGodRenderer extends LivelyRenderer<SeaGod> {
 
         @Override
         public void adjustRenderPose(RenderPassInfo info) {
-            this.pose(info.poseStack(), ((GeoRenderState) (Object) info.renderState()).getOrDefaultGeckolibData(WAY, new Vec3(0, -1, 0)), 1);
+            GeoRenderState state = (GeoRenderState) (Object) info.renderState();
+            this.pose(info.poseStack(), state.getOrDefaultGeckolibData(WAY, new Vec3(0, -1, 0)), state);
         }
     }
 
@@ -125,23 +131,18 @@ public class SeaGodRenderer extends LivelyRenderer<SeaGod> {
         @Override
         public void extractRenderState(SeaTrident t, EntityRenderState state, float partialTick) {
             super.extractRenderState(t, state, partialTick);
-            Player p = t.holder();
             ((GeoRenderState) state).addGeckolibData(SIZE, t.size(partialTick));
-            if (p == null) return;
-            Vec3 look = p.getViewVector(partialTick), right = look.cross(new Vec3(0, 1, 0)).normalize(), at = p.getEyePosition(partialTick).add(right.scale(0.75)).add(look.scale(1.6)).add(0, -0.45, 0);
+            Player p = t.holder();
+            Vec3 look = p == null ? t.way() : p.getViewVector(partialTick), at = p == null ? t.getPosition(partialTick).add(look.scale(t.ahead(partialTick)))
+                    : p.getEyePosition(partialTick).add(look.cross(new Vec3(0, 1, 0)).normalize().scale(0.75)).add(look.scale(1.6)).add(0, -0.45, 0);
             state.x = at.x;
             state.y = at.y;
             state.z = at.z;
         }
 
         @Override
-        public void adjustRenderPose(RenderPassInfo info) {
-            this.pose(info.poseStack(), ((GeoRenderState) (Object) info.renderState()).getOrDefaultGeckolibData(Hurled.WAY, new Vec3(0, -1, 0)), ((GeoRenderState) (Object) info.renderState()).getOrDefaultGeckolibData(SIZE, 1f));
-        }
-
-        @Override
-        void pose(PoseStack ps, Vec3 way, float size) {
-            float scale = SCALE * size;
+        void pose(PoseStack ps, Vec3 way, GeoRenderState state) {
+            float scale = SCALE * state.getOrDefaultGeckolibData(SIZE, 1f);
             ps.rotate(new Quaternionf().rotationTo(0, 1, 0, (float) way.x, (float) way.y, (float) way.z));
             ps.scale(scale, scale, scale);
             ps.translate(0, -(SeaTrident.LONG - SeaTrident.TIP) / SCALE, 0);
@@ -165,7 +166,7 @@ public class SeaGodRenderer extends LivelyRenderer<SeaGod> {
         }
 
         @Override
-        void pose(PoseStack ps, Vec3 way, float size) {
+        void pose(PoseStack ps, Vec3 way, GeoRenderState state) {
             ps.rotate(new Quaternionf().rotationY((float) Math.atan2(-way.x, -way.z)));
             ps.scale(1.4f, 1.4f, 1.4f);
         }

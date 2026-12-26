@@ -1424,7 +1424,7 @@ public final class ServerTests {
         java.util.function.IntSupplier pillar = () -> (int) BlockPos.betweenClosedStream(foot.offset(-6, 0, -6), foot.offset(6, 6, 6)).filter(p -> !level.getBlockState(p).isAir()).count();
         java.util.function.Supplier<de.spacers.mob.SeaTrident> trident = () -> level.getEntitiesOfClass(de.spacers.mob.SeaTrident.class, god.getBoundingBox().inflate(90)).stream().findFirst().orElse(null);
         java.util.function.Consumer<de.spacers.mob.SeaGod.Act> now = act -> helper.assertTrue(god.act() == act, "waiting for " + act + ", it is " + god.act());
-        int[] whole = {0};
+        int[] whole = {0}, stuck = {0};
         net.minecraft.world.entity.Mob[] pig = {null};
         whenLoaded(helper, mid, 24).thenIdle(5)
                 .thenExecute(() -> {
@@ -1468,6 +1468,15 @@ public final class ServerTests {
                     cow.setHealth(100);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 96, "a ring"))
+                .thenExecute(() -> {
+                    god.setHealth(90);
+                    for (int z = 24; z <= 48; z += 8) level.setChunkForced(net.minecraft.util.Mth.floor(mid.x) >> 4, net.minecraft.util.Mth.floor(mid.z + z) >> 4, true); // he walks to the middle of his hall
+                })
+                .thenWaitUntil(() -> helper.assertTrue(level.getEntitiesOfClass(de.spacers.mob.SeaSteed.class, god.getBoundingBox().inflate(90)).size() == 4, "his team of four"))
+                .thenWaitUntil(() -> { // the first of two throws comes back at once
+                    stuck[0] = trident.get() != null && trident.get().state() == de.spacers.mob.SeaTrident.State.STICKS ? stuck[0] + 1 : 0;
+                    helper.assertTrue(stuck[0] > 60, "the second throw stays long enough to pull it out");
+                })
                 .thenExecute(() -> {
                     god.setHealth(1);
                     god.getParts()[1].hurtServer(level, blow, 50);

@@ -518,7 +518,7 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - Plan des Fängers 100 ms; alle Kelche auf einmal zu öffnen kostet 60 ms, im Spiel verteilt auf 12 s. Licht im Mahlhaus 11 an den Wänden.
 - Mit Iris-Shaderpaketen, Sodium und Distant Horizons nicht geprüft.
 
-## Neptun (Teile 13zz5 bis 13zz9)
+## Neptun (Teile 13zz5 bis 13zz10)
 
 - **Fleck in einer Testwelt:** In einer neuen Welt ist er erst nach zwei Stunden Serverzeit ausgewachsen. Schneller: Server aus, in `run/server/world/level.dat` (gzip-NBT) das Long `Time` auf 1.728.000 setzen; dann steht er bei x ≈ −29.800, z ≈ 6.400. `NeptuneAir.spot(gametime)` rechnet die Lage auch ohne Server.
 - Gemessen (Server, RCON): Eisenfloß mit Steuerstand quer zur Front in knapp 2 s um 76° herumgeworfen, mit dem Bug zur Front 0°. Holzfloß in 5 s: y 520 nichts, y 380 7 von 55 Blöcken, unter der Druckgrenze fast alles. Gasschöpfer bei y 700 67 mB Wasserstoff in 2 s, bei y 200 nichts. Anflug über dem Fleck im All endet auf den Block genau in seiner Mitte, zurück 0,01° daneben.
@@ -536,6 +536,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 - **Grenzen:** Was ein Spieler auf dem Geisterschiff ablegt, verschwindet mit dem Sturm, wenn niemand das Steuer genommen hat. Heißes Eis, das man genau dort setzt, wo vorher natürliches war, hält der Bohrling für natürlich. Schon erzeugte Chunks um x 4.808, z 2.408 bekommen weder Berg noch Station.
 - Kreaturen gemessen: Hippokamp 7,7 m/s im Mittel samt Anlauf, höchstens 9; Wellenreiter (acht) etwa 10 s vor der Front da, mit ihr weg. Bohrling, Hippokamp und Sirene erscheinen von selbst (Tick-Sprint).
 - Nicht geprüft in 13zz8/9: Töne, zwei echte Spieler, Laken vor einem Piloten, Wellenreiter auf einem echten Schiff am Client (nur GameTest), Sodium/Iris/Distant Horizons.
+- **Boss (13zz10):** Phase am Testserver setzen: `execute in spacers:neptune run data merge entity @e[type=spacers:sea_god,limit=1] {Health:190f,awake:1b}` (über 200 Phase 1, bis 200 Phase 2, bis 100 Phase 3; `attacks:0` wirft als Nächstes). `awake:1b` überspringt das Aufwachen, die Hallenlichter bleiben dann dunkel. Der Taucher braucht den Druckschutz (`spacers:space_suit[spacers:oxygen=100000,spacers:pressure_protected={}]`), sonst verliert er 4 Leben je Sekunde an den Druck.
+- Lautsprecher per Befehl laden: `data merge block 4808 68 2403 {energy:100000}` in `spacers:neptune`, dann Rechtsklick.
+- **Grenzen (13zz10):** Der Ruf des Lautsprechers geht mit einem Serverneustart verloren (noch einmal abspielen). Stürzt der Server in den zwei Sekunden zwischen Sieg und Beute ab, fehlt die Beute. Ein Neptun aus dem Spawn-Ei wacht für jeden auf, hat aber keine Halle, und die Ringe sieht man nur auf dem Neptun. In Chunks, die vor 13zz10 erzeugt wurden, fehlen Berg und Halle.
+- Nicht geprüft in 13zz10: Töne, zwei echte Spieler, ein ganzer Kampf ohne Befehle, Sodium/Iris/Distant Horizons.
 - Töne (Wind, Knall der Front) sind nicht angehört, der Container hat kein Audiogerät. Mit Sodium, Iris und Distant Horizons nicht geprüft.
 
 ## Fabric F2a (25.12.2026)

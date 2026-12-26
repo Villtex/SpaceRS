@@ -360,6 +360,19 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Tuch und Haar:** Streifen aus drei bis vier Gliedern mit versetzter Phase je Streifen, Rand durchsichtig ausgefranst; ein einzelnes Brett sieht immer nach Brett aus.
 - GameTests mit Haltegriff: Abstände der Schläge zählen ab dem Griff, `thenIdle` etwas länger als ein Schlag, kürzer als zwei.
 
+## Neptun-Boss (Teil 13zz10): menschliche Riesenfigur, die immer da ist
+
+- Muster `mob/SeaGod` (nach `Toppler`), Modell `sea_god` in `tools/textures.py`. **Mehrere Controller mit getrennten Bones:** Beine (`sit`/`stand`/`walk`, Übergang 40 Ticks = aufstehen ohne eigene Animation), Rumpf und Arme je Akt, Bart/Haar/Umhang
+  dauernd. Der Rumpf dreht sich im Renderer nach dem Ziel (`spine`, `chest`, `head` je ein Drittel).
+- **Gegenstand in der Hand zeigt immer in eine Richtung:** `_god_hold` rechnet die Gegendrehung über die Armkette; der Bart hängt durch dieselbe Idee immer nach unten (`_god_pose`).
+- **Licht läuft über den Körper:** Adern beim Malen mit ihrem Weg nach außen merken (`veins`), daraus vier Texturen `_run0..3`, die der Renderer durchschaltet; `_dim` für den Schlaf.
+- **Boss wohnt an einem Ort:** kein Rufen und Verschwinden, sondern `sits` (fehlt er in der Nähe eines Spielers, wird er gesetzt; `areEntitiesLoaded` prüfen, sonst doppelt), schlafen, wecken, heimgehen. Er stirbt nicht: `wound` fängt den letzten Treffer ab,
+  Beute mit `dropFromLootTable`, Erfolg über `CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger`.
+- **Waffe, die der Spieler aufhebt und wirft, ohne Item** (`SeaTrident`): gehaltene Entity liegt mit ihrer Box um die Augen des Trägers, dann trifft jeder Klick sie (`interact`, `skipAttackInteraction`); `isPickable` am Client nur für ihn. Box großzügig: Man klickt den Schaft an, nicht die Spitze.
+- **In Neptuns Meer fällt nichts:** `FallingBlockEntity` braucht eine Anfangsgeschwindigkeit nach unten. Geschosse quer durch eine Halle fliegen zum Tor hinaus: hinter dem Ziel die Bahn senken.
+- **Wechselnde Angriffsfolgen testen** („zweimal werfen, der zweite bleibt stecken“): Ein Zähler machte Phase 3 unbesiegbar, und erst eine Messung (Leben vorher = nachher) fiel auf. Der GameTest zählt jetzt, wie lange der Dreizack steckt.
+- **Prüfen:** Schaden je Phase messen, indem man mit 1.000 Leben stehen bleibt und die Sprünge mitschreibt; Schnelles mit `tick rate 7` filmen; ein toter Spieler meldet 0 Schaden (Leben vorher prüfen). Sieg immer einmal **echt** herbeiführen, nicht nur per Befehl.
+
 ## Trefferzonen auf beiden Loadern
 
 - **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),

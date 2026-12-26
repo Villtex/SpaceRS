@@ -1,10 +1,8 @@
 package de.spacers.mob;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -74,8 +72,8 @@ import net.minecraft.world.phys.Vec3;
 public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
     static final float HEALTH = 300, SCRATCH = 1, PIERCE = 40, DAMAGE = 8, RING = 5, STANDS = 200, STRIDES = 100;
     static final int HEAL_AFTER = 100, LEAVE_AFTER = 1200, CALLED = 24_000, AIMED = 12, TIRED = 34, FROM_HIS_SEAT = 60;
-    /** Ticks into an act: lets go, strikes the floor, his hand is on whoever is close, the first of the team and from one to the next, takes off his crown, lets it go. */
-    static final int LETS_GO = 3, STRIKES = 29, SWEEPS = 11, TEAM = 14, TEAM_NEXT = 14, UNCROWNED = 26, GIVES = 66;
+    /** Ticks into an act: lets go, strikes the floor, his hand is on whoever is close, the first of the team and from one to the next, takes off his crown, lets it go; has turned round before his throne. */
+    static final int LETS_GO = 3, STRIKES = 29, SWEEPS = 11, TEAM = 14, TEAM_NEXT = 14, UNCROWNED = 26, GIVES = 66, TURNS_ROUND = 30;
     static final double SWEEP = 7.5, WALKS = 0.16, FALLS = 0.95;
     /** How far before his throne the middle of the hall is, where he stands at last. */
     public static final double MIDDLE = 31;
@@ -119,7 +117,6 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
     private @Nullable SeaTrident trident;
     private boolean again;
     private int clock, lonely, attacks, crumbles;
-    private final Set<Entity> struck = new HashSet<>();
     /** The blocks of his pillars he broke; they freeze again once he sleeps. */
     private final List<BlockPos> broken = new ArrayList<>();
 
@@ -168,7 +165,6 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
     void set(Act act) {
         this.entityData.set(ACT, (byte) act.ordinal());
         this.clock = 0;
-        this.struck.clear();
     }
 
     public boolean stands() {
@@ -360,7 +356,9 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
             }
             case YIELD -> this.yields(level);
             case HOME -> {
-                if (this.stride(level, this.feet().z, 0) && this.clock > 40) this.fallAsleep(level);
+                if (!this.stride(level, this.feet().z)) return;
+                if (this.clock == TURNS_ROUND) this.entityData.set(UP, false);
+                if (this.clock > TURNS_ROUND + 45) this.fallAsleep(level);
             }
             default -> {}
         }
@@ -391,6 +389,7 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
 
     /** He sits as he always sat, his hall is dark, and what he broke freezes again. */
     private void fallAsleep(ServerLevel level) {
+        CALLS.remove(level); // whoever called him while he fought has to call again
         this.set(Act.SLEEP);
         this.setTarget(null);
         this.setHealth(HEALTH);
@@ -418,7 +417,7 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
     private void look(@Nullable LivingEntity near) {
         Act act = this.act();
         float body = 0;
-        if (act == Act.HOME) body = this.clock > 1 && Math.abs(this.getZ() - this.feet().z) > 0.1 ? 180 : 0;
+        if (act == Act.HOME) body = Math.abs(this.getZ() - this.feet().z) > 0.1 ? 180 : 0;
         else if (near != null && this.stands()) {
             Vec3 d = near.position().subtract(this.position());
             body = d.horizontalDistance() < 1 ? this.getYRot() : (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
@@ -435,14 +434,10 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
         this.setXRot(Mth.approachDegrees(this.getXRot(), (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG), 5));
     }
 
-    /** Along the middle line of his hall. Returns whether he is there; then he sits down if his way led home. */
-    private boolean stride(ServerLevel level, double z, float wait) {
+    /** Along the middle line of his hall. Returns whether he is there. */
+    private boolean stride(ServerLevel level, double z) {
         double d = z - this.getZ();
-        if (Math.abs(d) < 0.01) {
-            if (this.act() == Act.HOME) this.entityData.set(UP, false);
-            return true;
-        }
-        if (this.clock < wait) return false;
+        if (Math.abs(d) < 0.01) return true;
         this.setPos(this.getX(), this.getY(), this.getZ() + Mth.clamp(d, -WALKS, WALKS));
         this.clock = Math.min(this.clock, 0);
         if (this.tickCount % 24 == 0) {
@@ -467,7 +462,7 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
             this.attacks = 1;
             return;
         }
-        if (phase == 3 && this.rung(0) > SeaRings.lasts() && !this.stride(level, this.feet().z + MIDDLE, 0)) return;
+        if (phase == 3 && this.rung(0) > SeaRings.lasts() && !this.stride(level, this.feet().z + MIDDLE)) return;
         if (near == null || this.clock < (phase == 3 ? TIRED * 2 / 3 : TIRED)) return;
         if (this.close(near) && this.clock < 3 * TIRED) {
             this.set(Act.SWAT);
@@ -476,17 +471,19 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
         }
         // while his trident is out there he calls his team, or waits
         int next = this.attacks % phase;
-        if (next != 2 && !this.isArmed() || next == 0 && this.rung(0) < SeaRings.COUNT * SeaRings.NEXT) return; // nor does he throw before the last ring is on its way
-        this.attacks++;
-        this.again = phase == 3 && next == 0;
-        if (next == 0) this.sound(level, SoundEvents.TRIDENT_RIPTIDE_3.value(), 4, 0.5f);
-        this.set(next == 0 ? Act.AIM : next == 1 ? Act.QUAKE : Act.CALL);
+        Act attack = next == 0 ? Act.AIM : phase == 3 && next == 1 ? Act.CALL : Act.QUAKE;
+        if (attack != Act.CALL && !this.isArmed() || attack == Act.AIM && this.rung(0) < SeaRings.COUNT * SeaRings.NEXT) return; // nor does he throw before the last ring is on its way
+        if (attack == Act.AIM) {
+            this.again = phase == 3 && !this.again; // the first of two throws comes back at once
+            this.sound(level, SoundEvents.TRIDENT_RIPTIDE_3.value(), 4, 0.5f);
+        }
+        if (attack != Act.AIM || !this.again) this.attacks++;
+        this.set(attack);
     }
 
     private void hurl(ServerLevel level) {
         Vec3 from = this.position().add(VentKraken.toWorld(-3, this.stands() ? 17 : 12.5, -3, this.yBodyRot));
         this.trident = SeaTrident.hurl(level, this, from, new Vec3(this.entityData.get(AIM)), this.again);
-        if (this.again) this.attacks--; // it comes back at once, and he throws again
         this.sound(level, SoundEvents.TRIDENT_THROW.value(), 7, 0.4f);
     }
 
@@ -605,7 +602,7 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
         if (this.trident != null) this.trident.discard();
         this.set(Act.YIELD);
         this.sound(level, Content.SEA_BREATH_SOUND.get(), 8, 0.9f);
-        for (ServerPlayer p : level.getPlayers(this::inArena)) CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(p, this, source);
+        for (ServerPlayer p : level.getPlayers(p -> !p.isSpectator() && this.inArena(p))) CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(p, this, source);
         this.last = source;
         return false;
     }
@@ -722,7 +719,7 @@ public class SeaGod extends Monster implements GeoEntity, GanymedeMob.Parted {
         this.home = in.read("home", BlockPos.CODEC).orElse(null);
         this.broken.clear();
         in.read("broken", BlockPos.CODEC.listOf()).ifPresent(this.broken::addAll);
-        this.set(in.getBooleanOr("awake", false) ? Act.REST : Act.SLEEP);
+        this.set(!in.getBooleanOr("awake", false) ? Act.SLEEP : this.getHealth() > 1 ? Act.REST : Act.HOME); // beaten he does not fight on
         this.entityData.set(UP, in.getBooleanOr("stands", false));
         this.attacks = in.getIntOr("attacks", 0);
         if (this.hasCustomName()) this.bar.setName(this.getDisplayName());

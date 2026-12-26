@@ -20,6 +20,7 @@ Projekt-Skills. Für SpaceRS passen (Quelle in Klammern; „anpassen“ = Port-s
 | `headless-client` | Testclient im Cloud-Container ohne Bildschirm, Screenshots von Renderer/HUD | SQ |
 | `server-tests-263` + `tools/rcon.py` | Verhalten am Testserver per RCON, FakePlayer, GameTests | SQ |
 | `tools/terrain_map.py` | Höhenbild gespeicherten Geländes von oben, Block markieren (17l) | – |
+| `tools/VoxelView.java`, `tools/junit_quick.sh` | Bauplan ohne Spiel ansehen, reine JUnit-Klassen in Sekunden (13zz10) | – |
 | `graphify` + Hooks in `.claude/settings.json` | Wissensgraph des Codes, spart Tokens bei Code-Fragen | SQ/HeroMC |
 | Agent `log-reader` (Haiku) | Logs/Crash-Reports filtern | SQ/HeroMC |
 | `.mcp.json` → `@mcdxai/minecraft-dev-mcp` | Minecraft-Quellcode dekompilieren/durchsuchen, Mod-Jars analysieren | SQ/HeroMC |
