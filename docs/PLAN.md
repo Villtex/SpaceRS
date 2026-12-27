@@ -306,7 +306,12 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     Schichten, Wind und Stoßfronten, Himmel, Ringe, wandernder Dunkler Fleck), **13zz6 Meer** (**erledigt 26.12.2026**, Status in der Tabelle unten; Auftrieb, Schwimmen, Leuchten,
     Treibeis), **13zz7 Schweres Eis, Deuterium, Fusionstriebwerk** (**erledigt 26.12.2026**), **13zz8 Bauwerke** (**erledigt 26.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/neptun-bauwerke.md`: Geisterschiff, Station im Treibeis,
     Voyager-Boje), **13zz9 Kreaturen** (**erledigt 26.12.2026**, Status in der Tabelle unten; Entwurf `docs/planeten/neptun-kreaturen.md`: fünf Arten), **13zz10 Boss** (**erledigt 26.12.2026**, Status in der Tabelle unten; `neptun-boss.md`: der Gott Neptun
-    auf dem Thron). Danach Triton als letztes Ziel mit eigenem Steckbrief.
+    auf dem Thron). Danach Triton.
+  - **Triton** (Steckbrief `docs/planeten/triton.md`, freigegeben 27.12.2026), das letzte Ziel: **13zz11 Triton-Gelände** (Dimension, Himmel, Karte
+    auf der Kugel, Raumanzug hält überall bis −250 °C), **13zz12 Wärme und Geysire** (Stickstoffeis verdampft bei Wärme, Mitfahren, eigene
+    Geysire), **13zz13 Sprungkristalle** (Rezepte für Sprungkristall und Sprungantrieb, der Antrieb mit Mondkern), **13zz14 Winterlager** (die Sechs im
+    Kälteschlaf wecken), **13zz15 Kreaturen** (vier Arten nach Wassergeistern), **13zz16 Boss** (Triton, Neptuns Sohn). Winterlager, Kreaturen und
+    Boss bekommen vorher einen Entwurf zur Auswahl.
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)

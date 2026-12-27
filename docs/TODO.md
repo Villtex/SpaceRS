@@ -78,7 +78,6 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 
 ## Später (vom Nutzer zurückgestellt)
 
-- Rezept für Sprungantrieb und Sprungkristall; der Antrieb braucht dann einen Mondkern (Nutzer 17a, erneut 11.12.2026).
 - Helium-3 als Zutat für Maschinen (17a).
 - Schwefelsäure verbessert Akkus (Steckbrief Venus, Entscheidung 5A): eigener Teil, Entwurf mit dem Nutzer (17a).
 - Raumanzug schützt wenig: Basaltwächter (8 Schaden) tötet im vollen Anzug in drei Schlägen, Koloss-Schlag in zwei

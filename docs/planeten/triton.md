@@ -1,7 +1,7 @@
 # Steckbrief: Triton
 
-Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **Vorschlag vom
-27.12.2026, wartet auf Freigabe** (Entscheidungen unten); bis dahin wird nichts davon gebaut.
+Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
+27.12.2026** (Entscheidungen unten: 1A, 2B, 3A, 4A, 5A).
 
 Triton ist der **Mond, der keine Wärme verträgt**, und das letzte Ziel. Sein Boden ist gefrorene Luft: rosa-weißes
 **Stickstoffeis**, an vielen Stellen klar wie Glas. Schon vier Grad mehr lassen es mit Wucht verdampfen. Darum stehen über der
@@ -30,7 +30,7 @@ muss man die Umgebung vor sich schützen.
 | Dimension | `spacers:triton`, Höhe −64…320; Ebenen um y 80 |
 | Schwerkraft | **0,78 m/s²** für Schiffe (echt, 0,08 g), die kleinste aller großen Monde im Spiel; Sprung 2,5 Blöcke wie auf Phobos |
 | Atmosphäre | ein Hauch Stickstoff (echt 1/70.000 der Erde), nicht atembar; kein Wiedereintritt, kein Luftwiderstand |
-| Temperatur | **−235 °C**, Tag wie Nacht: kälter, als der Anzug aushält (−200 °C) → Entscheidung 2 |
+| Temperatur | **−235 °C**, Tag wie Nacht. Der Raumanzug hält dafür künftig **bis −250 °C** (bisher −200 °C); ohne Anzug erfriert man |
 | Tag und Nacht | 60 Minuten wie bei den anderen großen Monden (echt 5,9 Tage). Die Sonne geht **im Westen auf**, weil Triton rückwärts läuft |
 | Himmel | schwarz, Sterne auch am Tag, am Horizont ein dünner bläulicher Dunststreif. **Neptun** steht fest, ≈ 27° breit (echt 8°), mit Ringen und Dunklem Fleck. Die Sonne ist nur ein sehr heller Stern (0,2×) |
 | Sonnenstrom | ein Zweiunddreißigstel wie auf Neptun |
@@ -79,15 +79,18 @@ liegen wie in echt und sind in jeder Welt gleich. Fast keine Krater, keine Höhl
 
 | | |
 |---|---|
-| Rohstoffe | Entscheidung 3; dazu Wasser aus Wassereis |
-| Gefahren | Kälte, Boden, der unter Wärme verdampft, Geysire, Stürze, glattes Eis |
-| Kreaturen | Entscheidung 5 (eigener Entwurf zur Auswahl) |
-| Bauwerke | Entscheidung 4 (eigener Entwurf zur Auswahl) |
+| Rohstoffe | **Sprungkristalle** aus erloschenen Geysirschloten → Rezepte für Sprungkristall und **Sprungantrieb** (mit Mondkern); Wasser aus Wassereis |
+| Gefahren | Kälte ohne Anzug, Boden, der unter Wärme verdampft, Geysire, Stürze, glattes Eis |
+| Kreaturen | vier Arten nach echten **Wassergeistern** und als Boss **Triton**, Neptuns Sohn (eigener Entwurf zur Auswahl) |
+| Bauwerke | **Winterlager** mit Blick auf Mahilani, in dem die Sechs im Kälteschlaf liegen (eigener Entwurf zur Auswahl) |
 | Rolle im Fortschritt | **sechzehntes und letztes Ziel**, nach dem Neptun (Nutzer, 25.12.2026): Hier endet die Geschichte der Sechs |
 
 Keine Strahlung (Nutzer 18.12.2026). Feuer erlischt, Wasser wird beim Ausgießen sofort zu Eis, Betten wie auf dem Mond.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 27.12.2026)
+
+Gewählt: **Wärme verdampft den Boden, Geysire zum Mitfahren und Selbermachen** (1A), **der normale Anzug hält bis −250 °C**, kein
+Kälteschutz (2B), **Sprungkristalle** (3A), **die Sechs leben** (4A), **vier Arten und ein Boss** (5A).
 
 1. **Wärme und Geysire:** (A, empfohlen) **alles wie oben**: Wärme verdampft den Boden, man fährt mit den Geysiren und
    macht eigene. (B) nur Naturgeysire zum Mitfahren, der Boden hält alles aus. (C) Geysire nur als Gefahr und Kulisse.
@@ -112,10 +115,11 @@ Keine Strahlung (Nutzer 18.12.2026). Feuer erlischt, Wasser wird beim Ausgießen
    Rücken trägt. Boss ist **Triton selbst**, Neptuns Sohn mit dem Muschelhorn, auf der ungesehenen Seite. (B) vier Arten
    ohne Boss, das Ende bleibt still. (C) keine.
 
-## Teile (Vorschlag)
+## Teile
 
-**13zz11** Gelände, Himmel, Karte auf der Kugel, Kälteschutz. **13zz12** Wärme und Geysire. **13zz13** Rohstoff.
-**13zz14** Bauwerk. **13zz15** Kreaturen. **13zz16** Boss.
+**13zz11** Gelände, Himmel, Karte auf der Kugel, Anzug bis −250 °C. Der gilt überall: Auch im Dunst von Uranus (−224 °C) und
+Neptun (−218 °C) kann man dann aussteigen, beide Steckbriefe dabei anpassen. **13zz12** Wärme und Geysire. **13zz13**
+Sprungkristalle und Rezepte. **13zz14** Winterlager. **13zz15** Kreaturen. **13zz16** Boss.
 
 ## Quellen
 
