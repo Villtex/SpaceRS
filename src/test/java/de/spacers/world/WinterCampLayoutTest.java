@@ -112,7 +112,7 @@ class WinterCampLayoutTest {
                 case BAND, WHITE, DARK, GLASS, TANK -> 2_500;
                 case HELM, WHEEL -> 800;
                 case NAV -> 300;
-                case ENGINE_DOWN, ENGINE_AFT, ENGINE_FORE, ENGINE_PORT, ENGINE_STARBOARD -> 7_800;
+                case ENGINE_DOWN, ENGINE_AFT, ENGINE_FORE, ENGINE_PORT, ENGINE_STARBOARD -> 1_750;
                 case LIGHT, POT -> 1_500;
                 case DOOR_LOWER, DOOR_UPPER -> 500;
                 default -> 600;

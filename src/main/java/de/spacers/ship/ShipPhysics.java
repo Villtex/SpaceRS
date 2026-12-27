@@ -142,6 +142,7 @@ public final class ShipPhysics {
         static final Map<Block, Double> MASS = Map.ofEntries(
                 Map.entry(Content.ENGINE.get(), 1000.0),
                 Map.entry(Content.TITANIUM_ENGINE.get(), 1500.0),
+                Map.entry(Content.CARBON_ENGINE.get(), 1750.0),
                 Map.entry(Content.FUSION_ENGINE.get(), 2000.0),
                 Map.entry(Content.FUEL_TANK.get(), 1500.0),
                 Map.entry(Content.TITANIUM_FUEL_TANK.get(), 2500.0),

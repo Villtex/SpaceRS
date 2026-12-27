@@ -19,7 +19,7 @@ public final class CampShipLayout {
     static final int FLOOR = -2;
     /** Lift engines: rows at ±1, so many, two apart, from LIFT_U on; between them a third row. */
     private static final int LIFT = 9, LIFT_U = -10;
-    public static final double LIFT_AT = LIFT_U + LIFT - 1, PUSH_AT = -1;
+    public static final double LIFT_AT = LIFT_U + LIFT - 1, PUSH_AT = 0;
     /** Places between the engines and in the tail that may be filled to balance it ({@link GhostShipLayout#trim}). */
     public static final List<int[]> BALLAST = new ArrayList<>();
 
@@ -52,11 +52,11 @@ public final class CampShipLayout {
     private static Kind outside(int u, int y, int w) {
         int a = Math.abs(w);
         if (y == -4 && a <= 1 && u >= LIFT_U && u < LIFT_U + 2 * LIFT - 1 && Math.floorMod(u - LIFT_U, 2) == 1 - a) return Kind.ENGINE_DOWN;
-        if (u == -13 && Math.abs(y + 1) + a <= 1) return Kind.ENGINE_AFT;
-        if (u == 5 && y == -1 && a == 4) return Kind.ENGINE_FORE;
-        if (u == (int) LIFT_AT && y == -1 && a == 4) return w < 0 ? Kind.ENGINE_PORT : Kind.ENGINE_STARBOARD;
+        if (u == -13 && Math.abs(y) + a <= 1) return Kind.ENGINE_AFT;
+        if (u == 5 && y == 0 && a == 4) return Kind.ENGINE_FORE;
+        if (u == (int) LIFT_AT && y == 0 && a == 4) return w < 0 ? Kind.ENGINE_PORT : Kind.ENGINE_STARBOARD;
         // stub wings, swept back, a red tip
-        if (y == -1 && a >= 3 && a <= 8 && u <= -1 - (a - 3) && u >= -8 - (a - 3) / 2 && !(u == (int) LIFT_AT && a == 4)) return a == 8 ? Kind.BAND : u == -1 - (a - 3) ? Kind.DARK : Kind.WHITE;
+        if (y == -1 && a >= 3 && a <= 8 && u <= -1 - (a - 3) && u >= -8 - (a - 3) / 2) return a == 8 ? Kind.BAND : u == -1 - (a - 3) ? Kind.DARK : Kind.WHITE;
         // the fin
         if (w == 0 && y >= 3 && y <= 8 && u <= -7 - (y - 3) && u >= -12 - (y > 6 ? 1 : 0)) return y == 8 ? Kind.BAND : u == -7 - (y - 3) ? Kind.DARK : Kind.HULL;
         // skids

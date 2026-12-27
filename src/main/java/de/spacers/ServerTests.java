@@ -882,6 +882,8 @@ public final class ServerTests {
         helper.assertTrue(hull.getBlock().defaultDestroyTime() == iron.getBlock().defaultDestroyTime()
                 && hull.getBlock().getExplosionResistance() == iron.getBlock().getExplosionResistance(), "hull as strong as iron");
         helper.assertTrue(de.spacers.ship.ShipPhysics.density(Content.TITANIUM_BLOCK.get().defaultBlockState()) == 4500, "titanium block 4.5 t");
+        for (var b : net.minecraft.core.registries.BuiltInRegistries.BLOCK) // an engine forgotten in the table would weigh as much as a block of steel
+            helper.assertFalse(b instanceof de.spacers.ship.EngineBlock && de.spacers.ship.ShipPhysics.density(b.defaultBlockState()) > 2_000, "no engine over 2 t: " + b);
         helper.succeed();
     }
 

@@ -140,7 +140,8 @@ class NeptuneBuildsTest {
             case WINDOW, TANK -> 2_500;
             case HELM, WHEEL -> 800;
             case NAV -> 300;
-            case ENGINE_DOWN, ENGINE_AFT, ENGINE_FORE, ENGINE_PORT, ENGINE_STARBOARD, LIGHT, STRAND, STRAND_TIP, MUG -> 1_500;
+            case ENGINE_DOWN, ENGINE_AFT, ENGINE_FORE, ENGINE_PORT, ENGINE_STARBOARD -> 1_750;
+            case LIGHT, STRAND, STRAND_TIP, MUG -> 1_500;
             default -> 600;
         };
     }
