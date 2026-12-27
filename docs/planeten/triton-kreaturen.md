@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf Triton (Teil 13zz15)
 
-Status: **Entwurf zur Auswahl** (27.12.2026). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A (vier Arten nach echten Wassergeistern; der Boss hat einen eigenen Entwurf,
+Status: **freigegeben 27.12.2026**: Namazu, Akupara, Vodyanoy und Ilomba (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A (vier Arten nach echten Wassergeistern; der Boss hat einen eigenen Entwurf,
 [triton-boss.md](triton-boss.md)). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen Items.
 
 **Leitidee:** Die Astronomen haben Triton nach Wassergeistern aus aller Welt benannt. Was, wenn sie nicht gewusst haben, dass die Namen stimmen? Jeder Geist lebt **an dem Ort, der wirklich
@@ -20,9 +20,9 @@ nach ihm heißt**, und tut, was die Sage von ihm erzählt. Keiner hat einen Kör
 **Spawnen:** eigener Spawner um die Spieler wie auf Neptun, der `TritonTerrain` nach dem Ort fragt. Kälte macht keiner Art etwas aus. Im Umkreis des
 [Winterlagers](triton-winterlager.md) spawnt nichts Feindliches.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 27.12.2026)
 
-1. **Arten:** Namazu, Akupara, Kikimora und Ilomba (empfohlen: zwei nützliche, zwei Gegner, vier Landschaften). Viviane und Vodyanoy statt einer anderen oder zusätzlich?
+1. **Arten:** **Namazu, Akupara, Vodyanoy und Ilomba.** Kikimora und Viviane nicht.
 
 ## Quellen
 

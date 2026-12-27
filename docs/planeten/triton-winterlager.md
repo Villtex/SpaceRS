@@ -1,6 +1,6 @@
 # Entwurf: Das Winterlager der Sechs (Triton, Teil 13zz14)
 
-Status: **Entwurf zur Auswahl** (27.12.2026). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 4A (**sie leben**). Gebaut wird nach „Schön bauen“
+Status: **freigegeben 27.12.2026** (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 4A (**sie leben**). Gebaut wird nach „Schön bauen“
 (Skill `spacers-structures`).
 
 **Geschichte:** „Also hinaus, nach Triton, dort steigt Stickstoff aus dem Eis.“ Die sechs aus dem [Titan-Hafen](titan-hafen.md) landeten mit brennenden Triebwerken auf
@@ -49,8 +49,8 @@ Was sie können (mehrere möglich):
 
 **Beute:** Logbuch, Sauerstoffflaschen, Titan, Festkörperakku, ein paar Sprungkristalle. Wer die Schlafenden bestiehlt, wird später darauf angesprochen.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 27.12.2026)
 
-1. **Gestalt:** A (empfohlen), B oder C.
-2. **Wieder anwerfen:** a, b, c, d. Empfohlen alle vier.
-3. **Die Sechs:** a ist gesetzt; dazu b, c? Empfohlen beide.
+1. **Gestalt:** A, Stelzenhaus und versunkenes Schiff.
+2. **Wieder anwerfen:** alle vier (a Geysirrad, b Wecken, c Schiff freitauen, d Heimathafen).
+3. **Die Sechs:** erzählen (a) und **helfen** (b). Sie **fliegen nicht mit** (c entfällt), sie bleiben im Lager.

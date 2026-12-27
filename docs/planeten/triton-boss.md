@@ -1,6 +1,6 @@
 # Entwurf: Triton, Neptuns Sohn (letzter Boss, Teil 13zz16)
 
-Status: **Entwurf zur Auswahl** (27.12.2026). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A. Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur,
+Status: **freigegeben 27.12.2026** (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A. Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur,
 Leuchten, Partikel. Beute nur aus vorhandenen Items, dazu Trophäe und Erfolg.
 
 **Leitidee:** In der Sage ist Triton der Sohn des Meeresgottes und bläst das **Muschelhorn**: Damit legt er die Wellen oder weckt sie, und die Riesen flohen davor, weil sie es für das Brüllen eines
@@ -41,10 +41,10 @@ zu hören ist. Triton dreht sich um und sieht zum ersten Mal hinauf zu ihm.
 360 Leben (Neptun 300), Ringe 6 Schaden, Schwanzhieb 9, Sturz 14. Er heilt und wartet, wenn eine Minute niemand da ist. Neu rufen: in ein Bockshorn blasen, beliebig oft.
 **Beute:** Trophäe (das Muschelhorn, bläst beim Rechtsklick), 8–12 Sprungkristalle, Bockshorn, Herz des Meeres.
 
-## Entscheidungen (offen)
+## Entscheidungen (Nutzer, 27.12.2026)
 
-1. **Gestalt:** A (empfohlen), B oder C.
-2. **Kampf und Ende** so wie oben?
+1. **Gestalt:** A, der Meermann auf zwei Schwänzen.
+2. **Kampf und Ende** wie oben: Er stirbt nicht, er gibt einem das Horn, und Neptun antwortet.
 
 ## Quellen
 

@@ -311,7 +311,7 @@ Helium-3 (Teil 12). In drei Schritten, je mit Prüfung am Server/Client:
     auf der Kugel, Raumanzug hält überall bis −250 °C), **13zz12 Wärme und Geysire** (**erledigt 27.12.2026**, Status in der Tabelle unten; Stickstoffeis verdampft bei Wärme, Mitfahren, eigene
     Geysire), **13zz13 Sprungkristalle** (**erledigt 27.12.2026**, Status in der Tabelle unten; Rezepte für Sprungkristall und Sprungantrieb, der Antrieb mit Mondkern), **13zz14 Winterlager** (die Sechs im
     Kälteschlaf wecken), **13zz15 Kreaturen** (vier Arten nach Wassergeistern), **13zz16 Boss** (Triton, Neptuns Sohn). Winterlager, Kreaturen und
-    Boss bekommen vorher einen Entwurf zur Auswahl (liegen seit 27.12.2026 vor, Auswahl offen: `docs/planeten/triton-winterlager.md`, `triton-kreaturen.md`, `triton-boss.md`).
+    Boss bekommen vorher einen Entwurf zur Auswahl (alle drei freigegeben 27.12.2026: `docs/planeten/triton-winterlager.md`, `triton-kreaturen.md` mit Namazu, Akupara, Vodyanoy, Ilomba, `triton-boss.md`).
 - **Fertig (M6):** durchspielbar bis zum zweiten Planeten.
 
 ## Teil 14 – Optionales (M7)
