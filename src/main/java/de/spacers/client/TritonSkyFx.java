@@ -11,6 +11,7 @@ import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.client.SaturnSkyFx.Brush;
 import de.spacers.life.Heat;
+import de.spacers.mob.SeaSon;
 import de.spacers.world.Triton;
 import de.spacers.world.TritonGeysers;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -64,6 +66,7 @@ final class TritonSkyFx {
             float haze = (float) (0.42 * (0.12 + 0.88 * day) * Mth.clamp(1.3 - cam.y / 420, 0, 1));
             if (haze > 0.01) e.collector().order(-8).submitCustomGeometry(e.poseStack(), SystemRenderer.SKY, (pose, vc) -> haze(new Brush(vc, pose, far, haze, null)));
         }
+        cracks(e, level, cam, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         List<List<Knot>> gas = new ArrayList<>();
         if (level.dimension() == Triton.DIMENSION) for (TritonGeysers.Vent v : TritonGeysers.alive(cam.x, cam.z, FAR)) {
             double s = v.strength(day, time), d = Math.hypot(v.x() - cam.x, v.z() - cam.z);
@@ -83,6 +86,30 @@ final class TritonSkyFx {
         e.collector().order(1).submitCustomGeometry(e.poseStack(), PLUME, (pose, vc) -> gas.forEach(g -> {
             for (int layer = 0; layer < 3; layer++) sheet(vc, pose, g, cam, far, time, layer, light);
         }));
+    }
+
+    private static final int PIECES = 96;
+
+    /** The calls of Neptune's son ({@link SeaSon}) run through his ice as white cracks; a ring that draws in shows where he will come down. */
+    private static void cracks(SpaceRSClient.Submission e, ClientLevel level, Vec3 cam, float partial) {
+        for (Entity at : level.entitiesForRendering()) {
+            if (!(at instanceof SeaSon son)) continue;
+            Vec3 mid = son.middle().subtract(cam);
+            for (int i = 0; i < SeaSon.RINGS; i++) crack(e, mid, son.ring(i, partial), 3.4, 0xFFE6F6FF, i);
+            crack(e, new Vec3(son.getX() - cam.x, mid.y, son.getZ() - cam.z), son.mark(partial), 1.1, 0xFFFF7A5A, 7);
+        }
+    }
+
+    /** A jagged ring lying on the ice, bright in front, with splits running back from it. */
+    private static void crack(SpaceRSClient.Submission e, Vec3 mid, double r, double wide, int color, int seed) {
+        if (r <= 0) return;
+        e.collector().order(1).submitCustomGeometry(e.poseStack(), SystemRenderer.GLOW, (pose, vc) -> {
+            for (int k = 0; k < PIECES; k++) for (int[] c : new int[][] {{k, 0}, {k, 1}, {k + 1, 1}, {k + 1, 0}}) {
+                int n = c[0] % PIECES;
+                double a = 2 * Math.PI * n / PIECES, jag = Mth.frac(Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453), out = c[1] == 1 ? r + 0.35 * jag : Math.max(0, r - wide * (0.25 + 1.4 * jag * jag));
+                SystemRenderer.vertex(vc, pose, mid.x + out * Math.cos(a), mid.y + 0.07, mid.z + out * Math.sin(a), 0.5, SystemRenderer.PLAIN + 0.5, c[1] == 1 ? color : color & 0xFFFFFF | 0x18000000);
+            }
+        });
     }
 
     /** From below the edge of the loaded land up to where the black begins. */

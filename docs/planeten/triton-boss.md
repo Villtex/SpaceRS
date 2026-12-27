@@ -1,6 +1,6 @@
 # Entwurf: Triton, Neptuns Sohn (letzter Boss, Teil 13zz16)
 
-Status: **freigegeben 27.12.2026** (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A. Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur,
+Status: **gebaut 27.12.2026** ([Bilder](../bilder/teil13zz16-triton.png)), freigegeben am selben Tag (Auswahl unten); Einzelheiten in `docs/ENTWURF.md` Abschnitt 12. Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A. Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur,
 Leuchten, Partikel. Beute nur aus vorhandenen Items, dazu Trophäe und Erfolg.
 
 **Leitidee:** In der Sage ist Triton der Sohn des Meeresgottes und bläst das **Muschelhorn**: Damit legt er die Wellen oder weckt sie, und die Riesen flohen davor, weil sie es für das Brüllen eines

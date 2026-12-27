@@ -568,8 +568,10 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 
 - Flächenangriffe (Aschewolke der Aschespucker, Platzen des Gassaugers, Blitz des Aals) prüfen keine Wand, weder an Land noch am Schiff; nur Zielen, Bisse und Schüsse tun das.
 
-## Triton (13zz11 bis 13zz15, 27.12.2026)
+## Triton (13zz11 bis 13zz16, 27.12.2026)
 
+- **Boss (13zz16):** Zum Testen: `execute in spacers:triton run data merge entity @e[type=spacers:triton,limit=1] {Health:200f}` setzt die Phase (über 240 / über 120 / darunter); ein Wert **bis 1** lässt ihn sofort aufgeben, `{answered:0b}` weckt ihn wieder; unveränderte Werte werden nicht neu geladen. Zuschauer und Kreativspieler greift er nicht an.
+  In Chunks, die vor 13zz16 erzeugt wurden, fehlt das Horn, er steht dann auf altem Gelände. Nicht geprüft: Töne (auch Neptuns Antwort), zwei echte Spieler, der ganze Kampf ohne Befehle, Sodium/Iris/Distant Horizons.
 - Erzeugung 12–16 ms je Chunk (Titan 10–13, Io 23), gemessen mit `forceload add` von 10×10 Chunks.
 - Fahrt mit einem großen Geysir: 14 s hinauf auf y 288, 8 Blöcke/s nach Westen, 30 s hinunter, zusammen 84 s. Ein Floß schießt über die Fahne hinaus (y 321) und fällt in sie zurück.
 - Eine Fackel zwei Blöcke unter einer Decke, die schon vorher zu war, wirkt erst mit dem nächsten Zufallstick (bis über eine Minute): Nur Eis direkt neben der Fackel und frisch gesetztes Eis prüft nach 3 s.

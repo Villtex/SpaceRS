@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import de.spacers.Content;
 import de.spacers.SpaceRS;
 import de.spacers.life.Heat;
+import de.spacers.mob.SeaSon;
 import de.spacers.platform.Net;
 import de.spacers.ship.Shipyard;
 import io.netty.buffer.ByteBuf;
@@ -130,6 +131,7 @@ public final class Triton {
         for (Direction d : Direction.values()) {
             BlockPos warm = pos.relative(d);
             if (level.getBrightness(LightLayer.BLOCK, warm) < WARM && !burns(level.getBlockState(warm))) continue;
+            if (SeaSon.givesWay(level, warm)) return;
             BlockPos under = lid(level, warm);
             if (under != null) burst(level, under);
             else evaporate(level, pos);
@@ -138,7 +140,7 @@ public final class Triton {
     }
 
     /** Whether a block gives off warmth of its own: light, or a machine that runs without any. */
-    static boolean burns(BlockState s) {
+    public static boolean burns(BlockState s) {
         return s.getLightEmission() >= WARM || s.getOptionalValue(BlockStateProperties.LIT).orElse(false);
     }
 
@@ -185,9 +187,14 @@ public final class Triton {
         level.playSound(null, at, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 3, 0.5f);
         level.playSound(null, at, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2, 1.4f);
         for (Jet j : jets(level)) if (j.at.closerThan(at, 6)) return; // that one blows out of the new hole too
-        Jet jet = new Jet(at.immutable(), level.getGameTime() + JET_TIME);
+        blow(level, at, JET_TIME);
+    }
+
+    /** A geyser shoots up from {@code at} for so many ticks. */
+    public static void blow(ServerLevel level, BlockPos at, int ticks) {
+        Jet jet = new Jet(at.immutable(), level.getGameTime() + ticks);
         JETS.computeIfAbsent(level, l -> new CopyOnWriteArrayList<>()).add(jet);
-        Net.sendAll(level, new Blow(jet.at, JET_TIME));
+        Net.sendAll(level, new Blow(jet.at, ticks));
     }
 
     /** An engine burns with {@code share} of its thrust from {@code nozzle} along {@code dir}: nitrogen ice in its flame goes off, a window of clear ice may burst. */

@@ -388,6 +388,15 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Goals laufen nur jeden zweiten Tick** und bei ungerader Entity-Nummer nie bei `tickCount % 10 == 0`: in `canUse` mit `random.nextInt` drosseln.
 - Zuschauer zählen für Spawner und Ziele nicht: zum Prüfen Kreativmodus. `tools/textures.py`: vor neuen Hilfsfunktionen prüfen, ob es den Namen schon gibt (`_coil`, `_ramp` waren vergeben); danach das ganze Skript laufen lassen, `git status` darf keine alten Texturen zeigen.
 
+## Triton (Teil 13zz16): Boss, dessen Boden die Waffe ist
+
+- **Erst den Himmel rechnen, dann den Ort wählen** (`SphereMap.planetInSky`): Auf der Rückseite eines gebundenen Mondes steht der Planet unter dem Horizont. Soll am Ende jemand hinaufsehen, gehört die Arena knapp hinter den Rand.
+- **Umgebungsregel statt eigener Suche:** Das Eis meldet Wärme ohnehin (`Triton.thaw`), der Boss hängt sich dort ein (`SeaSon.givesWay`). Kein Absuchen des Platzes nach Fackeln, und es gilt für jede Wärmequelle.
+- **Endlosschleifen prüfen:** Hieb, solange jemand nah ist = er tut nie etwas anderes (Zähler `swings`); Falle, die sofort wieder zuschnappt = er steht nie mehr auf (`steady`).
+- **Etwas hinhalten:** Das Teil, das man anklicken soll, braucht eine eigene Trefferzone in Reichweite vom Boden (`HELD_OUT`), sonst klickt man ins Leere.
+- **Kopfüber gebeugte Figuren:** Verschiebungen (`_p`) gelten im gedrehten Elternknochen; Ziel im Raum erst um die Summe der Beugungen zurückdrehen. Von der Seite ansehen (`--yaws=-90`).
+- **Filmen:** Kamera als Überlebensspieler auf einen Barrierenblock, F1, alle 0,35 s `import`; kommt er unter die Kamera, beim Aufstieg auf die Gegenseite setzen. `facing ^ ^ ^` zählt ab dem **neuen** Ort. Einzelner GameTest in 25 s: `:runGameTestServer -Ptests=spacers:<name>`.
+
 ## Trefferzonen auf beiden Loadern
 
 - **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),

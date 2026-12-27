@@ -82,13 +82,16 @@ public final class TritonMob {
 
     // --- spawning ---
 
-    /** Where a kettle counts as deep, blocks; nothing that bites comes this near to the winter camp. */
+    /** Where a kettle counts as deep, blocks; nothing that bites comes this near to the winter camp or the horn. */
     private static final int DEEP = 70, PEACE = 140;
 
     public static void tick(ServerLevel level) {
         if (level.dimension() != Triton.DIMENSION) return;
         long time = level.getGameTime();
-        if (time % 40 == 0) Cups.tidy(level);
+        if (time % 40 == 0) {
+            Cups.tidy(level);
+            SeaSon.stands(level);
+        }
         if (time % 60 != 0 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
         boolean monsters = level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().get(GameRules.SPAWN_MONSTERS);
         for (ServerPlayer p : level.players()) {
@@ -110,7 +113,7 @@ public final class TritonMob {
 
     private static @Nullable BlockPos ground(ServerLevel level, double x, double z) {
         int bx = Mth.floor(x), bz = Mth.floor(z);
-        if (!level.getChunkSource().hasChunk(bx >> 4, bz >> 4) || Math.hypot(x - TritonTerrain.CAMP_X, z - TritonTerrain.CAMP_Z) < PEACE) return null;
+        if (!level.getChunkSource().hasChunk(bx >> 4, bz >> 4) || Math.hypot(x - TritonTerrain.CAMP_X, z - TritonTerrain.CAMP_Z) < PEACE || Math.hypot(x - TritonTerrain.HORN_X, z - TritonTerrain.HORN_Z) < PEACE) return null;
         return new BlockPos(bx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz), bz);
     }
 

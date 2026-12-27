@@ -11,7 +11,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A trophy bust on a plinth that faces whoever places it (colossus trophy; models/block/colossus_trophy.json). */
-public final class BustBlock extends HorizontalDirectionalBlock {
+public class BustBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);
 
     public BustBlock(Properties props) {

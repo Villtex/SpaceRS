@@ -51,6 +51,17 @@ public final class TritonTerrain {
     public static final int CAMP_X = 328, CAMP_Y = (int) PLAIN + 5, CAMP_Z = 2_380;
     private static final double CAMP_DX = 9, CAMP_DZ = 20, CAMP_HALF_X = 38, CAMP_HALF_Z = 44;
 
+    /**
+     * The horn on the side nobody has seen, where Neptune's son stands ({@code mob/SeaSon}): its middle, the first air block over its ice, radius of the round place in it. Just behind the
+     * edge: the middle of Neptune stands 5° under the horizon there, his upper rim 8° over it, hidden by the blades until one rides a geyser.
+     */
+    public static final int HORN_X = -4_900, HORN_Y = (int) PLAIN + 3, HORN_Z = 300;
+    public static final double HORN_IN = 22;
+    /** Its wall winds outwards this far in so many turns; how high it is inside, and how much less with each turn; its ribs to a turn; thickness of the clear ice. */
+    static final double HORN_OUT = 53, HORN_TURNS = 2.5, HORN_HIGH = 27, HORN_LESS = 7;
+    private static final int RIBS = 18;
+    public static final int HORN_ICE = 5;
+
     private TritonTerrain() {}
 
     /**
@@ -97,6 +108,7 @@ public final class TritonTerrain {
         for (double[] c : CHAINS) chain(l, x, z, c, grain);
         for (double[] c : CRACKS) crack(l, x, z, c);
         camp(l, x, z);
+        horn(l, x, z);
         TritonGeysers.Vent vent = TritonGeysers.ventOver(x, z);
         if (vent != null) vent(l, x, z, vent, grain);
         return new Column((int) Math.round(clamp(l.h / 300) * 300), l.region, l.ground, Math.max(0, (int) Math.round(l.cover)));
@@ -140,6 +152,23 @@ public final class TritonTerrain {
         if (d > 34) return;
         l.h += (CAMP_Y - l.h) * smooth(34, 8, d);
         if (d < 14) l.lay(Ground.NITROGEN, 9);
+    }
+
+    /** One blade of ice wound up like a snail's shell, ribbed as an ammonite is; between its turns a way leads in from the east, narrower and narrower, to a round place of clear ice. */
+    private static void horn(Land l, int x, int z) {
+        double dx = x - HORN_X, dz = z - HORN_Z, r = Math.hypot(dx, dz);
+        if (r > HORN_OUT + 40) return;
+        l.h += (HORN_Y - l.h) * smooth(HORN_OUT + 38, HORN_OUT + 8, r);
+        double grow = Math.log(HORN_OUT / HORN_IN) / HORN_TURNS, part = 0.5 + Math.atan2(dz, dx) / (2 * Math.PI);
+        if (r < HORN_IN * Math.exp(grow * part)) l.lay(Ground.CLEAR, HORN_ICE);
+        else if (r < HORN_OUT) l.lay(Ground.THOLIN, 1);
+        for (double t = part; t < HORN_TURNS; t++) {
+            double rib = 0.5 + 0.5 * Math.cos(2 * Math.PI * RIBS * t), thick = 1.5 + 0.35 * t + 0.6 * rib, off = Math.abs(r - HORN_IN * Math.exp(grow * t));
+            if (off >= thick) continue;
+            double high = (HORN_HIGH - HORN_LESS * t) * (0.86 + 0.14 * rib) * smooth(0, 0.03, t) * smooth(HORN_TURNS, HORN_TURNS - 0.12, t), rise = high * Math.sqrt(1 - off / thick);
+            l.h = HORN_Y + rise;
+            l.lay(rise > 0.6 * high ? Ground.NITROGEN : Ground.ICE, rise > 0.6 * high ? 3 : 0);
+        }
     }
 
     /** The vent at the tip of a fan: a funnel one can climb, black, with a low rim of soot. */

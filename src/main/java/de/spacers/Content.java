@@ -406,6 +406,9 @@ public final class Content {
     /** The crown of the god of the sea (docs/planeten/neptun-boss.md, Teil 13zz10). */
     public static final Reg<BustBlock> SEA_GOD_TROPHY = BLOCKS.registerBlock("sea_god_trophy", BustBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).sound(SoundType.GLASS).strength(1.5f).lightLevel(s -> 11).noOcclusion());
+    /** The horn of his son (docs/planeten/triton-boss.md, Teil 13zz16); a click blows it. */
+    public static final Reg<de.spacers.world.SeaHornBlock> TRITON_TROPHY = BLOCKS.registerBlock("triton_trophy", de.spacers.world.SeaHornBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).sound(SoundType.BONE_BLOCK).strength(1.5f).lightLevel(s -> 7).noOcclusion());
     // storm leviathan in the Great Red Spot (docs/planeten/jupiter-kreaturen.md, Teil 13z4)
     public static final Reg<de.spacers.world.StormAltarBlock> STORM_ALTAR = BLOCKS.registerBlock("storm_altar", de.spacers.world.StormAltarBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(-1, 3_600_000).noLootTable().lightLevel(s -> 10));
@@ -824,6 +827,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TOPPLER_ALTAR);
         ITEMS.registerSimpleBlockItem(TOPPLER_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(SEA_GOD_TROPHY, p -> p.rarity(Rarity.EPIC));
+        ITEMS.registerSimpleBlockItem(TRITON_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(KRAKEN_TROPHY, p -> p.rarity(Rarity.EPIC));
         ITEMS.registerSimpleBlockItem(CHAMBER_ROCK);
         ITEMS.registerSimpleBlockItem(MAGMA_ALTAR);
@@ -1027,6 +1031,10 @@ public final class Content {
     public static final Reg<EntityType<de.spacers.mob.SeaGod>> SEA_GOD = ENTITIES.register("sea_god",
             id -> EntityType.Builder.of(de.spacers.mob.SeaGod::new, MobCategory.MONSTER).sized(6, 20).fireImmune().clientTrackingRange(12).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** His son on the far side of Triton (Teil 13zz16). */
+    public static final Reg<EntityType<de.spacers.mob.SeaSon>> TRITON = ENTITIES.register("triton",
+            id -> EntityType.Builder.of(de.spacers.mob.SeaSon::new, MobCategory.MONSTER).sized(5, 14).fireImmune().clientTrackingRange(12).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final Reg<EntityType<de.spacers.mob.SeaTrident>> SEA_TRIDENT = ENTITIES.register("sea_trident",
             id -> EntityType.Builder.<de.spacers.mob.SeaTrident>of(de.spacers.mob.SeaTrident::new, MobCategory.MISC).sized(3.4f, 3.4f).fireImmune().noSummon().noSave().noLootTable().clientTrackingRange(12).updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -1194,6 +1202,7 @@ public final class Content {
         egg("mirror_image", MIRROR_IMAGE);
         egg("toppler", TOPPLER);
         egg("sea_god", SEA_GOD);
+        egg("triton", TRITON);
         egg("helmling", HELMLING);
         egg("ember_star", EMBER_STAR);
         egg("cinder_hoop", CINDER_HOOP);
@@ -1385,6 +1394,7 @@ public final class Content {
         out.accept(MIRROR_IMAGE.get(), de.spacers.mob.UranusMob.MirrorImage.attributes().build());
         out.accept(TOPPLER.get(), de.spacers.mob.Toppler.attributes().build());
         out.accept(SEA_GOD.get(), de.spacers.mob.SeaGod.attributes().build());
+        out.accept(TRITON.get(), de.spacers.mob.SeaSon.attributes().build());
         out.accept(ORGANIST.get(), de.spacers.mob.Organist.attributes().build());
         out.accept(ORGANIST_HAND.get(), de.spacers.mob.Organist.Hand.attributes().build());
         out.accept(LANTERN_JELLY.get(), EuropaMob.LanternJelly.attributes().build());

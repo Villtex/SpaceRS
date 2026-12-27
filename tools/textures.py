@@ -6516,6 +6516,114 @@ MOB_ANIMS["ilomba"] = {
 }
 
 
+# Triton, Neptune's son (docs/planeten/triton-boss.md, Teil 13zz16), drawn 2.5 times its model size, 14 blocks tall: young, beardless, his hair a wave blown back, coral in it, two long
+# fishes' tails to stand on, and a triton's trumpet as long as his trunk. The horn stands on its tip before his mouth; animations lay it where he holds it.
+TRITON_MOBS += ("triton",)
+_TS, _TT, _TBL, _TF, _TH = _shades("e2b8c6", 0.5), _shades("3f7fb0", 0.45), _shades("eed6dc", 0.5), _shades("7fd4e8", 0.5), _shades("bfeaf4", 0.6)
+_TC, _TO, _TO2, _TP, _TG = _shades("f07a6a", 0.4), _shades("f0dcc0", 0.5), _shades("d8a878", 0.4), _shades("f0a8a8", 0.5), _shades("a8643c", 0.4)
+_TLINE = [(0, 41), (6, 35), (11, 26), (16, 16), (23, 8.6), (32, 6), (40, 8), (45, 15), (45.5, 24), (42, 31)]
+_TWIDE = [15, 14, 13, 12, 10.5, 9, 7.5, 6, 5]
+
+
+def _merman_tail(n, s):
+    """One of his tails: nine pieces in a plane that is turned a little to the front, the last with the fluke."""
+    out = {f"tail_{n}": ([s * 4, 41, 0], "body", [], [0, s * 26, 0])}
+    for i, ((u0, y0), (u1, y1)) in enumerate(zip(_TLINE, _TLINE[1:])):
+        a, b, w = (s * (4 + u0), y0), (s * (4 + u1), y1), _TWIDE[i]
+        mx, my, ang = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
+        ln = math.hypot(b[0] - a[0], b[1] - a[1]) + 0.3 * w
+        cubes = [([mx - w / 2, my - ln / 2, -w / 2], [w, ln, w], _TT, "tail", [0, 0, ang]), ([mx - 0.36 * w, my - ln / 2, -w / 2 - 1], [0.72 * w, ln, 2], _TBL, "plate", [0, 0, ang])]
+        if i in (1, 3, 5):  # fins along its back
+            cubes.append(([mx - 0.5, my - ln / 2, w / 2 - 0.5], [1, ln, 5], _TF, "ear", [0, 0, ang]))
+        if i == 8:
+            for q, l in ((-62, 17), (-31, 20), (0, 15), (31, 20), (62, 17)):
+                t = math.atan2(b[0] - a[0], b[1] - a[1]) + math.radians(q)
+                cubes.append(([b[0] + l / 2 * math.sin(t) - 2.5, b[1] + l / 2 * math.cos(t) - l / 2, -0.5], [5, l, 1], _TF, "ray", [0, 0, math.degrees(t)]))
+        out[f"tail_{n}{i}"] = ([a[0], a[1], 0], f"tail_{n}" if i == 0 else f"tail_{n}{i - 1}", cubes)
+    return out
+
+
+def _trumpet(x, y, z, length, w, k=10):
+    """A triton's trumpet standing on its tip: whorls that grow to the wide, pink mouth on top."""
+    out = []
+    for i in range(k):
+        t0, t1 = (i / k) ** 1.25, ((i + 1) / k) ** 1.25
+        d, h, ym = max(2, w * (0.1 + 0.9 * t1)), length * (t1 - t0) * 1.14, y + length * (t0 + t1) / 2
+        out += [([x - d / 2, ym - h / 2, z - d / 2], [d, h, d], _TO if i % 2 else _TO2, "shell", [0, 33 * i + r, 0]) for r in (0, 45)]
+        out.append(([x - d * 0.56, y + length * t1 - 0.6, z - d * 0.56], [d * 1.12, 1.2, d * 1.12], _TG, "shell", [0, 33 * i + 20, 0]))
+    for v, h, up, cols, kind in ((1.36, length * 0.07, 0.99, _TP, "lipshell"), (1.04, 1, 1.05, _shades("8c3a4c", 0.3), "plate")):  # its mouth, eight-sided
+        out += [([x - w * v / 2, y + length * up + 0.02 * r, z - w * v * 0.207], [w * v, h, w * v * 0.414], cols, kind, [0, 45 * r, 0]) for r in range(4)]
+    return out
+
+
+def _lock(i, x, y, z=1):
+    """One lock of his hair: four pieces that sweep back and up."""
+    out = {}
+    for j, (ln, w, up) in enumerate(((11, 2.6, 6), (10, 2.4, 20), (9, 2, 36), (8, 1.4, 54))):
+        dy, dz = ln * math.sin(math.radians(up)), ln * math.cos(math.radians(up))
+        out[f"hair{i}_{j}"] = ([x, y, z], f"hair{i}_{j - 1}" if j else "head", [([x - w / 2, y + dy / 2 - w / 2, z + dz / 2 - ln / 2 - 1], [w, w * 1.2, ln + 2], _TH, "hair", [-up, 0, 0])])
+        y, z = y + dy, z + dz
+    return out
+
+
+MOBS["triton"] = {
+    "body": ([0, 42, 0], None, [([-9.5, 37, -6.5], [19, 9, 13], _TT, "tail"), ([-10, 44.6, -7], [20, 3, 14], _TO, "shell"), ([-3, 42.6, -8.4], [6, 6, 2], _TO2, "shell", [0, 0, 45]),
+                                *[([x - 2, 31 - 0.35 * abs(x), -9.6 + 0.04 * x * x], [4, 13, 1], _TF, "ray", [0, 0, -2.2 * x]) for x in (-8, -4, 0, 4, 8)]]),
+    **_merman_tail("l", 1), **_merman_tail("r", -1),
+    "spine": ([0, 47, 0], "body", [([-7, 47, -4.6], [14, 11, 9], _TS, "marble"), *[([q * 3.4 - 3, 47.6 + 3.5 * i, -5.4], [6, 3, 2], _TS, "marble") for q in (1, -1) for i in range(3)]]),
+    "chest": ([0, 57, 0], "spine", [([-10.5, 57, -5.6], [21, 14, 11], _TS, "marble"), *[([q * 5.2 - 4.8, 61, -7.4], [9.6, 8, 3], _TS, "marble", [5, 0, q * 3]) for q in (1, -1)], ([-8, 70.4, -4], [16, 4, 8], _TS, "marble"),
+                                    *[([q * 7.6 - 4.5, 70.2, -3.6], [9, 3.4, 7], _TS, "marble", [0, 0, q * 18]) for q in (1, -1)], ([-7, 68.6, -7.6], [14, 2, 2], _TO2, "shell", [0, 0, 0]), ([-1.5, 65.6, -8.4], [3, 4, 2], _TP, "lipshell")]),
+    "neck": ([0, 73, 0], "chest", [([-3.6, 71, -3.4], [7, 6, 7], _TS, "marble")]),
+    "head": ([0, 76, 0], "neck", [([-6, 75.4, -6.4], [12, 12, 12], _TS, "youth"), ([-1, 79.4, -7.6], [2, 3, 2], _TS, "marble"), *[([q * 7.6 - 0.5, 77.4, -2], [1, 9, 8], _TF, "ear", [0, q * -30, q * -14]) for q in (1, -1)],
+                                  ([-6.4, 85.6, -6.8], [13, 3, 13], _TH, "hair"), ([-6.6, 79, 1], [13, 9, 6], _TH, "hair"), *[([q * 6.2 - 0.6, 82, -4], [1.2, 6, 6], _TH, "hair") for q in (1, -1)],
+                                  # coral, a branch over each temple
+                                  *[c for q in (1, -1) for c in (([q * 6 - 1, 86, -5], [2, 8, 2], _TC, "coral", [0, 0, q * -24]), ([q * 9.4 - 0.75, 91.6, -5], [1.5, 6, 1.5], _TC, "coral", [0, 0, q * -52]), ([q * 7.6 - 0.75, 92.6, -5], [1.5, 6, 1.5], _TC, "coral", [0, 0, q * 8]), ([q * 5.4 - 0.5, 88.6, -6.4], [1, 5, 1], _TC, "coral", [28, 0, q * 14]))]]),
+    **{k: v for i, x in enumerate((-5.2, -3.5, -1.8, 0, 1.8, 3.5, 5.2)) for k, v in _lock(i, x, 87.4 - 0.12 * x * x).items()},
+    **{f"arm_{n}": ([s * 12.4, 68.6, 0], "chest", [*[([s * 13.2 - 4, 63.6, -4], [8, 8, 8], _TS, "marble", r) for r in ([0, 0, s * 20], [45, 0, s * 20])], ([s * 13.8 - 3.2, 52, -3.2], [6.4, 14, 6.4], _TS, "marble")]) for n, s in _DSIX},
+    **{f"fore_{n}": ([s * 13.8, 52.6, 0], f"arm_{n}", [([s * 13.8 - 3, 44, -3.2], [6, 9.4, 6.4], _TS, "marble"), ([s * 13.8 - 2.5, 38, -2.6], [5, 7, 5], _TS, "marble"), ([s * 13.8 - 3.4, 39, -3.4], [6.8, 3, 6.8], _TO, "shell"), ([s * 13.8 + s * 3 - 0.5, 41, -1], [1, 9, 6], _TF, "ear", [0, s * -20, 0])]) for n, s in _DSIX},
+    **{f"hand_{n}": ([s * 13.8, 38, 0], f"fore_{n}", [([s * 13.8 - 2.4, 32.4, -2.8], [4.8, 6, 5.6], _TS, "marble"), *[([s * 13.8 - 2.4 + (0 if s > 0 else 0.8), 29.6, -2.8 + 1.5 * i], [4, 3.4, 1.3], _TS, "marble") for i in range(4)]]) for n, s in _DSIX},
+    "horn": ([0, 79, -8], "neck", _trumpet(0, 79, -8, 42, 19)),
+}
+MOB_BOUNDS["triton"] = (44, 7)
+
+
+def _merman(length, n=24, horn=(0, 0, 0), at=(0, 0, 0), **pose):
+    """An animation of his upper body with the horn turned by {horn} and carried to {at}."""
+    return _pose(length, n, horn=horn, horn_p=at, **pose)
+
+
+def _merman_tails(length, f, n=24, **more):
+    """His tails: f(t, i, s) turns piece i of the tail on side s (1 left, -1 right) by [x, y, z]."""
+    return _pose(length, n, **{f"tail_{k}{i}": (lambda t, i=i, s=s: f(t, i, s)) for k, s in _DSIX for i in range(9)}, **more)
+
+
+_TCARRY = {"arm_r": [-16, 0, 16], "fore_r": [-30, 0, 0], "arm_l": [-6, 0, -9], "fore_l": [-22, 0, 0]}
+_TCH, _TCA = [152, 0, 14], [-15, -44, -2]  # the horn at his side, mouth down, in his right hand
+_TARMS = {"arm_r": [-86, 0, 8], "fore_r": [-34, 0, -24], "arm_l": [-74, 0, 6], "fore_l": [-44, 0, 26]}  # both hands at the horn before his mouth
+_lift = lambda t, a, b, c, d: _DR(t, a, b) * (1 - _DR(t, c, d))
+_between = lambda p, q: {k: (lambda k: lambda f: (lambda t: _toward(p[k], q[k], f(t))))(k) for k in p}
+_blown = lambda length, f, down, arms=_TARMS, **more: _merman(length, 48, horn=lambda t: _toward(_TCH, down, f(t)), at=lambda t: _toward(_TCA, [0, 0, 0], f(t)), **{**{k: v(f) for k, v in _between(_TCARRY, arms).items()}, **more})
+MOB_ANIMS["triton"] = {
+    "flow": _pose(5.0, 30, **{f"hair{i}_{j}": (lambda t, i=i, j=j: [(2 + 3 * j) * _s(t, 5, 0.09 * i - 0.16 * j), (1 + 2 * j) * _s(t, 2.5, 0.14 * i - 0.1 * j), 0]) for i in range(7) for j in range(4)}),
+    # what his tails do
+    "coil": _merman_tails(6.0, lambda t, i, s: [0, 2.2 * _s(t, 6, 0.09 * i + (0.5 if s < 0 else 0)), s * (0.7 + 0.35 * i) * _s(t, 6, -0.08 * i)]),
+    "slither": _merman_tails(1.8, lambda t, i, s: [0, 9 * _s(t, 1.8, -0.11 * i + (0.5 if s < 0 else 0)), s * 3.4 * _s(t, 1.8, -0.11 * i)], 30, body_p=lambda t: [0, 1.2 * _b(t, 0.9), 0]),
+    "sweeps": _merman_tails(1.5, lambda t, i, s: [0, (7 + 1.4 * i) * (-1.1 * _bump(t, 0.35, 0.35) + 2.2 * _bump(t, 0.75, 0.25)), s * 2 * _bump(t, 0.7, 0.5)], 36, body=lambda t: [0, -30 * _bump(t, 0.35, 0.35) + 58 * _bump(t, 0.78, 0.3), 0]),
+    "held": _merman_tails(1.2, lambda t, i, s: [0, (2 + 1.2 * i) * _s(t, 0.6, -0.1 * i + (0.5 if s < 0 else 0)), s * (6 if i < 4 else 2)], 24),
+    "leaps": _merman_tails(1.6, lambda t, i, s: [0, 5 * _s(t, 0.8, -0.12 * i), s * (-20 if i in (3, 4, 5) else -14 if i in (6, 7) else 4 if i < 2 else 0)], 24),
+    # what the rest of him does
+    "misc.idle": _merman(6.0, 36, horn=_TCH, at=_TCA, spine=lambda t: [1.5 * _s(t, 6), 0, 1.2 * _s(t, 6, 0.2)], chest=lambda t: [-1.5 * _b(t, 3), 0, 0], head=lambda t: [2 * _s(t, 6, 0.1), 4 * _s(t, 6), 2 * _s(t, 6, 0.3)], **{**_TCARRY, "arm_l": lambda t: [-6 + 3 * _s(t, 6), 0, -9 - 2 * _b(t, 3)]}),
+    "gaze": _merman(8.0, 32, horn=_TCH, at=_TCA, spine=[-4, 0, 0], chest=lambda t: [-7 - 1.5 * _b(t, 4), 0, 0], neck=[-10, 0, 0], head=lambda t: [-20 + 2 * _s(t, 8), 3 * _s(t, 8), 0], **_TCARRY),  # up at his father
+    "call": _blown(6.0, lambda t: _lift(t, 0, 0.7, 5.2, 6.0), [124, 0, 0], spine=lambda t: [-8 * _bump(t, 0.7, 0.5) + 20 * _lift(t, 0.8, 1.1, 5.0, 5.7), 0, 0], chest=lambda t: [-10 * _bump(t, 0.7, 0.5) + 16 * _lift(t, 0.8, 1.1, 5.0, 5.7), 0, 0], head=lambda t: [10 * _lift(t, 0.8, 1.1, 5.0, 5.7), 0, 0]),
+    "surge": _blown(3.0, lambda t: _lift(t, 0, 0.7, 2.4, 3.0), [38, 0, 0], {"arm_r": [-132, 0, 10], "fore_r": [-30, 0, -22], "arm_l": [-122, 0, -4], "fore_l": [-38, 0, 24]}, spine=lambda t: [-12 * _lift(t, 0.6, 1.1, 2.3, 2.9), 0, 0], chest=lambda t: [-18 * _lift(t, 0.6, 1.1, 2.3, 2.9), 0, 0], head=lambda t: [-8 * _lift(t, 0.6, 1.1, 2.3, 2.9), 0, 0]),
+    "puff": _blown(2.0, lambda t: _lift(t, 0, 0.45, 1.5, 2.0), [96, 0, 0], spine=lambda t: [8 * _lift(t, 0.4, 0.6, 1.4, 1.9), 22 * _s(t, 2, 0.1) * _lift(t, 0.4, 0.6, 1.4, 1.9), 0], chest=lambda t: [6 * _lift(t, 0.4, 0.6, 1.4, 1.9), 18 * _s(t, 2, 0.1) * _lift(t, 0.4, 0.6, 1.4, 1.9), 0]),
+    "sweep": _merman(1.5, 36, horn=_TCH, at=_TCA, spine=lambda t: [6 * _bump(t, 0.75, 0.5), 16 * _bump(t, 0.35, 0.35) - 22 * _bump(t, 0.8, 0.3), 0], **{**_TCARRY, "arm_l": lambda t: [-6 - 50 * _bump(t, 0.7, 0.6), 0, -9 - 44 * _bump(t, 0.7, 0.6)]}),
+    "stuck": _merman(1.6, 32, horn=[150, 0, 26], at=[-22, -46, -6], spine=lambda t: [24 + 7 * _s(t, 0.8), 0, 5 * _s(t, 1.6)], chest=lambda t: [12 + 5 * _s(t, 0.8, 0.1), 0, 0], head=lambda t: [-34 + 6 * _s(t, 0.8, 0.2), 9 * _s(t, 1.6), 0], arm_l=lambda t: [-52 + 8 * _s(t, 0.8), 0, -26], fore_l=[-20, 0, 0], arm_r=lambda t: [-46 + 8 * _s(t, 0.8, 0.1), 0, 22], fore_r=[-26, 0, 0]),
+    "plunge": _merman(1.0, 16, horn=[176, 0, 0], at=[0, -8, -12], spine=[16, 0, 0], chest=[14, 0, 0], head=[-24, 0, 0], arm_l=[-88, 0, 10], fore_l=[-24, 0, 26], arm_r=[-88, 0, -10], fore_r=[-24, 0, -26]),
+    "yield": _merman(4.0, 32, horn=[-104, 0, 0], at=[0, -13, -52], spine=lambda t: [20 + _s(t, 4), 0, 0], chest=[14, 0, 0], head=lambda t: [-8 + 2 * _s(t, 4), 0, 0], arm_l=[-68, 0, 8], fore_l=[-16, 0, 20], arm_r=[-68, 0, -8], fore_r=[-16, 0, -20]),  # the mouthpiece to whoever beat him
+}
+
+
 def _paint_triton(detail, f, sides, t, g, glow, rnd, base, hi, lo):
     """Wet skin with blotches, pale bellies, wrinkled hide, scales, moss and weed, straw, porcelain with a blue pattern."""
     kind, _, rest = (detail or "").partition(":")
@@ -6534,6 +6642,19 @@ def _paint_triton(detail, f, sides, t, g, glow, rnd, base, hi, lo):
             k += 0.05 * (rnd.random() - 0.5)
             if kind in ("wet", "web"):
                 k += 0.2 * math.sin(x * 0.42 + seed + 1.6 * math.sin(y * 0.33)) * math.sin(y * 0.5 + seed) + (0.22 if fn == "top" and rnd.random() < 0.06 else 0)
+            elif kind == "marble":
+                k = 0.5 + 0.55 * (k - 0.5) + 0.12 * math.sin(math.pi * u) - 0.06 + 0.03 * math.sin(x * 0.4 + 2 * math.sin(y * 0.2 + seed))
+            elif kind == "tail":  # large round scales, their edges dark, paler in the middle
+                a, b = (x + 3 * (y // 4 % 2)) % 6 - 2.5, y % 4
+                k += -0.3 if abs(math.hypot(a, b - 0.5) - 3) < 0.55 else 0.14 * (1 - abs(a) / 3)
+            elif kind in ("shell", "lipshell"):
+                k += 0.13 * math.sin(y * 1.7 + 0.5 * math.sin(x * 0.5)) + (0.1 * math.sin(x * 1.1 + y * 0.3) if kind == "shell" else 0)
+            elif kind == "coral":
+                k += 0.34 * (rnd.random() - 0.5)
+            elif kind == "hair":
+                k += 0.2 * math.sin((x if fn in ("top", "bottom", "front", "back") else y) * 1.7 + 0.8 * math.sin(y * 0.25))
+            elif kind in ("ray", "ear"):
+                k += -0.25 if (x if kind == "ray" else y) % 4 == 0 else 0.06
             elif kind == "wrinkle":
                 k += 0.17 * math.sin(y * 1.25 + 1.3 * math.sin(x * 0.35 + seed)) + 0.07 * math.sin(x * 0.9)
             elif kind == "scale":
@@ -6579,7 +6700,45 @@ def _paint_triton(detail, f, sides, t, g, glow, rnd, base, hi, lo):
         for fn in ("front", "back", "left", "right") if rest in ("l", "r") else ("front", "back", "top", "bottom"):
             for x, y in cells(f[fn]):
                 t.im.putpixel((x, y), (0, 0, 0, 0))
+    if kind in ("ray", "ear"):  # fins: thin as paper, frayed at the end
+        for fn in ("left", "right", "top", "bottom") if kind == "ray" else ("front", "back", "top", "bottom"):
+            for x, y in cells(f[fn]):
+                t.im.putpixel((x, y), (0, 0, 0, 0))
+        for fn in ("front", "back") if kind == "ray" else ("left", "right"):
+            r = f[fn]
+            for x, y in cells(r):
+                away = y - r[1] if kind == "ray" else (r[2] - x if fn == "left" else x - r[0])
+                if away < 2.5 + 2.5 * math.sin((x if kind == "ray" else y) * 1.57 + 1.2):
+                    t.im.putpixel((x, y), (0, 0, 0, 0))
+    if kind == "tail":  # points of light, as things of the deep have them
+        for r in sides:
+            for x, y in cells(r):
+                if y % 8 == 2 and (x + 3 * (y // 4 % 2)) % 12 == 2:
+                    glow(x, y, "bff6ff")
     x0, y0, x1, y1 = f["front"]
+    if kind == "youth":  # his face: every feature and its mirror image
+        both = lambda x, y, c: t.px(x0 + x, y0 + y, c).px(x1 - x, y0 + y, c)
+        for x in range(3, 10):
+            both(x, 8, _mix(lo, "20141c", 0.45) if x > 3 else _mix(base, lo, 0.6))  # brows
+        for x in range(4, 9):
+            for y in range(10, 14):
+                if (x, y) in ((4, 10), (8, 13), (4, 13)):
+                    continue
+                both(x, y, _mix(lo, "20141c", 0.5) if y == 10 else "f6fbff")
+        for x in (6, 7):
+            for y in (11, 12, 13):
+                both(x, y, "2a8fc0" if y > 11 else "1a5a88")
+                for e in (x0 + x, x1 - x):
+                    glow(e, y0 + y, "5fd8ff" if y > 11 else "2f9fd8")
+        for y in (13, 14, 15):
+            both(11, y, _mix(base, lo, 0.22 if y < 15 else 0.45))
+        for x in (3, 4, 5):
+            both(x, 16, _mix(base, "f08090", 0.3))
+        for x in range(8, 12):
+            both(x, 19, _mix(lo, "8a3040", 0.45))
+        both(8, 18, _mix(base, lo, 0.3))
+        for x in range(9, 12):
+            both(x, 20, _mix(base, "f0a0a0", 0.35))
     if kind == "barb0" or kind.startswith("barb") and kind != "barb":
         tip = int(kind[4:] or 0)
         if tip == 4:
@@ -8027,7 +8186,7 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK),
         "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS), "toppler": (*_URF, _UHE[0]),
         "front_rider": (*_NBD, "f0643c"), "shroud": (*_NCL, "9fe4f0"), "ice_borer": (*_NSC, _NSR[1]), "hippocamp": (*_NHI, _NHM[0]), "siren": (*_NHR, _NLP[0]), "sea_god": (*_DSK, _DGO[0]),
-        "namazu": (*_NZ, _NZE[0]), "akupara": (*_AK, _AKN[0]), "vodyanoy": (*_VO, _VOG[0]), "ilomba": (*_IL, _ILD[0])}
+        "namazu": (*_NZ, _NZE[0]), "akupara": (*_AK, _AKN[0]), "vodyanoy": (*_VO, _VOG[0]), "ilomba": (*_IL, _ILD[0]), "triton": (*_TT, _TO[1])}
 
 
 def eggs():
@@ -8871,6 +9030,45 @@ def sea_god_trophy():
             parts.append(box([x - w, 5.2 + n * j / 4, z - w], [x + w, 5.4 + n * (j + 1) / 4, z + w], ice))
     parts.append(box([7, 3.5, 2.6], [9, 5.5, 3.4], gem))
     dump("models/block/sea_god_trophy.json", {"parent": "minecraft:block/block", "textures": {"t": "spacers:block/sea_god_trophy", "particle": "spacers:block/sea_god_trophy"}, "elements": parts})
+
+
+def triton_trophy():
+    """The horn of Neptune's son, lying on a cushion of ice with a sprig of coral, its mouth to the front (docs/planeten/triton-boss.md, Teil 13zz16)."""
+    import json
+    t = Tex(fill=None)  # one sheet: light and dark whorls, the pink lip, the throat, ice, coral
+    for y in range(S):
+        for x in range(S):
+            k = 0.5 + 0.3 * math.sin(y * 1.7 + 0.5 * math.sin(x * 0.5)) + 0.12 * math.sin(x * 1.1 + y * 0.3)
+            c = (_TO if x < 10 else _TO2) if y < 16 and x < 20 else _TP if y < 16 else _TT if x < 10 else _TF if x < 20 else _TC
+            t.px(x, y, "6e2a3a" if y < 8 and x >= 26 else _mix(c[2], c[1], k))
+    t.save("block/triton_trophy")
+    a = OUT.parent
+    dump = lambda p, o: (a / p).write_text(json.dumps(o, indent=2) + "\n")
+    light, dark, lip, throat, scale, ice, coral = [0, 0, 5, 8], [5, 0, 10, 8], [10, 4, 13, 8], [13, 0, 16, 4], [0, 8, 5, 16], [5, 8, 10, 16], [10, 8, 16, 16]
+
+    def box(f, to, uv, turn=0, about=None, axis="z"):
+        e = {"from": [round(v, 2) for v in f], "to": [round(v, 2) for v in to], "faces": {d: {"uv": uv, "texture": "#t"} for d in ("north", "east", "south", "west", "up", "down")}}
+        if turn:
+            e["rotation"] = {"origin": [round(v, 2) for v in about], "axis": axis, "angle": turn}
+        return e
+
+    parts = [box([2.5, 0, 2.5], [13.5, 1.6, 13.5], scale), box([3.5, 1.6, 3.5], [12.5, 2.6, 12.5], ice)]
+    n = 8
+    for i in range(n):  # from the tip behind to the mouth in front
+        z1, z0, d = 15.6 - 13.6 * (i / n) ** 1.15, 15.6 - 13.6 * ((i + 1) / n) ** 1.15, 1.4 + 6.4 * ((i + 1) / n) ** 1.2
+        y = 2.6 + 0.62 * 7.8 - 0.12 * (n - 1 - i)
+        for turn in (0, 45):
+            h = d / 2 if turn == 0 else d / 2 - 0.05
+            parts.append(box([8 - h, y - h, z0 - 0.02 * (turn > 0)], [8 + h, y + h, z1 + 0.25], dark if i % 2 else light, turn, [8, y, z0]))
+    y = 2.6 + 0.62 * 7.8
+    for turn in (0, 45):
+        parts.append(box([8 - 4.6, y - 1.9, 1.2 + 0.03 * (turn > 0)], [8 + 4.6, y + 1.9, 2.1], lip, turn, [8, y, 2]))
+        parts.append(box([8 - 1.9, y - 4.6, 1.22 + 0.03 * (turn > 0)], [8 + 1.9, y + 4.6, 2.1], lip, turn, [8, y, 2]))
+        parts.append(box([8 - 3.2, y - 1.4, 1.1 + 0.03 * (turn > 0)], [8 + 3.2, y + 1.4, 1.2], throat, turn, [8, y, 2]))
+        parts.append(box([8 - 1.4, y - 3.2, 1.12 + 0.03 * (turn > 0)], [8 + 1.4, y + 3.2, 1.22], throat, turn, [8, y, 2]))
+    for x, h, turn in ((3.4, 6, 22.5), (4.4, 4.4, -22.5), (12.6, 5, -22.5)):
+        parts.append(box([x - 0.45, 1.6, 11], [x + 0.45, 1.6 + h, 11.9], coral, turn, [x, 1.6, 11.5]))
+    dump("models/block/triton_trophy.json", {"parent": "minecraft:block/block", "textures": {"t": "spacers:block/triton_trophy", "particle": "spacers:block/triton_trophy"}, "elements": parts})
 
 
 def ice_mine():
@@ -10562,6 +10760,7 @@ if __name__ == "__main__":
     ice_mine()
     drift_station()
     sea_god_trophy()
+    triton_trophy()
     venus()
     lava_blob()
     ash_puff()

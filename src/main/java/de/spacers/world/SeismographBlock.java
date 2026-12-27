@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Seismograph (docs/planeten/io-vulkanwarte.md): a click spends {@link #READ} FE and names the {@link #SHOWN} eruptions that come next
- * round here, on Io or Venus, with time, distance and direction. Eruptions follow from the game time, so it only has to work them out.
+ * round here, on Io or Venus, with time, distance and direction; on Triton it draws the line that Neptune's son calls into the ice. Eruptions follow from the game time, so it only has to work them out.
  */
 public class SeismographBlock extends Block implements EntityBlock {
     static final int READ = 500, SHOWN = 3;
@@ -44,7 +44,10 @@ public class SeismographBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(world instanceof ServerLevel level) || !(level.getBlockEntity(pos) instanceof StationMachineBlockEntity be)) return InteractionResult.SUCCESS;
-        if (level.dimension() != IoVolcanoes.IO && level.dimension() != VenusVolcanoes.VENUS) {
+        if (level.dimension() == Triton.DIMENSION) { // no eruption, but somebody blows into the ice (mob/SeaSon); it needs no power for that one line
+            int dx = TritonTerrain.HORN_X - pos.getX(), dz = TritonTerrain.HORN_Z - pos.getZ();
+            player.sendSystemMessage(Component.translatable("block.spacers.seismograph.horn", (int) Math.hypot(dx, dz), Component.translatable("direction.spacers." + SonarBlock.octant(dx, dz)), TritonTerrain.HORN_X, TritonTerrain.HORN_Z));
+        } else if (level.dimension() != IoVolcanoes.IO && level.dimension() != VenusVolcanoes.VENUS) {
             player.sendOverlayMessage(Component.translatable("block.spacers.seismograph.silent"));
         } else if (!be.use(READ)) {
             player.sendOverlayMessage(Component.translatable("block.spacers.sonar.dead", be.stored(), READ));

@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "triton": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spacers:triton"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:triton_trophy"
+    },
+    "title": {
+      "translate": "advancements.spacers.triton.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.triton.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "triton"
+    ]
+  ],
+  "parent": "spacers:main/sea_god"
+}

@@ -67,7 +67,7 @@ import net.minecraft.world.phys.Vec3;
 public class Crew extends PathfinderMob implements GeoEntity {
     public static final String[] NAMES = {"jana", "aurel", "ines", "kofi", "noor", "pavel"};
     /** What each says to whoever has been through this: advancement ids under {@code main/}; the lines are {@code crew.spacers.<name>.saw.<id>}. */
-    static final String[][] SEEN = {{"organist", "sea_god", "jump_drive"}, {"kraken", "space_suit"}, {"toppler", "eruption"}, {"fusion", "titanium"}, {"sea_god", "organist"}, {"leviathan", "cleopatra"}};
+    static final String[][] SEEN = {{"organist", "sea_god", "jump_drive"}, {"kraken", "space_suit"}, {"triton", "toppler", "eruption"}, {"fusion", "titanium"}, {"triton", "sea_god", "organist"}, {"leviathan", "cleopatra"}};
     /** Stories each tells in turn: {@code crew.spacers.<name>.1} and on. */
     static final int STORIES = 6;
     /** A part of their day, ticks; how long one of them stands still for a talk; between two favours that take work; after so long on the way they are just there. */

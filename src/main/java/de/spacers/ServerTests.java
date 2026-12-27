@@ -125,6 +125,7 @@ public final class ServerTests {
         TESTS.put("spark_train", new Test(ServerTests::sparkTrain, 2_500, 32));
         TESTS.put("toppler", new Test(ServerTests::toppler, 6_000, 32));
         TESTS.put("sea_god", new Test(ServerTests::seaGod, 6_000, 32));
+        TESTS.put("triton_boss", new Test(ServerTests::seaSon, 6_000, 32));
         TESTS.put("organist", new Test(ServerTests::organist, 2_500, 32));
         TESTS.put("hull_hides", new Test(ServerTests::hullHides, 40, 24));
         TESTS.put("helmling", new Test(ServerTests::helmling, 6_000, 24)); // most of it waits for chunks to load
@@ -1685,6 +1686,89 @@ public final class ServerTests {
                     helper.assertTrue(god.getHealth() == 300 && !god.stands(), "sits and breathes");
                     helper.assertTrue(pillar.getAsInt() == whole[0], "the pillar is whole again: " + pillar.getAsInt() + " of " + whole[0]);
                     god.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** Neptune's son: his scales take every blow, his rings strike whoever stands; a torch breaks the ice, he is stuck and is hurt, as by whoever falls on him; geysers; he falls out of the sky; he gives his horn, and a goat's calls him out again. */
+    private static void seaSon(GameTestHelper helper) {
+        Vec3 mid = arena(helper, 24, Content.CLEAR_NITROGEN_ICE.get().defaultBlockState());
+        var level = helper.getLevel();
+        BlockPos home = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(home.offset(-24, -5, -24), home.offset(24, -2, 24))) level.setBlockAndUpdate(p, Content.CLEAR_NITROGEN_ICE.get().defaultBlockState());
+        java.util.function.IntSupplier ice = () -> (int) BlockPos.betweenClosedStream(home.offset(-24, -5, -24), home.offset(24, -1, 24)).filter(p -> level.getBlockState(p).is(Content.CLEAR_NITROGEN_ICE.get())).count();
+        var cow = prey(helper, mid.add(0, 0, 13));
+        cow.setOnGround(true);
+        var son = put(helper, Content.TRITON.get(), mid);
+        var blow = level.damageSources().mobAttack(cow);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        java.util.function.Consumer<de.spacers.mob.SeaSon.Act> now = act -> helper.assertTrue(son.act() == act, "waiting for " + act + ", it is " + son.act());
+        int whole = ice.getAsInt();
+        whenLoaded(helper, mid, 24).thenIdle(5)
+                .thenExecute(() -> {
+                    son.setTarget(cow);
+                    son.getParts()[3].hurtServer(level, blow, 50);
+                    helper.assertTrue(son.getHealth() == 359, "a scratch: " + son.getHealth());
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.CALL))
+                .thenWaitUntil(() -> helper.assertTrue(cow.getHealth() < 96, "a ring under its hooves"))
+                .thenExecute(() -> {
+                    cow.setHealth(100);
+                    cow.setOnGround(false);
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.REST))
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() == 100, "whoever is in the air feels nothing: " + cow.getHealth());
+                    level.setBlockAndUpdate(home.offset(2, 0, 6), Blocks.TORCH.defaultBlockState());
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.STUCK))
+                .thenExecute(() -> {
+                    helper.assertTrue(ice.getAsInt() < whole - 60, "a hole down to the ground: " + (whole - ice.getAsInt()));
+                    son.getParts()[3].hurtServer(level, blow, 50);
+                    helper.assertTrue(son.getHealth() == 319, "now it hurts: " + son.getHealth());
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.REST))
+                .thenExecute(() -> {
+                    cow.fallDistance = 12;
+                    son.getParts()[3].hurtServer(level, blow, 10);
+                    helper.assertTrue(son.getHealth() == 289 && cow.fallDistance == 0, "three times out of the air: " + son.getHealth());
+                    son.setHealth(200);
+                })
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.SURGE))
+                .thenWaitUntil(() -> helper.assertTrue(de.spacers.world.Triton.jets(level).stream().filter(j -> j.at().closerThan(home, 30)).count() >= 3, "three geysers"))
+                .thenExecute(() -> son.setHealth(100))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.RIDE))
+                .thenExecute(() -> cow.setHealth(100))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.PLUNGE))
+                .thenExecute(() -> helper.assertTrue(son.getY() > mid.y + 30, "high up: " + son.getY()))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.STUCK))
+                .thenExecute(() -> {
+                    helper.assertTrue(cow.getHealth() < 90, "right on the cow: " + cow.getHealth());
+                    son.setHealth(1);
+                    son.getParts()[3].hurtServer(level, blow, 50);
+                    helper.assertTrue(son.isAlive() && son.act() == de.spacers.mob.SeaSon.Act.YIELD, "he gives in: " + son.act());
+                    player.snapTo(mid.x + 4, mid.y, mid.z, 0, 0);
+                    level.addFreshEntity(player);
+                    son.getParts()[3].interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+                    now.accept(de.spacers.mob.SeaSon.Act.ANSWER);
+                    helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, son.getBoundingBox().inflate(12), i -> i.getItem().is(Content.TRITON_TROPHY.get().asItem())).size() == 1, "his horn is left");
+                    cow.discard();
+                    player.setNoGravity(true);
+                    player.snapTo(mid.x, mid.y + 20, mid.z, 0, 0);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(son.getY() > mid.y + 30, "up to where he sees his father"))
+                .thenWaitUntil(() -> now.accept(de.spacers.mob.SeaSon.Act.LISTEN))
+                .thenExecute(() -> level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(home).inflate(40)).forEach(net.minecraft.world.entity.Entity::discard)) // no hole closes over them
+                .thenWaitUntil(() -> helper.assertTrue(ice.getAsInt() == whole, "his ice is whole again: " + (whole - ice.getAsInt())))
+                .thenExecute(() -> {
+                    helper.assertTrue(son.getHealth() == 360 && Math.abs(son.getYRot() + 90) < 1, "he looks east: " + son.getYRot());
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.GOAT_HORN));
+                    player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(son.act() != de.spacers.mob.SeaSon.Act.LISTEN, "he hears the horn"))
+                .thenExecute(() -> {
+                    son.discard();
+                    player.discard();
                 })
                 .thenSucceed();
     }

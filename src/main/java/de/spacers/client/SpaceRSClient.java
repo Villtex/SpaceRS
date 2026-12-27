@@ -149,6 +149,18 @@ public final class SpaceRSClient {
             r.withRenderLayer((com.geckolib.renderer.layer.GeoRenderLayer) new WornFace(ctx, r));
             return r;
         });
+        e.registerEntityRenderer(Content.TRITON.get(), ctx -> new LivelyRenderer<>(ctx, Content.TRITON.get(), "head", null, false) {
+            @Override
+            protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(de.spacers.mob.SeaSon son, float partialTick) {
+                return super.getBoundingBoxForCulling(son, partialTick).inflate(8, 4, 8);
+            }
+
+            /** No sun and no father over him: his scales shimmer. */
+            @Override
+            protected int getBlockLightLevel(de.spacers.mob.SeaSon son, BlockPos pos) {
+                return Math.max(super.getBlockLightLevel(son, pos), 11);
+            }
+        }.withScale(2.5f));
         Content.CREW.forEach(c -> e.registerEntityRenderer(c.get(), ctx -> new LivelyRenderer<>(ctx, c.get(), "head", "body", false, m -> m.sleeps() ? "_dim" : "")));
         e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));
         e.registerBlockEntityRenderer(Content.COCKPIT_BE.get(), SpaceRSClient::cockpit);

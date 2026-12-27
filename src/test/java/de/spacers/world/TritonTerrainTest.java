@@ -64,6 +64,38 @@ class TritonTerrainTest {
         assertTrue(high - low > 14 && high - low < 40, "kettles " + (high - low));
     }
 
+    /** The horn: a round place without a step under Neptune's son, and only the way round and round leads there, wide enough to walk. */
+    @Test
+    void theHornWindsInToALevelPlace() {
+        int n = 70, w = 2 * n + 1;
+        for (long salt : new long[] {0, 77, -5_555_555L}) {
+            int[][] high = new int[w][w], steps = new int[w][w];
+            for (int i = 0; i < w; i++) for (int j = 0; j < w; j++) {
+                TritonTerrain.Column c = TritonTerrain.at(TritonTerrain.HORN_X + i - n, TritonTerrain.HORN_Z + j - n, salt);
+                high[i][j] = c.height();
+                if (Math.hypot(i - n, j - n) > TritonTerrain.HORN_IN - 3) continue;
+                assertEquals(TritonTerrain.HORN_Y, c.height());
+                assertEquals(Ground.CLEAR, c.ground());
+                assertEquals(TritonTerrain.HORN_ICE, c.cover());
+            }
+            java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>(java.util.List.of(new int[] {n + 66, n}));
+            steps[n + 66][n] = 1;
+            while (!todo.isEmpty()) {
+                int[] at = todo.poll();
+                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int i = at[0] + d[0], j = at[1] + d[1];
+                    if (i < 1 || j < 1 || i >= w - 1 || j >= w - 1 || steps[i][j] > 0) continue;
+                    boolean room = true; // two blocks wide everywhere, and never more than a step up
+                    for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) room &= Math.abs(high[i + a][j + b] - high[at[0]][at[1]]) <= 2;
+                    if (!room) continue;
+                    steps[i][j] = steps[at[0]][at[1]] + 1;
+                    todo.add(new int[] {i, j});
+                }
+            }
+            assertTrue(steps[n][n] > 250, "the way in, blocks: " + steps[n][n]);
+        }
+    }
+
     /** Every fan points to the north-east, its vent at the south-western tip. */
     @Test
     void fansBlowNorthEast() {
