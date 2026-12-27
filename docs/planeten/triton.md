@@ -1,7 +1,7 @@
 # Steckbrief: Triton
 
 Status: **freigegeben** als sichtbarer Körper (Nutzer, 04.12.2026, Teil 9). Als landbarer Körper **freigegeben
-27.12.2026** (Entscheidungen unten: 1A, 2B, 3A, 4A, 5A). Gelände (13zz11) und Geysire (13zz12) sind gebaut (27.12.2026).
+27.12.2026** (Entscheidungen unten: 1A, 2B, 3A, 4A, 5A). Gelände (13zz11), Geysire (13zz12) und Sprungkristalle (13zz13) sind gebaut (27.12.2026).
 
 Triton ist der **Mond, der keine Wärme verträgt**, und das letzte Ziel. Sein Boden ist gefrorene Luft: rosa-weißes
 **Stickstoffeis**, an vielen Stellen klar wie Glas. Schon vier Grad mehr lassen es mit Wucht verdampfen. Darum stehen über der
@@ -124,7 +124,8 @@ Kälteschutz (2B), **Sprungkristalle** (3A), **die Sechs leben** (4A), **vier Ar
 
 **13zz11** (erledigt 27.12.2026) Gelände, Himmel, Karte auf der Kugel, Anzug bis −250 °C, überall, also auch im Dunst von Uranus
 (−224 °C) und Neptun (−218 °C). **13zz12** (erledigt 27.12.2026) Wärme und Geysire. **13zz13**
-Sprungkristalle und Rezepte. **13zz14** Winterlager. **13zz15** Kreaturen. **13zz16** Boss.
+(erledigt 27.12.2026) Sprungkristalle und Rezepte. **13zz14** Winterlager ([Entwurf](triton-winterlager.md)). **13zz15** Kreaturen
+([Entwurf](triton-kreaturen.md)). **13zz16** Boss ([Entwurf](triton-boss.md)).
 
 ## Quellen
 

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "spacers:block/jump_crystal_cluster"
+  }
+}

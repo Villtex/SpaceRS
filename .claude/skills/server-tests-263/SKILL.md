@@ -11,6 +11,7 @@ enable-rcon=true
 rcon.password=dev
 rcon.port=25575
 online-mode=false
+white-list=false
 pause-when-empty-seconds=-1
 ```
 und `run/server/eula.txt` mit `eula=true`. Befehle: `python3 tools/rcon.py '<befehl>' ['<befehl>' …]`, beenden mit

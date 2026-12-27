@@ -69,6 +69,8 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Der Gott Neptun (13zz10) im Überleben ohne Befehle: von der Station nach dem Ruf zur Halle finden (reicht „182 Blöcke im Norden“?), den ganzen Kampf schwimmen (zu leicht, zu lang?), den Dreizack rechtzeitig erreichen, die Lücken in den Ringen erkennen, gegen den Sog ankommen; Phase 3 zu hart (wer stehen bleibt, ist in rund acht Sekunden tot)?; Töne anhören; mit zweitem Spieler: einer zieht, der andere lenkt ab, beide bekommen den Erfolg.
 - Triton (13zz11) im Überleben: mit echtem Schiff anfliegen und auf Ruach landen (Kugel 460), Abflug bei 0,08 g; durchs Melonenland und die Eisklingen laufen (zu mühsam?), Nacht und Dunst bewerten.
 - Tritons Geysire (13zz12) im Überleben: einen Geysir finden (reicht die Fernsicht?), mitfahren (zu lang?), herausfallen, einen eigenen auslösen (versteht man es ohne Erklärung?), mit Triebwerksflamme auf der Kappe und auf klarem Eis landen, Schiff im Geysir abfangen; Fauchen anhören; mit zweitem Spieler.
+- Sprungkristalle (13zz13) im Überleben: findet man die Schlote (die schwarzen Fächer zeigen von ihnen weg)? Kommt man wieder heraus? Reichen zwei für den Sprung nach Hause?
+- Triton, Auswahl des Nutzers: Winterlager, Kreaturen, Boss (`docs/planeten/triton-winterlager.md`, `triton-kreaturen.md`, `triton-boss.md`), danach 13zz14 bis 13zz16 bauen.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

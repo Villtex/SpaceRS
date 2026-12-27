@@ -9257,6 +9257,24 @@ def jump_drive():
     c.rect(13, 9, 14, 16, "d4dbff").px(13, 8, "ffffff").px(19, 22, "6f7cf0").px(18, 23, "6f7cf0")
     c.save("item/jump_crystal")
 
+    def shard(t, foot, tip, wide):
+        """A crystal from its foot to its tip: a lit left face, a dark right one, an edge between them."""
+        n = foot[1] - tip[1]
+        for i in range(n + 1):
+            y, mid, w = foot[1] - i, foot[0] + (tip[0] - foot[0]) * i / n, max(0, min(wide, (n - i) * 0.9))
+            for k in range(-math.ceil(w), math.ceil(w) + 1):
+                if abs(k) <= w + 0.3:
+                    t.px(round(mid + k), y, "3a3fb0" if k <= -w else "2c2f8a" if k >= w else "d4dbff" if k == 0 and i > n // 3 else "8f9cff" if k < 1 else "4b55d6")
+    c = Tex(fill=None)  # Teil 13zz13: the cluster in a dead vent, soot at its foot
+    for foot, tip, wide in (((9, 30), (3, 15), 2), ((23, 30), (29, 13), 2), ((12, 30), (10, 7), 2), ((20, 30), (22, 9), 2.4), ((16, 31), (16, 2), 3), ((7, 31), (6, 23), 1.4), ((25, 31), (26, 22), 1.4)):
+        shard(c, foot, tip, wide)
+    c.px(14, 9, "ffffff").px(14, 10, "ffffff").px(21, 14, "ffffff").px(10, 12, "ffffff")
+    c.save("block/jump_crystal_cluster")
+    c = Tex(fill=None)  # a splinter of it
+    shard(c, (12, 25), (20, 6), 2.6)
+    c.px(17, 11, "ffffff").px(16, 13, "ffffff")
+    c.save("item/jump_crystal_splinter")
+
 
 def heat_shield_machine():
     """Heat shield multiblock: controller front (shield arc on a screen), emitter mast, dish and crystal."""

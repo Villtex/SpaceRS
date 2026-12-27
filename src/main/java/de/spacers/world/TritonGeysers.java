@@ -97,6 +97,12 @@ public final class TritonGeysers {
         return null;
     }
 
+    /** Whether jump crystals grow on the ground there (Teil 13zz13): in the throats of dead vents, thick at the bottom, up to half the wall. */
+    static boolean crystal(int x, int z) {
+        Vent v = ventOver(x, z);
+        return v != null && !v.alive && unit(hash(v.seed, x, z)) < 0.35 * smooth(1.7 * v.r, 0.5 * v.r, Math.hypot(v.x - x, v.z - z));
+    }
+
     /** How thick the soot of old eruptions lies, 0 to about 1. */
     static double soot(double x, double z) {
         double most = 0;

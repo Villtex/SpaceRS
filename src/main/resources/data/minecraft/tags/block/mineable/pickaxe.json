@@ -90,6 +90,7 @@
     "spacers:raw_diamond_crystal",
     "spacers:hot_ice",
     "spacers:heavy_ice",
-    "spacers:fusion_engine"
+    "spacers:fusion_engine",
+    "spacers:jump_crystal_cluster"
   ]
 }

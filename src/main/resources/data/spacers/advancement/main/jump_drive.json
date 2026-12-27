@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "jump_drive": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spacers:jump_drive"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "spacers:jump_drive"
+    },
+    "title": {
+      "translate": "advancements.spacers.jump_drive.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.jump_drive.description"
+    }
+  },
+  "requirements": [
+    [
+      "jump_drive"
+    ]
+  ],
+  "parent": "spacers:main/space"
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "spacers:triton_cap"
+  ],
+  "features": [
+    "spacers:jump_crystals"
+  ],
+  "step": "top_layer_modification"
+}

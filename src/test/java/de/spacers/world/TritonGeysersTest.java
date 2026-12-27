@@ -42,4 +42,28 @@ class TritonGeysersTest {
         assertTrue(on * 10 > 0.3 * TritonGeysers.CYCLE && on * 10 < 0.4 * TritonGeysers.CYCLE, "on for " + on * 10);
         assertNull(TritonGeysers.flow(great.x() + 40, 150, great.z(), 1, 0));
     }
+
+    /** Every dead vent holds a handful of jump crystals, down in its throat; a living one holds none (Teil 13zz13). */
+    @Test
+    void crystalsInDeadVents() {
+        java.util.Set<TritonGeysers.Vent> dead = new java.util.HashSet<>();
+        for (int x = -9_000; x <= 9_000; x += 320) for (int z = 900; z <= 4_600; z += 320) for (TritonGeysers.Fan f : TritonGeysers.fans(x, z)) if (!f.vent().alive()) dead.add(f.vent());
+        int all = 0, least = 999, most = 0;
+        for (TritonGeysers.Vent v : dead) {
+            int n = 0;
+            for (int dx = -20; dx <= 20; dx++) for (int dz = -20; dz <= 20; dz++) {
+                int x = (int) v.x() + dx, z = (int) v.z() + dz;
+                if (!TritonGeysers.crystal(x, z)) continue;
+                n++;
+                assertTrue(TritonTerrain.at(x, z, 5).height() < TritonGeysers.GROUND - 1, "down in the vent");
+            }
+            all += n;
+            least = Math.min(least, n);
+            most = Math.max(most, n);
+        }
+        System.out.printf("crystals: %d vents, %d clusters, %d to %d each%n", dead.size(), all, least, most);
+        assertTrue(dead.size() > 80, "vents " + dead.size());
+        assertTrue(least >= 4 && most <= 40, least + " to " + most);
+        for (TritonGeysers.Vent v : TritonGeysers.GREAT) for (int d = -8; d <= 8; d++) assertTrue(!TritonGeysers.crystal((int) v.x() + d, (int) v.z()), "none where gas blows");
+    }
 }

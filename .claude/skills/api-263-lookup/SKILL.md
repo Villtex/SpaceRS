@@ -7,7 +7,7 @@ description: "26.3-Signaturen (javap) und Vanilla-Datenformate nachschlagen stat
 
 ## Werkzeuge (lokal, ohne Netz; nach dem ersten `./gradlew build`)
 
-Frische Session: die Jars fehlen, bis einmal `CI=true ./gradlew compileJava -q` lief. `JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=`
+Kommt beim ersten Build „429“ von Maven Central: `docs/WERKZEUGE.md`, Abschnitt 4. Frische Session: die Jars fehlen, bis einmal `CI=true ./gradlew compileJava -q` lief. `JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=`
 vor `javap` spart die Proxy-Zeilen.
 
 ```

@@ -88,7 +88,7 @@ ihr Ruf; das reicht als Spannung.
 |---|---|---|
 | Neutral | Treibstoff und Sauerstoff nachfüllen; Kethra-Bauklötze (Kupferplatten, Bernsteinlampe); **kauft** Planeten-Rohstoffe für Splitter | **Hehlerware**: gestohlene menschliche Schiffsteile (Triebwerk, Tank, Steuerstand) billiger, als man sie baut |
 | Bekannt | **Sternkarten** (Navigationsziel zu einem Wrack mit Beute); Ersatzteile zum fairen Preis | **Enterhaken** (zieht dich an einen Block, bei geringer Schwerkraft weit); **Splitterwerfer** (Fernwaffe) |
-| Freund | **Sprungkristall** (hat heute kein Rezept, `docs/PLAN.md` Teil 15); Rabatt; Wachen beschützen dich an Bord der Station | **Plünderer-Rüstung** (kaum Rückstoß); **zahme Bergungsdrohne** (sammelt Items wie ein Hilfsgeist und bringt sie dir); die Schrottkönigin handelt statt zu kämpfen |
+| Freund | **Sprungkristall** (seit 13zz13 auch aus Tritons Schloten); Rabatt; Wachen beschützen dich an Bord der Station | **Plünderer-Rüstung** (kaum Rückstoß); **zahme Bergungsdrohne** (sammelt Items wie ein Hilfsgeist und bringt sie dir); die Schrottkönigin handelt statt zu kämpfen |
 
 ## Aufträge (später, eigener Entwurf)
 

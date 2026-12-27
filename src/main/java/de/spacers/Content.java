@@ -127,6 +127,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -177,7 +178,6 @@ public final class Content {
     public static final Reg<de.spacers.ship.GantryRailBlock> GANTRY_RAIL = BLOCKS.registerBlock("gantry_rail", de.spacers.ship.GantryRailBlock::new,
             () -> metal().noOcclusion());
     public static final Reg<Block> GANTRY_TRUSS = BLOCKS.registerSimpleBlock("gantry_truss", () -> metal().noOcclusion().noLootTable());
-    // shortcut: no recipe yet, like the drive (Teil 14c); creative and commands only
     public static final Reg<Item> JUMP_CRYSTAL = ITEMS.registerSimpleItem("jump_crystal");
     public static final Reg<EngineBlock> ENGINE = BLOCKS.registerBlock("engine", p -> new EngineBlock(p, 200_000, 2, () -> Content.FUEL.get()), () -> metal().noOcclusion());
     public static final Reg<FuelTankBlock> FUEL_TANK = BLOCKS.registerBlock("fuel_tank", p -> new FuelTankBlock(p, 16_000), () -> metal().noOcclusion());
@@ -331,6 +331,9 @@ public final class Content {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.4f).sound(SoundType.GLASS));
     public static final Reg<Block> THOLIN_DUST = BLOCKS.registerSimpleBlock("tholin_dust",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5f).sound(SoundType.SAND));
+    /** In the throats of Triton's dead vents (Teil 13zz13); dim enough not to melt the ice they stand on. */
+    public static final Reg<AmethystClusterBlock> JUMP_CRYSTAL_CLUSTER = BLOCKS.registerBlock("jump_crystal_cluster", p -> new AmethystClusterBlock(12, 10, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_CLUSTER).mapColor(MapColor.COLOR_BLUE).lightLevel(s -> 7));
     // uranus' core (docs/planeten/uranus.md, Teil 13zy)
     public static final Reg<de.spacers.world.BlackIceBlock> BLACK_ICE = BLOCKS.registerBlock("black_ice", de.spacers.world.BlackIceBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.8f).friction(0.989f).requiresCorrectToolForDrops().sound(SoundType.GLASS));
@@ -508,6 +511,8 @@ public final class Content {
     public static final Reg<Item> RAW_ILMENITE = ITEMS.registerSimpleItem("raw_ilmenite");
     /** From Uranus' diamond dunes and mountains; nine make a diamond. */
     public static final Reg<Item> DIAMOND_SPLINTER = ITEMS.registerSimpleItem("diamond_splinter");
+    /** From the clusters in Triton's dead vents; four make a jump crystal. */
+    public static final Reg<Item> JUMP_CRYSTAL_SPLINTER = ITEMS.registerSimpleItem("jump_crystal_splinter");
     public static final Reg<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final Reg<Item> HELIUM3 = ITEMS.registerSimpleItem("helium3");
     /** Out of heavy ice from Neptune's sea in the electrolyzer; with helium-3 it makes {@link #FUSION_FUEL} (Teil 13zz7). */
@@ -782,7 +787,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TITAN_ICE_ROCK);
         ITEMS.registerSimpleBlockItem(TITAN_PEBBLES);
         ITEMS.registerSimpleBlockItem(ORGANIC_SAND);
-        for (Reg<? extends Block> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL, HOT_ICE, HEAVY_ICE, NITROGEN_ICE, CLEAR_NITROGEN_ICE, TRITON_ICE, CRYOLAVA, THOLIN_DUST)) ITEMS.registerSimpleBlockItem(b);
+        for (Reg<? extends Block> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL, HOT_ICE, HEAVY_ICE, NITROGEN_ICE, CLEAR_NITROGEN_ICE, TRITON_ICE, CRYOLAVA, THOLIN_DUST, JUMP_CRYSTAL_CLUSTER)) ITEMS.registerSimpleBlockItem(b);
         ITEMS.registerSimpleBlockItem(ORGANIC_SOIL);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
@@ -1219,6 +1224,7 @@ public final class Content {
         FEATURE_TYPES.register("cleopatra", () -> de.spacers.world.CleopatraFeature.CODEC);
         FEATURE_TYPES.register("kraken_altar", () -> de.spacers.world.KrakenAltarFeature.CODEC);
         FEATURE_TYPES.register("toppler_altar", () -> de.spacers.world.TopplerAltarFeature.CODEC);
+        FEATURE_TYPES.register("jump_crystals", () -> de.spacers.world.JumpCrystalFeature.CODEC);
         PLACEMENT_MODIFIERS.register("polar", () -> PolarFilter.CODEC);
         PLACEMENT_MODIFIERS.register("near_lava_tube", () -> NearTubeFilter.CODEC);
         LavaTube.TYPE = STRUCTURE_TYPES.register("lava_tube", () -> () -> LavaTube.CODEC);

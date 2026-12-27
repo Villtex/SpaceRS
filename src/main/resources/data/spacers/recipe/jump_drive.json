@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "spacers:titanium_block",
+    "C": "spacers:jump_crystal",
+    "M": "spacers:moon_core",
+    "B": "spacers:solid_state_battery"
+  },
+  "pattern": [
+    "TCT",
+    "CMC",
+    "TBT"
+  ],
+  "result": {
+    "id": "spacers:jump_drive"
+  }
+}
