@@ -70,6 +70,8 @@ kleine Festlegungen stehen in `docs/NOTIZEN.md`, Entwurfsentscheidungen in `docs
 - Triton (13zz11) im Überleben: mit echtem Schiff anfliegen und auf Ruach landen (Kugel 460), Abflug bei 0,08 g; durchs Melonenland und die Eisklingen laufen (zu mühsam?), Nacht und Dunst bewerten.
 - Tritons Geysire (13zz12) im Überleben: einen Geysir finden (reicht die Fernsicht?), mitfahren (zu lang?), herausfallen, einen eigenen auslösen (versteht man es ohne Erklärung?), mit Triebwerksflamme auf der Kappe und auf klarem Eis landen, Schiff im Geysir abfangen; Fauchen anhören; mit zweitem Spieler.
 - Sprungkristalle (13zz13) im Überleben: findet man die Schlote (die schwarzen Fächer zeigen von ihnen weg)? Kommt man wieder heraus? Reichen zwei für den Sprung nach Hause?
+- Winterlager (13zz14) im Überleben: versteht man das Geysirrad aus dem Logbuch? Sind sechs Geysire zu viele? Texte der Sechs lesen (Ton, Fehler), Schiff freitauen und damit heimfliegen; Töne anhören; mit zweitem Spieler.
+- **Hochleistungstriebwerk wiegt 7,8 t** statt gut 1,5 t: Es fehlt in `ShipPhysics.Parts.MASS` und zählt als massives Metall (aufgefallen in 13zz14). Eintragen (Vorschlag 1,75 t) macht bestehende Schiffe leichter und kann ihre Balance verschieben, darum mit dem Nutzer klären; danach `GhostShipLayout` und `CampShipLayout` neu prüfen.
 - Jupiter-Bauwerke (13y1) im Spiel: Sonde, Kraftwerk, Observatorium beim Erkunden finden (Häufigkeit im Nebel), Kisten per Hand, Schleuse des Observatoriums mit Strom im Sauerstofferzeuger.
 - Spawns: Merkur-Höhlen (`MercuryMob.spawn`), Lavaschlinger beim Vulkanausbruch (`Slinger.comeWithLava`), Glutgräber
   aus dem Spawner im Eisschacht im Kampf, Phobos-Gegner mit mehreren Spielern.

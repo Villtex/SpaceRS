@@ -92,6 +92,8 @@ public final class ServerTests {
         TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
         TESTS.put("nitrogen_ice", new Test(ServerTests::nitrogenIce, 200, 8));
         TESTS.put("own_geyser", new Test(ServerTests::ownGeyser, 300, 24));
+        TESTS.put("winter_camp", new Test(ServerTests::winterCamp, 20_000, 40));
+        TESTS.put("camp_ship", new Test(de.spacers.ship.RamTest::campShip, 20_000, 40));
         TESTS.put("oil_sinks", new Test(ServerTests::oilSinks, 1_500, 8));
         TESTS.put("methane_sinks", new Test(ServerTests::methaneSinks, 1_500, 8));
         TESTS.put("needle_walker", new Test(ServerTests::needleWalker, 200, 24));
@@ -570,6 +572,46 @@ public final class ServerTests {
                     helper.assertTrue(pig.getY() > mid.y + 12, "it lifts a pig, at " + (pig.getY() - mid.y));
                     pig.discard();
                 })
+                .thenSucceed();
+    }
+
+    /** A torch under a new lid of clear ice turns the wheel of Triton's winter camp; with the power of a minute's geyser a click on a chamber wakes who sleeps in it, who then goes to work (Teil 13zz14). */
+    private static void winterCamp(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos camp = BlockPos.containing(arena(helper, 34, Blocks.STONE.defaultBlockState()));
+        java.util.function.BiConsumer<BlockPos, BlockPos> build = (from, to) -> {
+            for (BlockPos p : BlockPos.betweenClosed(from, to)) de.spacers.world.WinterCamp.write(level, camp.offset(p), p.getX(), p.getY(), p.getZ());
+        };
+        build.accept(new BlockPos(-32, -5, -18), new BlockPos(-22, 7, -8));
+        build.accept(new BlockPos(-7, 8, -12), new BlockPos(9, 14, 24)); // hall and workshop, up to the ceiling
+        BlockPos lid = camp.offset(-27, -1, -13), wheel = camp.offset(-27, 5, -13), console = camp.offset(-3, 9, 14), chamber = camp.offset(3, 9, -7);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Runnable click = () -> level.getBlockState(chamber).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(chamber), Direction.WEST, chamber, false));
+        java.util.function.IntSupplier stage = () -> level.getBlockState(chamber).getValue(de.spacers.world.CryoChamberBlock.STAGE);
+        var be = (de.spacers.world.StationMachineBlockEntity) level.getBlockEntity(console);
+        whenLoaded(helper, Vec3.atBottomCenterOf(camp), 34)
+                .thenExecute(() -> {
+                    click.run();
+                    helper.assertTrue(stage.getAsInt() == 0, "no power, nobody wakes");
+                    level.setBlockAndUpdate(lid, Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(lid.below(2), Blocks.TORCH.defaultBlockState());
+                    level.setBlockAndUpdate(lid, Content.CLEAR_NITROGEN_ICE.get().defaultBlockState());
+                })
+                .thenIdle(120)
+                .thenExecute(() -> {
+                    helper.assertTrue(level.getBlockState(lid).isAir() && level.getBlockState(wheel).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT), "the geyser turns the wheel");
+                    helper.assertTrue(level.getBlockState(console).getValue(de.spacers.world.StationConsoleBlock.LIT) && be.energy.amount() >= 200, "light, and " + be.energy.amount() + " FE");
+                    be.energy.set(10_000);
+                    click.run();
+                    helper.assertTrue(stage.getAsInt() == 1 && be.energy.amount() == 0, "it thaws");
+                })
+                .thenIdle(100)
+                .thenExecute(() -> helper.assertTrue(stage.getAsInt() == 2, "it opens"))
+                .thenWaitUntil(() -> {
+                    var jana = level.getEntitiesOfClass(de.spacers.mob.Crew.class, new net.minecraft.world.phys.AABB(camp).inflate(30), c -> c.who == 0);
+                    helper.assertTrue(jana.size() == 1 && !jana.getFirst().sleeps() && jana.getFirst().distanceToSqr(Vec3.atCenterOf(chamber)) > 9, "one Jana, awake, away from the chamber");
+                })
+                .thenExecute(() -> level.getEntitiesOfClass(de.spacers.mob.Crew.class, new net.minecraft.world.phys.AABB(camp).inflate(40)).forEach(net.minecraft.world.entity.Entity::discard))
                 .thenSucceed();
     }
 

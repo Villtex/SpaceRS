@@ -327,3 +327,10 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Bauwerk ohne Spiel ansehen:** `tools/VoxelView.java` zeichnet den Plan aus beliebigen Blickwinkeln mit Licht und Nebel (3 s statt 2 min Client). Damit Umriss, Säulen und Licht fertig machen, erst dann in den Client (13zz10: Halle beim ersten Blick im Spiel fertig).
 - **Halle im Berg:** Startwert suchen, dessen Berg sie ganz umschließt und am Tor eine senkrechte Wand hat (Schleife über 40.000 Startwerte, 2 s). Licht, das sich ändern soll: `minecraft:light` im Plan, im Spiel die Stufe setzen (`SeaGod.lights`).
 - Zuschauer zählen bei „jemand ist in der Nähe“ meist nicht: am Testserver mit Kreativmodus hinfliegen.
+
+## Station auf Stelzen, Schiff im Eis (Winterlager, Teil 13zz14)
+
+- **Echtes Vorbild suchen** (Halley VI): Silhouette, Farbe und Grund für die Stelzen waren damit geschenkt; der erste Blick im `VoxelView` saß.
+- **Runder Raum dicht:** Innenraum höchstens so weit wie die nächste Lage darüber (`min(r(y) − Wand, r(y+1) − 0,4)`), sonst hat die Kuppel Löcher. Zwei Schalen: außen Farbe, innen weiß, sonst ist es innen düster.
+- **Schiff als Teil eines Bauwerks:** echtes Schiff `held` mit gekippter `Pose` ins Gelände setzen (`ship/CampShip`), Bauen über `GhostShip.raise`. Vor dem Loslassen prüfen, dass nach dem Aufrichten kein Weltblock in ihm steckt (ein Lampenpfosten hielt es fest). Schwerpunkt mit den Massen aus `ShipPhysics` rechnen.
+- GameTests mit vielen Chunks: hohe Zeitgrenze (20.000 Ticks), der leere Testserver rast den Chunks davon.

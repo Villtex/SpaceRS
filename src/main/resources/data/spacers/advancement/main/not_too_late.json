@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "awake": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:flower_pot"
+    },
+    "title": {
+      "translate": "advancements.spacers.not_too_late.title"
+    },
+    "description": {
+      "translate": "advancements.spacers.not_too_late.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "awake"
+    ]
+  ],
+  "parent": "spacers:main/jump_drive"
+}

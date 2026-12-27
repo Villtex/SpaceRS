@@ -47,6 +47,10 @@ public final class TritonTerrain {
     /** Cells of the cantaloupe terrain (30 to 40 km), of the polygons on the north cap, and the way between two blades. */
     private static final double KETTLE_A = 88, KETTLE_B = 72, POLYGON = 150, BLADES = 30;
 
+    /** The winter camp ({@link WinterCampLayout}): its anchor, the first air block over the ice levelled for it, and half the level ground's extent round its middle. */
+    public static final int CAMP_X = 328, CAMP_Y = (int) PLAIN + 5, CAMP_Z = 2_380;
+    private static final double CAMP_DX = 9, CAMP_DZ = 20, CAMP_HALF_X = 38, CAMP_HALF_Z = 44;
+
     private TritonTerrain() {}
 
     /**
@@ -92,6 +96,7 @@ public final class TritonTerrain {
         for (double[] p : PATERAE) patera(l, x, z, p[0], p[1], p[2], p[3], grain);
         for (double[] c : CHAINS) chain(l, x, z, c, grain);
         for (double[] c : CRACKS) crack(l, x, z, c);
+        camp(l, x, z);
         TritonGeysers.Vent vent = TritonGeysers.ventOver(x, z);
         if (vent != null) vent(l, x, z, vent, grain);
         return new Column((int) Math.round(clamp(l.h / 300) * 300), l.region, l.ground, Math.max(0, (int) Math.round(l.cover)));
@@ -127,6 +132,14 @@ public final class TritonTerrain {
             l.lay(Ground.CLEAR, 2 + 26 * Math.min(open, 0.2));
         }
         if (TritonGeysers.soot(x, z) * (0.75 + 0.6 * grain) > 0.22) l.lay(Ground.DUSTED, 1);
+    }
+
+    /** Level ground under the winter camp, plain nitrogen ice. */
+    private static void camp(Land l, int x, int z) {
+        double d = Math.hypot(Math.max(0, Math.abs(x - CAMP_X - CAMP_DX) - CAMP_HALF_X), Math.max(0, Math.abs(z - CAMP_Z - CAMP_DZ) - CAMP_HALF_Z));
+        if (d > 34) return;
+        l.h += (CAMP_Y - l.h) * smooth(34, 8, d);
+        if (d < 14) l.lay(Ground.NITROGEN, 9);
     }
 
     /** The vent at the tip of a fan: a funnel one can climb, black, with a low rim of soot. */

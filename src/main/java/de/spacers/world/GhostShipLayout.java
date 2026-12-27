@@ -79,15 +79,20 @@ public final class GhostShipLayout {
      * twenty times more of the latter.
      */
     public static int[] trim(double u, double y, double w) {
-        int[] in = new int[BALLAST.size()];
+        return trim(BALLAST, LIFT_AT, PUSH_AT, u, y, w);
+    }
+
+    /** The same for any ship: {@code cells} that may be filled, where its lift and its driving engines are. */
+    public static int[] trim(List<int[]> cells, double liftAt, double pushAt, double u, double y, double w) {
+        int[] in = new int[cells.size()];
         double off = Math.hypot(u, w) + 0.05 * Math.abs(y);
         while (true) {
             int cell = -1, load = 0;
             double best = off - 1, nu = 0, ny = 0, nw = 0;
             for (int c = 0; c < in.length; c++)
                 for (int k = 1; k < WEIGHTS.length && in[c] == 0; k++) {
-                    int[] at = BALLAST.get(c);
-                    double au = u + WEIGHTS[k] * (at[0] - LIFT_AT), ay = y + WEIGHTS[k] * (at[1] - PUSH_AT), aw = w + WEIGHTS[k] * at[2], a = Math.hypot(au, aw) + 0.05 * Math.abs(ay);
+                    int[] at = cells.get(c);
+                    double au = u + WEIGHTS[k] * (at[0] - liftAt), ay = y + WEIGHTS[k] * (at[1] - pushAt), aw = w + WEIGHTS[k] * at[2], a = Math.hypot(au, aw) + 0.05 * Math.abs(ay);
                     if (a >= best) continue;
                     best = a;
                     cell = c;

@@ -79,8 +79,9 @@ def load_geo(path, tw_th, pose):
             cp = mirror(c.get("pivot", [0, 0, 0]))
             w, h, d = s
             uv = c.get("uv", [0, 0])
-            if isinstance(uv, list):  # box UV, Bedrock layout
+            if isinstance(uv, list):  # box UV, Bedrock layout; GeckoLib rounds the size down for it (GeometryUvPair.bakeQuad)
                 u, v = uv
+                w, h, d = (math.floor(a) for a in s)
                 faces = {"east": (u, v + d, d, h), "north": (u + d, v + d, w, h), "west": (u + d + w, v + d, d, h),
                          "south": (u + 2 * d + w, v + d, w, h), "up": (u + d, v, w, d), "down": (u + d + w, v, w, d)}
             else:

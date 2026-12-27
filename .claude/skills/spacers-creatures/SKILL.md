@@ -373,6 +373,13 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Wechselnde Angriffsfolgen testen** („zweimal werfen, der zweite bleibt stecken“): Ein Zähler machte Phase 3 unbesiegbar, und erst eine Messung (Leben vorher = nachher) fiel auf. Der GameTest zählt jetzt, wie lange der Dreizack steckt.
 - **Prüfen:** Schaden je Phase messen, indem man mit 1.000 Leben stehen bleibt und die Sprünge mitschreibt; Schnelles mit `tick rate 7` filmen; ein toter Spieler meldet 0 Schaden (Leben vorher prüfen). Sieg immer einmal **echt** herbeiführen, nicht nur per Befehl.
 
+## Triton (Teil 13zz14): Menschen mit Tagesablauf
+
+- **Gesichter mittig** (Nutzer, 27.12.2026: „rechtsverschoben, nicht mittig“): GeckoLib rundet Würfelmaße für die Textur **ab** (`Mth.floor`), `mobs()` malt für alle älteren Modelle aufgerundet. Gesichter, Knöpfe, Reißverschlüsse nur auf Würfel mit ganzen Maßen und jedes Merkmal mit seinem Spiegelbild malen
+  (`both` in `_paint_crew`); neue Modelle in die Abrundung aufnehmen (`if name in CREW_MOBS`). Leuchtendes mindestens 1 × 1 × 1 Pixel, sonst fehlt die `_glowmask` und die Figur wird lila. `model_preview.py` rundet seit 13zz14 wie das Spiel: Gesicht immer auch mit `--yaws=0` ansehen.
+- **Menschen** (`_person`, `_hairdo` in `tools/textures.py`): ein Knochengerüst, gemeinsame Animationen, je Figur Statur, Farben und ein Gegenstand, an dem man sie erkennt. Augen zu = `_dim`-Textur.
+- **Tagesablauf** (`mob/Crew`, `WinterCampLayout.spot`): Platz und Tätigkeit je Tagesabschnitt aus dem Plan, hinlaufen mit `createPath(pos, 0)`, nach 25 s einfach da sein. Beim Sitzen und Liegen (`noPhysics`) jeden Tick Ort und Geschwindigkeit setzen, sonst treiben sie davon.
+
 ## Trefferzonen auf beiden Loadern
 
 - **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),

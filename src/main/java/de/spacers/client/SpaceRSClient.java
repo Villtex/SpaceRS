@@ -140,6 +140,8 @@ public final class SpaceRSClient {
         e.registerBlockEntityRenderer(Content.GEOTHERMAL_GENERATOR_BE.get(), GeothermalRenderer::new);
         e.registerBlockEntityRenderer(Content.ELECTROLYZER_BE.get(), ElectrolyzerRenderer::new);
         e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
+        e.registerBlockEntityRenderer(Content.GEYSER_WHEEL_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.GEYSER_WHEEL_BE.get()));
+        Content.CREW.forEach(c -> e.registerEntityRenderer(c.get(), ctx -> new LivelyRenderer<>(ctx, c.get(), "head", "body", false, m -> m.sleeps() ? "_dim" : "")));
         e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));
         e.registerBlockEntityRenderer(Content.COCKPIT_BE.get(), SpaceRSClient::cockpit);
         // the wisp's heart shines through its crystal, the wraith is half see-through dust

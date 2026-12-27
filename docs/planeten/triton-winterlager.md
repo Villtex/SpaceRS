@@ -1,6 +1,6 @@
 # Entwurf: Das Winterlager der Sechs (Triton, Teil 13zz14)
 
-Status: **freigegeben 27.12.2026** (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 4A (**sie leben**). Gebaut wird nach „Schön bauen“
+Status: **gebaut 27.12.2026** (Auswahl unten; Einzelheiten `docs/ENTWURF.md` Abschnitt 12). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 4A (**sie leben**). Gebaut wird nach „Schön bauen“
 (Skill `spacers-structures`).
 
 **Geschichte:** „Also hinaus, nach Triton, dort steigt Stickstoff aus dem Eis.“ Die sechs aus dem [Titan-Hafen](titan-hafen.md) landeten mit brennenden Triebwerken auf

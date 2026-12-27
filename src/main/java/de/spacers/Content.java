@@ -604,6 +604,13 @@ public final class Content {
             () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 14 : 0));
     public static final Reg<de.spacers.world.HydrophoneBlock> HYDROPHONE = BLOCKS.registerBlock("hydrophone", de.spacers.world.HydrophoneBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> 6));
     public static final Reg<de.spacers.world.SeaSpeakerBlock> SEA_SPEAKER = BLOCKS.registerBlock("sea_speaker", de.spacers.world.SeaSpeakerBlock::new, () -> metal().strength(-1, 3_600_000).noLootTable());
+    // the winter camp on Triton (docs/planeten/triton-winterlager.md, Teil 13zz14)
+    public static final Reg<de.spacers.world.CampConsoleBlock> CAMP_CONSOLE = BLOCKS.registerBlock("camp_console", de.spacers.world.CampConsoleBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().lightLevel(s -> s.getValue(de.spacers.world.StationConsoleBlock.LIT) ? 7 : 0));
+    public static final Reg<de.spacers.world.CryoChamberBlock> CRYO_CHAMBER = BLOCKS.registerBlock("cryo_chamber", de.spacers.world.CryoChamberBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().noOcclusion().lightLevel(s -> 6));
+    public static final Reg<de.spacers.world.GeyserWheelBlock> GEYSER_WHEEL = BLOCKS.registerBlock("geyser_wheel", de.spacers.world.GeyserWheelBlock::new,
+            () -> metal().strength(-1, 3_600_000).noLootTable().noOcclusion());
     /** On the table of the ghost ship: half full, and still steaming. */
     public static final Reg<de.spacers.world.MugBlock> MUG = BLOCKS.registerBlock("mug", de.spacers.world.MugBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().sound(SoundType.COPPER).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
@@ -858,7 +865,9 @@ public final class Content {
 
     public static final Reg<BlockEntityType<de.spacers.world.StationMachineBlockEntity>> STATION_MACHINE_BE = BLOCK_ENTITIES.register("station_machine",
             () -> new BlockEntityType<>(de.spacers.world.StationMachineBlockEntity::new, Set.of(STATION_CONSOLE.get(), SONAR.get(), CRANE_CONSOLE.get(), SAW_CONSOLE.get(), SEISMOGRAPH.get(),
-                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get(), CATCHER_CONSOLE.get(), ICE_FURNACE.get(), HYDROPHONE.get(), SEA_SPEAKER.get())));
+                    DIRECTION_FINDER.get(), WINCH.get(), HARBOUR_CONSOLE.get(), BELL_WINCH.get(), CATCHER_CONSOLE.get(), ICE_FURNACE.get(), HYDROPHONE.get(), SEA_SPEAKER.get(), CAMP_CONSOLE.get())));
+    public static final Reg<BlockEntityType<de.spacers.world.GeyserWheelBlock.Entity>> GEYSER_WHEEL_BE = BLOCK_ENTITIES.register("geyser_wheel",
+            () -> new BlockEntityType<>(de.spacers.world.GeyserWheelBlock.Entity::new, Set.of(GEYSER_WHEEL.get())));
 
     public static final Reg<BlockEntityType<BlockEntity>> SOLAR_PANEL_BE = BLOCK_ENTITIES.register("solar_panel",
             () -> new BlockEntityType<>(SolarPanelBlock::newTicker, Set.of(SOLAR_PANEL.get(), ADVANCED_SOLAR_PANEL.get())));
@@ -1068,6 +1077,10 @@ public final class Content {
     public static final Reg<EntityType<de.spacers.mob.StormLeviathan>> STORM_LEVIATHAN = ENTITIES.register("storm_leviathan",
             id -> EntityType.Builder.of(de.spacers.mob.StormLeviathan::new, MobCategory.MONSTER).sized(10f, 2.5f).fireImmune().clientTrackingRange(16)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** The six of the winter camp on Triton, in the order of {@link de.spacers.mob.Crew#NAMES}; no eggs, there is one of each. */
+    public static final List<Reg<EntityType<de.spacers.mob.Crew>>> CREW = java.util.stream.IntStream.range(0, 6).mapToObj(i -> ENTITIES.register("crew_" + de.spacers.mob.Crew.NAMES[i],
+            id -> EntityType.Builder.<de.spacers.mob.Crew>of((type, level) -> new de.spacers.mob.Crew(type, level, i), MobCategory.MISC).sized(0.6f, 1.85f).eyeHeight(1.65f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)))).toList();
     public static final Reg<EntityType<Core>> CORE = ENTITIES.register("core",
             id -> EntityType.Builder.of(Core::new, MobCategory.MONSTER).sized(5f, 5f).fireImmune().clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
@@ -1248,6 +1261,8 @@ public final class Content {
         de.spacers.world.EuropaStation.PIECE = STRUCTURE_PIECES.register("europa_station", () -> (StructurePieceType.ContextlessType) de.spacers.world.EuropaStation.Piece::new);
         de.spacers.world.IoObservatory.TYPE = STRUCTURE_TYPES.register("io_observatory", () -> () -> de.spacers.world.IoObservatory.CODEC);
         de.spacers.world.IoObservatory.PIECE = STRUCTURE_PIECES.register("io_observatory", () -> (StructurePieceType.ContextlessType) de.spacers.world.IoObservatory.Piece::new);
+        de.spacers.world.WinterCamp.TYPE = STRUCTURE_TYPES.register("winter_camp", () -> () -> de.spacers.world.WinterCamp.CODEC);
+        de.spacers.world.WinterCamp.PIECE = STRUCTURE_PIECES.register("winter_camp", () -> (StructurePieceType.ContextlessType) de.spacers.world.WinterCamp.Piece::new);
         de.spacers.world.Harbour.TYPE = STRUCTURE_TYPES.register("harbour", () -> () -> de.spacers.world.Harbour.CODEC);
         de.spacers.world.Harbour.PIECE = STRUCTURE_PIECES.register("harbour", () -> (StructurePieceType.ContextlessType) de.spacers.world.Harbour.Piece::new);
         de.spacers.world.HuygensProbe.TYPE = STRUCTURE_TYPES.register("huygens_probe", () -> () -> de.spacers.world.HuygensProbe.CODEC);
@@ -1306,6 +1321,7 @@ public final class Content {
         out.accept(SELENITE_WISP.get(), DungeonMob.Wisp.attributes().build());
         out.accept(DUST_WRAITH.get(), DungeonMob.Wraith.attributes().build());
         out.accept(SHADOW_SHARD.get(), DungeonMob.Shade.attributes().build());
+        CREW.forEach(c -> out.accept(c.get(), de.spacers.mob.Crew.attributes().build()));
         out.accept(CORE.get(), Core.attributes().build());
         out.accept(SATELLITE.get(), Core.Satellite.attributes().build());
         out.accept(RUST_CRAWLER.get(), MarsMob.Crawler.attributes().build());

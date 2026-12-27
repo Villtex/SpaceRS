@@ -23,6 +23,7 @@ import de.spacers.world.NeptuneAir;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -176,29 +177,61 @@ public final class GhostShip extends SavedData {
 
     /** Builds the ship at {@code pose}, balanced, its tanks full, its hull strengthened against the pressure. */
     static Ship build(ServerLevel level, ShipyardData data, Pose pose, long storm) {
+        Ship ship = raise(level, data, pose, new Vec3i(GhostShipLayout.AFT, -GhostShipLayout.DOWN, -GhostShipLayout.SIDE), new Vec3i(GhostShipLayout.FORE, GhostShipLayout.UP, GhostShipLayout.SIDE), new Plan() {
+            @Override
+            public BlockState state(int u, int y, int w) {
+                return GhostShip.state(GhostShipLayout.kind(u, y, w), u, y, w);
+            }
+
+            @Override
+            public void fit(ServerLevel level, BlockPos p, int u, int y, int w) {
+                Kind k = GhostShipLayout.kind(u, y, w);
+                if (k == Kind.CHEST_CABIN || k == Kind.CHEST_HOLD)
+                    RandomizableContainer.setBlockEntityLootTable(level, level.getRandom(), p.immutable(), ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/ghost_ship_" + k.name().substring(6).toLowerCase(Locale.ROOT))));
+            }
+
+            @Override
+            public int[] trim(double u, double y, double w) {
+                return GhostShipLayout.trim(u, y, w);
+            }
+        }, GhostShipLayout.BALLAST, GhostShipLayout.LIFT_AT, GhostShipLayout.PUSH_AT);
+        write(level, ship, storm);
+        ship = ship.withPlated(Reentry.hull(level, ship).size());
+        data.put(ship);
+        return ship;
+    }
+
+    /** A ship as a plan has it: u to the bow, y up, w to starboard. */
+    interface Plan {
+        BlockState state(int u, int y, int w);
+
+        /** What goes into the block at {@code p} once it stands. */
+        void fit(ServerLevel level, BlockPos p, int u, int y, int w);
+
+        /** What to put into each ballast cell for a weight that pulls so far off ({@link GhostShipLayout#trim}). */
+        int[] trim(double u, double y, double w);
+    }
+
+    /** Builds a held ship at {@code pose} from a plan between {@code from} and {@code to}, its tanks full, with ballast in {@code cells} so that it hangs level on its lift and does not pitch when it drives. */
+    static Ship raise(ServerLevel level, ShipyardData data, Pose pose, Vec3i from, Vec3i to, Plan plan, List<int[]> cells, double liftAt, double pushAt) {
         int plot = data.freePlot();
-        BlockPos anchor = new BlockPos(Shipyard.YARD + plot * Shipyard.PLOT_SPACING, 300, Shipyard.YARD);
-        BlockPos min = anchor.offset(GhostShipLayout.AFT, -GhostShipLayout.DOWN, -GhostShipLayout.SIDE), max = anchor.offset(GhostShipLayout.FORE, GhostShipLayout.UP, GhostShipLayout.SIDE);
+        BlockPos anchor = new BlockPos(Shipyard.YARD + plot * Shipyard.PLOT_SPACING, 300, Shipyard.YARD), min = anchor.offset(from), max = anchor.offset(to);
         Ship ship = new Ship(plot, anchor, min, max, pose, Vec3.ZERO, Vec3.ZERO, true, true, false, false, 0);
         Shipyard.forceChunks(level, ship, true);
         for (BlockPos p : BlockPos.betweenClosed(min, max)) {
             int u = p.getX() - anchor.getX(), y = p.getY() - anchor.getY(), w = p.getZ() - anchor.getZ();
-            Kind k = GhostShipLayout.kind(u, y, w);
-            level.setBlock(p, state(k, u, y, w), Shipyard.FLAGS); // air too: something may lie there
-            if (k == Kind.CHEST_CABIN || k == Kind.CHEST_HOLD)
-                RandomizableContainer.setBlockEntityLootTable(level, level.getRandom(), p.immutable(), ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SpaceRS.MODID, "chests/ghost_ship_" + k.name().substring(6).toLowerCase(Locale.ROOT))));
-            if (k == Kind.TANK && level.getBlockEntity(p) instanceof FuelTankBlockEntity tank) tank.tank.insert(Content.HYDROGEN.get(), 64_000);
+            level.setBlock(p, plan.state(u, y, w), Shipyard.FLAGS); // air too: something may lie there
+            plan.fit(level, p, u, y, w);
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity tank) tank.tank.insert(Content.HYDROGEN.get(), 64_000);
         }
-        write(level, ship, storm);
         RigidBody body = ShipPhysics.wet(level, ship, ShipPhysics.body(level, ship));
         Vector3dc com = body.centreOfMass();
-        int[] load = GhostShipLayout.trim((com.x() - GhostShipLayout.LIFT_AT) * body.mass(), (com.y() - GhostShipLayout.PUSH_AT) * body.mass(), com.z() * body.mass());
+        int[] load = plan.trim((com.x() - liftAt) * body.mass(), (com.y() - pushAt) * body.mass(), com.z() * body.mass());
         BlockState[] ballast = {null, Blocks.WOOL.black().defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(), Blocks.IRON_BLOCK.defaultBlockState()};
         for (int i = 0; i < load.length; i++) {
-            int[] at = GhostShipLayout.BALLAST.get(i);
+            int[] at = cells.get(i);
             if (load[i] > 0) level.setBlock(anchor.offset(at[0], at[1], at[2]), ballast[load[i]], Shipyard.FLAGS);
         }
-        ship = ship.withPlated(Reentry.hull(level, ship).size());
         data.put(ship);
         return ship;
     }

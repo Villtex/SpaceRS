@@ -124,7 +124,7 @@ Kälteschutz (2B), **Sprungkristalle** (3A), **die Sechs leben** (4A), **vier Ar
 
 **13zz11** (erledigt 27.12.2026) Gelände, Himmel, Karte auf der Kugel, Anzug bis −250 °C, überall, also auch im Dunst von Uranus
 (−224 °C) und Neptun (−218 °C). **13zz12** (erledigt 27.12.2026) Wärme und Geysire. **13zz13**
-(erledigt 27.12.2026) Sprungkristalle und Rezepte. **13zz14** Winterlager ([Entwurf](triton-winterlager.md)). **13zz15** Kreaturen
+(erledigt 27.12.2026) Sprungkristalle und Rezepte. **13zz14** (erledigt 27.12.2026) Winterlager ([Entwurf](triton-winterlager.md)). **13zz15** Kreaturen
 ([Entwurf](triton-kreaturen.md)). **13zz16** Boss ([Entwurf](triton-boss.md)).
 
 ## Quellen

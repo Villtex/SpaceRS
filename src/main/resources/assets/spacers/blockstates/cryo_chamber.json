@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "half=lower,stage=0": {
+      "model": "spacers:block/cryo_chamber_lower_frozen"
+    },
+    "half=lower,stage=1": {
+      "model": "spacers:block/cryo_chamber_lower_thawing"
+    },
+    "half=lower,stage=2": {
+      "model": "spacers:block/cryo_chamber_lower_open"
+    },
+    "half=upper,stage=0": {
+      "model": "spacers:block/cryo_chamber_upper_frozen"
+    },
+    "half=upper,stage=1": {
+      "model": "spacers:block/cryo_chamber_upper_thawing"
+    },
+    "half=upper,stage=2": {
+      "model": "spacers:block/cryo_chamber_upper_open"
+    }
+  }
+}

@@ -122,6 +122,17 @@ public final class TritonGeysers {
         return out;
     }
 
+    /** Dead vents within {@code reach} blocks, the nearest first. */
+    static List<Vent> dead(double x, double z, double reach) {
+        List<Vent> out = new ArrayList<>();
+        for (int i = (int) Math.floor((x - reach) / FAN_CELL); i <= (x + reach) / FAN_CELL; i++) for (int j = (int) Math.floor((z - reach) / FAN_CELL); j <= (z + reach) / FAN_CELL; j++) {
+            Fan f = fan(i, j);
+            if (f != null && Math.hypot(f.vent.x - x, f.vent.z - z) < reach) out.add(f.vent);
+        }
+        out.sort(java.util.Comparator.comparingDouble(v -> Math.hypot(v.x - x, v.z - z)));
+        return out;
+    }
+
     /** Half width of the column at a height. */
     public static double wide(double r, double y) {
         return r + 0.018 * Math.max(0, y - GROUND);

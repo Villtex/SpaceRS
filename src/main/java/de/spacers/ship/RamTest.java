@@ -282,8 +282,20 @@ public final class RamTest {
         BlockPos at = helper.absolutePos(new BlockPos(0, 40, 0));
         ShipyardData data = ShipyardData.get(level);
         Ship built = GhostShip.build(level, data, new Pose(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 0f), 0);
-        int plot = built.plot();
         helper.assertTrue(UranusHazards.bare(built, Reentry.hull(level, built).size(), 0) == 0, "strengthened");
+        hangs(helper, at, built);
+    }
+
+    /** The ship of the winter camp on Triton does too (Teil 13zz14). */
+    public static void campShip(GameTestHelper helper) {
+        BlockPos at = helper.absolutePos(new BlockPos(0, 60, 0));
+        hangs(helper, at, CampShip.build(helper.getLevel(), ShipyardData.get(helper.getLevel()), new Pose(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 0f)));
+    }
+
+    private static void hangs(GameTestHelper helper, BlockPos at, Ship built) {
+        ServerLevel level = helper.getLevel();
+        ShipyardData data = ShipyardData.get(level);
+        int plot = built.plot();
         helper.assertTrue(ShipPhysics.fuel(level, data.body(level, built)) == ShipPhysics.capacity(level, data.body(level, built)), "tanks full");
         for (int x = at.getX() - 48 >> 4; x <= at.getX() + 48 >> 4; x++) for (int z = at.getZ() - 32 >> 4; z <= at.getZ() + 32 >> 4; z++) level.setChunkForced(x, z, true);
         helper.startSequence()
