@@ -67,6 +67,7 @@ public final class Hooks {
         GanymedeMob.tick(level);
         RingMob.tick(level);
         Triton.tick(level);
+        de.spacers.mob.TritonMob.tick(level);
     }
 
     /** The air of a living being this tick, as the game would have it; what is changed here applies. */

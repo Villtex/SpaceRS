@@ -6240,12 +6240,12 @@ MOB_BOUNDS.update({"sea_god": (40, 14), "sea_trident": (30, 10)})
 # The six of the winter camp on Triton (docs/planeten/triton-winterlager.md, Teil 13zz14): people, 30 pixels tall, all on the same bones so that they share their animations; what tells
 # them apart is build, colours and one thing each of them always has on. "_dim" has their eyes shut.
 CREW_MOBS = ("crew_jana", "crew_aurel", "crew_ines", "crew_kofi", "crew_noor", "crew_pavel")
-_ramp = lambda c, d=0.32: (c, _mix(c, "ffffff", d), _mix(c, "10141c", 0.42))
+_shades = lambda c, d=0.32: (c, _mix(c, "ffffff", d), _mix(c, "10141c", 0.42))
 
 
 def _person(skin, suit, trim, extras, wide=0.0, deep=0.0, boots="2c2a30"):
     """Bones of one of them. {suit}, {trim}: colours of overalls and collar; {extras}: more cubes by bone; {wide}, {deep}: pixels more across and through."""
-    sk, su, tr, bo = _ramp(skin, 0.18), _ramp(suit), _ramp(trim), _ramp(boots, 0.2)
+    sk, su, tr, bo = _shades(skin, 0.18), _shades(suit), _shades(trim), _shades(boots, 0.2)
     w, d = 8 + wide, 4.4 + deep
     out = {
         "body": ([0, 12, 0], None, [([-w / 2, 12, -d / 2], [w, 11, d], su, "suit"), ([-w / 2 - 0.25, 12.2, -d / 2 - 0.25], [w + 0.5, 1.6, d + 0.5], tr, "belt"), ([-2.6, 14.5, d / 2 - 0.2], [5.2, 6.4, 1.8], tr, "pack")]),
@@ -6264,42 +6264,42 @@ def _person(skin, suit, trim, extras, wide=0.0, deep=0.0, boots="2c2a30"):
 
 def _hairdo(col, cap=2.0, back=5.0, side=3.0, fringe=1.2):
     """Hair over the head: how far it comes down at the back, the sides and the front."""
-    h, top = _ramp(col, 0.22), 31.4
+    h, top = _shades(col, 0.22), 31.4
     return [([-4.4, top - cap, -4.3], [8.8, cap + 0.5, 8.6], h, "hair"), ([-4.35, top - back, 2.2], [8.7, back, 2.2], h, "hair"), ([-4.4, top - fringe - 1, -4.45], [8.8, fringe + 1, 1.2], h, "hair"),
             *[([q * 4.05 - 0.45, top - side, -2.4], [0.9, side, 5], h, "hair") for q in (1, -1)]]
 
 
-_LED, _LAMPY, _STEEL = ("5ff0c0", "d8fff0", "2a9a78"), ("ffe9a8", "fffbe8", "d8a850"), _ramp("9aa4b0")
+_LED, _LAMPY, _STEEL = ("5ff0c0", "d8fff0", "2a9a78"), ("ffe9a8", "fffbe8", "d8a850"), _shades("9aa4b0")
 MOBS.update({
     # the pilot: ponytail, goggles pushed up, a red scarf
     "crew_jana": _person("e0ac86", "4a6078", "8a5a36", {
-        "head": _hairdo("7a4e28", 2, 5.5, 4, 1.4) + [([-1, 26.4, 4.3], [2, 3.4, 2], _ramp("7a4e28"), "hair", [-24, 0, 0]), ([-0.9, 22.6, 5.3], [1.8, 4.4, 1.6], _ramp("7a4e28"), "hair", [-8, 0, 0]),
-                                                    ([-4.6, 29.8, -4.7], [9.2, 1, 9.4], _ramp("3a2c22"), "cloth"), *[([q * 2 - 1.5, 29.2, -5.4], [3, 2, 1], _ramp("c08a3a"), "glass") for q in (1, -1)]],
-        "body": [([-3.4, 21.6, -3], [6.8, 2.2, 6], _ramp("b83a30"), "cloth"), ([1.2, 17, -2.9], [1.8, 5, 0.8], _ramp("b83a30"), "cloth"), ([-3, 19.6, -2.45], [2, 1, 1], _LED, "led")]}),
+        "head": _hairdo("7a4e28", 2, 5.5, 4, 1.4) + [([-1, 26.4, 4.3], [2, 3.4, 2], _shades("7a4e28"), "hair", [-24, 0, 0]), ([-0.9, 22.6, 5.3], [1.8, 4.4, 1.6], _shades("7a4e28"), "hair", [-8, 0, 0]),
+                                                    ([-4.6, 29.8, -4.7], [9.2, 1, 9.4], _shades("3a2c22"), "cloth"), *[([q * 2 - 1.5, 29.2, -5.4], [3, 2, 1], _shades("c08a3a"), "glass") for q in (1, -1)]],
+        "body": [([-3.4, 21.6, -3], [6.8, 2.2, 6], _shades("b83a30"), "cloth"), ([1.2, 17, -2.9], [1.8, 5, 0.8], _shades("b83a30"), "cloth"), ([-3, 19.6, -2.45], [2, 1, 1], _LED, "led")]}),
     # the doctor: grey, a beard, glasses, a long white coat
     "crew_aurel": _person("c98f6a", "5a7a74", "e8ecec", {
-        "head": _hairdo("9a9a9a", 1.6, 4.4, 3.4, 0.4) + [([-3.6, 22.8, -4.6], [7.2, 3.2, 2.4], _ramp("a8a8a6"), "hair"), *[([q * 2 - 1.5, 27, -5.02], [3, 2, 1], _STEEL, "glasses") for q in (1, -1)], ([-0.5, 28, -4.5], [1, 0.5, 0.5], _STEEL, "cloth")],
-        "body": [([-4.3, 8.2, 0.9], [8.6, 14.4, 1.8], _ramp("eef2f2", 0.5), "coat"), *[([q * 3.2 - 1.3, 8.2, -2.6], [2.6, 14.4, 4], _ramp("eef2f2", 0.5), "coat") for q in (1, -1)], ([-3.4, 18.8, -2.9], [2, 1, 1], _LED, "led")],
-        "arm_l": [([3.9, 16.2, -2.05], [3.2, 6.8, 4.1], _ramp("eef2f2", 0.5), "coat")], "arm_r": [([-7.1, 16.2, -2.05], [3.2, 6.8, 4.1], _ramp("eef2f2", 0.5), "coat")],
-        "fore_l": [([4, 12.4, -1.95], [3, 4.6, 3.9], _ramp("eef2f2", 0.5), "coat")], "fore_r": [([-7, 12.4, -1.95], [3, 4.6, 3.9], _ramp("eef2f2", 0.5), "coat")]}),
+        "head": _hairdo("9a9a9a", 1.6, 4.4, 3.4, 0.4) + [([-3.6, 22.8, -4.6], [7.2, 3.2, 2.4], _shades("a8a8a6"), "hair"), *[([q * 2 - 1.5, 27, -5.02], [3, 2, 1], _STEEL, "glasses") for q in (1, -1)], ([-0.5, 28, -4.5], [1, 0.5, 0.5], _STEEL, "cloth")],
+        "body": [([-4.3, 8.2, 0.9], [8.6, 14.4, 1.8], _shades("eef2f2", 0.5), "coat"), *[([q * 3.2 - 1.3, 8.2, -2.6], [2.6, 14.4, 4], _shades("eef2f2", 0.5), "coat") for q in (1, -1)], ([-3.4, 18.8, -2.9], [2, 1, 1], _LED, "led")],
+        "arm_l": [([3.9, 16.2, -2.05], [3.2, 6.8, 4.1], _shades("eef2f2", 0.5), "coat")], "arm_r": [([-7.1, 16.2, -2.05], [3.2, 6.8, 4.1], _shades("eef2f2", 0.5), "coat")],
+        "fore_l": [([4, 12.4, -1.95], [3, 4.6, 3.9], _shades("eef2f2", 0.5), "coat")], "fore_r": [([-7, 12.4, -1.95], [3, 4.6, 3.9], _shades("eef2f2", 0.5), "coat")]}),
     # the geologist: a woollen cap with a lamp on it, orange overalls, a hammer in her belt
     "crew_ines": _person("b97a52", "d0702a", "3c3e46", {
-        "head": _hairdo("241a18", 1.4, 8, 5, 0.8) + [([-4.7, 29.1, -4.7], [9.4, 3.4, 9.4], _ramp("2f8a86"), "knit"), ([-5, 28.6, -5], [10, 1.6, 10], _ramp("d8d4c4"), "knit"), ([-1.3, 29.2, -6.2], [2.6, 2.4, 1.4], _STEEL, "cloth"), ([-0.9, 29.6, -6.6], [1.8, 1.6, 0.6], _LAMPY, "led")],
-        "body": [([4, 8.6, -0.8], [0.9, 5, 0.9], _ramp("7a5230"), "cloth"), ([3.7, 12.8, -2.2], [1.5, 1.4, 3.6], _STEEL, "cloth"), ([-4.1, 17.4, -2.35], [8.2, 1.1, 4.9], _ramp("e8e4b0"), "cloth")]}),
+        "head": _hairdo("241a18", 1.4, 8, 5, 0.8) + [([-4.7, 29.1, -4.7], [9.4, 3.4, 9.4], _shades("2f8a86"), "knit"), ([-5, 28.6, -5], [10, 1.6, 10], _shades("d8d4c4"), "knit"), ([-1.3, 29.2, -6.2], [2.6, 2.4, 1.4], _STEEL, "cloth"), ([-0.9, 29.6, -6.6], [1.8, 1.6, 0.6], _LAMPY, "led")],
+        "body": [([4, 8.6, -0.8], [0.9, 5, 0.9], _shades("7a5230"), "cloth"), ([3.7, 12.8, -2.2], [1.5, 1.4, 3.6], _STEEL, "cloth"), ([-4.1, 17.4, -2.35], [8.2, 1.1, 4.9], _shades("e8e4b0"), "cloth")]}),
     # the mechanic: the tallest and broadest, bald, a short beard, a belt full of tools
     "crew_kofi": _person("6a4430", "3c5a8c", "c89030", {
-        "head": [([-3.7, 22.9, -4.35], [7.4, 2.7, 2], _ramp("1c1614"), "hair"), *[([q * 4 - 0.4, 24, -2.6], [0.8, 3.6, 2], _ramp("1c1614"), "hair") for q in (1, -1)]],
-        "body": [([-3.4, 13.4, -3.1], [6.8, 7.6, 1], _ramp("3c5a8c"), "bib"), *[([q * 2.6 - 0.8, 20, -2.95], [1.6, 3.4, 5.9], _ramp("c89030"), "cloth") for q in (1, -1)],
-                 *[([x, 9.8, -3], [1.6, 3.2, 1.2], _ramp("7a5230"), "cloth") for x in (-4.4, -2.2, 2.8)], ([3.2, 11.8, -3.2], [0.8, 3, 0.8], _STEEL, "cloth"), ([-0.8, 18.6, -3.4], [2, 1, 1], _LED, "led")]}, 1.6, 0.8),
+        "head": [([-3.7, 22.9, -4.35], [7.4, 2.7, 2], _shades("1c1614"), "hair"), *[([q * 4 - 0.4, 24, -2.6], [0.8, 3.6, 2], _shades("1c1614"), "hair") for q in (1, -1)]],
+        "body": [([-3.4, 13.4, -3.1], [6.8, 7.6, 1], _shades("3c5a8c"), "bib"), *[([q * 2.6 - 0.8, 20, -2.95], [1.6, 3.4, 5.9], _shades("c89030"), "cloth") for q in (1, -1)],
+                 *[([x, 9.8, -3], [1.6, 3.2, 1.2], _shades("7a5230"), "cloth") for x in (-4.4, -2.2, 2.8)], ([3.2, 11.8, -3.2], [0.8, 3, 0.8], _STEEL, "cloth"), ([-0.8, 18.6, -3.4], [2, 1, 1], _LED, "led")]}, 1.6, 0.8),
     # the radio operator: a cloud of dark curls, big headphones round her neck
     "crew_noor": _person("a8714c", "3a8f8c", "2a2c3a", {
-        "head": [c for q in (1, -1) for c in (([q * 3.3 - 2.2, 26, -2], [4.4, 5.6, 6.6], _ramp("2a1c1c", 0.2), "curl"),)] + [([-4.6, 29.4, -4.6], [9.2, 3.8, 8.8], _ramp("2a1c1c", 0.2), "curl"), ([-3, 31.6, -2.6], [6, 2.2, 6], _ramp("2a1c1c", 0.2), "curl"), ([-4, 25, 2.6], [8, 6.4, 3], _ramp("2a1c1c", 0.2), "curl")],
-        "body": [([-3.7, 21.8, 1.6], [7.4, 1.6, 1.6], _ramp("2c2e36"), "cloth"), *[([q * 3.4 - 1.1, 20.8, -2.9], [2.2, 3, 5], _ramp("e8e8e8"), "cloth") for q in (1, -1)], *[([q * 4.2 - 0.5, 21.6, -1.4], [1, 1, 2], _LED, "led") for q in (1, -1)],
-                 ([-2.6, 14, -2.7], [5.2, 3.4, 0.9], _ramp("327c7a"), "cloth")]}),
+        "head": [c for q in (1, -1) for c in (([q * 3.3 - 2.2, 26, -2], [4.4, 5.6, 6.6], _shades("2a1c1c", 0.2), "curl"),)] + [([-4.6, 29.4, -4.6], [9.2, 3.8, 8.8], _shades("2a1c1c", 0.2), "curl"), ([-3, 31.6, -2.6], [6, 2.2, 6], _shades("2a1c1c", 0.2), "curl"), ([-4, 25, 2.6], [8, 6.4, 3], _shades("2a1c1c", 0.2), "curl")],
+        "body": [([-3.7, 21.8, 1.6], [7.4, 1.6, 1.6], _shades("2c2e36"), "cloth"), *[([q * 3.4 - 1.1, 20.8, -2.9], [2.2, 3, 5], _shades("e8e8e8"), "cloth") for q in (1, -1)], *[([q * 4.2 - 0.5, 21.6, -1.4], [1, 1, 2], _LED, "led") for q in (1, -1)],
+                 ([-2.6, 14, -2.7], [5.2, 3.4, 0.9], _shades("327c7a"), "cloth")]}),
     # the cook: stout, a red moustache, an apron over his suit, a little white cap
     "crew_pavel": _person("e6b898", "6a6e78", "f0ece0", {
-        "head": _hairdo("a8481e", 0.6, 4.6, 3.6, 0) + [([-2.7, 25.3, -4.9], [5.4, 1.4, 1.4], _ramp("a8481e"), "hair"), *[([q * 2.9 - 0.6, 24.5, -4.8], [1.2, 1.4, 1.2], _ramp("a8481e"), "hair") for q in (1, -1)], ([-4.6, 30.8, -4.4], [9.2, 2.6, 8.8], _ramp("f4f2ea", 0.6), "cloth")],
-        "body": [([-3.8, 12.4, -3.9], [7.6, 6.8, 2.6], _ramp("f0ece0", 0.6), "apron"), ([-4, 6.6, -3.2], [8, 6.4, 1], _ramp("f0ece0", 0.6), "apron"), ([-2.6, 18.8, -3.2], [5.2, 3.6, 1], _ramp("f0ece0", 0.6), "apron"), ([1.4, 20.4, -3.5], [2, 1, 1], _LED, "led")]}, 1.2, 1.2),
+        "head": _hairdo("a8481e", 0.6, 4.6, 3.6, 0) + [([-2.7, 25.3, -4.9], [5.4, 1.4, 1.4], _shades("a8481e"), "hair"), *[([q * 2.9 - 0.6, 24.5, -4.8], [1.2, 1.4, 1.2], _shades("a8481e"), "hair") for q in (1, -1)], ([-4.6, 30.8, -4.4], [9.2, 2.6, 8.8], _shades("f4f2ea", 0.6), "cloth")],
+        "body": [([-3.8, 12.4, -3.9], [7.6, 6.8, 2.6], _shades("f0ece0", 0.6), "apron"), ([-4, 6.6, -3.2], [8, 6.4, 1], _shades("f0ece0", 0.6), "apron"), ([-2.6, 18.8, -3.2], [5.2, 3.6, 1], _shades("f0ece0", 0.6), "apron"), ([1.4, 20.4, -3.5], [2, 1, 1], _LED, "led")]}, 1.2, 1.2),
 })
 
 
@@ -6312,7 +6312,7 @@ def _pose(length, n=24, **parts):
     return _anim(length, out, n)
 
 
-_up = lambda a, b, k: [p + (q - p) * k for p, q in zip(a, b)]
+_toward = lambda a, b, k: [p + (q - p) * k for p, q in zip(a, b)]
 _FOLD = {"arm_l": [-34, 0, 14], "arm_r": [-34, 0, -14], "fore_l": [-88, 62, 0], "fore_r": [-80, -66, 0], "head": [12, 0, 0]}  # arms crossed on the chest
 for _who in CREW_MOBS:
     MOB_BOUNDS[_who] = (3, 1)
@@ -6325,8 +6325,8 @@ for _who in CREW_MOBS:
         "sit": _pose(6.0, 36, body_p=[0, -2.4, 0], head=lambda t: [6 - 14 * _bump(t, 3, 0.8), 14 * _s(t, 6), 0], thigh_l=[-86, 0, -4], thigh_r=[-86, 0, 4], shin_l=[84, 0, 0], shin_r=[84, 0, 0], arm_l=[-34, 0, 4], fore_l=[-44, 0, 16], arm_r=lambda t: [-34 - 22 * _bump(t, 3, 0.8), 0, -4], fore_r=lambda t: [-44 - 62 * _bump(t, 3, 0.8), 0, -16 - 8 * _bump(t, 3, 0.8)]),
         "sleep": _pose(5.0, 20, body=lambda t: [-90, 0, 0], body_p=lambda t: [0, -0.6 + 0.25 * _b(t, 5), 0], head=[6, 14, 0], arm_l=[-6, 0, -3], arm_r=[-14, 0, 4], fore_r=[-74, -62, 0], fore_l=[-4, 0, 0], thigh_l=[0, 0, -2], thigh_r=[-3, 0, 3], shin_r=[6, 0, 0]),
         "frozen": _pose(4.0, 4, **_FOLD),
-        "wake": _pose(5.0, 60, head=lambda t: _up(_FOLD["head"], [0, 0, 0], _DR(t, 0.6, 1.6))[:1] + [22 * _s(t, 1.6) * _bump(t, 2.6, 1), 0], arm_l=lambda t: _up(_up(_FOLD["arm_l"], [-6, 0, -58], _DR(t, 1, 2.4)), [0, 0, -4], _DR(t, 3.4, 4.6)), arm_r=lambda t: _up(_up(_FOLD["arm_r"], [-6, 0, 58], _DR(t, 1, 2.4)), [0, 0, 4], _DR(t, 3.4, 4.6)),
-                      fore_l=lambda t: _up(_up(_FOLD["fore_l"], [-64, 0, 0], _DR(t, 1, 2.4)), [-8, 0, 0], _DR(t, 3.4, 4.6)), fore_r=lambda t: _up(_up(_FOLD["fore_r"], [-64, 0, 0], _DR(t, 1, 2.4)), [-8, 0, 0], _DR(t, 3.4, 4.6)), body=lambda t: [5 * _bump(t, 1, 0.9) - 9 * _bump(t, 2.8, 0.9), 0, 0]),
+        "wake": _pose(5.0, 60, head=lambda t: _toward(_FOLD["head"], [0, 0, 0], _DR(t, 0.6, 1.6))[:1] + [22 * _s(t, 1.6) * _bump(t, 2.6, 1), 0], arm_l=lambda t: _toward(_toward(_FOLD["arm_l"], [-6, 0, -58], _DR(t, 1, 2.4)), [0, 0, -4], _DR(t, 3.4, 4.6)), arm_r=lambda t: _toward(_toward(_FOLD["arm_r"], [-6, 0, 58], _DR(t, 1, 2.4)), [0, 0, 4], _DR(t, 3.4, 4.6)),
+                      fore_l=lambda t: _toward(_toward(_FOLD["fore_l"], [-64, 0, 0], _DR(t, 1, 2.4)), [-8, 0, 0], _DR(t, 3.4, 4.6)), fore_r=lambda t: _toward(_toward(_FOLD["fore_r"], [-64, 0, 0], _DR(t, 1, 2.4)), [-8, 0, 0], _DR(t, 3.4, 4.6)), body=lambda t: [5 * _bump(t, 1, 0.9) - 9 * _bump(t, 2.8, 0.9), 0, 0]),
         "talk": _pose(2.2, 26, head=lambda t: [7 * _bump(t, 0.5, 0.3) + 6 * _bump(t, 1.4, 0.3), 5 * _s(t, 2.2), 0], arm_r=lambda t: [-34 * _bump(t, 1.1, 1.1), 0, 14 * _bump(t, 1.1, 1.1)], fore_r=lambda t: [-46 * _bump(t, 1.1, 1.1) + 12 * _s(t, 0.7) * _bump(t, 1.1, 1), 0, 0]),
     }
 
@@ -6395,6 +6395,227 @@ def _paint_crew(detail, f, sides, t, g, glow, rnd, base, hi, lo, eyes):
             t.rect(r[0], r[3], r[2], r[3], "0c0c10")
     return True
 
+
+
+# The water spirits of Triton (docs/planeten/triton-kreaturen.md, Teil 13zz15): a catfish of which one only sees the barbels, a tortoise with a garden on its back (its shell are the blocks
+# of a ship, mob/TritonMob.Akupara), a fat old man of the water with a rack of cups, a snake that wears one's own face. Painted on what GeckoLib shows of a cube (sizes rounded down).
+TRITON_MOBS = ("namazu", "akupara", "vodyanoy", "ilomba")
+_NZ, _NZB, _NZL, _NZE = _shades("4a4450", 0.3), _shades("c9b4b8", 0.4), _shades("7a5a66", 0.3), ("ffd24a", "fff3b8", "b07a18")
+_AK, _AKN, _AKM = _shades("6e7a62", 0.3), _shades("d8cfa8", 0.3), _shades("5a8a4a", 0.3)
+_VO, _VOB, _VOG, _VOS, _VOW, _VOC = _shades("5f8a5a", 0.3), _shades("c6cf9a", 0.35), _shades("3f7a3a", 0.35), _shades("c8a860", 0.3), _shades("6a4a30", 0.25), _shades("f0f2f4", 0.6)
+_IL, _ILD, _ILB = _shades("a8cfe6", 0.5), _shades("3a5a86", 0.3), _shades("e6f2fa", 0.5)
+_DSIX = (("l", 1), ("r", -1))
+
+
+def _barbel(n, s):
+    """One of the two long barbels: five links standing up from the lip."""
+    out, x, z = {}, s * 8.5, -13
+    for j in range(5):
+        w = 2 - 0.25 * j
+        out[f"barb_{n}{j}"] = ([x, 8 + 5 * j, z], "head" if j == 0 else f"barb_{n}{j - 1}", [([x - w / 2, 8 + 5 * j, z - w / 2], [w, 5.4, w], _NZ, "barb" + str(j))])
+    return out
+
+
+def _spirit_links(path, thick, first=0):
+    """Pieces of the snake's body along a path of (x, y, z), each lying from one point to the next and running into it."""
+    out = []
+    for i, ((x0, y0, z0), (x1, y1, z1)) in enumerate(zip(path, path[1:])):
+        w, n = thick(i) if callable(thick) else thick, math.hypot(x1 - x0, z1 - z0)
+        out.append(([(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / 2, (z0 + z1) / 2 - n / 2 - 0.22 * w], [w, w * 0.95, n + 0.44 * w], _ILD if (i + first) % 4 == 0 else _IL, "scale", [0, math.degrees(math.atan2(-(x1 - x0), -(z1 - z0))), 0]))
+    return out
+
+
+def _spirit_ring(y, r, thick, n=14, shift=0.0):
+    """A ring of the snake's body lying at height y, climbing a little as it goes round."""
+    return _spirit_links([(r * math.cos(2 * math.pi * (i + shift) / n), y + thick / 2 + 1.6 * i / n, r * math.sin(2 * math.pi * (i + shift) / n)) for i in range(n + 1)], thick)
+
+
+MOBS.update({
+    "namazu": {
+        "body": ([0, 5, 2], None, [([-8.5, 1, 0], [17, 9, 9], _NZ, "wet"), ([-7, 0, 0], [14, 2, 9], _NZB, "belly"), ([-7, 9.6, 0], [14, 1.4, 8], _NZ, "wet")]),
+        "head": ([0, 5, 1], "body", [([-11, 2, -13], [22, 7, 14], _NZ, "wet"), ([-9, 8, -11], [18, 3, 12], _NZ, "wet"), ([-12, 3.4, -9], [24, 4, 9], _NZ, "wet"), ([-11.4, 3.6, -14.2], [22.8, 2.4, 3], _NZL, "lip"),
+                                     *[([s * 8.6 - 1.5, 9, -9.6], [3, 3, 3], _NZ, "wet") for _, s in _DSIX], *[([s * 9.2 - 1, 10, -10], [2, 2, 2], _NZE, "eye") for _, s in _DSIX]]),
+        "jaw": ([0, 3, -1], "head", [([-10.5, 0, -13.6], [21, 3.4, 13], _NZB, "belly"), ([-11, 1.6, -14], [22, 2, 3], _NZL, "lip"), *[([x, -2.6, -11], [1, 3, 1], _NZ, "barb1") for x in (-5, 4)]]),
+        **_barbel("l", 1), **_barbel("r", -1),
+        **{f"fin_{n}": ([s * 9, 3, 3], "body", [([min(s * 9, s * 20), 2.6, 0], [11, 1, 8], _NZL, "fin:" + ("l" if s > 0 else "r"), [0, s * -14, 0])]) for n, s in _DSIX},
+        "seg1": ([0, 5, 9], "body", [([-6.5, 1.4, 8.4], [13, 8, 9], _NZ, "wet"), ([-5.5, 0.6, 8.4], [11, 2, 9], _NZB, "belly"), ([-0.6, 9, 9.4], [1, 5, 7], _NZL, "fin:u")]),
+        "seg2": ([0, 5, 17], "seg1", [([-4.6, 2, 16.6], [9, 7, 9], _NZ, "wet")]),
+        "seg3": ([0, 5, 25], "seg2", [([-3, 2.4, 24.6], [6, 6, 8], _NZ, "wet")]),
+        "tail": ([0, 5, 32], "seg3", [([-0.5, -2, 31.4], [1, 14, 10], _NZL, "fin:t")]),
+    },
+    "akupara": {
+        "body": ([0, 8, 0], None, [([-14, 6.6, -17], [28, 3, 34], _AKN, "belly")]),
+        "neck": ([0, 10, -16], "body", [([-4, 7, -24], [8, 7, 9], _AK, "wrinkle"), ([-3.4, 13.4, -23], [7, 1, 6], _AKM, "moss")]),
+        "neck1": ([0, 11, -23], "neck", [([-3.4, 8, -30], [7, 6, 8], _AK, "wrinkle")]),
+        "head": ([0, 12, -29], "neck1", [([-4.4, 8.4, -38], [9, 7, 10], _AK, "wrinkle"), ([-3.4, 14.8, -36], [7, 2, 7], _AK, "wrinkle"), ([-3, 8.8, -41], [6, 5, 4], _AKN, "beak"), *[([s * 4.4 - 1, 11, -36.4], [2, 3, 3], ("ffcf70", "fff2c4", "a8722a"), "eye") for _, s in _DSIX],
+                                          *[([s * 4.6 - 1.5, 13.6, -37], [3, 1, 4], _AK, "wrinkle") for _, s in _DSIX], ([-2.4, 16.2, -34], [5, 1, 5], _AKM, "moss")]),
+        "jaw": ([0, 9, -30], "head", [([-3.4, 6.8, -39.6], [7, 2, 9], _AK, "wrinkle"), *[([x, 3.4 - 0.5 * abs(x), -37 + abs(x)], [1, 4, 1], _AKM, "moss") for x in (-2, 0, 2)]]),
+        **{f"leg_{a}{n}": ([s * 13, 10, z], "body", [([s * 13 - 4.5, 3, z - 4.5], [9, 8, 9], _AK, "wrinkle"), ([s * 13 - 5, 0, z - 5.4], [10, 4, 10], _AK, "wrinkle"), *[([s * 13 - 4 + 3 * i, 0, z - 6.6], [2, 2, 2], _AKN, "beak") for i in range(3)]]) for a, z in (("f", -12), ("b", 12)) for n, s in _DSIX},
+        "tail": ([0, 9, 17], "body", [([-2, 7, 16.4], [4, 3, 6], _AK, "wrinkle"), ([-1, 7.4, 22], [2, 2, 5], _AK, "wrinkle")]),
+    },
+    "vodyanoy": {
+        "body": ([0, 6, 0], None, [([-11, 5, -8], [22, 13, 16], _VO, "wet"), ([-9, 3, -9], [18, 16, 18], _VO, "wet"), ([-12, 7, -6], [24, 9, 12], _VO, "wet"), ([-7, 4.4, -10.4], [14, 12, 3], _VOB, "belly"),
+                                    *[([s * 8.4 - 3, 6, -9.8], [6, 11, 3], _VOW, "cloth", [0, s * 10, 0]) for _, s in _DSIX]]),
+        "head": ([0, 18, -1], "body", [([-9, 18, -10.4], [18, 7, 16], _VO, "wet"), ([-7, 24, -7], [14, 2, 11], _VO, "wet"), ([-9.4, 18.4, -11.4], [19, 1, 6], _VOB, "belly"), *[([s * 5.6 - 2.5, 24, -10], [5, 5, 6], _VO, "wet") for _, s in _DSIX],
+                                         *[([s * 5.6 - 2, 25, -10.6], [4, 3, 1], _NZE, "slit") for _, s in _DSIX]]),
+        "hat": ([0, 28, 0], "head", [([-8, 27.4, -4], [16, 1, 14], _VOS, "straw", [-10, 0, 0]), ([-5, 28, -1], [10, 3, 9], _VOS, "straw", [-10, 0, 0]), ([-2.4, 30.6, 1], [5, 2, 5], _VOS, "straw", [-10, 0, 0])]),
+        "jaw": ([0, 19, 2], "head", [([-8.6, 15.6, -11.2], [17, 3, 15], _VOB, "belly")]),
+        **{f"beard{i}_{j}": ([-6.4 + 3.2 * i, 16.4 - 5 * j, -11.4], "jaw" if j == 0 else f"beard{i}_0", [([-8 + 3.2 * i, 11 - 5 * j + 0.5 * abs(i - 2), -12.6 - 0.5 * (i % 2)], [3, 6, 2], _VOG, "weed" + (":end" if j else ""))]) for i in range(5) for j in range(2)},
+        **{f"arm_{n}": ([s * 11, 15, -1], "body", [([s * 12.6 - 2, 7, -3], [4, 9, 4], _VO, "wet")]) for n, s in _DSIX},
+        **{f"fore_{n}": ([s * 12.6, 8, -1], f"arm_{n}", [([s * 12.6 - 1.5, 1, -2.6], [3, 8, 3], _VO, "wet"), *[([s * 12.6 - 2.5 + 2 * i, -1, -3.6 + 0.6 * abs(i - 1)], [1, 3, 3], _VOB, "belly") for i in range(3)]]) for n, s in _DSIX},
+        **{f"leg_{n}": ([s * 6, 5, 0], "body", [([s * 6 - 2.5, 1, -2.5], [5, 5, 5], _VO, "wet"), ([s * 6.6 - 4, 0, -8], [8, 1, 9], _VO, "web", [0, s * -14, 0])]) for n, s in _DSIX},
+        "rack": ([0, 10, 9], "body", [*[([s * 8 - 0.5, 5, 9], [1, 20, 1], _VOW, "wood") for _, s in _DSIX], *[([-9, y, 8.6], [18, 1, 6], _VOW, "wood") for y in (8, 15, 22)], ([-8, 24.4, 9], [16, 1, 1], _VOW, "wood")]),
+        **{f"c{i + 1}": ([-5.4 + 5.4 * (i % 3), 9 + 7 * (i // 3), 11.6], "rack", [([-7.4 + 5.4 * (i % 3), 9 + 7 * (i // 3), 9.8], [4, 4, 4], _VOC, "cup"), ([-7.9 + 5.4 * (i % 3), 12.8 + 7 * (i // 3), 9.3], [5, 1, 5], _VOC, "lid"), ([-5.9 + 5.4 * (i % 3), 13.6 + 7 * (i // 3), 11.3], [1, 1, 1], ("d8a838", "ffe08a", "8a6018"), "lid")]) for i in range(6)},
+    },
+    "ilomba": {
+        "body": ([0, 0, 0], None, _spirit_ring(0, 11.5, 7, 16)),
+        "coil1": ([0, 6, 0], "body", _spirit_ring(6, 9, 6.6, 14, 0.5)),
+        "coil2": ([0, 12, 0], "coil1", _spirit_ring(12, 6, 6, 11)),
+        "tail": ([10, 3, 8], "body", _spirit_links([(9, 3.4, 7), (15, 2.8, 12), (21, 2.2, 14), (27, 1.7, 13), (32, 1.3, 9), (35, 1, 4)], lambda i: 6 - 0.95 * i, 2)),
+        "neck": ([0, 17, 1], "coil2", [([-4, 15, -3], [8, 11, 8], _IL, "scale"), ([-2.6, 15, -3.8], [5, 11, 2], _ILB, "plate")]),
+        "neck1": ([0, 25, 1], "neck", [([-3.6, 24, -3.4], [7, 11, 7], _IL, "scale"), ([-2.4, 24, -4.2], [5, 11, 2], _ILB, "plate"), ([-9, 29, -1.6], [18, 5, 4], _ILD, "scale"), *[([s * 9.4 - 2, 17, -1.4], [4, 14, 4], _ILD, "scale", [0, 0, s * 5]) for _, s in _DSIX]]),
+        "neck2": ([0, 34, 0], "neck1", [([-2.4, 33, -2.6], [5, 5, 5], _IL, "scale")]),
+        "face": ([0, 45.5, 0], "neck2", []),
+        "snake": ([0, 37, 0], "neck2", [([-4.4, 37, -8], [9, 5, 12], _IL, "scale"), ([-3.4, 41, -6], [7, 2, 9], _ILD, "scale"), *[([s * 3.6 - 1.5, 40, -6.4], [3, 2, 3], ("ff5a4a", "ffd0b0", "8a1a1a"), "eye") for _, s in _DSIX]]),
+        "jaw": ([0, 37.6, 2], "snake", [([-3.6, 35.4, -7.4], [7, 2, 10], _ILB, "plate"), *[([s * 2.4 - 0.5, 35, -7], [1, 3, 1], _ILB, "plate") for _, s in _DSIX]]),
+    },
+})
+MOB_BOUNDS.update({"namazu": (14, 2), "akupara": (18, 4), "vodyanoy": (4, 1.2), "ilomba": (5, 1.8)})
+_wig = lambda amp, f: {f"barb_{n}{j}": (lambda t, j=j, s=s: [amp * (0.5 + 0.35 * j) * _s(t, f, -0.13 * j + (0.2 if s > 0 else 0)), 0, s * (2 + 1.6 * j) + amp * 0.5 * _s(t, f * 1.5, -0.1 * j)]) for n, s in _DSIX for j in range(5)}
+MOB_ANIMS["namazu"] = {
+    "buried": _pose(6.0, 36, **_wig(4, 6)),
+    "twitch": _pose(0.8, 32, **_wig(17, 0.4)),
+    "calm": _pose(8.0, 24, **{f"barb_{n}{j}": (lambda t, j=j, s=s: [(-34 if j < 3 else -6) + _s(t, 8, 0.1 * j), 0, s * 8]) for n, s in _DSIX for j in range(5)}),
+    "misc.idle": _pose(4.0, 32, jaw=lambda t: [7 * _b(t, 4), 0, 0], fin_l=lambda t: [0, 0, 8 * _s(t, 4)], fin_r=lambda t: [0, 0, -8 * _s(t, 4)], seg1=lambda t: [0, 5 * _s(t, 4), 0], seg2=lambda t: [0, 7 * _s(t, 4, -0.12), 0], seg3=lambda t: [0, 9 * _s(t, 4, -0.24), 0], tail=lambda t: [0, 14 * _s(t, 4, -0.36), 0],
+                       **{f"barb_{n}{j}": (lambda t, j=j, s=s: [(-52 if j == 0 else 10) + 4 * _s(t, 4, 0.1 * j), 0, s * (14 if j == 0 else 5)]) for n, s in _DSIX for j in range(5)}),
+    "thrash": _pose(1.6, 48, body=lambda t: [-13 * _bump(t, 0.35, 0.35) + 9 * _bump(t, 0.85, 0.2), 0, 7 * _s(t, 1.6)], body_p=lambda t: [0, 5 * _bump(t, 0.4, 0.4), 0], jaw=lambda t: [30 * _bump(t, 0.5, 0.4), 0, 0], seg1=lambda t: [-12 * _bump(t, 0.4, 0.4) + 10 * _bump(t, 0.9, 0.2), 16 * _s(t, 0.8), 0],
+                    seg2=lambda t: [-18 * _bump(t, 0.45, 0.4) + 14 * _bump(t, 0.92, 0.2), 20 * _s(t, 0.8, -0.1), 0], seg3=lambda t: [-22 * _bump(t, 0.5, 0.4) + 18 * _bump(t, 0.94, 0.2), 24 * _s(t, 0.8, -0.2), 0], tail=lambda t: [-20 * _bump(t, 0.55, 0.4), 30 * _s(t, 0.8, -0.3), 0], fin_l=lambda t: [0, 0, 30 * _s(t, 0.4)], fin_r=lambda t: [0, 0, -30 * _s(t, 0.4)], **_wig(24, 0.8)),
+}
+_plod = lambda t, ph: 17 * _s(t, 5, ph)
+MOB_ANIMS["akupara"] = {
+    "misc.idle": _pose(10.0, 40, neck=lambda t: [2 * _s(t, 10), 6 * _s(t, 10, 0.1), 0], neck1=lambda t: [3 * _s(t, 10, -0.1), 7 * _s(t, 10), 0], head=lambda t: [-3 * _s(t, 10, -0.2), 9 * _s(t, 10, -0.1), 4 * _bump(t, 7, 1.2)], jaw=lambda t: [9 * _bump(t, 3.4, 1) + 2 * _b(t, 5), 0, 0], tail=lambda t: [0, 12 * _s(t, 5), 0]),
+    "move.walk": _pose(5.0, 50, neck=lambda t: [3 * _s(t, 2.5), 4 * _s(t, 5), 0], neck1=lambda t: [3 * _s(t, 2.5, -0.15), 0, 0], head=lambda t: [-5 * _s(t, 2.5, -0.2), 0, 0], tail=lambda t: [0, 14 * _s(t, 5), 0],
+                       **{f"leg_{a}": (lambda t, ph=ph: [_plod(t, ph), 0, 0]) for a, ph in (("fl", 0), ("br", 0.08), ("fr", 0.5), ("bl", 0.58))}, **{f"leg_{a}_p": (lambda t, ph=ph: [0, 1.8 * max(0, _s(t, 5, ph + 0.25)), 0]) for a, ph in (("fl", 0), ("br", 0.08), ("fr", 0.5), ("bl", 0.58))}),
+    "hide": _pose(6.0, 24, neck_p=[0, -1, 13], neck1_p=[0, 0, 5], head_p=[0, 0, 4], head=lambda t: [4 + 1.5 * _s(t, 6), 0, 0], tail=[0, 60, 0]),
+}
+_CUPS = {f"cups_{n}": _anim(1.0, {f"c{i + 1}": {"scale": lambda t, v=1 if i < n else 0.001: [v, v, v]} for i in range(6)}, 2) for n in range(7)}
+_BEARD = lambda f, a: {f"beard{i}_{j}": (lambda t, i=i, j=j: [a * _s(t, f, 0.12 * i - 0.15 * j), 0, a * 0.6 * _s(t, f, 0.2 * i)]) for i in range(5) for j in range(2)}
+MOB_ANIMS["vodyanoy"] = {
+    "misc.idle": _pose(7.0, 42, body=lambda t: [1.5 * _s(t, 3.5), 0, 0], head=lambda t: [2 * _s(t, 3.5, 0.1), 16 * _bump(t, 2, 0.9) - 14 * _bump(t, 5, 0.8), 6 * _bump(t, 5, 0.8)], jaw=lambda t: [3 * _b(t, 3.5) + 16 * _bump(t, 3.6, 0.35), 0, 0], hat=lambda t: [-9 * _bump(t, 3.7, 0.3), 0, 0], arm_l=lambda t: [-16 + 3 * _s(t, 3.5), 0, -7], arm_r=lambda t: [-16 - 3 * _s(t, 3.5) - 46 * _bump(t, 5, 0.8), 0, 7], fore_l=[-28, 0, 14],
+                       fore_r=lambda t: [-28 - 40 * _bump(t, 5, 0.8), 0, -14], **_BEARD(3.5, 4)),
+    "move.walk": _pose(0.9, 24, body=lambda t: [6, 6 * _s(t, 0.9), 8 * _s(t, 0.9)], body_p=lambda t: [0, 0.9 * _b(t, 0.45), 0], head=lambda t: [-5, -5 * _s(t, 0.9), -6 * _s(t, 0.9)], hat=lambda t: [3 * _s(t, 0.45), 0, 0], leg_l=lambda t: [-32 * _s(t, 0.9), 0, 0], leg_r=lambda t: [32 * _s(t, 0.9), 0, 0], arm_l=lambda t: [22 * _s(t, 0.9), 0, -14], arm_r=lambda t: [-22 * _s(t, 0.9), 0, 14], fore_l=[-20, 0, 0], fore_r=[-20, 0, 0], rack=lambda t: [2 * _s(t, 0.45, 0.2), 0, 0], **_BEARD(0.9, 9)),
+    **_CUPS,
+}
+_SLITHER = lambda f, k: {"body": lambda t: [0, k * 14 * _s(t, f), 0], "coil1": lambda t: [0, -k * 20 * _s(t, f, 0.1), 2 * _s(t, f)], "coil2": lambda t: [0, k * 24 * _s(t, f, 0.2), -2 * _s(t, f)], "tail": lambda t: [0, 16 * _s(t, f, 0.3), 0]}
+MOB_ANIMS["ilomba"] = {
+    "misc.idle": _pose(6.0, 36, neck=lambda t: [2 * _s(t, 6), 0, 2.5 * _s(t, 6, 0.2)], neck1=lambda t: [-2 * _s(t, 6, 0.1), 0, -2.5 * _s(t, 6, 0.3)], neck2=lambda t: [1.5 * _s(t, 6, 0.2), 0, 10 * _bump(t, 4.2, 0.7)], tail=lambda t: [0, 8 * _s(t, 6), 0]),  # stands there like somebody waiting, only the head tips a little too far
+    "move.walk": _pose(1.6, 32, neck=lambda t: [8, 0, 7 * _s(t, 1.6)], neck1=lambda t: [-4, 0, -9 * _s(t, 1.6, 0.12)], neck2=lambda t: [-3, 0, 5 * _s(t, 1.6, 0.2)], **_SLITHER(1.6, 1)),
+    "bite": _pose(0.7, 24, neck=lambda t: [-22 * _bump(t, 0.15, 0.15) + 46 * _bump(t, 0.38, 0.16), 0, 0], neck1=lambda t: [-18 * _bump(t, 0.15, 0.15) + 30 * _bump(t, 0.38, 0.16), 0, 0], neck2=lambda t: [20 * _bump(t, 0.15, 0.15) - 34 * _bump(t, 0.38, 0.16), 0, 0], jaw=lambda t: [44 * _bump(t, 0.3, 0.2), 0, 0]),
+    "worn": _anim(1.0, {"snake": {"scale": lambda t: [0.001] * 3}, "face": {"scale": lambda t: [1.2] * 3, "rotation": lambda t: [0, 180, 0]}}, 2),
+    "melted": _anim(1.0, {"snake": {"scale": lambda t: [1] * 3}, "face": {"scale": lambda t: [0.001] * 3}}, 2),
+}
+
+
+def _paint_triton(detail, f, sides, t, g, glow, rnd, base, hi, lo):
+    """Wet skin with blotches, pale bellies, wrinkled hide, scales, moss and weed, straw, porcelain with a blue pattern."""
+    kind, _, rest = (detail or "").partition(":")
+    cells = lambda r: ((x, y) for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
+    if kind == "eye":
+        for r in f.values():
+            for x, y in cells(r):
+                glow(x, y, hi if (x - r[0]) + (y - r[1]) < 2 else base)
+        return True
+    seed = rnd.random() * 9
+    for fn, r in f.items():
+        x0, y0, x1, y1 = r
+        for x, y in cells(r):
+            u, v = (x - x0) / max(1, x1 - x0), (y - y0) / max(1, y1 - y0)
+            k = 0.8 if fn == "top" else 0.08 if fn == "bottom" else 0.7 - 0.45 * v
+            k += 0.05 * (rnd.random() - 0.5)
+            if kind in ("wet", "web"):
+                k += 0.2 * math.sin(x * 0.42 + seed + 1.6 * math.sin(y * 0.33)) * math.sin(y * 0.5 + seed) + (0.22 if fn == "top" and rnd.random() < 0.06 else 0)
+            elif kind == "wrinkle":
+                k += 0.17 * math.sin(y * 1.25 + 1.3 * math.sin(x * 0.35 + seed)) + 0.07 * math.sin(x * 0.9)
+            elif kind == "scale":
+                k += -0.22 if (x + 2 * y) % 8 == 0 or (x - 2 * y) % 8 == 0 else 0.1 if (x + 2 * y) % 8 == 2 else 0.02
+            elif kind == "plate":
+                k += 0.2 if y % 4 == 0 else -0.12 if y % 4 == 3 else 0.05
+            elif kind in ("moss", "weed"):
+                k += 0.3 * (rnd.random() - 0.5) + (0.14 * math.sin(x * 2.2) if kind == "weed" else 0)
+            elif kind == "straw":
+                k += 0.18 * math.sin(x * 1.9 + (y * 0.8 if fn == "top" else 0)) + 0.08 * math.sin(y * 2.5)
+            elif kind == "wood":
+                k += 0.14 * math.sin((y if x1 - x0 > y1 - y0 else x) * 1.6 + seed)
+            elif kind in ("belly", "beak"):
+                k += 0.1 * math.sin(y * 0.9 + seed)
+            c = _mix(lo, base, 2 * max(0, k)) if k < 0.5 else _mix(base, hi, min(1, 2 * k - 1))
+            t.px(x, y, _mix(c, lo, 0.35) if fn not in ("top", "bottom") and x in (x0, x1) and x1 - x0 > 3 else c)
+        if kind == "fin":  # rays, a frayed edge away from the body
+            for x, y in cells(r):
+                a = {"l": (x - x0) / max(1, x1 - x0), "r": (x1 - x) / max(1, x1 - x0)}.get(rest)
+                if rest in ("l", "r"):
+                    if fn == "bottom":
+                        a = 1 - a if rest == "l" else a
+                        a = (x - x0) / max(1, x1 - x0) if rest == "l" else (x1 - x) / max(1, x1 - x0)
+                    ray = (y - y0) % 4 == 0
+                    if fn in ("top", "bottom") and a > 0.72 + 0.2 * math.sin((y - y0) * 1.1):
+                        t.im.putpixel((x, y), (0, 0, 0, 0))
+                        continue
+                elif rest == "u":
+                    ray = (x - x0) % 3 == 0
+                    if fn in ("left", "right") and (y - y0) < 3 + 3 * math.sin((x - x0) * 0.9):
+                        t.im.putpixel((x, y), (0, 0, 0, 0))
+                        continue
+                else:  # the tail: forked
+                    b = (x - x0) / max(1, x1 - x0) if fn == "left" else (x1 - x) / max(1, x1 - x0)
+                    b, h = 1 - b, abs((y - y0) / max(1, y1 - y0) - 0.5) * 2
+                    ray = (y - y0) % 4 == 0
+                    if fn in ("left", "right") and (h > 0.35 + 0.75 * b or b > 0.62 + 0.4 * h):
+                        t.im.putpixel((x, y), (0, 0, 0, 0))
+                        continue
+                if ray:
+                    t.px(x, y, lo)
+    if kind == "fin":  # thin as paper: nothing round its edges
+        for fn in ("front", "back", "left", "right") if rest in ("l", "r") else ("front", "back", "top", "bottom"):
+            for x, y in cells(f[fn]):
+                t.im.putpixel((x, y), (0, 0, 0, 0))
+    x0, y0, x1, y1 = f["front"]
+    if kind == "barb0" or kind.startswith("barb") and kind != "barb":
+        tip = int(kind[4:] or 0)
+        if tip == 4:
+            for r in sides:
+                for x, y in cells(r):
+                    if y < r[1] + 4:
+                        glow(x, y, "ffd24a")
+    elif kind == "slit":
+        for x, y in cells(f["front"]):
+            glow(x, y, "1c1408" if abs(x - (x0 + x1) / 2) < 1 and y0 < y < y1 else hi if y == y0 else base)
+    elif kind == "lip":
+        t.rect(x0, y1, x1, y1, "1c1218")
+    elif kind == "cup":
+        for r in sides:
+            for x, y in cells(r):
+                if y - r[1] in (1, 5) or (x - r[0]) % 4 == 1 and 2 <= y - r[1] <= 4:
+                    t.px(x, y, "3a62b8")
+    elif kind == "lid":
+        for r in sides:
+            t.rect(r[0], r[3], r[2], r[3], "3a62b8" if base != "d8a838" else lo)
+    elif kind == "weed" and rest == "end":
+        for n in ("front", "back", "left", "right"):
+            r = f[n]
+            for x in range(r[0], r[2] + 1):
+                for y in range(r[3] - (3 * x + 1) % 5, r[3] + 1):
+                    t.im.putpixel((x, y), (0, 0, 0, 0))
+    elif kind == "scale":
+        for r in sides[:2]:  # frost glitters
+            for x, y in cells(r):
+                if rnd.random() < 0.015:
+                    glow(x, y, "ffffff")
+    elif kind == "web":
+        r = f["top"]
+        for x in range(r[0], r[2] + 1, 5):
+            t.rect(x, r[1], x, r[3], hi)
+    return True
 
 
 def _paint_god(detail, f, sides, t, g, glow, rnd, base, hi, lo, veins):
@@ -6576,7 +6797,7 @@ def mobs():
             if (cu, cv) in painted:
                 continue
             painted.add((cu, cv))
-            if name in CREW_MOBS:  # only what GeckoLib shows of it: it rounds sizes down
+            if name in CREW_MOBS or name in TRITON_MOBS:  # only what GeckoLib shows of it: it rounds sizes down
                 w, h, d = (math.floor(v) for v in size)
             r = lambda a, b, c, e: (a * k, b * k, c * k - 1, e * k - 1)
             f = {"top": r(cu + d, cv, cu + d + w, cv + d), "bottom": r(cu + d + w, cv, cu + d + 2 * w, cv + d),
@@ -6642,6 +6863,8 @@ def mobs():
             if name in NEPTUNE_MOBS and _paint_neptune(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in GOD_MOBS and _paint_god(detail, f, sides, t, g, glow, rnd, base, hi, lo, veins):
+                continue
+            if name in TRITON_MOBS and _paint_triton(detail, f, sides, t, g, glow, rnd, base, hi, lo):
                 continue
             if name in CREW_MOBS and _paint_crew(detail, f, sides, t, g, glow, rnd, base, hi, lo, veins):
                 continue
@@ -7803,7 +8026,8 @@ EGGS = {"shadow_shard": (SHADE, SHADE_HI, SHADE_LO, "8a5cff"), "regolith_mite": 
         "shepherd_moon": (*_RIC, _RGO[0]), "bolas": (*_RSI, _RIC[1]), "spoke_fan": (*_RFR, "b8a0ff"), "helmling": (*_RHS, _RHO[0]),
         "dune_skiff": (*_TSA, _TVE), "samara": (*_TWI, "ff5a3c"), "magic_island": (*_TFO, "e0b060"), "canyon_piper": (*_TBA, _THO[1]), "spark_train": (*_TGL, _TSK),
         "rivetling": (*_URM, _URE[0]), "fold_crane": (*_UCR, _UCV[0]), "mirror_image": (*_UIM, _UIS), "toppler": (*_URF, _UHE[0]),
-        "front_rider": (*_NBD, "f0643c"), "shroud": (*_NCL, "9fe4f0"), "ice_borer": (*_NSC, _NSR[1]), "hippocamp": (*_NHI, _NHM[0]), "siren": (*_NHR, _NLP[0]), "sea_god": (*_DSK, _DGO[0])}
+        "front_rider": (*_NBD, "f0643c"), "shroud": (*_NCL, "9fe4f0"), "ice_borer": (*_NSC, _NSR[1]), "hippocamp": (*_NHI, _NHM[0]), "siren": (*_NHR, _NLP[0]), "sea_god": (*_DSK, _DGO[0]),
+        "namazu": (*_NZ, _NZE[0]), "akupara": (*_AK, _AKN[0]), "vodyanoy": (*_VO, _VOG[0]), "ilomba": (*_IL, _ILD[0])}
 
 
 def eggs():

@@ -177,7 +177,7 @@ public final class Triton {
     }
 
     /** The ice over {@code at} breaks, and a geyser shoots up. */
-    static void burst(ServerLevel level, BlockPos at) {
+    public static void burst(ServerLevel level, BlockPos at) {
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, LID + 1, 1))) if (ice(level.getBlockState(p))) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
         double x = at.getX() + 0.5, y = at.getY() + 2, z = at.getZ() + 0.5;
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Content.CLEAR_NITROGEN_ICE.get().defaultBlockState()), true, true, x, y, z, 160, 1, 1.5, 1, 0.5);

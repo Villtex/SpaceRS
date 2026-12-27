@@ -380,6 +380,14 @@ Vorlagen: `de.spacers.mob.MarsMob` (fünf Mars-Kreaturen), `de.spacers.client.Li
 - **Menschen** (`_person`, `_hairdo` in `tools/textures.py`): ein Knochengerüst, gemeinsame Animationen, je Figur Statur, Farben und ein Gegenstand, an dem man sie erkennt. Augen zu = `_dim`-Textur.
 - **Tagesablauf** (`mob/Crew`, `WinterCampLayout.spot`): Platz und Tätigkeit je Tagesabschnitt aus dem Plan, hinlaufen mit `createPath(pos, 0)`, nach 25 s einfach da sein. Beim Sitzen und Liegen (`noPhysics`) jeden Tick Ort und Geschwindigkeit setzen, sonst treiben sie davon.
 
+## Triton (Teil 13zz15): lebende Insel, Tier im Eis, Gesicht des Spielers
+
+- **Tier, auf dem man wohnt** (`mob/Akupara`, `ship/AkuparaGarden`): Der Rücken ist ein `held`-Schiff aus Blöcken (`GhostShip.raise` ohne Ballast), das Tier steuert es über `withMotion` (Drift und Drehung) und sitzt als `HullSitter` darauf. So laufen beide nie auseinander, und Bauen, Pflanzen, Mitfahren gibt es geschenkt.
+- **Im Boden liegen:** `noPhysics`, Ort jeden Tick setzen, `IN_WALL`-Schaden ablehnen. Unter klarem Eis sieht man das ganze Tier.
+- **Kopf eines Spielers auf einem GeckoLib-Knochen:** `BlockAndItemGeoLayer` mit `PLAYER_HEAD` und `DataComponents.PROFILE` (`client/WornFace`). `addRenderData` muss auch die **leere** Liste setzen, sonst bleibt das alte Bild; der Kopf sitzt 8 Pixel unter dem Drehpunkt und schaut nach hinten (180° drehen).
+- **Goals laufen nur jeden zweiten Tick** und bei ungerader Entity-Nummer nie bei `tickCount % 10 == 0`: in `canUse` mit `random.nextInt` drosseln.
+- Zuschauer zählen für Spawner und Ziele nicht: zum Prüfen Kreativmodus. `tools/textures.py`: vor neuen Hilfsfunktionen prüfen, ob es den Namen schon gibt (`_coil`, `_ramp` waren vergeben); danach das ganze Skript laufen lassen, `git status` darf keine alten Texturen zeigen.
+
 ## Trefferzonen auf beiden Loadern
 
 - **Trefferzonen:** Kreatur `implements Multipart` (oder `GanymedeMob.Parted`), Teile `extends BodyPart`. `BodyPart` gibt es zweimal (`src/main`, `fabric/src/main`),

@@ -1077,6 +1077,13 @@ public final class Content {
     public static final Reg<EntityType<de.spacers.mob.StormLeviathan>> STORM_LEVIATHAN = ENTITIES.register("storm_leviathan",
             id -> EntityType.Builder.of(de.spacers.mob.StormLeviathan::new, MobCategory.MONSTER).sized(10f, 2.5f).fireImmune().clientTrackingRange(16)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    // Triton's water spirits (docs/planeten/triton-kreaturen.md, Teil 13zz15)
+    public static final Reg<EntityType<de.spacers.mob.TritonMob.Namazu>> NAMAZU = mob("namazu", de.spacers.mob.TritonMob.Namazu::new, 2.6f, 1.5f);
+    public static final Reg<EntityType<de.spacers.mob.TritonMob.Vodyanoy>> VODYANOY = mob("vodyanoy", de.spacers.mob.TritonMob.Vodyanoy::new, 1.4f, 1.9f);
+    public static final Reg<EntityType<de.spacers.mob.TritonMob.Ilomba>> ILOMBA = mob("ilomba", de.spacers.mob.TritonMob.Ilomba::new, 1.3f, 2.8f);
+    public static final Reg<EntityType<de.spacers.mob.Akupara>> AKUPARA = ENTITIES.register("akupara",
+            id -> EntityType.Builder.of(de.spacers.mob.Akupara::new, MobCategory.CREATURE).sized(5, 2.2f).clientTrackingRange(16).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     /** The six of the winter camp on Triton, in the order of {@link de.spacers.mob.Crew#NAMES}; no eggs, there is one of each. */
     public static final List<Reg<EntityType<de.spacers.mob.Crew>>> CREW = java.util.stream.IntStream.range(0, 6).mapToObj(i -> ENTITIES.register("crew_" + de.spacers.mob.Crew.NAMES[i],
             id -> EntityType.Builder.<de.spacers.mob.Crew>of((type, level) -> new de.spacers.mob.Crew(type, level, i), MobCategory.MISC).sized(0.6f, 1.85f).eyeHeight(1.65f).clientTrackingRange(8)
@@ -1179,6 +1186,10 @@ public final class Content {
         egg("ice_borer", ICE_BORER);
         egg("hippocamp", HIPPOCAMP);
         egg("siren", SIREN);
+        egg("namazu", NAMAZU);
+        egg("akupara", AKUPARA);
+        egg("vodyanoy", VODYANOY);
+        egg("ilomba", ILOMBA);
         egg("fold_crane", FOLD_CRANE);
         egg("mirror_image", MIRROR_IMAGE);
         egg("toppler", TOPPLER);
@@ -1321,6 +1332,10 @@ public final class Content {
         out.accept(SELENITE_WISP.get(), DungeonMob.Wisp.attributes().build());
         out.accept(DUST_WRAITH.get(), DungeonMob.Wraith.attributes().build());
         out.accept(SHADOW_SHARD.get(), DungeonMob.Shade.attributes().build());
+        out.accept(NAMAZU.get(), de.spacers.mob.TritonMob.Namazu.attributes().build());
+        out.accept(VODYANOY.get(), de.spacers.mob.TritonMob.Vodyanoy.attributes().build());
+        out.accept(ILOMBA.get(), de.spacers.mob.TritonMob.Ilomba.attributes().build());
+        out.accept(AKUPARA.get(), de.spacers.mob.Akupara.attributes().build());
         CREW.forEach(c -> out.accept(c.get(), de.spacers.mob.Crew.attributes().build()));
         out.accept(CORE.get(), Core.attributes().build());
         out.accept(SATELLITE.get(), Core.Satellite.attributes().build());

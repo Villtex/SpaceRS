@@ -568,12 +568,13 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 
 - Flächenangriffe (Aschewolke der Aschespucker, Platzen des Gassaugers, Blitz des Aals) prüfen keine Wand, weder an Land noch am Schiff; nur Zielen, Bisse und Schüsse tun das.
 
-## Triton (13zz11 bis 13zz14, 27.12.2026)
+## Triton (13zz11 bis 13zz15, 27.12.2026)
 
 - Erzeugung 12–16 ms je Chunk (Titan 10–13, Io 23), gemessen mit `forceload add` von 10×10 Chunks.
 - Fahrt mit einem großen Geysir: 14 s hinauf auf y 288, 8 Blöcke/s nach Westen, 30 s hinunter, zusammen 84 s. Ein Floß schießt über die Fahne hinaus (y 321) und fällt in sie zurück.
 - Eine Fackel zwei Blöcke unter einer Decke, die schon vorher zu war, wirkt erst mit dem nächsten Zufallstick (bis über eine Minute): Nur Eis direkt neben der Fackel und frisch gesetztes Eis prüft nach 3 s.
 - Wer weniger als eine Minute nach dem Ausbruch in die Dimension kommt, sieht einen eigenen Geysir erst nach höchstens 2 s (Paket alle 40 Ticks).
+- **Wassergeister (13zz15):** Akupara ist je Welt nur einmal da (`data/akupara`); eine zweite gibt es aus dem Spawn-Ei. Sie wandert nur, solange jemand in der Nähe ist. Nicht geprüft: Töne, zwei Spieler (Ilomba mit fremdem Gesicht), Akupara über sehr steiles Gelände, Bauen auf ihrem Rücken über längere Zeit, Sterben und Zurückholen beim Vodyanoy am Stück.
 - **Winterlager (13zz14):** Zum Testen: Pult bei 325 96 2394 (`data merge block … {energy:20000}`, `stage` = Bit je Wachem, 64 = Rad lief schon). Welche Geschichten jemand schon gehört hat, merken sich die Sechs nur bis zum Entladen. In Chunks, die vor 13zz14 erzeugt wurden, fehlt das Lager. Taut man das Schiff frei, lösen die Fackeln meist noch ein, zwei echte Geysire aus.
 - Nicht geprüft in 13zz14: Töne, zwei echte Spieler, die Hilfen von Aurel und Pavel mit echten Klicks, Schiff vom Triton bis zur Erde.
 - Sprungkristalle (13zz13): alle Schlote zusammen geben rund 1.250 Kristalle, danach ist Schluss (Drusen wachsen nicht nach; später verkaufen die Kethra welche). In Chunks, die vor 13zz13 erzeugt wurden, fehlen sie. Der nächste Schlot bei Mahilani: x 260, z 2.371.

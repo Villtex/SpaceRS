@@ -141,6 +141,14 @@ public final class SpaceRSClient {
         e.registerBlockEntityRenderer(Content.ELECTROLYZER_BE.get(), ElectrolyzerRenderer::new);
         e.registerBlockEntityRenderer(Content.GANTRY_BE.get(), GantryRenderer::new);
         e.registerBlockEntityRenderer(Content.GEYSER_WHEEL_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.GEYSER_WHEEL_BE.get()));
+        e.registerEntityRenderer(Content.NAMAZU.get(), ctx -> tall(ctx, Content.NAMAZU.get(), null, "body", false, 5, 4).withScale(2));
+        e.registerEntityRenderer(Content.AKUPARA.get(), ctx -> tall(ctx, Content.AKUPARA.get(), null, "body", false, 10, 4).withScale(4));
+        e.registerEntityRenderer(Content.VODYANOY.get(), ctx -> tall(ctx, Content.VODYANOY.get(), "head", "body", false, 0.8, 0.5));
+        e.registerEntityRenderer(Content.ILOMBA.get(), ctx -> {
+            var r = tall(ctx, Content.ILOMBA.get(), "neck2", "body", false, 1.5, 0.5);
+            r.withRenderLayer((com.geckolib.renderer.layer.GeoRenderLayer) new WornFace(ctx, r));
+            return r;
+        });
         Content.CREW.forEach(c -> e.registerEntityRenderer(c.get(), ctx -> new LivelyRenderer<>(ctx, c.get(), "head", "body", false, m -> m.sleeps() ? "_dim" : "")));
         e.registerBlockEntityRenderer(Content.JUMP_DRIVE_BE.get(), ctx -> new GeoBlockRenderer<>(ctx, Content.JUMP_DRIVE_BE.get()));
         e.registerBlockEntityRenderer(Content.COCKPIT_BE.get(), SpaceRSClient::cockpit);

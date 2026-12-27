@@ -334,3 +334,4 @@ Reihenfolge: **Silhouette → Palette → Tiefe → Dach → Details**; Verzieru
 - **Runder Raum dicht:** Innenraum höchstens so weit wie die nächste Lage darüber (`min(r(y) − Wand, r(y+1) − 0,4)`), sonst hat die Kuppel Löcher. Zwei Schalen: außen Farbe, innen weiß, sonst ist es innen düster.
 - **Schiff als Teil eines Bauwerks:** echtes Schiff `held` mit gekippter `Pose` ins Gelände setzen (`ship/CampShip`), Bauen über `GhostShip.raise`. Vor dem Loslassen prüfen, dass nach dem Aufrichten kein Weltblock in ihm steckt (ein Lampenpfosten hielt es fest). Schwerpunkt mit den Massen aus `ShipPhysics` rechnen.
 - GameTests mit vielen Chunks: hohe Zeitgrenze (20.000 Ticks), der leere Testserver rast den Chunks davon.
+- GameTests räumen Schiffe selbst weg (`RamTest.scrap`): Fabric benutzt die Testwelt weiter, ein stehen gebliebener Garten ließ beim nächsten Lauf `ring_ram` durchfallen. Verdächtige Ausfälle allein und nach Löschen von `fabric/run/gametest/world` wiederholen.

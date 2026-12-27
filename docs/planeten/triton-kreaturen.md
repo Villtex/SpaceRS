@@ -1,6 +1,6 @@
 # Entwurf: Kreaturen auf Triton (Teil 13zz15)
 
-Status: **freigegeben 27.12.2026**: Namazu, Akupara, Vodyanoy und Ilomba (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A (vier Arten nach echten Wassergeistern; der Boss hat einen eigenen Entwurf,
+Status: **gebaut 27.12.2026** (Einzelheiten `docs/ENTWURF.md` Abschnitt 12): Namazu, Akupara, Vodyanoy und Ilomba (Auswahl unten). Grundlage: Steckbrief [triton.md](triton.md), Entscheidung 5A (vier Arten nach echten Wassergeistern; der Boss hat einen eigenen Entwurf,
 [triton-boss.md](triton-boss.md)). Gebaut wird nach Skill `spacers-creatures`: GeckoLib-Modell, gemalte Textur, Leuchten, Partikel. Beute nur aus vorhandenen Items.
 
 **Leitidee:** Die Astronomen haben Triton nach Wassergeistern aus aller Welt benannt. Was, wenn sie nicht gewusst haben, dass die Namen stimmen? Jeder Geist lebt **an dem Ort, der wirklich

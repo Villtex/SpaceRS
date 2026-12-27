@@ -93,6 +93,10 @@ public final class ServerTests {
         TESTS.put("nitrogen_ice", new Test(ServerTests::nitrogenIce, 200, 8));
         TESTS.put("own_geyser", new Test(ServerTests::ownGeyser, 300, 24));
         TESTS.put("winter_camp", new Test(ServerTests::winterCamp, 20_000, 40));
+        TESTS.put("namazu", new Test(ServerTests::namazu, 3_000, 24));
+        TESTS.put("vodyanoy", new Test(ServerTests::vodyanoy, 3_000, 24));
+        TESTS.put("ilomba", new Test(ServerTests::ilomba, 3_000, 16));
+        TESTS.put("akupara", new Test(ServerTests::akupara, 20_000, 48));
         TESTS.put("camp_ship", new Test(de.spacers.ship.RamTest::campShip, 20_000, 40));
         TESTS.put("oil_sinks", new Test(ServerTests::oilSinks, 1_500, 8));
         TESTS.put("methane_sinks", new Test(ServerTests::methaneSinks, 1_500, 8));
@@ -612,6 +616,97 @@ public final class ServerTests {
                     helper.assertTrue(jana.size() == 1 && !jana.getFirst().sleeps() && jana.getFirst().distanceToSqr(Vec3.atCenterOf(chamber)) > 9, "one Jana, awake, away from the chamber");
                 })
                 .thenExecute(() -> level.getEntitiesOfClass(de.spacers.mob.Crew.class, new net.minecraft.world.phys.AABB(camp).inflate(40)).forEach(net.minecraft.world.entity.Entity::discard))
+                .thenSucceed();
+    }
+
+    /** The catfish lies still under a stone; struck without one it heaves itself out of the ice and hits what is close (Teil 13zz15). */
+    private static void namazu(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 mid = arena(helper, 8, Content.TRITON_ICE.get().defaultBlockState());
+        var fish = Content.NAMAZU.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        fish.lie(BlockPos.containing(mid), 0);
+        level.addFreshEntity(fish);
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(3, 0, 0));
+        pig.setNoAi(true);
+        whenLoaded(helper, mid, 8)
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(!fish.lashes() && fish.getY() < mid.y - 1.2, "lies in the ice");
+                    fish.hurtServer(level, level.damageSources().generic(), 1);
+                    helper.assertTrue(fish.lashes(), "wakes");
+                })
+                .thenIdle(50)
+                .thenExecute(() -> {
+                    helper.assertTrue(fish.getY() > mid.y - 0.6, "heaves itself up, at " + (fish.getY() - mid.y));
+                    helper.assertTrue(pig.isRemoved() || pig.getHealth() < pig.getMaxHealth(), "hits the pig");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!fish.lashes() && fish.getY() < mid.y - 1.2, "lies down again"))
+                .thenExecute(() -> {
+                    fish.discard();
+                    pig.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** The Vodyanoy puts what lies about into his cups; for a bucket of water he gives it all back (Teil 13zz15). */
+    private static void vodyanoy(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 mid = arena(helper, 8, Blocks.STONE.defaultBlockState());
+        var man = put(helper, Content.VODYANOY.get(), mid);
+        var cups = de.spacers.mob.TritonMob.Cups.of(level);
+        int before = cups.size();
+        var thing = new net.minecraft.world.entity.item.ItemEntity(level, mid.x + 4, mid.y, mid.z, new ItemStack(net.minecraft.world.item.Items.NETHER_STAR));
+        thing.setDeltaMovement(Vec3.ZERO);
+        thing.setPickUpDelay(32_767);
+        level.addFreshEntity(thing);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        whenLoaded(helper, mid, 8)
+                .thenIdle(100)
+                .thenExecute(() -> helper.assertTrue(thing.isAlive(), "what was just dropped he leaves alone"))
+                .thenWaitUntil(() -> helper.assertTrue(!thing.isAlive() && cups.size() == before + 1, "in the cup"))
+                .thenExecute(() -> {
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+                    man.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+                    helper.assertTrue(cups.size() == 0 && player.getInventory().countItem(net.minecraft.world.item.Items.NETHER_STAR) == 1 && player.getMainHandItem().is(net.minecraft.world.item.Items.BUCKET), "gives it back for the water");
+                    man.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** A torch melts the face the Ilomba wears, and from then on it is quick (Teil 13zz15). */
+    private static void ilomba(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 mid = arena(helper, 5, Blocks.STONE.defaultBlockState());
+        var snake = put(helper, Content.ILOMBA.get(), mid);
+        whenLoaded(helper, mid, 5)
+                .thenIdle(30)
+                .thenExecute(() -> {
+                    helper.assertFalse(snake.melted(), "keeps its face in the cold");
+                    level.setBlockAndUpdate(snake.blockPosition().east(), Blocks.TORCH.defaultBlockState());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(snake.melted() && snake.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0.3, "melted"))
+                .thenExecute(snake::discard)
+                .thenSucceed();
+    }
+
+    /** The tortoise walks, her garden with her, and under its dome one can breathe (Teil 13zz15). */
+    private static void akupara(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 mid = arena(helper, 30, Blocks.STONE.defaultBlockState());
+        var her = de.spacers.mob.Akupara.place(level, mid, 0);
+        whenLoaded(helper, mid, 30)
+                .thenIdle(200)
+                .thenExecute(() -> {
+                    var ship = de.spacers.ship.AkuparaGarden.get(level, her.plot());
+                    helper.assertTrue(ship != null && her.sits(), "she has her garden");
+                    double went = her.position().subtract(mid).horizontalDistance(), apart = Math.hypot(her.getX() - ship.pose().x(), her.getZ() - ship.pose().z());
+                    helper.assertTrue(went > 1.5 && apart < 0.1 && Math.abs(her.getY() - mid.y) < 1.2, "walks: " + went + " blocks, " + apart + " from her shell, " + (her.getY() - mid.y) + " up");
+                    Vec3 in = her.position().add(0, de.spacers.world.AkuparaLayout.LEGS + 1.5, 0);
+                    helper.assertTrue(de.spacers.ship.AkuparaGarden.shelters(level, in) && !de.spacers.ship.AkuparaGarden.shelters(level, in.add(0, 8, 0)), "air under the dome only");
+                    her.hurtServer(level, level.damageSources().generic(), 1_000);
+                    helper.assertTrue(!her.isAlive() && !de.spacers.ship.AkuparaGarden.get(level, ship.plot()).held(), "her shell comes down");
+                    de.spacers.ship.RamTest.scrap(level, ship.plot());
+                })
                 .thenSucceed();
     }
 

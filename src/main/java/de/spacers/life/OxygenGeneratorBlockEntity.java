@@ -132,8 +132,9 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
                 || state.is(Content.PRESSURE_DOOR.get()) && !state.getValue(DoorBlock.OPEN);
     }
 
-    /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not. */
+    /** Whether {@code pos} (in the world) lies in the sealed room of a generator in {@code level}, on a ship or not, or in Akupara's garden. */
     public static boolean inSealedRoom(ServerLevel level, Vec3 pos) {
+        if (de.spacers.ship.AkuparaGarden.shelters(level, pos)) return true;
         for (OxygenGeneratorBlockEntity be : LOADED) {
             if (be.level != level) continue;
             // entities tick before it does: just loaded, it has no room yet (its neighbour chunks are there once it may tick)

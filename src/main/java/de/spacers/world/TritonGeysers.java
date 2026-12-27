@@ -114,6 +114,11 @@ public final class TritonGeysers {
         return clamp(most);
     }
 
+    /** Middles of the fields of small geysers, x and z. */
+    public static int[][] fields() {
+        return FIELDS;
+    }
+
     /** Living vents whose gas may be seen or felt within {@code reach} blocks. */
     public static List<Vent> alive(double x, double z, double reach) {
         List<Vent> out = new ArrayList<>();

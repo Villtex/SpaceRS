@@ -292,6 +292,11 @@ public final class RamTest {
         hangs(helper, at, CampShip.build(helper.getLevel(), ShipyardData.get(helper.getLevel()), new Pose(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 0f)));
     }
 
+    /** Clears a ship away that a test left: Fabric's test world is used again. */
+    public static void scrap(ServerLevel level, int plot) {
+        Shipyard.scrap(level, ShipyardData.get(level).get(plot));
+    }
+
     private static void hangs(GameTestHelper helper, BlockPos at, Ship built) {
         ServerLevel level = helper.getLevel();
         ShipyardData data = ShipyardData.get(level);
