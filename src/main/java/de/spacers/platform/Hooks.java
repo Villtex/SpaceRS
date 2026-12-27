@@ -34,6 +34,7 @@ import de.spacers.world.HarbourLight;
 import de.spacers.world.IoVolcanoes;
 import de.spacers.world.Jupiter;
 import de.spacers.world.Titan;
+import de.spacers.world.Triton;
 import de.spacers.world.Uranus;
 import de.spacers.world.VenusVolcanoes;
 import net.minecraft.core.BlockPos;
@@ -65,6 +66,7 @@ public final class Hooks {
         HarbourLight.tick(level);
         GanymedeMob.tick(level);
         RingMob.tick(level);
+        Triton.tick(level);
     }
 
     /** The air of a living being this tick, as the game would have it; what is changed here applies. */
@@ -108,6 +110,7 @@ public final class Hooks {
         sink.toClient(GantryPreviewPayload.TYPE, GantryPreviewPayload.CODEC);
         sink.toClient(HeatShieldPayload.TYPE, HeatShieldPayload.CODEC);
         sink.toClient(HarbourLight.Payload.TYPE, HarbourLight.Payload.CODEC);
+        sink.toClient(Triton.Blow.TYPE, Triton.Blow.CODEC);
         sink.toClient(GhostShip.Light.TYPE, GhostShip.Light.CODEC);
         sink.toClient(EnginePayload.TYPE, EnginePayload.CODEC);
         sink.toClient(SurveyPayload.TYPE, SurveyPayload.CODEC);

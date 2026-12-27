@@ -118,6 +118,16 @@ def engine():
     write("engine", looped(squash((rumble * 1.4 + roar * 0.5 + crackle * 0.4) * flutter, 0.35), fade, 0.85))
 
 
+def geyser():
+    """Gas roaring out of Triton's ice (loops, Teil 13zz12): a wide hiss that swells and drops, over a hollow rumble in the shaft."""
+    rng = np.random.default_rng(13)
+    n, fade = int(4.5 * RATE), int(0.8 * RATE)
+    hiss = bandpass(rng.standard_normal(n), 1500 + 500 * slow(n, rng, 0.9), 0.8)
+    shaft = bandpass(rng.standard_normal(n), 210 + 40 * slow(n, rng, 1.2), 0.35)
+    swell = 0.75 + 0.25 * slow(n, rng, 0.35)
+    write("geyser", looped(squash((hiss * 0.55 * swell + shaft * 0.7 + brown(n, rng, 2205) * 0.6), 0.4), fade, 0.85))
+
+
 def cockpit_on():
     """Sitting down at the cockpit: a power-up hum and three rising beeps."""
     n = int(1.3 * RATE)
@@ -335,7 +345,7 @@ def write(name, samples):
 
 
 ALL = [dust_storm, engine, cockpit_on, cockpit_beep, jump, pumpjack, refinery, seismic_station, generator, electrolyzer,
-       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack, organ_pipe, sea_breath]
+       oxygen_generator, gantry_motor, weld, moon_loop, mars_loop, moon_additions, mars_additions, jetpack, organ_pipe, sea_breath, geyser]
 
 if __name__ == "__main__":
     for f in ALL:

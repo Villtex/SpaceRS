@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Heat {
     /** Without a suit living beings stand this, °C. */
     public static final double BARE_MIN = -20, BARE_MAX = 50;
-    /** A full suit holds this, °C (Moon by day and night; not Mercury's day side, 430 °C: that takes {@link #PROTECTED_MAX}). */
-    public static final double SUIT_MIN = -200, SUIT_MAX = 150;
+    /** A full suit holds this, °C (Moon by day and night, Triton's -235 °C, the haze of Uranus and Neptune; not Mercury's day side, 430 °C: that takes {@link #PROTECTED_MAX}). */
+    public static final double SUIT_MIN = -250, SUIT_MAX = 150;
     /** A full suit whose chest piece has {@link Content#HEAT_PROTECTED} holds this much heat, °C. */
     public static final double PROTECTED_MAX = 500;
     /** Europa's ocean is liquid, even in the cracks of the ice, °C. */
@@ -66,7 +66,7 @@ public final class Heat {
     }
 
     /** 1 at noon, 0 at night, from the sky darkening (11 = darkest) the dimension's day cycle sets. */
-    static double daylight(Level level) {
+    public static double daylight(Level level) {
         return 1 - level.getSkyDarken() / 11.0;
     }
 

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** A fire lit on Titan goes out at once, however it was lit: there is no oxygen in the air (docs/planeten/titan.md). */
+/** A fire lit on Titan or Triton goes out at once, however it was lit: there is no oxygen in the air (docs/planeten/titan.md). */
 @Mixin(BaseFireBlock.class)
 abstract class BaseFireBlockMixin {
     @Inject(method = "onPlace", at = @At("HEAD"), cancellable = true)

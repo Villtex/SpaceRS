@@ -320,6 +320,17 @@ public final class Content {
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SAND).mapColor(MapColor.TERRACOTTA_BROWN));
     public static final Reg<Block> ORGANIC_SOIL = BLOCKS.registerSimpleBlock("organic_soil",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.6f).sound(SoundType.PACKED_MUD));
+    // triton (docs/planeten/triton.md, Teil 13zz11): warmth eats nitrogen ice, water ice and frozen lava keep
+    public static final Reg<de.spacers.world.NitrogenIceBlock> NITROGEN_ICE = BLOCKS.registerBlock("nitrogen_ice", de.spacers.world.NitrogenIceBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.6f).sound(SoundType.SNOW));
+    public static final Reg<de.spacers.world.NitrogenIceBlock> CLEAR_NITROGEN_ICE = BLOCKS.registerBlock("clear_nitrogen_ice", de.spacers.world.NitrogenIceBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.5f).friction(0.98f).sound(SoundType.GLASS).noOcclusion());
+    public static final Reg<Block> TRITON_ICE = BLOCKS.registerSimpleBlock("triton_ice",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).strength(1.2f).sound(SoundType.GLASS));
+    public static final Reg<Block> CRYOLAVA = BLOCKS.registerSimpleBlock("cryolava",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.4f).sound(SoundType.GLASS));
+    public static final Reg<Block> THOLIN_DUST = BLOCKS.registerSimpleBlock("tholin_dust",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5f).sound(SoundType.SAND));
     // uranus' core (docs/planeten/uranus.md, Teil 13zy)
     public static final Reg<de.spacers.world.BlackIceBlock> BLACK_ICE = BLOCKS.registerBlock("black_ice", de.spacers.world.BlackIceBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.8f).friction(0.989f).requiresCorrectToolForDrops().sound(SoundType.GLASS));
@@ -441,6 +452,8 @@ public final class Content {
     public static final Reg<SoundEvent> DUST_STORM_SOUND = SOUNDS.register("dust_storm", SoundEvent::createVariableRangeEvent);
     // Teil 15b, made by tools/sounds.py; music.* and ambience are named in the dimension types
     public static final Reg<SoundEvent> ENGINE_SOUND = sound("engine");
+    /** Gas roaring out of Triton's ice (loop, Teil 13zz12). */
+    public static final Reg<SoundEvent> GEYSER_SOUND = sound("geyser");
     public static final Reg<SoundEvent> COCKPIT_ON_SOUND = sound("cockpit_on");
     public static final Reg<SoundEvent> COCKPIT_BEEP_SOUND = sound("cockpit_beep");
     public static final Reg<SoundEvent> JUMP_SOUND = sound("jump");
@@ -769,7 +782,7 @@ public final class Content {
         ITEMS.registerSimpleBlockItem(TITAN_ICE_ROCK);
         ITEMS.registerSimpleBlockItem(TITAN_PEBBLES);
         ITEMS.registerSimpleBlockItem(ORGANIC_SAND);
-        for (Reg<? extends Block> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL, HOT_ICE, HEAVY_ICE)) ITEMS.registerSimpleBlockItem(b);
+        for (Reg<? extends Block> b : List.of(BLACK_ICE, CORE_ROCK, DIAMOND_GRIT, RAW_DIAMOND_CRYSTAL, HOT_ICE, HEAVY_ICE, NITROGEN_ICE, CLEAR_NITROGEN_ICE, TRITON_ICE, CRYOLAVA, THOLIN_DUST)) ITEMS.registerSimpleBlockItem(b);
         ITEMS.registerSimpleBlockItem(ORGANIC_SOIL);
         ITEMS.registerSimpleBlockItem(YELLOW_SULFUR);
         ITEMS.registerSimpleBlockItem(ORANGE_SULFUR);
@@ -1188,9 +1201,11 @@ public final class Content {
         for (de.spacers.world.EuropaDensity f : de.spacers.world.EuropaDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.RingDensity f : de.spacers.world.RingDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.TitanDensity f : de.spacers.world.TitanDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
+        for (de.spacers.world.TritonDensity f : de.spacers.world.TritonDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         for (de.spacers.world.UranusDensity f : de.spacers.world.UranusDensity.values()) DENSITY_FUNCTIONS.register(f.name().toLowerCase(java.util.Locale.ROOT), f::codec);
         MATERIAL_RULES.register("uranus", () -> de.spacers.world.UranusDensity.Rule.CODEC);
         MATERIAL_RULES.register("titan", () -> de.spacers.world.TitanDensity.Rule.CODEC);
+        MATERIAL_RULES.register("triton", () -> de.spacers.world.TritonDensity.Rule.CODEC);
         MATERIAL_RULES.register("neptune", () -> de.spacers.world.RingDensity.IceRule.CODEC);
         MATERIAL_RULES.register("saturn_rings", () -> de.spacers.world.RingDensity.Rule.CODEC);
         MATERIAL_RULES.register("europa", () -> de.spacers.world.EuropaDensity.Rule.CODEC);

@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import de.spacers.SpaceRS;
+import de.spacers.world.Triton;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -152,7 +153,7 @@ public class ShipyardData extends SavedData {
         for (Map.Entry<Integer, Ship> e : ships.entrySet()) {
             Ship s = e.getValue(), next;
             if (!s.held()) {
-                if (sleeping.containsKey(s.plot()) && !controls.containsKey(s.plot())) continue;
+                if (sleeping.containsKey(s.plot()) && !controls.containsKey(s.plot()) && Triton.flow(level, sleeping.get(s.plot())) == null) continue; // a geyser that starts under it wakes it
                 List<ShipPhysics.Hull> others = new java.util.ArrayList<>(hulls.values());
                 others.remove(hulls.get(s.plot()));
                 List<ShipPhysics.Contact> contacts = new java.util.ArrayList<>();

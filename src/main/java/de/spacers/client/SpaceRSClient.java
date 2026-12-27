@@ -101,6 +101,7 @@ public final class SpaceRSClient {
         r.add(TransitionPayload.TYPE, ShipHud::receiveTransition);
         r.add(HeatShieldPayload.TYPE, ShieldFx::receive);
         r.add(de.spacers.world.HarbourLight.Payload.TYPE, HarbourLightFx::receive);
+        r.add(de.spacers.world.Triton.Blow.TYPE, TritonSkyFx::receive);
         r.add(de.spacers.ship.GhostShip.Light.TYPE, NeptuneSkyFx::receive);
         r.add(de.spacers.ship.EnginePayload.TYPE, EngineSound::receive);
         r.add(de.spacers.ship.GantryPreviewPayload.TYPE, GantryHologram::receive);
@@ -374,6 +375,7 @@ public final class SpaceRSClient {
         SaturnSkyFx.tick();
         UranusSkyFx.tick();
         NeptuneSkyFx.tick();
+        TritonSkyFx.tick();
         ShieldFx.tick();
         GantryHologram.tick();
     }
@@ -419,6 +421,7 @@ public final class SpaceRSClient {
         ShipRenderer.submit(e);
         ShieldFx.submit(e);
         HarbourLightFx.submit(e);
+        TritonSkyFx.submit(e);
         GantryHologram.submit(e);
     }
 

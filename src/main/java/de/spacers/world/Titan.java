@@ -16,9 +16,9 @@ public final class Titan {
 
     private Titan() {}
 
-    /** Whether a flame at {@code pos} goes out: no oxygen in Titan's air, but it burns in a sealed room. */
+    /** Whether a flame at {@code pos} goes out: no oxygen in Titan's air, nor in Triton's, but it burns in a sealed room. */
     public static boolean smothers(Level level, Vec3 pos) {
-        return level instanceof ServerLevel server && level.dimension() == DIMENSION && !Air.breathable(server, pos);
+        return level instanceof ServerLevel server && (level.dimension() == DIMENSION || level.dimension() == Triton.DIMENSION) && !Air.breathable(server, pos);
     }
 
     /** Burning living beings go out too. */

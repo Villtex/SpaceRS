@@ -28,7 +28,7 @@ gibt es keinen Boden, dafür ein mildes, leuchtendes Meer, in dem alles treibt, 
 | Dimension | `spacers:neptune`, Höhe −64…1.023 wie Jupiter; kein Boden |
 | Schwerkraft | **11,0 m/s²** für Schiffe (echt am Äquator, 1,12 g), etwas mehr als auf der Erde; Sprung ≈ 1,15 Blöcke |
 | Atmosphäre | Wasserstoff, Helium, 1,5 % Methan (macht ihn blau), nicht atembar; Dichte wächst mit der Tiefe |
-| Temperatur | im Dunst **−218 °C**, in den Methanwolken −201 °C: beides kälter, als der Anzug aushält (−200 °C). Wasserwolken 0 °C, im Meer +20 °C, zur Druckgrenze hin +150 °C |
+| Temperatur | im Dunst **−218 °C**, in den Methanwolken −201 °C; der Anzug hält beides seit 27.12.2026 aus (bis −250 °C, Entscheidung zu [Triton](triton.md)). Wasserwolken 0 °C, im Meer +20 °C, zur Druckgrenze hin +150 °C |
 | Tag und Nacht | zwei Drittel eines Overworld-Tags (≈ 13 min; echt 16,1 h) |
 | Himmel | tiefblau, die Sonne nur noch ein sehr heller Stern (0,2×); weiße Federwolken, die **Schatten auf die blaue Wolkendecke** werfen; Triton am Himmel; dünne, dunkle Ringe |
 | Sonnenstrom | ein Zweiunddreißigstel (echt 1/900), unter den Wolken keiner |

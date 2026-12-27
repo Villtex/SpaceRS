@@ -30,7 +30,7 @@ Boden, unter dem in Rissen Magma glüht. Echt wären es dort rund 5.000 °C und 
 | Dimension | `spacers:uranus`, Höhe −64…1.023 wie Jupiter, aber mit Boden (Kernland um y 40–60, Berge bis y ≈ 200) |
 | Schwerkraft | **8,69 m/s²** für Schiffe (echt am Äquator bei 1 bar, 0,89 g), überall gleich; Sprung ≈ 1,3 Blöcke |
 | Atmosphäre | Wasserstoff, Helium, 2 % Methan (macht ihn blaugrün), nicht atembar; Dichte oben 0,35, wächst bis 3 am Kern (wie Venus) |
-| Temperatur | im Dunst **−224 °C**, kälter als der Anzug aushält (−200 °C): dort nicht aussteigen. In den Methanwolken −197 °C, nach unten wärmer, am Kern **+480 °C** (Hitzeschutz nötig) |
+| Temperatur | im Dunst **−224 °C**; der Anzug hält das seit 27.12.2026 aus (bis −250 °C, Entscheidung zu [Triton](triton.md); vorher −200 °C). In den Methanwolken −197 °C, nach unten wärmer, am Kern **+480 °C** (Hitzeschutz nötig) |
 | Tag und Nacht | **Nordhälfte immer Tag, Südhälfte immer Nacht**, am Äquator ein breiter Streifen Dämmerung (echt je 42 Jahre). Am Kern immer dunkel |
 | Himmel | oben blaugrün mit kleiner Sonne (0,25×), nachts Sterne; die dunklen, schmalen **Ringe** stehen als dünne Linien am Himmel |
 | Sonnenstrom | ein Sechzehntel (echt 1/370), auf der Nachtseite und am Kern keiner |

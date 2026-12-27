@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import de.spacers.life.Weightless;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
+import de.spacers.world.Triton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -42,10 +43,10 @@ abstract class EntityMixin {
     @Shadow
     protected abstract void onBelowWorld();
 
-    /** Nothing falls in Saturn's rings and in system space outside the ships: living beings, items, arrows and falling blocks all ask this. */
+    /** Nothing falls in Saturn's rings, in system space outside the ships and in the gas of a geyser: living beings, items, arrows and falling blocks all ask this. */
     @Inject(method = "getGravity", at = @At("HEAD"), cancellable = true)
     private void spacers$weightless(CallbackInfoReturnable<Double> cir) {
-        if (Weightless.is((Entity) (Object) this)) cir.setReturnValue(0.0);
+        if (Weightless.is((Entity) (Object) this) || Triton.flow((Entity) (Object) this) != null) cir.setReturnValue(0.0);
     }
 
     /** System space reaches far below the orbits, and ships leave Saturn's rings downwards: vanilla's check (minimum y − 64) is replaced by {@link #SPACE_BOTTOM}. */

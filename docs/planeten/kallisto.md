@@ -14,7 +14,7 @@ feststehend am Himmel**, das **Ringbecken Valhalla** (helle Mitte, Ringe aus Ste
 | Dimension | `spacers:callisto`, Höhe −64…320 wie Mond und Merkur |
 | Schwerkraft | **1,24 m/s²** für Schiffe (0,13 g, etwas weniger als der Mond); Lebewesen wie auf dem Mond (Variante B: echt, Sprung gedämpft) |
 | Atmosphäre | keine (echt nur eine Spur CO₂; Dichte 0, nicht atembar); kein Wiedereintritt, kein Hitzeschild nötig |
-| Temperatur | Tag **−110 °C**, Nacht **−190 °C** (echt 165 K bzw. 80 K). Der Anzug hält bis −200 °C: er reicht, ohne Anzug ist es tödlich |
+| Temperatur | Tag **−110 °C**, Nacht **−190 °C** (echt 165 K bzw. 80 K). Der Anzug hält bis −250 °C: er reicht, ohne Anzug ist es tödlich |
 | Tag und Nacht | **60 Minuten** (30 Tag, 30 Nacht; echt gebunden an den Umlauf: 16,7 Erdtage) |
 | Himmel | schwarz, Sterne auch am Tag. **Jupiter steht fest** am Himmel, ≈ 23° breit (Abstand 15.000 : Radius 3.000) mit seinen Bändern und Phasen; Zenit bei x = 0, auf der Rückseite hinter dem Horizont (wie der Mars über Phobos). Sonne **0,45×** so groß wie auf der Erde (Abstand 110.000 : 50.000), die anderen Monde als kleine Scheiben |
 | Sonnenstrom | ein Viertel (wie beim Jupiter; Tellur-Panel gleicht teilweise aus) |

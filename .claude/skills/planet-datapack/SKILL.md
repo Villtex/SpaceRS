@@ -3,7 +3,7 @@ name: planet-datapack
 description: "Landbaren Himmelskörper bauen (nur mit freigegebenem Steckbrief): Dimension, Gelände/Dichtefunktionen, Biome, Himmel, Wetter, Schwerkraft."
 ---
 
-# Landbaren Himmelskörper bauen (Stand Teil 13zz5, Mond, Mars, Phobos/Deimos, Merkur, Venus, Jupiter, Kallisto, Europa, Io, Titan, Saturn, Uranus, Neptun)
+# Landbaren Himmelskörper bauen (Stand Teil 13zz12, Mond bis Triton)
 
 Erst Steckbrief `docs/planeten/<name>.md` freigeben lassen (CLAUDE.md). Übergang, Systemraum, Umzug: Skill
 `space-dimensions`. Vorlagen: der Mond (`data/spacers/**/moon*`, Vanilla-Rauschen + Krater) und der Mars (`**/mars*`, Höhenfeld in Java).
@@ -280,6 +280,20 @@ Eigene Strukturen (Dungeons, Lavaröhre): Skill `spacers-structures`.
 - **Meer ohne Wasserblöcke:** dichter Nebel + `NeptuneAir.lift` (Schiffe) + `Weightless.is` (Lebewesen, Gegenstände). So bleiben Schiffe innen trocken; echtes Wasser liefe durch jedes Schiff.
 - Schwebende Körper: `RingTerrain.Body` umsetzen und `RingDensity` stempeln lassen (0,15 ms je Chunk). Körper aus Ebenen immer zusätzlich auf eine Kugel begrenzen, sonst laufen sie spitz aus dem Kasten und werden an Chunkgrenzen abgeschnitten (JUnit fand es).
 - Nur einen Körper im Atlas prüfen: `planets()` in ein Skript schneiden (Kopf bis `sun = …`, dann der eine Block) dauert 1 s statt über einer Minute.
+
+## Luftloser Mond aus Eis, Strömung, die trägt (Triton, Teil 13zz11/12)
+
+- **Echte Orte:** Lage aller benannten Formen als Datei, `https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/<BODY>_nomenclature_center_pts.zip` (dbf); die Webseite des USGS hatte ein
+  abgelaufenes Zertifikat. Die Koordinaten in Fachartikeln weichen um Grade ab.
+- **Kugelkarte aus der Geländeklasse** statt in numpy nachgebaut: `tools/TritonMap.java` schreibt ein PNG, `planets()` tastet es nach Länge/Breite ab. Weniger Code, stimmt immer.
+- Neuer Mond = `dimension`, `dimension_type`, Zeitleiste, `noise_settings`, `material_rule`, Dichtefunktion, Biome per Skript aus Io ableiten; dazu `Mars.pourWater`, `Titan.smothers`, `terrain_salts`.
+- Sonne im Westen: in der Zeitleiste die beiden Werte von `sun_angle` und `star_angle` tauschen (0 → 360 statt 360 → 0).
+- Zellen wie auf einer Melone: nächste und zweitnächste Zellmitte, Abstand zur Mittellinie (`TritonTerrain.cell`); Versatz 0,62, sonst sieht es nach Bienenwabe aus.
+- **Gas, das trägt** (`Triton.flow`): dieselbe Rechnung am Server (Dinge, Tiere, Schiffe) und am Client (eigener Spieler in `PlayerMixin.travel`); `getGravity` 0, dann fliegt auch niemand wegen „Fliegen“ vom Server.
+  Orte aus festem Salz, sonst bräuchte der Client den Weltseed. Schlafende Schiffe in `ShipyardData.tickMotion` wecken.
+- **Säulen, die man weit sieht** (`TritonSkyFx`): Mittellinie aus Knoten, je Knoten quer zum Blick gestellt; Punkte jenseits der Fernebene zum Auge hin ziehen (Faktor 0,88 · far / Abstand). Dunkler Staub ist vor
+  schwarzem Himmel unsichtbar: heller zeichnen. Nahe der Mittellinie ausblenden, sonst Splitter. Farbanteile auf 1 begrenzen, sonst läuft die Farbe über (türkis).
+- Durchsichtiger Boden: je Block Alpha ≈ 0,24 und kaum Muster, sonst wird ein See daraus zum Kettenhemd.
 
 ## Schwebende Brocken statt Boden (Saturnringe, Teil 13zm)
 

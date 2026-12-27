@@ -1,8 +1,20 @@
 {
+  "dimension": "spacers:triton",
   "parent": "spacers:neptune",
   "distance": 9000,
   "radius": 400,
+  "atmosphere": 460,
+  "gravity": 0.78,
+  "air_density": 0.0,
+  "space_boundary": 600,
+  "circumference": 18500,
+  "jump_height": 2.5,
+  "temperature": {
+    "day": -235,
+    "night": -235
+  },
   "period": -424800,
   "phase": 0,
-  "color": "#C9BFB8"
+  "color": "#C9BFB8",
+  "locked_width": 27.0
 }

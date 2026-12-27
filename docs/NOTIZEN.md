@@ -567,3 +567,12 @@ Gemessen auf dem Testserver (Flachwelt, `tick query`, JFR-Profil des Server-Thre
 ## Sicht durch Wände (25.12.2026)
 
 - Flächenangriffe (Aschewolke der Aschespucker, Platzen des Gassaugers, Blitz des Aals) prüfen keine Wand, weder an Land noch am Schiff; nur Zielen, Bisse und Schüsse tun das.
+
+## Triton (13zz11, 13zz12, 27.12.2026)
+
+- Erzeugung 12–16 ms je Chunk (Titan 10–13, Io 23), gemessen mit `forceload add` von 10×10 Chunks.
+- Fahrt mit einem großen Geysir: 14 s hinauf auf y 288, 8 Blöcke/s nach Westen, 30 s hinunter, zusammen 84 s. Ein Floß schießt über die Fahne hinaus (y 321) und fällt in sie zurück.
+- Eine Fackel zwei Blöcke unter einer Decke, die schon vorher zu war, wirkt erst mit dem nächsten Zufallstick (bis über eine Minute): Nur Eis direkt neben der Fackel und frisch gesetztes Eis prüft nach 3 s.
+- Wer weniger als eine Minute nach dem Ausbruch in die Dimension kommt, sieht einen eigenen Geysir erst nach höchstens 2 s (Paket alle 40 Ticks).
+- `tools/triton_map.png` ist die Kugelkarte; nach Änderungen am Gelände `tools/TritonMap.java` laufen lassen, dann `planets()`.
+- GameTests `oil_sinks` und `shroud` fielen in einem von vier vollen NeoForge-Läufen aus, einzeln und danach grün.

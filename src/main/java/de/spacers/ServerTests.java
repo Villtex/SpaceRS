@@ -90,6 +90,8 @@ public final class ServerTests {
         TESTS.put("europa_senses", new Test(ServerTests::europaSenses, 20, 8));
         TESTS.put("geothermal", new Test(ServerTests::geothermal, 120, 8));
         TESTS.put("terrain_salts", new Test(ServerTests::terrainSalts, 20, 8));
+        TESTS.put("nitrogen_ice", new Test(ServerTests::nitrogenIce, 200, 8));
+        TESTS.put("own_geyser", new Test(ServerTests::ownGeyser, 300, 24));
         TESTS.put("oil_sinks", new Test(ServerTests::oilSinks, 1_500, 8));
         TESTS.put("methane_sinks", new Test(ServerTests::methaneSinks, 1_500, 8));
         TESTS.put("needle_walker", new Test(ServerTests::needleWalker, 200, 24));
@@ -492,7 +494,7 @@ public final class ServerTests {
     /** What volcanoes, sonar and structures work out from the terrain's salt is the terrain the world is made of (13zk: the lookup gave 0). */
     private static void terrainSalts(GameTestHelper helper) {
         var random = helper.getLevel().getChunkSource().randomState();
-        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random), titan = TitanDensity.salt(random), uranus = UranusDensity.salt(random);
+        long venus = VenusDensity.salt(random), callisto = CallistoDensity.salt(random), europa = EuropaDensity.salt(random), io = JovianDensity.ioSalt(random), ganymede = JovianDensity.ganymedeSalt(random), titan = TitanDensity.salt(random), triton = de.spacers.world.TritonDensity.salt(random), uranus = UranusDensity.salt(random);
         for (int x = -3_000; x <= 3_000; x += 750) {
             int z = x / 2 + 100;
             same(helper, "Venus", random.sampleBlockValueUncached(VenusDensity.VENUS_HEIGHT, x, 0, z), VenusTerrain.height(x, z, venus));
@@ -502,6 +504,7 @@ public final class ServerTests {
             same(helper, "Io", random.sampleBlockValueUncached(JovianDensity.IO_HEIGHT, x, 0, z), IoTerrain.at(x, z, io).height());
             same(helper, "Uranus", random.sampleBlockValueUncached(UranusDensity.URANUS_HEIGHT, x, 0, z), UranusTerrain.at(x, z, uranus).top());
             same(helper, "Titan", random.sampleBlockValueUncached(TitanDensity.TITAN_HEIGHT, x, 0, z), TitanTerrain.at(x, z, titan).top());
+            same(helper, "Triton", random.sampleBlockValueUncached(de.spacers.world.TritonDensity.TRITON_HEIGHT, x, 0, z), de.spacers.world.TritonTerrain.at(x, z, triton).height());
         }
         long rings = RingDensity.salt(random), ice = RingDensity.iceSalt(random);
         for (int x = 0; x < 4_000; x += 25) same(helper, "Neptune", random.sampleBlockValueUncached(RingDensity.DRIFT_ICE_BLOCK, x, 200, 0), de.spacers.world.NeptuneIce.block(x, 200, 0, ice));
@@ -512,6 +515,62 @@ public final class ServerTests {
                 && Math.abs(bodies.getOptional(ring.parent().orElseThrow()).orElseThrow().radius() * ring.ringScale() - RingTerrain.PLANET) < 1, "Saturn's rings: saturn_rings.json and RingTerrain differ");
         for (int x = 38_000; x < 38_040; x++) same(helper, "Saturn's rings", random.sampleBlockValueUncached(RingDensity.RINGS_BLOCK, x, RingTerrain.PLANE, 0), RingTerrain.block(x, RingTerrain.PLANE, 0, rings));
         helper.succeed();
+    }
+
+    /** A torch eats the nitrogen ice next to it within seconds and leaves water ice alone; an engine's flame eats it too, and without warmth it keeps (Teil 13zz12). */
+    private static void nitrogenIce(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos torch = helper.absolutePos(new BlockPos(2, 2, 2)), ice = torch.east(), other = torch.west(), far = torch.east(6), lit = torch.north(6);
+        level.setBlockAndUpdate(lit.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(lit.east(), Content.NITROGEN_ICE.get().defaultBlockState());
+        level.setBlockAndUpdate(torch.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(ice, Content.NITROGEN_ICE.get().defaultBlockState());
+        level.setBlockAndUpdate(other, Content.TRITON_ICE.get().defaultBlockState());
+        for (int i = 0; i < 3; i++) level.setBlockAndUpdate(far.below(i), Content.NITROGEN_ICE.get().defaultBlockState());
+        helper.startSequence()
+                .thenIdle(70)
+                .thenExecute(() -> {
+                    helper.assertTrue(level.getBlockState(ice).is(Content.NITROGEN_ICE.get()), "keeps without warmth");
+                    level.setBlockAndUpdate(torch, Blocks.TORCH.defaultBlockState());
+                    level.setBlockAndUpdate(lit, Blocks.REDSTONE_TORCH.defaultBlockState());
+                })
+                .thenIdle(70)
+                .thenExecute(() -> {
+                    helper.assertTrue(level.getBlockState(ice).isAir(), "gone beside a torch");
+                    helper.assertTrue(level.getBlockState(lit.east()).isAir(), "gone beside what is lit but dim, as a running machine is");
+                    helper.assertTrue(level.getBlockState(other).is(Content.TRITON_ICE.get()), "water ice keeps");
+                    helper.assertTrue(de.spacers.world.Triton.jets(level).stream().noneMatch(j -> j.at().closerThan(torch, 8)), "no geyser in the open");
+                    de.spacers.world.Triton.flame(level, Vec3.atCenterOf(far.above(4)), new Vec3(0, -1, 0), 1);
+                    helper.assertTrue(level.getBlockState(far).isAir() && level.getBlockState(far.below()).is(Content.NITROGEN_ICE.get()), "a flame eats a block at a time");
+                })
+                .thenSucceed();
+    }
+
+    /** A torch in a closed hollow under clear nitrogen ice: after three seconds the lid bursts, and the geyser lifts what stands on the hole. */
+    private static void ownGeyser(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 mid = arena(helper, 3, Blocks.STONE.defaultBlockState());
+        BlockPos torch = BlockPos.containing(mid);
+        for (BlockPos p : BlockPos.betweenClosed(torch.offset(-2, -1, -2), torch.offset(2, 1, 2))) level.setBlockAndUpdate(p, Content.TRITON_ICE.get().defaultBlockState());
+        level.setBlockAndUpdate(torch.above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(torch, Blocks.TORCH.defaultBlockState());
+        var pig = put(helper, net.minecraft.world.entity.EntityTypes.PIG, mid.add(1, 2, 1));
+        whenLoaded(helper, mid, 2)
+                .thenExecute(() -> {
+                    level.setBlockAndUpdate(torch.above(), Content.CLEAR_NITROGEN_ICE.get().defaultBlockState());
+                    pig.snapTo(mid.x, mid.y + 2, mid.z);
+                })
+                .thenIdle(40)
+                .thenExecute(() -> helper.assertTrue(level.getBlockState(torch.above()).is(Content.CLEAR_NITROGEN_ICE.get()), "the pressure takes its time"))
+                .thenExecute(() -> pig.snapTo(mid.x, mid.y + 2, mid.z))
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    helper.assertTrue(level.getBlockState(torch.above()).isAir(), "the lid bursts");
+                    helper.assertTrue(de.spacers.world.Triton.jets(level).stream().anyMatch(j -> j.at().equals(torch)), "a geyser blows");
+                    helper.assertTrue(pig.getY() > mid.y + 12, "it lifts a pig, at " + (pig.getY() - mid.y));
+                    pig.discard();
+                })
+                .thenSucceed();
     }
 
     private static void same(GameTestHelper helper, String body, double world, double terrain) {

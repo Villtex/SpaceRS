@@ -21,6 +21,7 @@ import de.spacers.world.Mars;
 import de.spacers.world.Neptune;
 import de.spacers.world.NeptuneAir;
 import de.spacers.world.SaturnRings;
+import de.spacers.world.Triton;
 import de.spacers.world.Uranus;
 import de.spacers.world.UranusAir;
 import de.spacers.world.Wind;
@@ -311,6 +312,10 @@ public final class ShipPhysics {
                 Vector3d push = rot.transform(new Vector3d(e.push().getStepX(), e.push().getStepY(), e.push().getStepZ()).mul(f));
                 rigid.applyForce(push, rot.transform(e.pos().sub(com, new Vector3d())));
                 centre.fma(f, e.pos());
+                if (level.dimension() == Triton.DIMENSION && share > 0 && (level.getGameTime() + e.pos().hashCode()) % 4 == 0) { // its flame eats the ice
+                    Vector3d nozzle = ship.pose().toWorld(e.pos()), out = push.normalize(new Vector3d()).negate();
+                    Triton.flame(level, new Vec3(nozzle.x, nozzle.y, nozzle.z), new Vec3(out.x, out.y, out.z), share);
+                }
                 sum += f;
                 throttle = Math.max(throttle, share);
             }
@@ -391,11 +396,21 @@ public final class ShipPhysics {
             rigid.applyForce(UranusAir.wind(ship.pose().z(), ship.pose().y()).mul(URANUS_WIND * rigid.mass() * Wind.gust(level.getGameTime())), new Vector3d());
             return;
         }
+        if (level.dimension() == Triton.DIMENSION || !Triton.jets(level).isEmpty()) { // a geyser throws up what is over it, its plume takes it along
+            Vector3d gas = Triton.flow(level, Hull.of(ship.plot(), worldBoxes(body, ship.pose())).bounds());
+            if (gas != null) {
+                gas.sub(ship.drift().x, ship.drift().y, ship.drift().z).mul(GEYSER_DRAG / TICK);
+                rigid.applyForce(gas.mul(rigid.mass() * Math.min(1, GEYSER / Math.max(GEYSER, gas.length()))), new Vector3d());
+            }
+        }
         float storm = Mars.storm(level);
         if (storm <= 0 || collide(level, worldBoxes(body, ship.pose()), new Vec3(0, -0.05, 0), hulls, null).y > -0.05) return;
         double t = level.getGameTime(), f = WIND * storm * rigid.mass();
         rigid.applyForce(new Vector3d(Wind.x(t) * f, 0, Wind.z(t) * f), new Vector3d());
     }
+
+    /** Hardest push of a geyser on Triton on a ship, m/s², and share of the speed it lags behind the gas that it makes up each second. */
+    private static final double GEYSER = 4, GEYSER_DRAG = 0.4;
 
     /** Share of a shock front's push on a ship that turns its bow (or stern) to it, and how hard the front throws round one it hits broadside, rad/s² at full push. */
     private static final double HEAD_ON = 0.35, THROW = 2;

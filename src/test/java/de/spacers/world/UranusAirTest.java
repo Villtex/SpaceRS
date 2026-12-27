@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class UranusAirTest {
-    /** Too cold for a suit in the haze (−200 °C), bearable in the methane clouds, and no jumps down to the 480 °C of the core. */
+    /** Coldest in the haze, milder in the methane clouds, and no jumps down to the 480 °C of the core. */
     @Test
     void temperatureByHeight() {
         assertEquals(-224, UranusAir.temperature(900), 0.01);

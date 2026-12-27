@@ -12,6 +12,7 @@ import de.spacers.life.Weightless;
 import de.spacers.ship.Ship;
 import de.spacers.ship.Shipyard;
 import de.spacers.world.Europa;
+import de.spacers.world.Triton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +37,7 @@ abstract class PlayerMixin {
         if (!((Object) this instanceof ServerPlayer self)) return;
         Weightless.tick(self);
         Europa.thinIce(self);
+        if (Triton.flow(self) != null) self.resetFallDistance();
     }
 
     /** Without weight players float ({@link Weightless}). Aboard a ship their speed counts from it: leaving keeps the ship's, coming aboard takes it off. */
@@ -50,6 +52,7 @@ abstract class PlayerMixin {
         if (now != null && floats && (other || spacers$outside > 10)) self.setDeltaMovement(self.getDeltaMovement().subtract(now.drift()));
         spacers$aboard = now;
         spacers$outside = now == null ? spacers$outside + 1 : 0;
+        Triton.carry(self);
         if (Weightless.travel(self, input)) ci.cancel();
     }
 

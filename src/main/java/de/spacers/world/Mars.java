@@ -38,14 +38,14 @@ public final class Mars {
     }
 
     /**
-     * A water bucket emptied on Mars, Callisto, Ganymede, Io, Titan, in Saturn's rings or on the surface of Europa leaves ice (cold, but unlike the moon there is air pressure to keep it; on
+     * A water bucket emptied on Mars, Callisto, Ganymede, Io, Titan, Triton, in Saturn's rings or on the surface of Europa leaves ice (cold, but unlike the moon there is air pressure to keep it; on
      * Callisto it is too cold even in vacuum, docs/planeten/kallisto.md). The
      * dimension otherwise lets water evaporate like the moon, so broken or melting ice leaves nothing behind (else
      * broken ice would turn to water and freeze again for ever).
      */
     public static InteractionResult pourWater(Player player, Level level, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!List.of(DIMENSION, CallistoDensity.DIMENSION, JovianDensity.GANYMEDE, Europa.DIMENSION, IoVolcanoes.IO, SaturnRings.DIMENSION, Titan.DIMENSION).contains(level.dimension()) || !stack.is(Items.WATER_BUCKET)) return InteractionResult.PASS;
+        if (!List.of(DIMENSION, CallistoDensity.DIMENSION, JovianDensity.GANYMEDE, Europa.DIMENSION, IoVolcanoes.IO, SaturnRings.DIMENSION, Titan.DIMENSION, Triton.DIMENSION).contains(level.dimension()) || !stack.is(Items.WATER_BUCKET)) return InteractionResult.PASS;
         BlockHitResult hit = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
         if (hit.getType() != HitResult.Type.BLOCK) return InteractionResult.PASS;
         BlockPos pos = level.getBlockState(hit.getBlockPos()).canBeReplaced() ? hit.getBlockPos() : hit.getBlockPos().relative(hit.getDirection());

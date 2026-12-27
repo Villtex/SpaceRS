@@ -13,7 +13,7 @@ Titan ist die **dunkle Schwester der Erde**: der einzige Mond mit dichter Luft u
 | Schwerkraft | **1,35 m/s²** für Schiffe (echt, 0,14 g); Lebewesen wie auf dem Mond |
 | Atmosphäre | Stickstoff mit 5 % Methan, nicht atembar. Dichte **3,0** wie auf der Venus (echt 4,4-mal Erde; so fliegt ein Schiff nicht zäh). Wiedereintritt: Hitzeschild wie bei der Venus |
 | Fallschaden | **keiner**: Die Luft bremst jeden Sturz auf ≈ 8 m/s, so hart wie ein Sprung aus 3–4 m auf der Erde |
-| Temperatur | **−179 °C**, Tag wie Nacht; der Anzug reicht (bis −200 °C) |
+| Temperatur | **−179 °C**, Tag wie Nacht; der Anzug reicht (bis −250 °C) |
 | Tag und Nacht | 60 Minuten wie bei den Jupitermonden (echt 16 Tage) |
 | Himmel | orange, ohne Sterne und Sonne: am Tag ein **tiefes goldenes Dämmerlicht** (echt etwa ein Tausendstel des Tageslichts auf der Erde), nachts fast schwarz. Saturn sieht man vom Boden nicht, erst über dem Dunst, dort riesig mit Ring |
 | Dunst | y 1.000–600 dünner, blauvioletter Schleier; 600–160 dichter orangefarbener Dunst (Sicht ≈ 40 Blöcke); darunter klar bis ≈ 180 Blöcke: Der Boden taucht erst spät auf |

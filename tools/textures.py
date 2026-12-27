@@ -8039,6 +8039,77 @@ def titan():
     d.save("particle/methane_drop")
 
 
+def triton():
+    """Triton (docs/planeten/triton.md, Teil 13zz11): nitrogen ice, rosy white and sugary with soft facets; clear nitrogen ice, a pane with fine
+    cracks and rising bubbles; dirty water ice in slanting streaks; ice lava, smooth and pale green in flowing folds; soot of tholin."""
+    lumps("nitrogen_ice", "ecdcd8", 3, 301, "f7ecea", "ddc8c4", "ffffff")
+    t, rnd = Tex(), random.Random(302)
+    t.im = Image.open(OUT / "block/nitrogen_ice.png").convert("RGBA")
+    for _ in range(5):  # facets: a short light edge with its shadow
+        x, y, n = rnd.randrange(S), rnd.randrange(S), rnd.randint(5, 9)
+        for i in range(n):
+            t.px((x + i) % S, (y - i // 2) % S, "fbf4f2")
+            t.px((x + i) % S, (y - i // 2 + 1) % S, "d8c1bf")
+    t.save("block/nitrogen_ice")
+    t, rnd = Tex(S, S, None), random.Random(303)
+    for y in range(S):
+        for x in range(S):
+            k = math.sin(2 * math.pi * (x + 2 * y) / S) + math.sin(2 * math.pi * (2 * x - y) / S + 1.7)
+            t.im.putpixel((x, y), (138, 186, 226, int(62 + 5 * k)))
+    for _ in range(3):  # cracks, faint, or a pond of it would look like chain mail
+        x, y, turn = rnd.randrange(S), rnd.randrange(S), rnd.random() * 6.28
+        for i in range(rnd.randint(9, 20)):
+            t.im.putpixel((int(x) % S, int(y) % S), (196, 224, 246, 84))
+            turn += rnd.uniform(-0.3, 0.3)
+            x, y = x + math.cos(turn), y + math.sin(turn)
+    for _ in range(4):  # bubbles
+        x, y = rnd.randrange(S), rnd.randrange(S)
+        t.im.putpixel((x, y), (220, 238, 252, 100))
+    t.save("block/clear_nitrogen_ice")
+    rock("triton_ice", "8f8a88", 5, 304, ("7d7674", "a49f9d", "b9b5b4"))
+    t, rnd = Tex(), random.Random(305)
+    t.im = Image.open(OUT / "block/triton_ice.png").convert("RGBA")
+    for _ in range(9):  # slanting streaks of dirt and of clean ice
+        x, y, n, c = rnd.randrange(S), rnd.randrange(S), rnd.randint(8, 16), rnd.choice(("6f6765", "7a7270", "aeb0b4", "c0c3c8"))
+        for i in range(n):
+            t.px((x + i) % S, (y + i // 3) % S, c)
+    t.save("block/triton_ice")
+    t, rnd = Tex(), random.Random(307)
+    waves = [(rnd.randint(-2, 2), rnd.randint(1, 3), rnd.random() * 6.28) for _ in range(6)]
+    for y in range(S):
+        for x in range(S):  # a glassy flow: soft clouds, and faint lines where it is folded; whole waves both ways
+            k = sum(math.sin(2 * math.pi * (i * x + j * y) / S + p) for i, j, p in waves) / 6
+            fold = abs(k * 5 - round(k * 5)) < 0.09
+            t.px(x, y, "b4c9c7" if fold else "d0dfdc" if k > 0.3 else "c8d8d5" if k > 0 else "c0d2cf" if k > -0.3 else "bacdcb")
+    t.save("block/cryolava")
+    lumps("tholin_dust", "35272300"[:6], 3, 306, "45332e", "281d1a", "5b443c")
+
+
+def triton_plume():
+    """The gas of Triton's geysers (TritonSkyFx): billows of dust, tiling both ways; alpha is how thick, grey how bright."""
+    import numpy as np
+    w, h = 128, 256
+
+    def clouds(seed, nx, ny, octaves):
+        """Tiling value noise, about -1..1."""
+        rnd, out, amp = np.random.default_rng(seed), np.zeros((h, w)), 1.0
+        for o in range(octaves):
+            a, b = nx << o, ny << o
+            g = rnd.uniform(-1, 1, (b, a))
+            x, y = np.arange(w) * a / w, np.arange(h) * b / h
+            ix, iy = x.astype(int), y.astype(int)
+            fx, fy = (t * t * (3 - 2 * t) for t in (x - ix, (y - iy)[:, None]))
+            iy = iy[:, None]
+            out += amp * ((g[iy, ix] * (1 - fx) + g[iy, (ix + 1) % a] * fx) * (1 - fy) + (g[(iy + 1) % b, ix] * (1 - fx) + g[(iy + 1) % b, (ix + 1) % a] * fx) * fy)
+            amp *= 0.55
+        return out / 1.9
+    puffs = 1 - np.abs(clouds(311, 2, 2, 5)) * 1.6  # rounded lumps with darker seams between
+    alpha = np.clip(0.66 + 0.6 * clouds(312, 2, 2, 6) + 0.15 * puffs, 0, 1)
+    grey = np.clip(0.68 + 0.2 * puffs + 0.34 * clouds(313, 2, 3, 6), 0.3, 1)
+    im = np.dstack([grey * 255] * 3 + [alpha * 255]).astype(np.uint8)
+    Image.fromarray(im, "RGBA").save(OUT / "celestial" / "plume.png")
+
+
 def saturn():
     """Saturn itself (docs/planeten/saturn.md, Teil 13zu): a long, shining drop of the helium rain."""
     d = Tex(8, 8, None)
@@ -9164,7 +9235,9 @@ def planets():
             return 0.5 * (np_noise(cx * along + 100, cz * along + lat * across, seed) + np_noise(cx * along - lat * across, cz * along - 100, seed + 1))
         streaks = np.clip(2.2 * (torn(2.2, 26, 164) + 0.5 * torn(7, 75, 166)) - 0.95, 0, 1) * np.clip(1.6 - 1.5 * np.abs(np.abs(lat) - 0.55), 0, 1)
         save("neptune", mix(neptune, hexc("eaf3ff"), 0.85 * streaks))
-        save("triton", rocky("c9a9a0", "eadcd4", 170, 10))
+        # Teil 13zz11: the terrain itself, seen from above (tools/TritonMap.java writes the picture)
+        flat = np.asarray(Image.open(Path(__file__).parent / "triton_map.png").convert("RGB"), dtype=float)
+        save("triton", flat[np.clip(((0.5 - lat / math.pi) * flat.shape[0]).astype(int), 0, flat.shape[0] - 1), ((np.arctan2(pz, px) / (2 * math.pi) + 0.5) * flat.shape[1]).astype(int) % flat.shape[1]])
     plain = np.full((MAP_H, MAP_W, 3), 255.0)
     atlas = [np.dstack([np.clip(rows[k], 0, 255), np.full((MAP_H, MAP_W), 255.0)]) for k in CELESTIAL_ATLAS[:-4]]
     atlas += [np.dstack([plain, np.full((MAP_H, MAP_W), 255.0)]), ring_row(), uranus_ring_row(), neptune_ring_row()]
@@ -10018,6 +10091,8 @@ if __name__ == "__main__":
     saturn_rings()
     saturn()
     titan()
+    triton()
+    triton_plume()
     uranus()
     neptune()
     harbour()

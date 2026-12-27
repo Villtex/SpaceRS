@@ -61,3 +61,6 @@ kein Port.
 Seit 03.12.2026 erreicht auch die Umgebung „Default“ maven.neoforged.net, Modrinth (API und Maven), Mojang, Gradle,
 Foojay und maven.blamejared.com (geprüft). CurseForge-Webseiten antworten mit 403 (Bot-Schutz), das stört den Build
 nicht. Alternativ bleibt die Umgebung „HeroMC“ (unbeschränktes Netz).
+Antwortet Maven Central mit 429 (gemeinsame Adresse der Cloud, 27.12.2026), hilft Googles offizieller Spiegel, nur im Container: in
+`~/.gradle/init.d/central-mirror.gradle` alle Repositorys mit `https://repo.maven.apache.org/maven2` auf
+`https://maven-central.storage-download.googleapis.com/maven2/` umstellen (`settingsEvaluated` und `allprojects`, je `buildscript` und `repositories`).

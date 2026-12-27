@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": {
+      "sprite": "spacers:block/clear_nitrogen_ice",
+      "force_translucent": true
+    }
+  }
+}
